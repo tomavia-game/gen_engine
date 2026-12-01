@@ -1,0 +1,71 @@
+{
+ "job": "suburbs_tex_floor",
+ "group": "biome:suburbs",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_suburbs_floor",
+   "kind": "texture",
+   "name": "Suburbs Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "green",
+    "short",
+    "bright",
+    "lawn",
+    "grass",
+    "top view",
+    "sunny"
+   ],
+   "desc": "Seamless floor texture for suburbs: short bright green lawn grass.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 76,
+   "hueShare": 1,
+   "colors": [
+    "#87a72b",
+    "#5a8726",
+    "#b6c639",
+    "#d8d754",
+    "#3c6a1b"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_floor#1",
+    "batch": "biome:suburbs"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:54:46.742Z"
+}

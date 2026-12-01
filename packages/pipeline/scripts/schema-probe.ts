@@ -10,8 +10,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import { writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
-  assetMatchSchema, briefSchema, encountersSchema, intakeSchema, narrativeSchema, skeletonSchema, tablesSchema, visualSchema,
+  assetMatchSchema, briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema, visualSchema,
 } from "../src/authoring/schemas";
+import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema } from "../src/authoring/open";
+import { OPEN_SKELETON_PARTS, BRIEF_EXTRA_KEYS } from "../src/authoring/schemas";
+import { intakeSchema } from "../src/authoring/intake";
 import { loosen, pick, schemaSize, type JsonSchema } from "../src/schema/builder";
 
 const [outDir = "smoke-results", model = "claude-sonnet-5-5"] = process.argv.slice(2);
@@ -65,6 +68,17 @@ const candidates: [string, JsonSchema][] = [
   ["tables", tablesSchema().json],
   ["asset_match", assetMatchSchema().json],
   ["visual", visualSchema().json],
+  // Open worlds (docs/OPENWORLD.md): the new sections and the open variants of existing parts.
+  ["open.brief_open", briefOpenSchema().json],
+  ["open.sandbox", sandboxSchema().json],
+  ["open.crafting", craftingSchema().json],
+  ["open.missions", missionsSchema().json],
+  ["open.skeleton[logic]", pick(skeletonSchema("top", true).json, [...OPEN_SKELETON_PARTS.logic])],
+  ["open.skeleton[regions]", pick(skeletonSchema("top", true).json, [...OPEN_SKELETON_PARTS.regions])],
+  ["open.skeleton[fighters]", pick(skeletonSchema("top", true).json, [...OPEN_SKELETON_PARTS.fighters])],
+  ["open.skeleton[people]", pick(skeletonSchema("top", true).json, [...OPEN_SKELETON_PARTS.people])],
+  ["open.brief core", pick(briefSchema("top", true).json, Object.keys(briefSchema("top", true).json.properties!).filter((k) => !(BRIEF_EXTRA_KEYS as readonly string[]).includes(k)))],
+  ["open.encounters", encountersSchema(true).json],
 ];
 
 const results = [];

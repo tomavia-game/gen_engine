@@ -73,6 +73,13 @@ Parameters:
       Use the leftmost X-Forwarded-For entry as the client IP. Needed when the web
       app proxies /api/* (otherwise every user shares the proxy's IP); it can be
       spoofed by direct callers, which the spend cap still bounds.
+  OpenWorlds:
+    Type: String
+    Default: "1"
+    AllowedValues: ["0", "1"]
+    Description: >-
+      1 makes an open-world game when a prompt asks for one. 0 switches open worlds
+      off: such a request is made as a regional top-view game and the job notes say so.
   PipelineMode:
     Type: String
     Default: real
@@ -410,6 +417,7 @@ Resources:
           NODE_OPTIONS: --enable-source-maps
           STORAGE: aws
           PIPELINE: !Ref PipelineMode
+          PIPELINE_OPEN_WORLD: !Ref OpenWorlds
           TABLE_NAME: !Ref Table
           BUCKET_NAME: !Ref Bucket
           CDN_BASE: !Sub "https://${Distribution.DomainName}"
@@ -453,6 +461,7 @@ Resources:
           NODE_OPTIONS: --enable-source-maps
           STORAGE: aws
           PIPELINE: !Ref PipelineMode
+          PIPELINE_OPEN_WORLD: !Ref OpenWorlds
           TABLE_NAME: !Ref Table
           BUCKET_NAME: !Ref Bucket
           CDN_BASE: !Sub "https://${Distribution.DomainName}"

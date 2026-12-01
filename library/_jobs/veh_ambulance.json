@@ -1,0 +1,127 @@
+{
+ "job": "veh_ambulance",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_ambulance",
+   "kind": "vehicle",
+   "name": "Ambulance",
+   "tags": [
+    "ambulance",
+    "vehicle",
+    "car",
+    "modern",
+    "city",
+    "medical",
+    "siren",
+    "red",
+    "blue",
+    "white",
+    "boxy",
+    "van",
+    "broad",
+    "directional"
+   ],
+   "desc": "Vehicle: small boxy white ambulance van with a broad red stripe along the sides and red and blue roof lights. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_ambulance.webp",
+   "w": 1870,
+   "h": 334,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 334,
+      "px": 123,
+      "py": 334
+     },
+     {
+      "x": 247,
+      "y": 0,
+      "w": 312,
+      "h": 334,
+      "px": 156,
+      "py": 334
+     },
+     {
+      "x": 561,
+      "y": 57,
+      "w": 375,
+      "h": 277,
+      "px": 188,
+      "py": 277
+     },
+     {
+      "x": 938,
+      "y": 4,
+      "w": 309,
+      "h": 330,
+      "px": 155,
+      "py": 330
+     },
+     {
+      "x": 1249,
+      "y": 6,
+      "w": 235,
+      "h": 328,
+      "px": 118,
+      "py": 328
+     }
+    ],
+    "top": [
+     {
+      "x": 1486,
+      "y": 68,
+      "w": 384,
+      "h": 266,
+      "px": 192,
+      "py": 133
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 334,
+      "px": 123,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.495,
+   "colors": [
+    "#f7e3cb",
+    "#d4bca6",
+    "#5a7488",
+    "#c84939",
+    "#695a54"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#7fb0ff"
+   },
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "medical",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_ambulance#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:27:20.352Z"
+}

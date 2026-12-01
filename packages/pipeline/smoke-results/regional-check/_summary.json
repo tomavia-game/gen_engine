@@ -1,0 +1,645 @@
+{
+ "at": "2026-12-01T22:33:58.658Z",
+ "runs": [
+  {
+   "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+   "ok": true,
+   "seconds": 80.8,
+   "usd": 0.7147,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 36.2,
+    "brief_extras": 5.8,
+    "encounters": 6.6,
+    "skeleton_fighters": 8.3,
+    "skeleton_regions": 10.6,
+    "skeleton_people": 12.1,
+    "skeleton_logic": 13,
+    "skeleton": 13,
+    "tables": 5.3,
+    "rules": 6.5,
+    "asset_match": 13.2,
+    "narrative": 15.3,
+    "comprehension": 1.3,
+    "verify_static": 2.9,
+    "verify_full": 8.2
+   },
+   "headline": {
+    "title": "Last Post at Mirefen",
+    "view": "top",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 19,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Mire Warden in the Sunken Chapel, then talk to Postmistress Bramble at the Post Office.",
+      "firstStep": "Talk to Postmistress Bramble in Post Hollow to get your letters.",
+      "where": "Post Office",
+      "confusing": "The title screen says the goal is to defeat The Mire Warden and then talk to Postmistress Bramble, but the quest log's step 2 asks you to bring the Letter for Moss to the Old Dock, and Bramble says to bring it to Moss's Dock Altar at the Old Dock in Reedlight Fen; it is unclear how the letter delivery relates to defeating the Warden."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "ok": true,
+   "seconds": 163.9,
+   "usd": 0.9406,
+   "axes": {
+    "genre": "metroidvania_lite",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "metroidvania_lite",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 33.9,
+    "brief_extras": 5.4,
+    "encounters": 9.3,
+    "skeleton_fighters": 9.8,
+    "skeleton_people": 10.5,
+    "skeleton_regions": 10.7,
+    "skeleton_logic": 11.7,
+    "skeleton": 11.7,
+    "asset_match": 4,
+    "tables": 4.1,
+    "rules": 6.1,
+    "narrative": 8.8,
+    "comprehension": 3,
+    "text_repair": 1.4,
+    "verify_static": 0.2,
+    "repair_skeleton": 45.4,
+    "verify_full": 71.5
+   },
+   "headline": {
+    "title": "Brassdeep",
+    "view": "side",
+    "regions": 1,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 0,
+    "quests": 1,
+    "dialogueNodes": 0,
+    "rules": 0,
+    "checklist": "6/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Regulator in the Heart Chamber and restart the Great Clock",
+      "firstStep": "Defeat the Boiler Knight in the Flooded Foundry",
+      "where": "Flooded Foundry",
+      "confusing": "The title screen names the Regulator in the Heart Chamber as the goal, but the quest log and Odile start with the Boiler Knight and 2 Mainsprings, and the screens never explain how those lead to the Regulator."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+   "ok": true,
+   "seconds": 180.4,
+   "usd": 0.324,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "mixed",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 92.6,
+    "brief_extras": 5.3,
+    "encounters": 6.6,
+    "skeleton_people": 9.7,
+    "skeleton_fighters": 9.7,
+    "skeleton_regions": 10.8,
+    "skeleton_logic": 18.1,
+    "skeleton": 18.1,
+    "asset_match": 4.5,
+    "tables": 4.7,
+    "rules": 5,
+    "narrative": 11.3,
+    "comprehension": 2.5,
+    "verify_static": 0.7,
+    "verify_full": 47.8
+   },
+   "headline": {
+    "title": "Last Ember",
+    "view": "side",
+    "regions": 2,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 1,
+    "quests": 1,
+    "dialogueNodes": 5,
+    "rules": 0,
+    "checklist": "6/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Frost Warden at Beacon Summit, then use the Great Beacon.",
+      "firstStep": "Talk to Old Wick at Old Wick's Hut.",
+      "where": "Old Wick's Hut",
+      "confusing": "Old Wick tells you to light the Torches with Spark Toss, but the screens never explain what Spark Toss is or how to get it."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a paper boat saves the books of a library that is slowly flooding",
+   "ok": true,
+   "seconds": 120.2,
+   "usd": 0.3465,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "close",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
+   "timings": {
+    "brief": 36.7,
+    "brief_extras": 5,
+    "encounters": 5.7,
+    "skeleton_fighters": 56.8,
+    "skeleton_people": 56.8,
+    "skeleton_regions": 56.8,
+    "skeleton_logic": 56.8,
+    "skeleton": 56.8,
+    "asset_match": 3.9,
+    "tables": 4.6,
+    "rules": 4.7,
+    "narrative": 10.5,
+    "comprehension": 3.2,
+    "verify_static": 0.1,
+    "verify_full": 8.2
+   },
+   "headline": {
+    "title": "Paper Boat, Rising Tide",
+    "view": "side",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 2,
+    "dialogueNodes": 14,
+    "rules": 5,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Gloomwater in the Great Drain, then use the Drain Plug to stop the flood.",
+      "firstStep": "Talk to Hazel at Hazel's Desk",
+      "where": "Hazel's Desk in the Reading Room",
+      "confusing": "The screens never say how to reach the Great Drain or where the Drain Plug is, and Gloomwater's location is not given."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+   "ok": true,
+   "seconds": 106.5,
+   "usd": 0.5093,
+   "axes": {
+    "genre": "dungeon_crawler",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "dungeon_crawler",
+     "combat": "mixed",
+     "structure": "town_and_dungeons",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35.5,
+    "brief_extras": 5.1,
+    "encounters": 6.8,
+    "skeleton_fighters": 9.5,
+    "skeleton_regions": 12.5,
+    "skeleton_people": 14.7,
+    "skeleton_logic": 18,
+    "skeleton": 18,
+    "rules": 4.3,
+    "asset_match": 4.9,
+    "tables": 8.9,
+    "narrative": 13.4,
+    "comprehension": 3.5,
+    "text_repair": 1.4,
+    "verify_static": 0.3,
+    "verify_full": 19.5,
+    "repair_skeleton": 21.7
+   },
+   "headline": {
+    "title": "Hoard Audit",
+    "view": "top",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 15,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Pocketfang in Counting Hall",
+      "firstStep": "Talk to Grizelda at the Audit Office",
+      "where": "Audit Office",
+      "confusing": "Grizelda says to find the Copper Key in the Coin Cellars and take the Vault Stairs from Ledgerton, but the screens never say how to reach the Coin Cellars or where the Vault Stairs are. Also, the quest log's step 1 is already talking to Grizelda, so it's unclear whether the Copper Key is needed before Counting Hall."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+   "ok": false,
+   "seconds": 135.9,
+   "usd": 1.1938,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "close",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "close",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Fogmaw in the Last Lighthouse and relight the Last Lamp.",
+      "firstStep": "Talk to Keeper Netta at Netta's Dock to start.",
+      "where": "Netta's Dock",
+      "confusing": "Keeper Netta's dialogue says to use the Pier Torch at Netta's Dock, while the map marker says Light the Pier Torch, and the Last Lamp and Sea Lantern are never explained relative to each other."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a twin-stick shooter where a tiny robot defends a greenhouse from bugs",
+   "ok": true,
+   "seconds": 100,
+   "usd": 0.3884,
+   "axes": {
+    "genre": "twin_stick_shooter",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "twin_stick_shooter",
+     "combat": "ranged",
+     "structure": "arena",
+     "progression": "level_ups",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 47.5,
+    "brief_extras": 5.6,
+    "skeleton_regions": 6.2,
+    "encounters": 7.5,
+    "skeleton_fighters": 9.3,
+    "skeleton_logic": 11,
+    "skeleton_people": 11.5,
+    "skeleton": 11.5,
+    "tables": 4.2,
+    "asset_match": 4.2,
+    "rules": 5.2,
+    "narrative": 6.8,
+    "comprehension": 2.5,
+    "verify_static": 0.1,
+    "repair_skeleton": 18.7,
+    "verify_full": 13.1
+   },
+   "headline": {
+    "title": "Bolt and Bloom",
+    "view": "top",
+    "regions": 2,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 7,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Locust Queen in the Great Greenhouse and save the Giant Sunflower",
+      "firstStep": "Talk to Gardener Fern",
+      "where": "Potting Table",
+      "confusing": "The opening lines say to talk to Gardener Fern at the Potting Table, but the quest log says to talk to Gardener Fern at Seedling Bench."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a boss rush against the four seasons",
+   "ok": true,
+   "seconds": 125.6,
+   "usd": 0.536,
+   "axes": {
+    "genre": "boss_rush",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "boss_rush",
+     "combat": "close",
+     "structure": "bosses",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 49.6,
+    "brief_extras": 5.1,
+    "skeleton_people": 8.5,
+    "skeleton_fighters": 9.1,
+    "skeleton_regions": 12.4,
+    "skeleton_logic": 14,
+    "skeleton": 14,
+    "tables": 4.3,
+    "rules": 4.6,
+    "encounters": 19.4,
+    "narrative": 12.7,
+    "comprehension": 1.9,
+    "verify_static": 0.6,
+    "verify_full": 31.7,
+    "asset_match": 32.8,
+    "repair_skeleton": 19.8
+   },
+   "headline": {
+    "title": "Four Crowns",
+    "view": "side",
+    "regions": 6,
+    "enemies": 4,
+    "bosses": 5,
+    "npcs": 3,
+    "quests": 1,
+    "dialogueNodes": 14,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Turning Year in Year's End after winning back 4 Season Crowns.",
+      "firstStep": "Talk to Dial at the Great Sundial in Solstice Gate.",
+      "where": "Solstice Gate",
+      "confusing": "The quest log's step 1 says to talk to Dial at the Solstice Gate, and the opening lines say Dial is at the Great Sundial, while Dial's own dialogue then sends you to the Bloom Garden door in the hub to face the Bloom Knight."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+   "ok": true,
+   "seconds": 111.3,
+   "usd": 0.3518,
+   "axes": {
+    "genre": "precision_platformer",
+    "view": "side",
+    "combat": "none",
+    "choice": {
+     "view": "side",
+     "genre": "precision_platformer",
+     "combat": "none",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "light",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "tough"
+    }
+   },
+   "timings": {
+    "brief": 30.2,
+    "brief_extras": 19,
+    "skeleton_fighters": 19,
+    "encounters": 19,
+    "skeleton_people": 19,
+    "skeleton_regions": 19,
+    "skeleton_logic": 19,
+    "skeleton": 19,
+    "asset_match": 2.6,
+    "tables": 4.4,
+    "rules": 4.4,
+    "narrative": 6.5,
+    "comprehension": 2,
+    "verify_static": 0.1,
+    "repair_skeleton": 16.2,
+    "verify_full": 31.7
+   },
+   "headline": {
+    "title": "Kindling Wings",
+    "view": "side",
+    "regions": 5,
+    "enemies": 4,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 7,
+    "rules": 5,
+    "checklist": "7/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Blaze in the Bell Tower, then reach the Open Skylight in the Bell Tower.",
+      "firstStep": "Start in Reading Room and talk to Pell at Pell's Desk.",
+      "where": "Reading Room",
+      "confusing": "The quest log lists step 2 (find the Swift Feather in the Ink Stacks) before the screens say how to get there from Pell's Desk, and it is unclear whether the Swift Feather is required to defeat The Blaze or only to double jump."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a cosy story adventure about a mole who runs a tiny post office under the hill",
+   "ok": true,
+   "seconds": 118,
+   "usd": 0.3744,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "none",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "none",
+     "structure": "town_and_dungeons",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
+   "timings": {
+    "brief": 40.8,
+    "brief_extras": 5.4,
+    "skeleton_fighters": 5.7,
+    "encounters": 6,
+    "skeleton_regions": 11.7,
+    "skeleton_people": 12.4,
+    "skeleton_logic": 17.9,
+    "skeleton": 17.9,
+    "asset_match": 3.3,
+    "tables": 4.8,
+    "rules": 5.2,
+    "narrative": 15.8,
+    "comprehension": 3.3,
+    "verify_static": 10.1,
+    "repair_skeleton": 7.8,
+    "verify_full": 19.8
+   },
+   "headline": {
+    "title": "Under the Hill Post",
+    "view": "top",
+    "regions": 4,
+    "enemies": 4,
+    "bosses": 0,
+    "npcs": 5,
+    "quests": 3,
+    "dialogueNodes": 18,
+    "rules": 5,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Deliver Grandpa Burr's Unsent Letter to Clover at Clover's Desk in the Old Sorting Hall and report back to Grandpa Burr.",
+      "firstStep": "Talk to Grandpa Burr at the Post Office",
+      "where": "Post Office",
+      "confusing": "Grandpa Burr says to talk to Wren at Wren's Nook in the Glowroot Tunnels, but also to get the Seed Parcel in town and bring it to Fern at the Old Oak first. The Seed Parcel is never explained, and the quest log's step order doesn't match what he says."
+     }
+    }
+   ]
+  }
+ ]
+}

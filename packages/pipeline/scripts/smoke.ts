@@ -12,7 +12,9 @@
  * also turns images on and writes the bundle and its generated assets to
  * examples/<dir name>/. A line "@env KEY=VALUE" sets an env
  * override for the prompts after it (e.g. "@env MODEL_TOP=anthropic:claude-opus-5-5"),
- * and "@out <name>" writes the results of the prompts after it to <results dir>/<name>/
+ * and "@out <name>" writes the results of the prompts after it to <results dir>/<name>/.
+ * "[mature] <prompt>" runs the prompt as if the creator ticked the 18+ box (it
+ * counts only when intake finds mature themes) and records meta.mature and themes.
  *
  * Every prompt also emits a GitHub annotation (notice or error) with its
  * headline numbers, so a run can be read from the check-run annotations.
@@ -36,6 +38,8 @@ interface Job {
   example?: string;
   /** Run intake only (genre and axis inference checks). */
   intakeOnly?: boolean;
+  /** "[mature]": the creator ticked the 18+ box. */
+  mature?: boolean;
   env: Record<string, string>;
   /** Sub-folder of the results dir ("@out <name>" line), so before-and-after batches do not overwrite each other. */
   out?: string;
@@ -48,7 +52,8 @@ function parseRequest(text: string): Job[] {
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     // "@probe [model]" is handled by the workflow's schema-probe step.
-    if (!line || line.startsWith("#") || line.startsWith("@probe")) continue;
+    // "@concurrency N" is read by the workflow and passed as this script's third argument.
+    if (!line || line.startsWith("#") || line.startsWith("@probe") || line.startsWith("@concurrency")) continue;
     if (line.startsWith("@out ")) {
       out = line.slice(5).trim().replace(/[^a-z0-9_-]/gi, "") || undefined;
       continue;
@@ -61,6 +66,10 @@ function parseRequest(text: string): Job[] {
     const ex = /^\[example\]\s*([a-z0-9_]+):\s*(.+)$/.exec(line);
     if (ex) {
       jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env }, out });
+      continue;
+    }
+    if (line.startsWith("[mature]")) {
+      jobs.push({ prompt: line.slice(8).trim(), images: false, mature: true, env: { ...env }, out });
       continue;
     }
     if (line.startsWith("[intake]")) {
@@ -113,7 +122,7 @@ async function runOne(job: Job, outDir: string) {
   const result: Record<string, unknown> = { prompt: job.prompt, images: job.images, env: job.env, startedAt: new Date(t0).toISOString() };
   try {
     const intake = await runIntakeWith(job.prompt, host, { meter: intakeMeter });
-    result.intake = { ok: intake.ok, refusal: intake.refusal, summary: intake.summary, questions: intake.questions, cost: intake.cost };
+    result.intake = { ok: intake.ok, refusal: intake.refusal, summary: intake.summary, questions: intake.questions, cost: intake.cost, ...(intake.mature ? { mature: intake.mature } : {}) };
     const st = intake.state as { axes?: Record<string, unknown>; choice?: Record<string, string> } | null;
     if (st?.axes) result.axes = { genre: st.axes.genre, view: st.axes.view, combat: st.axes.combat, choice: st.choice };
     if (job.intakeOnly) {
@@ -123,7 +132,7 @@ async function runOne(job: Job, outDir: string) {
       result.error = `refused: ${intake.refusal}`;
     } else {
       const { output, debug } = await runPipelineDetailed(
-        { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: {}, intake: intake.state, seed: 1234 },
+        { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: {}, intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) },
         host,
         { meter, log: (l) => console.log(`[${slug(job.prompt).slice(0, 24)}] ${l}`) },
       );
@@ -131,6 +140,7 @@ async function runOne(job: Job, outDir: string) {
       const errors = r.issues.filter((i) => i.severity === "error" && !i.fixed);
       const s = output.bundle.spec;
       result.ok = true;
+      if (job.mature) result.mature = { confirmed: !!(intake.mature?.length), meta: s.meta.mature ?? false, themes: s.meta.themes ?? [], gore: s.look.gore ?? false };
       result.headline = {
         title: s.meta.title, view: s.meta.view, regions: s.regions.length, enemies: s.enemies.length, bosses: s.bosses.length, npcs: s.npcs.length,
         quests: s.quests.length, dialogueNodes: s.dialogues.reduce((n, d) => n + d.nodes.length, 0), rules: s.rules.length,
@@ -149,6 +159,8 @@ async function runOne(job: Job, outDir: string) {
       result.text = debug.text;
       result.cost = output.cost;
       result.spec = s;
+      // The authoring sections (before the ladder changed anything), for scripts/replay.ts.
+      result.sections = debug.sections;
       result.slots = { resolved: Object.keys(output.bundle.assets.slots).length, generated: Object.values(output.bundle.assets.slots).filter((x) => x.url).length };
       if (job.example) {
         const dir = path.resolve(here, "../examples", job.example);
@@ -165,8 +177,9 @@ async function runOne(job: Job, outDir: string) {
     result.ok = false;
     result.error = String((err as Error)?.stack ?? err).slice(0, 3000);
     // A game that failed verification still has text worth reading.
-    const detail = (err as { detail?: { spec?: unknown; notes?: string[]; text?: unknown; ladder?: unknown; issues?: string[] } }).detail;
+    const detail = (err as { detail?: { spec?: unknown; notes?: string[]; text?: unknown; ladder?: unknown; issues?: string[]; sections?: unknown } }).detail;
     if (detail?.spec) result.spec = detail.spec;
+    if (detail?.sections) result.sections = detail.sections;
     if (detail?.ladder) result.failure = { ladder: detail.ladder, issues: detail.issues };
     if (detail?.notes) result.notes = detail.notes;
     if (detail?.text) result.text = detail.text;

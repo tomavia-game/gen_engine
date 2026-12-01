@@ -13,7 +13,7 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 
 ## Entry points
 
-`@gen/verify` (`src/index.ts`): `verify`, `createVerify`, `defaultStages`, `staticCheck`, `runStatic`, `DYNAMIC_STAGES`, `registerDynamicStage`, `CODES` (every issue code with severity and description), `checkText`, `evaluateChecklist`, `refSites`, `buildModel`, `search`.
+`@gen/verify` (`src/index.ts`): `verify`, `createVerify`, `defaultStages`, `staticCheck`, `runStatic`, `DYNAMIC_STAGES`, `registerDynamicStage`, `CODES` (every issue code with severity and description), `checkText`, `evaluateChecklist`, `refSites`, `buildModel`, `search`. Open worlds: `missionPlan`, `supplyEstimate`, `contentLimitHits`, `checkOpen` (see below).
 
 | Folder or file | Holds |
 |---|---|
@@ -21,6 +21,75 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 | `src/solver/` | Abstract progression model and search |
 | `src/dynamic/` | Bot (`bot.ts`, `brain.ts`, `combat.ts`, `nav-side.ts`, `nav-top.ts`), the playtest, inject and balance stages |
 | `src/codes.ts` | Issue codes |
+
+## Open worlds (V1)
+
+`src/open/` holds the open-world static checks (docs/OPENWORLD.md, "Static checks" and "Progression solver"). Every path is behind `spec.open`; a game without it gets exactly the issues it got before, plus `open.outside_open` if it carries open-world data.
+
+| File | Holds |
+|---|---|
+| `open/index.ts` | The passes `checkOpen` (before the search), `checkOpenProgress` (after it) and the re-exports |
+| `open/districts.ts` | Districts, start, home, special regions, seals (`open.seal_*`: only gates the generator can build) |
+| `open/missions.ts` | Givers, requirement loops, the finale, stage refs per objective type, timers, fail conditions |
+| `open/survival.ts` | Recipe inputs, stations, the tool ladder (`ladderItems`) |
+| `open/supply.ts` | `supplyEstimate(spec)`: pure, world-free abundance x free tiles x density against demand (W1 calls or mirrors it) |
+| `open/economy.ts` | Main-chain purchases against story money |
+| `open/plan.ts` | `missionPlan(spec)`: for each mission on the winning path, the state at its start and a ready `Injection` (V2) |
+| `open/limits.ts` | `contentLimitHits(text)` and the `text.limit` pass (every game) |
+| `open/model.ts`, `open/refs.ts`, `open/presence.ts` | The open part of the solver model, reference sites, enemies and sources the older checks count |
+
+Solver assumptions are documented at the top of `open/model.ts`.
+
+`open/integration.test.ts` takes both reference games end to end on the real engine: static verification with no errors, warnings or fixes; world generation and `checkOpenWorldAll` on seeds 1 to 5; every mission stage described and located on the generated world; a car can drive into every garage; 10,000 ticks of scripted play (walking the guide's route, fighting, taking a mission, driving, weapon keys, day and night) with nothing in the sim's log.
+
+`scripts/perf-open.ts` measures the sim's tick cost on the generated reference worlds (standing, walking, driving, day and night, wanted and not; CPU time after a warm-up): `node --import tsx packages/verify/scripts/perf-open.ts [fixture] [--ticks N]`, `CASE=wanted` to pick cases, `--cpu-prof` to profile.
+
+## Open-world playtests (V2)
+
+`src/dynamic/open/` plays open-world games (docs/OPENWORLD.md, "Playtest bots" and "Proving completable within the time budget"). The "playtest" stage calls `openPlaytestStage` (its one open-world line in `dynamic/playtest.ts`) instead of the regional full playthrough. It sets no main playthrough, so the inject and balance stages skip open worlds.
+
+- **Per-mission runs.** For each mission on the static solver's winning path (`missionPlan`), story missions and the finale first, then side missions and activities while the budget lasts: inject the plan's start (items, tools, flags, missions done, money, hour 10; plus renewable keys, see `startInjection`), put the bot beside the giver, take the offer and play until the mission passes, within `OPEN_CAPS` simulated seconds (240, finale 360). A story mission whose predecessor passed **continues from that run's end state** (mined seals, leftovers, placed stations carry over, as for a player); after a failure the next one starts from its injection, so one failure never hides the rest.
+- **Survival ladder.** In games with blocks the chain of story missions from the first mission is the ladder run: tiers (`ladderTools`: the tool items of each kind a tool gate asks for, up to that gate's tier; none when no tool gate is left) are timed as they are first held; cap 1,800 s. A ladder that runs out is an error only when a missing tool opens a gate between the start and the finale's district (`finaleGates`); otherwise a warning. `runLadder` plays it on its own from a fresh start (CLI).
+- **Mission starts** (`missionPlan`): what a playthrough would hold at each mission's start: finite items, one of each renewable tool, station, vehicle item, key or gated item (a crafted Sunkey), renewable items the path was handed (rewarded ammo), ammo as rounds where the game has an arsenal, and the seals of tool crossings into districts already reached (`Injection.seals`, cleared by the sim). Injected weapon items join the arsenal wheel. Leftover mined materials and placed stations are not predicted (the bot mines and places what it needs).
+- **Auto-balance** (`open/balance.ts`): the bot saves the sim as each boss appears (and saves again when it comes back for another attempt in clearly better health, after a respawn: balancing measures the fight a retrying person has, not an entry at a third of its health); a loaded save takes the loading sim's boss health and contact damage multipliers (keeping the health fraction), and a boss's damage multiplier also scales the minions it summons, so both multipliers act on every measurement. After the first seed's runs every boss met is balanced with the regional steering (`steerBoss` in `dynamic/balance.ts`: fights of 40 to 120 s costing 30 to 70 percent of the player's health), measured by the open bot from that save; the boss missions of that seed are finished again from the fight with the multipliers (`MissionRun.balanced`), later seeds play with them, and they go to `report.balance` (`GameBundle.balance`).
+- **Finale from home** (`VerifyOptions.finaleFromHome`, the pipeline's last rung only): a chained finale that gets stuck on the way (taking the mission, no headway, no path) is played again from its planned start at home and reported as `playtest.open_finale_home` (info).
+- **Budget.** `OPEN_BUDGET_MS` (60 s wall) for all runs of one verify call (balancing takes at most half of what is left); missions not reached are reported as `playtest.open_static_only` (info).
+- **Issues** (`codes.ts`, V2 section): `playtest.open_mission_stuck`, `_timeout`, `_failed` (failed again after one retry), `_lost` (two lost boss fights even after auto-balance; the path is the boss), `playtest.open_ladder`, `playtest.open_bot_error`. Messages name the mission, the stage, what the bot was doing, the district and position, and a shut crossing when one is in the way. Side missions and activities report as warnings.
+
+| File | Holds |
+|---|---|
+| `open/bot.ts` | `OpenBot`: the body (the regional `Bot` for stepping, events, combat, dialogue and shop modes) driven by its own loop: offer, failed (one retry), menu, sleep modes; goals; progress and softlock detection; boss-fight forward-model dodges; seal breakthrough |
+| `open/director.ts` | `guideGoal` (follow `state.guide`: talk, board, smash, mine, hunt, go, leave) and `missionDirector` (take the offer, then the guide, the bot's own skills where the guide has no single place, shopping before a boss) |
+| `open/nav.ts`, `window.ts`, `roads.ts` | On foot: road-graph A* for the long way (district-aware ends, no doubling back), grid A* in a 96-tile window over the live collision, string-pulled steering, stuck recovery |
+| `open/drive.ts` | Boarding (owned, parked, then traffic with `hotwire`), steering along the car route, easing off for sharp turns, turning round instead of backing along a route, reversing when stuck, getting out near targets, escaping pursuit (away from the pursuers along roads, avoiding dead ends) |
+| `open/chase.ts` | Chases: a car before a bike, the roads to where the target will be, then inside gun range behind it firing from the vehicle, or ramming without a gun (never on a bike) |
+| `open/balance.ts` | Auto-balance of open-world bosses from saved fights |
+| `open/survival.ts`, `skills.ts` | Gathering (nearest minable source with a reachable face), recipe trees, stations placed at home, building on a sparse grid around home (never walls itself in), seals |
+| `open/arms.ts` | Best wheel weapon that can fire; a shopping list (gun, rounds, heals) before boss stages |
+| `open/playtest.ts`, `ladder.ts`, `stage.ts` | Orchestration, the ladder, issues, the stage entry |
+
+**Fighting with guns** (`BotOptions.gunner`, open worlds only; the regional bot is unchanged): with a gun on the wheel the bot stands off at about two thirds of its range, keeps firing while a boss telegraphs, never backs off after a shot, and drops gunmen within 9 tiles before turning back to the boss. Before a boss stage it keeps its rounds (the best weapon that needs none is held on the way), buys a better melee weapon when it costs a tenth of its money or less, and buys heals to carry (`consumable`), never an instant heal at full health.
+
+**Getting about.** Road edges whose line crosses water or walls in the built map (a river with no bridge) cost 25 times their length for walkers and cars, so routes take them only when nothing else connects (the graph stays one component); hover vehicles route over water lanes and land alike. The walk window gives parked vehicles a high cost, the driver steers past one on its lane, and the walker keeps off exits other than the one it is heading for. A vehicle is wedged only when it barely moved in a second or is slow and not speeding up (a heavy van turning a corner is not). Drive and race objectives are driven (after a wedged ride the bot boards another, or the same after a few seconds); a long trip is worth walking up to 30 tiles to a ride; a chase prefers a car to a bike and both to a van or cart. A parked vehicle that blocks the way, or takes an interaction meant for a person in a nook beside it, is driven a few tiles off. Push-block puzzles in special regions are played with the regional push solver once the room's foes are down; a quest target on an exit is walked onto.
+
+**Survival stages.** A build stage that names no block (the sim counts any built block, light or station placed at its place) places what the bot holds, else the cheapest to make. Hunting ambushers walks up to the nearest hidden one; with no foe in sight and the guide silent, the bot goes to the nearest district whose enemy table has them. The mission's own counter moving (seconds survived, foes down) is progress. A closed door in the way is opened with Interact. On a road detour the straight distance may stay put for 45 s before it counts as no headway. A mission's cap grows by 60 s for its second survival work stage and each one after, up to the finale's 360 s.
+
+**City details (G5).** A walker's progress along a road route only moves forward (a route out to a junction and back down a parallel road no longer flips its aim between the two legs); road routes join the graph square onto a node's edge when that is cheaper (a car parked in the gap between two blocks reaches the street at the gap's end, not the junction behind a building); the driver pulls its look-ahead in while the corner cut crosses water, a wall or a fence; a parked car that takes the Interact press meant for a giver is driven off along its own axis (forward or back, whichever end points away, flipping when it does not move), the target car and no other; a box that does not lose health under the bot's swings or shots is approached from another side; before a boss, below 60% health, the bot rests at the nearest safehouse or bed (at most 90 s); in a sealed dungeon room with no foe in sight it walks up to a hidden one (an ambusher under water) so the room can be cleared.
+
+**Plan and real play** (`open/sources.ts`, `open.plan_unsourced`): every flag and gate key a mission start injects must have a source a player reaches by then (the sim sets flags only from switches, plates, altars, torches and campfires, while the solver credits any object carrying one), or the start is reported as an error.
+
+**Crafting.** A recipe's missing station is made and placed first, and its inputs and the recipe's are gathered in one trip (an anvil and the iron pick made at it share their ingots).
+
+**The survival ladder** gives no verdict when the chain was cut short without failing (a plan with no winning path, or story missions skipped for lack of time): the static errors and `playtest.open_static_only` say why.
+
+The bot acts only through inputs and UI commands and reads only what a player sees (state, the built world's map and blocks, the spec's names); it uses no sim internals.
+
+```bash
+pnpm --filter @gen/verify exec tsx scripts/open-playtest.ts open_saltmarrow 1 all --chain --log   # every mission, chained, with logs of failures (a .json spec, bundle or smoke result works too)
+pnpm --filter @gen/verify exec tsx scripts/open-playtest.ts open_sundered_vale 1 ladder            # the ladder alone from a fresh start
+pnpm --filter @gen/verify exec tsx scripts/open-verify.ts open_saltmarrow 1                         # full verify() and the bare tick cost
+GEN_OPEN_ACCEPTANCE=1 pnpm vitest run packages/verify/src/dynamic/open                              # also the long acceptance runs (seeds 1 to 5, both fixtures)
+```
 
 ## Commands
 

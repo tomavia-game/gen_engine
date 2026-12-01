@@ -46,6 +46,127 @@ A first-time player must always see the goal, the next step and which way to go.
 
 The HUD dev page (`node packages/runtime/dev-ui/build.mjs`, then open `packages/runtime/dev-ui/index.html`) has a scenario for each: `guide`, `marker`, `briefing`, `help`, `objective`, `dlgquest`, `hints`. `node packages/runtime/dev-ui/flows.cjs` drives them with keyboard, a fake gamepad and touch; `dev-ui/shoot.cjs` takes screenshots.
 
+## Open-world HUD and saves (U1)
+
+Games with `spec.open` (docs/OPENWORLD.md) get an extra layer, all in `src/ui/open/`; a game without `state.open` renders exactly the HUD above. Every word about what to do still comes from the sim (`QuestView.instruction`, `fails`, `timeLeft`, `MissionOfferView`, `OpenView.failed.why`); the HUD places it.
+
+| Piece | File | What it shows |
+|---|---|---|
+| Mission panel | `OpenHud.tsx` | Replaces the tracker: one active mission with its kind, title, step, the engine instruction, a timer (red under 15 s), race checkpoints or counts, its fail conditions, and the guide's **Next** line when something is in the way. With no mission, the next step and a pointer to the map. |
+| Minimap cluster | `OpenHud.tsx`, `Minimap.tsx` | Circular minimap (turns with `HudProps.view().yaw`, zooms out with speed), the district, the route chip (target and distance, the same straight-line distance as the on-screen marker), wanted stars with the escape fill and what to do, clock with the dusk warning, money with a rising +n, Map / Items or Crafting / Build / Weapons buttons. Bottom-left; top-left on touch. |
+| Gauges | `OpenHud.tsx` | Vehicle (speed, condition), current weapon (magazine, spare, reload ring; tap for the wheel), the build bar (block hotbar, and the reason when the ghost is red). |
+| Offer, failed, sleep | `MissionCards.tsx` | Mode `offer`: kind, giver, description, the first step and where, the reward, Accept / Not now. Mode `failed`: why, Retry (from the step's start) and Abandon, each explained. Mode `sleep`. |
+| Map | `MapScreen.tsx` | Menu `map`: drag, wheel or pinch to zoom, click or tap to set a waypoint; a list of the next step, missions on offer (with kind and district) and places found, which centres the map on focus and sets the waypoint on choose; legend; fog over unexplored chunks. |
+| Items and crafting | `BagScreen.tsx` | Menus `inventory` and `craft`: item grid with counts and a Place button for blocks; recipes by station (by hand, stations in reach, the rest), ready first, with "You need 2 more Stone" or "Needs a Furnace nearby", Make 1 / Make 5. |
+| Weapon wheel | `WeaponWheel.tsx` | Menu `weapons`. |
+| Title | `Title.tsx` | Continue (where and when it was saved) and New game, which asks first. |
+| Notices | `status.ts` | Mission passed (with the reward), checkpoints, discoveries, crafted items, weapon pickups, night and dawn, through the existing lanes. |
+
+Pure helpers have tests in `open/open.test.ts`: `geo.ts` (which map to show, the explored bitset, the road route by A*, chunk pixels), `markers.ts` (icon, colour and legend name per marker), `missions.ts`, `crafting.ts`, `status.ts`. The map ground is drawn from one cached canvas per 32-tile chunk (`mapdraw.ts`), rebuilt only for chunks the player's edits touch.
+
+Controls come from the input layer ("Open worlds" below): it turns the map, crafting, bag and build keys into UI commands, and the HUD names them with `controlLabel(action, kind, view, input.profile)` (glyphs, hint tokens such as `{map}`, `{reload}`, `{build}` in open-world games, and the What now? list from `openControlGroups`). The HUD itself only opens the weapon wheel when Next is held (V or RB, `open/keys.tsx`). On touch it draws the input layer's `touchLayout` (`open/OpenTouch.tsx`: the foot layout's extras, the drive layout with Brake, Drift, Get out and Horn, the build layout with Place, Mine and tap-to-target) and its top row beside the minimap.
+
+**Saves** (`player/saves.ts`): on the sim's `save` event the shell writes a `SaveGame` to local storage under `gen:save:<game id>` (`GamePlayerProps.gameId`, else a slug of the title), keeping the previous one as `:backup`, and adds a "Saved" toast when the write worked. A save whose `specHash` or `seed` differs from the running game is never loaded. Storage that is missing, blocked or full only means no saves. `HudProps.saves` gives the title screen Continue.
+
+Dev page scenarios (`?state=ow_city`, `ow_offer`, `ow_drive`, `ow_race`, `ow_failed`, `ow_wheel`, `ow_map`, `ow_passed`, `ow_interior`, `ow_dusk`, `ow_craft`, `ow_items`, `ow_build`, `ow_sleep`, `ow_title`; `&game=city|survival`) run on hand-built worlds (`dev-ui/openWorld.ts`) and mock states (`dev-ui/openMocks.ts`), reading input through `readFrame` as the shell does. `node packages/runtime/dev-ui/flows-open.cjs` drives them by keyboard, gamepad and touch. `open/live.test.ts` runs the HUD on the real sim core (S1) and its test world.
+## Open worlds (docs/OPENWORLD.md, work package R2)
+
+Everything here applies only to games with `spec.open`; every other game keeps its bindings, sounds and renderer exactly.
+
+### Input
+
+The shell calls `readFrame` (`src/input/camera.ts`) once per sim tick instead of `input.read`. For open worlds it switches the input to the **open binding profile** (`src/input/openBindings.ts`: every classic key keeps its meaning, the open world adds keys), rotates movement and stick aim from camera space into world space by `renderer.view().yaw` (clockwise from north, so "up" always walks away from the camera), sets `InputFrame.cursor` to the world point under the mouse (or the cell tapped in build mode), aims the mouse at that point, resolves menu keys into UI commands against the state (`resolveIntent`), and hands the camera-turn input to `renderer.turnCamera` when the renderer has one.
+
+**Driving.** The vehicle model steers toward the world direction of `moveX/moveY`, length as throttle, more than 135 degrees behind meaning reverse. A stick (pad or touch) already says that after the camera rotation: point where to go. Keys and the pad triggers are an optional extra mode (`src/input/drive.ts`): W/RT accelerate along the heading, S/LT brake and then reverse, A/D or the stick steer up to 60 degrees off the nose (tail swings toward the steer side in reverse), steering with no pedal coasts a rolling vehicle. Both produce the same kind of world vector, so they mean the same in the north-up 2D view and behind the 3D chase camera. While driving, RT and LT are pedals and never fire.
+
+| Action | Keyboard and mouse | Gamepad | Touch |
+|---|---|---|---|
+| Move (on foot) | WASD or arrows, camera-relative | Left stick (d-pad does not walk) | Left stick |
+| Aim | Mouse (world point under it) | Right stick (twin-stick games) | Right stick (twin-stick games) |
+| Fire / attack | LMB, J | X, RT | Attack button |
+| Secondary, mine | RMB, K | LT | Secondary button; Mine in build layout |
+| Special (thrown) | L, Q, middle mouse | Y | Special button |
+| Sprint, dodge | Shift, Space | B | Dash button |
+| Talk, use, get in and out | E | A | Context button; Get out while driving |
+| Quick item | F | D-pad down | Item button |
+| Reload | R | D-pad left | Reload button |
+| Next / previous weapon (or block in build mode) | Wheel down / up, V | RB / LB | Swap (foot), Next / Prev (build) |
+| Weapon wheel | Hold V | Hold RB | |
+| Pick weapon or block | 1 to 9 | | |
+| Map | M | Back (View) | Map (top row) |
+| Crafting, or bag without recipes | C | D-pad up | Craft / Bag (top row) |
+| Bag | I | | |
+| Build mode on and off | B | D-pad right | Build / Done |
+| Build target | Mouse | Cell in front | Tap the cell |
+| Accelerate | W | RT (or push the stick) | Push the steering stick |
+| Brake, reverse | S | LT | Brake button (hold) |
+| Steer | A, D | Left stick | Steering stick (point where to go) |
+| Handbrake | Space | B | Drift button |
+| Horn | G | Right stick click | Horn button |
+| Turn the 3D camera | Z, X | Right stick (when it does not aim) | |
+| Pause | Esc, P | Start | Pause |
+| What now? | H (Tab stays with the HUD) | Left stick click | ? |
+
+The horn rides on the `Jump` bit, which the top-view sim does not otherwise use; on foot `readFrame` clears it. Touch layouts are data (`src/input/touch.ts`: foot, drive and build, with slot positions, bits, drive controls and intents); the HUD draws them through `GameInput.touch` (`tap`, `drive`, `intent` are new). The controls list for "What now?" is `openControlGroups` (`src/input/reference.ts`), grouped On foot, Driving, Building, Menus, current situation first; glyphs and hint tokens for the new actions come from `controlLabel(action, kind, view, input.profile)`.
+
+### Audio
+
+Every open-world event has a sound (`src/audio/sfx/openSounds.ts`, mapping in `sfx/mapping.ts`): vehicle enter, exit, wreck, horn, siren on and off, skid; crashes by speed; wanted up and down; crimes; gunshots for guns with ammo (enemy guns too in arsenal games), automatic and spray guns, weapon switch, reload, reloaded, empty; cash in and out; reputation; mission offer, start, pass, fail, retry; race gates and finish; dawn, day, dusk and night; discoveries; saves; mining hits, breaks and placing by block material (`sfx/materials.ts`); crafting; pickups of tools, blocks, materials, ammo, keys and blueprints. Continuous sounds follow state (`src/audio/open/loops.ts`): the engine of the vehicle driven (through the gears, voiced per vehicle kind), the nearest siren panned and faded by distance, crickets outdoors at night.
+
+### 2D renderer
+
+`src/render2d/open/` draws an area with `open`: chunk render textures (32 px per tile, 20 on low quality, at most 16 or 9 resident) for ground, roads with markings, sidewalks, water, cliffs, flat blocks and buildings (roof, south facade strip, cast shadow); trees, plants, stations, lamps and decor streamed per chunk as sorted sprites; vehicles from the `top` frame rotated by heading or a drawn top-down fallback in the look's paint; night from `clock.sun` with lamps, lit windows and headlights. Library textures are used when a slot resolves (`terrain:<biome>:road|sidewalk|facade|roof`, `block:<id>`, `vehicle:<id>`); otherwise flat deliberate fallbacks. `open/mock.ts` is a hand-built world and state for tests and the harness:
+
+```bash
+pnpm --filter @gen/runtime exec tsx scripts/open2d-assets.ts      # resolve library art for the open fixtures
+scripts/heavy.sh --browser node packages/runtime/scripts/open2d-shots.mjs --out /tmp/open2d
+```
+
+## Open worlds in 3D (`src/render3d/open/`)
+
+`Renderer3D` hands an area with `open` (docs/OPENWORLD.md) to `OpenWorld3D`; every other area renders exactly as before.
+
+| Module | Does |
+|---|---|
+| `OpenWorld3D.ts` | Orchestrates: streaming, day and night, vehicles, pedestrians, edits, lamps, cutaway, POI fronts, build ghost |
+| `streamer.ts` | Chunks within the draw radius (96 tiles high, 64 low), nearest first, one build per frame in a 3 ms slice, released beyond radius plus a chunk (keeps about 40) |
+| `chunk.ts` | One chunk's geometry as arrays (its culling box covers the buildings that reach into neighbouring chunks, whose ground leaves their tiles to them): smooth ground with elevation, water beds and surfaces, cliffs, buildings (plinth, storeys, cornice, parapet and roof boxes, or a hipped roof on low buildings outside the city centre, `roofRise`; a floor inside for the cutaway), block cubes, lane paint and zebra crossings. One draw for the opaque part, one for water |
+| `heights.ts` | Ground height on tile corners from `OpenArea.elev`; entities, shadows, particles and telegraphs stand on it |
+| `layers.ts`, `fallbackArt.ts` | Every surface in one texture array (256 px high, 128 low). Procedural asphalt, pavers, paint, facades with a window grid, roofs, rock and block faces until art loads; art replaces a layer only when its roles name the part. Library facades fill a whole layer once (two tiles of wall, so 128 px per tile on high, 64 on low) and the shader repeats them |
+| `glass.ts` | Where a library facade's windows are, found once when the art loads (wall colour by median, cells far from it, curtain walls inverted, majority filter, implausible shares rejected) and written into the layer's alpha; facades without windows (sheds, siding the detector cannot separate) never light |
+| `worldMaterial.ts` | Lambert patched for the texture array (both faces), decal cut-out, glowing blocks, the see-through hole in buildings in front of the player. Night windows by facade kind (`glass.ts` alpha): punched windows one per bay per storey; towers (seven storeys or more, facade kind 1.4) dark glass with a few whole floors lit, split into panes, and a faint sheen on the rest; art with no glass found lights a window rhythm of its own on homes and shops (facade kind 1.25, `litWithoutGlass` in `chunk.ts`) and stays dark on works, sheds and the harbour. The cutaway: walls discarded above the cut, a pale cap along the cut edge, darker inner faces, a plank floor shaded toward the walls. Water: depth from the shore distance the chunk writes into `aUvw.x` (shallow, lighter and see-through by the bank with lapping foam; deep and dark four tiles out), ripples, drifting streaks, fresnel and glint |
+| `cutaway.ts` | Buildings between the camera and the player (segments from feet, head and both sides to the camera against each building's box) drop to a low rim and grow back when the view clears; the start heading is the clearest of eight, preferring to look at the building the player starts beside |
+| `crowd.ts` | `DynCards`: moving cards in per-texture instanced batches refilled each frame; `Peds3` draws pedestrians with it (walk cycle, facing, hurt flash by tint, shadow). Vehicles with directional art use the same batches, so a crowd costs one draw per look |
+| `poiFronts.ts` | A POI that is a building wears its set piece (`landmark:<id>`, else `poi:<kind>:<biome>`) flat on the wall with the door, lit a little at night, and opens with the see-through hole when it stands between the camera and the player; POIs in the open keep their card (at most 4.2 tiles tall) |
+| `gates.ts`, `gatePlan.ts` | Locked crossings (`planGates`: gate doors from `spawns`, a lifting bridge when the door sits over a channel; seal walls as connected seal blocks). A raised bridge draws two striped leaves up, open water between quays in its gap (`ChunkEnv.gap`) and red lamps blinking on its posts; every locked crossing has a padlock beacon 4.2 tiles up, drawn over buildings so it shows from a distance, and a pulsing light on the ground. Open (door entity open, its flag set, or three seal tiles broken) the leaves come down, the gap is road again and the beacon goes out. The HUD marks the same crossings on the minimap and map (`ui/open/locks.ts`, icon `locked`) |
+| `daynight.ts`, `sky.ts` | `state.open.clock.hour` to sky, sun and moon, fog, hemisphere and key light, street lamps, windows and headlights |
+| `vehicles.ts`, `vehicleModel.ts` | Directional billboards (5 drawn frames, 3 mirrored, chosen from heading against camera yaw) when `vehicle:<id>` has `frames.dir`; otherwise low-poly models in the vehicle's colour with glass, wheels, lights and siren bars. Light pools, siren flashes, wrecks burn |
+| `glows.ts` | One instanced additive batch for lamp halos, headlights and ground light pools |
+| `orbitCam.ts` | Orbit camera: pitch 50 on foot, 40 driving, trails the vehicle heading, pulls back with speed, stays 2.5 tiles above the ground behind it; `Renderer.view().yaw` reports it; `turnCamera(rate)` takes the held input (-1..1, 2.2 rad/s), `turnCameraBy(rad)` a drag |
+| `build.ts` | Ghost block at `BuildView` (green or red), crack shells on mined blocks that shake on each hit, a progress ring above the block (never hidden by it) and chips from each hit |
+
+Art (docs/ASSETS.md, "Open-world art"): directional sheets are scaled by their shared frame scale with `tiles` as the vehicle's length; wrecks draw from `vehicle:_wreck_car|heavy|bike`; square facade art (one storey per tile) is repeated every two tiles of wall and lights its windows on its glass mask; `marking` strips tile along the centre lines; stations are cubes until their prop loads, then cards; street lights take the lamp from a light slot's pool (signs, clocks and vending machines stand in for one light in seven). `OpenWorld3D.artReady` resolves when that art has loaded.
+
+On-screen extent of the orbit camera (`scripts/view-extent.ts`, ground at the focus height, farthest visible ground point from the player): on foot 27 tiles at 16:9, 31 on a phone held sideways (19.5:9), 28 upright (9:19.5, where the camera pulls back); driving at 22 tiles per second 68, 76 and 63. It turns with the camera, so anything that must happen off screen should use a radius, not a fixed box.
+
+**Renderer choice and fallback** (`player/controller.ts`, `player/deps.ts`): open worlds draw in 3D unless WebGL2 is missing or the device reports under 2 GB (`chooseRenderer`), the host forces one (`GamePlayerProps.renderer`), or the player chose 2D in the pause menu (Graphics: 3D or 2D, remembered on the device as `gx.renderer`; `HudProps.graphics`). An automatic 3D choice is watched for its first 120 frames after ten of warm-up (`SlowFrameWatch`, frame-to-frame time): over 30 ms on average the shell switches to the 2D open-world renderer and shows one line, "3D was running slowly here, so the game switched to 2D", with Back to 3D. A switch keeps the sim, input, audio and HUD; only the canvas and renderer change, and the new renderer opens on the area the sim is in. A 3D renderer that fails to start plays in 2D the same way. The shell also follows an area change that came without its event (a loaded save, an injection).
+
+**Camera control in the shell**: Z and X (or the right stick when it does not aim) turn the camera at 2.2 rad/s; a right-button drag turns it by 0.0065 rad per pixel (the right button waits 110 ms or 6 px of sideways movement to tell a drag from Secondary, and a click still counts once). Movement and stick aim are rotated by `view().yaw`; the minimap turns by the same yaw. On touch the camera turns only by recentring behind the walk.
+
+Dev harness and checks for open worlds:
+
+```bash
+npx tsx packages/runtime/scripts/build-open3d.ts      # bundles in dev/dist/open3d (real buildWorld when it makes open areas, else dev/openMock.ts)
+scripts/heavy.sh --browser node packages/runtime/scripts/shots-open3d.mjs --out /tmp/open-shots   # screenshots and perf counters
+scripts/heavy.sh --browser node packages/runtime/scripts/open-shell.mjs --game open_saltmarrow --seed 1 --out /tmp/shell   # the real shell: real world, sim and HUD
+npx tsx packages/runtime/scripts/view-extent.ts                                                     # ground the camera shows per aspect
+npx tsx packages/runtime/scripts/open-preview.ts /tmp/open-preview                                  # top-down PPM of the worlds
+```
+
+Harness query (`dev/harnessOpen.html`): `game=open_saltmarrow|open_sundered_vale`, `hour=`, `sweep=<hours per second>`, `drive=1`, `chase=1`, `build=1`, `yaw=<degrees>`, `quality=low`, `perf=<frames>`, `sim=1` (real sim instead of `dev/openState.ts`), `crowd=<n>` (n extra pedestrians and cars in the state the renderer draws, never the sim's, to measure the renderer at the sim's entity cap), `at=<x,y>` and `veh=<id>` (with `sim=1`: put the player there, in a vehicle). `OPEN_SEED=<n> npx tsx scripts/build-open3d.ts` writes another seed's world as `<game>_s<n>`.
+
+`scripts/open-shell.mjs` mounts the real `<GamePlayer>` (`dev/player.html?bundle=../open3d/<game>&seed=<n>&renderer=3d`) and plays it by keyboard: the start, a check that "up" walks away from the camera at four headings, a minute of walking to the guide's target steered by turning the camera, dusk and night, driving along a road and at night (city), an interior entered through its door. With `--beats` it plays the first ten minutes of docs/OPENWORLD.md instead (`scripts/open-beats.mjs`): the title and intro, walking to the giver along the road route, the offer card and accepting, then for the city the target, getting into the van, the wanted stars and pursuit (driving by W, A, D and S along the road graph), losing the stars, delivering, the map; for the vale chopping the guided tree (a tap of the attack key per swing), crafting, build mode green and red, torches, the dusk warning, night and sleeping in a placed bed, the map; then night where the player stands (and downtown and the suburbs in the city), and every locked crossing near and from 22 tiles. Each beat is recorded in the report as reached or not with what the state showed. `--touch` with a phone size (`--size 390x844` or `844x390`) emulates touch and switches the HUD to its touch layout. It waits on sim ticks and renderer counters, never the clock, and writes `<game>_s<seed>_report.json` with the counters at each shot. `renderer=auto` shows the slow-frame fallback (software GL is always slow).
+
 ## Gotchas
 
 - `shots`, `player-check` and `dev-audio/render.mjs` launch headless Chromium through Playwright, which is not a dependency of this repo; it resolves from the machine's global `NODE_PATH`. Run only one at a time (memory). WebGL runs on SwiftShader there, so frame times are not representative of real devices.

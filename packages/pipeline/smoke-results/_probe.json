@@ -1,6 +1,6 @@
 {
  "model": "claude-sonnet-5-5",
- "at": "2026-12-01T05:58:49.905Z",
+ "at": "2026-12-01T14:41:35.184Z",
  "results": [
   {
    "name": "skeleton.player",
@@ -53,7 +53,7 @@
   {
    "name": "skeleton.regions",
    "size": 29,
-   "chars": 2445,
+   "chars": 2531,
    "ok": true
   },
   {
@@ -65,7 +65,7 @@
   {
    "name": "skeleton.quests",
    "size": 31,
-   "chars": 2537,
+   "chars": 2766,
    "ok": true
   },
   {
@@ -109,26 +109,26 @@
   {
    "name": "skeleton[regions]",
    "size": 30,
-   "chars": 2505,
+   "chars": 2591,
    "ok": true
   },
   {
    "name": "skeleton[regions] loose2",
    "size": 30,
-   "chars": 2527,
+   "chars": 2613,
    "ok": true
   },
   {
    "name": "skeleton[logic]",
    "size": 74,
-   "chars": 6000,
+   "chars": 6229,
    "ok": false,
    "error": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of stric"
   },
   {
    "name": "skeleton[logic] loose2",
    "size": 74,
-   "chars": 5987,
+   "chars": 6216,
    "ok": false,
    "error": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of stric"
   },
@@ -185,25 +185,25 @@
   {
    "name": "skeleton[logic_quests]",
    "size": 38,
-   "chars": 2985,
+   "chars": 3214,
    "ok": true
   },
   {
    "name": "skeleton[logic_quests] loose2",
    "size": 38,
-   "chars": 2982,
+   "chars": 3211,
    "ok": true
   },
   {
    "name": "skeleton[logic_quests_objects]",
    "size": 54,
-   "chars": 4290,
+   "chars": 4519,
    "ok": true
   },
   {
    "name": "skeleton[logic_quests_objects] loose2",
    "size": 54,
-   "chars": 4286,
+   "chars": 4515,
    "ok": true
   },
   {
@@ -221,63 +221,63 @@
   {
    "name": "skeleton[logic_quests_rules]",
    "size": 58,
-   "chars": 4695,
+   "chars": 4924,
    "ok": true
   },
   {
    "name": "skeleton[logic_quests_rules] loose2",
    "size": 58,
-   "chars": 4683,
+   "chars": 4912,
    "ok": true
   },
   {
    "name": "skeleton[regions_objects]",
    "size": 46,
-   "chars": 3810,
+   "chars": 3896,
    "ok": true
   },
   {
    "name": "skeleton[regions_objects] loose2",
    "size": 46,
-   "chars": 3831,
+   "chars": 3917,
    "ok": true
   },
   {
    "name": "skeleton full",
    "size": 199,
-   "chars": 14533,
+   "chars": 14848,
    "ok": false,
    "error": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of stric"
   },
   {
    "name": "intake",
-   "size": 41,
-   "chars": 5488,
+   "size": 43,
+   "chars": 6327,
    "ok": true
   },
   {
    "name": "brief",
    "size": 71,
-   "chars": 7622,
+   "chars": 7674,
    "ok": false,
    "error": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of stric"
   },
   {
    "name": "narrative",
    "size": 45,
-   "chars": 3584,
+   "chars": 3682,
    "ok": true
   },
   {
    "name": "encounters",
    "size": 56,
-   "chars": 4205,
+   "chars": 4261,
    "ok": true
   },
   {
    "name": "tables",
-   "size": 29,
-   "chars": 2928,
+   "size": 26,
+   "chars": 3068,
    "ok": true
   },
   {
@@ -290,6 +290,66 @@
    "name": "visual",
    "size": 11,
    "chars": 725,
+   "ok": true
+  },
+  {
+   "name": "open.brief_open",
+   "size": 42,
+   "chars": 4295,
+   "ok": true
+  },
+  {
+   "name": "open.sandbox",
+   "size": 48,
+   "chars": 3010,
+   "ok": true
+  },
+  {
+   "name": "open.crafting",
+   "size": 42,
+   "chars": 2583,
+   "ok": true
+  },
+  {
+   "name": "open.missions",
+   "size": 44,
+   "chars": 4159,
+   "ok": true
+  },
+  {
+   "name": "open.skeleton[logic]",
+   "size": 24,
+   "chars": 1949,
+   "ok": true
+  },
+  {
+   "name": "open.skeleton[regions]",
+   "size": 30,
+   "chars": 2765,
+   "ok": true
+  },
+  {
+   "name": "open.skeleton[fighters]",
+   "size": 61,
+   "chars": 3895,
+   "ok": true
+  },
+  {
+   "name": "open.skeleton[people]",
+   "size": 37,
+   "chars": 2445,
+   "ok": true
+  },
+  {
+   "name": "open.brief core",
+   "size": 62,
+   "chars": 6507,
+   "ok": true
+  },
+  {
+   "name": "open.encounters",
+   "size": 57,
+   "chars": 4322,
    "ok": true
   }
  ]

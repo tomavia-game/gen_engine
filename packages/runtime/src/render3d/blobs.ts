@@ -7,13 +7,14 @@ import * as THREE from "three";
 const VERT = /* glsl */ `
 attribute vec4 aBlob;   // x, y (sim tiles), radius x, radius y
 attribute float aAlpha;
+attribute float aLift;
 varying vec2 vUv;
 varying float vA;
 uniform float uLift;
 void main() {
   vUv = uv;
   vA = aAlpha;
-  vec3 p = vec3(aBlob.x + (uv.x - 0.5) * 2.0 * aBlob.z, uLift, aBlob.y + (0.5 - uv.y) * 2.0 * aBlob.w);
+  vec3 p = vec3(aBlob.x + (uv.x - 0.5) * 2.0 * aBlob.z, uLift + aLift, aBlob.y + (0.5 - uv.y) * 2.0 * aBlob.w);
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }`;
 
@@ -33,6 +34,9 @@ export class BlobLayer {
   private geo: THREE.InstancedBufferGeometry;
   private blob: Float32Array;
   private alpha: Float32Array;
+  private lift: Float32Array;
+  /** Ground height lookup for open worlds with elevation. */
+  ground: ((x: number, y: number) => number) | null = null;
   private n = 0;
   readonly mat: THREE.ShaderMaterial;
 
@@ -44,8 +48,10 @@ export class BlobLayer {
     this.geo.setAttribute("uv", base.getAttribute("uv"));
     this.blob = new Float32Array(cap * 4);
     this.alpha = new Float32Array(cap);
+    this.lift = new Float32Array(cap);
     this.geo.setAttribute("aBlob", new THREE.InstancedBufferAttribute(this.blob, 4).setUsage(THREE.DynamicDrawUsage));
     this.geo.setAttribute("aAlpha", new THREE.InstancedBufferAttribute(this.alpha, 1).setUsage(THREE.DynamicDrawUsage));
+    this.geo.setAttribute("aLift", new THREE.InstancedBufferAttribute(this.lift, 1).setUsage(THREE.DynamicDrawUsage));
     this.geo.instanceCount = 0;
     this.mat = new THREE.ShaderMaterial({
       vertexShader: VERT,
@@ -70,6 +76,7 @@ export class BlobLayer {
     if (this.n >= this.cap || a <= 0.003) return;
     this.blob.set([x, y, rx, ry], this.n * 4);
     this.alpha[this.n] = a;
+    this.lift[this.n] = this.ground ? this.ground(x, y) : 0;
     this.n++;
   }
 
@@ -77,6 +84,7 @@ export class BlobLayer {
     this.geo.instanceCount = this.n;
     (this.geo.getAttribute("aBlob") as THREE.InstancedBufferAttribute).needsUpdate = true;
     (this.geo.getAttribute("aAlpha") as THREE.InstancedBufferAttribute).needsUpdate = true;
+    (this.geo.getAttribute("aLift") as THREE.InstancedBufferAttribute).needsUpdate = true;
   }
 
   dispose(): void {

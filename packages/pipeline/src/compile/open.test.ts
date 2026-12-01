@@ -1,0 +1,507 @@
+import { describe, expect, it } from "vitest";
+import { OPEN_FIXTURES, REGIONAL_FIXTURES } from "@gen/spec/fixtures";
+import { ECONOMY, parseSpec, type Block, type GameSpec } from "@gen/spec";
+import { IdTable } from "./ids";
+import { recipeOutput } from "./open/tables";
+import { compile, type Authoring } from "./compile";
+import { settleRecipeInputs, settleStages } from "./open/missions";
+import { breakToolCycles } from "./open/closure";
+import { decompile } from "./decompile";
+import { collectRefs, refExists } from "./refs";
+import { arbitrary, schemaSize } from "../schema/builder";
+import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema } from "../authoring/open";
+import { briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
+import { rng } from "../util/text";
+import { firstLook, renderFirstLook, truthOf } from "../text/comprehension";
+import { stepPhrase } from "../text/templates";
+
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+const fromFixture = (spec: GameSpec): Authoring => {
+  const d = decompile(spec);
+  return { seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, open: d.open };
+};
+/** Stages as authored, without the time_out compile adds to every timed stage (docs/OPENWORLD.md). */
+const stagesOf = (q: GameSpec["quests"][number]) =>
+  q.stages.map((s) => ({ objective: s.objective, begin: s.begin, timer: s.timer, fail: (s.fail ?? []).filter((f) => f.kind !== "time_out" || !s.timer), then: s.then }));
+
+describe("open-world round trip", () => {
+  for (const [name, spec] of Object.entries(OPEN_FIXTURES)) {
+    it(`${name}: decompile -> compile keeps the open world`, () => {
+      const { spec: out, repairs } = compile(fromFixture(spec));
+      expect(out.open).toEqual(spec.open);
+      expect(out.meta.render).toBe("3d");
+      expect(out.lose.death).toBe("respawn");
+      for (const k of ["vehicles", "factions", "peds", "blocks", "recipes"] as const) expect(out[k], k).toEqual(spec[k]);
+      expect(out.regions.map((r) => [r.id, r.layout, r.district, r.landmarks, r.enemies])).toEqual(spec.regions.map((r) => [r.id, r.layout, r.district, r.landmarks, r.enemies]));
+      expect(out.items.map((i) => [i.id, i.kind, i.ref, i.n])).toEqual(spec.items.map((i) => [i.id, i.kind, i.ref, i.n]));
+      expect(out.weapons.map((w) => [w.id, w.kind, w.ammo, w.mag])).toEqual(spec.weapons.map((w) => [w.id, w.kind, w.ammo, w.mag]));
+      expect(out.enemies.map((e) => e.faction)).toEqual(spec.enemies.map((e) => e.faction));
+      expect(out.npcs.map((n) => [n.id, n.faction, n.shop])).toEqual(spec.npcs.map((n) => [n.id, n.faction, n.shop]));
+      expect(out.quests.map((q) => q.id)).toEqual(spec.quests.map((q) => q.id));
+      for (const q of spec.quests) {
+        const got = out.quests.find((x) => x.id === q.id)!;
+        expect(got.mission, q.id).toEqual(q.mission);
+        expect([got.main, got.auto], q.id).toEqual([q.main, q.auto]);
+        expect(stagesOf(got), q.id).toEqual(stagesOf(q));
+        expect(got.rewards, q.id).toEqual(q.rewards);
+      }
+      expect(out.win).toEqual(spec.win);
+      expect(out.rules).toEqual(spec.rules);
+      expect(out.objects).toEqual(spec.objects);
+      // Well-formed input needs no structural repairs.
+      expect(repairs.filter((r) => /dropped|unreachable|could never|open world:|tool gate|became the finale|cycle|filled/.test(r))).toEqual([]);
+    });
+  }
+
+  it("keeps every regional game exactly as before (no open block, 2D)", () => {
+    for (const spec of Object.values(REGIONAL_FIXTURES)) {
+      const d = decompile(spec);
+      expect(d.open).toBeUndefined();
+      const out = compile({ seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables }).spec;
+      expect(out.open).toBeUndefined();
+      expect(out.vehicles).toBeUndefined();
+      expect(out.meta.render).toBe("2d");
+    }
+  });
+});
+
+describe("open-world compile fills what the design says code owns", () => {
+  const city = () => fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+  const survival = () => fromFixture(OPEN_FIXTURES.open_sundered_vale!);
+
+  it("chains story missions, keeps one finale and wins by it", () => {
+    const a = city();
+    for (const m of a.open!.missions!.missions) m.requires = [];
+    const fin = a.open!.missions!.missions.find((m) => m.kind === "finale")!;
+    fin.kind = "story";
+    const { spec } = compile(a);
+    const story = spec.quests.filter((q) => q.mission?.kind === "story");
+    for (let i = 1; i < story.length; i++) expect(story[i]!.mission!.requires.map((g) => g.ref)).toEqual([story[i - 1]!.id]);
+    const finales = spec.quests.filter((q) => q.mission?.kind === "finale");
+    expect(finales).toHaveLength(1);
+    expect(spec.win).toMatchObject({ kind: "quest", ref: finales[0]!.id });
+    for (const q of spec.quests.filter((x) => x.mission?.kind === "activity")) expect(q.mission!.requires.map((g) => g.ref)).toEqual([story[0]!.id]);
+  });
+
+  it("keeps timers only on route objectives, with a time_out fail, and adds the begin actions objectives need", () => {
+    const a = survival();
+    a.open!.missions!.missions[0]!.stages[0]!.timer = 3; // gather: no timer
+    const c = city();
+    const steal = c.open!.missions!.missions[0]!.stages[0]!;
+    steal.begin = { do: "", ref: "", n: 0, at: "", text: "" };
+    steal.timer = 2;
+    const s = compile(a).spec;
+    expect(s.quests[0]!.stages[0]!.timer).toBeUndefined();
+    const cs = compile(c).spec;
+    const st = cs.quests[0]!.stages[0]!;
+    expect(st.timer).toBe(2);
+    expect(st.fail!.some((f) => f.kind === "time_out")).toBe(true);
+    expect(st.begin!.some((b) => b.do === "spawn_vehicle" && b.ref === "courier_van")).toBe(true);
+  });
+
+  it("creates the home landmark, district settings and points of interest when the settings stage failed", () => {
+    const a = city();
+    a.open = { ...a.open!, briefOpen: null };
+    const { spec } = compile(a);
+    expect(spec.open!.home).toBeTruthy();
+    const start = spec.regions.find((r) => r.id === spec.start)!;
+    expect(start.landmarks.find((l) => l.id === spec.open!.home)!.poi).toBe("safehouse");
+    for (const r of spec.regions.filter((x) => x.layout === "top_open")) {
+      expect(r.district, r.id).toBeDefined();
+      for (const l of r.landmarks) expect(l.poi, l.id).toBeDefined();
+    }
+    expect(spec.open!.wanted.faction).toBe("harbor_watch");
+    expect(spec.open!.startVehicle).toBe("scooter");
+  });
+
+  it("a recipe whose output names a block makes that block's placing item, not a similar material", () => {
+    // From a real run: the model wrote the block id "wood_wall" as the output; by name it is nearest the material "wood".
+    const item = new IdTable("item");
+    for (const [id, name] of [["wood", "Wood"], ["wooden_wall", "Wooden Wall"]]) item.add(id, name);
+    const block = new IdTable("block");
+    block.add("wood_wall", "Wood Wall");
+    const ctx = { t: { item, block } } as unknown as Parameters<typeof recipeOutput>[0];
+    const blocks = [{ id: "wood_wall", item: "wooden_wall" }] as Block[];
+    expect(recipeOutput(ctx, blocks, "wood_wall")).toBe("wooden_wall");
+    expect(recipeOutput(ctx, blocks, "Wood")).toBe("wood");
+    expect(recipeOutput(ctx, blocks, "wooden wall")).toBe("wooden_wall");
+  });
+
+  it("a recipe named for a block nothing makes, written with a material as its output, makes the block's item", () => {
+    // From a real run: "make_wood_wall" made "wood", so the shelter mission could not be built.
+    const a = survival();
+    a.open!.crafting!.recipes.find((x) => x.item === "plank_wall_item")!.item = "oak_log";
+    const { spec, repairs } = compile(a);
+    expect(spec.recipes!.filter((x) => x.item === "plank_wall_item")).toHaveLength(1);
+    expect(repairs.some((r) => /plank_wall: made oak_log, but it is named for the plank_wall block/.test(r)), repairs.join("\n")).toBe(true);
+  });
+
+  it("closes the survival ladder: stations, tool items with recipes, seals and abundance", () => {
+    const a = survival();
+    const cr = a.open!.crafting!;
+    cr.recipes = cr.recipes.filter((r) => r.item !== "iron_pick" && r.item !== "furnace_item");
+    cr.blocks = cr.blocks.filter((b) => b.kind !== "seal");
+    cr.blocks.find((b) => b.id === "iron_rock")!.abundance = 0;
+    const { spec, repairs } = compile(a);
+    const blocks = spec.blocks!;
+    expect(blocks.some((b) => b.kind === "seal" && b.tool === "pick" && b.tier === 2)).toBe(true);
+    expect(blocks.some((b) => b.kind === "seal" && b.tool === "pick" && b.tier === 3)).toBe(true);
+    expect(spec.recipes!.some((r) => r.item === "iron_pick")).toBe(true);
+    expect(spec.recipes!.some((r) => r.item === "furnace_item")).toBe(true);
+    expect(blocks.find((b) => b.id === "iron_rock")!.abundance).toBeGreaterThanOrEqual(2);
+    // The tool gates stay: the ladder is solvable in code.
+    expect(spec.regions.find((r) => r.id === "stonebarrow")!.connections.filter((c) => c.gate?.kind === "tool")).toHaveLength(2);
+    expect(repairs.some((r) => /gate removed/.test(r))).toBe(false);
+  });
+
+  it("writes shop prices as tiers and sells ammo with every gun", () => {
+    const a = city();
+    const dix = a.skeleton!.npcs!.find((n) => n.id === "dix_halloran")!;
+    dix.shop = [{ item: "shotgun_item", price: 3 }];
+    const { spec } = compile(a);
+    const shop = spec.npcs.find((n) => n.id === "dix_halloran")!.shop;
+    expect(shop[0]).toEqual({ item: "shotgun_item", price: ECONOMY.price[3] });
+    expect(shop.some((s) => s.item === "shells")).toBe(true);
+  });
+
+  it("a heal sold in a shop is the carried kind (used when hurt), not used up on purchase", () => {
+    const a = city();
+    const med = a.skeleton!.items!.find((i) => i.id === "medkit")!;
+    med.kind = "heal";
+    const { spec, repairs } = compile(a);
+    expect(spec.items.find((i) => i.id === "medkit")!.kind).toBe("consumable");
+    expect(repairs.some((r) => /medkit: a heal sold in a shop/.test(r))).toBe(true);
+  });
+
+  it("a block a build stage asks for gets the item that places it, and a source for that item", () => {
+    // Written as a material with the block's name (a recipe makes it): that item places the block.
+    const a = survival();
+    const bed = a.skeleton!.items!.find((i) => i.id === "bed_item")!;
+    bed.kind = "material";
+    bed.ref = "";
+    let spec = compile(a).spec;
+    expect(spec.items.find((i) => i.id === "bed_item")).toMatchObject({ kind: "block", ref: "bed" });
+    expect(spec.blocks!.find((b) => b.id === "bed")!.item).toBe("bed_item");
+    // No item at all: one is made, crafted from the material the block is named after.
+    const b = survival();
+    b.skeleton!.items = b.skeleton!.items!.filter((i) => i.id !== "plank_wall_item");
+    b.open!.crafting!.recipes = b.open!.crafting!.recipes.filter((r) => r.item !== "plank_wall_item");
+    spec = compile(b).spec;
+    const placer = spec.items.find((i) => i.kind === "block" && i.ref === "plank_wall")!;
+    expect(placer).toBeTruthy();
+    const r = spec.recipes!.find((x) => x.item === placer.id)!;
+    expect(r.inputs[0]!.item).toBe("plank");
+  });
+
+  it("fills law ranks from members by toughness", () => {
+    const a = city();
+    a.open!.sandbox!.factions.find((f) => f.kind === "law")!.ranks = [];
+    const law = compile(a).spec.factions!.find((f) => f.kind === "law")!;
+    expect(law.ranks.map((r) => r.stars)).toEqual([1, 2, 3, 4, 5]);
+    expect(law.ranks[0]!.enemy).toBe("watch_officer");
+    expect(law.ranks[4]!.vehicle).toBeTruthy();
+  });
+
+  it("reads objectives that name a block: chopping a tree gathers its drop, breaking a seal enters the district", () => {
+    const a = survival();
+    const ms = a.open!.missions!.missions;
+    Object.assign(ms[0]!.stages[0]!, { type: "destroy", ref: "oak_tree", n: 3 });
+    a.open!.crafting!.blocks.find((b) => b.id === "delve_seal")!.regions = ["deepdelve"];
+    Object.assign(ms[3]!.stages[0]!, { type: "destroy", ref: "Ironroot Seal", n: 1 });
+    const { spec } = compile(a);
+    expect(spec.quests[0]!.stages[0]!.objective).toEqual({ type: "gather", ref: "oak_log", to: "", n: 3 });
+    expect(spec.quests[3]!.stages[0]!.objective).toEqual({ type: "reach", ref: "deepdelve", to: "", n: 1 });
+    expect(spec.objects.some((o) => o.id.startsWith("oak_tree"))).toBe(false);
+  });
+
+  it("gathers what blocks drop: a loose name never turns into a tool", () => {
+    const a = survival();
+    Object.assign(a.open!.missions!.missions[3]!.stages[1]!, { type: "gather", ref: "iron", n: 6 });
+    const { spec } = compile(a);
+    expect(spec.quests[3]!.stages[1]!.objective).toEqual({ type: "gather", ref: "iron_ore", to: "", n: 6 });
+  });
+
+  it("repairs world-shape issues in code: seal kinds, rep gates at home, one crossing per seal", () => {
+    const a = city();
+    const regs = a.skeleton!.regions!;
+    const old = regs.find((r) => r.id === "old_quarter")!;
+    old.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "rep", ref: "brass_gulls", n: 30 };
+    regs.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!.gate = { kind: "items", ref: "chits", n: 5 };
+    // A second gated way into the Cinder Yards, from the Glass Mile.
+    regs.find((r) => r.id === "glass_mile")!.connections.push({ to: "cinder_yards", gate: { kind: "flag", ref: "bridge_down", n: 0 } });
+    const { spec, repairs } = compile(a);
+    const conn = (from: string, to: string) => spec.regions.find((r) => r.id === from)!.connections.find((c) => c.to === to);
+    expect(conn("old_quarter", "palm_heights")!.gate).toBeUndefined();
+    expect(conn("harbor_row", "cinder_yards")!.gate!.kind).toBe("quest");
+    expect(conn("glass_mile", "cinder_yards")).toBeUndefined();
+    expect(repairs.some((r) => /sealed from several/.test(r))).toBe(true);
+  });
+
+  it("creates destroy targets a mission names when the objects part did not write them", () => {
+    const a = city();
+    a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
+    const { spec } = compile(a);
+    expect(spec.objects.filter((o) => o.id.startsWith("relay_box_"))).toHaveLength(3);
+  });
+
+  it("a destroy stage asking for more targets than exist gets copies of the one written", () => {
+    const a = city();
+    a.skeleton!.objects = a.skeleton!.objects!.filter((o) => o.id !== "relay_box_b" && o.id !== "relay_box_c");
+    const relays = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    relays.stages[0]!.ref = "relay_box_a";
+    const { spec, repairs } = compile(a);
+    const st = spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.objective;
+    const n = spec.objects.filter((o) => o.id === st.ref || o.id.startsWith(`${st.ref}_`)).length;
+    expect(n).toBeGreaterThanOrEqual(st.n);
+    expect(repairs.some((r) => /added 2 more/.test(r))).toBe(true);
+  });
+
+  it("a recipe input nothing gives is dropped by the enemy named after it, or leaves the recipe", () => {
+    const base = { player: { items: [] }, npcs: [], quests: [], objects: [], bosses: [], regions: [] } as unknown as Parameters<typeof settleRecipeInputs>[0];
+    const s = {
+      ...base,
+      enemies: [{ id: "snow_wolf", name: "Snow Wolf", drops: [{ item: "ice_shards", chance: 0.4 }] }],
+      blocks: [{ id: "pine", abundance: 3, drops: [{ item: "pine_log", n: 1 }] }],
+      recipes: [
+        { id: "r_fur_coat", item: "fur_coat", n: 1, inputs: [{ item: "wolf_fur", n: 4 }, { item: "pine_log", n: 3 }], station: "", known: true },
+        { id: "r_charm", item: "charm", n: 1, inputs: [{ item: "moon_dust", n: 2 }, { item: "pine_log", n: 1 }], station: "", known: true },
+        { id: "r_idol", item: "idol", n: 1, inputs: [{ item: "star_glass", n: 2 }], station: "", known: true },
+      ],
+    } as unknown as Parameters<typeof settleRecipeInputs>[0];
+    const fixes: string[] = [];
+    settleRecipeInputs(s, (m) => fixes.push(m));
+    expect(s.enemies[0]!.drops).toContainEqual({ item: "wolf_fur", chance: 1 });
+    expect(s.recipes![0]!.inputs.map((x) => x.item)).toEqual(["wolf_fur", "pine_log"]);
+    expect(s.recipes![1]!.inputs.map((x) => x.item)).toEqual(["pine_log"]);
+    expect(s.recipes![2]!.inputs).toEqual([{ item: "pine_log", n: 2 }]);
+    expect(fixes).toHaveLength(3);
+    // Nothing to do when every input has a source.
+    settleRecipeInputs(s, (m) => fixes.push(m));
+    expect(fixes).toHaveLength(3);
+  });
+
+  it("no circular tool requirements: a log only the first axe chops, for the first axe, is chopped by hand", () => {
+    const s = {
+      start: "hollow", player: { items: [] }, npcs: [], quests: [],
+      items: [{ id: "iron_hatchet", name: "Iron Hatchet", kind: "tool", ref: "axe", n: 1 }, { id: "stone_pick", name: "Stone Pick", kind: "tool", ref: "pick", n: 1 }],
+      blocks: [
+        { id: "blackbark_tree", kind: "tree", tool: "axe", tier: 1, abundance: 3, drops: [{ item: "log", n: 1 }], regions: ["hollow"] },
+        { id: "granite", kind: "rock", tool: "pick", tier: 1, abundance: 3, drops: [{ item: "stone", n: 1 }], regions: ["hollow"] },
+        { id: "workbench", kind: "station", tool: "axe", tier: 0, abundance: 0, drops: [], item: "workbench_item", regions: [] },
+      ],
+      recipes: [
+        { id: "r_bench", item: "workbench_item", n: 1, inputs: [{ item: "log", n: 4 }], station: "" },
+        { id: "r_hatchet", item: "iron_hatchet", n: 1, inputs: [{ item: "log", n: 2 }], station: "workbench" },
+        { id: "r_pick", item: "stone_pick", n: 1, inputs: [{ item: "log", n: 1 }], station: "workbench" },
+      ],
+    } as unknown as Parameters<typeof breakToolCycles>[0];
+    const fixes = breakToolCycles(s);
+    expect(s.blocks!.find((b) => b.id === "blackbark_tree")!.tier).toBe(0);
+    // The pick is made from logs: its own rock stays at its tier.
+    expect(s.blocks!.find((b) => b.id === "granite")!.tier).toBe(1);
+    expect(fixes).toHaveLength(1);
+    expect(breakToolCycles(s)).toEqual([]);
+  });
+
+  it("stages V1 would reject are repaired at the stage: impossible fails dropped, a yield given, dead stages dropped", () => {
+    const s = {
+      player: { items: [] }, objects: [], enemies: [], bosses: [],
+      npcs: [{ id: "rosa", region: "dry_wells" }, { id: "cady", region: "dry_wells" }],
+      regions: [{ id: "dry_wells", landmarks: [{ id: "old_mine" }] }, { id: "ridge", landmarks: [] }],
+      factions: [],
+      dialogues: [],
+      blocks: [
+        { id: "granite", kind: "rock", abundance: 3, drops: [{ item: "stone", n: 1 }], regions: ["ridge"] },
+        { id: "copper_vein", kind: "ore", abundance: 2, drops: [{ item: "copper", n: 1 }], regions: ["dry_wells"] },
+      ],
+      recipes: [],
+      quests: [
+        { id: "m5", mission: { kind: "story", giver: "cady", at: "" }, stages: [
+          { text: "", objective: { type: "reach", ref: "old_mine", to: "", n: 1 }, fail: [{ kind: "npc_dies", ref: "rosa", n: 0 }, { kind: "time_out", ref: "", n: 0 }] },
+          { text: "", objective: { type: "escort", ref: "rosa", to: "old_mine", n: 1 }, fail: [{ kind: "npc_dies", ref: "rosa", n: 0 }] },
+        ] },
+        { id: "m6", mission: { kind: "story", giver: "cady", at: "" }, stages: [
+          { text: "", objective: { type: "gather", ref: "glacier_ore", to: "", n: 3 } },
+          { text: "", objective: { type: "craft", ref: "lantern", to: "", n: 1 } },
+        ] },
+        { id: "m4", mission: { kind: "story", giver: "", at: "old_mine" }, stages: [{ text: "", objective: { type: "choice", ref: "ledger_choice_made", to: "", n: 1 } }] },
+      ],
+    } as unknown as Parameters<typeof settleStages>[0];
+    const fixes: string[] = [];
+    settleStages(s, (m) => fixes.push(m));
+    const [m5, m6, m4] = s.quests;
+    // Rosa dying cannot fail the stage before she joins; a time_out with no timer cannot happen. The escort keeps its own.
+    expect(m5!.stages[0]!.fail).toBeUndefined();
+    expect(m5!.stages[1]!.fail).toEqual([{ kind: "npc_dies", ref: "rosa", n: 0 }]);
+    // Nothing yields glacier ore: the ore of the giver's district does now. Nothing makes a lantern: that stage goes.
+    expect(s.blocks!.find((b) => b.id === "copper_vein")!.drops).toContainEqual({ item: "glacier_ore", n: 1 });
+    expect(m6!.stages.map((x) => x.objective.type)).toEqual(["gather"]);
+    // A lone choice nobody can be asked: reaching the mission's place.
+    expect(m4!.stages[0]!.objective).toMatchObject({ type: "reach", ref: "old_mine" });
+    expect(fixes).toHaveLength(4);
+  });
+
+  it("what the main chain must have can be had: put down what nothing gives, price low what only shops sell", () => {
+    // A deliver stage for an item nothing gives: it is put down at the giver's place when the stage begins.
+    const a = city();
+    const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
+    m3.stages = m3.stages.filter((st) => st.type !== "collect");
+    for (const st of m3.stages) st.then = [];
+    let res = compile(a);
+    const deliver = res.spec.quests.find((q) => q.id === "m3_runner")!.stages.find((st) => st.objective.type === "deliver")!;
+    expect(deliver.begin?.some((b) => b.do === "spawn_item" && b.ref === "ledger")).toBe(true);
+    expect(res.repairs.some((r) => /nothing gave ledger/.test(r))).toBe(true);
+    // A key only a shop sells, which a gate needs: the lowest price tier.
+    const b = city();
+    b.skeleton!.npcs!.find((n) => n.id === "dix_halloran")!.shop!.push({ item: "racer_title", price: 4 });
+    const conn = b.skeleton!.regions!.find((r) => r.id === "glass_mile")!.connections!.find((c) => c.to === "nightjar_tower")!;
+    conn.gate = { kind: "key", ref: "racer_title", n: 1 };
+    res = compile(b);
+    for (const n of res.spec.npcs) for (const x of n.shop) if (x.item === "racer_title") expect(x.price).toBe(ECONOMY.price[1]);
+  });
+
+  it("a first stage that talks to the mission's own giver is dropped (accepting the offer was that talk)", () => {
+    const a = city();
+    const m2 = a.open!.missions!.missions.find((m) => m.id === "m2_hot_cargo")!;
+    m2.stages.unshift({ ...m2.stages[0]!, text: "Talk to Rook at Rook's Garage", type: "talk", ref: "rook_tamsin", to: "", n: 1, timer: 0, fail: "", failRef: "", begin: { do: "", ref: "", n: 0, at: "", text: "" }, then: [] });
+    const { spec, repairs } = compile(a);
+    const q = spec.quests.find((x) => x.id === "m2_hot_cargo")!;
+    expect(q.stages[0]!.objective.type).toBe("collect");
+    expect(q.stages).toHaveLength(3);
+    expect(repairs.some((r) => /m2_hot_cargo: its first stage asked to talk to its own giver/.test(r))).toBe(true);
+  });
+
+  it("a choice stage no dialogue offers becomes a talk with the giver", () => {
+    const a = city();
+    const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
+    m3.stages.push({ ...m3.stages[m3.stages.length - 1]!, text: "Choose who gets the ledger", type: "choice", ref: "chose_police", to: "", n: 1 });
+    const { spec, repairs } = compile(a);
+    const st = spec.quests.find((q) => q.id === "m3_runner")!.stages.at(-1)!;
+    expect(st.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
+    expect(repairs.some((r) => /no dialogue offers the choice chose_police/.test(r))).toBe(true);
+  });
+
+  it("a gate nothing opens gets its opener from the mission before the first that needs the way, or goes", () => {
+    const a = city();
+    const m5 = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    m5.rewards = m5.rewards.filter((r) => r.ref !== "tower_open");
+    let res = compile(a);
+    expect(res.spec.quests.find((q) => q.id === "m5_relays")!.rewards.some((r) => r.do === "set_flag" && r.ref === "tower_open")).toBe(true);
+    expect(res.repairs.some((r) => /nothing gave flag tower_open; mission m5_relays now does/.test(r))).toBe(true);
+    // A gate in front of the first mission's own district: nothing can come before it, so it is removed.
+    const b = city();
+    const oq = b.skeleton!.regions!.find((r) => r.id === "old_quarter")!;
+    oq.connections!.find((c) => c.to === "harbor_row")!.gate = { kind: "flag", ref: "harbor_pass", n: 1 };
+    res = compile(b);
+    expect(res.spec.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "harbor_row")!.gate).toBeUndefined();
+  });
+
+  it("a timed destroy stage keeps its timer only with its targets together", () => {
+    // Spread over one district: gathered at the first one's place, timer kept.
+    const a = city();
+    a.skeleton!.objects!.find((o) => o.id === "relay_box_b")!.at = "cinder_gate";
+    let { spec } = compile(a);
+    expect(spec.objects.filter((o) => o.id.startsWith("relay_box_")).map((o) => o.at)).toEqual(["relay_yard", "relay_yard", "relay_yard"]);
+    expect(spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.timer).toBe(2);
+    // In two districts: the stage loses its timer.
+    const b = city();
+    Object.assign(b.skeleton!.objects!.find((o) => o.id === "relay_box_c")!, { region: "harbor_row", at: "pier_four" });
+    spec = compile(b).spec;
+    const st = spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!;
+    expect(st.timer).toBeUndefined();
+    expect((st.fail ?? []).some((f) => f.kind === "time_out")).toBe(false);
+  });
+
+  it("route, build and escort objectives end in the open districts", () => {
+    const c = city();
+    const fin = c.open!.missions!.missions.find((m) => m.kind === "finale")!;
+    fin.stages[0] = { ...fin.stages[0]!, type: "drive", ref: "", to: "queen_office", n: 1, timer: 2 };
+    const witness = c.open!.missions!.missions.find((m) => m.id === "m4_witness")!;
+    c.open!.briefOpen!.places.find((p) => p.landmark === "larkspur_house")!.interior = true;
+    const cs = compile(c).spec;
+    const s0 = cs.quests.find((q) => q.mission?.kind === "finale")!.stages[0]!;
+    expect(s0.objective).toMatchObject({ type: "reach", ref: "nightjar_tower" });
+    expect(s0.timer).toBeUndefined();
+    expect(cs.regions.flatMap((r) => r.landmarks).find((l) => l.id === "larkspur_house")!.interior).toBe(false);
+    void witness;
+    const v = survival();
+    const q2 = v.open!.missions!.missions.find((m) => m.id === "q2_shelter")!;
+    q2.stages[0]!.to = "spire_gate";
+    const vs = compile(v).spec;
+    const spire = vs.regions.find((r) => r.landmarks.some((l) => l.id === "spire_gate"))!;
+    if (spire.layout !== "top_open") expect(vs.quests.find((q) => q.id === "q2_shelter")!.stages[0]!.objective.to).toBe("");
+  });
+});
+
+describe("open-world text", () => {
+  it("starts the comprehension check at the first mission's marker and giver", () => {
+    const spec = OPEN_FIXTURES.open_saltmarrow!;
+    const t = truthOf(spec);
+    expect(t.firstStep).toBe("Talk to Rook at Rook's Garage");
+    const look = firstLook(spec);
+    expect(look.quest).toBeNull();
+    expect(look.marker).toContain("Wheels of Your Own");
+    expect(renderFirstLook(look)).toContain("Guide line");
+  });
+
+  it("describes every new objective with its target and place", () => {
+    for (const spec of Object.values(OPEN_FIXTURES)) {
+      for (const q of spec.quests) for (const st of q.stages) expect(stepPhrase(spec, st.objective), `${q.id} ${st.objective.type}`).not.toBe("Press on");
+    }
+    const city = OPEN_FIXTURES.open_saltmarrow!;
+    expect(stepPhrase(city, city.quests[0]!.stages[0]!.objective)).toBe("Steal the Courier Van and drive it to Rook's Garage in the Old Quarter");
+    const vale = OPEN_FIXTURES.open_sundered_vale!;
+    expect(stepPhrase(vale, vale.quests[0]!.stages[0]!.objective)).toBe("Gather 3 Oak Logs in Greenhollow");
+  });
+});
+
+describe("open-world authoring", () => {
+  it("every new section stays under the strict-decoding node limit", () => {
+    for (const [n, s] of [["briefOpen", briefOpenSchema()], ["sandbox", sandboxSchema()], ["crafting", craftingSchema()], ["missions", missionsSchema()]] as const) {
+      expect(schemaSize(s.json), n).toBeLessThanOrEqual(50);
+    }
+  });
+
+  it("compiles any in-schema open-world authoring into a valid spec without dangling references", () => {
+    const pool = [
+      ...Object.values(OPEN_FIXTURES).flatMap((s) => [...s.regions.map((r) => r.id), ...s.items.map((i) => i.id), ...(s.vehicles ?? []).map((v) => v.id), ...(s.blocks ?? []).map((b) => b.id), ...s.npcs.map((n) => n.id), ...s.quests.map((q) => q.id), ...s.regions.flatMap((r) => r.landmarks.map((l) => l.id))]),
+      "pick", "axe", "the old docks", "", "x",
+    ];
+    for (let seed = 1; seed <= 16; seed++) {
+      const r = rng(seed * 7919);
+      const family = (["city", "survival", "both", "core"] as const)[seed % 4]!;
+      const base = decompile(seed % 2 ? OPEN_FIXTURES.open_saltmarrow! : OPEN_FIXTURES.open_sundered_vale!);
+      const a: Authoring = {
+        seed,
+        axes: base.axes,
+        brief: arbitrary(briefSchema("top", true).json, r, pool) as Authoring["brief"],
+        skeleton: arbitrary(skeletonSchema("top", true).json, r, pool) as Authoring["skeleton"],
+        narrative: arbitrary(narrativeSchema().json, r, pool) as Authoring["narrative"],
+        encounters: arbitrary(encountersSchema(true).json, r, pool) as Authoring["encounters"],
+        tables: arbitrary(tablesSchema().json, r, pool) as Authoring["tables"],
+        open: {
+          family,
+          briefOpen: seed % 5 === 0 ? null : (arbitrary(briefOpenSchema().json, r, pool) as never),
+          sandbox: arbitrary(sandboxSchema().json, r, pool) as never,
+          crafting: arbitrary(craftingSchema().json, r, pool) as never,
+          missions: seed % 7 === 0 ? null : (arbitrary(missionsSchema().json, r, pool) as never),
+        },
+      };
+      let spec: GameSpec;
+      try {
+        spec = compile(clone(a)).spec;
+      } catch (e) {
+        throw new Error(`seed ${seed} (${family}): ${(e as Error).message.slice(0, 2000)}`);
+      }
+      expect(() => parseSpec(spec)).not.toThrow();
+      expect(spec.open?.family).toBe(family);
+      expect(spec.regions.find((x) => x.id === spec.start)!.layout).toBe("top_open");
+      const dangling = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
+      expect(dangling, `seed ${seed} (${family})`).toEqual([]);
+      expect(spec.quests.filter((q) => q.mission?.kind === "finale").length, `seed ${seed}`).toBeLessThanOrEqual(1);
+      for (const q of spec.quests) for (const st of q.stages) {
+        if (st.timer) expect(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"], `seed ${seed} ${q.id}`).toContain(st.objective.type);
+      }
+    }
+  });
+});

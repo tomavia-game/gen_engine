@@ -18,6 +18,10 @@ import {
   isGameKey, type Dir, type NavAction,
 } from "./bindings";
 import { EMPTY_PAD, type PadState } from "./gamepad";
+import {
+  OPEN_KEY_BUTTONS, OPEN_KEY_INTENTS, OPEN_KEY_TURN, OPEN_MOUSE_BUTTONS, OPEN_PAD_INTENTS, WHEEL_TUNING,
+  type BindingProfile, type DriveControl, type OpenIntent,
+} from "./openBindings";
 import { clampUnit, type Vec } from "./stick";
 
 export type InputMode = "game" | "menu";
@@ -26,7 +30,42 @@ export interface CoreOptions {
   view: View;
   twinStick: boolean;
   initialKind?: InputKind;
+  /** "open" for games with spec.open (openBindings.ts); "classic" otherwise. */
+  profile?: BindingProfile;
 }
+
+/**
+ * Raw device state the open-world layer (`camera.ts`, `drive.ts`) needs beyond the
+ * merged frame: which device steers, the triggers, the camera-turn input.
+ */
+export interface RawControls {
+  /** Keyboard direction axes, -1..1 each, before normalisation (y: -1 is W or Up). */
+  keyX: number;
+  keyY: number;
+  /** Gamepad left stick after its dead zone, and the analog triggers 0..1. */
+  padMove: Vec;
+  lt: number;
+  rt: number;
+  /** Right stick after its dead zone (aim, or camera turn when nothing aims with it). */
+  padAim: Vec;
+  /** Touch steering stick and the driving buttons of the touch layout. */
+  touchMove: Vec;
+  touchBrake: boolean;
+  /** Camera turn from keys (Z, X), -1..1. */
+  turnKeys: number;
+  /** Open profile: horizontal right-button mouse drag since the last call, CSS pixels (turns the 3D camera). */
+  dragTurn: number;
+}
+
+/**
+ * Right-button drag in the open profile turns the 3D camera. The right button is also
+ * Secondary (mining, the off-hand), so its press waits: moving the mouse sideways by
+ * `startPx` first makes it a drag; holding still for `holdMs` (or a click) makes it the button.
+ */
+export const DRAG_TURN = { startPx: 6, holdMs: 110 } as const;
+
+/** Most open-world intents a burst of key presses can queue. */
+const INTENT_QUEUE_MAX = 4;
 
 /** Every button bit; the default relevance before the HUD narrows it. */
 export const ALL_BUTTONS = Object.values(Button).reduce((a, b) => a | b, 0);
@@ -73,10 +112,148 @@ export class InputCore {
   /** Buttons pressed since the last read, so a tap shorter than a tick still registers. */
   private tapped = 0;
 
+  // open world
+  private _profile: BindingProfile = "classic";
+  private intents: OpenIntent[] = [];
+  private turnKeys: { code: string; dir: number }[] = [];
+  private wheelAcc = 0;
+  private lastWheelAt = Number.NEGATIVE_INFINITY;
+  private lastWheelEvent = Number.NEGATIVE_INFINITY;
+  private touchBrake = false;
+  private touchTapAt: Vec | null = null;
+  private driving = false;
+  /** Right button held in the open profile, before it is known to be a drag or Secondary. */
+  private rmb: { x: number; drag: boolean; committed: boolean } | null = null;
+  private dragAcc = 0;
+
   constructor(opts: CoreOptions) {
     this.view = opts.view;
     this.twinStick = opts.twinStick && opts.view === "top";
     this._kind = opts.initialKind ?? "keyboard";
+    this._profile = opts.profile ?? "classic";
+  }
+
+  /* ----------------------------------------------------------- open world */
+
+  get profile(): BindingProfile {
+    return this._profile;
+  }
+
+  /** Switch binding tables. Held keys are released so nothing stays stuck under the old meaning. */
+  setProfile(profile: BindingProfile): void {
+    if (profile === this._profile) return;
+    this._profile = profile;
+    this.keyBits.clear();
+    this.mouseBits = 0;
+    this.tapped = 0;
+    this.intents = [];
+    this.turnKeys = [];
+    this.rmb = null;
+    this.dragAcc = 0;
+  }
+
+  private get keyButtons(): Readonly<Record<string, number>> {
+    return this._profile === "open" ? OPEN_KEY_BUTTONS : KEY_BUTTONS;
+  }
+
+  private isOurKey(code: string): boolean {
+    if (isGameKey(code)) return true;
+    return this._profile === "open" && (code in OPEN_KEY_BUTTONS || code in OPEN_KEY_INTENTS || code in OPEN_KEY_TURN);
+  }
+
+  /**
+   * While driving, the pad's triggers are the accelerator and brake, not Attack and
+   * Secondary (`camera.ts` sets this from the game state each tick).
+   */
+  setDriving(on: boolean): void {
+    if (on === this.driving) return;
+    this.driving = on;
+    // A trigger held across getting in or out must be released before it fires.
+    const triggers = this.pad.buttons & ~this.pad.driveButtons;
+    this.suppressed |= triggers;
+    this.tapped &= ~triggers;
+    this.padBits = on ? this.pad.driveButtons : this.pad.buttons;
+  }
+
+  /** Oldest queued open-world intent (map, craft, build, select), or null. */
+  takeIntent(): OpenIntent | null {
+    return this.intents.shift() ?? null;
+  }
+
+  private intent(i: OpenIntent): void {
+    if (this.intents.length < INTENT_QUEUE_MAX) this.intents.push(i);
+  }
+
+  /** Mouse position relative to the input target in CSS pixels, or null before the mouse moves. */
+  get pointer(): Vec | null {
+    return this._kind === "keyboard" ? this.mouse : null;
+  }
+
+  /** Where the last build-mode tap landed (CSS pixels), until cleared. */
+  get touchTarget(): Vec | null {
+    return this.touchTapAt;
+  }
+
+  /** Touch build layout: a tap on the world picks the cell to build on. `null` clears it. */
+  touchTap(x: number, y: number): void;
+  touchTap(clear: null): void;
+  touchTap(x: number | null, y = 0): void {
+    this.touchTapAt = x === null ? null : { x, y };
+    if (x !== null) this.setKind("touch");
+  }
+
+  /** Touch driving layout: the brake button (accelerating is the steering stick's push). */
+  touchDrive(control: DriveControl, down: boolean): void {
+    if (control === "brake") this.touchBrake = down;
+    if (down) this.setKind("touch");
+  }
+
+  /** A UI intent from an on-screen button (touch map, craft, build buttons). */
+  touchIntent(i: OpenIntent): void {
+    this.setKind("touch");
+    this.intent(i);
+  }
+
+  /**
+   * Mouse wheel (open profile): a notch down taps Next, up taps Prev. `deltaY` in
+   * pixels, `now` in ms. Returns true when the wheel was used by the game.
+   */
+  wheel(deltaY: number, now: number): boolean {
+    if (this._profile !== "open" || this._mode !== "game") return false;
+    if (this.mouseIsEmulated(now)) return false;
+    this.setKind("keyboard");
+    // A new gesture after a pause starts from zero, so a leftover fraction never fires late.
+    if (now - this.lastWheelEvent > 400) this.wheelAcc = 0;
+    this.lastWheelEvent = now;
+    this.wheelAcc += deltaY;
+    if (Math.abs(this.wheelAcc) < WHEEL_TUNING.notch) return true;
+    if (now - this.lastWheelAt < WHEEL_TUNING.minGap * 1000) {
+      this.wheelAcc = 0;
+      return true;
+    }
+    this.tapped |= this.wheelAcc > 0 ? Button.Next : Button.Prev;
+    this.wheelAcc = 0;
+    this.lastWheelAt = now;
+    return true;
+  }
+
+  /** Raw device state for the open-world layer. */
+  controls(): RawControls {
+    let turn = 0;
+    const last = this.turnKeys[this.turnKeys.length - 1];
+    if (last) turn = last.dir;
+    return {
+      keyX: this.keyAxis("left", "right"),
+      keyY: this.keyAxis("up", "down"),
+      padMove: this.pad.move,
+      lt: this.pad.lt,
+      rt: this.pad.rt,
+      padAim: this.pad.aimMag > 0 ? this.pad.aim : { x: 0, y: 0 },
+      touchMove: this.touchMove,
+      touchBrake: this.touchBrake,
+      turnKeys: turn,
+      dragTurn: this.takeDrag(),
+    };
   }
 
   /* ------------------------------------------------------------ observers */
@@ -132,17 +309,24 @@ export class InputCore {
 
   /** Returns true when the key belongs to the game (the caller then suppresses the browser default). */
   keyDown(code: string, repeat = false): boolean {
-    if (!isGameKey(code)) return false;
+    if (!this.isOurKey(code)) return false;
     this.setKind("keyboard");
     const dir = KEY_MOVE[code];
     if (dir) {
       if (!this.dirKeys.some((k) => k.code === code)) this.dirKeys.push({ code, dir });
       if (this._mode === "menu") this.nav(dir);
     }
-    const bit = KEY_BUTTONS[code];
+    const bit = this.keyButtons[code];
     if (bit) {
       if (!repeat && !this.keyBits.has(code)) this.tapped |= bit;
       this.keyBits.set(code, bit);
+    }
+    if (this._profile === "open") {
+      const turn = OPEN_KEY_TURN[code];
+      if (turn && !this.turnKeys.some((k) => k.code === code)) this.turnKeys.push({ code, dir: turn });
+      const intent = OPEN_KEY_INTENTS[code];
+      // Menu keys work in menus too, so M closes the map it opened.
+      if (intent && !repeat) this.intent(intent);
     }
     if (repeat) return true;
     if (this._mode === "game") {
@@ -160,13 +344,18 @@ export class InputCore {
   keyUp(code: string): boolean {
     this.keyBits.delete(code);
     this.dirKeys = this.dirKeys.filter((k) => k.code !== code);
-    return isGameKey(code);
+    if (this.turnKeys.length) this.turnKeys = this.turnKeys.filter((k) => k.code !== code);
+    return this.isOurKey(code);
   }
 
   /** Window lost focus or the tab was hidden: nothing can still be held. */
   releaseAll(): void {
+    this.rmb = null;
+    this.dragAcc = 0;
     this.keyBits.clear();
     this.dirKeys = [];
+    this.turnKeys = [];
+    this.touchBrake = false;
     this.mouseBits = 0;
     this.touchMove = { x: 0, y: 0 };
     this.touchAim = { x: 0, y: 0 };
@@ -184,14 +373,50 @@ export class InputCore {
   /** Mouse position relative to the input target, in CSS pixels. `moved` is false for synthetic no-op moves. */
   mouseMove(x: number, y: number, now: number, moved = true): void {
     if (this.mouseIsEmulated(now)) return;
+    const prev = this.mouse;
     this.mouse = { x, y };
     if (moved) this.setKind("keyboard");
+    const r = this.rmb;
+    if (r && !r.committed) {
+      if (!r.drag && Math.abs(x - r.x) > DRAG_TURN.startPx) {
+        r.drag = true;
+        this.dragAcc += x - r.x;
+      } else if (r.drag && prev) this.dragAcc += x - prev.x;
+    }
+  }
+
+  /** The drag since the last read, pixels; zero when the game does not own the mouse. */
+  private takeDrag(): number {
+    const d = this._mode === "game" ? this.dragAcc : 0;
+    this.dragAcc = 0;
+    return d;
+  }
+
+  /** The right button was held still long enough: it is Secondary after all (dom.ts times it). */
+  commitRightButton(): void {
+    const r = this.rmb;
+    if (!r || r.drag || r.committed) return;
+    r.committed = true;
+    const bit = OPEN_MOUSE_BUTTONS[2];
+    if (bit) {
+      this.mouseBits |= bit;
+      this.tapped |= bit;
+    }
   }
 
   mouseButton(button: number, down: boolean, now: number): void {
-    const bit = MOUSE_BUTTONS[button];
+    const bit = (this._profile === "open" ? OPEN_MOUSE_BUTTONS : MOUSE_BUTTONS)[button];
     if (!down) {
+      const r = button === 2 ? this.rmb : null;
+      // A click that was neither a drag nor held still still counts as one press.
+      if (r && !r.drag && !r.committed && bit) this.tapped |= bit;
+      if (button === 2) this.rmb = null;
       if (bit) this.mouseBits &= ~bit;
+      return;
+    }
+    if (button === 2 && this._profile === "open" && this._mode === "game" && this.mouse && !this.mouseIsEmulated(now)) {
+      this.setKind("keyboard");
+      this.rmb = { x: this.mouse.x, drag: false, committed: false };
       return;
     }
     if (this.mouseIsEmulated(now)) return;
@@ -215,15 +440,24 @@ export class InputCore {
   padUpdate(state: PadState, now: number): void {
     const prev = this.pad.raw;
     this.pad = state;
-    this.tapped |= state.buttons & ~this.padBits;
-    this.padBits = state.buttons;
+    const bits = this.driving ? state.driveButtons : state.buttons;
+    this.tapped |= bits & ~this.padBits;
+    this.padBits = bits;
     const pressed = (i: number) => state.raw.has(i) && !prev.has(i);
     let fresh = false;
     for (const i of state.raw) if (!prev.has(i)) fresh = true;
     if (fresh || (state.active && (Math.hypot(state.move.x, state.move.y) > 0 || state.aimMag > 0))) {
       this.setKind("gamepad");
     }
-    const pause = pressed(Pad.Start) || pressed(Pad.Back);
+    const open = this._profile === "open";
+    // The open profile gives Back to the map; Start alone pauses there.
+    const pause = pressed(Pad.Start) || (!open && pressed(Pad.Back));
+    if (open) {
+      for (const [index, intent] of OPEN_PAD_INTENTS) {
+        // In menus the d-pad navigates; Back still closes the map it opened.
+        if (pressed(index) && (this._mode === "game" || index === Pad.Back)) this.intent(intent);
+      }
+    }
     if (this._mode === "game") {
       if (pause) this.pauseRequested = true;
       this.padNav = this.padDir();
@@ -292,7 +526,7 @@ export class InputCore {
   }
 
   private rawButtons(): number {
-    let bits = this.mouseBits | this.pad.buttons | this.touchBits;
+    let bits = this.mouseBits | (this.driving ? this.pad.driveButtons : this.pad.buttons) | this.touchBits;
     for (const b of this.keyBits.values()) bits |= b;
     if (this.touchAimFiring()) bits |= Button.Attack;
     return bits;

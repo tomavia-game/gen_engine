@@ -36,6 +36,9 @@
 .curtain {
   position: absolute;
   inset: 0;
+  /* Above the stage: the stage has order 2 and so paints after the curtain; without this it
+     covers the content notice's Play button and the error state's Try again button. */
+  z-index: 1;
   display: grid;
   place-content: center;
   justify-items: center;
@@ -83,6 +86,41 @@
   border-radius: var(--radius);
   border: 1px dashed rgba(216, 177, 105, 0.35);
   background: rgba(8, 13, 25, 0.5);
+}
+
+/* Content notice for mature games: shown before the game (and its title screen) mounts. */
+.notice {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px 22px;
+  border-radius: var(--radius);
+  border: 1px solid rgba(216, 177, 105, 0.45);
+  background: rgba(8, 13, 25, 0.72);
+  max-width: 46ch;
+}
+.noticeKicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--brass-300);
+}
+.noticeText {
+  color: var(--parchment-200);
+  font-size: 1.02rem;
+}
+.matureTag {
+  flex: none;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 120, 96, 0.6);
+  color: #f2b3a2;
 }
 
 /* -------------------------------------------------------------------- bar */

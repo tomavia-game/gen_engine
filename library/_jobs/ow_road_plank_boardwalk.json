@@ -1,0 +1,77 @@
+{
+ "job": "ow_road_plank_boardwalk",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_road_plank_boardwalk",
+   "kind": "texture",
+   "name": "Plank Boardwalk",
+   "tags": [
+    "plank",
+    "boardwalk",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "swamp",
+    "beach",
+    "harbor",
+    "underwater",
+    "planks",
+    "wood",
+    "weathered",
+    "wooden",
+    "top view"
+   ],
+   "desc": "Seamless road texture: weathered wooden boardwalk planks laid crosswise.",
+   "biomes": [
+    "swamp",
+    "beach",
+    "harbor",
+    "underwater"
+   ],
+   "file": "texture/tex_road_plank_boardwalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.999,
+   "colors": [
+    "#a67b55",
+    "#c69767",
+    "#483825",
+    "#755a3b",
+    "#e5b67a"
+   ],
+   "roles": [
+    "road",
+    "terrain",
+    "planks",
+    "boardwalk",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_road_plank_boardwalk#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:19.750Z"
+}

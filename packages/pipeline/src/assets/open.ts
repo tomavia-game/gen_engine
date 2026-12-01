@@ -1,0 +1,230 @@
+/**
+ * Open-world slots (docs/OPENWORLD-ASSETS.md, "How the new art maps to slots").
+ *
+ * The spec's open tables name art the generated world does not list: vehicles,
+ * pedestrians, blocks and the set pieces of points of interest. Street terrain
+ * (road, marking, sidewalk, facade, roof) is listed here too, with fallbacks, so
+ * a district whose biome has no street art of its own still gets some: the old
+ * town's for the modern city biomes, then the biome's path, floor or wall.
+ *
+ * Each open need resolves from a strict pool: the first step whose assets carry
+ * every listed role (and the biome, when the step names one) is ranked by text.
+ * Entity slots of open-world games are also refined: guns prefer guns, the modern
+ * cast is preferred in city games, tools prefer their kind and tier.
+ */
+import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
+import { isOpenWorld, openTables, slot } from "@gen/spec";
+import type { SlotNeed } from "./slots";
+
+/** One place to look: assets with all these roles, in this biome when given. */
+export interface PoolStep {
+  roles: string[];
+  biome?: string;
+}
+
+export interface OpenNeed extends SlotNeed {
+  /** Where to look, in order; the first non-empty step is the pool. */
+  steps?: PoolStep[];
+  /** Target hue in degrees for the asset's dominant colour (vehicle paint). */
+  paint?: number;
+}
+
+/** Biomes that share the old town's street art when they have none of their own. */
+export const STREET_BIOMES = new Set(["downtown", "suburbs", "harbor", "city"]);
+/** District styles with streets and pavements; the rest get roads only, and buildings when they are settlements. */
+const PAVED = new Set(["downtown", "residential", "industrial", "harbor", "oldtown", "park"]);
+const SETTLED = new Set([...PAVED, "village", "farmland"]);
+/** Street parts and the biome texture each falls back to. */
+const STREET_FALLBACK: Record<string, string | undefined> = { road: "path", sidewalk: "floor", facade: "wall", roof: undefined, marking: undefined };
+
+/** Size classes of wrecks: every wrecked vehicle of a kind is drawn with its class's wreck. */
+export const WRECK_CLASS: Partial<Record<Vehicle["kind"], "car" | "heavy" | "bike">> = { car: "car", fast_car: "car", hover: "car", heavy: "heavy", cart: "heavy", bike: "bike" };
+/** Slot key of the generic wreck for a size class. Spec ids cannot start with "_", so these never collide. */
+export const wreckSlot = (cls: "car" | "heavy" | "bike") => slot.vehicle(`_wreck_${cls}`);
+
+const PAINT: [RegExp, number][] = [
+  [/\bcrimson\b/, 350], [/\bred\b/, 2], [/\borange\b/, 25], [/\bgold(en)?\b/, 45], [/\byellow\b/, 52], [/\bmint\b/, 150], [/\bgreen\b/, 120],
+  [/\bteal\b/, 175], [/\bcyan\b/, 188], [/\bnavy\b/, 225], [/\bblue\b/, 215], [/\bpurple\b|\bviolet\b/, 280], [/\bpink\b/, 330],
+];
+const ACHROMATIC = /\b(white|black|grey|gray|silver|chrome|cream|beige)\b/;
+
+/** Target paint hue from look tags: the first colour word, unless an achromatic one comes first. */
+export function paintHue(tags: string): number | undefined {
+  const t = tags.toLowerCase();
+  let best: { at: number; hue: number } | undefined;
+  for (const [re, hue] of PAINT) {
+    const m = re.exec(t);
+    if (m && (!best || m.index < best.at)) best = { at: m.index, hue };
+  }
+  const grey = ACHROMATIC.exec(t);
+  if (!best || (grey && grey.index < best.at)) return undefined;
+  return best.hue;
+}
+
+/** The first non-empty pool among a need's steps. Wrecks only answer steps that ask for them. */
+export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
+  for (const s of need.steps ?? []) {
+    const wreck = s.roles.includes("wreck");
+    const pool = manifest.assets.filter((a) => a.kind === need.kind && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
+    if (pool.length) return pool;
+  }
+  return [];
+}
+
+const need = (n: Omit<OpenNeed, "genPriority" | "prefer"> & { prefer?: string[] }): OpenNeed => ({ genPriority: 0, prefer: [], ...n });
+
+/** Every open-world slot of a spec; empty for other games. */
+export function openNeeds(spec: GameSpec): OpenNeed[] {
+  if (!isOpenWorld(spec)) return [];
+  const { vehicles, peds, blocks } = openTables(spec);
+  const out: OpenNeed[] = [];
+  const city = spec.open!.family === "city" || spec.open!.family === "both";
+  const regionBiome = new Map(spec.regions.map((r) => [r.id, r.biome]));
+  const startBiome = regionBiome.get(spec.start);
+
+  for (const v of vehicles) {
+    const roles = [v.kind];
+    out.push(need({
+      key: slot.vehicle(v.id), kind: "vehicle", text: `${v.name} ${v.look.tags}`, world: false, group: "vehicle",
+      prefer: [v.kind, ...(v.siren ? ["siren", "police"] : [])], paint: paintHue(v.look.tags),
+      steps: [{ roles }, { roles: [v.kind === "fast_car" || v.kind === "hover" ? "car" : "vehicle"] }, { roles: ["vehicle"] }],
+    }));
+  }
+  const classes = new Set(vehicles.map((v) => WRECK_CLASS[v.kind]).filter((c): c is "car" | "heavy" | "bike" => !!c));
+  for (const c of classes) out.push(need({ key: wreckSlot(c), kind: "vehicle", text: `burnt ${c} wreck`, world: false, steps: [{ roles: ["wreck", c] }, { roles: ["wreck"] }] }));
+
+  for (const p of peds) {
+    const biome = regionBiome.get(p.regions[0] ?? "") ?? startBiome;
+    out.push(need({
+      key: slot.ped(p.id), kind: "character", text: `${p.name} ${p.look.tags}`, biome, world: false, group: "ped",
+      prefer: city ? ["civilian", "modern"] : ["npc"], steps: [{ roles: ["npc", ...(city ? ["civilian"] : [])] }, { roles: ["npc"] }],
+    }));
+  }
+
+  for (const b of blocks) {
+    const biome = regionBiome.get(b.regions[0] ?? "") ?? startBiome;
+    const text = `${b.name} ${b.look.tags}`;
+    const key = slot.block(b.id);
+    const prop = (steps: PoolStep[], prefer: string[] = []) => out.push(need({ key, kind: "prop", text, biome, world: false, group: "block", prefer, steps }));
+    const tex = () => out.push(need({ key, kind: "texture", text: `${text} ${b.kind}`, world: false, group: "block", prefer: [b.kind], steps: [{ roles: ["block"] }] }));
+    switch (b.kind) {
+      case "tree":
+        prop([{ roles: ["tree"], biome }, { roles: ["tall"], biome }, { roles: ["tree"] }], ["tree"]);
+        break;
+      case "plant":
+        prop([{ roles: ["block", "plant"] }, { roles: ["bush"], biome }], ["plant"]);
+        break;
+      case "light":
+        prop([{ roles: ["light"] }]);
+        break;
+      case "station":
+        prop([{ roles: ["block", "station"] }, { roles: ["station"] }], ["station"]);
+        break;
+      case "built":
+        if (b.object) prop([{ roles: ["block", b.object] }, { roles: [b.object] }, { roles: ["block"] }], ["block"]);
+        else tex();
+        break;
+      default:
+        tex();
+    }
+  }
+
+  for (const r of spec.regions) {
+    if (r.layout !== "top_open") continue;
+    for (const l of r.landmarks) {
+      if (!l.poi) continue;
+      const steps: PoolStep[] = l.poi === "landmark"
+        ? [{ roles: ["structure"], biome: r.biome }, { roles: ["poi", "landmark"] }]
+        : [{ roles: ["poi", l.poi], biome: r.biome }, { roles: ["poi", l.poi] }, { roles: ["structure"], biome: r.biome }, { roles: ["poi"] }];
+      out.push(need({ key: slot.poi(l.poi, r.biome), kind: "prop", text: `${l.name} ${l.tags}`, biome: r.biome, world: true, prefer: [l.poi, "structure"], steps }));
+    }
+    const style = r.district?.style ?? "wilds";
+    const parts = ["road", ...(PAVED.has(style) ? ["marking", "sidewalk"] : []), ...(SETTLED.has(style) ? ["facade", "roof"] : [])];
+    for (const part of parts) {
+      const alt = STREET_FALLBACK[part];
+      const steps: PoolStep[] = [
+        { roles: [part], biome: r.biome },
+        ...(STREET_BIOMES.has(r.biome) ? [{ roles: [part], biome: "city" }] : []),
+        ...(alt ? [{ roles: [alt], biome: r.biome }] : []),
+        { roles: [part] },
+      ];
+      out.push(need({ key: slot.terrain(r.biome, part as "road"), kind: "texture", text: `${r.biome} ${part}`, biome: r.biome, role: part, world: true, steps }));
+    }
+  }
+  return dedupe(out);
+}
+
+const GUN_WORDS = /\b(pistol|gun|rifle|shotgun|carbine|revolver|launcher|flamethrower|taser|smg|machine pistol)\b/;
+/** The gun role a weapon's words name (the held gun art carries these roles), most specific first. */
+export function gunRole(text: string): string | undefined {
+  const t = text.toLowerCase();
+  if (/machine pistol|\bsmg\b|submachine/.test(t)) return "smg";
+  if (/shotgun/.test(t)) return "shotgun";
+  if (/sniper|scope/.test(t)) return "sniper";
+  if (/rifle|carbine/.test(t)) return "rifle";
+  if (/revolver/.test(t)) return "revolver";
+  if (/pistol|handgun/.test(t)) return "pistol";
+  return undefined;
+}
+
+const GUN_KINDS = new Set(["ranged_shot", "ranged_auto", "ranged_spray", "auto_shot", "ranged_charge"]);
+
+/** Entity needs of open-world games, with preferences for the open-world art. Other games pass through unchanged. */
+export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[] {
+  if (!isOpenWorld(spec)) return needs;
+  const city = spec.open!.family === "city" || spec.open!.family === "both";
+  const weapons = new Map(spec.weapons.map((w) => [w.id, w]));
+  const items = new Map(spec.items.map((i) => [i.id, i]));
+  const enemies = new Map([...spec.enemies, ...spec.bosses].map((e) => [e.id, e.look.tags]));
+  return needs.map((n): SlotNeed => {
+    const [head, id = ""] = n.key.split(":");
+    if (head === "proj" && enemies.has(id)) {
+      // Enemies that carry guns fire bullets.
+      return GUN_WORDS.test(enemies.get(id)!.toLowerCase()) ? { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] } : n;
+    }
+    if (head === "weapon" || head === "proj") {
+      const w = weapons.get(id);
+      if (!w) return n;
+      const gun = GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""}`.toLowerCase());
+      if (!gun) return n;
+      const sub = gunRole(`${w.name} ${w.look?.tags ?? ""}`);
+      return head === "weapon" ? { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };
+    }
+    if (head === "item") {
+      const i = items.get(id);
+      if (!i) return n;
+      const kind = i.kind as string;
+      if (kind === "tool") return { ...n, prefer: ["tool", i.ref, `tier${Math.max(1, Math.min(5, i.n))}`] };
+      if (kind === "ammo") return { ...n, prefer: ["ammo", ...(weapons.get(i.ref) ? [weapons.get(i.ref)!.kind] : [])] };
+      if (kind === "block") return { ...n, prefer: ["block", "material"] };
+      if (kind === "weapon") {
+        const w = weapons.get(i.ref);
+        if (w && GUN_KINDS.has(w.kind)) return { ...n, prefer: ["weapon", "gun", w.kind] };
+      }
+      return n;
+    }
+    if (city && (head === "player" || head === "npc" || head === "enemy")) return { ...n, prefer: [...n.prefer, "modern"] };
+    return n;
+  });
+}
+
+/** Object families that suit the city biomes, whose generic objects predate them. */
+const CITY_FAMILY: Record<string, string> = { downtown: "tech", harbor: "tech", suburbs: "wood" };
+
+/**
+ * World needs: generic objects in the city biomes take the family that suits the biome
+ * (the object library was made before these biomes existed, so none lists them).
+ */
+export function refineWorldNeeds(needs: SlotNeed[]): SlotNeed[] {
+  return needs.map((n): SlotNeed => {
+    const [head, type = "", biome = ""] = n.key.split(":");
+    if (head !== "objtype" || !CITY_FAMILY[biome]) return n;
+    const steps: PoolStep[] = [{ roles: [type], biome }, { roles: [type, CITY_FAMILY[biome]!] }, { roles: [type] }];
+    return { ...n, steps } as OpenNeed;
+  });
+}
+
+function dedupe(xs: OpenNeed[]): OpenNeed[] {
+  const seen = new Set<string>();
+  return xs.filter((x) => (seen.has(x.key) ? false : (seen.add(x.key), true)));
+}

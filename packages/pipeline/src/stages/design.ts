@@ -5,8 +5,12 @@
  * share one cached system prompt and follow an id plan derived in code from
  * the brief's names, which roughly halves the stage's latency. compile()
  * reconciles any reference that still differs (aliases and nearest match).
+ *
+ * Open worlds (run.open, docs/OPENWORLD.md) use the open-world variants of
+ * the same prompts and schemas; their quests are written as missions by
+ * stages/open.ts, so the logic part writes only objects, win and lose.
  */
-import { BRIEF_EXTRA_KEYS, SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
+import { BRIEF_EXTRA_KEYS, OPEN_SKELETON_PARTS, SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
 import { briefExtrasUser, briefSystem, briefUser, designKnowledge, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
 import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
@@ -14,16 +18,16 @@ import { timed, type Run } from "./context";
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
-  return designKnowledge(run.axes.view, genres, run.axes.tags, 6);
+  return designKnowledge(run.open ? "top" : run.axes.view, genres, run.axes.tags, 6);
 }
 
 /** The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras. */
 export async function stageBrief(run: Run, role: "top" | "mid" = "top"): Promise<BriefOut> {
-  const full = briefSchema(run.axes.view).json;
+  const full = briefSchema(run.axes.view, !!run.open).json;
   const coreKeys = Object.keys(full.properties ?? {}).filter((k) => !(BRIEF_EXTRA_KEYS as readonly string[]).includes(k));
   const core = await timed(run, "brief", () =>
     run.models.json<BriefOut>({
-      role, label: role === "top" ? "brief" : "brief_mid", system: briefSystem(run.axes.view), context: designContext(run),
+      role, label: role === "top" ? "brief" : "brief_mid", system: briefSystem(run.axes.view, !!run.open), context: designContext(run),
       user: briefUser(run.prompt, run.axes, run.preferences), schema: pick(full, coreKeys), schemaName: "brief",
       // The top model's brief usually takes 20 to 40 s; past 65 s the faster mid model takes over (see run.ts).
       effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(role === "top" ? 65_000 : 50_000), noRetry: role === "top",
@@ -37,9 +41,9 @@ export async function stageBriefExtras(run: Run, brief: BriefOut): Promise<Pick<
   try {
     const out = await timed(run, "brief_extras", () =>
       run.models.json<Pick<BriefOut, "checklist" | "designNotes" | "titleCard">>({
-        role: "top", label: "brief_extras", system: briefSystem(run.axes.view), context: designContext(run),
+        role: "top", label: "brief_extras", system: briefSystem(run.axes.view, !!run.open), context: designContext(run),
         user: briefExtrasUser(run.prompt, run.axes, run.preferences, JSON.stringify(brief)),
-        schema: pick(briefSchema(run.axes.view).json, [...BRIEF_EXTRA_KEYS]), schemaName: "brief_extras",
+        schema: pick(briefSchema(run.axes.view, !!run.open).json, [...BRIEF_EXTRA_KEYS]), schemaName: "brief_extras",
         effort: "low", maxTokens: 8000, timeoutMs: run.deadline.callTimeout(60_000),
       }),
     );
@@ -71,12 +75,13 @@ export function idPlan(brief: BriefOut): string {
 }
 
 async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart): Promise<Partial<SkeletonOut>> {
-  const keys: readonly string[] = SKELETON_PARTS[which];
+  // Open worlds: missions (stages/open.ts) replace the logic part's quests.
+  const keys: readonly string[] = (run.open ? OPEN_SKELETON_PARTS : SKELETON_PARTS)[which];
   return timed(run, `skeleton_${which}`, () =>
     run.models.json<Partial<SkeletonOut>>({
-      role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view), context: designContext(run),
-      user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which),
-      schema: pick(skeletonSchema(run.axes.view).json, [...keys]), schemaName: `skeleton_${which}`,
+      role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view, !!run.open), context: designContext(run),
+      user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which, !!run.open),
+      schema: pick(skeletonSchema(run.axes.view, !!run.open).json, [...keys]), schemaName: `skeleton_${which}`,
       effort: "low", maxTokens: 24000, timeoutMs: Math.min(run.deadline.callTimeout(100_000), Math.max(30_000, run.deadline.remaining() - 35_000)),
     }),
   );

@@ -1,0 +1,254 @@
+/**
+ * Offers: which missions are available, their markers on the map, and the offer card.
+ *
+ * A mission is available while it is inactive (or done and repeatable), its
+ * requirements hold and no other mission is active. Its giver shows a marker; talking
+ * to the giver (after their dialogue, if they have one) or walking onto its place (a
+ * mission with `at` and no giver) opens the card (mode "offer", state.open.offer) with
+ * what, where and the reward. Accept starts it; decline closes the card, and the giver
+ * then behaves as usual (shop, dialogue) until the player walks away.
+ */
+import { MISSION, placeInSentence, type MapMarker, type MissionOfferView, type Quest } from "@gen/spec";
+import type { QuestData } from "../../data";
+import type { Entity } from "../../entity";
+import type { Game } from "../../game";
+import { knowledge, stageInstruction } from "../../guide";
+import { abilityNoun, itemCount, landmarkName, npcName } from "../../guide/names";
+import { capitalize, definite } from "../../guide/words";
+import { GATE_IMPLS, gateOpen, type GateSpec } from "../../logic/gates";
+import { startQuest } from "../../logic/quests";
+import { missions, questDef } from "./data";
+import { landmarkPoint } from "./places";
+import { missionPay } from "./stages";
+
+/** Walk this far from a giver and their offer can open again. */
+const AWAY = 12;
+
+/** A requirement as the gate logic sees it (rep gates before S3 lands read state.open.rep). */
+function requirementMet(g: Game, gate: { kind: string; ref?: string; n?: number }): boolean {
+  const spec: GateSpec = { kind: gate.kind, ref: gate.ref ?? "", n: gate.n ?? 1 };
+  if (spec.kind === "rep" && !GATE_IMPLS.rep) return (g.d.state.open?.rep[spec.ref] ?? -Infinity) >= spec.n;
+  return gateOpen(g, spec);
+}
+
+/** Could this mission be offered now if nothing else were running? */
+export function offerable(g: Game, qd: Quest): boolean {
+  const ms = qd.mission;
+  if (!ms) return false;
+  const q = g.d.quests.find((x) => x.id === qd.id);
+  if (!q) return false;
+  if (q.state === "active") return false;
+  if (q.state === "done" && !ms.repeat) return false;
+  return ms.requires.every((r) => requirementMet(g, r));
+}
+
+/** Available: offerable and no mission is running. */
+export function available(g: Game, qd: Quest): boolean {
+  return !missions(g).active && offerable(g, qd);
+}
+
+/** The missions a giver (an NPC id) or a place (a landmark id) offers now, story first. */
+export function offersAt(g: Game, who: string): Quest[] {
+  const order = { story: 0, finale: 1, side: 2, activity: 3 } as const;
+  return g.spec.quests
+    .filter((qd) => qd.mission && (qd.mission.giver === who || (!qd.mission.giver && qd.mission.at === who)) && available(g, qd))
+    .sort((a, b) => order[a.mission!.kind] - order[b.mission!.kind]);
+}
+
+export function openOffer(g: Game, quest: string): void {
+  const qd = questDef(g, quest);
+  if (!qd) return;
+  const m = missions(g);
+  m.offer = quest;
+  g.d.state.mode = "offer";
+  g.emit({ t: "mission", quest, state: "offered", title: qd.title, text: offerFirst(g, qd), reward: missionPay(g, quest) });
+}
+
+export function acceptOffer(g: Game): void {
+  const m = missions(g);
+  const quest = m.offer;
+  m.offer = "";
+  if (g.d.state.mode === "offer") g.d.state.mode = "playing";
+  if (quest) startMission(g, quest);
+}
+
+export function declineOffer(g: Game): void {
+  const m = missions(g);
+  const qd = questDef(g, m.offer);
+  m.offer = "";
+  if (g.d.state.mode === "offer") g.d.state.mode = "playing";
+  const who = qd?.mission?.giver || qd?.mission?.at || "";
+  if (who && !m.declined.includes(who)) m.declined.push(who);
+}
+
+/** Start a mission now (accepted, or started by an action): a repeatable one starts over. */
+export function startMission(g: Game, quest: string): void {
+  const qd = questDef(g, quest);
+  const q = g.d.quests.find((x) => x.id === quest);
+  if (!qd || !q) return;
+  if (q.state === "done" && qd.mission?.repeat) resetQuest(q);
+  if (q.state !== "inactive") return;
+  missions(g).active = quest;
+  startQuest(g, quest);
+  g.emit({ t: "mission", quest, state: "started", title: qd.title, text: stageInstruction(g, q).text || qd.stages[0]!.text, reward: missionPay(g, quest) });
+}
+
+function resetQuest(q: QuestData): void {
+  q.state = "inactive";
+  q.stage = 0;
+  q.progress = 0;
+  q.timer = 0;
+  q.base = 0;
+}
+
+/** The player talked to someone: a giver with a mission opens the card (after their dialogue). */
+export function onInteract(g: Game, npc: string): void {
+  if (!g.spec.npcs.some((n) => n.id === npc)) return;
+  const m = missions(g);
+  if (m.active || m.declined.includes(npc) || g.d.state.mode !== "playing") return;
+  const list = offersAt(g, npc);
+  if (!list.length) return;
+  const def = g.spec.npcs.find((n) => n.id === npc)!;
+  if (def.dialogue && g.spec.dialogues.some((d) => d.id === def.dialogue)) m.waiting = { npc, dialogue: def.dialogue };
+  else openOffer(g, list[0]!.id);
+}
+
+/** A dialogue closed: the giver it belonged to now offers their mission. */
+export function onDialogueEnded(g: Game, dialogue: string): void {
+  const m = missions(g);
+  const w = m.waiting;
+  if (!w || w.dialogue !== dialogue) return;
+  m.waiting = null;
+  if (g.d.state.mode !== "playing") return;
+  const list = offersAt(g, w.npc);
+  if (list.length) openOffer(g, list[0]!.id);
+}
+
+/** Per playing tick: places that offer missions, and givers the player has walked away from. */
+export function tickOffers(g: Game): void {
+  const m = missions(g);
+  const p = g.player;
+  for (let i = m.declined.length - 1; i >= 0; i--) {
+    const who = m.declined[i]!;
+    const e = (g.d.state.entities as Entity[]).find((x) => x.kind === "npc" && x.ref === who && !x.gone);
+    const pt = e ? { area: g.area.id, x: e.x, y: e.y } : landmarkPoint(g, who);
+    if (!pt || pt.area !== g.area.id || Math.hypot(pt.x - p.x, pt.y - p.y) > AWAY) m.declined.splice(i, 1);
+  }
+  if (m.active) return;
+  for (const qd of g.spec.quests) {
+    const ms = qd.mission;
+    if (!ms || ms.giver || !ms.at) continue;
+    const pt = landmarkPoint(g, ms.at);
+    if (!pt || pt.area !== g.area.id) continue;
+    const d = Math.hypot(pt.x - p.x, pt.y - p.y);
+    const at = m.near.indexOf(ms.at);
+    if (d > MISSION.arriveRadius * 2) {
+      if (at >= 0) m.near.splice(at, 1);
+      continue;
+    }
+    if (d > MISSION.arriveRadius || at >= 0 || m.declined.includes(ms.at)) continue;
+    m.near.push(ms.at);
+    if (available(g, qd)) {
+      openOffer(g, qd.id);
+      return;
+    }
+  }
+}
+
+/* ------------------------------------------------------------- the views */
+
+/** The engine's first step of a mission, for the card: "Steal the Courier Van at Pier Four in Harbor Row." */
+export function offerFirst(g: Game, qd: Quest): string {
+  const preview: QuestData = { id: qd.id, state: "inactive", stage: 0, progress: 0, timer: 0, base: 0 };
+  return stageInstruction(g, preview).text || qd.stages[0]!.text;
+}
+
+/** Other rewards in plain words. */
+export function offerExtras(g: Game, qd: Quest): string[] {
+  const k = knowledge(g);
+  const out: string[] = [];
+  for (const a of qd.rewards) {
+    if (a.do === "give_item" && a.ref) {
+      const it = g.spec.items.find((i) => i.id === a.ref);
+      if (it && it.id !== g.spec.progression.currency) out.push(capitalize(itemCount(k, a.ref, Math.max(1, a.n))));
+    } else if (a.do === "give_vehicle" && a.ref) {
+      const v = g.spec.vehicles?.find((x) => x.id === a.ref);
+      if (v) out.push(capitalize(definite(v.name)));
+    } else if (a.do === "unlock_recipe" && a.ref) {
+      const r = g.spec.recipes?.find((x) => x.id === a.ref);
+      const name = r ? g.spec.items.find((i) => i.id === r.item)?.name : "";
+      if (name) out.push(`The ${name} recipe`);
+    } else if (a.do === "grant_ability" && a.ref) out.push(capitalize(abilityNoun(a.ref)));
+    else if (a.do === "set_flag" && a.ref) {
+      for (const r of g.spec.regions) {
+        for (const c of r.connections) {
+          if (c.gate?.kind !== "flag" || c.gate.ref !== a.ref) continue;
+          const to = g.spec.regions.find((x) => x.id === c.to);
+          const line = to ? `The way to ${placeInSentence(to.name)} opens` : "";
+          if (line && !out.includes(line)) out.push(line);
+        }
+      }
+    }
+  }
+  for (const r of qd.mission?.rep ?? []) {
+    const f = g.spec.factions?.find((x) => x.id === r.faction);
+    if (!f || !r.n) continue;
+    out.push(r.n > 0 ? `Goodwill with ${definite(f.name)}` : `Bad blood with ${definite(f.name)}`);
+  }
+  return out;
+}
+
+export function offerView(g: Game): MissionOfferView | null {
+  const m = missions(g);
+  const qd = m.offer ? questDef(g, m.offer) : undefined;
+  if (!qd?.mission || g.d.state.mode !== "offer") return null;
+  const giver = qd.mission.giver ? npcName(knowledge(g), qd.mission.giver) : "";
+  return {
+    quest: qd.id, kind: qd.mission.kind, title: qd.title, giver, desc: qd.desc, first: offerFirst(g, qd),
+    reward: missionPay(g, qd.id), currency: g.spec.progression.currency, extras: offerExtras(g, qd),
+  };
+}
+
+/**
+ * A mission marker's label: who offers it and what it is ("Rook: Wheels of Your Own",
+ * "Rook: Hot Cargo, and 1 more job" when one giver has several), or what and where for a
+ * mission offered at a place ("Harbor Sprint at the Race Line"). Built from names only.
+ */
+function markerLabel(g: Game, k: ReturnType<typeof knowledge>, qd: Quest): string {
+  const ms = qd.mission!;
+  if (!ms.giver) return ms.at ? `${qd.title} at ${landmarkName(k, ms.at)}` : qd.title;
+  const more = g.spec.quests.filter((q) => q !== qd && q.mission?.giver === ms.giver && available(g, q)).length;
+  return `${npcName(k, ms.giver)}: ${qd.title}${more ? `, and ${more} more ${more === 1 ? "job" : "jobs"}` : ""}`;
+}
+
+/** Map markers of the missions available now, at their givers or places. */
+export function offerMarkers(g: Game, out: MapMarker[]): void {
+  if (missions(g).active) return;
+  const k = knowledge(g);
+  const seen = new Set<string>();
+  for (const qd of g.spec.quests) {
+    const ms = qd.mission;
+    if (!ms || !available(g, qd)) continue;
+    const who = ms.giver || ms.at;
+    if (!who || seen.has(who)) continue;
+    seen.add(who);
+    let pt: { area: string; x: number; y: number; entity?: number } | null = null;
+    if (ms.giver) {
+      const e = (g.d.state.entities as Entity[]).find((x) => x.kind === "npc" && x.ref === ms.giver && !x.gone);
+      if (e) pt = { area: g.area.id, x: e.x, y: e.y, entity: e.id };
+      else {
+        for (const aid in g.world.areas) {
+          const sp = g.world.areas[aid]!.spawns.find((s) => s.kind === "npc" && s.ref === ms.giver);
+          if (sp) {
+            pt = { area: aid, x: sp.x, y: sp.y };
+            break;
+          }
+        }
+      }
+    } else pt = landmarkPoint(g, ms.at);
+    if (!pt) continue;
+    const m: MapMarker = { id: `mission:${qd.id}`, icon: ms.kind, area: pt.area, x: pt.x, y: pt.y, label: markerLabel(g, k, qd), pin: false };
+    if (pt.entity !== undefined) m.entity = pt.entity;
+    out.push(m);
+  }
+}

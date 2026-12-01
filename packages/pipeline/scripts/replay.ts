@@ -9,9 +9,11 @@
  * (`verifyAndRepair`) on each spec instead, with a model that always fails (so
  * only code rungs fire) and `--budget` ms left on the deadline (default 100 s,
  * about what a real run has left when it reaches verification), and prints
- * the path, the steps taken, the regions kept and the time.
+ * the path, the steps taken, the regions kept and the time. With --dump DIR
+ * the final spec of each ladder is written there (for scripts/open-playtest.ts
+ * in @gen/verify).
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { runVerify } from "../src/adapters/verify";
@@ -31,8 +33,11 @@ const opt = (name: string) => {
 const seeds = opt("seeds")?.split(",").map(Number) ?? [];
 const ladderMode = args.includes("--ladder");
 const budget = Number(opt("budget") ?? 100_000);
+// --dump DIR: write each ladder's final spec (passed or failed) to DIR/<result name>.spec.json, for open-playtest.ts.
+const dumpDir = opt("dump");
+let current = "";
 const files: string[] = [];
-for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget"].includes(args[i - 1] ?? ""))) {
+for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump"].includes(args[i - 1] ?? ""))) {
   if (!statSync(a).isDirectory()) {
     files.push(a);
     continue;
@@ -48,29 +53,40 @@ const noModels = {
   routing: () => ({ notes: [] }),
 } as unknown as Models;
 
-async function ladder(spec: GameSpec) {
-  const d = decompile(spec);
+async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?: unknown) {
+  // The authored sections when the result stored them (smoke results since open-world run B); else the spec decompiled.
+  // Stored sections carry no axes: the result's own axes are used then.
+  const d = { ...(sections ?? decompile(spec)), ...(sections && axes ? { axes } : {}) } as ReturnType<typeof decompile>;
   const notes: string[] = [];
   const run = {
     host: {} as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, budget),
     prompt: "", gameId: "replay", seed: spec.meta.seed, axes: d.axes, preferences: [], log: () => {}, timings: {}, notes,
     progress: async () => {},
+    ...(spec.open ? { open: spec.open.family } : {}),
   } satisfies Run;
   const t = Date.now();
   try {
-    const r = await verifyAndRepair(run, { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables });
+    const r = await verifyAndRepair(run, { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, ...(d.open ? { open: d.open } : {}) });
     const L = r.ladder;
+    dump(r.spec);
     console.log(`  ladder: ${L.path} in ${((Date.now() - t) / 1000).toFixed(1)} s, ${L.fullRuns} full runs, steps [${L.steps.join(" > ")}], regions ${r.spec.regions.length}/${L.authoredRegions}, ok ${r.report.ok}`);
     for (const line of L.runs) console.log(`    ${line.slice(0, 260)}`);
     for (const n of notes) console.log(`    note: ${n.slice(0, 300)}`);
     return { path: L.path, steps: L.steps, kept: r.spec.regions.length === L.authoredRegions, seconds: (Date.now() - t) / 1000 };
   } catch (err) {
-    const det = (err as { detail?: { ladder?: { runs?: string[]; fixes?: string[] } } }).detail;
+    const det = (err as { detail?: { spec?: GameSpec; ladder?: { runs?: string[]; fixes?: string[] } } }).detail;
+    if (det?.spec) dump(det.spec);
     console.log(`  ladder: FAILED in ${((Date.now() - t) / 1000).toFixed(1)} s: ${(err as Error).message}`);
     for (const f of det?.ladder?.fixes ?? []) console.log(`    fix: ${f.slice(0, 200)}`);
     for (const line of det?.ladder?.runs ?? []) console.log(`    ${line.slice(0, 260)}`);
     return { path: "failed", steps: [], kept: false, seconds: (Date.now() - t) / 1000 };
   }
+}
+
+function dump(spec: GameSpec): void {
+  if (!dumpDir) return;
+  mkdirSync(dumpDir, { recursive: true });
+  writeFileSync(path.join(dumpDir, `${current}.spec.json`), JSON.stringify(spec));
 }
 
 const summary: { file: string; path: string; steps: string[]; kept: boolean; seconds: number }[] = [];
@@ -80,8 +96,9 @@ for (const f of files) {
   if (!raw?.meta) continue;
   const spec: GameSpec = parseSpec(raw);
   console.log(`\n### ${path.basename(f)} (${spec.meta.view}, ${spec.regions.map((r) => r.layout).join(" ")}, seed ${spec.meta.seed}, stored ok ${j.ok})`);
+  current = path.basename(f, ".json");
   if (ladderMode) {
-    summary.push({ file: path.basename(f), ...(await ladder(spec)) });
+    summary.push({ file: path.basename(f), ...(await ladder(spec, j.sections ?? (j.brief && j.skeleton ? j : undefined), j.axes)) });
     continue;
   }
   for (const seed of seeds.length ? seeds : [spec.meta.seed]) {

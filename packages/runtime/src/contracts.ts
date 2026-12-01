@@ -37,6 +37,26 @@ export interface Renderer {
   /** PNG or WebP of the current frame, for the visual check and thumbnails. */
   capture(maxWidth?: number): Promise<Blob>;
   destroy(): void;
+  /**
+   * Open world (R1, docs/OPENWORLD.md): the camera's heading in radians, 0 when "up" on
+   * the screen is north (-y). The input layer rotates movement and aim by it so controls
+   * are camera-relative. Absent means 0 (the 2D renderer and the fixed diorama camera).
+   */
+  view?(): { yaw: number };
+  /**
+   * Open world (R2 input, docs/OPENWORLD.md): the player's camera-turn input this tick,
+   * -1 (turn left) to 1 (turn right), from Z and X, or the right stick when it does not
+   * aim. Called every sim tick by the input layer with the value held now (0 when
+   * released); the renderer applies its own turn speed. Absent on renderers whose camera
+   * does not turn (the north-up 2D renderer).
+   */
+  turnCamera?(rate: number): void;
+  /**
+   * Open world (R1 second pass): turn the camera by an angle now, in radians, positive to
+   * the right. The input layer calls it with a right-button mouse drag. Absent on
+   * renderers whose camera does not turn.
+   */
+  turnCameraBy?(radians: number): void;
 }
 
 export type InputKind = "keyboard" | "gamepad" | "touch";
@@ -98,6 +118,33 @@ export interface HudProps {
    * either renderer. Absent in harnesses that have no renderer.
    */
   project?(worldX: number, worldY: number): { x: number; y: number; visible: boolean };
+  /** Open world (U1, docs/OPENWORLD.md): the built world, for drawing the minimap and the map screen. */
+  world?: BuiltWorld;
+  /** Open world: the renderer's camera heading, so the minimap can turn with it. */
+  view?(): { yaw: number };
+  /** Open world (U1): the browser save of this game, for Continue on the title screen. Absent without saves. */
+  saves?: SaveAccess;
+  /**
+   * Open world (R1 second pass): the renderer in use and how to change it, for a setting in
+   * the pause menu. Absent when the game has only one renderer.
+   */
+  graphics?: GraphicsChoice;
+}
+
+/** The 3D or 2D choice of an open-world game (`player/controller.ts`). */
+export interface GraphicsChoice {
+  /** The renderer drawing now. */
+  current(): "2d" | "3d";
+  /** Switch renderers; the game keeps its state. The choice is remembered on this device. */
+  set(kind: "2d" | "3d"): void;
+}
+
+/** What the title screen needs from the shell's save slot (`player/saves.ts`). */
+export interface SaveAccess {
+  /** The save Continue would load, or null when this game (same spec and seed) has none. */
+  peek(): { label: string; savedAt: number } | null;
+  /** Load the save into the running game. False when it could not be loaded; the game stays on the title screen. */
+  continueGame(): boolean;
 }
 
 export interface GamePlayerProps {
@@ -114,4 +161,18 @@ export interface GamePlayerProps {
    */
   onShots?(shots: { label: string; blob: Blob }[]): void;
   className?: string;
+  /**
+   * Open world: the published game's id and version ("draft" before publishing), which name
+   * its browser save (`gen:save:<gameId>`). Without it the save is keyed by the game's title.
+   */
+  gameId?: string;
+  version?: string;
+  /**
+   * Open world: which renderer draws the game. "auto" (the default) is 3D on capable
+   * devices, falls back to 2D when the first frames are slow, and follows the player's
+   * choice in the pause menu; "2d" and "3d" force one and turn the automatic fallback off.
+   */
+  renderer?: "auto" | "2d" | "3d";
+  /** Rendering quality; the default guesses from the device. */
+  quality?: "low" | "high";
 }

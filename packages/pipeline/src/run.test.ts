@@ -1,20 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
-import { runPipelineDetailed } from "./run";
+import { runPipelineDetailed, type RunDeps } from "./run";
 import { intake } from "./stages/intake";
 import { CostMeter } from "./providers/cost";
 import { FakeModels, VirtualClock, fakeHost, fakeIntake, type FakeOptions } from "./testing/fake";
 import { decompile } from "./compile/decompile";
 
-async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}) {
+async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}, deps: Pick<RunDeps, "stopAfter"> = {}) {
   const clock = new VirtualClock();
   const meter = new CostMeter();
   const models = new FakeModels(spec, clock, meter, opts);
   const h = fakeHost(hostOpts);
   const i = await intake("a test game", h.host, { models, meter, clock });
   const start = clock.now();
-  const r = await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7 }, h.host, { models, meter, clock });
+  const r = await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7 }, h.host, { models, meter, clock, ...deps });
   return { ...r, models, h, elapsed: clock.now() - start, intake: i };
 }
 
@@ -116,6 +116,47 @@ describe("runPipeline with a fake model layer", () => {
   it("applies onboarding answers to the axes", async () => {
     const { debug } = await runWith(FIXTURES.side_emberwake!, {});
     expect(debug.sections.brief.title).toBe(decompile(FIXTURES.side_emberwake!).brief.title);
+  });
+});
+
+describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
+  vi.setConfig({ testTimeout: 180_000 });
+  const OPEN = { env: { PIPELINE_OPEN_WORLD: "1", PIPELINE_NO_IMAGES: "1" } };
+
+  for (const [name, family, parts] of [["open_saltmarrow", "city", ["sandbox"]], ["open_sundered_vale", "survival", ["crafting"]]] as const) {
+    it(`${name}: writes the open sections alongside the skeleton and compiles a ${family} open world`, async () => {
+      const { output, models, debug } = await runWith(OPEN_FIXTURES[name]!, {}, OPEN, { stopAfter: "static" });
+      const spec = output.bundle.spec;
+      expect(() => parseSpec(spec)).not.toThrow();
+      expect(spec.open?.family).toBe(family);
+      expect(spec.meta.render).toBe("3d");
+      expect(spec.quests.filter((q) => q.mission).length).toBe(OPEN_FIXTURES[name]!.quests.length);
+      expect(models.calls).toContain("brief_open");
+      expect(models.calls).toContain("missions");
+      for (const p of parts) expect(models.calls).toContain(p);
+      expect(models.calls).not.toContain(family === "city" ? "crafting" : "sandbox");
+      // The logic part writes no quests in an open world.
+      expect(debug.sections.skeleton.quests ?? []).toEqual([]);
+      expect(debug.sections.open?.missions?.missions.length).toBe(OPEN_FIXTURES[name]!.quests.length);
+      // The settings run after the brief, in parallel with the skeleton; the open parts follow them.
+      const order = models.calls;
+      expect(order.indexOf("brief_open")).toBeGreaterThan(order.indexOf("brief"));
+      expect(order.indexOf("missions")).toBeGreaterThan(order.indexOf("brief_open"));
+    });
+  }
+
+  it("makes an open world by default for an open-world request", async () => {
+    const { output, models } = await runWith(OPEN_FIXTURES.open_saltmarrow!, {}, { env: { PIPELINE_NO_IMAGES: "1" } }, { stopAfter: "static" });
+    expect(output.bundle.spec.open?.family).toBe("city");
+    expect(models.calls).toContain("brief_open");
+  });
+
+  it("makes a regional top-view game when open worlds are switched off", async () => {
+    const { output, models, debug } = await runWith(OPEN_FIXTURES.open_saltmarrow!, {}, { env: { PIPELINE_OPEN_WORLD: "0", PIPELINE_NO_IMAGES: "1" } }, { stopAfter: "static" });
+    expect(output.bundle.spec.open).toBeUndefined();
+    expect(output.bundle.spec.meta.view).toBe("top");
+    expect(models.calls).not.toContain("brief_open");
+    expect(debug.notes.join("\n")).toMatch(/open worlds are not enabled/);
   });
 });
 

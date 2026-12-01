@@ -5,10 +5,32 @@
  * enum-enforced.
  */
 import {
-  ABILITIES, AIM_MODES, BEATS, BIOMES, ELEMENTS, ENEMY_ARCHETYPES, LAYOUTS, OBJECT_TYPES, available,
+  ABILITIES, AIM_MODES, BEATS, BIOMES, ELEMENTS, ENEMY_ARCHETYPES, LAYOUTS, OBJECT_TYPES,
   type VocabEntry, type View,
 } from "@gen/spec";
+import { openAvailable, regionalAvailable } from "@gen/design";
 import { slug } from "../util/text";
+
+/**
+ * Open-world vocabulary mode. While compile() builds an open world, every
+ * open-world id counts as available (docs/OPENWORLD.md); for every other game
+ * open-world ids are not available at all, so an objective, trigger, action,
+ * gate, item kind or object type that only means something in an open world is
+ * dropped or remapped like any other view mismatch. compile() is synchronous, so a scoped
+ * flag set and restored around it is safe.
+ */
+let openMode = false;
+export function withOpenVocab<T>(open: boolean, fn: () => T): T {
+  const prev = openMode;
+  openMode = open;
+  try {
+    return fn();
+  } finally {
+    openMode = prev;
+  }
+}
+export const inOpenMode = (): boolean => openMode;
+const avail = (table: Record<string, VocabEntry>, view?: View): string[] => (openMode ? openAvailable(table, view) : regionalAvailable(table, view));
 
 const LAYOUT_SWAP: Record<string, string> = {
   side_linear: "top_overworld",
@@ -39,7 +61,7 @@ const OBJECT_SWAP: Record<string, string> = {
   ladder: "",
 };
 
-const ok = (table: Record<string, VocabEntry>, id: string, view?: View) => available(table, view).includes(id);
+const ok = (table: Record<string, VocabEntry>, id: string, view?: View) => avail(table, view).includes(id);
 
 /** Value if valid in the table (and view), else the fallback. */
 export function vocab<T extends Record<string, VocabEntry>>(table: T, value: unknown, fallback: keyof T & string, view?: View): keyof T & string {
@@ -81,7 +103,7 @@ export function aimFor(view: View, value: unknown): string {
 
 /** Membership test that accepts any string (vocab tables are typed by their keys). */
 export function isIn(table: Record<string, VocabEntry>, value: unknown, view?: View): boolean {
-  return (available(table, view) as string[]).includes(String(value ?? ""));
+  return avail(table, view).includes(String(value ?? ""));
 }
 
 export const biomeFor =(value: unknown) => vocab(BIOMES, value, "forest");

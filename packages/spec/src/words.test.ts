@@ -46,6 +46,9 @@ describe("names inside sentences", () => {
       "Mount Kessel": "Mount Kessel",
       "Port Jarvis": "Port Jarvis",
       "Saint Agnes": "Saint Agnes",
+      "Palm Heights": "Palm Heights",
+      "Cedar Falls": "Cedar Falls",
+      "Stonebarrow Hills": "the Stonebarrow Hills",
     };
     for (const [name, want] of Object.entries(cases)) expect(placeInSentence(name), name).toBe(want);
   });

@@ -47,6 +47,8 @@ export const MAX_SIZE: Record<AssetKind, number> = {
   portrait: 512,
   titlecard: 1536,
   ui: 256,
+  // Open world (A1, docs/OPENWORLD-ASSETS.md): one cell of a directional vehicle sheet.
+  vehicle: 384,
 };
 
 const DEFAULT_TILES: Partial<Record<AssetKind, number>> = { character: 1.5, enemy: 1.2, boss: 3.5, prop: 1.5, item: 0.6, weapon: 1, projectile: 0.4, effect: 1 };

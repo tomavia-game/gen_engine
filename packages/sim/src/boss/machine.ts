@@ -61,6 +61,34 @@ function attacks(g: Game, b: Entity): BossAttack[] {
   return bossDef(g, b).phases[b.boss!.phase]!.attacks;
 }
 
+/**
+ * After a save is loaded into a game whose balance multipliers differ from the one that saved it
+ * (auto-balance measures fights from a save made as the boss appeared): each boss's maximum
+ * health follows this game's multipliers, keeping the fraction it had left. A no-op when they match.
+ */
+export function rebalanceBosses(g: Game): void {
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.kind !== "boss" || !e.boss || e.maxHp <= 0) continue;
+    const def = g.spec.bosses.find((b) => b.id === e.ref);
+    if (!def) continue;
+    // Contact damage follows the damage multiplier as attacks do (they read it when they strike).
+    const contact = atkDamage(g, e, { pattern: "charge", power: 2, speed: 3, element: "none", minion: "" });
+    if (e.boss.contact !== contact) {
+      if (e.dmg === e.boss.contact) e.dmg = contact;
+      e.boss.contact = contact;
+    }
+    const want = bossMaxHp(g.spec, def, regionDifficulty(g), g.balance);
+    if (want === e.maxHp) continue;
+    e.hp = Math.max(e.hp > 0 ? 1 : 0, Math.round((e.hp * want) / e.maxHp));
+    e.maxHp = want;
+    const sb = g.d.state.boss;
+    if (sb && sb.ref === e.ref) {
+      sb.hp = e.hp;
+      sb.maxHp = e.maxHp;
+    }
+  }
+}
+
 export function startFight(g: Game, e: Entity): void {
   const b = e.boss!;
   const def = bossDef(g, e);

@@ -1,0 +1,700 @@
+{
+ "job": "ow_icons_tools_1",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_wooden_axe",
+   "kind": "item",
+   "name": "Wooden Axe",
+   "tags": [
+    "wooden",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier1",
+    "carved",
+    "head"
+   ],
+   "desc": "A wooden axe with a carved wooden head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wooden_axe.webp",
+   "w": 139,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.85,
+   "colors": [
+    "#040201",
+    "#b76935",
+    "#783816",
+    "#d58749",
+    "#281409"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier1",
+    "wooden"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_axe",
+   "kind": "item",
+   "name": "Stone Axe",
+   "tags": [
+    "stone",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier2",
+    "grey",
+    "chipped"
+   ],
+   "desc": "A stone axe with a chipped grey stone head lashed with cord, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_axe.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.542,
+   "colors": [
+    "#040201",
+    "#968579",
+    "#783918",
+    "#796b64",
+    "#b66a37"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier2",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_iron_axe",
+   "kind": "item",
+   "name": "Iron Axe",
+   "tags": [
+    "iron",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier3",
+    "plain",
+    "head"
+   ],
+   "desc": "A iron axe with a plain iron head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_axe.webp",
+   "w": 139,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.514,
+   "colors": [
+    "#040202",
+    "#87746b",
+    "#773818",
+    "#b7a499",
+    "#b56a38"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier3",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crystal_axe",
+   "kind": "item",
+   "name": "Crystal Axe",
+   "tags": [
+    "crystal",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier4",
+    "blue",
+    "pale"
+   ],
+   "desc": "A crystal axe with a pale blue crystal head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_axe.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.417,
+   "colors": [
+    "#040201",
+    "#783919",
+    "#b66a38",
+    "#87d7f8",
+    "#492718"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier4",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunsteel_axe",
+   "kind": "item",
+   "name": "Sunsteel Axe",
+   "tags": [
+    "sunsteel",
+    "axe",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "golden",
+    "head"
+   ],
+   "desc": "A sunsteel axe with a golden sunsteel head glowing faintly orange, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunsteel_axe.webp",
+   "w": 141,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 141,
+      "h": 192,
+      "px": 71,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.896,
+   "colors": [
+    "#ebaa57",
+    "#040201",
+    "#f69806",
+    "#793716",
+    "#b66a37"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "tool",
+    "axe",
+    "tier5",
+    "sunsteel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_wooden_pick",
+   "kind": "item",
+   "name": "Wooden Pick",
+   "tags": [
+    "wooden",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier1",
+    "pickaxe",
+    "carved",
+    "head"
+   ],
+   "desc": "A wooden pickaxe with a carved wooden head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wooden_pick.webp",
+   "w": 139,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.818,
+   "colors": [
+    "#040201",
+    "#783816",
+    "#b66a37",
+    "#d4884a",
+    "#281409"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier1",
+    "wooden"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_pick",
+   "kind": "item",
+   "name": "Stone Pick",
+   "tags": [
+    "stone",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier2",
+    "grey",
+    "pickaxe",
+    "chipped"
+   ],
+   "desc": "A stone pickaxe with a chipped grey stone head lashed with cord, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_pick.webp",
+   "w": 138,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 138,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.541,
+   "colors": [
+    "#040202",
+    "#685b54",
+    "#783919",
+    "#a7958a",
+    "#b66a38"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier2",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_iron_pick",
+   "kind": "item",
+   "name": "Iron Pick",
+   "tags": [
+    "iron",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier3",
+    "pickaxe",
+    "plain",
+    "head"
+   ],
+   "desc": "A iron pickaxe with a plain iron head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_pick.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.534,
+   "colors": [
+    "#050302",
+    "#574a45",
+    "#783919",
+    "#b56a39",
+    "#96847b"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier3",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crystal_pick",
+   "kind": "item",
+   "name": "Crystal Pick",
+   "tags": [
+    "crystal",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier4",
+    "blue",
+    "pale",
+    "pickaxe"
+   ],
+   "desc": "A crystal pickaxe with a pale blue crystal head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_pick.webp",
+   "w": 144,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 192,
+      "px": 72,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.482,
+   "colors": [
+    "#040201",
+    "#783817",
+    "#b66a36",
+    "#482717",
+    "#044778"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier4",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunsteel_pick",
+   "kind": "item",
+   "name": "Sunsteel Pick",
+   "tags": [
+    "sunsteel",
+    "pick",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "pickaxe",
+    "golden",
+    "head"
+   ],
+   "desc": "A sunsteel pickaxe with a golden sunsteel head glowing faintly orange, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunsteel_pick.webp",
+   "w": 155,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 155,
+      "h": 192,
+      "px": 78,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.874,
+   "colors": [
+    "#040101",
+    "#eaaa58",
+    "#783816",
+    "#d56902",
+    "#b84902"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "tool",
+    "pick",
+    "tier5",
+    "sunsteel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_wooden_shovel",
+   "kind": "item",
+   "name": "Wooden Shovel",
+   "tags": [
+    "wooden",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier1",
+    "carved",
+    "head"
+   ],
+   "desc": "A wooden shovel with a carved wooden head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wooden_shovel.webp",
+   "w": 136,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 136,
+      "h": 192,
+      "px": 68,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.845,
+   "colors": [
+    "#040201",
+    "#b66a37",
+    "#783818",
+    "#da9559",
+    "#28140a"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier1",
+    "wooden"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_shovel",
+   "kind": "item",
+   "name": "Stone Shovel",
+   "tags": [
+    "stone",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier2",
+    "grey",
+    "chipped"
+   ],
+   "desc": "A stone shovel with a chipped grey stone head lashed with cord, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_shovel.webp",
+   "w": 137,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.447,
+   "colors": [
+    "#040202",
+    "#a7948a",
+    "#85746b",
+    "#685b55",
+    "#763918"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier2",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_1#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:45:44.813Z"
+}

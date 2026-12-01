@@ -1,0 +1,6336 @@
+{
+ "prompt": "an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T23:11:21.170Z",
+ "intake": {
+  "ok": true,
+  "summary": "A seafaring adventure where you sail between a chain of islands, take jobs from harbor towns, fight raiders at sea and finally face the great kraken in its hidden cove.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "Should the sea feel sunny and bold, or mysterious and a little spooky?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Sunny and bold",
+      "hint": "Bright skies, brave sea shanties and cheerful harbor towns."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and mysterious",
+      "hint": "Mist over the water, hidden coves and quiet secrets on the islands."
+     },
+     {
+      "id": "spooky",
+      "label": "Dark and spooky",
+      "hint": "Night storms, lantern-lit wrecks and creaking ghost ships."
+     }
+    ],
+    "default": "heroic"
+   },
+   {
+    "id": "progression",
+    "text": "How should your ship and crew grow stronger?",
+    "options": [
+     {
+      "id": "gear",
+      "label": "Coins buy upgrades",
+      "hint": "Earn coins from jobs and buy better cannons, sails and supplies at harbor shops."
+     },
+     {
+      "id": "abilities",
+      "label": "Find new sea tools",
+      "hint": "Discover gear like a grappling hook or diving bell that opens new waters."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up power-ups",
+      "hint": "Pick one of three boosts each time you rise in rank."
+     }
+    ],
+    "default": "gear"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9074,
+   "tokensOut": 858,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "open_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "open_adventure",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Brine and Glory",
+  "view": "top",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 5,
+  "dialogueNodes": 19,
+  "rules": 3,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 34.2,
+  "brief_extras": 5.2,
+  "encounters": 6.7,
+  "brief_open": 7.7,
+  "skeleton_fighters": 9,
+  "skeleton_logic": 10.5,
+  "skeleton_regions": 12.6,
+  "skeleton_people": 13.7,
+  "skeleton": 13.8,
+  "sandbox": 6.9,
+  "missions": 20.6,
+  "open_parts": 20.6,
+  "rules": 4.9,
+  "tables": 5.9,
+  "narrative": 13,
+  "comprehension": 2.1,
+  "text_repair": 1.1,
+  "verify_static": 2.6,
+  "asset_match": 17.9,
+  "repair_skeleton": 40.2,
+  "repair_narrative": 18.8,
+  "repair_missions": 21.8,
+  "verify_full": 42
+ },
+ "pipelineSeconds": 149.3,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "rule chose_take_chest_reward: waits on flag chose_take_chest, which nothing sets; dropped",
+   "rule chose_free_sailors_reward: waits on flag chose_free_sailors, which nothing sets; dropped",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 6,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "simplify: mission deliver_sealed_letter stage 1: no timer and no fail conditions; mission gear_up_sunport stage 1: drive stage dropped",
+    "simplify: mission deliver_sealed_letter stage 1: drive stage dropped",
+    "clean: 3 key gates no longer consume their key; gate on cutlass_key -> stormhook_isle removed",
+    "sure: the way from stormhook_isle to kraken_cove is open (no items gate kraken_chart); story mission deliver_sealed_letter cut; the chain goes around it; story mission clear_raider_camp cut; the chain goes around it; story mission escort_juno cut; the chain goes around it; story mission take_kraken_chart cut; the chain goes around it; story mission gear_up_sunport cut; the chain goes around it"
+   ],
+   "codes": [
+    "dialogue.start_shadowed",
+    "flag.unused",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.open_mission_stuck",
+    "progress.gate_unsatisfiable",
+    "progress.region_unreachable",
+    "quest.item_unobtainable",
+    "rule.never_fires",
+    "win.unreachable"
+   ],
+   "runs": [
+    "first: 12s, playtests won/softlock/won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Sail the Sealed Letter\" (deliver_sealed_letter, story, seed 1234) is stuck at Gullwind Isle (open at x 69, y 157.2) on deliver_seal | playtest.open_mission_stuck Mission \"Gear Up at Pike's Shop\" (gear_up_sunport, story, seed 1234) is stuck at Sunport (open at x 23.5, y 54.4) on gear_up_sunport stage 1",
+    "seed: 12s, playtests won/softlock/won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Sail the Sealed Letter\" (deliver_sealed_letter, story, seed 9153) is stuck at Gullwind Isle (open at x 194.6, y 124.5) on deliver_s | playtest.open_mission_stuck Mission \"Gear Up at Pike's Shop\" (gear_up_sunport, story, seed 9153) is stuck at Sunport (open at x 217.2, y 28.9) on gear_up_sunport stage ",
+    "simplify: 12.6s, playtests won/softlock/won/won/won/won/won, fail: playtest.open_mission_stuck Mission \"Sail the Sealed Letter\" (deliver_sealed_letter, story, seed 9153) is stuck at Gullwind Isle (open at x 194.6, y 124.5) on deliver_s",
+    "simplify: 0.3s, playtests none, fail: quest.item_unobtainable Quest deliver_sealed_letter needs 1 × sealed_letter, but nothing gives the player sealed_letter. | progress.region_unreachable Region stormhook_isle can never be entered: the quest gate (clear_raider_camp) on cutlass_key → stormhook_isle needs quest clear_raider_camp | progress.region_unreachable Region kraken_cove can never be entered: kraken_cove is entered from stormhook_isle ← the quest gate (clear_raider_camp) on cutlass_key → st",
+    "clean: 0.2s, playtests won, fail: quest.item_unobtainable Quest deliver_sealed_letter needs 1 × sealed_letter, but nothing gives the player sealed_letter.",
+    "sure path: 4.9s, playtests won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "simplify",
+    "simplify",
+    "clean",
+    "sure"
+   ],
+   "cut": [
+    "mission deliver_sealed_letter stage 1: no timer and no fail conditions",
+    "mission gear_up_sunport stage 1: drive stage dropped",
+    "mission deliver_sealed_letter stage 1: drive stage dropped",
+    "3 key gates no longer consume their key",
+    "gate on cutlass_key -> stormhook_isle removed",
+    "the way from stormhook_isle to kraken_cove is open (no items gate kraken_chart)",
+    "story mission deliver_sealed_letter cut; the chain goes around it",
+    "story mission clear_raider_camp cut; the chain goes around it",
+    "story mission escort_juno cut; the chain goes around it",
+    "story mission take_kraken_chart cut; the chain goes around it",
+    "story mission gear_up_sunport cut; the chain goes around it"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "dialogue.start_shadowed dialogues[2].starts[1]",
+   "dialogue.start_shadowed dialogues[3].starts[1]",
+   "flag.unused dialogues[3].nodes[1].choices[0].do[0]",
+   "flag.unused dialogues[3].nodes[1].choices[1].do[0]",
+   "item.unobtainable items[1]",
+   "item.unobtainable items[9]",
+   "item.key_unused items[4]"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "5 regions (need 4)"
+   },
+   {
+    "id": "c_uses_weapon_kind_auto_shot",
+    "pass": true,
+    "note": "1 auto_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_waves_2",
+    "pass": true,
+    "note": "1 region with waves (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_the_kraken",
+    "pass": true,
+    "note": "2 phases (need 2)"
+   },
+   {
+    "id": "c_has_shop_4",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_min_quests_5",
+    "pass": true,
+    "note": "5 quests (need 5)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "changed to make every mission playable: mission deliver_sealed_letter stage 1: no timer and no fail conditions; mission gear_up_sunport stage 1: drive stage dropped; mission deliver_sealed_letter stage 1: drive stage dropped; 3 key gates no longer consume their key; gate on cutlass_key -> stormhook_isle removed; the way from stormhook_isle to kraken_cove is open (no items gate kraken_chart); story mission deliver_sealed_letter cut; the chain goes around it; story mission clear_raider_camp cut; the chain goes around it; story mission escort_juno cut; the chain goes around it; story mission take_kraken_chart cut; the chain goes around it; story mission gear_up_sunport cut; the chain goes around it",
+  "playtested: 1 story missions and the finale won by the bot",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[2].stages[2].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Kraken in Kraken Cove and win back the sea lanes from Sunport to the cove.",
+     "firstStep": "Talk to Captain Rosa at the Anchor Inn.",
+     "where": "Anchor Inn",
+     "confusing": "Captain Rosa's first conversation says to reach Sunport and board the Little Gull, yet the opening lines say to start in Sunport, and the map shows Rosa's mission marker for Fetch Your Boat, so it is unclear whether you must travel somewhere before talking to her."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.8564,
+  "tokensIn": 454790,
+  "tokensOut": 41565,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (6 full runs, steps seed > simplify > simplify > clean > sure)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Brine and Glory",
+   "tagline": "Sail between sunny islands, run jobs for harbor towns, and beat the Kraken in Kraken Cove.",
+   "synopsis": "You are Captain Skye, a young pirate with a small boat and a sharp Cutlass. Run jobs for harbor towns, clear Sea Raiders from their camps, and collect Doubloons to buy Powder Kegs and ship upgrades. Then sail into Kraken Cove and survive the ink waves with your Swivel Gun before you slay The Kraken.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Bright and swashbuckling, with cheerful shanties and a salty hint of mystery",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Sail your boat to an island, take a job, cut through raiders, collect Doubloons, then buy guns and upgrades in Sunport.",
+   "fantasy": "You are a young pirate captain with a small boat, a sharp cutlass and a growing legend.",
+   "twist": "Your Swivel Gun fires on its own, so the Kraken Cove finale becomes a wave-survival storm of ink and tentacles.",
+   "checklist": [
+    {
+     "id": "c_min_regions_4",
+     "text": "The world has at least four island districts to sail between.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_uses_weapon_kind_auto_shot",
+     "text": "Captain Skye gets the Swivel Gun, an auto-firing weapon.",
+     "check": "uses_weapon_kind",
+     "ref": "auto_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_waves_2",
+     "text": "Kraken Cove is a wave-survival arena of Ink Spawn.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_kraken",
+     "text": "The Kraken fights in at least two phases.",
+     "check": "boss_min_phases",
+     "ref": "the_kraken",
+     "n": 2
+    },
+    {
+     "id": "c_has_shop_4",
+     "text": "Pike's Shop sells Powder Kegs, Grog and upgrades for Doubloons.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "At the Raider Camp you choose to free the sailors or take the chest.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_5",
+     "text": "Harbor towns offer a chain of jobs to take on.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "triumphant",
+    "explore": "adventurous",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Captain Skye",
+   "look": {
+    "tags": "young human pirate, red bandana, blue coat with brass buttons, white shirt, curved cutlass, bare feet",
+    "asset": "chr_pirate_captain"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "cutlass",
+   "secondary": "",
+   "special": "powder_keg",
+   "items": [
+    {
+     "item": "grog",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "cutlass",
+    "name": "Cutlass",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "curved steel cutlass, brass hilt, silver arc swing",
+     "asset": "wpn_pirate_cutlass"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "swivel_gun",
+    "name": "Swivel Gun",
+    "kind": "auto_shot",
+    "look": {
+     "tags": "small brass swivel cannon, dark wood mount, yellow muzzle flash",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": true,
+    "arc": false,
+    "ammo": "swivel_shot",
+    "mag": 3
+   },
+   {
+    "id": "powder_keg",
+    "name": "Powder Keg",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "small round wooden barrel, black fuse, orange spark",
+     "asset": "wpn_crossbow"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "sand_crab",
+    "name": "Sand Crab",
+    "archetype": "charger",
+    "look": {
+     "tags": "red crab, big raised claws, round shell, sandy beach",
+     "asset": "enm_crab_soldier"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "raider_cutthroat",
+    "name": "Raider Cutthroat",
+    "archetype": "chaser",
+    "look": {
+     "tags": "grinning raider, torn striped shirt, black bandana, dagger",
+     "asset": "enm_m_raider"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.5
+     },
+     {
+      "item": "grog",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "sea_raiders"
+   },
+   {
+    "id": "raider_gunner",
+    "name": "Raider Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "raider with long musket, dark red coat, feathered hat",
+     "asset": "enm_m_mercenary"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.6
+     }
+    ],
+    "behavior": "",
+    "faction": "sea_raiders"
+   },
+   {
+    "id": "storm_gull",
+    "name": "Storm Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "grey seabird, wide wings, sharp yellow beak, white belly",
+     "asset": "enm_snow_bat"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 3,
+    "element": "electric",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "powder_monkey",
+    "name": "Powder Monkey",
+    "archetype": "lobber",
+    "look": {
+     "tags": "small brown monkey, tiny red vest, holding lit round bomb",
+     "asset": "enm_jungle_monkey"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.6
+     },
+     {
+      "item": "grog",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "sea_raiders"
+   },
+   {
+    "id": "ink_spawn",
+    "name": "Ink Spawn",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny black ink blob, glossy, two white eyes, purple sheen",
+     "asset": "enm_m_shadow_imp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 5,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_kraken",
+    "name": "The Kraken",
+    "title": "Terror of the Deep",
+    "look": {
+     "tags": "giant purple kraken, huge tentacles, glowing yellow eyes, barnacles",
+     "scale": 2,
+     "asset": "bos_kraken",
+     "hue": -90
+    },
+    "toughness": 2,
+    "movement": "stationary",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ink_spawn"
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My ink rings spread out. Sprint through the gaps between them!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 3,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My arms rise from the floor! Leave the marked ground before the spikes burst."
+     }
+    ],
+    "intro": "I am the Kraken! My ink rings come first. Keep moving, and let your Swivel Gun do its work.",
+    "defeat": "The Kraken sinks. The storm ends and the cove is calm. Your legend grows, Captain Skye!",
+    "drops": [
+     {
+      "item": "doubloons",
+      "chance": 1
+     },
+     {
+      "item": "brass_cannon_upgrade",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "captain_rosa",
+    "name": "Captain Rosa",
+    "role": "Main quest giver. Retired captain who sends you on the jobs",
+    "look": {
+     "tags": "older woman pirate, grey braid, faded red captain coat, wooden peg leg, brass spyglass",
+     "asset": "npc_pirate"
+    },
+    "bible": {
+     "personality": "Stern but warm. Lost her ship to the Kraken and secretly kept half its chart.",
+     "voice": "Short, clear orders. Calls the player 'Skye' or 'young captain'. Ends with a salty clause.",
+     "wants": "To see the Kraken beaten and the Kraken Chart found."
+    },
+    "dialogue": "captain_rosa_talk",
+    "shop": [],
+    "region": "sunport",
+    "at": "the_anchor_inn",
+    "faction": "harbor_guild"
+   },
+   {
+    "id": "old_pike",
+    "name": "Old Pike",
+    "role": "Shopkeeper who sells Grog, Powder Kegs and upgrades for",
+    "look": {
+     "tags": "one-eyed old man, eye patch, green apron, round belly, big grin, crate of barrels",
+     "asset": "npc_merchant"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty and honest. Loves a fair deal.",
+     "voice": "Lively and rolling. Says what each item does first. Calls the player 'Cap'n'.",
+     "wants": "Doubloons for his stock and tales of your voyages."
+    },
+    "dialogue": "old_pike_talk",
+    "shop": [
+     {
+      "item": "grog",
+      "price": 20
+     },
+     {
+      "item": "powder_keg",
+      "price": 60
+     },
+     {
+      "item": "brass_cannon_upgrade",
+      "price": 150
+     },
+     {
+      "item": "stout_hull_upgrade",
+      "price": 150
+     }
+    ],
+    "region": "sunport",
+    "at": "pikes_shop",
+    "faction": "harbor_guild"
+   },
+   {
+    "id": "harbormaster_wen",
+    "name": "Harbormaster Wen",
+    "role": "Second quest giver. Takes the Sealed Letter and gives",
+    "look": {
+     "tags": "tall stern woman, navy harbor coat, peaked cap, brass whistle, ledger book",
+     "asset": "chr_m_captain"
+    },
+    "bible": {
+     "personality": "Strict, fair and always busy. Hates late ships.",
+     "voice": "Crisp, formal sentences. Calls the player 'Captain'. Warns about dangers in plain words.",
+     "wants": "The Sealed Letter delivered and the sea lanes safe from raiders."
+    },
+    "dialogue": "harbormaster_wen_talk",
+    "shop": [],
+    "region": "gullwind_isle",
+    "at": "gullwind_harbor",
+    "faction": "harbor_guild"
+   },
+   {
+    "id": "navigator_juno",
+    "name": "Navigator Juno",
+    "role": "Escort and guide. Walks with you to Wreck Shore.",
+    "look": {
+     "tags": "slim young man, round glasses, green scarf, rolled charts under one arm, satchel",
+     "asset": "chr_m_dockworker"
+    },
+    "bible": {
+     "personality": "Nervous but brave. Knows the sea better than anyone.",
+     "voice": "Quick, polite, full sentences. Says 'Captain Skye'. Shares one useful fact at a time.",
+     "wants": "To reach Wreck Shore safely and chart the way to Kraken Cove."
+    },
+    "dialogue": "navigator_juno_talk",
+    "shop": [],
+    "region": "cutlass_key",
+    "at": "jungle_ruins",
+    "faction": "harbor_guild"
+   }
+  ],
+  "items": [
+   {
+    "id": "doubloons",
+    "name": "Doubloons",
+    "kind": "currency",
+    "look": {
+     "tags": "small round gold coin, pirate skull stamp",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Currency. Spend it at Pike's Shop on Powder Kegs, Grog and ship upgrades. Collect them from jobs and raider chests.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "sealed_letter",
+    "name": "Sealed Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream letter, red wax seal with anchor",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Quest item. Bring it to Harbormaster Wen at the Gullwind Harbor on Gullwind Isle.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "swivel_gun",
+    "name": "Swivel Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "small brass deck cannon on a swivel mount, dark wood stock",
+     "asset": "itm_ray_gun"
+    },
+    "desc": "Auto-firing weapon. It shoots on its own while you move. Won at the Raider Camp on Cutlass Key.",
+    "ref": "swivel_gun",
+    "n": 0
+   },
+   {
+    "id": "gull_feather_charm",
+    "name": "Gull Feather Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "white gull feather tied with blue string, small brass bead",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Ability. Grants magnet, so Doubloons fly to you. Found at the ruins on Cutlass Key.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "kraken_chart",
+    "name": "Kraken Chart",
+    "kind": "key",
+    "look": {
+     "tags": "torn old sea chart, tea-brown paper, red ink tentacle drawing",
+     "asset": "itm_old_map"
+    },
+    "desc": "Key item. Opens the way into Kraken Cove from Stormhook Isle. Found at Stormhook Peak.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "grog",
+    "name": "Grog",
+    "kind": "consumable",
+    "look": {
+     "tags": "small brown bottle with cork, amber drink",
+     "asset": "itm_purple_elixir"
+    },
+    "desc": "Restores your health. Buy it at Pike's Shop in Sunport.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "powder_keg",
+    "name": "Powder Keg",
+    "kind": "weapon",
+    "look": {
+     "tags": "small round wooden barrel, iron bands, lit fuse",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Thrown bomb that blasts enemies in an area. Buy it at Pike's Shop in Sunport.",
+    "ref": "powder_keg",
+    "n": 0
+   },
+   {
+    "id": "brass_cannon_upgrade",
+    "name": "Brass Cannon Upgrade",
+    "kind": "upgrade",
+    "look": {
+     "tags": "shiny brass cannonball with gold ring",
+     "asset": "itm_experience_token"
+    },
+    "desc": "Upgrade that raises your damage. Buy it at Pike's Shop in Sunport.",
+    "ref": "brass_cannon",
+    "n": 0
+   },
+   {
+    "id": "stout_hull_upgrade",
+    "name": "Stout Hull Upgrade",
+    "kind": "upgrade",
+    "look": {
+     "tags": "oak plank with iron nails and small shield plate",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Upgrade that raises your max health. Buy it at Pike's Shop, or free the captured sailors at the Raider Camp.",
+    "ref": "stout_hull",
+    "n": 0
+   },
+   {
+    "id": "swivel_shot",
+    "name": "Swivel Shot",
+    "kind": "ammo",
+    "look": {
+     "tags": "swivel shot box",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Ammo for your Swivel Gun. It keeps firing while you have shots.",
+    "ref": "swivel_gun",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "brass_cannon",
+    "name": "Brass Cannon",
+    "desc": "You deal more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "stout_hull",
+    "name": "Stout Hull",
+    "desc": "Your maximum health goes up.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_hands",
+    "name": "Quick Hands",
+    "desc": "You attack faster.",
+    "stat": "attack_speed",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "twin_barrels",
+    "name": "Twin Barrels",
+    "desc": "Your Swivel Gun fires one more shot.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 2
+   },
+   {
+    "id": "sea_legs",
+    "name": "Sea Legs",
+    "desc": "You move faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "coin_hunter",
+    "name": "Coin Hunter",
+    "desc": "Doubloons fly to you from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   },
+   {
+    "id": "salt_skin",
+    "name": "Salt Skin",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "lucky_coin",
+    "name": "Lucky Coin",
+    "desc": "Enemies drop better loot.",
+    "stat": "luck",
+    "amount": 15,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "sunport_safehouse",
+    "type": "safehouse",
+    "name": "Sunport Safehouse",
+    "look": {
+     "tags": "small white cottage with blue shutters, hanging lantern, rope coil by the door",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "sunport",
+    "at": "the_anchor_inn",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sunport_garage",
+    "type": "garage",
+    "name": "Sunport Shipwright",
+    "look": {
+     "tags": "wooden slipway with a patched sloop, hammer rack, tar barrels, canvas sails",
+     "asset": "prop_tool_wall"
+    },
+    "region": "sunport",
+    "at": "sunport_dock",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sunport_sign",
+    "type": "sign",
+    "name": "Harbor Sign",
+    "look": {
+     "tags": "weathered wooden signpost with painted anchor, rope-wrapped post",
+     "asset": "obj_sign_wood"
+    },
+    "region": "sunport",
+    "at": "pikes_shop",
+    "item": "",
+    "flag": "",
+    "text": "Pike's Shop sells Grog and upgrades. Sunport Dock is east. Sail from there to other islands.",
+    "hidden": false
+   },
+   {
+    "id": "raider_chest",
+    "type": "chest",
+    "name": "Raiders' Chest",
+    "look": {
+     "tags": "iron-banded dark wood chest, gold trim, heaped gold coins spilling out",
+     "asset": "obj_chest_wood"
+    },
+    "region": "cutlass_key",
+    "at": "raider_camp",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "doubloons",
+    "flag": "took_raider_gold",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "captive_cage",
+    "type": "switch",
+    "name": "Sailors' Cage",
+    "look": {
+     "tags": "bamboo cage with rope lashings, tattered sailors inside, jungle vines",
+     "asset": "obj_switch_wood"
+    },
+    "region": "cutlass_key",
+    "at": "raider_camp",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "stout_hull_upgrade",
+    "flag": "freed_sailors",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ruins_chest",
+    "type": "chest",
+    "name": "Ruins Chest",
+    "look": {
+     "tags": "moss-covered stone chest, carved wave patterns, vines, green glow",
+     "asset": "obj_chest_wood"
+    },
+    "region": "cutlass_key",
+    "at": "jungle_ruins",
+    "item": "gull_feather_charm",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chart_chest",
+    "type": "chest",
+    "name": "Peak Chart Chest",
+    "look": {
+     "tags": "weathered grey wood chest, rusted iron bands, rolled yellow chart on top",
+     "asset": "obj_chest_wood"
+    },
+    "region": "stormhook_isle",
+    "at": "stormhook_peak",
+    "item": "kraken_chart",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cove_door",
+    "type": "door",
+    "name": "Kraken Cove Gate",
+    "look": {
+     "tags": "huge rock arch with barnacles, rusted chain, dripping water, glowing blue runes",
+     "asset": "obj_door_wood"
+    },
+    "region": "stormhook_isle",
+    "at": "wreck_shore",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cove_portal",
+    "type": "portal",
+    "name": "Cove Passage",
+    "look": {
+     "tags": "swirling dark whirlpool between jagged rocks, blue glow, foam",
+     "asset": "obj_portal_wood"
+    },
+    "region": "stormhook_isle",
+    "at": "wreck_shore",
+    "item": "",
+    "flag": "",
+    "text": "kraken_cove",
+    "hidden": false
+   },
+   {
+    "id": "wreck_crate_a",
+    "type": "breakable",
+    "name": "Wreck Crate",
+    "look": {
+     "tags": "splintered cargo crate, salt-stained planks, frayed rope",
+     "asset": "obj_breakable_wood"
+    },
+    "region": "stormhook_isle",
+    "at": "wreck_shore",
+    "item": "grog",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cove_pylon",
+    "type": "pylon",
+    "name": "Ink Pylon",
+    "look": {
+     "tags": "black crystal spire wrapped in dark tentacle, dripping ink",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "kraken_cove",
+    "at": "kraken_lair",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "sunport",
+    "name": "Sunport",
+    "biome": "village",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "captain_rosa"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_anchor_inn"
+     },
+     {
+      "beat": "shop",
+      "ref": "old_pike"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pikes_shop"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunport_dock"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "the_anchor_inn",
+      "name": "The Anchor Inn",
+      "tags": "two-story timber tavern, anchor sign, warm lit windows, barrels by the door",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "pikes_shop",
+      "name": "Pike's Shop",
+      "tags": "small blue-roofed stall, hanging lanterns, crates of kegs and bottles",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "id": "sunport_dock",
+      "name": "Sunport Dock",
+      "tags": "wooden pier, moored sloop with white sail, rope coils, mooring posts",
+      "poi": "dock"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gullwind_isle"
+     }
+    ],
+    "intro": "Sunport: Captain Rosa waits at The Anchor Inn with a job.",
+    "district": {
+     "style": "village",
+     "density": 2,
+     "traffic": 0,
+     "peds": 2,
+     "water": "coast",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "gullwind_isle",
+    "name": "Gullwind Isle",
+    "biome": "beach",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "sunlit_shore",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "gullwind_harbor"
+     },
+     {
+      "beat": "npc",
+      "ref": "harbormaster_wen"
+     },
+     {
+      "beat": "landmark",
+      "ref": "race_buoys"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_lighthouse"
+     },
+     {
+      "beat": "treasure",
+      "ref": "gull_feather_charm"
+     },
+     {
+      "beat": "teach",
+      "ref": "magnet"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "sand_crab",
+      "weight": 4
+     },
+     {
+      "enemy": "storm_gull",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "gullwind_harbor",
+      "name": "Gullwind Harbor",
+      "tags": "stone quay, fishing nets, white harbor office, bobbing rowboats",
+      "poi": "hangout"
+     },
+     {
+      "id": "old_lighthouse",
+      "name": "Old Lighthouse",
+      "tags": "tall white tower with red stripe, cracked lamp room, rocky base",
+      "poi": "tower"
+     },
+     {
+      "id": "race_buoys",
+      "name": "Race Buoys",
+      "tags": "line of red and yellow buoys floating in turquoise shallows",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunport"
+     },
+     {
+      "to": "cutlass_key"
+     }
+    ],
+    "intro": "Gullwind Isle: Sand Crabs charge across the beach.",
+    "district": {
+     "style": "shore",
+     "density": 2,
+     "traffic": 0,
+     "peds": 1,
+     "water": "coast",
+     "safe": false,
+     "turf": "harbor_guild"
+    }
+   },
+   {
+    "id": "cutlass_key",
+    "name": "Cutlass Key",
+    "biome": "jungle",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "jungle_canopy",
+    "lighting": "day",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "navigator_juno"
+     },
+     {
+      "beat": "landmark",
+      "ref": "jungle_ruins"
+     },
+     {
+      "beat": "landmark",
+      "ref": "raider_camp"
+     },
+     {
+      "beat": "treasure",
+      "ref": "swivel_gun"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "raider_cutthroat",
+      "weight": 4
+     },
+     {
+      "enemy": "raider_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "sand_crab",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "raider_camp",
+      "name": "Raider Camp",
+      "tags": "palisade of sharpened logs, black flags, tents, cookfire, cages",
+      "poi": "camp"
+     },
+     {
+      "id": "jungle_ruins",
+      "name": "Jungle Ruins",
+      "tags": "vine-covered stone arches, mossy statues, broken steps",
+      "poi": "ruin"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gullwind_isle"
+     },
+     {
+      "to": "stormhook_isle"
+     }
+    ],
+    "intro": "Cutlass Key: Raider Cutthroats and Gunners hold the Raider Camp.",
+    "district": {
+     "style": "wilds",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "coast",
+     "safe": false,
+     "turf": "sea_raiders"
+    }
+   },
+   {
+    "id": "stormhook_isle",
+    "name": "Stormhook Isle",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "wreck_shore"
+     },
+     {
+      "beat": "landmark",
+      "ref": "stormhook_peak"
+     },
+     {
+      "beat": "treasure",
+      "ref": "kraken_chart"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "storm_gull",
+      "weight": 3
+     },
+     {
+      "enemy": "powder_monkey",
+      "weight": 3
+     },
+     {
+      "enemy": "raider_gunner",
+      "weight": 1.5,
+      "when": "night"
+     },
+     {
+      "enemy": "raider_cutthroat",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "stormhook_peak",
+      "name": "Stormhook Peak",
+      "tags": "jagged grey summit, hooked rock spire, wind-bent pines",
+      "poi": "tower"
+     },
+     {
+      "id": "wreck_shore",
+      "name": "Wreck Shore",
+      "tags": "broken ship hull on black pebbles, torn sails, scattered barrels",
+      "poi": "dock"
+     }
+    ],
+    "connections": [
+     {
+      "to": "cutlass_key"
+     },
+     {
+      "to": "kraken_cove"
+     }
+    ],
+    "intro": "Stormhook Isle: Powder Monkeys lob bombs near Stormhook Peak.",
+    "district": {
+     "style": "highlands",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "coast",
+     "safe": false,
+     "turf": "sea_raiders"
+    }
+   },
+   {
+    "id": "kraken_cove",
+    "name": "Kraken Cove",
+    "biome": "cave",
+    "layout": "top_arena",
+    "size": "L",
+    "difficulty": 8,
+    "palette": "deep_cave",
+    "lighting": "eerie",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "kraken_lair"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "the_kraken"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_spawn",
+      "weight": 5
+     }
+    ],
+    "boss": "the_kraken",
+    "landmarks": [
+     {
+      "id": "kraken_lair",
+      "name": "Kraken Lair",
+      "tags": "sea cave ring of dark water, glowing teal pools, giant tentacle scars on rock"
+     }
+    ],
+    "connections": [
+     {
+      "to": "stormhook_isle"
+     }
+    ],
+    "waves": {
+     "count": 5,
+     "seconds": 30
+    },
+    "intro": "Kraken Cove: Survive the Ink Spawn, then defeat the Kraken."
+   }
+  ],
+  "start": "sunport",
+  "quests": [
+   {
+    "id": "fetch_your_boat",
+    "title": "Fetch Your Boat",
+    "desc": "Talk to Captain Rosa at The Anchor Inn, then sail the Little Gull from Sunport Dock. Rosa pays you and gives you Grog.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Sunport Dock",
+      "objective": {
+       "type": "reach",
+       "ref": "sunport",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "little_gull",
+        "n": 1,
+        "at": "sunport_dock",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "grog",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_rosa",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "harbor_guild",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "slay_the_kraken",
+    "title": "Slay the Kraken",
+    "desc": "Sail into Kraken Cove, survive the waves of Ink Spawn, then defeat The Kraken in the Kraken Lair.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Kraken Lair in Kraken Cove",
+      "objective": {
+       "type": "reach",
+       "ref": "kraken_lair",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat The Kraken in Kraken Lair",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_kraken",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated The Kraken in Kraken Cove. Captain Rosa's chart is complete, and the sea lanes are safe."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "captain_rosa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_your_boat",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "harbor_guild",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "buoy_sprint",
+    "title": "Buoy Sprint",
+    "desc": "Sail the Sea Swift through 5 buoys from Gullwind Harbor to Race Buoys before time runs out. Pays Doubloons each win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to the Race Buoys on Gullwind Isle",
+      "objective": {
+       "type": "race",
+       "ref": "gullwind_harbor",
+       "to": "race_buoys",
+       "n": 5
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "sea_swift",
+        "n": 1,
+        "at": "gullwind_harbor",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "race_buoys",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_your_boat",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "camp_skirmish",
+    "title": "Raider Skirmish",
+    "desc": "Beat 4 Raider Cutthroats at Raider Camp on Cutlass Key. Pays Doubloons every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Raider Cutthroats at Raider Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "raider_cutthroat",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "raider_cutthroat",
+        "n": 4,
+        "at": "raider_camp",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "raider_camp",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_your_boat",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "sea_raiders",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "crab_hunt",
+    "title": "Crab Hunt",
+    "desc": "Wen wants the Gullwind Isle beach safe. Defeat 5 Sand Crabs near Old Lighthouse for Doubloons.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 5 Sand Crabs near Old Lighthouse",
+      "objective": {
+       "type": "defeat",
+       "ref": "sand_crab",
+       "to": "",
+       "n": 5
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "sand_crab",
+        "n": 5,
+        "at": "old_lighthouse",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "grog",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "harbormaster_wen",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fetch_your_boat",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "harbor_guild",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "captain_rosa_talk",
+    "starts": [
+     {
+      "node": "rosa_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "slay_the_kraken",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "rosa_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "fetch_your_boat",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "rosa_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "rosa_first",
+      "who": "captain_rosa",
+      "text": "Skye, take the mission Fetch Your Boat. Reach Sunport and board the Little Gull. You get a boat and my jobs. Sail well, young captain.",
+      "emote": "neutral",
+      "next": "rosa_more",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_more",
+      "who": "captain_rosa",
+      "text": "Next I send you with the Sealed Letter. Drive to the Gullwind Harbor on Gullwind Isle and give it to Harbormaster Wen. You earn Doubloons for it.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_repeat",
+      "who": "captain_rosa",
+      "text": "Skye, follow your current job. After Wen's Raider Camp job, I send you to Escort Navigator Juno: talk to Navigator Juno at the Jungle Ruins. The sea waits for no one.",
+      "emote": "neutral",
+      "next": "rosa_late",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_late",
+      "who": "captain_rosa",
+      "text": "When you hold the Kraken Chart, come back. Gear Up at Pike's Shop: drive to Sunport Dock in Sunport. Then Slay the Kraken: reach the Kraken Lair in Kraken Cove.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_done",
+      "who": "captain_rosa",
+      "text": "You beat the Kraken, young captain. Your name will be sung in every tavern. I owe you a ship and a drink.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "old_pike_talk",
+    "starts": [
+     {
+      "node": "pike_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pike",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pike_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pike_first",
+      "who": "old_pike",
+      "text": "Welcome, Cap'n! I sell Grog, which heals you in a pinch, and Powder Kegs, a new thrown bomb. Pay in Doubloons.",
+      "emote": "happy",
+      "next": "pike_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pike",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pike_two",
+      "who": "old_pike",
+      "text": "The Brass Cannon Upgrade makes your shots hit harder. The Stout Hull Upgrade gives you more health. Fair prices, Cap'n!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pike_repeat",
+      "who": "old_pike",
+      "text": "Back again, Cap'n? Buy Grog to heal, Powder Kegs to blast, and the Brass Cannon or Stout Hull Upgrade to grow stronger. Earn Doubloons on jobs first.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "harbormaster_wen_talk",
+    "starts": [
+     {
+      "node": "wen_repeat",
+      "if": []
+     },
+     {
+      "node": "wen_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wen_first",
+      "who": "harbormaster_wen",
+      "text": "Captain, take the mission Storm the Raider Camp. Reach the Raider Camp in Cutlass Key and beat the raiders. You earn Doubloons. Do not be late.",
+      "emote": "neutral",
+      "next": "wen_crab",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wen_crab",
+      "who": "harbormaster_wen",
+      "text": "Also take Crab Hunt: Defeat 5 Sand Crabs in Kraken Cove. You get Doubloons. Raider Gunners shoot right after a short flash, so step aside.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wen_repeat",
+      "who": "harbormaster_wen",
+      "text": "Captain, reach the Raider Camp in Cutlass Key and beat the raiders. Watch for the flash before a Raider Gunner fires.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "navigator_juno_talk",
+    "starts": [
+     {
+      "node": "juno_chart",
+      "if": []
+     },
+     {
+      "node": "juno_escort",
+      "if": []
+     },
+     {
+      "node": "juno_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "camp_choice_made",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "juno_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "juno_first",
+      "who": "navigator_juno",
+      "text": "Captain Skye, I am Juno, a map-maker. Raiders hold sailors captive at the Raider Camp, and their chest sits beside the cage.",
+      "emote": "worried",
+      "next": "juno_camp",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "juno_camp",
+      "who": "navigator_juno",
+      "text": "You can only take one reward. What will you do?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Free the sailors (you get a Stout Hull Upgrade)",
+        "next": "juno_freed",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "freed_sailors",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "camp_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "stout_hull_upgrade",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Take the raiders' chest (you get Doubloons)",
+        "next": "juno_gold",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "took_raider_gold",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "camp_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "doubloons",
+          "n": 50,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "juno_freed",
+      "who": "navigator_juno",
+      "text": "The sailors are free and thank you, Captain Skye. Your hull is stronger now. Ask Captain Rosa about escorting me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "juno_gold",
+      "who": "navigator_juno",
+      "text": "You took the chest, Captain Skye. The Doubloons are yours. Ask Captain Rosa about escorting me.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "juno_after",
+      "who": "navigator_juno",
+      "text": "Captain Skye, ask Captain Rosa about escorting me to Wreck Shore. I know the sea well.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "juno_escort",
+      "who": "navigator_juno",
+      "text": "Captain Skye, take Navigator Juno to Wreck Shore on Stormhook Isle. Stay close and I will follow. I am nervous, but ready.",
+      "emote": "worried",
+      "next": "juno_fact",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "juno_fact",
+      "who": "navigator_juno",
+      "text": "One fact: the Kraken rises right after its ink rings appear. Dodge the rings, then attack.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "juno_chart",
+      "who": "navigator_juno",
+      "text": "We made it, Captain Skye. Take the mission Take the Kraken Chart: reach the Stormhook Peak on Stormhook Isle. The Chart opens Kraken Cove.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "swivel_gun_gained",
+    "on": "item_collected",
+    "ref": "swivel_gun",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Swivel Gun. It fires on its own, so keep moving."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "cove_music",
+    "on": "enter_region",
+    "ref": "kraken_cove",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "frantic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Ink Spawn flood the cove. Keep moving while your Swivel Gun fires."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "kraken_enrage_banner",
+    "on": "boss_phase",
+    "ref": "the_kraken",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Kraken is enraged. Dodge the slams and spikes."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "little_gull",
+    "name": "Little Gull",
+    "kind": "boat",
+    "look": {
+     "tags": "small white sailboat, blue trim, gull figurehead"
+    },
+    "speed": 2,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "sea_swift",
+    "name": "Sea Swift",
+    "kind": "boat",
+    "look": {
+     "tags": "slim red sloop, tall yellow sail, brass bow ring"
+    },
+    "speed": 4,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "sunport",
+     "gullwind_isle"
+    ],
+    "price": 4
+   },
+   {
+    "id": "raider_sloop",
+    "name": "Raider Sloop",
+    "kind": "boat",
+    "look": {
+     "tags": "black patched sloop, torn red sail, spiked prow"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 4,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "cutlass_key",
+     "stormhook_isle"
+    ],
+    "price": 0
+   },
+   {
+    "id": "island_pony",
+    "name": "Island Pony",
+    "kind": "mount",
+    "look": {
+     "tags": "sturdy brown pony, cream mane, woven saddle blanket"
+    },
+    "speed": 3,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "sunport",
+     "gullwind_isle",
+     "cutlass_key"
+    ],
+    "price": 2
+   },
+   {
+    "id": "cargo_cart",
+    "name": "Cargo Cart",
+    "kind": "cart",
+    "look": {
+     "tags": "wooden handcart, green canvas cover, rope-tied barrels"
+    },
+    "speed": 1,
+    "handling": 2,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "sunport",
+     "gullwind_isle"
+    ],
+    "price": 1
+   }
+  ],
+  "factions": [
+   {
+    "id": "sea_raiders",
+    "name": "Sea Raiders",
+    "kind": "raiders",
+    "color": "#3a6fd8",
+    "members": [
+     "raider_cutthroat",
+     "raider_gunner",
+     "powder_monkey"
+    ],
+    "vehicles": [
+     "raider_sloop"
+    ],
+    "turf": [
+     "cutlass_key",
+     "stormhook_isle"
+    ],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": [
+     "harbor_guild"
+    ]
+   },
+   {
+    "id": "harbor_guild",
+    "name": "Harbor Guild",
+    "kind": "guild",
+    "color": "#d8a93a",
+    "members": [],
+    "vehicles": [
+     "little_gull",
+     "sea_swift",
+     "cargo_cart"
+    ],
+    "turf": [
+     "gullwind_isle"
+    ],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "sea_raiders"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "dock_sailor",
+    "name": "Dock Sailor",
+    "look": {
+     "tags": "tanned sailor, striped shirt, rolled trousers, coil of rope"
+    },
+    "regions": [
+     "sunport",
+     "gullwind_isle"
+    ]
+   },
+   {
+    "id": "fish_seller",
+    "name": "Fish Seller",
+    "look": {
+     "tags": "cheerful vendor, yellow apron, straw hat, basket of silver fish"
+    },
+    "regions": [
+     "sunport"
+    ]
+   },
+   {
+    "id": "tavern_singer",
+    "name": "Tavern Singer",
+    "look": {
+     "tags": "green coat, feathered cap, small fiddle"
+    },
+    "regions": [
+     "sunport"
+    ]
+   }
+  ],
+  "open": {
+   "family": "core",
+   "size": "M",
+   "home": "the_anchor_inn",
+   "clock": {
+    "dayLength": 3,
+    "startHour": 9,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "little_gull",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "doubloons",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "the_kraken",
+   "n": 0,
+   "text": "You defeated The Kraken in Kraken Cove. Captain Rosa's chart is complete, and the sea lanes are safe."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Kraken sank your ship in Kraken Cove. Watch the ink rings and sprint away before the Kraken rises, then try again."
+  },
+  "text": {
+   "goal": "Defeat The Kraken in Kraken Cove and win back the sea lanes from Sunport to the cove.",
+   "intro": [
+    "The Kraken sank Captain Rosa's ship and guards the cove where it lives. Defeat The Kraken in Kraken Cove.",
+    "Start in Sunport. Talk to Captain Rosa at the Anchor Inn; she has your first job.",
+    "Only a skilled captain with a full hull can survive the ink, so earn your Doubloons first."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Brine and Glory",
+   "tagline": "Sail between sunny islands, run jobs for harbor towns, beat sea raiders and slay the Kraken.",
+   "tone": "Bright and swashbuckling, with cheerful shanties and a salty hint of mystery near Kraken Cove.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are a young pirate captain with a small boat, a sharp cutlass and a growing legend.",
+   "loop": "Sail your boat to an island, take a job, cut through raiders, collect Doubloons, then buy guns and upgrades in Sunport.",
+   "twist": "Your Swivel Gun fires on its own, so the Kraken Cove finale becomes a wave-survival storm of ink and tentacles.",
+   "twistMechanics": "The Swivel Gun is an auto_shot weapon earned at Cutlass Key; Kraken Cove is a top_arena with waves of swarm Ink Spawn, then the Kraken boss.",
+   "player": {
+    "name": "Captain Skye",
+    "concept": "A bold young sailor who wants her name sung in every harbor tavern.",
+    "lookTags": "young human pirate, red bandana, blue coat with brass buttons, white shirt, curved cutlass, bare feet",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "magnet"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Cutlass",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Swivel Gun",
+     "kind": "auto_shot",
+     "role": "found later"
+    },
+    {
+     "name": "Powder Keg",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Doubloons",
+     "kind": "currency",
+     "purpose": "Buy Powder Kegs, Grog and upgrades at Pike's Shop."
+    },
+    {
+     "name": "Sealed Letter",
+     "kind": "quest",
+     "purpose": "Deliver to Harbormaster Wen on Gullwind Isle."
+    },
+    {
+     "name": "Swivel Gun",
+     "kind": "weapon",
+     "purpose": "Fires on its own; earned at the Raider Camp."
+    },
+    {
+     "name": "Gull Feather Charm",
+     "kind": "ability",
+     "purpose": "Grants magnet; Doubloons fly to you."
+    },
+    {
+     "name": "Kraken Chart",
+     "kind": "key",
+     "purpose": "Opens the way into Kraken Cove."
+    },
+    {
+     "name": "Grog",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Brass Cannon Upgrade",
+     "kind": "upgrade",
+     "purpose": "Raises damage; sold at Pike's Shop."
+    },
+    {
+     "name": "Stout Hull Upgrade",
+     "kind": "upgrade",
+     "purpose": "Raises max health; sold at Pike's Shop."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Captain Rosa",
+     "role": "main quest giver",
+     "concept": "A retired captain who lost her ship to the Kraken and secretly kept half its chart.",
+     "region": "Sunport"
+    },
+    {
+     "name": "Old Pike",
+     "role": "shopkeeper",
+     "concept": "A cheerful one-eyed trader who sells Powder Kegs, Grog and ship upgrades for Doubloons.",
+     "region": "Sunport"
+    },
+    {
+     "name": "Harbormaster Wen",
+     "role": "second quest giver",
+     "concept": "A strict harbormaster who warns that Raider Gunners shoot after a short flash.",
+     "region": "Gullwind Isle"
+    },
+    {
+     "name": "Navigator Juno",
+     "role": "escort and guide",
+     "concept": "A nervous map-maker who knows the Kraken rises after its ink rings.",
+     "region": "Cutlass Key"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Sunport",
+     "biome": "village",
+     "layout": "top_open",
+     "difficulty": 1,
+     "purpose": "Learn to move, take a job from Rosa and board your boat at Sunport Dock.",
+     "gateIn": "",
+     "landmarks": [
+      "The Anchor Inn",
+      "Pike's Shop",
+      "Sunport Dock"
+     ]
+    },
+    {
+     "name": "Gullwind Isle",
+     "biome": "beach",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "First sail and first fights; Sand Crabs charge across the beach.",
+     "gateIn": "",
+     "landmarks": [
+      "Gullwind Harbor",
+      "Old Lighthouse",
+      "Race Buoys"
+     ]
+    },
+    {
+     "name": "Cutlass Key",
+     "biome": "jungle",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Storm the Raider Camp and win the Swivel Gun.",
+     "gateIn": "",
+     "landmarks": [
+      "Raider Camp",
+      "Jungle Ruins"
+     ]
+    },
+    {
+     "name": "Stormhook Isle",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Climb past Powder Monkeys to find the Kraken Chart at Stormhook Peak.",
+     "gateIn": "flag juno_safe set by escorting Navigator Juno",
+     "landmarks": [
+      "Stormhook Peak",
+      "Wreck Shore"
+     ]
+    },
+    {
+     "name": "Kraken Cove",
+     "biome": "cave",
+     "layout": "top_arena",
+     "difficulty": 8,
+     "purpose": "Survive ink waves with your Swivel Gun, then slay the Kraken.",
+     "gateIn": "Kraken Chart",
+     "landmarks": [
+      "Kraken Lair"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Sand Crab",
+     "archetype": "charger",
+     "concept": "Red crab that winds up its claws, then rushes in a straight line.",
+     "region": "Gullwind Isle"
+    },
+    {
+     "name": "Raider Cutthroat",
+     "archetype": "chaser",
+     "concept": "Grinning raider with a dagger who runs at you in groups.",
+     "region": "Cutlass Key"
+    },
+    {
+     "name": "Raider Gunner",
+     "archetype": "shooter",
+     "concept": "Raider with a musket who keeps away and fires after a flash.",
+     "region": "Cutlass Key"
+    },
+    {
+     "name": "Storm Gull",
+     "archetype": "flyer",
+     "concept": "Grey seabird that drifts overhead, then dives at you.",
+     "region": "Stormhook Isle"
+    },
+    {
+     "name": "Powder Monkey",
+     "archetype": "lobber",
+     "concept": "Small raider lobbing lit bombs at marked spots on the ground.",
+     "region": "Stormhook Isle"
+    },
+    {
+     "name": "Ink Spawn",
+     "archetype": "swarm",
+     "concept": "Tiny black ink blobs that flood the cove in flocks.",
+     "region": "Kraken Cove"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Kraken",
+     "title": "Terror of the Deep",
+     "concept": "A giant sea beast guarding its cove; tests dodging, sprinting and your Swivel Gun build.",
+     "phases": [
+      "summon, ring, fan",
+      "spikes, slam, enrage"
+     ],
+     "region": "Kraken Cove"
+    }
+   ],
+   "progression": "Doubloons from jobs buy Powder Kegs and upgrades; Raider Camp gives the Swivel Gun; Juno's escort opens Stormhook Isle; the Kraken Chart opens Kraken Cove.",
+   "beats": [
+    "Rosa sends you to fetch your boat at Sunport Dock.",
+    "Sail the Sealed Letter to Harbormaster Wen on Gullwind Isle.",
+    "Clear the Raider Camp on Cutlass Key and win the Swivel Gun.",
+    "Escort Navigator Juno to Wreck Shore; Stormhook Isle opens.",
+    "Climb Stormhook Peak and take the Kraken Chart.",
+    "Sail into Kraken Cove, survive the ink, and slay the Kraken."
+   ],
+   "choice": "At the Raider Camp, free the captured sailors for a Stout Hull Upgrade, or take the raiders' chest of Doubloons.",
+   "checklist": [
+    {
+     "text": "The world has at least four island districts to sail between.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Captain Skye gets the Swivel Gun, an auto-firing weapon.",
+     "check": "uses_weapon_kind",
+     "ref": "auto_shot",
+     "n": 0
+    },
+    {
+     "text": "Kraken Cove is a wave-survival arena of Ink Spawn.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The Kraken fights in at least two phases.",
+     "check": "boss_min_phases",
+     "ref": "The Kraken",
+     "n": 2
+    },
+    {
+     "text": "Pike's Shop sells Powder Kegs, Grog and upgrades for Doubloons.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "At the Raider Camp you choose to free the sailors or take the chest.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Harbor towns offer a chain of jobs to take on.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    }
+   ],
+   "designNotes": [
+    "Your Swivel Gun fires on its own. Keep moving.",
+    "Free the sailors or grab the gold. Your call, Captain.",
+    "Watch the ink rings. The Kraken rises right after."
+   ],
+   "titleCard": "Captain Skye stands on her small boat's bow, cutlass raised, as giant tentacles rise from a sunlit cove under golden sky."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Captain Skye",
+    "lookTags": "young human pirate, red bandana, blue coat with brass buttons, white shirt, curved cutlass, bare feet",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "cutlass",
+    "secondary": "",
+    "special": "powder_keg",
+    "startItems": [
+     {
+      "item": "grog",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "cutlass",
+     "name": "Cutlass",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "curved steel cutlass, brass hilt, silver arc swing"
+    },
+    {
+     "id": "swivel_gun",
+     "name": "Swivel Gun",
+     "kind": "auto_shot",
+     "damage": 2,
+     "speed": 3,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": true,
+     "arc": false,
+     "ammo": "swivel_shot",
+     "mag": 3,
+     "lookTags": "small brass swivel cannon, dark wood mount, yellow muzzle flash"
+    },
+    {
+     "id": "powder_keg",
+     "name": "Powder Keg",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "small round wooden barrel, black fuse, orange spark"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "sand_crab",
+     "name": "Sand Crab",
+     "archetype": "charger",
+     "lookTags": "red crab, big raised claws, round shell, sandy beach",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "raider_cutthroat",
+     "name": "Raider Cutthroat",
+     "archetype": "chaser",
+     "lookTags": "grinning raider, torn striped shirt, black bandana, dagger",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.5
+      },
+      {
+       "item": "grog",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "raider_gunner",
+     "name": "Raider Gunner",
+     "archetype": "shooter",
+     "lookTags": "raider with long musket, dark red coat, feathered hat",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "storm_gull",
+     "name": "Storm Gull",
+     "archetype": "flyer",
+     "lookTags": "grey seabird, wide wings, sharp yellow beak, white belly",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 3,
+     "element": "electric",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "powder_monkey",
+     "name": "Powder Monkey",
+     "archetype": "lobber",
+     "lookTags": "small brown monkey, tiny red vest, holding lit round bomb",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.6
+      },
+      {
+       "item": "grog",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "ink_spawn",
+     "name": "Ink Spawn",
+     "archetype": "swarm",
+     "lookTags": "tiny black ink blob, glossy, two white eyes, purple sheen",
+     "toughness": 1,
+     "speed": 3,
+     "power": 2,
+     "aggression": 5,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 0.2
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_kraken",
+     "name": "The Kraken",
+     "title": "Terror of the Deep",
+     "lookTags": "giant purple kraken, huge tentacles, glowing yellow eyes, barnacles",
+     "toughness": 2,
+     "movement": "stationary",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "captain_rosa",
+     "name": "Captain Rosa",
+     "role": "Main quest giver. Retired captain who sends you on the jobs",
+     "lookTags": "older woman pirate, grey braid, faded red captain coat, wooden peg leg, brass spyglass",
+     "personality": "Stern but warm. Lost her ship to the Kraken and secretly kept half its chart.",
+     "voice": "Short, clear orders. Calls the player 'Skye' or 'young captain'. Ends with a salty clause.",
+     "wants": "To see the Kraken beaten and the Kraken Chart found.",
+     "region": "sunport",
+     "at": "the_anchor_inn",
+     "shop": []
+    },
+    {
+     "id": "old_pike",
+     "name": "Old Pike",
+     "role": "Shopkeeper who sells Grog, Powder Kegs and upgrades for",
+     "lookTags": "one-eyed old man, eye patch, green apron, round belly, big grin, crate of barrels",
+     "personality": "Cheerful, chatty and honest. Loves a fair deal.",
+     "voice": "Lively and rolling. Says what each item does first. Calls the player 'Cap'n'.",
+     "wants": "Doubloons for his stock and tales of your voyages.",
+     "region": "sunport",
+     "at": "pikes_shop",
+     "shop": [
+      {
+       "item": "grog",
+       "price": 1
+      },
+      {
+       "item": "powder_keg",
+       "price": 2
+      },
+      {
+       "item": "brass_cannon_upgrade",
+       "price": 3
+      },
+      {
+       "item": "stout_hull_upgrade",
+       "price": 3
+      }
+     ]
+    },
+    {
+     "id": "harbormaster_wen",
+     "name": "Harbormaster Wen",
+     "role": "Second quest giver. Takes the Sealed Letter and gives",
+     "lookTags": "tall stern woman, navy harbor coat, peaked cap, brass whistle, ledger book",
+     "personality": "Strict, fair and always busy. Hates late ships.",
+     "voice": "Crisp, formal sentences. Calls the player 'Captain'. Warns about dangers in plain words.",
+     "wants": "The Sealed Letter delivered and the sea lanes safe from raiders.",
+     "region": "gullwind_isle",
+     "at": "gullwind_harbor",
+     "shop": []
+    },
+    {
+     "id": "navigator_juno",
+     "name": "Navigator Juno",
+     "role": "Escort and guide. Walks with you to Wreck Shore.",
+     "lookTags": "slim young man, round glasses, green scarf, rolled charts under one arm, satchel",
+     "personality": "Nervous but brave. Knows the sea better than anyone.",
+     "voice": "Quick, polite, full sentences. Says 'Captain Skye'. Shares one useful fact at a time.",
+     "wants": "To reach Wreck Shore safely and chart the way to Kraken Cove.",
+     "region": "cutlass_key",
+     "at": "jungle_ruins",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "doubloons",
+     "name": "Doubloons",
+     "kind": "currency",
+     "lookTags": "small round gold coin, pirate skull stamp",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "sealed_letter",
+     "name": "Sealed Letter",
+     "kind": "quest",
+     "lookTags": "folded cream letter, red wax seal with anchor",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "swivel_gun",
+     "name": "Swivel Gun",
+     "kind": "weapon",
+     "lookTags": "small brass deck cannon on a swivel mount, dark wood stock",
+     "ref": "swivel_gun",
+     "n": 0
+    },
+    {
+     "id": "gull_feather_charm",
+     "name": "Gull Feather Charm",
+     "kind": "ability",
+     "lookTags": "white gull feather tied with blue string, small brass bead",
+     "ref": "magnet",
+     "n": 0
+    },
+    {
+     "id": "kraken_chart",
+     "name": "Kraken Chart",
+     "kind": "key",
+     "lookTags": "torn old sea chart, tea-brown paper, red ink tentacle drawing",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "grog",
+     "name": "Grog",
+     "kind": "consumable",
+     "lookTags": "small brown bottle with cork, amber drink",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "powder_keg",
+     "name": "Powder Keg",
+     "kind": "weapon",
+     "lookTags": "small round wooden barrel, iron bands, lit fuse",
+     "ref": "powder_keg",
+     "n": 0
+    },
+    {
+     "id": "brass_cannon_upgrade",
+     "name": "Brass Cannon Upgrade",
+     "kind": "upgrade",
+     "lookTags": "shiny brass cannonball with gold ring",
+     "ref": "brass_cannon",
+     "n": 0
+    },
+    {
+     "id": "stout_hull_upgrade",
+     "name": "Stout Hull Upgrade",
+     "kind": "upgrade",
+     "lookTags": "oak plank with iron nails and small shield plate",
+     "ref": "stout_hull",
+     "n": 0
+    },
+    {
+     "id": "swivel_shot",
+     "name": "Swivel Shot",
+     "kind": "ammo",
+     "lookTags": "swivel shot box",
+     "ref": "swivel_gun",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "brass_cannon",
+     "name": "Brass Cannon",
+     "desc": "You deal more damage.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "stout_hull",
+     "name": "Stout Hull",
+     "desc": "Your maximum health goes up.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 3
+    },
+    {
+     "id": "quick_hands",
+     "name": "Quick Hands",
+     "desc": "You attack faster.",
+     "stat": "attack_speed",
+     "amount": 10,
+     "maxStacks": 3
+    },
+    {
+     "id": "twin_barrels",
+     "name": "Twin Barrels",
+     "desc": "Your Swivel Gun fires one more shot.",
+     "stat": "projectile_count",
+     "amount": 1,
+     "maxStacks": 2
+    },
+    {
+     "id": "sea_legs",
+     "name": "Sea Legs",
+     "desc": "You move faster.",
+     "stat": "move_speed",
+     "amount": 10,
+     "maxStacks": 3
+    },
+    {
+     "id": "coin_hunter",
+     "name": "Coin Hunter",
+     "desc": "Doubloons fly to you from farther away.",
+     "stat": "pickup_range",
+     "amount": 25,
+     "maxStacks": 2
+    },
+    {
+     "id": "salt_skin",
+     "name": "Salt Skin",
+     "desc": "You take less damage.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 3
+    },
+    {
+     "id": "lucky_coin",
+     "name": "Lucky Coin",
+     "desc": "Enemies drop better loot.",
+     "stat": "luck",
+     "amount": 15,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "sunport_safehouse",
+     "type": "safehouse",
+     "name": "Sunport Safehouse",
+     "lookTags": "small white cottage with blue shutters, hanging lantern, rope coil by the door",
+     "region": "sunport",
+     "at": "the_anchor_inn",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sunport_garage",
+     "type": "garage",
+     "name": "Sunport Shipwright",
+     "lookTags": "wooden slipway with a patched sloop, hammer rack, tar barrels, canvas sails",
+     "region": "sunport",
+     "at": "sunport_dock",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sunport_sign",
+     "type": "sign",
+     "name": "Harbor Sign",
+     "lookTags": "weathered wooden signpost with painted anchor, rope-wrapped post",
+     "region": "sunport",
+     "at": "pikes_shop",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Pike's Shop sells Grog and upgrades. Sunport Dock is east. Sail from there to other islands.",
+     "hidden": false
+    },
+    {
+     "id": "raider_chest",
+     "type": "chest",
+     "name": "Raiders' Chest",
+     "lookTags": "iron-banded dark wood chest, gold trim, heaped gold coins spilling out",
+     "region": "cutlass_key",
+     "at": "raider_camp",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "doubloons",
+     "flag": "took_raider_gold",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "captive_cage",
+     "type": "switch",
+     "name": "Sailors' Cage",
+     "lookTags": "bamboo cage with rope lashings, tattered sailors inside, jungle vines",
+     "region": "cutlass_key",
+     "at": "raider_camp",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "stout_hull_upgrade",
+     "flag": "freed_sailors",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ruins_chest",
+     "type": "chest",
+     "name": "Ruins Chest",
+     "lookTags": "moss-covered stone chest, carved wave patterns, vines, green glow",
+     "region": "cutlass_key",
+     "at": "jungle_ruins",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "gull_feather_charm",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chart_chest",
+     "type": "chest",
+     "name": "Peak Chart Chest",
+     "lookTags": "weathered grey wood chest, rusted iron bands, rolled yellow chart on top",
+     "region": "stormhook_isle",
+     "at": "stormhook_peak",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "kraken_chart",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cove_door",
+     "type": "door",
+     "name": "Kraken Cove Gate",
+     "lookTags": "huge rock arch with barnacles, rusted chain, dripping water, glowing blue runes",
+     "region": "stormhook_isle",
+     "at": "wreck_shore",
+     "gate": {
+      "kind": "key",
+      "ref": "kraken_chart",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cove_portal",
+     "type": "portal",
+     "name": "Cove Passage",
+     "lookTags": "swirling dark whirlpool between jagged rocks, blue glow, foam",
+     "region": "stormhook_isle",
+     "at": "wreck_shore",
+     "gate": {
+      "kind": "key",
+      "ref": "kraken_chart",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "kraken_cove",
+     "hidden": false
+    },
+    {
+     "id": "wreck_crate_a",
+     "type": "breakable",
+     "name": "Wreck Crate",
+     "lookTags": "splintered cargo crate, salt-stained planks, frayed rope",
+     "region": "stormhook_isle",
+     "at": "wreck_shore",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "grog",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cove_pylon",
+     "type": "pylon",
+     "name": "Ink Pylon",
+     "lookTags": "black crystal spire wrapped in dark tentacle, dripping ink",
+     "region": "kraken_cove",
+     "at": "kraken_lair",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "sunport",
+     "name": "Sunport",
+     "biome": "village",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "captain_rosa"
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_anchor_inn"
+      },
+      {
+       "beat": "shop",
+       "ref": "old_pike"
+      },
+      {
+       "beat": "landmark",
+       "ref": "pikes_shop"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sunport_dock"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "the_anchor_inn",
+       "name": "The Anchor Inn",
+       "tags": "two-story timber tavern, anchor sign, warm lit windows, barrels by the door"
+      },
+      {
+       "id": "pikes_shop",
+       "name": "Pike's Shop",
+       "tags": "small blue-roofed stall, hanging lanterns, crates of kegs and bottles"
+      },
+      {
+       "id": "sunport_dock",
+       "name": "Sunport Dock",
+       "tags": "wooden pier, moored sloop with white sail, rope coils, mooring posts"
+      }
+     ],
+     "connections": [
+      {
+       "to": "gullwind_isle",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Captain Rosa waits at The Anchor Inn with a job."
+    },
+    {
+     "id": "gullwind_isle",
+     "name": "Gullwind Isle",
+     "biome": "beach",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "gullwind_harbor"
+      },
+      {
+       "beat": "npc",
+       "ref": "harbormaster_wen"
+      },
+      {
+       "beat": "landmark",
+       "ref": "race_buoys"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_lighthouse"
+      },
+      {
+       "beat": "treasure",
+       "ref": "gull_feather_charm"
+      },
+      {
+       "beat": "teach",
+       "ref": "magnet"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "gullwind_harbor",
+       "name": "Gullwind Harbor",
+       "tags": "stone quay, fishing nets, white harbor office, bobbing rowboats"
+      },
+      {
+       "id": "old_lighthouse",
+       "name": "Old Lighthouse",
+       "tags": "tall white tower with red stripe, cracked lamp room, rocky base"
+      },
+      {
+       "id": "race_buoys",
+       "name": "Race Buoys",
+       "tags": "line of red and yellow buoys floating in turquoise shallows"
+      }
+     ],
+     "connections": [
+      {
+       "to": "sunport",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cutlass_key",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Sand Crabs charge across the beach."
+    },
+    {
+     "id": "cutlass_key",
+     "name": "Cutlass Key",
+     "biome": "jungle",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "spores",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "navigator_juno"
+      },
+      {
+       "beat": "landmark",
+       "ref": "jungle_ruins"
+      },
+      {
+       "beat": "landmark",
+       "ref": "raider_camp"
+      },
+      {
+       "beat": "treasure",
+       "ref": "swivel_gun"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "raider_camp",
+       "name": "Raider Camp",
+       "tags": "palisade of sharpened logs, black flags, tents, cookfire, cages"
+      },
+      {
+       "id": "jungle_ruins",
+       "name": "Jungle Ruins",
+       "tags": "vine-covered stone arches, mossy statues, broken steps"
+      }
+     ],
+     "connections": [
+      {
+       "to": "gullwind_isle",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "stormhook_isle",
+       "gate": {
+        "kind": "quest",
+        "ref": "clear_raider_camp",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Raider Cutthroats and Gunners hold the Raider Camp."
+    },
+    {
+     "id": "stormhook_isle",
+     "name": "Stormhook Isle",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "wreck_shore"
+      },
+      {
+       "beat": "landmark",
+       "ref": "stormhook_peak"
+      },
+      {
+       "beat": "treasure",
+       "ref": "kraken_chart"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "stormhook_peak",
+       "name": "Stormhook Peak",
+       "tags": "jagged grey summit, hooked rock spire, wind-bent pines"
+      },
+      {
+       "id": "wreck_shore",
+       "name": "Wreck Shore",
+       "tags": "broken ship hull on black pebbles, torn sails, scattered barrels"
+      }
+     ],
+     "connections": [
+      {
+       "to": "cutlass_key",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "kraken_cove",
+       "gate": {
+        "kind": "key",
+        "ref": "kraken_chart",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Powder Monkeys lob bombs near Stormhook Peak."
+    },
+    {
+     "id": "kraken_cove",
+     "name": "Kraken Cove",
+     "biome": "cave",
+     "layout": "top_arena",
+     "size": "L",
+     "difficulty": 8,
+     "lighting": "eerie",
+     "weather": "bubbles",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "kraken_lair"
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "the_kraken"
+      }
+     ],
+     "boss": "the_kraken",
+     "landmarks": [
+      {
+       "id": "kraken_lair",
+       "name": "Kraken Lair",
+       "tags": "sea cave ring of dark water, glowing teal pools, giant tentacle scars on rock"
+      }
+     ],
+     "connections": [
+      {
+       "to": "stormhook_isle",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Survive the Ink Spawn, then defeat the Kraken."
+    }
+   ],
+   "start": "sunport",
+   "quests": [
+    {
+     "id": "fetch_your_boat",
+     "title": "Fetch Your Boat",
+     "desc": "Captain Rosa wants you to pick up your boat at Sunport Dock.",
+     "main": true,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Reach Sunport Dock in Sunport",
+       "objective": {
+        "type": "reach",
+        "ref": "sunport_dock",
+        "to": "",
+        "n": 0
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "deliver_sealed_letter",
+     "title": "Sail the Sealed Letter",
+     "desc": "Bring the Sealed Letter to Harbormaster Wen on Gullwind Isle.",
+     "main": true,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Sail to Gullwind Harbor on Gullwind Isle",
+       "objective": {
+        "type": "drive",
+        "ref": "boat",
+        "to": "gullwind_harbor",
+        "n": 0
+       },
+       "then": []
+      },
+      {
+       "text": "Bring the Sealed Letter to Harbormaster Wen",
+       "objective": {
+        "type": "deliver",
+        "ref": "sealed_letter",
+        "to": "harbormaster_wen",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "clear_raider_camp",
+     "title": "Storm the Raider Camp",
+     "desc": "Beat the raiders at the Raider Camp to win the Swivel Gun.",
+     "main": true,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Reach the Raider Camp on Cutlass Key",
+       "objective": {
+        "type": "reach",
+        "ref": "raider_camp",
+        "to": "",
+        "n": 0
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat 3 Raider Cutthroats at the Raider Camp",
+       "objective": {
+        "type": "defeat",
+        "ref": "raider_cutthroat",
+        "to": "",
+        "n": 3
+       },
+       "then": []
+      },
+      {
+       "text": "Talk to Harbormaster Wen on Gullwind Isle",
+       "objective": {
+        "type": "talk",
+        "ref": "harbormaster_wen",
+        "to": "",
+        "n": 0
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "escort_juno",
+     "title": "Escort Navigator Juno",
+     "desc": "Juno needs to reach the Jungle Ruins safely to chart the way to Stormhook Isle.",
+     "main": true,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Talk to Navigator Juno on Cutlass Key",
+       "objective": {
+        "type": "talk",
+        "ref": "navigator_juno",
+        "to": "",
+        "n": 0
+       },
+       "then": []
+      },
+      {
+       "text": "Take Navigator Juno to the Jungle Ruins",
+       "objective": {
+        "type": "escort",
+        "ref": "navigator_juno",
+        "to": "jungle_ruins",
+        "n": 0
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "set_flag",
+       "ref": "juno_safe",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Juno charted the way. Stormhook Isle is open."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "take_kraken_chart",
+     "title": "Take the Kraken Chart",
+     "desc": "The Kraken Chart waits at Stormhook Peak and opens Kraken Cove.",
+     "main": true,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Reach Stormhook Peak on Stormhook Isle",
+       "objective": {
+        "type": "reach",
+        "ref": "stormhook_peak",
+        "to": "",
+        "n": 0
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat 2 Powder Monkeys on Stormhook Isle",
+       "objective": {
+        "type": "defeat",
+        "ref": "powder_monkey",
+        "to": "",
+        "n": 2
+       },
+       "then": []
+      },
+      {
+       "text": "Take the Kraken Chart from the Peak Chart Chest",
+       "objective": {
+        "type": "collect",
+        "ref": "kraken_chart",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "gear_up_sunport",
+     "title": "Gear Up at Pike's Shop",
+     "desc": "Buy Powder Kegs and upgrades from Old Pike before the final fight.",
+     "main": true,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Sail to Sunport Dock in Sunport",
+       "objective": {
+        "type": "drive",
+        "ref": "boat",
+        "to": "sunport_dock",
+        "n": 0
+       },
+       "then": []
+      },
+      {
+       "text": "Talk to Old Pike at Pike's Shop",
+       "objective": {
+        "type": "talk",
+        "ref": "old_pike",
+        "to": "",
+        "n": 0
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "grog",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "slay_the_kraken",
+     "title": "Slay the Kraken",
+     "desc": "Beat The Kraken in Kraken Cove to make the sea lanes safe.",
+     "main": true,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Reach the Kraken Lair in Kraken Cove",
+       "objective": {
+        "type": "reach",
+        "ref": "kraken_lair",
+        "to": "",
+        "n": 0
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat The Kraken in Kraken Cove",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_kraken",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 5,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "buoy_sprint",
+     "title": "Buoy Sprint",
+     "desc": "Race your boat through the Race Buoys for Doubloons.",
+     "main": false,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Race from Gullwind Harbor to the Race Buoys",
+       "objective": {
+        "type": "race",
+        "ref": "gullwind_harbor",
+        "to": "race_buoys",
+        "n": 4
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "camp_skirmish",
+     "title": "Raider Skirmish",
+     "desc": "Fight raiders near the Raider Camp for Doubloons.",
+     "main": false,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Defeat 4 Raider Cutthroats near the Raider Camp",
+       "objective": {
+        "type": "defeat",
+        "ref": "raider_cutthroat",
+        "to": "",
+        "n": 4
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "crab_hunt",
+     "title": "Crab Hunt",
+     "desc": "Harbormaster Wen pays you to clear Sand Crabs from the Gullwind Isle beach.",
+     "main": false,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Defeat 4 Sand Crabs on Gullwind Isle",
+       "objective": {
+        "type": "defeat",
+        "ref": "sand_crab",
+        "to": "",
+        "n": 4
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "swivel_gun_gained",
+     "on": "item_collected",
+     "ref": "swivel_gun",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got the Swivel Gun. It fires on its own, so keep moving."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "chose_free_sailors_reward",
+     "on": "flag_set",
+     "ref": "chose_free_sailors",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "stout_hull_upgrade",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "harbor_guild",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The sailors are free. You got a Stout Hull Upgrade."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "chose_take_chest_reward",
+     "on": "flag_set",
+     "ref": "chose_take_chest",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "doubloons",
+       "n": 5,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "harbor_guild",
+       "n": -1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You took the raiders' Doubloons. Spend them at Pike's Shop."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "cove_music",
+     "on": "enter_region",
+     "ref": "kraken_cove",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "frantic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Ink Spawn flood the cove. Keep moving while your Swivel Gun fires."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "kraken_enrage_banner",
+     "on": "boss_phase",
+     "ref": "the_kraken",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Kraken is enraged. Dodge the slams and spikes."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "doubloons",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "the_kraken",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "captain_rosa_talk",
+     "npc": "captain_rosa",
+     "starts": [
+      {
+       "node": "rosa_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "slay_the_kraken",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "rosa_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "fetch_your_boat",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "rosa_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "rosa_first",
+       "who": "captain_rosa",
+       "text": "Skye, take the mission Fetch Your Boat. Reach Sunport and board the Little Gull. You get a boat and my jobs. Sail well, young captain.",
+       "emote": "neutral",
+       "next": "rosa_more",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_more",
+       "who": "captain_rosa",
+       "text": "Next I send you with the Sealed Letter. Drive to the Gullwind Harbor on Gullwind Isle and give it to Harbormaster Wen. You earn Doubloons for it.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_repeat",
+       "who": "captain_rosa",
+       "text": "Skye, follow your current job. After Wen's Raider Camp job, I send you to Escort Navigator Juno: talk to Navigator Juno at the Jungle Ruins. The sea waits for no one.",
+       "emote": "neutral",
+       "next": "rosa_late",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_late",
+       "who": "captain_rosa",
+       "text": "When you hold the Kraken Chart, come back. Gear Up at Pike's Shop: drive to Sunport Dock in Sunport. Then Slay the Kraken: reach the Kraken Lair in Kraken Cove.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_done",
+       "who": "captain_rosa",
+       "text": "You beat the Kraken, young captain. Your name will be sung in every tavern. I owe you a ship and a drink.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "old_pike_talk",
+     "npc": "old_pike",
+     "starts": [
+      {
+       "node": "pike_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pike",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pike_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pike_first",
+       "who": "old_pike",
+       "text": "Welcome, Cap'n! I sell Grog, which heals you in a pinch, and Powder Kegs, a new thrown bomb. Pay in Doubloons.",
+       "emote": "happy",
+       "next": "pike_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pike",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pike_two",
+       "who": "old_pike",
+       "text": "The Brass Cannon Upgrade makes your shots hit harder. The Stout Hull Upgrade gives you more health. Fair prices, Cap'n!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pike_repeat",
+       "who": "old_pike",
+       "text": "Back again, Cap'n? Buy Grog to heal, Powder Kegs to blast, and the Brass Cannon or Stout Hull Upgrade to grow stronger. Earn Doubloons on jobs first.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "harbormaster_wen_talk",
+     "npc": "harbormaster_wen",
+     "starts": [
+      {
+       "node": "wen_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "clear_raider_camp",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "wen_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "wen_first",
+       "who": "harbormaster_wen",
+       "text": "Captain, take the mission Storm the Raider Camp. Reach the Raider Camp in Cutlass Key and beat the raiders. You earn Doubloons. Do not be late.",
+       "emote": "neutral",
+       "next": "wen_crab",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wen_crab",
+       "who": "harbormaster_wen",
+       "text": "Also take Crab Hunt: Defeat 5 Sand Crabs in Kraken Cove. You get Doubloons. Raider Gunners shoot right after a short flash, so step aside.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wen_repeat",
+       "who": "harbormaster_wen",
+       "text": "Captain, reach the Raider Camp in Cutlass Key and beat the raiders. Watch for the flash before a Raider Gunner fires.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "navigator_juno_talk",
+     "npc": "navigator_juno",
+     "starts": [
+      {
+       "node": "juno_chart",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_juno",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "juno_escort",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "escort_juno",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "juno_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "camp_choice_made",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "juno_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "juno_first",
+       "who": "navigator_juno",
+       "text": "Captain Skye, I am Juno, a map-maker. Raiders hold sailors captive at the Raider Camp, and their chest sits beside the cage.",
+       "emote": "worried",
+       "next": "juno_camp",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "juno_camp",
+       "who": "navigator_juno",
+       "text": "You can only take one reward. What will you do?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Free the sailors (you get a Stout Hull Upgrade)",
+         "next": "juno_freed",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "freed_sailors",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "camp_choice_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "stout_hull_upgrade",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Take the raiders' chest (you get Doubloons)",
+         "next": "juno_gold",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "took_raider_gold",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "camp_choice_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "doubloons",
+           "n": 50,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "juno_freed",
+       "who": "navigator_juno",
+       "text": "The sailors are free and thank you, Captain Skye. Your hull is stronger now. Ask Captain Rosa about escorting me.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "juno_gold",
+       "who": "navigator_juno",
+       "text": "You took the chest, Captain Skye. The Doubloons are yours. Ask Captain Rosa about escorting me.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "juno_after",
+       "who": "navigator_juno",
+       "text": "Captain Skye, ask Captain Rosa about escorting me to Wreck Shore. I know the sea well.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "juno_escort",
+       "who": "navigator_juno",
+       "text": "Captain Skye, take Navigator Juno to Wreck Shore on Stormhook Isle. Stay close and I will follow. I am nervous, but ready.",
+       "emote": "worried",
+       "next": "juno_fact",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "juno_fact",
+       "who": "navigator_juno",
+       "text": "One fact: the Kraken rises right after its ink rings appear. Dodge the rings, then attack.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "juno_chart",
+       "who": "navigator_juno",
+       "text": "We made it, Captain Skye. Take the mission Take the Kraken Chart: reach the Stormhook Peak on Stormhook Isle. The Chart opens Kraken Cove.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_kraken",
+     "intro": "I am the Kraken! My ink rings come first. Keep moving, and let your Swivel Gun do its work.",
+     "defeat": "The Kraken sinks. The storm ends and the cove is calm. Your legend grows, Captain Skye!",
+     "drops": [
+      {
+       "item": "doubloons",
+       "chance": 1
+      },
+      {
+       "item": "brass_cannon_upgrade",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 50,
+       "bark": "My ink rings spread out. Sprint through the gaps between them!",
+       "attacks": [
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "ink_spawn"
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "poison",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "My arms rise from the floor! Leave the marked ground before the spikes burst.",
+       "attacks": [
+        {
+         "pattern": "spikes",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 3,
+         "element": "poison",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "sunport",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "gullwind_isle",
+     "enemies": [
+      {
+       "enemy": "sand_crab",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "storm_gull",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "cutlass_key",
+     "enemies": [
+      {
+       "enemy": "raider_cutthroat",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "raider_gunner",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "sand_crab",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "stormhook_isle",
+     "enemies": [
+      {
+       "enemy": "storm_gull",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "powder_monkey",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "raider_gunner",
+       "weight": 1.5,
+       "when": "night"
+      },
+      {
+       "enemy": "raider_cutthroat",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "kraken_cove",
+     "enemies": [
+      {
+       "enemy": "ink_spawn",
+       "weight": 5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 5,
+     "waveSeconds": 30
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat The Kraken in Kraken Cove and win back the sea lanes from Sunport to the cove.",
+   "tagline": "Sail between sunny islands, run jobs for harbor towns, and beat the Kraken in Kraken Cove.",
+   "synopsis": "You are Captain Skye, a young pirate with a small boat and a sharp Cutlass. Run jobs for harbor towns, clear Sea Raiders from their camps, and collect Doubloons to buy Powder Kegs and ship upgrades. Then sail into Kraken Cove and survive the ink waves with your Swivel Gun before you slay The Kraken.",
+   "intro": [
+    "The Kraken sank Captain Rosa's ship and guards the cove where it lives. Defeat The Kraken in Kraken Cove.",
+    "Start in Sunport. Talk to Captain Rosa at the Anchor Inn; she has your first job.",
+    "Only a skilled captain with a full hull can survive the ink, so earn your Doubloons first."
+   ],
+   "items": [
+    {
+     "id": "doubloons",
+     "desc": "Currency. Spend it at Pike's Shop on Powder Kegs, Grog and ship upgrades. Collect them from jobs and raider chests."
+    },
+    {
+     "id": "sealed_letter",
+     "desc": "Quest item. Bring it to Harbormaster Wen at the Gullwind Harbor on Gullwind Isle."
+    },
+    {
+     "id": "swivel_gun",
+     "desc": "Auto-firing weapon. It shoots on its own while you move. Won at the Raider Camp on Cutlass Key."
+    },
+    {
+     "id": "gull_feather_charm",
+     "desc": "Ability. Grants magnet, so Doubloons fly to you. Found at the ruins on Cutlass Key."
+    },
+    {
+     "id": "kraken_chart",
+     "desc": "Key item. Opens the way into Kraken Cove from Stormhook Isle. Found at Stormhook Peak."
+    },
+    {
+     "id": "grog",
+     "desc": "Restores your health. Buy it at Pike's Shop in Sunport."
+    },
+    {
+     "id": "powder_keg",
+     "desc": "Thrown bomb that blasts enemies in an area. Buy it at Pike's Shop in Sunport."
+    },
+    {
+     "id": "brass_cannon_upgrade",
+     "desc": "Upgrade that raises your damage. Buy it at Pike's Shop in Sunport."
+    },
+    {
+     "id": "stout_hull_upgrade",
+     "desc": "Upgrade that raises your max health. Buy it at Pike's Shop, or free the captured sailors at the Raider Camp."
+    },
+    {
+     "id": "swivel_shot",
+     "desc": "Ammo for your Swivel Gun. It keeps firing while you have shots."
+    }
+   ],
+   "winText": "You defeated The Kraken in Kraken Cove. Captain Rosa's chart is complete, and the sea lanes are safe.",
+   "loseText": "The Kraken sank your ship in Kraken Cove. Watch the ink rings and sprint away before the Kraken rises, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "triumphant",
+     "explore": "adventurous",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "sunport",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "gullwind_isle",
+     "palette": "sunlit_shore"
+    },
+    {
+     "region": "cutlass_key",
+     "palette": "jungle_canopy"
+    },
+    {
+     "region": "stormhook_isle",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "kraken_cove",
+     "palette": "deep_cave"
+    }
+   ]
+  },
+  "open": {
+   "family": "core",
+   "briefOpen": {
+    "family": "core",
+    "size": "M",
+    "home": "the_anchor_inn",
+    "goal": "",
+    "dayLength": 3,
+    "startHour": 9,
+    "nights": 1,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "little_gull",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Little Gull",
+      "kind": "boat"
+     },
+     {
+      "name": "Sea Swift",
+      "kind": "boat"
+     },
+     {
+      "name": "Raider Sloop",
+      "kind": "boat"
+     },
+     {
+      "name": "Island Pony",
+      "kind": "mount"
+     },
+     {
+      "name": "Cargo Cart",
+      "kind": "cart"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Sea Raiders",
+      "kind": "raiders"
+     },
+     {
+      "name": "Harbor Guild",
+      "kind": "guild"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "sunport",
+      "style": "village",
+      "density": 2,
+      "traffic": 0,
+      "peds": 2,
+      "water": "coast",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "gullwind_isle",
+      "style": "shore",
+      "density": 2,
+      "traffic": 0,
+      "peds": 1,
+      "water": "coast",
+      "safe": false,
+      "turf": "harbor_guild"
+     },
+     {
+      "region": "cutlass_key",
+      "style": "wilds",
+      "density": 2,
+      "traffic": 0,
+      "peds": 0,
+      "water": "coast",
+      "safe": false,
+      "turf": "sea_raiders"
+     },
+     {
+      "region": "stormhook_isle",
+      "style": "highlands",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "coast",
+      "safe": false,
+      "turf": "sea_raiders"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "the_anchor_inn",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "pikes_shop",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "landmark": "sunport_dock",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "gullwind_harbor",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "old_lighthouse",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "race_buoys",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "raider_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "jungle_ruins",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "stormhook_peak",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "wreck_shore",
+      "poi": "dock",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "little_gull",
+      "name": "Little Gull",
+      "kind": "boat",
+      "lookTags": "small white sailboat, blue trim, gull figurehead",
+      "speed": 2,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 3,
+      "price": 0,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "sea_swift",
+      "name": "Sea Swift",
+      "kind": "boat",
+      "lookTags": "slim red sloop, tall yellow sail, brass bow ring",
+      "speed": 4,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "sunport",
+       "gullwind_isle"
+      ]
+     },
+     {
+      "id": "raider_sloop",
+      "name": "Raider Sloop",
+      "kind": "boat",
+      "lookTags": "black patched sloop, torn red sail, spiked prow",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 4,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "cutlass_key",
+       "stormhook_isle"
+      ]
+     },
+     {
+      "id": "island_pony",
+      "name": "Island Pony",
+      "kind": "mount",
+      "lookTags": "sturdy brown pony, cream mane, woven saddle blanket",
+      "speed": 3,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 3,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "sunport",
+       "gullwind_isle",
+       "cutlass_key"
+      ]
+     },
+     {
+      "id": "cargo_cart",
+      "name": "Cargo Cart",
+      "kind": "cart",
+      "lookTags": "wooden handcart, green canvas cover, rope-tied barrels",
+      "speed": 1,
+      "handling": 2,
+      "toughness": 3,
+      "traffic": 2,
+      "price": 1,
+      "siren": false,
+      "regions": [
+       "sunport",
+       "gullwind_isle"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "sea_raiders",
+      "name": "Sea Raiders",
+      "kind": "raiders",
+      "attitude": "hostile",
+      "members": [
+       "raider_cutthroat",
+       "raider_gunner",
+       "powder_monkey"
+      ],
+      "vehicles": [
+       "raider_sloop"
+      ],
+      "turf": [
+       "cutlass_key",
+       "stormhook_isle"
+      ],
+      "rivals": [
+       "harbor_guild"
+      ],
+      "allies": [],
+      "ranks": []
+     },
+     {
+      "id": "harbor_guild",
+      "name": "Harbor Guild",
+      "kind": "guild",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "little_gull",
+       "sea_swift",
+       "cargo_cart"
+      ],
+      "turf": [
+       "gullwind_isle"
+      ],
+      "rivals": [
+       "sea_raiders"
+      ],
+      "allies": [
+       "captain_rosa",
+       "old_pike",
+       "harbormaster_wen",
+       "navigator_juno"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "dock_sailor",
+      "name": "Dock Sailor",
+      "lookTags": "tanned sailor, striped shirt, rolled trousers, coil of rope",
+      "regions": [
+       "sunport",
+       "gullwind_isle"
+      ]
+     },
+     {
+      "id": "fish_seller",
+      "name": "Fish Seller",
+      "lookTags": "cheerful vendor, yellow apron, straw hat, basket of silver fish",
+      "regions": [
+       "sunport"
+      ]
+     },
+     {
+      "id": "tavern_singer",
+      "name": "Tavern Singer",
+      "lookTags": "green coat, feathered cap, small fiddle",
+      "regions": [
+       "sunport"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "swivel_gun",
+      "ammo": "swivel_shot",
+      "mag": 3
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "fetch_your_boat",
+      "title": "Fetch Your Boat",
+      "desc": "Talk to Captain Rosa at The Anchor Inn, then sail the Little Gull from Sunport Dock. Rosa pays you and gives you Grog.",
+      "kind": "story",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Sunport Dock",
+        "type": "reach",
+        "ref": "sunport",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "little_gull",
+         "n": 1,
+         "at": "sunport_dock",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "grog",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "deliver_sealed_letter",
+      "title": "Sail the Sealed Letter",
+      "desc": "Take Rosa's Sealed Letter by boat to Harbormaster Wen at Gullwind Harbor. Wen pays you in Doubloons.",
+      "kind": "story",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [
+       "fetch_your_boat"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Sail the Little Gull to Gullwind Harbor",
+        "type": "drive",
+        "ref": "boat",
+        "to": "gullwind_harbor",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "little_gull",
+         "n": 1,
+         "at": "sunport_dock",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "give_item",
+          "ref": "sealed_letter",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Bring the Sealed Letter to Harbormaster Wen",
+        "type": "deliver",
+        "ref": "sealed_letter",
+        "to": "harbormaster_wen",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "gull_feather_charm",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "magnet",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "clear_raider_camp",
+      "title": "Storm the Raider Camp",
+      "desc": "Wen says raiders on Cutlass Key block the sea lanes. Beat them at Raider Camp to win the Swivel Gun.",
+      "kind": "story",
+      "giver": "harbormaster_wen",
+      "at": "",
+      "requires": [
+       "deliver_sealed_letter"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "sea_raiders",
+        "n": -2
+       },
+       {
+        "faction": "harbor_guild",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Raider Camp on Cutlass Key",
+        "type": "reach",
+        "ref": "raider_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 4 Raider Cutthroats at Raider Camp",
+        "type": "defeat",
+        "ref": "raider_cutthroat",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "raider_cutthroat",
+         "n": 4,
+         "at": "raider_camp",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Choose to free the sailors or take the chest",
+        "type": "talk",
+        "ref": "harbormaster_wen",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "swivel_gun",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "swivel_gun_found",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "escort_juno",
+      "title": "Escort Navigator Juno",
+      "desc": "Meet Navigator Juno at Jungle Ruins, then take her to Wreck Shore on Stormhook Isle. Talking to her opens the way to Stormhook Isle.",
+      "kind": "story",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [
+       "clear_raider_camp"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Navigator Juno at Jungle Ruins",
+        "type": "talk",
+        "ref": "navigator_juno",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "set_flag",
+          "ref": "juno_safe",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Take Navigator Juno to Wreck Shore",
+        "type": "escort",
+        "ref": "navigator_juno",
+        "to": "wreck_shore",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "navigator_juno",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "juno_safe",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "take_kraken_chart",
+      "title": "Take the Kraken Chart",
+      "desc": "Climb Stormhook Peak past Powder Monkeys and Storm Gulls, then take the Kraken Chart. It opens Kraken Cove.",
+      "kind": "story",
+      "giver": "navigator_juno",
+      "at": "",
+      "requires": [
+       "escort_juno"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Stormhook Peak",
+        "type": "reach",
+        "ref": "stormhook_peak",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 3 Powder Monkeys on Stormhook Isle",
+        "type": "defeat",
+        "ref": "powder_monkey",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "powder_monkey",
+         "n": 3,
+         "at": "stormhook_peak",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Find the Kraken Chart at Stormhook Peak",
+        "type": "collect",
+        "ref": "kraken_chart",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "kraken_chart",
+         "n": 1,
+         "at": "stormhook_peak",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "kraken_chart",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "gear_up_sunport",
+      "title": "Gear Up at Pike's Shop",
+      "desc": "Sail back to Sunport and buy Powder Kegs or an upgrade from Old Pike. Rosa pays you for the trip.",
+      "kind": "story",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [
+       "take_kraken_chart"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Sail to Sunport Dock",
+        "type": "drive",
+        "ref": "boat",
+        "to": "sunport_dock",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Old Pike at Pike's Shop",
+        "type": "talk",
+        "ref": "old_pike",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "powder_keg",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "slay_the_kraken",
+      "title": "Slay the Kraken",
+      "desc": "Sail into Kraken Cove, survive the waves of Ink Spawn, then defeat The Kraken in the Kraken Lair.",
+      "kind": "finale",
+      "giver": "captain_rosa",
+      "at": "",
+      "requires": [
+       "gear_up_sunport"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Kraken Lair in Kraken Cove",
+        "type": "reach",
+        "ref": "kraken_lair",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat The Kraken in Kraken Lair",
+        "type": "defeat",
+        "ref": "the_kraken",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "buoy_sprint",
+      "title": "Buoy Sprint",
+      "desc": "Sail the Sea Swift through 5 buoys from Gullwind Harbor to Race Buoys before time runs out. Pays Doubloons each win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "race_buoys",
+      "requires": [
+       "fetch_your_boat"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race through 5 buoys to Race Buoys",
+        "type": "race",
+        "ref": "gullwind_harbor",
+        "to": "race_buoys",
+        "n": 5,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "sea_swift",
+         "n": 1,
+         "at": "gullwind_harbor",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "camp_skirmish",
+      "title": "Raider Skirmish",
+      "desc": "Beat 4 Raider Cutthroats at Raider Camp on Cutlass Key. Pays Doubloons every time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "raider_camp",
+      "requires": [
+       "fetch_your_boat"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "sea_raiders",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Raider Cutthroats at Raider Camp",
+        "type": "defeat",
+        "ref": "raider_cutthroat",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "raider_cutthroat",
+         "n": 4,
+         "at": "raider_camp",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "crab_hunt",
+      "title": "Crab Hunt",
+      "desc": "Wen wants the Gullwind Isle beach safe. Defeat 5 Sand Crabs near Old Lighthouse for Doubloons.",
+      "kind": "side",
+      "giver": "harbormaster_wen",
+      "at": "",
+      "requires": [
+       "deliver_sealed_letter"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_guild",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 5 Sand Crabs near Old Lighthouse",
+        "type": "defeat",
+        "ref": "sand_crab",
+        "to": "",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "sand_crab",
+         "n": 5,
+         "at": "old_lighthouse",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "grog",
+        "n": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "textFixes": {
+   "quests{clear_raider_camp}.stages[2].text": "Talk to Harbormaster Wen at Gullwind Harbor"
+  }
+ },
+ "slots": {
+  "resolved": 157,
+  "generated": 0
+ },
+ "seconds": 153.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 9074,
+   "tokensOut": 858,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.2,
+   "stop": "end_turn",
+   "tokensIn": 27831,
+   "tokensOut": 3580,
+   "cachedIn": 23673,
+   "cacheWrite": 3667,
+   "images": 0,
+   "usd": 0.0966
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 27590,
+   "tokensOut": 469,
+   "cachedIn": 20876,
+   "cacheWrite": 3667,
+   "images": 0,
+   "usd": 0.0441
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.7,
+   "stop": "end_turn",
+   "tokensIn": 11967,
+   "tokensOut": 935,
+   "cachedIn": 8390,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0173
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 12356,
+   "tokensOut": 868,
+   "cachedIn": 9504,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0307
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9,
+   "stop": "end_turn",
+   "tokensIn": 30870,
+   "tokensOut": 1413,
+   "cachedIn": 23212,
+   "cacheWrite": 3667,
+   "images": 0,
+   "usd": 0.0336
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.5,
+   "stop": "end_turn",
+   "tokensIn": 29608,
+   "tokensOut": 1510,
+   "cachedIn": 21951,
+   "cacheWrite": 3667,
+   "images": 0,
+   "usd": 0.0344
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 30232,
+   "tokensOut": 2023,
+   "cachedIn": 22537,
+   "cacheWrite": 3667,
+   "images": 0,
+   "usd": 0.0397
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 29859,
+   "tokensOut": 2055,
+   "cachedIn": 22191,
+   "cacheWrite": 3667,
+   "images": 0,
+   "usd": 0.0399
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 17742,
+   "tokensOut": 1073,
+   "cachedIn": 0,
+   "cacheWrite": 12636,
+   "images": 0,
+   "usd": 0.0525
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.6,
+   "stop": "end_turn",
+   "tokensIn": 22913,
+   "tokensOut": 4012,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0521
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 29816,
+   "tokensOut": 753,
+   "cachedIn": 22244,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0249
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 17476,
+   "tokensOut": 1186,
+   "cachedIn": 9235,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 20924,
+   "tokensOut": 2119,
+   "cachedIn": 12735,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0388
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.1,
+   "stop": "end_turn",
+   "tokensIn": 944,
+   "tokensOut": 182,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.1,
+   "stop": "end_turn",
+   "tokensIn": 9845,
+   "tokensOut": 55,
+   "cachedIn": 7955,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0051
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.9,
+   "stop": "end_turn",
+   "tokensIn": 12897,
+   "tokensOut": 4500,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0035
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.5,
+   "stop": "end_turn",
+   "tokensIn": 30420,
+   "tokensOut": 2561,
+   "cachedIn": 20124,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0482
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.8,
+   "stop": "end_turn",
+   "tokensIn": 30753,
+   "tokensOut": 3290,
+   "cachedIn": 0,
+   "cacheWrite": 20952,
+   "images": 0,
+   "usd": 0.1049
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21.8,
+   "stop": "end_turn",
+   "tokensIn": 29838,
+   "tokensOut": 4271,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0686
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 25.6,
+   "stop": "end_turn",
+   "tokensIn": 30909,
+   "tokensOut": 4710,
+   "cachedIn": 0,
+   "cacheWrite": 21333,
+   "images": 0,
+   "usd": 0.1196
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 40391,
+   "tokensOut": 6726,
+   "cachedIn": 18847,
+   "cacheWrite": 0,
+   "usd": 0.0057,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 67777,
+   "tokensOut": 4917,
+   "cachedIn": 54053,
+   "cacheWrite": 7334,
+   "usd": 0.1714,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 14,
+   "tokensIn": 355696,
+   "tokensOut": 30780,
+   "cachedIn": 196937,
+   "cacheWrite": 69589,
+   "usd": 0.6796,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (6 full runs, steps seed > simplify > simplify > clean > sure)"
+ ],
+ "usd": 0.8569,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4274,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4275,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 38489,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 38491,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 43711,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 66780,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 66780,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 66780,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 79835,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 79835,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 83145,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 83569,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 6 problems (round 1)"
+  },
+  {
+   "t": 111129,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 123123,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 135121,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 147726,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 148200,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 148530,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  },
+  {
+   "t": 153444,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 153622,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 153622,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 153622,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

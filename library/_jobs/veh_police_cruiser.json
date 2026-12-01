@@ -1,0 +1,131 @@
+{
+ "job": "veh_police_cruiser",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 388/361/266/360/385 differ by more than 30%"
+ ],
+ "assets": [
+  {
+   "id": "veh_police_cruiser",
+   "kind": "vehicle",
+   "name": "Police Cruiser",
+   "tags": [
+    "police",
+    "cruiser",
+    "vehicle",
+    "car",
+    "modern",
+    "city",
+    "law",
+    "siren",
+    "red",
+    "blue",
+    "white",
+    "door",
+    "patrol",
+    "navy",
+    "directional"
+   ],
+   "desc": "Vehicle: four-door police patrol car with navy blue body and white doors, a red and blue light bar on the roof and a push bar on the front. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_police_cruiser.webp",
+   "w": 1812,
+   "h": 284,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 284,
+      "px": 102,
+      "py": 284
+     },
+     {
+      "x": 206,
+      "y": 21,
+      "w": 314,
+      "h": 263,
+      "px": 157,
+      "py": 263
+     },
+     {
+      "x": 522,
+      "y": 91,
+      "w": 381,
+      "h": 193,
+      "px": 191,
+      "py": 193
+     },
+     {
+      "x": 905,
+      "y": 21,
+      "w": 312,
+      "h": 263,
+      "px": 156,
+      "py": 263
+     },
+     {
+      "x": 1219,
+      "y": 3,
+      "w": 207,
+      "h": 281,
+      "px": 104,
+      "py": 281
+     }
+    ],
+    "top": [
+     {
+      "x": 1428,
+      "y": 76,
+      "w": 384,
+      "h": 208,
+      "px": 192,
+      "py": 104
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 284,
+      "px": 102,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 231,
+   "hueShare": 0.309,
+   "colors": [
+    "#474b64",
+    "#f5e8d6",
+    "#586979",
+    "#dbc8b5",
+    "#372a26"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#7fb0ff"
+   },
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_police_cruiser#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:27:58.784Z"
+}

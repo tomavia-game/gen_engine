@@ -78,6 +78,8 @@ export function checkProgress(ctx: Ctx): void {
     if (at === q.stages.length) return;
     const starters = model.questStarters.get(q.id) ?? [];
     if (at === undefined && !starters.length) return; // reported as quest.never_started
+    // A mission never offered is reported by the open-world pass (open.mission_locked, open.giver_unreachable).
+    if (at === undefined && q.mission && model.open) return;
     const severity = q.main ? "error" : "warn";
     const k = at ?? 0;
     // A static quest check already explained this stage.
@@ -147,6 +149,10 @@ function everMet(m: Model, u: Union, id: string): boolean {
     case "quest": { const q = m.ix.quests.get(g.ref); return !!q && u.quests.get(g.ref) === q.stages.length; }
     case "boss": return u.bosses.has(g.ref);
     case "clear": return u.enemies.size > 0 || m.startCanDamage;
+    case "tool": return (u.tools.get(g.ref) ?? 0) >= Math.max(1, g.n);
+    case "rep": return (u.rep.get(g.ref) ?? m.open?.repStart.get(g.ref) ?? 0) >= g.n;
+    case "vehicle": return u.vehicleKinds.has(g.ref);
+    default: return false;
   }
 }
 

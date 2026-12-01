@@ -1,0 +1,6792 @@
+{
+ "prompt": "an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T20:35:03.772Z",
+ "intake": {
+  "ok": true,
+  "summary": "A courier on a motorbike plays both sides of a gang war in an open city, dodging police and ending the boss who started it.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the city feel while you ride?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Heavy traffic of rivals, pounding music and fast police responses."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and bouncy",
+      "hint": "Bright colours and goofy gang members with lighter stakes."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon night city",
+      "hint": "Glowing streets and synth music in a futuristic city."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should come with the gang war?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A few key characters",
+      "hint": "Short briefings from each gang and a clear final showdown."
+     },
+     {
+      "id": "rich",
+      "label": "Full story and choices",
+      "hint": "Side characters, branching jobs and an ending that depends on your choices."
+     },
+     {
+      "id": "light",
+      "label": "Just the jobs",
+      "hint": "Quick mission text and straight to riding."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8909,
+   "tokensOut": 777,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "guns",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "violence",
+   "guns",
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Two Flags Running",
+  "view": "top",
+  "regions": 5,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 10,
+  "dialogueNodes": 18,
+  "rules": 3,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 40,
+  "brief_extras": 5.5,
+  "encounters": 8,
+  "brief_open": 8.2,
+  "skeleton_logic": 9.9,
+  "skeleton_fighters": 10.6,
+  "skeleton_regions": 12.4,
+  "skeleton_people": 14,
+  "skeleton": 14,
+  "sandbox": 10.3,
+  "missions": 22.1,
+  "open_parts": 22.1,
+  "rules": 5.3,
+  "asset_match": 13.1,
+  "tables": 13.5,
+  "narrative": 15,
+  "comprehension": 1.8,
+  "verify_static": 1.1,
+  "verify_full": 34,
+  "content_review": 42.5
+ },
+ "pipelineSeconds": 165.1,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [
+   "rule chose_benny_consequence: waits on flag chose_benny, which nothing sets; dropped",
+   "rule chose_ines_consequence: waits on flag chose_ines, which nothing sets; dropped",
+   "text template: quests[2].stages[2].text: stage line from its objective",
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[2].stages[0].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 5,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "open: the way from slag_yards to vale_tower is open (no key gate tower_keycard)",
+    "soften: mission runner_car_ledger stage 1: no timer and no fail conditions",
+    "simplify: mission runner_car_ledger stage 1: chase became a drive to central_station"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_timeout",
+    "text.wordy"
+   ],
+   "runs": [
+    "first: 11.4s, playtests won/won/softlock/won/won/won/won, fail: playtest.open_mission_stuck Mission \"Chase the Runner Coupe\" (runner_car_ledger, story, seed 1234) is stuck at Lantern Row (open at x 110.4, y 110.4) on runner_car_ledg",
+    "seed: 4.2s, playtests won/softlock/softlock/won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Run Kings Cargo Past the Police\" (kings_cargo_run, story, seed 9153) is stuck at Glass Mile (open at x 67.8, y 148.1) on kings_carg | playtest.open_mission_stuck Mission \"Chase the Runner Coupe\" (runner_car_ledger, story, seed 9153) is stuck at Glass Mile (open at x 108, y 157.3) on runner_car_ledger  | playtest.open_mission_stuck Mission \"End the War\" (end_the_war, finale, seed 9153) is stuck at Vale Tower (vale_tower at x 23.9, y 16.6) on end_the_war stage 1 (Reach t",
+    "open: 7.3s, playtests won/won/timeout/won/won/won/won, fail: playtest.open_mission_timeout Mission \"Chase the Runner Coupe\" (runner_car_ledger, story, seed 9153) was not finished within 240s of play; the bot was at Glass Mile (open",
+    "soften: 6.4s, playtests won/won/softlock/won/won/won/won, fail: playtest.open_mission_stuck Mission \"Chase the Runner Coupe\" (runner_car_ledger, story, seed 9153) is stuck at Slag Yards (open at x 119.3, y 94) on runner_car_ledger s",
+    "simplify: 4.7s, playtests won/won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "open",
+    "soften",
+    "simplify"
+   ],
+   "cut": [
+    "the way from slag_yards to vale_tower is open (no key gate tower_keycard)",
+    "mission runner_car_ledger stage 1: no timer and no fail conditions",
+    "mission runner_car_ledger stage 1: chase became a drive to central_station"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 7,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "flag.unused quests[2].rewards[0]",
+   "flag.unused quests[3].rewards[0]",
+   "flag.unused quests[4].rewards[0]",
+   "flag.unused dialogues[2].nodes[2].choices[0].do[0]",
+   "flag.unused dialogues[2].nodes[2].choices[1].do[0]",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[8]",
+   "item.unobtainable items[11]",
+   "item.unobtainable items[12]",
+   "item.key_unused items[6]",
+   "text.wordy quests[2].stages[0].text"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_has_objective_escape",
+    "pass": true,
+    "note": "1 escape objective (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_dorian_vale",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_min_quests_6",
+    "pass": true,
+    "note": "10 quests (need 6)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 0 lines rewritten by the model, 1 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "changed to make every mission playable: the way from slag_yards to vale_tower is open (no key gate tower_keycard); mission runner_car_ledger stage 1: no timer and no fail conditions; mission runner_car_ledger stage 1: chase became a drive to central_station",
+  "playtested: 6 story missions and the finale won by the bot",
+  "content review did not run: Request was aborted.",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[2].stages[2].text"
+  ],
+  "issuesAfter": [
+   "text.wordy quests[2].stages[0].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Dorian Vale in the Vale Tower and end the gang war.",
+     "firstStep": "Talk to Mama Ruiz at the Ruiz Courier Office in Lantern Row.",
+     "where": "Ruiz Courier Office",
+     "confusing": "The map marker says \"Get Back the Courier Bike\" but Mama Ruiz tells you to steal the Street Racer Bike, and it is unclear whether these are the same bike."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "cost": {
+  "usd": 0.5239,
+  "tokensIn": 359434,
+  "tokensOut": 30068,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (5 full runs, steps seed > open > soften > simplify)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Two Flags Running",
+   "tagline": "Ride, deliver and fight through a gang war to stop the arms dealer behind it.",
+   "synopsis": "You are Kit Moreno, a courier who rides for Ruiz Courier. Run jobs for the Harbor Kings and the Red Saints, outrun the City Police, and buy guns and armor with Cash. Find the Vale Ledger and fight up the Vale Tower to stop Dorian Vale.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Tense and gritty street crime with a rush of speed, short hard briefings and a",
+   "minutes": 20,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Take a job, race your motorbike through hostile traffic, fight or flee at the drop, shake the police, and spend cash on guns.",
+   "fantasy": "You are the fastest courier in a city at war, trusted by both gangs and owned by neither.",
+   "twist": "Every job you run for one gang hurts the other, and the cargo proves one man is arming both.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The city has at least four open districts to ride through.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "The player rides and steals vehicles with hotwire.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_escape",
+     "text": "Players must shake off the police in an escape objective.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 1
+    },
+    {
+     "id": "c_boss_min_phases_dorian_vale",
+     "text": "Dorian Vale is a boss with three phases on the tower roof.",
+     "check": "boss_min_phases",
+     "ref": "dorian_vale",
+     "n": 3
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "At least six story missions from both gang bosses and Mama Ruiz.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Giving the Vale Ledger to Ines or Benny is a real choice.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Nine Lives Armory sells guns and body armor for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "minimal",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "tense",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Kit Moreno",
+   "look": {
+    "tags": "lean young courier, scuffed black leather jacket, orange helmet, courier bag, pistol on hip",
+    "asset": "chr_m_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "bike_chain",
+   "secondary": "pistol",
+   "special": "grenades",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "bike_chain",
+    "name": "Bike Chain",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "heavy steel bike chain, dull grey links, swung in a wide arc",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "compact black semi-auto pistol, small yellow muzzle flash",
+     "asset": "wpn_pistol"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol",
+    "mag": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "short dark submachine gun, long magazine, rapid orange tracer shots",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 1,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_rounds",
+    "mag": 4
+   },
+   {
+    "id": "grenades",
+    "name": "Grenades",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "olive green hand grenade, steel pin, orange blast",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true,
+    "ammo": "grenade",
+    "mag": 1
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_officer",
+    "name": "Patrol Officer",
+    "archetype": "chaser",
+    "look": {
+     "tags": "police officer on foot, dark blue uniform, peaked cap, baton",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "squad_gunner",
+    "name": "Squad Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police gunner, navy tactical vest, helmet, black pistol",
+     "asset": "enm_m_officer_pistol"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "kings_bruiser",
+    "name": "Kings Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge dock thug, teal work jacket, shaved head, iron knuckles",
+     "asset": "enm_m_dock_bruiser"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     }
+    ],
+    "behavior": "",
+    "faction": "harbor_kings"
+   },
+   {
+    "id": "saints_gunman",
+    "name": "Saints Gunman",
+    "archetype": "shooter",
+    "look": {
+     "tags": "gang gunman, red suit jacket, slick hair, revolver",
+     "asset": "enm_m_gang_shooter"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "red_saints"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "riot police, black armor, clear tall shield, helmet visor",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "yard_marksman",
+    "name": "Yard Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "rifleman on steel catwalk, grey coveralls, balaclava, long rifle, red laser",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "vale_guard",
+    "name": "Vale Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "tall guard, charcoal suit, earpiece, steel baton, silver tie pin",
+     "asset": "enm_m_security_guard"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "dorian_vale",
+    "name": "Dorian Vale",
+    "title": "The Broker Who Sold the War",
+    "look": {
+     "tags": "grey-haired arms dealer, long white coat, gold cufflinks, silver rifle",
+     "scale": 1.5,
+     "asset": "bos_jailer_king"
+    },
+    "toughness": 2,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "vale_guard"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My men fire in quick bursts. Keep moving sideways and the shots miss you."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "vale_guard"
+       }
+      ],
+      "bark": "My shield blocks every bullet. Beat my guards to bring it down, then shoot me."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I paid for this tower in blood. You will not take it from me."
+     }
+    ],
+    "intro": "Kit Moreno. I sold both gangs their guns and made a fortune off the war. You are the last loose end.",
+    "defeat": "The shield is down and my deal is dead. Both gangs will read the Vale Ledger now. The war ends here.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "first_aid_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "mama_ruiz",
+    "name": "Mama Ruiz",
+    "role": "Main quest giver and dispatcher at Ruiz Courier",
+    "look": {
+     "tags": "stout middle-aged woman, grey streaked black hair, red work jacket, headset, clipboard, scarred knuckles",
+     "asset": "chr_m_courier"
+    },
+    "bible": {
+     "personality": "Tough, practical dispatcher who keeps her couriers alive. Secretly owes Dorian Vale money and hates it.",
+     "voice": "Short, barked sentences. Calls the player 'kid'. Swears once in a while when angry. Gives the job first, the warning second.",
+     "wants": "Keep her couriers alive and get out from under her debt to Dorian Vale."
+    },
+    "dialogue": "mama_ruiz_talk",
+    "shop": [],
+    "region": "lantern_row",
+    "at": "ruiz_courier_office",
+    "faction": "ruiz_couriers"
+   },
+   {
+    "id": "ines_holt",
+    "name": "Ines Holt",
+    "role": "Harbor Kings boss and job giver",
+    "look": {
+     "tags": "tall woman, short cropped hair, navy peacoat, dock gloves, silver ring, cold stare",
+     "asset": "chr_m_businesswoman"
+    },
+    "bible": {
+     "personality": "Cold, controlled and fair about pay. Lost her brother when the war began and wants it finished.",
+     "voice": "Quiet and flat. Never raises her voice. Calls the player 'courier'. States the job, the pay and the deadline.",
+     "wants": "Win the war against the Red Saints and find who killed her brother."
+    },
+    "dialogue": "ines_holt_talk",
+    "shop": [],
+    "region": "gull_docks",
+    "at": "pier_nine",
+    "faction": "harbor_kings"
+   },
+   {
+    "id": "benny_saint",
+    "name": "Benny Saint",
+    "role": "Red Saints boss and job giver",
+    "look": {
+     "tags": "broad man, shiny red suit jacket, gold chain, sunglasses at night, cigar, rings on every finger",
+     "asset": "chr_m_office_worker"
+    },
+    "bible": {
+     "personality": "Loud, showy club owner. Wants the Kings gone but suspects someone is feeding both sides.",
+     "voice": "Big and fast, full of jokes that turn serious. Calls the player 'speedy'. Gives the job in plain words first.",
+     "wants": "Crush the Harbor Kings and learn who sells guns to both gangs."
+    },
+    "dialogue": "benny_saint_talk",
+    "shop": [],
+    "region": "glass_mile",
+    "at": "saints_club",
+    "faction": "red_saints"
+   },
+   {
+    "id": "tilly",
+    "name": "Tilly",
+    "role": "Mechanic and shopkeeper at the garage",
+    "look": {
+     "tags": "wiry woman, oil-stained grey overalls, welding goggles on forehead, wrench in back pocket, short braids",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Dry-humoured mechanic who takes no side in the war. Honest about prices.",
+     "voice": "Calm and dry. Short remarks about bikes and bullets. Calls the player 'Moreno'.",
+     "wants": "Keep the garage open and stay out of the gangs' business."
+    },
+    "dialogue": "tilly_talk",
+    "shop": [
+     {
+      "item": "first_aid_kit",
+      "price": 20
+     },
+     {
+      "item": "pistol_ammo",
+      "price": 20
+     },
+     {
+      "item": "fast_bike",
+      "price": 400
+     },
+     {
+      "item": "body_armor",
+      "price": 150
+     },
+     {
+      "item": "grenades",
+      "price": 60
+     }
+    ],
+    "region": "lantern_row",
+    "at": "tillys_garage",
+    "faction": "ruiz_couriers"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "small roll of worn banknotes held with a rubber band, green and grey",
+     "asset": "itm_banknote_stack"
+    },
+    "desc": "Buys guns, armor and the Fast Bike at Tilly's Garage and Nine Lives Armory.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ammo",
+    "look": {
+     "tags": "compact black semi-auto pistol, scuffed grip, side view",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Your first gun. Shoots enemies from range; load it with Pistol Ammo.",
+    "ref": "pistol",
+    "n": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "short black submachine gun, long magazine, folding stock",
+     "asset": "itm_ray_gun"
+    },
+    "desc": "Fires fast bursts at close range. Buy it at Nine Lives Armory in Lantern Row.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "body_armor",
+    "name": "Body Armor",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark grey ballistic vest with straps and plates",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Armor upgrade that takes less damage in fights. Buy it at Nine Lives Armory.",
+    "ref": "armor_plating",
+    "n": 0
+   },
+   {
+    "id": "first_aid_kit",
+    "name": "First Aid Kit",
+    "kind": "consumable",
+    "look": {
+     "tags": "white box with red cross, small handle, rounded corners",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores health on pickup. Buy one from Tilly or find one at Pier Nine.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "vale_ledger",
+    "name": "Vale Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick black account book, red ribbon, worn leather cover",
+     "asset": "itm_magic_tome"
+    },
+    "desc": "Proves Dorian Vale arms both gangs. Give it to Ines Holt or Benny Saint to choose who backs you.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tower_keycard",
+    "name": "Tower Keycard",
+    "kind": "key",
+    "look": {
+     "tags": "white plastic keycard, gold chip, black stripe, blue tower logo",
+     "asset": "itm_keycard"
+    },
+    "desc": "Opens the door of the Vale Tower. Find it at the Vale Gun Depot in the Slag Yards.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pistol_ammo",
+    "name": "Pistol Ammo",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass bullets, yellow label",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Loads for the Pistol. Buy it from Tilly at Tilly's Garage.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "smg_ammo",
+    "name": "SMG Ammo",
+    "kind": "ammo",
+    "look": {
+     "tags": "long steel magazine with brass rounds showing",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Loads for the Submachine Gun. Keep spares for the fights in the Glass Mile.",
+    "ref": "submachine_gun",
+    "n": 3
+   },
+   {
+    "id": "grenades",
+    "name": "Grenades",
+    "kind": "consumable",
+    "look": {
+     "tags": "two olive green round grenades with pins, grey rings",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Throw to blast groups of enemies. Buy them from Tilly at Tilly's Garage.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "fast_bike",
+    "name": "Fast Bike",
+    "kind": "collectible",
+    "look": {
+     "tags": "low sport motorbike, matte black, orange stripe, narrow tyres",
+     "asset": "itm_tyre"
+    },
+    "desc": "Faster bike for races and escapes. Buy it from Tilly at Tilly's Garage.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "smg_rounds",
+    "name": "Smg Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "smg rounds box",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "",
+    "ref": "submachine_gun",
+    "n": 2
+   },
+   {
+    "id": "grenade",
+    "name": "Grenade",
+    "kind": "ammo",
+    "look": {
+     "tags": "grenade box",
+     "asset": "itm_mysterious_box"
+    },
+    "desc": "",
+    "ref": "grenades",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "armor_plating",
+    "name": "Body Armor",
+    "desc": "You take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "toughness",
+    "name": "Street Toughness",
+    "desc": "Your maximum health goes up.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Ruiz Safehouse",
+    "look": {
+     "tags": "small brick room above a courier office, cot, orange lamp, map on wall",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "lantern_row",
+    "at": "ruiz_courier_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tillys_garage_bay",
+    "type": "garage",
+    "name": "Tilly's Garage",
+    "look": {
+     "tags": "open steel garage bay, oily floor, tool wall, orange sodium lamp, bike on a lift",
+     "asset": "prop_tool_wall"
+    },
+    "region": "lantern_row",
+    "at": "tillys_garage",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lantern_row_sign",
+    "type": "sign",
+    "name": "Row Signpost",
+    "look": {
+     "tags": "rusted street sign on a post, painted arrows, peeling stickers",
+     "asset": "prop_city_street_sign"
+    },
+    "region": "lantern_row",
+    "at": "ruiz_courier_office",
+    "item": "",
+    "flag": "",
+    "text": "East: Gull Docks and Glass Mile. Police chase you when they see a crime. Break their sight to lose them.",
+    "hidden": false
+   },
+   {
+    "id": "aid_kit_pickup",
+    "type": "pickup",
+    "name": "First Aid Kit",
+    "look": {
+     "tags": "white box with red cross, scuffed corners, small handle",
+     "asset": "obj_pickup_crypt"
+    },
+    "region": "gull_docks",
+    "at": "pier_nine",
+    "item": "first_aid_kit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "depot_crate_a",
+    "type": "breakable",
+    "name": "Gun Crate A",
+    "look": {
+     "tags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "vale_gun_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "depot_crate_b",
+    "type": "breakable",
+    "name": "Gun Crate B",
+    "look": {
+     "tags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "vale_gun_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "depot_crate_c",
+    "type": "breakable",
+    "name": "Gun Crate C",
+    "look": {
+     "tags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "crane_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "keycard_chest",
+    "type": "chest",
+    "name": "Depot Strongbox",
+    "look": {
+     "tags": "grey steel strongbox, red lock light, yard dust",
+     "asset": "obj_chest_tech"
+    },
+    "region": "slag_yards",
+    "at": "vale_gun_depot",
+    "item": "tower_keycard",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_door",
+    "type": "door",
+    "name": "Vale Tower Door",
+    "look": {
+     "tags": "glass and steel double door, keycard reader glowing red, black frame",
+     "asset": "obj_door_tech"
+    },
+    "region": "slag_yards",
+    "at": "crane_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_portal",
+    "type": "portal",
+    "name": "Tower Entrance",
+    "look": {
+     "tags": "glass lobby entrance, white light, tall black tower",
+     "asset": "obj_portal_tech"
+    },
+    "region": "slag_yards",
+    "at": "crane_gate",
+    "item": "",
+    "flag": "",
+    "text": "vale_tower",
+    "hidden": false
+   },
+   {
+    "id": "tower_rest",
+    "type": "checkpoint",
+    "name": "Lobby Checkpoint",
+    "look": {
+     "tags": "white panel console with green light, steel stand",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "vale_tower",
+    "at": "tower_lobby",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "depot_crate_a_b",
+    "type": "breakable",
+    "name": "Gun Crate A",
+    "look": {
+     "tags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "vale_gun_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "depot_crate_a_c",
+    "type": "breakable",
+    "name": "Gun Crate A",
+    "look": {
+     "tags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "vale_gun_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "depot_crate_a_d",
+    "type": "breakable",
+    "name": "Gun Crate A",
+    "look": {
+     "tags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "vale_gun_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lantern_row",
+    "name": "Lantern Row",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mama_ruiz"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ruiz_courier_office"
+     },
+     {
+      "beat": "shop",
+      "ref": "tilly"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tillys_garage"
+     },
+     {
+      "beat": "landmark",
+      "ref": "nine_lives_armory"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ruiz_courier_office",
+      "name": "Ruiz Courier Office",
+      "tags": "small brick dispatch office, orange door, bike rack, flickering neon sign",
+      "poi": "safehouse"
+     },
+     {
+      "id": "tillys_garage",
+      "name": "Tilly's Garage",
+      "tags": "open steel workshop, oil stains, tire stacks, motorbike on a lift",
+      "poi": "garage"
+     },
+     {
+      "id": "nine_lives_armory",
+      "name": "Nine Lives Armory",
+      "tags": "barred corner shop, black cat sign, gun rack in the window",
+      "poi": "armory",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "gull_docks"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Lantern Row: Mama Ruiz has a first job for you.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "gull_docks",
+    "name": "Gull Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "ines_holt"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pier_nine"
+     },
+     {
+      "beat": "landmark",
+      "ref": "kings_warehouse"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dock_race_start"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "kings_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pier_nine",
+      "name": "Pier Nine",
+      "tags": "long wooden pier, stacked blue containers, hanging lamps, gulls",
+      "poi": "dock"
+     },
+     {
+      "id": "kings_warehouse",
+      "name": "Kings Warehouse",
+      "tags": "rusted corrugated warehouse, yellow crown graffiti, parked vans",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "dock_race_start",
+      "name": "Dock Race Start",
+      "tags": "painted start line on concrete, checkered flags, crane overhead",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_row"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Gull Docks: Ines Holt pays for Kings cargo runs. Watch for Kings Bruisers.",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 3,
+     "peds": 2,
+     "water": "coast",
+     "safe": false,
+     "turf": "harbor_kings"
+    }
+   },
+   {
+    "id": "glass_mile",
+    "name": "Glass Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "benny_saint"
+     },
+     {
+      "beat": "landmark",
+      "ref": "saints_club"
+     },
+     {
+      "beat": "landmark",
+      "ref": "central_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "safe_house_hotel"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "saints_gunman",
+      "weight": 3
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 1.5,
+      "when": "night"
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "saints_club",
+      "name": "Saints Club",
+      "tags": "red neon nightclub, velvet rope, tall glass front, bouncers",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "central_station",
+      "name": "Central Station",
+      "tags": "grey police building, blue lights, parked patrol cars, steps",
+      "poi": "station"
+     },
+     {
+      "id": "safe_house_hotel",
+      "name": "Safe House Hotel",
+      "tags": "narrow tower hotel, green sign, glass lobby, back alley garage",
+      "poi": "clinic",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_row"
+     },
+     {
+      "to": "gull_docks"
+     },
+     {
+      "to": "slag_yards"
+     }
+    ],
+    "intro": "Glass Mile: Benny Saint wants a runner car stopped. Riot Officers patrol here.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": "red_saints"
+    }
+   },
+   {
+    "id": "slag_yards",
+    "name": "Slag Yards",
+    "biome": "factory",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "rust_works",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "vale_gun_depot"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_gate"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "yard_marksman",
+      "weight": 3
+     },
+     {
+      "enemy": "saints_gunman",
+      "weight": 1.5
+     },
+     {
+      "enemy": "kings_bruiser",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "vale_gun_depot",
+      "name": "Vale Gun Depot",
+      "tags": "fenced steel depot, stacked wooden gun crates, sodium lamps, catwalks",
+      "poi": "ruin"
+     },
+     {
+      "id": "crane_gate",
+      "name": "Crane Gate",
+      "tags": "giant yellow gantry crane over a rusted gate, chains, steam",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     },
+     {
+      "to": "vale_tower"
+     }
+    ],
+    "intro": "Slag Yards: Yard Marksmen cover the Vale Gun Depot from the catwalks.",
+    "district": {
+     "style": "industrial",
+     "density": 3,
+     "traffic": 2,
+     "peds": 1,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "vale_tower",
+    "name": "Vale Tower",
+    "biome": "lab",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "clean_lab",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "tower_lobby"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "penthouse_roof"
+     },
+     {
+      "beat": "boss",
+      "ref": "dorian_vale"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "vale_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 1.5
+     }
+    ],
+    "boss": "dorian_vale",
+    "landmarks": [
+     {
+      "id": "tower_lobby",
+      "name": "Tower Lobby",
+      "tags": "white marble lobby, glass desk, steel elevators, armed guards"
+     },
+     {
+      "id": "penthouse_roof",
+      "name": "Penthouse Roof",
+      "tags": "open rooftop, helipad, city lights below, wind"
+     }
+    ],
+    "connections": [
+     {
+      "to": "slag_yards"
+     }
+    ],
+    "intro": "Vale Tower: Dorian Vale waits on the roof. Vale Guards hold every floor."
+   }
+  ],
+  "start": "lantern_row",
+  "quests": [
+   {
+    "id": "stolen_courier_bike",
+    "title": "Get Back the Courier Bike",
+    "desc": "Steal back Mama Ruiz's stolen Street Racer Bike near Tilly's Garage and bring it to the Ruiz Courier Office. Mama Ruiz pays you and gives you a Pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Street Racer Bike at Tilly's Garage",
+      "objective": {
+       "type": "steal",
+       "ref": "street_racer_bike",
+       "to": "ruiz_courier_office",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "street_racer_bike",
+        "n": 1,
+        "at": "tillys_garage",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Talk to Mama Ruiz at the Ruiz Courier Office",
+      "objective": {
+       "type": "talk",
+       "ref": "mama_ruiz",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mama_ruiz",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "ruiz_couriers",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "kings_cargo_run",
+    "title": "Run Kings Cargo Past the Police",
+    "desc": "Take a sealed crate from Pier Nine in Gull Docks to Kings Warehouse, then lose the police. Ines Holt pays well, but the Red Saints will not like it.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Cargo Van at Pier Nine",
+      "objective": {
+       "type": "steal",
+       "ref": "cargo_van",
+       "to": "kings_warehouse",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "cargo_van",
+        "n": 1,
+        "at": "pier_nine",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       },
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "ines_holt",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "stolen_courier_bike",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "harbor_kings",
+       "n": 2
+      },
+      {
+       "faction": "red_saints",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "runner_car_ledger",
+    "title": "Chase the Runner Coupe",
+    "desc": "Benny Saint says a runner car carries the Vale Ledger. Wreck the Runner Coupe from Saints Club before it reaches Central Station, then take the ledger.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to the Central Station in the Glass Mile",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "central_station",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "spawn_item",
+        "ref": "vale_ledger",
+        "n": 1,
+        "at": "central_station",
+        "text": ""
+       }
+      ],
+      "begin": [],
+      "fail": []
+     },
+     {
+      "text": "Collect the Vale Ledger at Central Station",
+      "objective": {
+       "type": "collect",
+       "ref": "vale_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Benny Saint at the Saints Club",
+      "objective": {
+       "type": "talk",
+       "ref": "benny_saint",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "witness_run_done",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "benny_saint",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "kings_cargo_run",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "red_saints",
+       "n": 2
+      },
+      {
+       "faction": "harbor_kings",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "witness_run",
+    "title": "Witness Run",
+    "desc": "Take the bookkeeper Mama Ruiz hid at Safe House Hotel to Crane Gate in Slag Yards. This opens Slag Yards.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Safe House Hotel in Glass Mile",
+      "objective": {
+       "type": "reach",
+       "ref": "safe_house_hotel",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Take Mama Ruiz's Bookkeeper to Crane Gate",
+      "objective": {
+       "type": "escort",
+       "ref": "mama_ruiz",
+       "to": "crane_gate",
+       "n": 1
+      },
+      "then": [],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "mama_ruiz",
+        "n": 0
+       },
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "slag_yards_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mama_ruiz",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "runner_car_ledger",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "ruiz_couriers",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "blow_up_gun_crates",
+    "title": "Blow Up Vale's Gun Crates",
+    "desc": "Destroy 4 gun crates at Vale Gun Depot in Slag Yards. Yard Marksmen shoot from the catwalks. You get the Tower Keycard.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Vale Gun Depot in Slag Yards",
+      "objective": {
+       "type": "reach",
+       "ref": "vale_gun_depot",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Destroy 4 gun crates at Vale Gun Depot",
+      "objective": {
+       "type": "destroy",
+       "ref": "depot_crate_a",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "yard_marksman",
+        "n": 2,
+        "at": "vale_gun_depot",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Collect the Tower Keycard at Crane Gate",
+      "objective": {
+       "type": "collect",
+       "ref": "tower_keycard",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "tower_keycard",
+        "n": 1,
+        "at": "crane_gate",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "tower_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "first_aid_kit",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mama_ruiz",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "witness_run",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "ruiz_couriers",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "enter_vale_tower",
+    "title": "Break Into Vale Tower",
+    "desc": "Use the Tower Keycard to enter Vale Tower and fight past the Vale Guards to the Tower Lobby.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Tower Lobby in Vale Tower",
+      "objective": {
+       "type": "reach",
+       "ref": "tower_lobby",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat 3 Vale Guards in the Tower Lobby",
+      "objective": {
+       "type": "defeat",
+       "ref": "vale_guard",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mama_ruiz",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "blow_up_gun_crates",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "end_the_war",
+    "title": "End the War",
+    "desc": "Climb to the Penthouse Roof of Vale Tower and defeat Dorian Vale.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Penthouse Roof in Vale Tower",
+      "objective": {
+       "type": "reach",
+       "ref": "penthouse_roof",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Dorian Vale on the Penthouse Roof",
+      "objective": {
+       "type": "defeat",
+       "ref": "dorian_vale",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Dorian Vale on the Penthouse Roof. With the arms dealer gone, the Harbor Kings and the Red Saints have nothing left to fight over."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "",
+     "at": "tower_lobby",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "enter_vale_tower",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "dock_sprint",
+    "title": "Dock Sprint",
+    "desc": "Race a Street Racer Bike from Dock Race Start through 6 checkpoints to Pier Nine. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to Pier Nine at the Gull Docks",
+      "objective": {
+       "type": "race",
+       "ref": "dock_race_start",
+       "to": "pier_nine",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "street_racer_bike",
+        "n": 1,
+        "at": "dock_race_start",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "dock_race_start",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "stolen_courier_bike",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "armory_delivery",
+    "title": "Armory Parcel Run",
+    "desc": "Carry a parcel from Nine Lives Armory to Saints Club before time runs out. Pays cash every run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to Saints Club in Glass Mile",
+      "objective": {
+       "type": "drive",
+       "ref": "bike",
+       "to": "saints_club",
+       "n": 1
+      },
+      "then": [],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "nine_lives_armory",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "stolen_courier_bike",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "red_saints",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "saints_turf_fight",
+    "title": "Clear Saints Gunmen",
+    "desc": "Defeat 4 Saints Gunmen near Central Station. Ines Holt's Harbor Kings pay for it.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Saints Gunmen at Central Station",
+      "objective": {
+       "type": "defeat",
+       "ref": "saints_gunman",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "saints_gunman",
+        "n": 4,
+        "at": "central_station",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "central_station",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "kings_cargo_run",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "harbor_kings",
+       "n": 1
+      },
+      {
+       "faction": "red_saints",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mama_ruiz_talk",
+    "starts": [
+     {
+      "node": "bike_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "stolen_courier_bike",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tower_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "blow_up_gun_crates",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "crates_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "witness_run",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "witness_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "runner_car_ledger",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mama_ruiz",
+      "text": "Steal the Street Racer Bike and drive it to Ruiz Courier Office in Lantern Row. Do it and you get a Pistol and Cash. Don't get shot, kid.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "mama_ruiz",
+      "text": "Both gangs pay well. Take their jobs, but remember you work for me first.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bike_active",
+      "who": "mama_ruiz",
+      "text": "Steal the Street Racer Bike and drive it to Ruiz Courier Office in Lantern Row. Then talk to me, kid.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_bike",
+      "who": "mama_ruiz",
+      "text": "Good work, kid. Ines Holt at the Gull Docks has a cargo job. Benny Saint on the Glass Mile wants a runner caught. Come back after both.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "witness_active",
+      "who": "mama_ruiz",
+      "text": "Reach the Safe House Hotel in the Glass Mile. Then take me to Crane Gate in the Slag Yards. You get Cash, and Slag Yards opens. Keep your head down.",
+      "emote": "worried",
+      "next": "witness_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "witness_b",
+      "who": "mama_ruiz",
+      "text": "The Vale Ledger shows who is behind this. I owe Vale money. Hate saying it, but you should know.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "crates_active",
+      "who": "mama_ruiz",
+      "text": "Reach the Vale Gun Depot in the Slag Yards. Blow up the gun crates and take the Tower Keycard. Yard Marksmen watch from the catwalks. Watch for their laser, then dodge.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tower_active",
+      "who": "mama_ruiz",
+      "text": "Reach the Tower Lobby in the Vale Tower. Use the Tower Keycard on the door and fight past the Vale Guards. Vale is on the roof. End this, kid.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ines_holt_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "kings_cargo_run",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "kings_cargo_run",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ines_holt",
+      "text": "Steal the Cargo Van and drive it to Kings Warehouse at the Gull Docks. Lose the police on the way. You get Cash and Harbor Kings respect, courier.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "ines_holt",
+      "text": "The Red Saints will not like it. My brother died in this war. I want it over.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "ines_holt",
+      "text": "Steal the Cargo Van, courier. Drive it to Kings Warehouse at the Gull Docks. Then lose the police.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "ines_holt",
+      "text": "The cargo arrived. Pay is yours, courier. Squad Gunners patrol the docks, so watch for their aim.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "benny_saint_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "benny_saint",
+      "text": "Catch the Runner Coupe before it reaches the Central Station in the Glass Mile. Grab the Vale Ledger inside. You get Cash and Red Saints rep, speedy!",
+      "emote": "happy",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "benny_saint",
+      "text": "Someone sells guns to both the Saints and the Kings. I want his name. Then I want the Kings gone.",
+      "emote": "angry",
+      "next": "ledger_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger_choice",
+      "who": "benny_saint",
+      "text": "When you have the Ledger, who gets it?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Ledger to Benny (the Saints back you, the Kings fill Vale's summons)",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_benny_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Give the Ledger to Ines (the Kings back you, the Saints fill Vale's summons)",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_ines_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Decide later",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tilly_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tilly",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tilly",
+      "text": "I sell First Aid Kits to heal you, Pistol Ammo, Grenades to blast groups, Body Armor to take more hits, and the Fast Bike for speed. Pay in Cash, Moreno.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tilly",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first_b",
+      "who": "tilly",
+      "text": "I also clear your wanted level for cash. I take no side in this war.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tilly",
+      "text": "Kits heal, Ammo reloads your Pistol, Grenades hit groups, Armor takes hits, and the Fast Bike is quick. Pay Cash to clear police stars, Moreno.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "tower_entry_banner",
+    "on": "enter_region",
+    "ref": "vale_tower",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Vale Tower: Vale Guards hold every floor."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "vale_phase_two",
+    "on": "boss_phase",
+    "ref": "dorian_vale",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Dorian Vale raises a shield. Hit him when it drops."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "vale_phase_three",
+    "on": "boss_phase",
+    "ref": "dorian_vale",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 20,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Dorian Vale is enraged. Keep moving and dodge the beam."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "courier_scooter",
+    "name": "Courier Scooter",
+    "kind": "bike",
+    "look": {
+     "tags": "scuffed orange city scooter, delivery box on the back, dented side panel"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "lantern_row"
+    ],
+    "price": 0
+   },
+   {
+    "id": "street_racer_bike",
+    "name": "Street Racer Bike",
+    "kind": "bike",
+    "look": {
+     "tags": "low black sport motorbike, red fairing, white racing number"
+    },
+    "speed": 4,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "glass_mile",
+     "gull_docks"
+    ],
+    "price": 3
+   },
+   {
+    "id": "city_sedan",
+    "name": "City Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "faded blue four-door sedan, rusted roof, cracked tail light"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [],
+    "price": 2
+   },
+   {
+    "id": "runner_coupe",
+    "name": "Runner Coupe",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low silver two-door coupe, black hood, tinted windows"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "glass_mile",
+     "slag_yards"
+    ],
+    "price": 4
+   },
+   {
+    "id": "cargo_van",
+    "name": "Cargo Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "boxy white delivery van, dented side door, no windows in back"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "gull_docks",
+     "slag_yards",
+     "lantern_row"
+    ],
+    "price": 3
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "black and white patrol car, roof light bar, steel push bumper"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "grey open motorboat, rope fenders, small spotlight on the bow"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "gull_docks",
+     "slag_yards"
+    ],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "city_police",
+    "name": "City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_officer",
+     "squad_gunner",
+     "riot_officer",
+     "yard_marksman"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_officer",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "squad_gunner",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "harbor_kings",
+    "name": "Harbor Kings",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "kings_bruiser"
+    ],
+    "vehicles": [
+     "cargo_van",
+     "city_sedan",
+     "harbor_launch"
+    ],
+    "turf": [
+     "gull_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "red_saints"
+    ]
+   },
+   {
+    "id": "red_saints",
+    "name": "Red Saints",
+    "kind": "gang",
+    "color": "#8a3ad8",
+    "members": [
+     "saints_gunman"
+    ],
+    "vehicles": [
+     "runner_coupe",
+     "city_sedan"
+    ],
+    "turf": [
+     "glass_mile"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "harbor_kings"
+    ]
+   },
+   {
+    "id": "ruiz_couriers",
+    "name": "Ruiz Couriers",
+    "kind": "crew",
+    "color": "#3ad88a",
+    "members": [],
+    "vehicles": [
+     "courier_scooter"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": []
+   }
+  ],
+  "peds": [
+   {
+    "id": "night_commuter",
+    "name": "Night Commuter",
+    "look": {
+     "tags": "grey raincoat, folded umbrella, tired walk"
+    },
+    "regions": []
+   },
+   {
+    "id": "club_goer",
+    "name": "Club Goer",
+    "look": {
+     "tags": "red jacket, bright sneakers, phone in hand"
+    },
+    "regions": [
+     "glass_mile",
+     "lantern_row"
+    ]
+   },
+   {
+    "id": "dock_worker",
+    "name": "Dock Worker",
+    "look": {
+     "tags": "yellow vest, hard hat, heavy boots"
+    },
+    "regions": [
+     "gull_docks",
+     "slag_yards"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "ruiz_courier_office",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 20,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "city_police",
+    "max": 4,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "courier_scooter",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "dorian_vale",
+   "n": 0,
+   "text": "You defeated Dorian Vale on the Penthouse Roof. With the arms dealer gone, the Harbor Kings and the Red Saints have nothing left to fight over."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Dorian Vale's guards and rifles stopped you. Clear the Vale Guards in the Tower Lobby with Grenades, and heal with a First Aid Kit before the boss fight."
+  },
+  "text": {
+   "goal": "Defeat Dorian Vale in the Vale Tower and end the gang war.",
+   "intro": [
+    "The gang war is tearing the city apart. Stop the arms dealer Dorian Vale in the Vale Tower.",
+    "Start in Lantern Row. Talk to Mama Ruiz at the Ruiz Courier Office.",
+    "Both gangs pay for your rides, and Dorian Vale sells guns to both of them."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Two Flags Running",
+   "tagline": "Ride a courier motorbike for two warring gangs, outrun the police, and take down the Broker.",
+   "tone": "Tense and gritty street crime with a rush of speed, short hard briefings and a score to settle.",
+   "minutes": 20,
+   "difficulty": "standard",
+   "fantasy": "You are the fastest courier in a city at war, trusted by both gangs and owned by neither.",
+   "loop": "Take a job, race your motorbike through hostile traffic, fight or flee at the drop, shake the police, and spend cash on guns.",
+   "twist": "Every job you run for one gang hurts the other, and the cargo proves one man is arming both.",
+   "twistMechanics": "Missions alternate givers; rewards add_rep +2 to one gang and -1 to the other; a choice flag decides which gang fills the Broker's summons.",
+   "player": {
+    "name": "Kit Moreno",
+    "concept": "A broke courier who rides for Ruiz Courier and never asks what is in the box.",
+    "lookTags": "lean young courier, scuffed black leather jacket, orange helmet, courier bag, pistol on hip",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Bike Chain",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later"
+    },
+    {
+     "name": "Grenades",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, armor and the fast bike."
+    },
+    {
+     "name": "Pistol",
+     "kind": "weapon",
+     "purpose": "Reward from the first job; your first gun."
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "purpose": "Sold at Nine Lives Armory."
+    },
+    {
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "purpose": "Armor upgrade sold at Nine Lives Armory."
+    },
+    {
+     "name": "First Aid Kit",
+     "kind": "heal",
+     "purpose": "Restores health on pickup."
+    },
+    {
+     "name": "Vale Ledger",
+     "kind": "quest",
+     "purpose": "Proves Dorian Vale arms both gangs."
+    },
+    {
+     "name": "Tower Keycard",
+     "kind": "key",
+     "purpose": "Opens the door of Vale Tower."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Mama Ruiz",
+     "role": "main quest giver",
+     "concept": "Tough dispatcher who keeps her couriers alive; she secretly owes Dorian Vale money.",
+     "region": "Lantern Row"
+    },
+    {
+     "name": "Ines Holt",
+     "role": "Harbor Kings boss, giver",
+     "concept": "Cold dock boss who pays well; she lost a brother when the war began.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Benny Saint",
+     "role": "Red Saints boss, giver",
+     "concept": "Loud club owner who wants the Kings gone; he suspects someone is feeding both sides.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Tilly",
+     "role": "shopkeeper",
+     "concept": "Mechanic who sells the fast bike and clears your wanted level for cash.",
+     "region": "Lantern Row"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Lantern Row",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Learn to ride, take jobs and lose one police star near home.",
+     "gateIn": "",
+     "landmarks": [
+      "Ruiz Courier Office",
+      "Tilly's Garage",
+      "Nine Lives Armory"
+     ]
+    },
+    {
+     "name": "Gull Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Harbor Kings turf; carry hot cargo and escape a two-star chase.",
+     "gateIn": "",
+     "landmarks": [
+      "Pier Nine",
+      "Kings Warehouse",
+      "Dock Race Start"
+     ]
+    },
+    {
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Red Saints turf and the police station; chase down a runner car.",
+     "gateIn": "",
+     "landmarks": [
+      "Saints Club",
+      "Central Station",
+      "Safe House Hotel"
+     ]
+    },
+    {
+     "name": "Slag Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Blow up Vale's gun crates before the timer ends, under sniper fire.",
+     "gateIn": "Flag set by the escort job, Witness Run.",
+     "landmarks": [
+      "Vale Gun Depot",
+      "Crane Gate"
+     ]
+    },
+    {
+     "name": "Vale Tower",
+     "biome": "lab",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight up guarded floors to face Dorian Vale on the roof.",
+     "gateIn": "Tower Keycard from the Slag Yards job.",
+     "landmarks": [
+      "Tower Lobby",
+      "Penthouse Roof"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "concept": "Police on foot who run you down at one star.",
+     "region": "Lantern Row"
+    },
+    {
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "concept": "Police gunner who keeps distance and fires after a tell at two stars.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Kings Bruiser",
+     "archetype": "charger",
+     "concept": "Dock heavy who winds up and rushes you in a straight line.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Saints Gunman",
+     "archetype": "shooter",
+     "concept": "Red Saints shooter who guards their turf once provoked.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Shield cop at four stars; hit him from behind or after his swing.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Yard Marksman",
+     "archetype": "sniper",
+     "concept": "Vale's rifleman on the catwalks; watch the laser, then dodge.",
+     "region": "Slag Yards"
+    },
+    {
+     "name": "Vale Guard",
+     "archetype": "guard",
+     "concept": "Suited guard holding each tower floor post.",
+     "region": "Vale Tower"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Dorian Vale",
+     "title": "The Broker Who Sold the War",
+     "concept": "Arms dealer who sold guns to both gangs; tests dodging, shooting and reading shields.",
+     "phases": [
+      "aimed_burst, summon, sweep_melee",
+      "fan, dash_combo, shield_phase",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Vale Tower"
+    }
+   ],
+   "progression": "Job one gives the Pistol; gang jobs give rep and Cash; the escort opens Slag Yards; the depot job gives the Tower Keycard.",
+   "beats": [
+    "Mama Ruiz sends you to steal back her stolen courier bike.",
+    "Ines Holt pays you to run Kings cargo past the police.",
+    "Benny Saint sends you after a runner car carrying the Vale Ledger.",
+    "You escort the bookkeeper witness; Slag Yards opens.",
+    "You destroy Vale's gun crates and take the Tower Keycard.",
+    "You climb Vale Tower and end the war on the roof."
+   ],
+   "choice": "Give the Vale Ledger to Ines or Benny; that gang backs you, and the other fills Vale's summons.",
+   "checklist": [
+    {
+     "text": "The city has at least four open districts to ride through.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "The player rides and steals vehicles with hotwire.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "Players must shake off the police in an escape objective.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 0
+    },
+    {
+     "text": "Dorian Vale is a boss with three phases on the tower roof.",
+     "check": "boss_min_phases",
+     "ref": "Dorian Vale",
+     "n": 3
+    },
+    {
+     "text": "At least six story missions from both gang bosses and Mama Ruiz.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "Giving the Vale Ledger to Ines or Benny is a real choice.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Nine Lives Armory sells guns and body armor for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every job for one gang costs you with the other",
+    "Lose the police by breaking sight, or pay Tilly to clear it",
+    "One man is selling guns to both sides of the war"
+   ],
+   "titleCard": "Kit Moreno leans a courier motorbike hard through a rain-wet dusk street, orange helmet glowing, red and blue sirens behind, Vale Tower looming above."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Kit Moreno",
+    "lookTags": "lean young courier, scuffed black leather jacket, orange helmet, courier bag, pistol on hip",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "bike_chain",
+    "secondary": "pistol",
+    "special": "grenades",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "bike_chain",
+     "name": "Bike Chain",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "heavy steel bike chain, dull grey links, swung in a wide arc"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol",
+     "mag": 2,
+     "lookTags": "compact black semi-auto pistol, small yellow muzzle flash"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 1,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "smg_rounds",
+     "mag": 4,
+     "lookTags": "short dark submachine gun, long magazine, rapid orange tracer shots"
+    },
+    {
+     "id": "grenades",
+     "name": "Grenades",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "ammo": "grenade",
+     "mag": 1,
+     "lookTags": "olive green hand grenade, steel pin, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "patrol_officer",
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "lookTags": "police officer on foot, dark blue uniform, peaked cap, baton",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "squad_gunner",
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "lookTags": "police gunner, navy tactical vest, helmet, black pistol",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "first_aid_kit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "kings_bruiser",
+     "name": "Kings Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge dock thug, teal work jacket, shaved head, iron knuckles",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "saints_gunman",
+     "name": "Saints Gunman",
+     "archetype": "shooter",
+     "lookTags": "gang gunman, red suit jacket, slick hair, revolver",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "first_aid_kit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "riot police, black armor, clear tall shield, helmet visor",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "first_aid_kit",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "yard_marksman",
+     "name": "Yard Marksman",
+     "archetype": "sniper",
+     "lookTags": "rifleman on steel catwalk, grey coveralls, balaclava, long rifle, red laser",
+     "toughness": 2,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "first_aid_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "vale_guard",
+     "name": "Vale Guard",
+     "archetype": "guard",
+     "lookTags": "tall guard, charcoal suit, earpiece, steel baton, silver tie pin",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "first_aid_kit",
+       "chance": 0.2
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "dorian_vale",
+     "name": "Dorian Vale",
+     "title": "The Broker Who Sold the War",
+     "lookTags": "grey-haired arms dealer, long white coat, gold cufflinks, silver rifle",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "mama_ruiz",
+     "name": "Mama Ruiz",
+     "role": "Main quest giver and dispatcher at Ruiz Courier",
+     "lookTags": "stout middle-aged woman, grey streaked black hair, red work jacket, headset, clipboard, scarred knuckles",
+     "personality": "Tough, practical dispatcher who keeps her couriers alive. Secretly owes Dorian Vale money and hates it.",
+     "voice": "Short, barked sentences. Calls the player 'kid'. Swears once in a while when angry. Gives the job first, the warning second.",
+     "wants": "Keep her couriers alive and get out from under her debt to Dorian Vale.",
+     "region": "lantern_row",
+     "at": "ruiz_courier_office",
+     "shop": []
+    },
+    {
+     "id": "ines_holt",
+     "name": "Ines Holt",
+     "role": "Harbor Kings boss and job giver",
+     "lookTags": "tall woman, short cropped hair, navy peacoat, dock gloves, silver ring, cold stare",
+     "personality": "Cold, controlled and fair about pay. Lost her brother when the war began and wants it finished.",
+     "voice": "Quiet and flat. Never raises her voice. Calls the player 'courier'. States the job, the pay and the deadline.",
+     "wants": "Win the war against the Red Saints and find who killed her brother.",
+     "region": "gull_docks",
+     "at": "pier_nine",
+     "shop": []
+    },
+    {
+     "id": "benny_saint",
+     "name": "Benny Saint",
+     "role": "Red Saints boss and job giver",
+     "lookTags": "broad man, shiny red suit jacket, gold chain, sunglasses at night, cigar, rings on every finger",
+     "personality": "Loud, showy club owner. Wants the Kings gone but suspects someone is feeding both sides.",
+     "voice": "Big and fast, full of jokes that turn serious. Calls the player 'speedy'. Gives the job in plain words first.",
+     "wants": "Crush the Harbor Kings and learn who sells guns to both gangs.",
+     "region": "glass_mile",
+     "at": "saints_club",
+     "shop": []
+    },
+    {
+     "id": "tilly",
+     "name": "Tilly",
+     "role": "Mechanic and shopkeeper at the garage",
+     "lookTags": "wiry woman, oil-stained grey overalls, welding goggles on forehead, wrench in back pocket, short braids",
+     "personality": "Dry-humoured mechanic who takes no side in the war. Honest about prices.",
+     "voice": "Calm and dry. Short remarks about bikes and bullets. Calls the player 'Moreno'.",
+     "wants": "Keep the garage open and stay out of the gangs' business.",
+     "region": "lantern_row",
+     "at": "tillys_garage",
+     "shop": [
+      {
+       "item": "first_aid_kit",
+       "price": 1
+      },
+      {
+       "item": "pistol_ammo",
+       "price": 1
+      },
+      {
+       "item": "fast_bike",
+       "price": 4
+      },
+      {
+       "item": "body_armor",
+       "price": 3
+      },
+      {
+       "item": "grenades",
+       "price": 2
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "small roll of worn banknotes held with a rubber band, green and grey",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ammo",
+     "lookTags": "compact black semi-auto pistol, scuffed grip, side view",
+     "ref": "pistol",
+     "n": 2
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "short black submachine gun, long magazine, folding stock",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "body_armor",
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "lookTags": "dark grey ballistic vest with straps and plates",
+     "ref": "armor_plating",
+     "n": 0
+    },
+    {
+     "id": "first_aid_kit",
+     "name": "First Aid Kit",
+     "kind": "consumable",
+     "lookTags": "white box with red cross, small handle, rounded corners",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "vale_ledger",
+     "name": "Vale Ledger",
+     "kind": "quest",
+     "lookTags": "thick black account book, red ribbon, worn leather cover",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "tower_keycard",
+     "name": "Tower Keycard",
+     "kind": "key",
+     "lookTags": "white plastic keycard, gold chip, black stripe, blue tower logo",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pistol_ammo",
+     "name": "Pistol Ammo",
+     "kind": "ammo",
+     "lookTags": "small cardboard box of brass bullets, yellow label",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "smg_ammo",
+     "name": "SMG Ammo",
+     "kind": "ammo",
+     "lookTags": "long steel magazine with brass rounds showing",
+     "ref": "submachine_gun",
+     "n": 3
+    },
+    {
+     "id": "grenades",
+     "name": "Grenades",
+     "kind": "consumable",
+     "lookTags": "two olive green round grenades with pins, grey rings",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "fast_bike",
+     "name": "Fast Bike",
+     "kind": "collectible",
+     "lookTags": "low sport motorbike, matte black, orange stripe, narrow tyres",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "smg_rounds",
+     "name": "Smg Rounds",
+     "kind": "ammo",
+     "lookTags": "smg rounds box",
+     "ref": "submachine_gun",
+     "n": 2
+    },
+    {
+     "id": "grenade",
+     "name": "Grenade",
+     "kind": "ammo",
+     "lookTags": "grenade box",
+     "ref": "grenades",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "armor_plating",
+     "name": "Body Armor",
+     "desc": "You take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 2
+    },
+    {
+     "id": "toughness",
+     "name": "Street Toughness",
+     "desc": "Your maximum health goes up.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Ruiz Safehouse",
+     "lookTags": "small brick room above a courier office, cot, orange lamp, map on wall",
+     "region": "lantern_row",
+     "at": "ruiz_courier_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tillys_garage_bay",
+     "type": "garage",
+     "name": "Tilly's Garage",
+     "lookTags": "open steel garage bay, oily floor, tool wall, orange sodium lamp, bike on a lift",
+     "region": "lantern_row",
+     "at": "tillys_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lantern_row_sign",
+     "type": "sign",
+     "name": "Row Signpost",
+     "lookTags": "rusted street sign on a post, painted arrows, peeling stickers",
+     "region": "lantern_row",
+     "at": "ruiz_courier_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Gull Docks and Glass Mile. Police chase you when they see a crime. Break their sight to lose them.",
+     "hidden": false
+    },
+    {
+     "id": "aid_kit_pickup",
+     "type": "pickup",
+     "name": "First Aid Kit",
+     "lookTags": "white box with red cross, scuffed corners, small handle",
+     "region": "gull_docks",
+     "at": "pier_nine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "first_aid_kit",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "depot_crate_a",
+     "type": "breakable",
+     "name": "Gun Crate A",
+     "lookTags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "region": "slag_yards",
+     "at": "vale_gun_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "depot_crate_b",
+     "type": "breakable",
+     "name": "Gun Crate B",
+     "lookTags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "region": "slag_yards",
+     "at": "vale_gun_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "depot_crate_c",
+     "type": "breakable",
+     "name": "Gun Crate C",
+     "lookTags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "region": "slag_yards",
+     "at": "crane_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "keycard_chest",
+     "type": "chest",
+     "name": "Depot Strongbox",
+     "lookTags": "grey steel strongbox, red lock light, yard dust",
+     "region": "slag_yards",
+     "at": "vale_gun_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "tower_keycard",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_door",
+     "type": "door",
+     "name": "Vale Tower Door",
+     "lookTags": "glass and steel double door, keycard reader glowing red, black frame",
+     "region": "slag_yards",
+     "at": "crane_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_keycard",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_portal",
+     "type": "portal",
+     "name": "Tower Entrance",
+     "lookTags": "glass lobby entrance, white light, tall black tower",
+     "region": "slag_yards",
+     "at": "crane_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_keycard",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "vale_tower",
+     "hidden": false
+    },
+    {
+     "id": "tower_rest",
+     "type": "checkpoint",
+     "name": "Lobby Checkpoint",
+     "lookTags": "white panel console with green light, steel stand",
+     "region": "vale_tower",
+     "at": "tower_lobby",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "depot_crate_a_b",
+     "type": "breakable",
+     "name": "Gun Crate A",
+     "lookTags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "region": "slag_yards",
+     "at": "vale_gun_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "depot_crate_a_c",
+     "type": "breakable",
+     "name": "Gun Crate A",
+     "lookTags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "region": "slag_yards",
+     "at": "vale_gun_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "depot_crate_a_d",
+     "type": "breakable",
+     "name": "Gun Crate A",
+     "lookTags": "green wooden weapons crate, stenciled V mark, steel straps",
+     "region": "slag_yards",
+     "at": "vale_gun_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "lantern_row",
+     "name": "Lantern Row",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "mama_ruiz"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ruiz_courier_office"
+      },
+      {
+       "beat": "shop",
+       "ref": "tilly"
+      },
+      {
+       "beat": "landmark",
+       "ref": "tillys_garage"
+      },
+      {
+       "beat": "landmark",
+       "ref": "nine_lives_armory"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "ruiz_courier_office",
+       "name": "Ruiz Courier Office",
+       "tags": "small brick dispatch office, orange door, bike rack, flickering neon sign",
+       "poi": "safehouse",
+       "interior": false
+      },
+      {
+       "id": "tillys_garage",
+       "name": "Tilly's Garage",
+       "tags": "open steel workshop, oil stains, tire stacks, motorbike on a lift",
+       "poi": "garage"
+      },
+      {
+       "id": "nine_lives_armory",
+       "name": "Nine Lives Armory",
+       "tags": "barred corner shop, black cat sign, gun rack in the window",
+       "poi": "armory",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "gull_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Lantern Row: Mama Ruiz has a first job for you."
+    },
+    {
+     "id": "gull_docks",
+     "name": "Gull Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "ines_holt"
+      },
+      {
+       "beat": "landmark",
+       "ref": "pier_nine"
+      },
+      {
+       "beat": "landmark",
+       "ref": "kings_warehouse"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dock_race_start"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pier_nine",
+       "name": "Pier Nine",
+       "tags": "long wooden pier, stacked blue containers, hanging lamps, gulls",
+       "poi": "dock"
+      },
+      {
+       "id": "kings_warehouse",
+       "name": "Kings Warehouse",
+       "tags": "rusted corrugated warehouse, yellow crown graffiti, parked vans",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "dock_race_start",
+       "name": "Dock Race Start",
+       "tags": "painted start line on concrete, checkered flags, crane overhead",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Gull Docks: Ines Holt pays for Kings cargo runs. Watch for Kings Bruisers."
+    },
+    {
+     "id": "glass_mile",
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "benny_saint"
+      },
+      {
+       "beat": "landmark",
+       "ref": "saints_club"
+      },
+      {
+       "beat": "landmark",
+       "ref": "central_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "safe_house_hotel"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "saints_club",
+       "name": "Saints Club",
+       "tags": "red neon nightclub, velvet rope, tall glass front, bouncers",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "central_station",
+       "name": "Central Station",
+       "tags": "grey police building, blue lights, parked patrol cars, steps",
+       "poi": "station"
+      },
+      {
+       "id": "safe_house_hotel",
+       "name": "Safe House Hotel",
+       "tags": "narrow tower hotel, green sign, glass lobby, back alley garage",
+       "poi": "clinic",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gull_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "slag_yards",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Glass Mile: Benny Saint wants a runner car stopped. Riot Officers patrol here."
+    },
+    {
+     "id": "slag_yards",
+     "name": "Slag Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "vale_gun_depot"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "vale_gun_depot",
+       "name": "Vale Gun Depot",
+       "tags": "fenced steel depot, stacked wooden gun crates, sodium lamps, catwalks",
+       "poi": "ruin"
+      },
+      {
+       "id": "crane_gate",
+       "name": "Crane Gate",
+       "tags": "giant yellow gantry crane over a rusted gate, chains, steam",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "vale_tower",
+       "gate": {
+        "kind": "key",
+        "ref": "tower_keycard",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Slag Yards: Yard Marksmen cover the Vale Gun Depot from the catwalks."
+    },
+    {
+     "id": "vale_tower",
+     "name": "Vale Tower",
+     "biome": "lab",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "tower_lobby"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "penthouse_roof"
+      },
+      {
+       "beat": "boss",
+       "ref": "dorian_vale"
+      }
+     ],
+     "boss": "dorian_vale",
+     "landmarks": [
+      {
+       "id": "tower_lobby",
+       "name": "Tower Lobby",
+       "tags": "white marble lobby, glass desk, steel elevators, armed guards"
+      },
+      {
+       "id": "penthouse_roof",
+       "name": "Penthouse Roof",
+       "tags": "open rooftop, helipad, city lights below, wind"
+      }
+     ],
+     "connections": [
+      {
+       "to": "slag_yards",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Vale Tower: Dorian Vale waits on the roof. Vale Guards hold every floor."
+    }
+   ],
+   "start": "lantern_row",
+   "quests": [],
+   "rules": [
+    {
+     "id": "chose_ines_consequence",
+     "on": "flag_set",
+     "ref": "chose_ines",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "harbor_kings",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "red_saints",
+       "n": -2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You gave the Ledger to Ines. The Harbor Kings back you. The Red Saints will fill Vale's summons."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "chose_benny_consequence",
+     "on": "flag_set",
+     "ref": "chose_benny",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "red_saints",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "harbor_kings",
+       "n": -2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You gave the Ledger to Benny. The Red Saints back you. The Harbor Kings will fill Vale's summons."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "tower_entry_banner",
+     "on": "enter_region",
+     "ref": "vale_tower",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Vale Tower: Vale Guards hold every floor."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "vale_phase_two",
+     "on": "boss_phase",
+     "ref": "dorian_vale",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Dorian Vale raises a shield. Hit him when it drops."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "vale_phase_three",
+     "on": "boss_phase",
+     "ref": "dorian_vale",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "buff_enemies",
+       "ref": "",
+       "n": 20,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Dorian Vale is enraged. Keep moving and dodge the beam."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "dorian_vale",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "mama_ruiz_talk",
+     "npc": "mama_ruiz",
+     "starts": [
+      {
+       "node": "bike_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "stolen_courier_bike",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tower_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "blow_up_gun_crates",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "crates_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "witness_run",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "witness_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "runner_car_ledger",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "after_bike",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "stolen_courier_bike",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mama_ruiz",
+       "text": "Steal the Street Racer Bike and drive it to Ruiz Courier Office in Lantern Row. Do it and you get a Pistol and Cash. Don't get shot, kid.",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "mama_ruiz",
+       "text": "Both gangs pay well. Take their jobs, but remember you work for me first.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bike_active",
+       "who": "mama_ruiz",
+       "text": "Steal the Street Racer Bike and drive it to Ruiz Courier Office in Lantern Row. Then talk to me, kid.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_bike",
+       "who": "mama_ruiz",
+       "text": "Good work, kid. Ines Holt at the Gull Docks has a cargo job. Benny Saint on the Glass Mile wants a runner caught. Come back after both.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "witness_active",
+       "who": "mama_ruiz",
+       "text": "Reach the Safe House Hotel in the Glass Mile. Then take me to Crane Gate in the Slag Yards. You get Cash, and Slag Yards opens. Keep your head down.",
+       "emote": "worried",
+       "next": "witness_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "witness_b",
+       "who": "mama_ruiz",
+       "text": "The Vale Ledger shows who is behind this. I owe Vale money. Hate saying it, but you should know.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "crates_active",
+       "who": "mama_ruiz",
+       "text": "Reach the Vale Gun Depot in the Slag Yards. Blow up the gun crates and take the Tower Keycard. Yard Marksmen watch from the catwalks. Watch for their laser, then dodge.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tower_active",
+       "who": "mama_ruiz",
+       "text": "Reach the Tower Lobby in the Vale Tower. Use the Tower Keycard on the door and fight past the Vale Guards. Vale is on the roof. End this, kid.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ines_holt_talk",
+     "npc": "ines_holt",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "kings_cargo_run",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "kings_cargo_run",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "ines_holt",
+       "text": "Steal the Cargo Van and drive it to Kings Warehouse at the Gull Docks. Lose the police on the way. You get Cash and Harbor Kings respect, courier.",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "ines_holt",
+       "text": "The Red Saints will not like it. My brother died in this war. I want it over.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "ines_holt",
+       "text": "Steal the Cargo Van, courier. Drive it to Kings Warehouse at the Gull Docks. Then lose the police.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "ines_holt",
+       "text": "The cargo arrived. Pay is yours, courier. Squad Gunners patrol the docks, so watch for their aim.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "benny_saint_talk",
+     "npc": "benny_saint",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "runner_car_ledger",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "runner_car_ledger",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "benny_saint",
+       "text": "Catch the Runner Coupe before it reaches the Central Station in the Glass Mile. Grab the Vale Ledger inside. You get Cash and Red Saints rep, speedy!",
+       "emote": "happy",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "benny_saint",
+       "text": "Someone sells guns to both the Saints and the Kings. I want his name. Then I want the Kings gone.",
+       "emote": "angry",
+       "next": "ledger_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ledger_choice",
+       "who": "benny_saint",
+       "text": "When you have the Ledger, who gets it?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give the Ledger to Benny (the Saints back you, the Kings fill Vale's summons)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_benny_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Give the Ledger to Ines (the Kings back you, the Saints fill Vale's summons)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_ines_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Decide later",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tilly_talk",
+     "npc": "tilly",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tilly",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tilly",
+       "text": "I sell First Aid Kits to heal you, Pistol Ammo, Grenades to blast groups, Body Armor to take more hits, and the Fast Bike for speed. Pay in Cash, Moreno.",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tilly",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first_b",
+       "who": "tilly",
+       "text": "I also clear your wanted level for cash. I take no side in this war.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "tilly",
+       "text": "Kits heal, Ammo reloads your Pistol, Grenades hit groups, Armor takes hits, and the Fast Bike is quick. Pay Cash to clear police stars, Moreno.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "dorian_vale",
+     "intro": "Kit Moreno. I sold both gangs their guns and made a fortune off the war. You are the last loose end.",
+     "defeat": "The shield is down and my deal is dead. Both gangs will read the Vale Ledger now. The war ends here.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "first_aid_kit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My men fire in quick bursts. Keep moving sideways and the shots miss you.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "vale_guard"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My shield blocks every bullet. Beat my guards to bring it down, then shoot me.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "vale_guard"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "I paid for this tower in blood. You will not take it from me.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "lantern_row",
+     "enemies": [
+      {
+       "enemy": "patrol_officer",
+       "weight": 3,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "gull_docks",
+     "enemies": [
+      {
+       "enemy": "kings_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glass_mile",
+     "enemies": [
+      {
+       "enemy": "saints_gunman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 1.5,
+       "when": "night"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "slag_yards",
+     "enemies": [
+      {
+       "enemy": "yard_marksman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "saints_gunman",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "kings_bruiser",
+       "weight": 1.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "vale_tower",
+     "enemies": [
+      {
+       "enemy": "vale_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 1.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Dorian Vale in the Vale Tower and end the gang war.",
+   "tagline": "Ride, deliver and fight through a gang war to stop the arms dealer behind it.",
+   "synopsis": "You are Kit Moreno, a courier who rides for Ruiz Courier. Run jobs for the Harbor Kings and the Red Saints, outrun the City Police, and buy guns and armor with Cash. Find the Vale Ledger and fight up the Vale Tower to stop Dorian Vale.",
+   "intro": [
+    "The gang war is tearing the city apart. Stop the arms dealer Dorian Vale in the Vale Tower.",
+    "Start in Lantern Row. Talk to Mama Ruiz at the Ruiz Courier Office.",
+    "Both gangs pay for your rides, and Dorian Vale sells guns to both of them."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, armor and the Fast Bike at Tilly's Garage and Nine Lives Armory."
+    },
+    {
+     "id": "pistol",
+     "desc": "Your first gun. Shoots enemies from range; load it with Pistol Ammo."
+    },
+    {
+     "id": "submachine_gun",
+     "desc": "Fires fast bursts at close range. Buy it at Nine Lives Armory in Lantern Row."
+    },
+    {
+     "id": "body_armor",
+     "desc": "Armor upgrade that takes less damage in fights. Buy it at Nine Lives Armory."
+    },
+    {
+     "id": "first_aid_kit",
+     "desc": "Restores health on pickup. Buy one from Tilly or find one at Pier Nine."
+    },
+    {
+     "id": "vale_ledger",
+     "desc": "Proves Dorian Vale arms both gangs. Give it to Ines Holt or Benny Saint to choose who backs you."
+    },
+    {
+     "id": "tower_keycard",
+     "desc": "Opens the door of the Vale Tower. Find it at the Vale Gun Depot in the Slag Yards."
+    },
+    {
+     "id": "grenades",
+     "desc": "Throw to blast groups of enemies. Buy them from Tilly at Tilly's Garage."
+    },
+    {
+     "id": "fast_bike",
+     "desc": "Faster bike for races and escapes. Buy it from Tilly at Tilly's Garage."
+    },
+    {
+     "id": "pistol_ammo",
+     "desc": "Loads for the Pistol. Buy it from Tilly at Tilly's Garage."
+    },
+    {
+     "id": "smg_ammo",
+     "desc": "Loads for the Submachine Gun. Keep spares for the fights in the Glass Mile."
+    }
+   ],
+   "winText": "You defeated Dorian Vale on the Penthouse Roof. With the arms dealer gone, the Harbor Kings and the Red Saints have nothing left to fight over.",
+   "loseText": "Dorian Vale's guards and rifles stopped you. Clear the Vale Guards in the Tower Lobby with Grenades, and heal with a First Aid Kit before the boss fight.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "minimal",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "tense",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "lantern_row",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "gull_docks",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "glass_mile",
+     "palette": "neon_night"
+    },
+    {
+     "region": "slag_yards",
+     "palette": "rust_works"
+    },
+    {
+     "region": "vale_tower",
+     "palette": "clean_lab"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "ruiz_courier_office",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 20,
+    "nights": 1,
+    "law": "city_police",
+    "maxStars": 4,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "courier_scooter",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Courier Scooter",
+      "kind": "bike"
+     },
+     {
+      "name": "Street Racer Bike",
+      "kind": "bike"
+     },
+     {
+      "name": "City Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Runner Coupe",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Cargo Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Police Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Harbor Launch",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Harbor Kings",
+      "kind": "gang"
+     },
+     {
+      "name": "Red Saints",
+      "kind": "gang"
+     },
+     {
+      "name": "Ruiz Couriers",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "lantern_row",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 2,
+      "peds": 3,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "gull_docks",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 3,
+      "peds": 2,
+      "water": "coast",
+      "safe": false,
+      "turf": "harbor_kings"
+     },
+     {
+      "region": "glass_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": "red_saints"
+     },
+     {
+      "region": "slag_yards",
+      "style": "industrial",
+      "density": 3,
+      "traffic": 2,
+      "peds": 1,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "ruiz_courier_office",
+      "poi": "safehouse",
+      "interior": false
+     },
+     {
+      "landmark": "tillys_garage",
+      "poi": "garage",
+      "interior": false
+     },
+     {
+      "landmark": "nine_lives_armory",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "landmark": "pier_nine",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "kings_warehouse",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "dock_race_start",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "saints_club",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "central_station",
+      "poi": "station",
+      "interior": false
+     },
+     {
+      "landmark": "safe_house_hotel",
+      "poi": "clinic",
+      "interior": true
+     },
+     {
+      "landmark": "vale_gun_depot",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "crane_gate",
+      "poi": "tower",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "courier_scooter",
+      "name": "Courier Scooter",
+      "kind": "bike",
+      "lookTags": "scuffed orange city scooter, delivery box on the back, dented side panel",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "lantern_row"
+      ]
+     },
+     {
+      "id": "street_racer_bike",
+      "name": "Street Racer Bike",
+      "kind": "bike",
+      "lookTags": "low black sport motorbike, red fairing, white racing number",
+      "speed": 4,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 1,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "glass_mile",
+       "gull_docks"
+      ]
+     },
+     {
+      "id": "city_sedan",
+      "name": "City Sedan",
+      "kind": "car",
+      "lookTags": "faded blue four-door sedan, rusted roof, cracked tail light",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "runner_coupe",
+      "name": "Runner Coupe",
+      "kind": "fast_car",
+      "lookTags": "low silver two-door coupe, black hood, tinted windows",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "glass_mile",
+       "slag_yards"
+      ]
+     },
+     {
+      "id": "cargo_van",
+      "name": "Cargo Van",
+      "kind": "heavy",
+      "lookTags": "boxy white delivery van, dented side door, no windows in back",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 5,
+      "traffic": 3,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "gull_docks",
+       "slag_yards",
+       "lantern_row"
+      ]
+     },
+     {
+      "id": "police_cruiser",
+      "name": "Police Cruiser",
+      "kind": "car",
+      "lookTags": "black and white patrol car, roof light bar, steel push bumper",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "harbor_launch",
+      "name": "Harbor Launch",
+      "kind": "boat",
+      "lookTags": "grey open motorboat, rope fenders, small spotlight on the bow",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "gull_docks",
+       "slag_yards"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "city_police",
+      "name": "City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "patrol_officer",
+       "squad_gunner",
+       "riot_officer",
+       "yard_marksman"
+      ],
+      "vehicles": [
+       "police_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "patrol_officer",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "patrol_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "squad_gunner",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_officer",
+        "vehicle": "police_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "harbor_kings",
+      "name": "Harbor Kings",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "kings_bruiser"
+      ],
+      "vehicles": [
+       "cargo_van",
+       "city_sedan",
+       "harbor_launch"
+      ],
+      "turf": [
+       "gull_docks"
+      ],
+      "rivals": [
+       "red_saints"
+      ],
+      "allies": [
+       "ines_holt"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "red_saints",
+      "name": "Red Saints",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "saints_gunman"
+      ],
+      "vehicles": [
+       "runner_coupe",
+       "city_sedan"
+      ],
+      "turf": [
+       "glass_mile"
+      ],
+      "rivals": [
+       "harbor_kings"
+      ],
+      "allies": [
+       "benny_saint"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "ruiz_couriers",
+      "name": "Ruiz Couriers",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "courier_scooter"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "mama_ruiz",
+       "tilly"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "night_commuter",
+      "name": "Night Commuter",
+      "lookTags": "grey raincoat, folded umbrella, tired walk",
+      "regions": []
+     },
+     {
+      "id": "club_goer",
+      "name": "Club Goer",
+      "lookTags": "red jacket, bright sneakers, phone in hand",
+      "regions": [
+       "glass_mile",
+       "lantern_row"
+      ]
+     },
+     {
+      "id": "dock_worker",
+      "name": "Dock Worker",
+      "lookTags": "yellow vest, hard hat, heavy boots",
+      "regions": [
+       "gull_docks",
+       "slag_yards"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "pistol",
+      "mag": 2
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "smg_rounds",
+      "mag": 4
+     },
+     {
+      "weapon": "grenades",
+      "ammo": "grenade",
+      "mag": 1
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "stolen_courier_bike",
+      "title": "Get Back the Courier Bike",
+      "desc": "Steal back Mama Ruiz's stolen Street Racer Bike near Tilly's Garage and bring it to the Ruiz Courier Office. Mama Ruiz pays you and gives you a Pistol.",
+      "kind": "story",
+      "giver": "mama_ruiz",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "ruiz_couriers",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Street Racer Bike at Tilly's Garage",
+        "type": "steal",
+        "ref": "street_racer_bike",
+        "to": "ruiz_courier_office",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "street_racer_bike",
+         "n": 1,
+         "at": "tillys_garage",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Mama Ruiz at the Ruiz Courier Office",
+        "type": "talk",
+        "ref": "mama_ruiz",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "kings_cargo_run",
+      "title": "Run Kings Cargo Past the Police",
+      "desc": "Take a sealed crate from Pier Nine in Gull Docks to Kings Warehouse, then lose the police. Ines Holt pays well, but the Red Saints will not like it.",
+      "kind": "story",
+      "giver": "ines_holt",
+      "at": "",
+      "requires": [
+       "stolen_courier_bike"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "harbor_kings",
+        "n": 2
+       },
+       {
+        "faction": "red_saints",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Cargo Van at Pier Nine",
+        "type": "steal",
+        "ref": "cargo_van",
+        "to": "kings_warehouse",
+        "n": 1,
+        "timer": 3,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "cargo_van",
+         "n": 1,
+         "at": "pier_nine",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "add_wanted",
+          "ref": "",
+          "n": 2,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "runner_car_ledger",
+      "title": "Chase the Runner Coupe",
+      "desc": "Benny Saint says a runner car carries the Vale Ledger. Wreck the Runner Coupe from Saints Club before it reaches Central Station, then take the ledger.",
+      "kind": "story",
+      "giver": "benny_saint",
+      "at": "",
+      "requires": [
+       "kings_cargo_run"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "red_saints",
+        "n": 2
+       },
+       {
+        "faction": "harbor_kings",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Wreck the Runner Coupe before Central Station",
+        "type": "chase",
+        "ref": "runner_coupe",
+        "to": "central_station",
+        "n": 1,
+        "timer": 3,
+        "fail": "target_escapes",
+        "failRef": "runner_coupe",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "runner_coupe",
+         "n": 1,
+         "at": "saints_club",
+         "text": "saints_gunman"
+        },
+        "then": [
+         {
+          "do": "spawn_item",
+          "ref": "vale_ledger",
+          "n": 1,
+          "at": "central_station"
+         }
+        ]
+       },
+       {
+        "text": "Collect the Vale Ledger at Central Station",
+        "type": "collect",
+        "ref": "vale_ledger",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Choose who gets the Vale Ledger",
+        "type": "talk",
+        "ref": "benny_saint",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "witness_run_done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "witness_run",
+      "title": "Witness Run",
+      "desc": "Take the bookkeeper Mama Ruiz hid at Safe House Hotel to Crane Gate in Slag Yards. This opens Slag Yards.",
+      "kind": "story",
+      "giver": "mama_ruiz",
+      "at": "",
+      "requires": [
+       "runner_car_ledger"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "ruiz_couriers",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Safe House Hotel in Glass Mile",
+        "type": "reach",
+        "ref": "safe_house_hotel",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Take Mama Ruiz's Bookkeeper to Crane Gate",
+        "type": "escort",
+        "ref": "mama_ruiz",
+        "to": "crane_gate",
+        "n": 1,
+        "timer": 3,
+        "fail": "npc_dies",
+        "failRef": "mama_ruiz",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "slag_yards_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "blow_up_gun_crates",
+      "title": "Blow Up Vale's Gun Crates",
+      "desc": "Destroy 4 gun crates at Vale Gun Depot in Slag Yards. Yard Marksmen shoot from the catwalks. You get the Tower Keycard.",
+      "kind": "story",
+      "giver": "mama_ruiz",
+      "at": "",
+      "requires": [
+       "witness_run"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "ruiz_couriers",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Vale Gun Depot in Slag Yards",
+        "type": "reach",
+        "ref": "vale_gun_depot",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Destroy 4 gun crates at Vale Gun Depot",
+        "type": "destroy",
+        "ref": "depot_crate_a",
+        "to": "",
+        "n": 4,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "yard_marksman",
+         "n": 2,
+         "at": "vale_gun_depot",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Tower Keycard at Crane Gate",
+        "type": "collect",
+        "ref": "tower_keycard",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "tower_keycard",
+         "n": 1,
+         "at": "crane_gate",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "tower_open",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "first_aid_kit",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "enter_vale_tower",
+      "title": "Break Into Vale Tower",
+      "desc": "Use the Tower Keycard to enter Vale Tower and fight past the Vale Guards to the Tower Lobby.",
+      "kind": "story",
+      "giver": "mama_ruiz",
+      "at": "",
+      "requires": [
+       "blow_up_gun_crates"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Tower Lobby in Vale Tower",
+        "type": "reach",
+        "ref": "tower_lobby",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 3 Vale Guards in the Tower Lobby",
+        "type": "defeat",
+        "ref": "vale_guard",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "heal",
+        "ref": "",
+        "n": 100
+       }
+      ]
+     },
+     {
+      "id": "end_the_war",
+      "title": "End the War",
+      "desc": "Climb to the Penthouse Roof of Vale Tower and defeat Dorian Vale.",
+      "kind": "finale",
+      "giver": "",
+      "at": "tower_lobby",
+      "requires": [
+       "enter_vale_tower"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Penthouse Roof in Vale Tower",
+        "type": "reach",
+        "ref": "penthouse_roof",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Dorian Vale on the Penthouse Roof",
+        "type": "defeat",
+        "ref": "dorian_vale",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "dock_sprint",
+      "title": "Dock Sprint",
+      "desc": "Race a Street Racer Bike from Dock Race Start through 6 checkpoints to Pier Nine. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "dock_race_start",
+      "requires": [
+       "stolen_courier_bike"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race to Pier Nine through 6 checkpoints",
+        "type": "race",
+        "ref": "dock_race_start",
+        "to": "pier_nine",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "street_racer_bike",
+         "n": 1,
+         "at": "dock_race_start",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "armory_delivery",
+      "title": "Armory Parcel Run",
+      "desc": "Carry a parcel from Nine Lives Armory to Saints Club before time runs out. Pays cash every run.",
+      "kind": "activity",
+      "giver": "",
+      "at": "nine_lives_armory",
+      "requires": [
+       "stolen_courier_bike"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "red_saints",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Drive to Saints Club in Glass Mile",
+        "type": "drive",
+        "ref": "bike",
+        "to": "saints_club",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "saints_turf_fight",
+      "title": "Clear Saints Gunmen",
+      "desc": "Defeat 4 Saints Gunmen near Central Station. Ines Holt's Harbor Kings pay for it.",
+      "kind": "activity",
+      "giver": "",
+      "at": "central_station",
+      "requires": [
+       "kings_cargo_run"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "harbor_kings",
+        "n": 1
+       },
+       {
+        "faction": "red_saints",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Saints Gunmen at Central Station",
+        "type": "defeat",
+        "ref": "saints_gunman",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "saints_gunman",
+         "n": 4,
+         "at": "central_station",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 184,
+  "generated": 0
+ },
+ "seconds": 169.4,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 8909,
+   "tokensOut": 777,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40,
+   "stop": "end_turn",
+   "tokensIn": 30548,
+   "tokensOut": 4214,
+   "cachedIn": 25975,
+   "cacheWrite": 4095,
+   "images": 0,
+   "usd": 0.1119
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 30228,
+   "tokensOut": 453,
+   "cachedIn": 23178,
+   "cacheWrite": 4095,
+   "images": 0,
+   "usd": 0.046
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "end_turn",
+   "tokensIn": 14268,
+   "tokensOut": 1147,
+   "cachedIn": 10692,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0197
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.2,
+   "stop": "end_turn",
+   "tokensIn": 14608,
+   "tokensOut": 998,
+   "cachedIn": 11806,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0335
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 32327,
+   "tokensOut": 1442,
+   "cachedIn": 24253,
+   "cacheWrite": 4095,
+   "images": 0,
+   "usd": 0.035
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 33589,
+   "tokensOut": 1733,
+   "cachedIn": 25514,
+   "cacheWrite": 4095,
+   "images": 0,
+   "usd": 0.0381
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 32951,
+   "tokensOut": 2153,
+   "cachedIn": 24839,
+   "cacheWrite": 4095,
+   "images": 0,
+   "usd": 0.0423
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14,
+   "stop": "end_turn",
+   "tokensIn": 32578,
+   "tokensOut": 1839,
+   "cachedIn": 24493,
+   "cacheWrite": 4095,
+   "images": 0,
+   "usd": 0.0391
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.3,
+   "stop": "end_turn",
+   "tokensIn": 20181,
+   "tokensOut": 1622,
+   "cachedIn": 14938,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0282
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.1,
+   "stop": "end_turn",
+   "tokensIn": 25352,
+   "tokensOut": 4169,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0542
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 32357,
+   "tokensOut": 793,
+   "cachedIn": 24546,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.026
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.1,
+   "stop": "end_turn",
+   "tokensIn": 16115,
+   "tokensOut": 3687,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0034
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "end_turn",
+   "tokensIn": 20108,
+   "tokensOut": 3081,
+   "cachedIn": 11537,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0025
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15,
+   "stop": "end_turn",
+   "tokensIn": 23331,
+   "tokensOut": 2583,
+   "cachedIn": 15037,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0439
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.8,
+   "stop": "end_turn",
+   "tokensIn": 893,
+   "tokensOut": 154,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 42.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 46025,
+   "tokensOut": 7699,
+   "cachedIn": 20985,
+   "cacheWrite": 0,
+   "usd": 0.0066,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75384,
+   "tokensOut": 5665,
+   "cachedIn": 60959,
+   "cacheWrite": 8190,
+   "usd": 0.1914,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 246934,
+   "tokensOut": 17481,
+   "cachedIn": 184413,
+   "cacheWrite": 16380,
+   "usd": 0.3265,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (5 full runs, steps seed > open > soften > simplify)"
+ ],
+ "usd": 0.5244,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4221,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4221,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 44211,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 44213,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 49720,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 74584,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 74584,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 74584,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 89627,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 89627,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 91511,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 92657,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 104084,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 108301,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 115617,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 122020,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 126705,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 169362,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 169362,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 169362,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

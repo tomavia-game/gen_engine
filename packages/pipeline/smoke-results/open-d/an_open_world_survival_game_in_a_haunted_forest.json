@@ -1,0 +1,7338 @@
+{
+ "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T20:31:57.858Z",
+ "intake": {
+  "ok": true,
+  "summary": "Chop, mine and craft your way through a haunted forest, build a shelter before night falls, then defeat the ancient tree spirit.",
+  "questions": [
+   {
+    "id": "difficulty",
+    "text": "How tough should the nights and the spirit be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle nights, friendly odds",
+      "hint": "Few creatures, forgiving fights and plenty of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "A fair, spooky challenge",
+      "hint": "Nights get dangerous but most players can finish the forest."
+     },
+     {
+      "id": "tough",
+      "label": "Brutal nights, hard spirit",
+      "hint": "Creatures swarm hard after dusk and the spirit fights back fiercely."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "combat",
+    "text": "How should you fight the forest creatures and the tree spirit?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close with a sword or axe",
+      "hint": "Strike and dodge at short range, with the axe doubling as a tool."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance with bows or sparks",
+      "hint": "Keep your distance and aim at the creatures and the spirit."
+     },
+     {
+      "id": "mixed",
+      "label": "A bit of both",
+      "hint": "Use a close weapon plus something to throw or shoot."
+     }
+    ],
+    "default": "mixed"
+   }
+  ],
+  "cost": {
+   "usd": 0.0014,
+   "tokensIn": 8914,
+   "tokensOut": 658,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "survival_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "survival_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Hollowlight",
+  "view": "top",
+  "regions": 5,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 9,
+  "dialogueNodes": 14,
+  "rules": 4,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 39.5,
+  "brief_extras": 5.1,
+  "encounters": 7.5,
+  "brief_open": 8.3,
+  "skeleton_fighters": 10.3,
+  "skeleton_people": 10.6,
+  "skeleton_regions": 11.1,
+  "skeleton_logic": 12,
+  "skeleton": 12,
+  "crafting": 18.4,
+  "missions": 21.9,
+  "open_parts": 21.9,
+  "rules": 5,
+  "tables": 6,
+  "narrative": 13.7,
+  "comprehension": 2.4,
+  "verify_static": 0.4,
+  "verify_full": 41.8,
+  "asset_match": 58.4
+ },
+ "pipelineSeconds": 128.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [
+   "rule choice_mags: waits on flag chose_give_ore_to_mags, which nothing sets; dropped",
+   "text template: quests[8].stages[1].text: stage line from its objective",
+   "text template: quests[0].stages[0].text: stage line from its objective",
+   "text template: quests[0].stages[1].text: stage line from its objective",
+   "text template: quests[0].stages[2].text: stage line from its objective",
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[2].stages[2].text: stage line from its objective",
+   "text template: quests[3].stages[1].text: stage line from its objective",
+   "text template: quests[3].stages[2].text: stage line from its objective",
+   "text template: quests[4].stages[2].text: stage line from its objective",
+   "text template: quests[5].stages[2].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 4,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "cut_story: story mission ghostwood_key cut; the chain goes around it",
+    "open: the way from gravestone_ridge to blackroot_deep is open (no tool gate pick); the way from blackroot_deep to heartwood_barrow is open (no key gate heartwood_key)"
+   ],
+   "codes": [
+    "dialogue.start_shadowed",
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.key_unused",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_timeout",
+    "text.duplicate_name",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 16.2s, playtests won/won/won/won/won/timeout/won, fail: playtest.open_mission_timeout Mission \"Forge the Heartwood Key\" (ghostwood_key, story, seed 1234) was not finished within 300s of play; the bot was at Fogmire (open at x ",
+    "seed: 9.8s, playtests won/won/won/won/won/timeout/won, fail: playtest.open_mission_timeout Mission \"Forge the Heartwood Key\" (ghostwood_key, story, seed 9153) was not finished within 300s of play; the bot was at Gravestone Ridge (o",
+    "cut_story: 4.3s, playtests won/won/won/won/won/softlock, fail: playtest.open_mission_stuck Mission \"Defeat the Elder Bough\" (defeat_elder_bough, finale, seed 9153) is stuck at Blackroot Deep (open at x 113.7, y 46.5) on defeat_elde",
+    "open: 11.5s, playtests won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "cut_story",
+    "open"
+   ],
+   "cut": [
+    "story mission ghostwood_key cut; the chain goes around it",
+    "the way from gravestone_ridge to blackroot_deep is open (no tool gate pick)",
+    "the way from blackroot_deep to heartwood_barrow is open (no key gate heartwood_key)"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 6,
+  "errors": [],
+  "warns": [
+   "text.duplicate_name items[26].name",
+   "text.duplicate_name items[27].name",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.start_shadowed dialogues[0].starts[2]",
+   "flag.unused quests[2].rewards[0]",
+   "flag.unused objects[4].flag",
+   "item.key_unused items[5]"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "5 regions (need 4)"
+   },
+   {
+    "id": "c_has_item_kind_tool",
+    "pass": true,
+    "note": "3 tool items (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_the_elder_bough",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_thrown_bomb",
+    "pass": true,
+    "note": "1 thrown_bomb weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_min_quests_5",
+    "pass": true,
+    "note": "9 quests (need 5)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "changed to make every mission playable: story mission ghostwood_key cut; the chain goes around it; the way from gravestone_ridge to blackroot_deep is open (no tool gate pick); the way from blackroot_deep to heartwood_barrow is open (no key gate heartwood_key)",
+  "playtested: 5 story missions and the finale won by the bot",
+  "asset matching model failed; offline search picks used",
+  "custom sprites skipped: behind schedule",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[8].stages[1].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Elder Bough in Heartwood Barrow to end the curse on Hollow Glade.",
+     "firstStep": "Talk to Warden Hesk at the Home Clearing and accept the mission Chop and Craft at Home.",
+     "where": "Home Clearing",
+     "confusing": "Warden Hesk says to gather 4 Oak Logs in the Hollow Glade, but the screens do not say where in Hollow Glade the Oak Logs are found."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "cost": {
+  "usd": 1.1831,
+  "tokensIn": 316433,
+  "tokensOut": 25394,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (4 full runs, steps seed > cut_story > open)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Hollowlight",
+   "tagline": "Chop, mine and craft through a haunted forest, then defeat The Elder Bough.",
+   "synopsis": "You are Rowan, a woodcutter lost in a cursed forest. Chop Oak Logs, mine stone and iron, and craft better picks to reach Heartwood Barrow. Use torches to keep night creatures away and Oil Flasks to burn The Elder Bough's Root Hearts.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Spooky and wild: lantern-lit dread, whispering trees, warm relief at home.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Chop and mine by day, craft the next pick at home, then hold off night creatures with torches and your hatchet.",
+   "fantasy": "You are a lone woodcutter who tames a cursed forest with axe, pick and firelight.",
+   "twist": "Light is your shield and your weapon: torches keep night away, and the Elder Bough only breaks under firelight.",
+   "checklist": [
+    {
+     "id": "c_min_regions_4",
+     "text": "The forest is an open world of at least four districts.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_item_kind_tool",
+     "text": "You craft picks as tools to mine your way forward.",
+     "check": "has_item_kind",
+     "ref": "tool",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_elder_bough",
+     "text": "The Elder Bough is the final boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "the_elder_bough",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You fight with a close Hatchet swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_thrown_bomb",
+     "text": "You throw Oil Flasks to burn enemies and Root Hearts.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Mags sells Oil Flasks and Heart Moss for Amber.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_5",
+     "text": "A story chain of at least five missions walks the tool ladder.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "eerie",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rowan",
+   "look": {
+    "tags": "slim human woodcutter, patched green cloak, red scarf, brass lantern on belt, small iron hatchet",
+    "asset": "chr_ranger_girl"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "hatchet",
+   "secondary": "oil_flask",
+   "special": "",
+   "items": [
+    {
+     "item": "wooden_pick",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "hatchet",
+    "name": "Hatchet",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "small iron hatchet, worn wooden handle, bright steel edge",
+     "asset": "wpn_held_iron_axe"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "oil_flask",
+    "name": "Oil Flask",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round glass flask of amber oil, rag wick, orange flame burst",
+     "asset": "wpn_flame_sword"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 2,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "bone_sickle",
+    "name": "Bone Sickle",
+    "kind": "boomerang",
+    "look": {
+     "tags": "curved pale bone blade, bound with black cord, ghostly white glow",
+     "asset": "wpn_blaster"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "wisp",
+    "name": "Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small pale blue floating flame, trailing wisps of smoke, glowing eyes",
+     "asset": "enm_flame_skull"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "grave_crawler",
+    "name": "Grave Crawler",
+    "archetype": "chaser",
+    "look": {
+     "tags": "crawling gray corpse, torn burial rags, long arms, mossy skin",
+     "asset": "enm_zombie_shambler"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber",
+      "chance": 0.4
+     },
+     {
+      "item": "heart_moss",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bog_lurker",
+    "name": "Bog Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "hunched mud creature, reed crown, green glowing eyes, dripping slime",
+     "asset": "enm_moss_slime"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "antler_ghoul",
+    "name": "Antler Ghoul",
+    "archetype": "charger",
+    "look": {
+     "tags": "deer skeleton, huge bone antlers, hollow red eye sockets, gray hide scraps",
+     "asset": "enm_bone_hound"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber",
+      "chance": 0.5
+     },
+     {
+      "item": "heart_moss",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "sap_spitter",
+    "name": "Sap Spitter",
+    "archetype": "lobber",
+    "look": {
+     "tags": "rotten hollow tree stump, amber sap dripping, twisted roots, glowing knot eyes",
+     "asset": "enm_snowball_golem"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "root_warden",
+    "name": "Root Warden",
+    "archetype": "guard",
+    "look": {
+     "tags": "bark armored knight, root-wrapped limbs, wooden greatsword, green glowing visor",
+     "asset": "enm_armored_jailer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "heart_moss",
+      "chance": 0.4
+     },
+     {
+      "item": "amber",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "seed_nest",
+    "name": "Seed Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "large pulsing seedpod, dark purple husk, tangled roots, glowing green veins",
+     "asset": "enm_bone_pile"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "grave_crawler",
+    "drops": [
+     {
+      "item": "amber",
+      "chance": 0.7
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_elder_bough",
+    "name": "The Elder Bough",
+    "title": "Ancient Tree Spirit",
+    "look": {
+     "tags": "giant gnarled ancient tree spirit, face in bark, thick root legs, glowing amber heart, hanging branch arms",
+     "scale": 2,
+     "asset": "bos_elder_treant"
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "wisp"
+       }
+      ],
+      "bark": "Watch my shadow. When I rise, run out of the ring before I slam!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "wisp"
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My Root Hearts shield me. Throw Oil Flasks at all 3 to burn them!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Darkness hungers! Dash through my charge when you see me stop."
+     }
+    ],
+    "intro": "I am the Elder Bough. My roots shake the ground. Dodge when I rise, then strike!",
+    "defeat": "My roots burn and the dark lifts. The forest is free. Go home, Rowan.",
+    "drops": [
+     {
+      "item": "sap_charm",
+      "chance": 1
+     },
+     {
+      "item": "heart_moss",
+      "chance": 1
+     },
+     {
+      "item": "amber",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "warden_hesk",
+    "name": "Warden Hesk",
+    "role": "Mentor and main quest giver",
+    "look": {
+     "tags": "tall pale ghost forester, translucent grey beard, moss-green coat, glowing blue eyes, wooden staff",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Kind and patient teacher. Hides a guilty secret: he planted the Elder Bough long ago.",
+     "voice": "Calm, slow and warm. Gives one clear step at a time. Calls the player 'Rowan' or 'lad'.",
+     "wants": "Wants Rowan to light the forest again and end the Elder Bough."
+    },
+    "dialogue": "warden_hesk_talk",
+    "shop": [],
+    "region": "hollow_glade",
+    "at": "home_clearing"
+   },
+   {
+    "id": "mags",
+    "name": "Mags",
+    "role": "Shopkeeper",
+    "look": {
+     "tags": "round cheerful peddler woman, huge backpack with pots, orange headscarf, patched purple apron, lantern on a pole",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Cheerful and chatty. Afraid of Bog Lurkers and always checks the reeds.",
+     "voice": "Quick and bubbly, says what she sells first. Calls the player 'dearie'.",
+     "wants": "Wants safe trade and a Ghostwood Ore to sell far away."
+    },
+    "dialogue": "mags_talk",
+    "shop": [
+     {
+      "item": "oil_flask",
+      "price": 60
+     },
+     {
+      "item": "heart_moss",
+      "price": 20
+     },
+     {
+      "item": "sap_charm",
+      "price": 400
+     }
+    ],
+    "region": "fogmire",
+    "at": "magss_camp"
+   },
+   {
+    "id": "sister_wren",
+    "name": "Sister Wren",
+    "role": "Side quest giver",
+    "look": {
+     "tags": "thin nun in grey habit, small brass hand bell, white hood, lantern-yellow eyes, rope belt",
+     "asset": "npc_librarian"
+    },
+    "bible": {
+     "personality": "Gentle, brave and firm. Rings her bell to keep the dark away.",
+     "voice": "Soft, short sentences. Says what she needs plainly. Calls the player 'child'.",
+     "wants": "Wants torches placed around Home Clearing to keep the night back."
+    },
+    "dialogue": "sister_wren_talk",
+    "shop": [],
+    "region": "gravestone_ridge",
+    "at": "bell_tower"
+   }
+  ],
+  "items": [
+   {
+    "id": "amber",
+    "name": "Amber",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing orange resin gem, teardrop shape",
+     "asset": "itm_blue_gem"
+    },
+    "desc": "Currency. Spend it at Mags's Camp in Fogmire on Oil Flasks and Heart Moss.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "wooden_pick",
+    "name": "Wooden Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "crude pick with brown wooden head and handle",
+     "asset": "itm_wooden_pick"
+    },
+    "desc": "Tier 1 pick. Mines Grave Stone on Gravestone Ridge.",
+    "ref": "pick",
+    "n": 1
+   },
+   {
+    "id": "stone_pick",
+    "name": "Stone Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "pick with grey stone head lashed to a wooden handle",
+     "asset": "itm_stone_pick"
+    },
+    "desc": "Tier 2 pick. Breaks the Root Wall into Blackroot Deep.",
+    "ref": "pick",
+    "n": 2
+   },
+   {
+    "id": "iron_pick",
+    "name": "Iron Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "dark iron pick with sharp head, brown leather grip",
+     "asset": "itm_iron_pick"
+    },
+    "desc": "Tier 3 pick. Breaks the Bone Seal and mines Ghostwood Ore.",
+    "ref": "pick",
+    "n": 3
+   },
+   {
+    "id": "ghostwood_ore",
+    "name": "Ghostwood Ore",
+    "kind": "material",
+    "look": {
+     "tags": "pale chunk of rock with glowing teal veins",
+     "asset": "itm_iron_ore"
+    },
+    "desc": "Rare ore. Needed with Iron Ingots to make the Heartwood Key.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "heartwood_key",
+    "name": "Heartwood Key",
+    "kind": "key",
+    "look": {
+     "tags": "small key carved from red-brown heartwood, leaf-shaped bow, teal glow",
+     "asset": "itm_leaf_key"
+    },
+    "desc": "Opens the Barrow Door to Heartwood Barrow.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lantern",
+    "name": "Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "brass lantern with warm yellow flame, glass sides",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Gives you light in Blackroot Deep. Found in a chest there.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "heart_moss",
+    "name": "Heart Moss",
+    "kind": "consumable",
+    "look": {
+     "tags": "clump of soft green moss with a pink glowing center",
+     "asset": "itm_heart_key"
+    },
+    "desc": "Restores health when you pick it up. Sold by Mags.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "sap_charm",
+    "name": "Sap Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "amber sap pendant on a leather cord, tiny leaf inside",
+     "asset": "itm_regen_token"
+    },
+    "desc": "Permanently raises your maximum health.",
+    "ref": "sap_charm_up",
+    "n": 0
+   },
+   {
+    "id": "oil_flask",
+    "name": "Oil Flask",
+    "kind": "weapon",
+    "look": {
+     "tags": "round glass flask of dark oil with a rag fuse",
+     "asset": "itm_oil_flask"
+    },
+    "desc": "Thrown bomb that burns enemies and Root Hearts. Sold by Mags.",
+    "ref": "oil_flask",
+    "n": 0
+   },
+   {
+    "id": "bone_sickle",
+    "name": "Bone Sickle",
+    "kind": "weapon",
+    "look": {
+     "tags": "curved white bone blade with a wrapped handle",
+     "asset": "itm_bone"
+    },
+    "desc": "Boomerang weapon. Sister Wren teaches its recipe.",
+    "ref": "bone_sickle",
+    "n": 0
+   },
+   {
+    "id": "oak_log",
+    "name": "Oak Log",
+    "kind": "material",
+    "look": {
+     "tags": "rough dark log",
+     "asset": "itm_log"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "birch_log",
+    "name": "Birch Log",
+    "kind": "material",
+    "look": {
+     "tags": "pale white log",
+     "asset": "itm_log"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "plank",
+    "name": "Plank",
+    "kind": "material",
+    "look": {
+     "tags": "cut wooden plank",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "plant_fibre",
+    "name": "Plant Fibre",
+    "kind": "material",
+    "look": {
+     "tags": "bundle of green reed fibre",
+     "asset": "itm_fibre_bundle"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "bog_berries",
+    "name": "Bog Berries",
+    "kind": "material",
+    "look": {
+     "tags": "handful of purple berries",
+     "asset": "itm_berries"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "mud_clump",
+    "name": "Mud Clump",
+    "kind": "material",
+    "look": {
+     "tags": "lump of wet mud",
+     "asset": "itm_clay_ball"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "coal",
+    "name": "Coal",
+    "kind": "material",
+    "look": {
+     "tags": "black coal lump",
+     "asset": "itm_coal"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_ore",
+    "name": "Iron Ore",
+    "kind": "material",
+    "look": {
+     "tags": "rust-orange ore chunk",
+     "asset": "itm_iron_ore"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_ingot",
+    "name": "Iron Ingot",
+    "kind": "material",
+    "look": {
+     "tags": "dark smelted iron bar",
+     "asset": "itm_iron_ingot"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "root_chunk",
+    "name": "Root Chunk",
+    "kind": "material",
+    "look": {
+     "tags": "knotted piece of root",
+     "asset": "itm_stone_chunk"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "bone_dust",
+    "name": "Bone Dust",
+    "kind": "material",
+    "look": {
+     "tags": "pale powder of crushed bone",
+     "asset": "itm_bone"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "torch",
+    "name": "Torch",
+    "kind": "block",
+    "look": {
+     "tags": "torch",
+     "asset": "itm_torch_stick"
+    },
+    "desc": "Place to keep Wisps and night creatures away from your camp.",
+    "ref": "torch",
+    "n": 0
+   },
+   {
+    "id": "workbench",
+    "name": "Workbench",
+    "kind": "material",
+    "look": {
+     "tags": "workbench",
+     "asset": "itm_brick"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "furnace",
+    "name": "Furnace",
+    "kind": "material",
+    "look": {
+     "tags": "furnace",
+     "asset": "itm_cloth"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "straw_bed",
+    "name": "Straw Bed",
+    "kind": "block",
+    "look": {
+     "tags": "straw bed",
+     "asset": "itm_glass_pane"
+    },
+    "desc": "",
+    "ref": "straw_bed",
+    "n": 0
+   },
+   {
+    "id": "workbench_item",
+    "name": "Workbench",
+    "kind": "block",
+    "look": {
+     "tags": "rough plank workbench with tools",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "workbench",
+    "n": 0
+   },
+   {
+    "id": "furnace_item",
+    "name": "Furnace",
+    "kind": "block",
+    "look": {
+     "tags": "stone furnace, glowing orange mouth",
+     "asset": "itm_moon_stone"
+    },
+    "desc": "",
+    "ref": "furnace",
+    "n": 0
+   },
+   {
+    "id": "plank_wall_item",
+    "name": "Plank Wall",
+    "kind": "block",
+    "look": {
+     "tags": "sturdy wooden plank wall",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "plank_wall",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sap_charm_up",
+    "name": "Sap Charm",
+    "desc": "Gain more max health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_bed",
+    "type": "bed",
+    "name": "Home Bed",
+    "look": {
+     "tags": "simple straw bed with green wool blanket under a small wooden roof",
+     "asset": "prop_quilt_bed"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Home Hearth",
+    "look": {
+     "tags": "stone fire ring with iron pot, warm orange flames, log seats",
+     "asset": "prop_log_cabin"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_storage",
+    "type": "storage",
+    "name": "Supply Box",
+    "look": {
+     "tags": "small wooden crate with iron hinges and rope handle",
+     "asset": "prop_storage_crate"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "glade_sign",
+    "type": "sign",
+    "name": "Glade Sign",
+    "look": {
+     "tags": "weathered wooden signpost with carved arrows, moss on top",
+     "asset": "prop_forest_wooden_signpost"
+    },
+    "region": "hollow_glade",
+    "at": "old_stump",
+    "item": "",
+    "flag": "",
+    "text": "East: Fogmire and Mags's Camp. Build a bed before night.",
+    "hidden": false
+   },
+   {
+    "id": "wisp_well_torch",
+    "type": "torch",
+    "name": "Well Torch",
+    "look": {
+     "tags": "iron brazier on a stone post with a warm orange flame",
+     "asset": "obj_torch_wood"
+    },
+    "region": "hollow_glade",
+    "at": "wisp_well",
+    "item": "",
+    "flag": "well_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shrine_chest",
+    "type": "chest",
+    "name": "Shrine Chest",
+    "look": {
+     "tags": "mossy stone chest with green glowing runes, half sunk in mud",
+     "asset": "obj_chest_wood"
+    },
+    "region": "fogmire",
+    "at": "sunken_shrine",
+    "item": "heart_moss",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ridge_sign",
+    "type": "sign",
+    "name": "Ridge Sign",
+    "look": {
+     "tags": "cracked slate marker with chalk arrows on a cairn",
+     "asset": "prop_mountain_stone_cairn"
+    },
+    "region": "gravestone_ridge",
+    "at": "mine_mouth",
+    "item": "",
+    "flag": "",
+    "text": "Rock here needs a Wooden Pick. The Root Wall to Blackroot Deep needs a Stone Pick.",
+    "hidden": false
+   },
+   {
+    "id": "root_wall",
+    "type": "door",
+    "name": "Root Wall",
+    "look": {
+     "tags": "thick knot of black tangled roots blocking a gap between cliffs",
+     "asset": "obj_door_wood"
+    },
+    "region": "gravestone_ridge",
+    "at": "bell_tower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Lantern Chest",
+    "look": {
+     "tags": "rotten wooden chest wrapped in roots, brass lantern glint inside",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "blackroot_deep",
+    "at": "witch_ring",
+    "item": "lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bone_seal",
+    "type": "door",
+    "name": "Bone Seal",
+    "look": {
+     "tags": "wall of stacked pale bones and skulls sealing a cave mouth",
+     "asset": "obj_door_crypt"
+    },
+    "region": "blackroot_deep",
+    "at": "iron_hollow",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "barrow_door_obj",
+    "type": "door",
+    "name": "Barrow Door",
+    "look": {
+     "tags": "huge round oak door bound with iron and carved with a tree face",
+     "asset": "obj_door_crypt"
+    },
+    "region": "blackroot_deep",
+    "at": "barrow_door",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "barrow_portal",
+    "type": "portal",
+    "name": "Barrow Stairs",
+    "look": {
+     "tags": "dark stone stairs descending between twisted roots",
+     "asset": "obj_portal_crypt"
+    },
+    "region": "blackroot_deep",
+    "at": "barrow_door",
+    "item": "",
+    "flag": "",
+    "text": "heartwood_barrow",
+    "hidden": false
+   },
+   {
+    "id": "root_heart_a",
+    "type": "pylon",
+    "name": "Root Heart",
+    "look": {
+     "tags": "pulsing red wooden heart knotted in roots, dripping sap",
+     "asset": "obj_pylon_crypt"
+    },
+    "region": "heartwood_barrow",
+    "at": "heart_chamber",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "root_heart_b",
+    "type": "pylon",
+    "name": "Root Heart",
+    "look": {
+     "tags": "pulsing red wooden heart knotted in roots, dripping sap",
+     "asset": "obj_pylon_crypt"
+    },
+    "region": "heartwood_barrow",
+    "at": "heart_chamber",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "root_heart_c",
+    "type": "pylon",
+    "name": "Root Heart",
+    "look": {
+     "tags": "pulsing red wooden heart knotted in roots, dripping sap",
+     "asset": "obj_pylon_crypt"
+    },
+    "region": "heartwood_barrow",
+    "at": "heart_chamber",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "hollow_glade",
+    "name": "Hollow Glade",
+    "biome": "forest",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "warden_hesk"
+     },
+     {
+      "beat": "landmark",
+      "ref": "home_clearing"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_stump"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wisp_well"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "wisp",
+      "weight": 2,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "home_clearing",
+      "name": "Home Clearing",
+      "tags": "safe clearing with a bed, workbench and lit torches, ringed by oaks",
+      "poi": "home"
+     },
+     {
+      "id": "old_stump",
+      "name": "Old Stump",
+      "tags": "huge mossy tree stump with carved rings and mushrooms",
+      "poi": "workshop"
+     },
+     {
+      "id": "wisp_well",
+      "name": "Wisp Well",
+      "tags": "round stone well with pale blue flames drifting above",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fogmire"
+     }
+    ],
+    "intro": "Hollow Glade: Warden Hesk waits at Home Clearing to teach you crafting.",
+    "district": {
+     "style": "wilds",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "fogmire",
+    "name": "Fogmire",
+    "biome": "swamp",
+    "layout": "top_open",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "mags"
+     },
+     {
+      "beat": "landmark",
+      "ref": "magss_camp"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunken_shrine"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "grave_crawler",
+      "weight": 3,
+      "when": "night"
+     },
+     {
+      "enemy": "bog_lurker",
+      "weight": 2
+     },
+     {
+      "enemy": "wisp",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "magss_camp",
+      "name": "Mags's Camp",
+      "tags": "patched tent, hanging lanterns, crates of flasks and a small cart",
+      "poi": "shop"
+     },
+     {
+      "id": "sunken_shrine",
+      "name": "Sunken Shrine",
+      "tags": "half-sunk mossy stone shrine in dark water with reeds",
+      "poi": "ruin"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hollow_glade"
+     },
+     {
+      "to": "gravestone_ridge"
+     }
+    ],
+    "intro": "Fogmire: Mags sells Oil Flasks. Bog Lurkers hide in the reeds.",
+    "district": {
+     "style": "shore",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "lake",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "gravestone_ridge",
+    "name": "Gravestone Ridge",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "frost_moon",
+    "lighting": "night",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "mine_mouth"
+     },
+     {
+      "beat": "npc",
+      "ref": "sister_wren"
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_tower"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "antler_ghoul",
+      "weight": 3
+     },
+     {
+      "enemy": "grave_crawler",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "wisp",
+      "weight": 1.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "mine_mouth",
+      "name": "Mine Mouth",
+      "tags": "dark tunnel entrance in grey cliffs with rock piles and coal seams",
+      "poi": "cave"
+     },
+     {
+      "id": "bell_tower",
+      "name": "Bell Tower",
+      "tags": "tall broken stone tower with a rusty bell and leaning gravestones",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fogmire"
+     },
+     {
+      "to": "blackroot_deep"
+     }
+    ],
+    "intro": "Gravestone Ridge",
+    "district": {
+     "style": "highlands",
+     "density": 3,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "blackroot_deep",
+    "name": "Blackroot Deep",
+    "biome": "haunted",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "iron_hollow"
+     },
+     {
+      "beat": "landmark",
+      "ref": "witch_ring"
+     },
+     {
+      "beat": "landmark",
+      "ref": "barrow_door"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "sap_spitter",
+      "weight": 2.5
+     },
+     {
+      "enemy": "root_warden",
+      "weight": 1.5
+     },
+     {
+      "enemy": "antler_ghoul",
+      "weight": 2
+     },
+     {
+      "enemy": "grave_crawler",
+      "weight": 2.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "iron_hollow",
+      "name": "Iron Hollow",
+      "tags": "rocky dip with rusty iron veins and twisted black roots",
+      "poi": "workshop"
+     },
+     {
+      "id": "witch_ring",
+      "name": "Witch Ring",
+      "tags": "circle of standing stones with green witch-light and bones",
+      "poi": "ruin"
+     },
+     {
+      "id": "barrow_door",
+      "name": "Barrow Door",
+      "tags": "heavy root-wrapped stone door in a mound, with a heart-shaped lock",
+      "poi": "lair"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gravestone_ridge"
+     },
+     {
+      "to": "heartwood_barrow"
+     }
+    ],
+    "intro": "Blackroot Deep: Find the Lantern first. Root Wardens guard the Ghostwood Ore.",
+    "district": {
+     "style": "wasteland",
+     "density": 4,
+     "traffic": 0,
+     "peds": 0,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "heartwood_barrow",
+    "name": "Heartwood Barrow",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "root_gate"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "heart_chamber"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_elder_bough"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "seed_nest",
+      "weight": 1.5
+     },
+     {
+      "enemy": "grave_crawler",
+      "weight": 3
+     },
+     {
+      "enemy": "wisp",
+      "weight": 2
+     }
+    ],
+    "boss": "the_elder_bough",
+    "landmarks": [
+     {
+      "id": "root_gate",
+      "name": "Root Gate",
+      "tags": "arched crypt entrance woven with glowing roots and torches"
+     },
+     {
+      "id": "heart_chamber",
+      "name": "Heart Chamber",
+      "tags": "round hall of giant roots around a glowing red heart of wood"
+     }
+    ],
+    "connections": [
+     {
+      "to": "blackroot_deep"
+     }
+    ],
+    "intro": "Heartwood Barrow: The Elder Bough waits. Burn its 3 Root Hearts with fire."
+   }
+  ],
+  "start": "hollow_glade",
+  "quests": [
+   {
+    "id": "first_axe",
+    "title": "Chop and Craft at Home",
+    "desc": "Chop 4 Hollow Oak trees near Home Clearing and make a Workbench. Warden Hesk teaches you to craft the Wooden Pick.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Gather 4 Oak Logs in the Hollow Glade",
+      "objective": {
+       "type": "gather",
+       "ref": "oak_log",
+       "to": "",
+       "n": 4
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Workbench",
+      "objective": {
+       "type": "craft",
+       "ref": "workbench",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Wooden Pick at the Workbench",
+      "objective": {
+       "type": "craft",
+       "ref": "wooden_pick",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "warden_hesk",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "before_dark",
+    "title": "Shelter Before Night",
+    "desc": "Build 6 Plank Walls and place 2 Torches at Home Clearing before night. Warden Hesk shows you the way to Fogmire and Mags's Camp.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Build 6 Plank Walls at Home Clearing",
+      "objective": {
+       "type": "build",
+       "ref": "plank_wall",
+       "to": "home_clearing",
+       "n": 6
+      },
+      "then": []
+     },
+     {
+      "text": "Build 2 Torches at Home Clearing in the Hollow Glade",
+      "objective": {
+       "type": "build",
+       "ref": "torch",
+       "to": "home_clearing",
+       "n": 2
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Mags's Camp in Fogmire",
+      "objective": {
+       "type": "reach",
+       "ref": "magss_camp",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "oil_flask",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "warden_hesk",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_axe",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "ridge_stone",
+    "title": "Stone for a Better Pick",
+    "desc": "Mine 6 Grave Stone at Mine Mouth on Gravestone Ridge and craft a Stone Pick. It breaks the Root Wall into Blackroot Deep.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Mine Mouth on Gravestone Ridge",
+      "objective": {
+       "type": "reach",
+       "ref": "mine_mouth",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Mine 6 Grave Stone at Mine Mouth",
+      "objective": {
+       "type": "gather",
+       "ref": "stone_pick",
+       "to": "",
+       "n": 6
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Stone Pick at the Workbench",
+      "objective": {
+       "type": "craft",
+       "ref": "stone_pick",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "ridge_done",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "unlock_recipe",
+      "ref": "r_furnace",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "warden_hesk",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "before_dark",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "furnace_fire",
+    "title": "Light the Furnace",
+    "desc": "Gather 3 Coal Vein from Gravestone Ridge and build a Furnace at Home Clearing. You need it to smelt iron.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Mine 3 Coal Vein on Gravestone Ridge",
+      "objective": {
+       "type": "gather",
+       "ref": "coal",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Furnace at the Workbench",
+      "objective": {
+       "type": "craft",
+       "ref": "furnace",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Build the Furnace at Home Clearing in the Hollow Glade",
+      "objective": {
+       "type": "build",
+       "ref": "furnace",
+       "to": "home_clearing",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "warden_hesk",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "ridge_stone",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "into_blackroot",
+    "title": "Iron in Blackroot Deep",
+    "desc": "Break the Root Wall, mine Iron Vein at Iron Hollow in Blackroot Deep and craft the Iron Pick. It breaks the Bone Seal.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Iron Hollow in Blackroot Deep",
+      "objective": {
+       "type": "reach",
+       "ref": "iron_hollow",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Mine 3 Iron Vein at Iron Hollow",
+      "objective": {
+       "type": "gather",
+       "ref": "iron_ore",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Make the Iron Pick at the Furnace",
+      "objective": {
+       "type": "craft",
+       "ref": "iron_pick",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "grant_ability",
+      "ref": "light",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "lantern",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "warden_hesk",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "furnace_fire",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "defeat_elder_bough",
+    "title": "Defeat the Elder Bough",
+    "desc": "Open Barrow Door, burn the 3 Root Hearts with Oil Flasks and defeat the Elder Bough in the Heart Chamber.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Heart Chamber in Heartwood Barrow",
+      "objective": {
+       "type": "reach",
+       "ref": "heart_chamber",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat The Elder Bough in the Heart Chamber",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_elder_bough",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated The Elder Bough in Heartwood Barrow. The forest's light returns to Hollow Glade."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "warden_hesk",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "into_blackroot",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "wrens_torches",
+    "title": "Torches for Sister Wren",
+    "desc": "Place 4 Torches at Home Clearing for Sister Wren. She teaches you the Bone Sickle.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Build 4 Torches at Home Clearing in the Hollow Glade",
+      "objective": {
+       "type": "build",
+       "ref": "torch",
+       "to": "home_clearing",
+       "n": 4
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Sister Wren at Bell Tower",
+      "objective": {
+       "type": "talk",
+       "ref": "sister_wren",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "bone_sickle",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "sap_charm",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "sister_wren",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_axe",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "bog_berry_run",
+    "title": "Gather Bog Berries",
+    "desc": "Pick 5 Bog Berry in Fogmire. Mags pays you Amber for them. Watch out for Bog Lurkers.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Pick 5 Bog Berry in Fogmire",
+      "objective": {
+       "type": "gather",
+       "ref": "bog_berries",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     },
+     {
+      "text": "Bring 5 Bog Berries to Mags at Mags's Camp",
+      "objective": {
+       "type": "deliver",
+       "ref": "bog_berries",
+       "to": "mags",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "mags",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_axe",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "wisp_hunt",
+    "title": "Hunt Wisps at Wisp Well",
+    "desc": "Defeat 4 Wisps near Wisp Well in Hollow Glade. Mags pays Amber for each hunt.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Wisps at Wisp Well",
+      "objective": {
+       "type": "defeat",
+       "ref": "wisp",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "wisp",
+        "n": 4,
+        "at": "wisp_well",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "wisp_well",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_axe",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "warden_hesk_talk",
+    "starts": [
+     {
+      "node": "after_all",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "defeat_elder_bough",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "finale",
+      "if": []
+     },
+     {
+      "node": "key_step",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "into_blackroot",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "iron_step",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "furnace_fire",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "warden_hesk",
+      "text": "Gather 4 Oak Logs in the Hollow Glade. Craft a Workbench and a Wooden Pick from them. The pick mines rock. Easy steps, lad.",
+      "emote": "happy",
+      "next": "first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first2",
+      "who": "warden_hesk",
+      "text": "Accept the mission Chop and Craft at Home at my map marker. I will teach you every craft, Rowan.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shelter_step",
+      "who": "warden_hesk",
+      "text": "Build 6 Plank Walls at Home Clearing in the Hollow Glade. Add torches and a bed too. Night is coming, lad.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "stone_step",
+      "who": "warden_hesk",
+      "text": "Reach the Mine Mouth on Gravestone Ridge. Mine stone there and craft the Stone Pick. It breaks the Root Wall.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "furnace_step",
+      "who": "warden_hesk",
+      "text": "Gather 3 Coals on Gravestone Ridge. Craft a Furnace and build it at Home Clearing. You will smelt iron in it.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "iron_step",
+      "who": "warden_hesk",
+      "text": "Reach the Iron Hollow in Blackroot Deep. Gather Iron Ore, smelt it and craft the Iron Pick. Find the Lantern first.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "key_step",
+      "who": "warden_hesk",
+      "text": "Defeat the Root Warden in Heartwood Barrow. Wait, no: it guards the Bone Seal in Blackroot Deep. Mine Ghostwood Ore and craft the Heartwood Key.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finale",
+      "who": "warden_hesk",
+      "text": "Reach the Heart Chamber in Heartwood Barrow and defeat the Elder Bough. Burn its 3 Root Hearts with Oil Flasks. I planted it, Rowan. Forgive me.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_all",
+      "who": "warden_hesk",
+      "text": "The Elder Bough is gone and the forest has light again. Thank you, Rowan.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mags_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "bog_berry_run",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mags",
+      "text": "Gather 5 Bog Berries in Fogmire and bring them to me for Amber, dearie. Watch the reeds for Bog Lurkers!",
+      "emote": "happy",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop",
+      "who": "mags",
+      "text": "I sell Oil Flasks to throw and burn foes, Heart Moss to heal in a pinch, and Sap Charms for more health. Pay in Amber.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "mags",
+      "text": "Gather 5 Bog Berries in Fogmire and bring them here. I also sell Oil Flasks, Heart Moss and Sap Charms for Amber.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "sister_wren_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "wrens_torches",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "sister_wren",
+      "text": "Build 4 Torches at Home Clearing in the Hollow Glade. Then tell me. I will teach you the Bone Sickle recipe, child.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "sister_wren",
+      "text": "Build 4 Torches at Home Clearing in the Hollow Glade. Torches keep the night back.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "night_warning",
+    "on": "night_began",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Night falls. Place Torches to keep the creatures away."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "day_relief",
+    "on": "day_began",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "cozy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Morning comes. Chop and mine, then craft at home."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "shield_phase_banner",
+    "on": "boss_phase",
+    "ref": "the_elder_bough",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Throw Oil Flasks at the 3 Root Hearts to break the shield."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enrage_banner",
+    "on": "boss_phase",
+    "ref": "the_elder_bough",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Elder Bough is enraged: it attacks faster."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "blocks": [
+   {
+    "id": "hollow_oak",
+    "name": "Hollow Oak",
+    "kind": "tree",
+    "look": {
+     "tags": "gnarled dark oak, hollow trunk, violet moss"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "oak_log",
+      "n": 3
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade",
+     "fogmire"
+    ],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "ghost_birch",
+    "name": "Ghost Birch",
+    "kind": "tree",
+    "look": {
+     "tags": "pale white birch, faint glow, thin branches"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "birch_log",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "blackroot_deep",
+     "gravestone_ridge"
+    ],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "reed_grass",
+    "name": "Reed Grass",
+    "kind": "plant",
+    "look": {
+     "tags": "tall swamp reeds, green fibre"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "plant_fibre",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade",
+     "fogmire"
+    ],
+    "abundance": 4,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "bog_berry",
+    "name": "Bog Berry",
+    "kind": "plant",
+    "look": {
+     "tags": "low bush, dark purple berries"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "bog_berries",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "fogmire",
+     "hollow_glade"
+    ],
+    "abundance": 3,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "grave_stone",
+    "name": "Grave Stone",
+    "kind": "rock",
+    "look": {
+     "tags": "grey mossy boulder, cracked gravestone"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "stone_pick",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "gravestone_ridge",
+     "blackroot_deep"
+    ],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "coal_vein",
+    "name": "Coal Vein",
+    "kind": "ore",
+    "look": {
+     "tags": "black coal seam in grey rock"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "coal",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "gravestone_ridge"
+    ],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "iron_vein",
+    "name": "Iron Vein",
+    "kind": "ore",
+    "look": {
+     "tags": "rust-orange iron streaks in dark rock"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [
+     {
+      "item": "iron_ore",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "blackroot_deep"
+    ],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "ghostwood_ore",
+    "name": "Ghostwood Ore",
+    "kind": "ore",
+    "look": {
+     "tags": "pale violet glowing crystal ore"
+    },
+    "tool": "pick",
+    "tier": 3,
+    "hardness": 3,
+    "drops": [
+     {
+      "item": "ghostwood_ore",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "blackroot_deep"
+    ],
+    "abundance": 2,
+    "solid": true,
+    "light": true
+   },
+   {
+    "id": "mud",
+    "name": "Mud",
+    "kind": "soil",
+    "look": {
+     "tags": "wet dark swamp mud"
+    },
+    "tool": "shovel",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "mud_clump",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "fogmire"
+    ],
+    "abundance": 3,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "root_wall",
+    "name": "Root Wall",
+    "kind": "seal",
+    "look": {
+     "tags": "thick tangled roots blocking a path"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [
+     {
+      "item": "root_chunk",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "gravestone_ridge"
+    ],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "bone_seal",
+    "name": "Bone Seal",
+    "kind": "seal",
+    "look": {
+     "tags": "wall of fused bones, glowing runes"
+    },
+    "tool": "pick",
+    "tier": 3,
+    "hardness": 3,
+    "drops": [
+     {
+      "item": "bone_dust",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "blackroot_deep"
+    ],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "torch",
+    "name": "Torch",
+    "kind": "light",
+    "look": {
+     "tags": "wooden torch, warm orange flame"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "torch",
+      "n": 1
+     }
+    ],
+    "item": "torch",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": true,
+    "object": "torch"
+   },
+   {
+    "id": "workbench",
+    "name": "Workbench",
+    "kind": "station",
+    "look": {
+     "tags": "rough plank workbench with tools"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "workbench",
+      "n": 1
+     }
+    ],
+    "item": "workbench_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "furnace",
+    "name": "Furnace",
+    "kind": "station",
+    "look": {
+     "tags": "stone furnace, glowing orange mouth"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "furnace",
+      "n": 1
+     }
+    ],
+    "item": "furnace_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": true
+   },
+   {
+    "id": "plank_wall",
+    "name": "Plank Wall",
+    "kind": "built",
+    "look": {
+     "tags": "sturdy wooden plank wall"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "plank",
+      "n": 1
+     }
+    ],
+    "item": "plank_wall_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "straw_bed",
+    "name": "Straw Bed",
+    "kind": "built",
+    "look": {
+     "tags": "simple bed of straw and green cloth"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "straw_bed",
+      "n": 1
+     }
+    ],
+    "item": "straw_bed",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": false,
+    "object": "bed"
+   }
+  ],
+  "recipes": [
+   {
+    "id": "r_planks",
+    "item": "plank",
+    "n": 4,
+    "inputs": [
+     {
+      "item": "oak_log",
+      "n": 2
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_workbench",
+    "item": "workbench",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 6
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_wooden_pick",
+    "item": "wooden_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 3
+     },
+     {
+      "item": "plant_fibre",
+      "n": 2
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_torch",
+    "item": "torch",
+    "n": 2,
+    "inputs": [
+     {
+      "item": "oak_log",
+      "n": 1
+     },
+     {
+      "item": "plant_fibre",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_bed",
+    "item": "straw_bed",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 3
+     },
+     {
+      "item": "plant_fibre",
+      "n": 4
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_stone_pick",
+    "item": "stone_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 2
+     },
+     {
+      "item": "plant_fibre",
+      "n": 1
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_furnace",
+    "item": "furnace",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "stone_pick",
+      "n": 8
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_iron_ingot",
+    "item": "iron_ingot",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ore",
+      "n": 1
+     },
+     {
+      "item": "coal",
+      "n": 1
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "r_iron_pick",
+    "item": "iron_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ingot",
+      "n": 3
+     },
+     {
+      "item": "plank",
+      "n": 2
+     },
+     {
+      "item": "plant_fibre",
+      "n": 1
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "r_oil_flask",
+    "item": "oil_flask",
+    "n": 3,
+    "inputs": [
+     {
+      "item": "bog_berries",
+      "n": 2
+     },
+     {
+      "item": "plant_fibre",
+      "n": 1
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_heartwood_key",
+    "item": "heartwood_key",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "ghostwood_ore",
+      "n": 2
+     },
+     {
+      "item": "iron_ingot",
+      "n": 2
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "r_workbench_item",
+    "item": "workbench_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "oak_log",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_furnace_item",
+    "item": "furnace_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "oak_log",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_plank_wall_item",
+    "item": "plank_wall_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   }
+  ],
+  "open": {
+   "family": "survival",
+   "size": "M",
+   "home": "home_clearing",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 8,
+    "nights": 3,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "amber",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "the_elder_bough",
+   "n": 0,
+   "text": "You defeated The Elder Bough in Heartwood Barrow. The forest's light returns to Hollow Glade."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Elder Bough beat you. Burn its Root Hearts with Oil Flasks to stop its shield, then strike with your Hatchet."
+  },
+  "text": {
+   "goal": "Defeat The Elder Bough in Heartwood Barrow and end the curse on Hollow Glade.",
+   "intro": [
+    "Defeat The Elder Bough in Heartwood Barrow to end the curse.",
+    "Start in Hollow Glade. Talk to Warden Hesk at the Home Clearing.",
+    "The forest swallowed the road home, and night creatures roam it."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Hollowlight",
+   "tagline": "Chop, mine and craft your way through a haunted forest, then defeat the Elder Bough.",
+   "tone": "Spooky and wild: lantern-lit dread, whispering trees, warm relief at home.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are a lone woodcutter who tames a cursed forest with axe, pick and firelight.",
+   "loop": "Chop and mine by day, craft the next pick at home, then hold off night creatures with torches and your hatchet.",
+   "twist": "Light is your shield and your weapon: torches keep night away, and the Elder Bough only breaks under firelight.",
+   "twistMechanics": "Craftable torch light blocks stop night spawns; the boss shield_phase ends only when you burn its Root Heart pylons with fire Oil Flasks.",
+   "player": {
+    "name": "Rowan",
+    "concept": "A young woodcutter stranded in Hollow Glade when the forest swallowed the road home.",
+    "lookTags": "slim human woodcutter, patched green cloak, red scarf, brass lantern on belt, small iron hatchet",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Hatchet",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Oil Flask",
+     "kind": "thrown_bomb",
+     "role": "secondary"
+    },
+    {
+     "name": "Bone Sickle",
+     "kind": "boomerang",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Amber",
+     "kind": "currency",
+     "purpose": "Spent at Mags's Camp for flasks and gear."
+    },
+    {
+     "name": "Wooden Pick",
+     "kind": "tool",
+     "purpose": "Tier 1 pick: mines rock on Gravestone Ridge."
+    },
+    {
+     "name": "Stone Pick",
+     "kind": "tool",
+     "purpose": "Tier 2 pick: breaks the Root Wall into Blackroot Deep."
+    },
+    {
+     "name": "Iron Pick",
+     "kind": "tool",
+     "purpose": "Tier 3 pick: breaks the Bone Seal and mines Ghostwood Ore."
+    },
+    {
+     "name": "Ghostwood Ore",
+     "kind": "material",
+     "purpose": "Rare ore for the Heartwood Key."
+    },
+    {
+     "name": "Heartwood Key",
+     "kind": "key",
+     "purpose": "Opens the door to Heartwood Barrow."
+    },
+    {
+     "name": "Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see in Blackroot Deep."
+    },
+    {
+     "name": "Heart Moss",
+     "kind": "heal",
+     "purpose": "Restores health on pickup."
+    },
+    {
+     "name": "Sap Charm",
+     "kind": "upgrade",
+     "purpose": "Permanent max_hp upgrade."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Warden Hesk",
+     "role": "mentor and main quest giver",
+     "concept": "Kind ghost forester who teaches every craft; secretly he planted the Elder Bough long ago.",
+     "region": "Hollow Glade"
+    },
+    {
+     "name": "Mags",
+     "role": "shopkeeper",
+     "concept": "Cheerful peddler who sells Oil Flasks and Heart Moss for Amber; she fears Bog Lurkers.",
+     "region": "Fogmire"
+    },
+    {
+     "name": "Sister Wren",
+     "role": "side quest giver",
+     "concept": "Bell-ringing nun who asks for torches around home; she gives the Bone Sickle recipe.",
+     "region": "Gravestone Ridge"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Hollow Glade",
+     "biome": "forest",
+     "layout": "top_open",
+     "difficulty": 1,
+     "purpose": "Teaches chopping, crafting a workbench and building a shelter before the first night.",
+     "gateIn": "",
+     "landmarks": [
+      "Home Clearing",
+      "Old Stump",
+      "Wisp Well"
+     ]
+    },
+    {
+     "name": "Fogmire",
+     "biome": "swamp",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Gentle side district for fibre, berries and the shop; Bog Lurkers hide in reeds.",
+     "gateIn": "",
+     "landmarks": [
+      "Mags's Camp",
+      "Sunken Shrine"
+     ]
+    },
+    {
+     "name": "Gravestone Ridge",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Mine rock and coal under Antler Ghoul charges; craft the Stone Pick and furnace.",
+     "gateIn": "",
+     "landmarks": [
+      "Mine Mouth",
+      "Bell Tower"
+     ]
+    },
+    {
+     "name": "Blackroot Deep",
+     "biome": "haunted",
+     "layout": "top_open",
+     "difficulty": 5,
+     "purpose": "Dark iron woods; find the Lantern, smelt iron, break the Bone Seal for Ghostwood Ore.",
+     "gateIn": "Stone Pick (pick tier 2) breaks the Root Wall",
+     "landmarks": [
+      "Iron Hollow",
+      "Witch Ring",
+      "Barrow Door"
+     ]
+    },
+    {
+     "name": "Heartwood Barrow",
+     "biome": "crypt",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Short root crypt of torches and one locked door, ending at the Elder Bough.",
+     "gateIn": "Heartwood Key",
+     "landmarks": [
+      "Root Gate",
+      "Heart Chamber"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Wisp",
+     "archetype": "flyer",
+     "concept": "Pale floating flame that swoops at night; torchlight keeps it away.",
+     "region": "Hollow Glade"
+    },
+    {
+     "name": "Grave Crawler",
+     "archetype": "chaser",
+     "concept": "Night-only crawling corpse that rushes you in packs.",
+     "region": "Fogmire"
+    },
+    {
+     "name": "Bog Lurker",
+     "archetype": "ambusher",
+     "concept": "Reed-hidden mud thing that lunges when you gather near water.",
+     "region": "Fogmire"
+    },
+    {
+     "name": "Antler Ghoul",
+     "archetype": "charger",
+     "concept": "Deer skeleton that charges across ore fields; dodge it into rocks.",
+     "region": "Gravestone Ridge"
+    },
+    {
+     "name": "Sap Spitter",
+     "archetype": "lobber",
+     "concept": "Rotten tree that lobs sticky sap bombs from behind roots.",
+     "region": "Blackroot Deep"
+    },
+    {
+     "name": "Root Warden",
+     "archetype": "guard",
+     "concept": "Bark knight guarding the Bone Seal and Ghostwood Ore.",
+     "region": "Blackroot Deep"
+    },
+    {
+     "name": "Seed Nest",
+     "archetype": "spawner",
+     "concept": "Pulsing seedpod in the crypt that births Grave Crawlers until burned.",
+     "region": "Heartwood Barrow"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Elder Bough",
+     "title": "Ancient Tree Spirit",
+     "concept": "The spirit that swallowed the forest's light; tests dodging, burning and handling night creatures.",
+     "phases": [
+      "slam, sweep_melee, summon Wisps",
+      "shield_phase with 3 Root Heart pylons, rain, ring",
+      "spikes, leap, charge, enrage"
+     ],
+     "region": "Heartwood Barrow"
+    }
+   ],
+   "progression": "Wooden Pick mines rock; Stone Pick breaks the Root Wall; Iron Pick breaks the Bone Seal; Ghostwood Ore crafts the Heartwood Key.",
+   "beats": [
+    "Hesk at Home Clearing: chop logs, build a workbench, craft the Wooden Pick.",
+    "Build walls, torches and a bed before the first night.",
+    "Mine stone at Mine Mouth; craft the Stone Pick and a furnace.",
+    "Break the Root Wall, find the Lantern, smelt iron, craft the Iron Pick.",
+    "Break the Bone Seal, mine Ghostwood Ore, craft the Heartwood Key.",
+    "Open Barrow Door and defeat the Elder Bough in the Heart Chamber."
+   ],
+   "choice": "Give your spare Ghostwood Ore to Mags for 3 Oil Flasks, or to Sister Wren for a Sap Charm.",
+   "checklist": [
+    {
+     "text": "The forest is an open world of at least four districts.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "You craft picks as tools to mine your way forward.",
+     "check": "has_item_kind",
+     "ref": "tool",
+     "n": 0
+    },
+    {
+     "text": "The Elder Bough is the final boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "The Elder Bough",
+     "n": 3
+    },
+    {
+     "text": "You fight with a close Hatchet swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "You throw Oil Flasks to burn enemies and Root Hearts.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    },
+    {
+     "text": "Mags sells Oil Flasks and Heart Moss for Amber.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "A story chain of at least five missions walks the tool ladder.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    }
+   ],
+   "designNotes": [
+    "Torchlight keeps the night creatures away",
+    "Each new pick breaks the seal on a darker wood",
+    "Burn the Root Hearts to crack the Elder Bough"
+   ],
+   "titleCard": "Rowan stands small in a moonlit clearing, lantern raised, before a colossal twisted tree spirit with glowing violet eyes, wisps circling in fog."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Rowan",
+    "lookTags": "slim human woodcutter, patched green cloak, red scarf, brass lantern on belt, small iron hatchet",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "hatchet",
+    "secondary": "oil_flask",
+    "special": "",
+    "startItems": [
+     {
+      "item": "wooden_pick",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "hatchet",
+     "name": "Hatchet",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "small iron hatchet, worn wooden handle, bright steel edge"
+    },
+    {
+     "id": "oil_flask",
+     "name": "Oil Flask",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 2,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "round glass flask of amber oil, rag wick, orange flame burst"
+    },
+    {
+     "id": "bone_sickle",
+     "name": "Bone Sickle",
+     "kind": "boomerang",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 2,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "curved pale bone blade, bound with black cord, ghostly white glow"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "wisp",
+     "name": "Wisp",
+     "archetype": "flyer",
+     "lookTags": "small pale blue floating flame, trailing wisps of smoke, glowing eyes",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "grave_crawler",
+     "name": "Grave Crawler",
+     "archetype": "chaser",
+     "lookTags": "crawling gray corpse, torn burial rags, long arms, mossy skin",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber",
+       "chance": 0.4
+      },
+      {
+       "item": "heart_moss",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "bog_lurker",
+     "name": "Bog Lurker",
+     "archetype": "ambusher",
+     "lookTags": "hunched mud creature, reed crown, green glowing eyes, dripping slime",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "antler_ghoul",
+     "name": "Antler Ghoul",
+     "archetype": "charger",
+     "lookTags": "deer skeleton, huge bone antlers, hollow red eye sockets, gray hide scraps",
+     "toughness": 3,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber",
+       "chance": 0.5
+      },
+      {
+       "item": "heart_moss",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "sap_spitter",
+     "name": "Sap Spitter",
+     "archetype": "lobber",
+     "lookTags": "rotten hollow tree stump, amber sap dripping, twisted roots, glowing knot eyes",
+     "toughness": 3,
+     "speed": 1,
+     "power": 3,
+     "aggression": 3,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "root_warden",
+     "name": "Root Warden",
+     "archetype": "guard",
+     "lookTags": "bark armored knight, root-wrapped limbs, wooden greatsword, green glowing visor",
+     "toughness": 4,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "heart_moss",
+       "chance": 0.4
+      },
+      {
+       "item": "amber",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "seed_nest",
+     "name": "Seed Nest",
+     "archetype": "spawner",
+     "lookTags": "large pulsing seedpod, dark purple husk, tangled roots, glowing green veins",
+     "toughness": 3,
+     "speed": 1,
+     "power": 2,
+     "aggression": 1,
+     "element": "none",
+     "flying": false,
+     "minion": "grave_crawler",
+     "drops": [
+      {
+       "item": "amber",
+       "chance": 0.7
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_elder_bough",
+     "name": "The Elder Bough",
+     "title": "Ancient Tree Spirit",
+     "lookTags": "giant gnarled ancient tree spirit, face in bark, thick root legs, glowing amber heart, hanging branch arms",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "warden_hesk",
+     "name": "Warden Hesk",
+     "role": "Mentor and main quest giver",
+     "lookTags": "tall pale ghost forester, translucent grey beard, moss-green coat, glowing blue eyes, wooden staff",
+     "personality": "Kind and patient teacher. Hides a guilty secret: he planted the Elder Bough long ago.",
+     "voice": "Calm, slow and warm. Gives one clear step at a time. Calls the player 'Rowan' or 'lad'.",
+     "wants": "Wants Rowan to light the forest again and end the Elder Bough.",
+     "region": "hollow_glade",
+     "at": "home_clearing",
+     "shop": []
+    },
+    {
+     "id": "mags",
+     "name": "Mags",
+     "role": "Shopkeeper",
+     "lookTags": "round cheerful peddler woman, huge backpack with pots, orange headscarf, patched purple apron, lantern on a pole",
+     "personality": "Cheerful and chatty. Afraid of Bog Lurkers and always checks the reeds.",
+     "voice": "Quick and bubbly, says what she sells first. Calls the player 'dearie'.",
+     "wants": "Wants safe trade and a Ghostwood Ore to sell far away.",
+     "region": "fogmire",
+     "at": "magss_camp",
+     "shop": [
+      {
+       "item": "oil_flask",
+       "price": 2
+      },
+      {
+       "item": "heart_moss",
+       "price": 1
+      },
+      {
+       "item": "sap_charm",
+       "price": 4
+      }
+     ]
+    },
+    {
+     "id": "sister_wren",
+     "name": "Sister Wren",
+     "role": "Side quest giver",
+     "lookTags": "thin nun in grey habit, small brass hand bell, white hood, lantern-yellow eyes, rope belt",
+     "personality": "Gentle, brave and firm. Rings her bell to keep the dark away.",
+     "voice": "Soft, short sentences. Says what she needs plainly. Calls the player 'child'.",
+     "wants": "Wants torches placed around Home Clearing to keep the night back.",
+     "region": "gravestone_ridge",
+     "at": "bell_tower",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "amber",
+     "name": "Amber",
+     "kind": "currency",
+     "lookTags": "small glowing orange resin gem, teardrop shape",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "wooden_pick",
+     "name": "Wooden Pick",
+     "kind": "tool",
+     "lookTags": "crude pick with brown wooden head and handle",
+     "ref": "pick",
+     "n": 1
+    },
+    {
+     "id": "stone_pick",
+     "name": "Stone Pick",
+     "kind": "tool",
+     "lookTags": "pick with grey stone head lashed to a wooden handle",
+     "ref": "pick",
+     "n": 2
+    },
+    {
+     "id": "iron_pick",
+     "name": "Iron Pick",
+     "kind": "tool",
+     "lookTags": "dark iron pick with sharp head, brown leather grip",
+     "ref": "pick",
+     "n": 3
+    },
+    {
+     "id": "ghostwood_ore",
+     "name": "Ghostwood Ore",
+     "kind": "material",
+     "lookTags": "pale chunk of rock with glowing teal veins",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "heartwood_key",
+     "name": "Heartwood Key",
+     "kind": "key",
+     "lookTags": "small key carved from red-brown heartwood, leaf-shaped bow, teal glow",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "lantern",
+     "name": "Lantern",
+     "kind": "ability",
+     "lookTags": "brass lantern with warm yellow flame, glass sides",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "heart_moss",
+     "name": "Heart Moss",
+     "kind": "consumable",
+     "lookTags": "clump of soft green moss with a pink glowing center",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "sap_charm",
+     "name": "Sap Charm",
+     "kind": "upgrade",
+     "lookTags": "amber sap pendant on a leather cord, tiny leaf inside",
+     "ref": "sap_charm_up",
+     "n": 0
+    },
+    {
+     "id": "oil_flask",
+     "name": "Oil Flask",
+     "kind": "weapon",
+     "lookTags": "round glass flask of dark oil with a rag fuse",
+     "ref": "oil_flask",
+     "n": 0
+    },
+    {
+     "id": "bone_sickle",
+     "name": "Bone Sickle",
+     "kind": "weapon",
+     "lookTags": "curved white bone blade with a wrapped handle",
+     "ref": "bone_sickle",
+     "n": 0
+    },
+    {
+     "id": "oak_log",
+     "name": "Oak Log",
+     "kind": "material",
+     "lookTags": "rough dark log",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "birch_log",
+     "name": "Birch Log",
+     "kind": "material",
+     "lookTags": "pale white log",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "plank",
+     "name": "Plank",
+     "kind": "material",
+     "lookTags": "cut wooden plank",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "plant_fibre",
+     "name": "Plant Fibre",
+     "kind": "material",
+     "lookTags": "bundle of green reed fibre",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "bog_berries",
+     "name": "Bog Berries",
+     "kind": "material",
+     "lookTags": "handful of purple berries",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "mud_clump",
+     "name": "Mud Clump",
+     "kind": "material",
+     "lookTags": "lump of wet mud",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "coal",
+     "name": "Coal",
+     "kind": "material",
+     "lookTags": "black coal lump",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "iron_ore",
+     "name": "Iron Ore",
+     "kind": "material",
+     "lookTags": "rust-orange ore chunk",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "iron_ingot",
+     "name": "Iron Ingot",
+     "kind": "material",
+     "lookTags": "dark smelted iron bar",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "root_chunk",
+     "name": "Root Chunk",
+     "kind": "material",
+     "lookTags": "knotted piece of root",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "bone_dust",
+     "name": "Bone Dust",
+     "kind": "material",
+     "lookTags": "pale powder of crushed bone",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "torch",
+     "name": "Torch",
+     "kind": "block",
+     "lookTags": "torch",
+     "ref": "torch",
+     "n": 0
+    },
+    {
+     "id": "workbench",
+     "name": "Workbench",
+     "kind": "material",
+     "lookTags": "workbench",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "furnace",
+     "name": "Furnace",
+     "kind": "material",
+     "lookTags": "furnace",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "straw_bed",
+     "name": "Straw Bed",
+     "kind": "block",
+     "lookTags": "straw bed",
+     "ref": "straw_bed",
+     "n": 0
+    },
+    {
+     "id": "workbench_item",
+     "name": "Workbench",
+     "kind": "block",
+     "lookTags": "rough plank workbench with tools",
+     "ref": "workbench",
+     "n": 0
+    },
+    {
+     "id": "furnace_item",
+     "name": "Furnace",
+     "kind": "block",
+     "lookTags": "stone furnace, glowing orange mouth",
+     "ref": "furnace",
+     "n": 0
+    },
+    {
+     "id": "plank_wall_item",
+     "name": "Plank Wall",
+     "kind": "block",
+     "lookTags": "sturdy wooden plank wall",
+     "ref": "plank_wall",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "sap_charm_up",
+     "name": "Sap Charm",
+     "desc": "Gain more max health.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_bed",
+     "type": "bed",
+     "name": "Home Bed",
+     "lookTags": "simple straw bed with green wool blanket under a small wooden roof",
+     "region": "hollow_glade",
+     "at": "home_clearing",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Home Hearth",
+     "lookTags": "stone fire ring with iron pot, warm orange flames, log seats",
+     "region": "hollow_glade",
+     "at": "home_clearing",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_storage",
+     "type": "storage",
+     "name": "Supply Box",
+     "lookTags": "small wooden crate with iron hinges and rope handle",
+     "region": "hollow_glade",
+     "at": "home_clearing",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "glade_sign",
+     "type": "sign",
+     "name": "Glade Sign",
+     "lookTags": "weathered wooden signpost with carved arrows, moss on top",
+     "region": "hollow_glade",
+     "at": "old_stump",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Fogmire and Mags's Camp. Build a bed before night.",
+     "hidden": false
+    },
+    {
+     "id": "wisp_well_torch",
+     "type": "torch",
+     "name": "Well Torch",
+     "lookTags": "iron brazier on a stone post with a warm orange flame",
+     "region": "hollow_glade",
+     "at": "wisp_well",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "well_torch_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "shrine_chest",
+     "type": "chest",
+     "name": "Shrine Chest",
+     "lookTags": "mossy stone chest with green glowing runes, half sunk in mud",
+     "region": "fogmire",
+     "at": "sunken_shrine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "heart_moss",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ridge_sign",
+     "type": "sign",
+     "name": "Ridge Sign",
+     "lookTags": "cracked slate marker with chalk arrows on a cairn",
+     "region": "gravestone_ridge",
+     "at": "mine_mouth",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Rock here needs a Wooden Pick. The Root Wall to Blackroot Deep needs a Stone Pick.",
+     "hidden": false
+    },
+    {
+     "id": "root_wall",
+     "type": "door",
+     "name": "Root Wall",
+     "lookTags": "thick knot of black tangled roots blocking a gap between cliffs",
+     "region": "gravestone_ridge",
+     "at": "bell_tower",
+     "gate": {
+      "kind": "tool",
+      "ref": "pick",
+      "n": 2
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lantern_chest",
+     "type": "chest",
+     "name": "Lantern Chest",
+     "lookTags": "rotten wooden chest wrapped in roots, brass lantern glint inside",
+     "region": "blackroot_deep",
+     "at": "witch_ring",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bone_seal",
+     "type": "door",
+     "name": "Bone Seal",
+     "lookTags": "wall of stacked pale bones and skulls sealing a cave mouth",
+     "region": "blackroot_deep",
+     "at": "iron_hollow",
+     "gate": {
+      "kind": "tool",
+      "ref": "pick",
+      "n": 3
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "barrow_door_obj",
+     "type": "door",
+     "name": "Barrow Door",
+     "lookTags": "huge round oak door bound with iron and carved with a tree face",
+     "region": "blackroot_deep",
+     "at": "barrow_door",
+     "gate": {
+      "kind": "key",
+      "ref": "heartwood_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "barrow_portal",
+     "type": "portal",
+     "name": "Barrow Stairs",
+     "lookTags": "dark stone stairs descending between twisted roots",
+     "region": "blackroot_deep",
+     "at": "barrow_door",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "heartwood_barrow",
+     "hidden": false
+    },
+    {
+     "id": "root_heart_a",
+     "type": "pylon",
+     "name": "Root Heart",
+     "lookTags": "pulsing red wooden heart knotted in roots, dripping sap",
+     "region": "heartwood_barrow",
+     "at": "heart_chamber",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "root_heart_b",
+     "type": "pylon",
+     "name": "Root Heart",
+     "lookTags": "pulsing red wooden heart knotted in roots, dripping sap",
+     "region": "heartwood_barrow",
+     "at": "heart_chamber",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "root_heart_c",
+     "type": "pylon",
+     "name": "Root Heart",
+     "lookTags": "pulsing red wooden heart knotted in roots, dripping sap",
+     "region": "heartwood_barrow",
+     "at": "heart_chamber",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "hollow_glade",
+     "name": "Hollow Glade",
+     "biome": "forest",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "warden_hesk"
+      },
+      {
+       "beat": "landmark",
+       "ref": "home_clearing"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_stump"
+      },
+      {
+       "beat": "landmark",
+       "ref": "wisp_well"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "home_clearing",
+       "name": "Home Clearing",
+       "tags": "safe clearing with a bed, workbench and lit torches, ringed by oaks",
+       "poi": "home"
+      },
+      {
+       "id": "old_stump",
+       "name": "Old Stump",
+       "tags": "huge mossy tree stump with carved rings and mushrooms",
+       "poi": "workshop"
+      },
+      {
+       "id": "wisp_well",
+       "name": "Wisp Well",
+       "tags": "round stone well with pale blue flames drifting above",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "fogmire",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Hollow Glade: Warden Hesk waits at Home Clearing to teach you crafting."
+    },
+    {
+     "id": "fogmire",
+     "name": "Fogmire",
+     "biome": "swamp",
+     "layout": "top_open",
+     "size": "S",
+     "difficulty": 2,
+     "lighting": "eerie",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "shop",
+       "ref": "mags"
+      },
+      {
+       "beat": "landmark",
+       "ref": "magss_camp"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sunken_shrine"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "magss_camp",
+       "name": "Mags's Camp",
+       "tags": "patched tent, hanging lanterns, crates of flasks and a small cart",
+       "poi": "shop"
+      },
+      {
+       "id": "sunken_shrine",
+       "name": "Sunken Shrine",
+       "tags": "half-sunk mossy stone shrine in dark water with reeds",
+       "poi": "ruin"
+      }
+     ],
+     "connections": [
+      {
+       "to": "hollow_glade",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gravestone_ridge",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Fogmire: Mags sells Oil Flasks. Bog Lurkers hide in the reeds."
+    },
+    {
+     "id": "gravestone_ridge",
+     "name": "Gravestone Ridge",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "night",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "mine_mouth"
+      },
+      {
+       "beat": "npc",
+       "ref": "sister_wren"
+      },
+      {
+       "beat": "landmark",
+       "ref": "bell_tower"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "mine_mouth",
+       "name": "Mine Mouth",
+       "tags": "dark tunnel entrance in grey cliffs with rock piles and coal seams",
+       "poi": "cave"
+      },
+      {
+       "id": "bell_tower",
+       "name": "Bell Tower",
+       "tags": "tall broken stone tower with a rusty bell and leaning gravestones",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "fogmire",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "blackroot_deep",
+       "gate": {
+        "kind": "tool",
+        "ref": "pick",
+        "n": 2
+       }
+      }
+     ],
+     "intro": "Gravestone Ridge"
+    },
+    {
+     "id": "blackroot_deep",
+     "name": "Blackroot Deep",
+     "biome": "haunted",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "landmark",
+       "ref": "iron_hollow"
+      },
+      {
+       "beat": "landmark",
+       "ref": "witch_ring"
+      },
+      {
+       "beat": "landmark",
+       "ref": "barrow_door"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "iron_hollow",
+       "name": "Iron Hollow",
+       "tags": "rocky dip with rusty iron veins and twisted black roots",
+       "poi": "workshop"
+      },
+      {
+       "id": "witch_ring",
+       "name": "Witch Ring",
+       "tags": "circle of standing stones with green witch-light and bones",
+       "poi": "ruin"
+      },
+      {
+       "id": "barrow_door",
+       "name": "Barrow Door",
+       "tags": "heavy root-wrapped stone door in a mound, with a heart-shaped lock",
+       "poi": "lair"
+      }
+     ],
+     "connections": [
+      {
+       "to": "gravestone_ridge",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "heartwood_barrow",
+       "gate": {
+        "kind": "key",
+        "ref": "heartwood_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Blackroot Deep: Find the Lantern first. Root Wardens guard the Ghostwood Ore."
+    },
+    {
+     "id": "heartwood_barrow",
+     "name": "Heartwood Barrow",
+     "biome": "crypt",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 8,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "root_gate"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "heart_chamber"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_elder_bough"
+      }
+     ],
+     "boss": "the_elder_bough",
+     "landmarks": [
+      {
+       "id": "root_gate",
+       "name": "Root Gate",
+       "tags": "arched crypt entrance woven with glowing roots and torches"
+      },
+      {
+       "id": "heart_chamber",
+       "name": "Heart Chamber",
+       "tags": "round hall of giant roots around a glowing red heart of wood"
+      }
+     ],
+     "connections": [
+      {
+       "to": "blackroot_deep",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Heartwood Barrow: The Elder Bough waits. Burn its 3 Root Hearts with fire."
+    }
+   ],
+   "start": "hollow_glade",
+   "quests": [],
+   "rules": [
+    {
+     "id": "night_warning",
+     "on": "night_began",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Night falls. Place Torches to keep the creatures away."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "day_relief",
+     "on": "day_began",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "cozy",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Morning comes. Chop and mine, then craft at home."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "shield_phase_banner",
+     "on": "boss_phase",
+     "ref": "the_elder_bough",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Throw Oil Flasks at the 3 Root Hearts to break the shield."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "enrage_banner",
+     "on": "boss_phase",
+     "ref": "the_elder_bough",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Elder Bough is enraged: it attacks faster."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "choice_mags",
+     "on": "flag_set",
+     "ref": "chose_give_ore_to_mags",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "oil_flask",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Mags gave you 3 Oil Flasks."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "amber",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "the_elder_bough",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "warden_hesk_talk",
+     "npc": "warden_hesk",
+     "starts": [
+      {
+       "node": "after_all",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "defeat_elder_bough",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "finale",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "ghostwood_key",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "key_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "into_blackroot",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "iron_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "furnace_fire",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "furnace_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "ridge_stone",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "stone_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "before_dark",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "shelter_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "first_axe",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "warden_hesk",
+       "text": "Gather 4 Oak Logs in the Hollow Glade. Craft a Workbench and a Wooden Pick from them. The pick mines rock. Easy steps, lad.",
+       "emote": "happy",
+       "next": "first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first2",
+       "who": "warden_hesk",
+       "text": "Accept the mission Chop and Craft at Home at my map marker. I will teach you every craft, Rowan.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shelter_step",
+       "who": "warden_hesk",
+       "text": "Build 6 Plank Walls at Home Clearing in the Hollow Glade. Add torches and a bed too. Night is coming, lad.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "stone_step",
+       "who": "warden_hesk",
+       "text": "Reach the Mine Mouth on Gravestone Ridge. Mine stone there and craft the Stone Pick. It breaks the Root Wall.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "furnace_step",
+       "who": "warden_hesk",
+       "text": "Gather 3 Coals on Gravestone Ridge. Craft a Furnace and build it at Home Clearing. You will smelt iron in it.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "iron_step",
+       "who": "warden_hesk",
+       "text": "Reach the Iron Hollow in Blackroot Deep. Gather Iron Ore, smelt it and craft the Iron Pick. Find the Lantern first.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "key_step",
+       "who": "warden_hesk",
+       "text": "Defeat the Root Warden in Heartwood Barrow. Wait, no: it guards the Bone Seal in Blackroot Deep. Mine Ghostwood Ore and craft the Heartwood Key.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "finale",
+       "who": "warden_hesk",
+       "text": "Reach the Heart Chamber in Heartwood Barrow and defeat the Elder Bough. Burn its 3 Root Hearts with Oil Flasks. I planted it, Rowan. Forgive me.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_all",
+       "who": "warden_hesk",
+       "text": "The Elder Bough is gone and the forest has light again. Thank you, Rowan.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mags_talk",
+     "npc": "mags",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "bog_berry_run",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mags",
+       "text": "Gather 5 Bog Berries in Fogmire and bring them to me for Amber, dearie. Watch the reeds for Bog Lurkers!",
+       "emote": "happy",
+       "next": "shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shop",
+       "who": "mags",
+       "text": "I sell Oil Flasks to throw and burn foes, Heart Moss to heal in a pinch, and Sap Charms for more health. Pay in Amber.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "mags",
+       "text": "Gather 5 Bog Berries in Fogmire and bring them here. I also sell Oil Flasks, Heart Moss and Sap Charms for Amber.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "sister_wren_talk",
+     "npc": "sister_wren",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wrens_torches",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "sister_wren",
+       "text": "Build 4 Torches at Home Clearing in the Hollow Glade. Then tell me. I will teach you the Bone Sickle recipe, child.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "sister_wren",
+       "text": "Build 4 Torches at Home Clearing in the Hollow Glade. Torches keep the night back.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_elder_bough",
+     "intro": "I am the Elder Bough. My roots shake the ground. Dodge when I rise, then strike!",
+     "defeat": "My roots burn and the dark lifts. The forest is free. Go home, Rowan.",
+     "drops": [
+      {
+       "item": "sap_charm",
+       "chance": 1
+      },
+      {
+       "item": "heart_moss",
+       "chance": 1
+      },
+      {
+       "item": "amber",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my shadow. When I rise, run out of the ring before I slam!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "wisp"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My Root Hearts shield me. Throw Oil Flasks at all 3 to burn them!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "wisp"
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Darkness hungers! Dash through my charge when you see me stop.",
+       "attacks": [
+        {
+         "pattern": "spikes",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "hollow_glade",
+     "enemies": [
+      {
+       "enemy": "wisp",
+       "weight": 2,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "fogmire",
+     "enemies": [
+      {
+       "enemy": "grave_crawler",
+       "weight": 3,
+       "when": "night"
+      },
+      {
+       "enemy": "bog_lurker",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "wisp",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "gravestone_ridge",
+     "enemies": [
+      {
+       "enemy": "antler_ghoul",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "grave_crawler",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "wisp",
+       "weight": 1.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "blackroot_deep",
+     "enemies": [
+      {
+       "enemy": "sap_spitter",
+       "weight": 2.5,
+       "when": "any"
+      },
+      {
+       "enemy": "root_warden",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "antler_ghoul",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "grave_crawler",
+       "weight": 2.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "heartwood_barrow",
+     "enemies": [
+      {
+       "enemy": "seed_nest",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "grave_crawler",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "wisp",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat The Elder Bough in Heartwood Barrow and end the curse on Hollow Glade.",
+   "tagline": "Chop, mine and craft through a haunted forest, then defeat The Elder Bough.",
+   "synopsis": "You are Rowan, a woodcutter lost in a cursed forest. Chop Oak Logs, mine stone and iron, and craft better picks to reach Heartwood Barrow. Use torches to keep night creatures away and Oil Flasks to burn The Elder Bough's Root Hearts.",
+   "intro": [
+    "Defeat The Elder Bough in Heartwood Barrow to end the curse.",
+    "Start in Hollow Glade. Talk to Warden Hesk at the Home Clearing.",
+    "The forest swallowed the road home, and night creatures roam it."
+   ],
+   "items": [
+    {
+     "id": "amber",
+     "desc": "Currency. Spend it at Mags's Camp in Fogmire on Oil Flasks and Heart Moss."
+    },
+    {
+     "id": "wooden_pick",
+     "desc": "Tier 1 pick. Mines Grave Stone on Gravestone Ridge."
+    },
+    {
+     "id": "stone_pick",
+     "desc": "Tier 2 pick. Breaks the Root Wall into Blackroot Deep."
+    },
+    {
+     "id": "iron_pick",
+     "desc": "Tier 3 pick. Breaks the Bone Seal and mines Ghostwood Ore."
+    },
+    {
+     "id": "ghostwood_ore",
+     "desc": "Rare ore. Needed with Iron Ingots to make the Heartwood Key."
+    },
+    {
+     "id": "heartwood_key",
+     "desc": "Opens the Barrow Door to Heartwood Barrow."
+    },
+    {
+     "id": "lantern",
+     "desc": "Gives you light in Blackroot Deep. Found in a chest there."
+    },
+    {
+     "id": "heart_moss",
+     "desc": "Restores health when you pick it up. Sold by Mags."
+    },
+    {
+     "id": "sap_charm",
+     "desc": "Permanently raises your maximum health."
+    },
+    {
+     "id": "oil_flask",
+     "desc": "Thrown bomb that burns enemies and Root Hearts. Sold by Mags."
+    },
+    {
+     "id": "bone_sickle",
+     "desc": "Boomerang weapon. Sister Wren teaches its recipe."
+    },
+    {
+     "id": "torch",
+     "desc": "Place to keep Wisps and night creatures away from your camp."
+    }
+   ],
+   "winText": "You defeated The Elder Bough in Heartwood Barrow. The forest's light returns to Hollow Glade.",
+   "loseText": "The Elder Bough beat you. Burn its Root Hearts with Oil Flasks to stop its shield, then strike with your Hatchet.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "eerie",
+    "health": "hearts",
+    "music": {
+     "title": "eerie",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "hollow_glade",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "fogmire",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "gravestone_ridge",
+     "palette": "frost_moon"
+    },
+    {
+     "region": "blackroot_deep",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "heartwood_barrow",
+     "palette": "haunted_violet"
+    }
+   ]
+  },
+  "open": {
+   "family": "survival",
+   "briefOpen": {
+    "family": "survival",
+    "size": "M",
+    "home": "home_clearing",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 8,
+    "nights": 3,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [],
+    "factions": [],
+    "materials": [
+     {
+      "name": "Hollow Oak",
+      "kind": "tree"
+     },
+     {
+      "name": "Ghost Birch",
+      "kind": "tree"
+     },
+     {
+      "name": "Reed Grass",
+      "kind": "plant"
+     },
+     {
+      "name": "Bog Berry",
+      "kind": "plant"
+     },
+     {
+      "name": "Grave Stone",
+      "kind": "rock"
+     },
+     {
+      "name": "Coal Vein",
+      "kind": "ore"
+     },
+     {
+      "name": "Iron Vein",
+      "kind": "ore"
+     },
+     {
+      "name": "Ghostwood Ore",
+      "kind": "ore"
+     },
+     {
+      "name": "Mud",
+      "kind": "soil"
+     },
+     {
+      "name": "Root Wall",
+      "kind": "seal"
+     },
+     {
+      "name": "Bone Seal",
+      "kind": "seal"
+     }
+    ],
+    "districts": [
+     {
+      "region": "hollow_glade",
+      "style": "wilds",
+      "density": 2,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "fogmire",
+      "style": "shore",
+      "density": 2,
+      "traffic": 0,
+      "peds": 0,
+      "water": "lake",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "gravestone_ridge",
+      "style": "highlands",
+      "density": 3,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "blackroot_deep",
+      "style": "wasteland",
+      "density": 4,
+      "traffic": 0,
+      "peds": 0,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "home_clearing",
+      "poi": "home",
+      "interior": false
+     },
+     {
+      "landmark": "old_stump",
+      "poi": "workshop",
+      "interior": false
+     },
+     {
+      "landmark": "wisp_well",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "magss_camp",
+      "poi": "shop",
+      "interior": false
+     },
+     {
+      "landmark": "sunken_shrine",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "mine_mouth",
+      "poi": "cave",
+      "interior": false
+     },
+     {
+      "landmark": "bell_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "iron_hollow",
+      "poi": "workshop",
+      "interior": false
+     },
+     {
+      "landmark": "witch_ring",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "barrow_door",
+      "poi": "lair",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": null,
+   "crafting": {
+    "blocks": [
+     {
+      "id": "hollow_oak",
+      "name": "Hollow Oak",
+      "kind": "tree",
+      "lookTags": "gnarled dark oak, hollow trunk, violet moss",
+      "tool": "axe",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "oak_log",
+      "dropN": 3,
+      "abundance": 4,
+      "regions": [
+       "hollow_glade",
+       "fogmire"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "ghost_birch",
+      "name": "Ghost Birch",
+      "kind": "tree",
+      "lookTags": "pale white birch, faint glow, thin branches",
+      "tool": "axe",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "birch_log",
+      "dropN": 2,
+      "abundance": 3,
+      "regions": [
+       "blackroot_deep",
+       "gravestone_ridge"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "reed_grass",
+      "name": "Reed Grass",
+      "kind": "plant",
+      "lookTags": "tall swamp reeds, green fibre",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "plant_fibre",
+      "dropN": 2,
+      "abundance": 4,
+      "regions": [
+       "hollow_glade",
+       "fogmire"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "bog_berry",
+      "name": "Bog Berry",
+      "kind": "plant",
+      "lookTags": "low bush, dark purple berries",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "bog_berries",
+      "dropN": 2,
+      "abundance": 3,
+      "regions": [
+       "fogmire",
+       "hollow_glade"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "grave_stone",
+      "name": "Grave Stone",
+      "kind": "rock",
+      "lookTags": "grey mossy boulder, cracked gravestone",
+      "tool": "pick",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "stone_pick",
+      "dropN": 2,
+      "abundance": 4,
+      "regions": [
+       "gravestone_ridge",
+       "blackroot_deep"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "coal_vein",
+      "name": "Coal Vein",
+      "kind": "ore",
+      "lookTags": "black coal seam in grey rock",
+      "tool": "pick",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "coal",
+      "dropN": 2,
+      "abundance": 3,
+      "regions": [
+       "gravestone_ridge"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "iron_vein",
+      "name": "Iron Vein",
+      "kind": "ore",
+      "lookTags": "rust-orange iron streaks in dark rock",
+      "tool": "pick",
+      "tier": 2,
+      "hardness": 2,
+      "drop": "iron_ore",
+      "dropN": 2,
+      "abundance": 3,
+      "regions": [
+       "blackroot_deep"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "ghostwood_ore",
+      "name": "Ghostwood Ore",
+      "kind": "ore",
+      "lookTags": "pale violet glowing crystal ore",
+      "tool": "pick",
+      "tier": 3,
+      "hardness": 3,
+      "drop": "ghostwood_ore",
+      "dropN": 1,
+      "abundance": 2,
+      "regions": [
+       "blackroot_deep"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": true,
+      "object": ""
+     },
+     {
+      "id": "mud",
+      "name": "Mud",
+      "kind": "soil",
+      "lookTags": "wet dark swamp mud",
+      "tool": "shovel",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "mud_clump",
+      "dropN": 1,
+      "abundance": 3,
+      "regions": [
+       "fogmire"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "root_wall",
+      "name": "Root Wall",
+      "kind": "seal",
+      "lookTags": "thick tangled roots blocking a path",
+      "tool": "pick",
+      "tier": 2,
+      "hardness": 2,
+      "drop": "root_chunk",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [
+       "gravestone_ridge"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "bone_seal",
+      "name": "Bone Seal",
+      "kind": "seal",
+      "lookTags": "wall of fused bones, glowing runes",
+      "tool": "pick",
+      "tier": 3,
+      "hardness": 3,
+      "drop": "bone_dust",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [
+       "blackroot_deep"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "torch",
+      "name": "Torch",
+      "kind": "light",
+      "lookTags": "wooden torch, warm orange flame",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "torch",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": false,
+      "light": true,
+      "object": "torch"
+     },
+     {
+      "id": "workbench",
+      "name": "Workbench",
+      "kind": "station",
+      "lookTags": "rough plank workbench with tools",
+      "tool": "axe",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "workbench",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "furnace",
+      "name": "Furnace",
+      "kind": "station",
+      "lookTags": "stone furnace, glowing orange mouth",
+      "tool": "pick",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "furnace",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": true,
+      "object": ""
+     },
+     {
+      "id": "plank_wall",
+      "name": "Plank Wall",
+      "kind": "built",
+      "lookTags": "sturdy wooden plank wall",
+      "tool": "axe",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "plank",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "straw_bed",
+      "name": "Straw Bed",
+      "kind": "built",
+      "lookTags": "simple bed of straw and green cloth",
+      "tool": "axe",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "straw_bed",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": false,
+      "light": false,
+      "object": "bed"
+     }
+    ],
+    "recipes": [
+     {
+      "id": "r_planks",
+      "item": "plank",
+      "n": 4,
+      "inputs": [
+       {
+        "item": "oak_log",
+        "n": 2
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_workbench",
+      "item": "workbench",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 6
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_wooden_pick",
+      "item": "wooden_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 3
+       },
+       {
+        "item": "plant_fibre",
+        "n": 2
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_torch",
+      "item": "torch",
+      "n": 2,
+      "inputs": [
+       {
+        "item": "oak_log",
+        "n": 1
+       },
+       {
+        "item": "plant_fibre",
+        "n": 1
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_bed",
+      "item": "straw_bed",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 3
+       },
+       {
+        "item": "plant_fibre",
+        "n": 4
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_stone_pick",
+      "item": "stone_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 2
+       },
+       {
+        "item": "plant_fibre",
+        "n": 1
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_furnace",
+      "item": "furnace",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "stone_pick",
+        "n": 8
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_iron_ingot",
+      "item": "iron_ingot",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "iron_ore",
+        "n": 1
+       },
+       {
+        "item": "coal",
+        "n": 1
+       }
+      ],
+      "station": "furnace",
+      "known": true
+     },
+     {
+      "id": "r_iron_pick",
+      "item": "iron_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "iron_ingot",
+        "n": 3
+       },
+       {
+        "item": "plank",
+        "n": 2
+       },
+       {
+        "item": "plant_fibre",
+        "n": 1
+       }
+      ],
+      "station": "furnace",
+      "known": true
+     },
+     {
+      "id": "r_oil_flask",
+      "item": "oil_flask",
+      "n": 3,
+      "inputs": [
+       {
+        "item": "bog_berries",
+        "n": 2
+       },
+       {
+        "item": "plant_fibre",
+        "n": 1
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_heartwood_key",
+      "item": "heartwood_key",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "ghostwood_ore",
+        "n": 2
+       },
+       {
+        "item": "iron_ingot",
+        "n": 2
+       }
+      ],
+      "station": "furnace",
+      "known": true
+     },
+     {
+      "id": "r_workbench_item",
+      "item": "workbench_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "oak_log",
+        "n": 4
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_furnace_item",
+      "item": "furnace_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "oak_log",
+        "n": 4
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_plank_wall_item",
+      "item": "plank_wall_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 1
+       }
+      ],
+      "station": "",
+      "known": true
+     }
+    ],
+    "tools": [],
+    "materials": []
+   },
+   "missions": {
+    "missions": [
+     {
+      "id": "first_axe",
+      "title": "Chop and Craft at Home",
+      "desc": "Chop 4 Hollow Oak trees near Home Clearing and make a Workbench. Warden Hesk teaches you to craft the Wooden Pick.",
+      "kind": "story",
+      "giver": "warden_hesk",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Chop 4 Hollow Oak in Hollow Glade",
+        "type": "gather",
+        "ref": "oak_log",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft a Workbench at Home Clearing",
+        "type": "craft",
+        "ref": "workbench",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft a Wooden Pick at your Workbench",
+        "type": "craft",
+        "ref": "wooden_pick",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "before_dark",
+      "title": "Shelter Before Night",
+      "desc": "Build 6 Plank Walls and place 2 Torches at Home Clearing before night. Warden Hesk shows you the way to Fogmire and Mags's Camp.",
+      "kind": "story",
+      "giver": "warden_hesk",
+      "at": "",
+      "requires": [
+       "first_axe"
+      ],
+      "reward": 1,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Build 6 Plank Walls at Home Clearing",
+        "type": "build",
+        "ref": "plank_wall",
+        "to": "home_clearing",
+        "n": 6,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Place 2 Torches at Home Clearing",
+        "type": "build",
+        "ref": "torch",
+        "to": "home_clearing",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Reach Mags's Camp in Fogmire",
+        "type": "reach",
+        "ref": "magss_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "oil_flask",
+        "n": 3
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "ridge_stone",
+      "title": "Stone for a Better Pick",
+      "desc": "Mine 6 Grave Stone at Mine Mouth on Gravestone Ridge and craft a Stone Pick. It breaks the Root Wall into Blackroot Deep.",
+      "kind": "story",
+      "giver": "warden_hesk",
+      "at": "",
+      "requires": [
+       "before_dark"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Mine Mouth on Gravestone Ridge",
+        "type": "reach",
+        "ref": "mine_mouth",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Mine 6 Grave Stone at Mine Mouth",
+        "type": "gather",
+        "ref": "stone_pick",
+        "to": "",
+        "n": 6,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft a Stone Pick at your Workbench",
+        "type": "craft",
+        "ref": "stone_pick",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "ridge_done",
+        "n": 1
+       },
+       {
+        "do": "unlock_recipe",
+        "ref": "r_furnace",
+        "n": 1
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "furnace_fire",
+      "title": "Light the Furnace",
+      "desc": "Gather 3 Coal Vein from Gravestone Ridge and build a Furnace at Home Clearing. You need it to smelt iron.",
+      "kind": "story",
+      "giver": "warden_hesk",
+      "at": "",
+      "requires": [
+       "ridge_stone"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Mine 3 Coal Vein on Gravestone Ridge",
+        "type": "gather",
+        "ref": "coal",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft a Furnace at your Workbench",
+        "type": "craft",
+        "ref": "furnace",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Place the Furnace at Home Clearing",
+        "type": "build",
+        "ref": "furnace",
+        "to": "home_clearing",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "into_blackroot",
+      "title": "Iron in Blackroot Deep",
+      "desc": "Break the Root Wall, mine Iron Vein at Iron Hollow in Blackroot Deep and craft the Iron Pick. It breaks the Bone Seal.",
+      "kind": "story",
+      "giver": "warden_hesk",
+      "at": "",
+      "requires": [
+       "furnace_fire"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Iron Hollow in Blackroot Deep",
+        "type": "reach",
+        "ref": "iron_hollow",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Mine 3 Iron Vein at Iron Hollow",
+        "type": "gather",
+        "ref": "iron_ore",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft an Iron Pick at your Furnace",
+        "type": "craft",
+        "ref": "iron_pick",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "grant_ability",
+        "ref": "light",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "lantern",
+        "n": 1
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "ghostwood_key",
+      "title": "Forge the Heartwood Key",
+      "desc": "Defeat the Root Warden at Witch Ring, mine 3 Ghostwood Ore behind the Bone Seal and craft the Heartwood Key.",
+      "kind": "story",
+      "giver": "warden_hesk",
+      "at": "",
+      "requires": [
+       "into_blackroot"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat the Root Warden at Witch Ring",
+        "type": "defeat",
+        "ref": "root_warden",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Mine 3 Ghostwood Ore in Blackroot Deep",
+        "type": "gather",
+        "ref": "ghostwood_ore",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft the Heartwood Key at your Furnace",
+        "type": "craft",
+        "ref": "heartwood_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "key_forged",
+        "n": 1
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "defeat_elder_bough",
+      "title": "Defeat the Elder Bough",
+      "desc": "Open Barrow Door, burn the 3 Root Hearts with Oil Flasks and defeat the Elder Bough in the Heart Chamber.",
+      "kind": "finale",
+      "giver": "warden_hesk",
+      "at": "",
+      "requires": [
+       "ghostwood_key"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Heart Chamber in Heartwood Barrow",
+        "type": "reach",
+        "ref": "heart_chamber",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat The Elder Bough in the Heart Chamber",
+        "type": "defeat",
+        "ref": "the_elder_bough",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "wrens_torches",
+      "title": "Torches for Sister Wren",
+      "desc": "Place 4 Torches at Home Clearing for Sister Wren. She teaches you the Bone Sickle.",
+      "kind": "side",
+      "giver": "sister_wren",
+      "at": "",
+      "requires": [
+       "first_axe"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Place 4 Torches at Home Clearing",
+        "type": "build",
+        "ref": "torch",
+        "to": "home_clearing",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Sister Wren at Bell Tower",
+        "type": "talk",
+        "ref": "sister_wren",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "bone_sickle",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "sap_charm",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "bog_berry_run",
+      "title": "Gather Bog Berries",
+      "desc": "Pick 5 Bog Berry in Fogmire. Mags pays you Amber for them. Watch out for Bog Lurkers.",
+      "kind": "activity",
+      "giver": "mags",
+      "at": "",
+      "requires": [
+       "first_axe"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Pick 5 Bog Berry in Fogmire",
+        "type": "gather",
+        "ref": "bog_berries",
+        "to": "",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring 5 Bog Berry to Mags at Mags's Camp",
+        "type": "deliver",
+        "ref": "bog_berries",
+        "to": "mags",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "wisp_hunt",
+      "title": "Hunt Wisps at Wisp Well",
+      "desc": "Defeat 4 Wisps near Wisp Well in Hollow Glade. Mags pays Amber for each hunt.",
+      "kind": "activity",
+      "giver": "",
+      "at": "wisp_well",
+      "requires": [
+       "first_axe"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat 4 Wisps at Wisp Well",
+        "type": "defeat",
+        "ref": "wisp",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "wisp",
+         "n": 4,
+         "at": "wisp_well",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 173,
+  "generated": 0
+ },
+ "seconds": 134,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 8914,
+   "tokensOut": 658,
+   "cachedIn": 0,
+   "cacheWrite": 8842,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 39.5,
+   "stop": "end_turn",
+   "tokensIn": 28243,
+   "tokensOut": 4175,
+   "cachedIn": 0,
+   "cacheWrite": 27780,
+   "images": 0,
+   "usd": 0.2243
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 28102,
+   "tokensOut": 460,
+   "cachedIn": 0,
+   "cacheWrite": 24983,
+   "images": 0,
+   "usd": 0.1466
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 12072,
+   "tokensOut": 1187,
+   "cachedIn": 0,
+   "cacheWrite": 8390,
+   "images": 0,
+   "usd": 0.0402
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.3,
+   "stop": "end_turn",
+   "tokensIn": 12455,
+   "tokensOut": 996,
+   "cachedIn": 0,
+   "cacheWrite": 9504,
+   "images": 0,
+   "usd": 0.0792
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.3,
+   "stop": "end_turn",
+   "tokensIn": 31413,
+   "tokensOut": 1617,
+   "cachedIn": 0,
+   "cacheWrite": 27319,
+   "images": 0,
+   "usd": 0.0927
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 30402,
+   "tokensOut": 1472,
+   "cachedIn": 0,
+   "cacheWrite": 26298,
+   "images": 0,
+   "usd": 0.0887
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 30775,
+   "tokensOut": 1981,
+   "cachedIn": 0,
+   "cacheWrite": 26644,
+   "images": 0,
+   "usd": 0.0947
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12,
+   "stop": "end_turn",
+   "tokensIn": 30151,
+   "tokensOut": 1891,
+   "cachedIn": 0,
+   "cacheWrite": 26058,
+   "images": 0,
+   "usd": 0.0922
+  },
+  {
+   "label": "crafting",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.4,
+   "stop": "end_turn",
+   "tokensIn": 16620,
+   "tokensOut": 3491,
+   "cachedIn": 0,
+   "cacheWrite": 11173,
+   "images": 0,
+   "usd": 0.0737
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21.9,
+   "stop": "end_turn",
+   "tokensIn": 23255,
+   "tokensOut": 4358,
+   "cachedIn": 0,
+   "cacheWrite": 17799,
+   "images": 0,
+   "usd": 0.099
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 30998,
+   "tokensOut": 656,
+   "cachedIn": 0,
+   "cacheWrite": 22244,
+   "images": 0,
+   "usd": 0.0797
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 19010,
+   "tokensOut": 1069,
+   "cachedIn": 0,
+   "cacheWrite": 9235,
+   "images": 0,
+   "usd": 0.0027
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 22060,
+   "tokensOut": 1882,
+   "cachedIn": 0,
+   "cacheWrite": 12735,
+   "images": 0,
+   "usd": 0.0693
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "end_turn",
+   "tokensIn": 877,
+   "tokensOut": 159,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 58.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 28801,
+   "tokensOut": 1886,
+   "cachedIn": 0,
+   "cacheWrite": 18077,
+   "usd": 0.0043,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 68800,
+   "tokensOut": 5631,
+   "cachedIn": 0,
+   "cacheWrite": 62267,
+   "usd": 0.4501,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 227746,
+   "tokensOut": 18535,
+   "cachedIn": 0,
+   "cacheWrite": 178660,
+   "usd": 0.7302,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (4 full runs, steps seed > cut_story > open)"
+ ],
+ "usd": 1.1845,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 5448,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 5449,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 44923,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 44924,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 50006,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 75164,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 75164,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 75164,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 89064,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 89064,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 91524,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 91939,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 108124,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 117959,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 122233,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 133733,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 133998,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 133998,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 133998,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

@@ -8,4 +8,5 @@ export * from "./verify";
 export * from "./api";
 export * from "./slots";
 export * from "./pipeline";
+export * from "./content";
 export * from "./words";

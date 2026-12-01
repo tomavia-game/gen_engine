@@ -172,3 +172,345 @@ export function sideEnvelope(player: Pick<Player, "speed" | "jump">, abilities: 
   if (has("glide")) maxGap += runSpeed * 0.8;
   return { runSpeed, jumpHeight, gravity, jumpSpeed, jumpDistance, maxClimb, maxGap, dashDistance };
 }
+
+/* ------------------------------------------------------------- open world */
+// First-guess numbers for open-world games (docs/OPENWORLD.md). Each block names the
+// work package that owns its numbers; that package re-measures them with the bots and
+// may change values, but only that package. Arrays are indexed by tier 1..5 unless the
+// comment says the table is indexed 0..5.
+
+/** World scale and streaming (W1, S1). */
+export const OPEN = {
+  /** Tiles per side of the open area by spec.open.size. */
+  size: { S: 192, M: 256, L: 320 },
+  /** Tiles per chunk side. Streaming, decor and renderer meshes work per chunk. */
+  chunk: 32,
+  /** Cell size of the district map. */
+  districtCell: 8,
+  /** Spawns within this distance of the player are live; beyond `despawnRadius` they are stored and removed. */
+  activeRadius: 48,
+  despawnRadius: 64,
+  /** Hard cap on live entities in the open area; ambient spawners stop before it. */
+  maxEntities: 220,
+  /** Largest visual height step between walkable neighbours (tiles); steeper is a cliff. */
+  maxStep: 0.5,
+  /** Road widths in tiles. */
+  road: { street: 4, avenue: 6, path: 2, sidewalk: 1, water: 6 },
+  /** Interior areas stay within this many tiles. */
+  interior: { w: 30, h: 22 },
+  /** Points of interest are discovered within this distance; reaching a tower reveals `towerReveal` around it. */
+  discoverRadius: 14,
+  towerReveal: 48,
+  /** Target worst-case world generation time in a mid-range phone browser, milliseconds. */
+  genBudgetMs: 1500,
+  /** S1: streaming and ambient spawners stop this many short of maxEntities, leaving room for shots, drops and effects. */
+  streamReserve: 16,
+  /** S1: ticks between streaming passes (spawns in and out, exploration, discovery). */
+  streamEvery: 15,
+  /** S1: chunks within this many tiles of the player are marked explored. */
+  exploreRadius: 40,
+  /** S1: half the size of the largest screen in tiles. Superseded by OPEN_FAIR.view (the 3D orbit camera sees a circle); kept for stored callers. */
+  screen: { x: 24, y: 16 },
+  /** S1: seconds of play between automatic save points. */
+  autosaveSeconds: 120,
+  /** S1: ticks between ambient enemy spawn passes, and spawn attempts per pass. */
+  ambientEvery: 30,
+  ambientTries: 4,
+  /** S1: most live ambient day enemies around the player by the district's difficulty 1..10 (index 0 unused). */
+  ambientEnemies: [0, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10],
+} as const;
+
+/** Day and night (S1). */
+export const CLOCK = {
+  /** Real seconds for a full 24-hour day by spec.open.clock.dayLength tier. */
+  dayLength: [360, 600, 900, 1200, 1800],
+  /** Phase start hours. Night runs from `night` to `dawn`. */
+  dawn: 5,
+  day: 7,
+  dusk: 18,
+  night: 20,
+  /** Seconds of warning before night falls when nights are dangerous. */
+  duskWarning: 30,
+  /** Real seconds a sleep takes, whatever the hours skipped. */
+  sleepSeconds: 3,
+  /** Max live night-only enemies by spec.open.clock.nights, indexed 0..5. */
+  nightCap: [0, 2, 4, 6, 9, 12],
+  /** Hour sleeping wakes at, and the earliest and latest hours a bed lets the player sleep (evening to early morning). */
+  wake: 7,
+  sleepFrom: 18,
+  sleepUntil: 6,
+  /** No hostile enemy may be this close (tiles) for the player to sleep. */
+  sleepClear: 12,
+} as const;
+
+/** Vehicles and mounts (S2). Speeds in tiles per second. */
+export const VEHICLE = {
+  topSpeed: [10, 13, 16, 20, 25],
+  /**
+   * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
+   * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:
+   * below 1 drifts, above 1 sticks), turn (multiplies turnRate), pivot (share of the turn rate available at a
+   * standstill: 1 turns on the spot like an animal), coast (deceleration with no input, as a share of the
+   * acceleration: low for boats that glide).
+   */
+  kind: {
+    car: { speed: 1, w: 1.9, h: 1.0, accel: 2.2, mass: 1, slide: 1, turn: 1, pivot: 0.3, coast: 0.9 },
+    fast_car: { speed: 1.25, w: 1.9, h: 0.95, accel: 1.8, mass: 0.9, slide: 0.7, turn: 1, pivot: 0.25, coast: 0.8 },
+    heavy: { speed: 0.75, w: 2.8, h: 1.3, accel: 3.4, mass: 2.6, slide: 1.25, turn: 0.75, pivot: 0.2, coast: 1 },
+    bike: { speed: 1.1, w: 1.3, h: 0.6, accel: 1.6, mass: 0.45, slide: 1.35, turn: 1.15, pivot: 0.5, coast: 0.9 },
+    mount: { speed: 0.7, w: 1.6, h: 0.7, accel: 1.2, mass: 0.8, slide: 2, turn: 1.4, pivot: 1, coast: 1.6 },
+    cart: { speed: 0.5, w: 2.2, h: 1.2, accel: 2.5, mass: 1.6, slide: 1.5, turn: 0.85, pivot: 0.4, coast: 1.2 },
+    boat: { speed: 0.85, w: 2.6, h: 1.2, accel: 2.8, mass: 1.5, slide: 0.45, turn: 0.9, pivot: 0.35, coast: 0.35 },
+    hover: { speed: 1.05, w: 1.6, h: 0.8, accel: 1.7, mass: 0.6, slide: 0.5, turn: 1.1, pivot: 0.6, coast: 0.5 },
+  },
+  /** Turn rate at speed (radians per second) by handling tier. */
+  turnRate: [1.6, 2.0, 2.4, 2.9, 3.4],
+  /** Sideways velocity removed per second (higher grips, lower drifts) by handling tier. */
+  grip: [3.5, 4.5, 6, 8, 11],
+  /** Hit points by toughness tier. */
+  hp: [120, 200, 300, 450, 700],
+  /** Impacts above this speed damage the vehicle by `crashDamage` per tile/s over it. */
+  crashSpeed: 6,
+  crashDamage: 4,
+  /** Hitting a walker above `ramSpeed` deals `ramDamage` per tile/s (mounts never do). */
+  ramSpeed: 5,
+  ramDamage: 2.2,
+  /** Seconds a wrecked vehicle burns before it explodes (well above FAIR.minTell). */
+  wreckDelay: 3,
+  explodeRadius: 2.5,
+  /** Explosion damage as a percent of the player's max health. */
+  explodeDamagePct: 35,
+  /** Explosion damage to other walkers and vehicles in the radius. */
+  explodeDamage: 60,
+  /** How close the player must be to get in, tiles (from the vehicle's edge). */
+  enterRange: 1.8,
+  /** Ambient traffic drives at this share of its top speed. */
+  trafficSpeed: 0.5,
+  /** Reverse top speed as a share of top speed; the stick reverses when it points more than `reverseAngle` degrees behind. */
+  reverse: 0.4,
+  reverseAngle: 135,
+  /** Braking against the motion, as a multiple of the acceleration; the handbrake (Dash) brakes at `handbrake` and keeps `handbrakeGrip` of the grip. */
+  brake: 2.6,
+  handbrake: 1.1,
+  handbrakeGrip: 0.22,
+  /** Sharp stick angles slow the vehicle down so corners are forgiving: up to this share of the speed at 90 degrees and more. */
+  cornerSlow: 0.5,
+  /** Mounts: holding Dash gallops at this multiple of top speed (they have no handbrake). */
+  gallop: 1.3,
+  /** Seconds of the getting-in and getting-out animations (input is locked), and the fastest a vehicle may move for the player to get in. */
+  enterTime: 0.3,
+  exitTime: 0.2,
+  enterMaxSpeed: 4,
+  /** Bikes: an impact faster than this throws the rider off, costing `throwDamagePct` of max health. */
+  throwSpeed: 13,
+  throwDamagePct: 10,
+  /** Hostile drivers: a ram is lined up within `ramRange`, delivered within `ramWindow` seconds of the tell, then waits `ramCooldown`. */
+  ramRange: 14,
+  ramWindow: 1.4,
+  ramCooldown: 4,
+  /** AI drivers: seconds without progress before reversing, and before a reset to the nearest road node. */
+  stuckReverse: 1.5,
+  stuckReset: 5,
+  /** Pursuers keep this far behind the player unless ramming. */
+  pursueGap: 5,
+} as const;
+
+/** Ambient life (S2). Indexed 0..5 by a district's traffic or peds tier. */
+export const AMBIENT = {
+  cars: [0, 3, 6, 10, 14, 18],
+  peds: [0, 4, 8, 12, 18, 24],
+  /** Ambient spawns appear in this ring around the player, off screen, and vanish beyond `despawn`. */
+  ringMin: 30,
+  ringMax: 46,
+  despawn: 56,
+  /** Pedestrians flee violence within this distance. */
+  fleeRadius: 9,
+  /** Ticks between ambient traffic and pedestrian passes, and spawn attempts per pass. */
+  every: 20,
+  tries: 3,
+  /** Traffic looks this far ahead for obstacles, honks after `honkAfter` seconds blocked and overtakes a still obstacle after `passAfter`. */
+  ray: 4,
+  honkAfter: 2,
+  passAfter: 4,
+  /** No new car within this distance of another vehicle. */
+  carGap: 8,
+  /** Pedestrians: walking and running speeds, health, seconds of fleeing, dodge speed and how soon an oncoming vehicle makes them dodge (seconds to impact). */
+  pedSpeed: 1.4,
+  pedRun: 4.6,
+  pedHp: 20,
+  fleeTime: 6,
+  dodgeSpeed: 7,
+  dodgeTime: 0.35,
+  dodgeWarn: 0.9,
+} as const;
+
+/** Wanted level (S3). One star is 1.0 heat. */
+export const WANTED = {
+  /** Heat per crime the law sees, by crime kind ("law" is attacking the law itself). A car stolen in view is one star at the standard heat tier. */
+  heat: { assault: 0.5, theft: 1, vandalism: 0.2, murder: 1.2, vehicle: 0.6, trespass: 0.3, law: 1.5 },
+  /** Heat multiplier by spec.open.wanted.heat tier. */
+  heatMul: [0.6, 0.8, 1, 1.25, 1.5],
+  /** A pedestrian witness reports after this many seconds unless the player is out of sight by then. */
+  reportDelay: 3,
+  witnessRadius: 14,
+  /** Seconds unseen to drop one star, and search circle radius, indexed 0..5 by stars. */
+  escape: [0, 8, 12, 18, 24, 30],
+  searchRadius: [0, 30, 40, 55, 70, 90],
+  /** Max live pursuers on foot and in vehicles, indexed 0..5 by stars. */
+  foot: [0, 2, 4, 6, 7, 8],
+  cars: [0, 0, 1, 2, 3, 4],
+  /** Pursuers spawn this far away (just past what the player sees on foot, OPEN_FAIR.view; further while driving) and never on screen. */
+  spawnMin: 30,
+  spawnMax: 46,
+  /** After respawning, crimes do not count for this many seconds. */
+  respawnGrace: 5,
+  /** A law member or witness sees a crime or the player within this many tiles (with line of sight). */
+  sight: 20,
+  /** Heat below one star cools by this much per second. */
+  cool: 0.04,
+  /** Seconds between pursuer spawns while below the cap. */
+  spawnEvery: 1.2,
+  /** Law members walking a beat around the player at zero stars (they witness crimes). */
+  patrols: 2,
+} as const;
+
+/** Factions and reputation (S3). */
+export const FACTION = {
+  /** Points per reputation tier 1..3 (add_rep and mission rewards use -3..3). */
+  repTier: [5, 12, 25],
+  hostileBelow: -30,
+  friendlyAbove: 30,
+  /** Reputation lost for hurting or defeating a member. */
+  assault: -3,
+  kill: -8,
+  /** Starting reputation by the faction's attitude. */
+  start: { hostile: -50, neutral: 0, friendly: 50 },
+  /** Hitting a member turns the members of its faction within this many tiles hostile too. */
+  alertRadius: 12,
+} as const;
+
+/** Arsenal (S3). */
+export const ARSENAL = {
+  /** Rounds per magazine by the weapon's mag tier. */
+  mag: [6, 10, 16, 24, 40],
+  /** Reload seconds by the weapon's speed tier. */
+  reload: [1.8, 1.5, 1.2, 1.0, 0.8],
+  /** Rounds per ammo pickup by the item's n tier. */
+  pickup: [6, 12, 24, 36, 60],
+  /** ranged_auto: shots per second by the weapon's speed tier. */
+  autoRate: [5, 7, 9, 11, 13],
+  /** Most weapons the wheel holds. */
+  maxWeapons: 8,
+} as const;
+
+/** Money (S3). Indexed 0..5. */
+export const ECONOMY = {
+  /** Mission reward by tier. */
+  reward: [0, 50, 120, 250, 500, 1000],
+  /** Price by tier (vehicles, garage services, shop items written as tiers). */
+  price: [0, 20, 60, 150, 400, 1000],
+  /** Percent of money lost on falling, by spec.open.deathCost. */
+  deathCost: [0, 5, 10, 15, 20, 30],
+  /** Money dropped by a defeated enemy by toughness tier 1..5 (index 0 unused). */
+  drop: [0, 2, 5, 9, 15, 25],
+  /** Price tier of a garage visit (repair and clearing the wanted level). */
+  garage: 2,
+} as const;
+
+/** Blocks, tools and crafting (S4). */
+export const BLOCKS = {
+  /** Hits to mine by hardness tier (with a tier-1 tool of the right kind divide by power[1]). */
+  hits: [1, 3, 5, 8, 12],
+  /** Damage per hit by tool tier, indexed 0..5 (0 = hand). */
+  power: [1, 1.6, 2.4, 3.4, 4.6, 6],
+  /** A hit with the wrong tool kind (or by hand) counts this much. */
+  wrongTool: 0.5,
+  /** Reach for mining and placing, tiles from the player's centre. */
+  reach: 2.2,
+  placeCooldown: 0.15,
+  /** A station counts as near within this many tiles. */
+  stationReach: 3,
+  /** Share of a region's free tiles holding a natural block, by abundance 0..5. */
+  density: [0, 0.004, 0.01, 0.025, 0.05, 0.1],
+  /** Most edits remembered per area; beyond it the oldest mined natural blocks grow back. */
+  maxEdits: 6000,
+  /** Radius around the home point of interest that counts for build objectives. */
+  homeRadius: 16,
+  /** S4: a light block keeps night spawns this many tiles away. */
+  lightRadius: 6,
+  /** S4: seconds between hits while Secondary is held in build mode. */
+  mineEvery: 0.25,
+  /** S4: mining progress on a block is forgotten after this many seconds without a hit. */
+  forget: 5,
+  /** S4: seconds between two refusal hints with the same text ("You need a Stone Pick"). */
+  refuseEvery: 3,
+} as const;
+
+/** Missions (S5). */
+export const MISSION = {
+  /** Timer = estimated route seconds at the expected speed times this slack, by timer tier 1..5. */
+  timerSlack: [2.4, 2.0, 1.7, 1.45, 1.25],
+  minTimer: 30,
+  /** Reaching a checkpoint, a destination or a giver: within this many tiles. */
+  arriveRadius: 3,
+  /** Race checkpoints are spaced along the road route between these distances. */
+  raceSpacing: [18, 40],
+  /** A chased target escapes beyond this distance. */
+  chaseEscape: 70,
+  /** A chased target waits where it was spawned until the player comes this close, then runs (below chaseEscape, so the chase starts in reach). */
+  chaseStart: 40,
+  /**
+   * A chased vehicle drives at most this share of the top speed of the vehicle the player drives
+   * (on foot: of the fastest common car in traffic), so it can be caught.
+   */
+  chaseShare: 0.85,
+  /** Seconds out of the mission vehicle before left_vehicle fails. */
+  leaveGrace: 8,
+  /** Escorts follow at this distance and wait when the player is further than `escortWait`. */
+  escortFollow: 2.5,
+  escortWait: 18,
+  /** An escort's health as a multiple of the player's maximum health. */
+  escortHp: 2,
+} as const;
+
+/** Fairness floors the open-world systems enforce in code, on top of FAIR. */
+export const OPEN_FAIR = {
+  /** Nothing hostile spawns closer than this, and never on screen. */
+  minSpawnDistance: 24,
+  /**
+   * What the player can see, as a radius in tiles around them: the 3D orbit camera shows
+   * about 17 tiles ahead, 6 behind and 21 to each side on foot, and up to 45 ahead and 49
+   * to each side when driving fast. Nothing appears inside it. While driving, every spawn
+   * ring and streaming radius grows by (drive - foot), so what was off screen on foot stays
+   * off screen at speed.
+   *
+   * Measured later on generated worlds (docs/OPENWORLD.md, R1 status): 27 tiles on foot at
+   * 16:9, 31 on a phone held sideways, 28 upright; driving fast 68, 76 and 63. So on a wide
+   * phone the far screen edge reaches a few tiles past these values. Widening them means
+   * moving AMBIENT.ringMin/ringMax/despawn and WANTED.spawnMin/spawnMax out with them and
+   * re-checking sim/src/open/core/view.test.ts and life.test.ts (docs/STATUS.md).
+   */
+  view: { foot: 28, drive: 66 },
+  /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
+  ramTell: 0.6,
+  /** No hostile spawns within this many tiles of a safehouse, bed or home. */
+  safeRadius: 14,
+  /** After a respawn: no hostile spawns near and no wanted heat for this many seconds. */
+  respawnGrace: 5,
+  /** A stage timer never gives less than this many seconds per 100 tiles of route on the fastest vehicle the stage provides. */
+  minSecondsPer100: 8,
+} as const;
+
+/** Seconds for a mission stage timer, from the route length and the expected travel speed. */
+export function missionTimer(routeTiles: number, speed: number, timerTier: number): number {
+  const est = routeTiles / Math.max(1, speed);
+  const floor = (routeTiles / 100) * OPEN_FAIR.minSecondsPer100;
+  return Math.max(MISSION.minTimer, Math.round(Math.max(floor, est * tier(MISSION.timerSlack, timerTier))));
+}
+
+/** Hits needed to mine a block, or Infinity when the tool tier is too low. */
+export function blockHits(hardness: number, blockTier: number, toolTier: number, rightTool: boolean): number {
+  if (toolTier < blockTier) return Infinity;
+  const power = BLOCKS.power[Math.max(0, Math.min(5, Math.round(toolTier)))]! * (rightTool ? 1 : BLOCKS.wrongTool);
+  return Math.max(1, Math.ceil(tier(BLOCKS.hits, hardness) / power));
+}

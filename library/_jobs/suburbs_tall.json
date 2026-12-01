@@ -1,0 +1,247 @@
+{
+ "job": "suburbs_tall",
+ "group": "biome:suburbs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_suburbs_maple_tree",
+   "kind": "prop",
+   "name": "Maple Tree",
+   "tags": [
+    "maple",
+    "tree",
+    "suburbs",
+    "tall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "green",
+    "sunny",
+    "scenery",
+    "round"
+   ],
+   "desc": "A round maple tree with a green crown, a tall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_maple_tree.webp",
+   "w": 272,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 448,
+      "px": 136,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.52,
+   "colors": [
+    "#344a28",
+    "#778729",
+    "#556a27",
+    "#e7d648",
+    "#b8b636"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_tall#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_palm_tree",
+   "kind": "prop",
+   "name": "Palm Tree",
+   "tags": [
+    "palm",
+    "tree",
+    "suburbs",
+    "tall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "scenery",
+    "slim"
+   ],
+   "desc": "A tall slim palm tree, a tall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_palm_tree.webp",
+   "w": 198,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 448,
+      "px": 99,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.563,
+   "colors": [
+    "#383815",
+    "#687627",
+    "#885736",
+    "#979829",
+    "#d99557"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_tall#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_street_lamp_post",
+   "kind": "prop",
+   "name": "Street Lamp Post",
+   "tags": [
+    "street",
+    "lamp",
+    "post",
+    "suburbs",
+    "tall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "scenery",
+    "simple",
+    "suburban"
+   ],
+   "desc": "A simple suburban street lamp post, a tall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_street_lamp_post.webp",
+   "w": 86,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 86,
+      "h": 448,
+      "px": 43,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.95,
+   "colors": [
+    "#493a35",
+    "#876a57",
+    "#695348",
+    "#a98569",
+    "#391c0a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_tall#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_porch_swing",
+   "kind": "prop",
+   "name": "Porch Swing",
+   "tags": [
+    "porch",
+    "swing",
+    "suburbs",
+    "hanging",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "ceiling",
+    "wooden"
+   ],
+   "desc": "A wooden porch swing hanging on chains, a hanging prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_porch_swing.webp",
+   "w": 266,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 266,
+      "h": 448,
+      "px": 133,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.996,
+   "colors": [
+    "#a76838",
+    "#ca8447",
+    "#391b08",
+    "#774828",
+    "#e9a35a"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_tall#0",
+    "batch": "biome:suburbs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:51:12.524Z"
+}

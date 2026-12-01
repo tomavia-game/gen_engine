@@ -52,6 +52,8 @@ export interface IntakeOutput {
   /** Opaque state (axes, references) stored on the job and passed back to runPipeline. */
   state: unknown;
   cost: JobCost;
+  /** Mature themes found in the prompt; the host stores them on the job (confirmed: false). */
+  mature?: import("./vocab").MatureTheme[];
 }
 
 export interface PipelineInput {
@@ -62,6 +64,12 @@ export interface PipelineInput {
   answers: Record<string, string>;
   intake: unknown;
   seed: number;
+  /**
+   * The creator confirmed they are 18 or older for the mature themes intake found.
+   * The pipeline then writes those themes plainly and marks spec.meta.mature; the four
+   * fixed limits still apply (docs/OPENWORLD.md).
+   */
+  mature?: boolean;
 }
 
 export interface PipelineOutput {

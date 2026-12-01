@@ -1,0 +1,226 @@
+import { describe, expect, it } from "vitest";
+import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
+import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { buildWorld, checkOpenWorld } from "@gen/worldgen";
+import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, surePath } from "./open-ladder";
+import { choiceFix, settleCounts } from "./repair";
+
+const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
+const row = (quest: string, outcome: PlaytestResult["outcome"] = "won"): PlaytestResult => ({
+  seed: 1, skill: "mid", outcome, seconds: 10, deaths: 0, kills: 0, damageTaken: 0, questsDone: outcome === "won" ? [quest] : [], regionsVisited: [], bossFights: {},
+});
+const report = (playtests: PlaytestResult[], issues: Issue[] = []): VerifyReport => ({ ok: false, issues, playtests, checklist: [], balance: {} }) as unknown as VerifyReport;
+const stuck = (spec: GameSpec, quest: string, stage: number): Issue => {
+  const qi = spec.quests.findIndex((q) => q.id === quest);
+  return { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}].stages[${stage}]`, message: `Mission "x" (${quest}, story, seed 1) is stuck.` };
+};
+const story = (s: GameSpec) => s.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.id);
+
+describe("open-world verdict", () => {
+  it("passes only when every story mission and the finale were won, and never with no playtests", () => {
+    const s = city();
+    expect(openVerdict(s, report([])).pass).toBe(false);
+    expect(openVerdict(s, report(story(s).slice(0, -1).map((q) => row(q)))).unproven).toEqual(["m6_finale"]);
+    expect(openVerdict(s, report(story(s).map((q) => row(q)))).pass).toBe(true);
+    // A blocking error fails it even when everything was won.
+    expect(openVerdict(s, report(story(s).map((q) => row(q)), [{ code: "ref.missing", severity: "error", path: "x", message: "" }])).pass).toBe(false);
+  });
+});
+
+describe("open-world ladder steps", () => {
+  it("escalates per mission: soften the stage, simplify its objective, then cut it from the chain and reconnect", () => {
+    let s = city();
+    const tried = new Map<string, number>();
+    const rep = () => report([], [stuck(s, "m3_runner", 0)]);
+    const a = openStep(s, rep(), tried);
+    expect(a.kind).toBe("soften");
+    s = a.spec;
+    expect(s.quests.find((q) => q.id === "m3_runner")!.stages[0]!.fail).toEqual([]);
+    const b = openStep(s, rep(), tried);
+    expect(b.kind).toBe("simplify");
+    s = b.spec;
+    expect(s.quests.find((q) => q.id === "m3_runner")!.stages[0]!.objective).toMatchObject({ type: "drive", to: "lighthouse_point" });
+    // Still failing after two more tries: the mission is cut and m4 requires what m3 required.
+    tried.set("m3_runner", 3);
+    const c = openStep(s, rep(), tried);
+    expect(c.kind).toBe("cut_story");
+    s = c.spec;
+    expect(s.quests.some((q) => q.id === "m3_runner")).toBe(false);
+    expect(s.quests.find((q) => q.id === "m4_witness")!.mission!.requires.map((r) => r.ref)).toEqual(["m2_hot_cargo"]);
+    // Districts are never cut.
+    expect(s.regions.length).toBe(city().regions.length);
+  });
+
+  it("cuts a failing side activity, never the finale or the first mission", () => {
+    const s = city();
+    const tried = new Map<string, number>([["a_courier_rounds", 9], ["m6_finale", 9], ["m1_wheels", 9]]);
+    const qi = (id: string) => s.quests.findIndex((q) => q.id === id);
+    const issues: Issue[] = [
+      { code: "playtest.open_mission_timeout", severity: "warn", path: `quests[${qi("a_courier_rounds")}].stages[0]`, message: "(a_courier_rounds, activity, seed 1)" },
+      { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi("m6_finale")}].stages[0]`, message: "(m6_finale, finale, seed 1)" },
+      { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi("m1_wheels")}].stages[0]`, message: "(m1_wheels, story, seed 1)" },
+    ];
+    expect(missionFaults(s, report([], issues)).map((f) => f.quest).sort()).toEqual(["a_courier_rounds", "m1_wheels", "m6_finale"]);
+    const r = openStep(s, report([], issues), tried);
+    expect(r.spec.quests.some((q) => q.id === "a_courier_rounds")).toBe(false);
+    expect(r.spec.quests.some((q) => q.id === "m6_finale")).toBe(true);
+    expect(r.spec.quests.some((q) => q.id === "m1_wheels")).toBe(true);
+  });
+
+  it("a mission stuck on the way somewhere is not cut, and its boss is not softened", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const route: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}].stages[1]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at the tower on m6_finale stage 2: no progress for 60s; last route problem: exit toward open: no headway for 20s` };
+    const r = openStep(s, report([], [route]), new Map([["m6_finale", 1]]));
+    expect(r.spec.bosses).toEqual(s.bosses);
+    const q4 = s.quests.findIndex((q) => q.id === "m4_witness");
+    const r4 = openStep(s, report([], [{ ...route, path: `quests[${q4}].stages[1]`, message: route.message.replace(/m6_finale, finale/, "m4_witness, story") }]), new Map([["m4_witness", 3]]));
+    expect(r4.spec.quests.some((q) => q.id === "m4_witness")).toBe(true);
+  });
+
+  it("a mission stuck on the way to its giver keeps its stages (nothing in them is at fault)", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m5_relays");
+    const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}]`, message: `Mission "Cut the Wires" (m5_relays, story, seed 1) is stuck at Harbor Row (open at x 1, y 2) on m5_relays (Cut the Wires): take the mission: guide: Talk to Captain Marrow: no progress for 60s.` };
+    const r = openStep(s, report([], [i]), new Map([["m5_relays", 0]]));
+    expect(r.kind).toBe("none");
+    expect(r.spec.quests.find((q) => q.id === "m5_relays")).toEqual(s.quests.find((q) => q.id === "m5_relays"));
+  });
+
+  it("a mission stuck on the way to a gated district gets the gates on that way opened, nothing cut", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}].stages[0]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at Old Quarter on m6_finale stage 1: no progress for 60s; last route problem: no headway for 20s` };
+    const r = openWayStep(s, report([], [i]));
+    expect(r.kind).toBe("open");
+    // The Glass Mile's crossing into the tower had the tower_open flag gate.
+    expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toBeUndefined();
+    expect(r.spec.quests.map((q) => q.id)).toEqual(s.quests.map((q) => q.id));
+    expect(r.spec.regions.length).toBe(s.regions.length);
+  });
+
+  it("the sure path keeps the first mission and the finale, opens the way, cuts the unproven missions between", () => {
+    const s = city();
+    const r = surePath(s, report([row("m1_wheels"), row("m2_hot_cargo")]));
+    expect(r.kind).toBe("sure");
+    const story = r.spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.id);
+    expect(story).toEqual(["m1_wheels", "m2_hot_cargo", "m6_finale"]);
+    expect(r.spec.regions.find((x) => x.id === "glass_mile")!.connections.find((c) => c.to === "nightjar_tower")!.gate).toBeUndefined();
+    expect(r.spec.regions.length).toBe(s.regions.length);
+  });
+
+  it("the sure path strips what blocking static errors point at before it cuts: a fail condition, a stage", () => {
+    const s = city();
+    const m3 = s.quests.findIndex((q) => q.id === "m3_runner");
+    const m4 = s.quests.findIndex((q) => q.id === "m4_witness");
+    const failN = s.quests[m3]!.stages[0]!.fail!.length;
+    const stagesN = s.quests[m4]!.stages.length;
+    const errs: Issue[] = [
+      { code: "open.fail_invalid", severity: "error", path: `quests[${m3}].stages[0].fail[0].ref`, message: "" },
+      { code: "quest.choice_flag_unset", severity: "error", path: `quests[${m4}].stages[0].objective.ref`, message: "" },
+    ];
+    // Every story mission won: nothing is cut, the lines that cannot happen go.
+    const r = surePath(s, report(story(s).map((q) => row(q)), errs));
+    expect(r.spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!.fail?.length ?? 0).toBe(failN - 1);
+    expect(r.spec.quests.find((q) => q.id === "m4_witness")!.stages.length).toBe(stagesN - 1);
+    expect(story(r.spec)).toEqual(story(s));
+  });
+
+  it("the finale comes home: offered by the first giver, its fight entered from the start district", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const stuckFin: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at Old Quarter on m6_finale stage 2: no headway for 20s at 131.7,186.6` };
+    const rep = report(story(s).slice(0, -1).map((q) => row(q)), [stuckFin]);
+    expect(finaleStuckOnWay(s, rep)).toBe(true);
+    const r = finaleHome(s, rep);
+    expect(r.kind).toBe("home");
+    const fin = r.spec.quests.find((q) => q.id === "m6_finale")!;
+    const first = r.spec.quests.find((q) => q.mission?.kind === "story")!;
+    expect(fin.mission!.giver).toBe(first.mission!.giver);
+    const tower = r.spec.regions.find((x) => x.boss === "glass_queen")!;
+    expect(tower.connections.map((c) => c.to)).toEqual([r.spec.start]);
+    expect(r.spec.regions.find((x) => x.id === r.spec.start)!.connections.some((c) => c.to === tower.id && !c.gate)).toBe(true);
+    expect(r.spec.regions.filter((x) => x.id !== r.spec.start && x.id !== tower.id).some((x) => x.connections.some((c) => c.to === tower.id))).toBe(false);
+    // Nothing is cut: every district and mission stays.
+    expect(r.spec.regions.length).toBe(s.regions.length);
+    expect(story(r.spec)).toEqual(story(s));
+    expect(r.changes.some((c) => /final fight's entrance is now in/.test(c))).toBe(true);
+    // The generator puts the tower's door in the start district, and the world still checks.
+    const w = buildWorld(r.spec, 1);
+    expect(checkOpenWorld(r.spec, w).issues).toEqual([]);
+    expect(w.areas.open!.exits.some((e) => e.toArea === tower.id && districtAt(w.areas.open!, e.rect.x, e.rect.y) === r.spec.start)).toBe(true);
+    // A finale that was won, or lost in the fight, is not moved.
+    expect(finaleStuckOnWay(s, report(story(s).map((q) => row(q))))).toBe(false);
+  });
+
+  it("the sure path softens a boss the bot lost to", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const i: Issue = { code: "playtest.open_mission_lost", severity: "error", path: `quests[${qi}].stages[1]`, message: `Mission "x" (m6_finale, finale, seed 1): the game was lost: gave up on boss glass_queen` };
+    const r = surePath(s, report(story(s).slice(0, -1).map((q) => row(q)), [i]));
+    expect(r.kind).toBe("sure");
+    expect(r.spec.bosses[0]!.toughness).toBe(s.bosses[0]!.toughness - 1);
+  });
+
+  it("never loses what opens a district: a cut mission's flag moves to the one before it", () => {
+    let s = city();
+    // m5 sets tower_open, which the Glass Mile's crossing into the tower needs.
+    const tried = new Map<string, number>([["m5_relays", 3]]);
+    const qi = s.quests.findIndex((q) => q.id === "m5_relays");
+    const i: Issue = { code: "playtest.open_mission_timeout", severity: "error", path: `quests[${qi}].stages[0]`, message: "(m5_relays, story, seed 1)" };
+    const r = openStep(s, report([], [i]), tried);
+    expect(r.kind).toBe("cut_story");
+    s = r.spec;
+    expect(s.quests.some((q) => q.id === "m5_relays")).toBe(false);
+    expect(s.quests.find((q) => q.id === "m4_witness")!.rewards.some((a) => a.do === "set_flag" && a.ref === "tower_open")).toBe(true);
+  });
+
+  it("a lost boss fight softens the boss of the mission", () => {
+    const s = city();
+    const bi = s.bosses.findIndex((b) => b.id === "glass_queen");
+    const issue: Issue = { code: "playtest.open_mission_lost", severity: "error", path: `bosses[${bi}]`, message: `Mission "The Glass Queen" (m6_finale, finale, seed 1): the mid-skill bot lost the fight` };
+    const r = openStep(s, report([], [issue]), new Map([["m6_finale", 1]]));
+    expect(r.kind).toBe("boss");
+    expect(r.spec.bosses[bi]!.toughness).toBe(s.bosses[bi]!.toughness - 1);
+  });
+});
+
+describe("item counts an open world cannot meet", () => {
+  const issue = (code: string, path: string, message: string) => ({ code, path, message, severity: "error" as const, stage: "static" as const });
+  const report = (issues: ReturnType<typeof issue>[]) => ({ ok: false, issues, playtests: [], balance: {}, checklist: [], ms: 0 }) as unknown as VerifyReport;
+
+  it("lowers a collect to what the game guarantees and opens a way that asks for items handed out later", () => {
+    const base = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
+    const qi = base.quests.findIndex((q) => q.stages.some((st) => st.objective.type === "collect" || st.objective.type === "deliver"));
+    const si = base.quests[qi]!.stages.findIndex((st) => st.objective.type === "collect" || st.objective.type === "deliver");
+    const item = base.quests[qi]!.stages[si]!.objective.ref;
+    base.quests[qi]!.stages[si]!.objective.n = 3;
+    const ri = base.regions.findIndex((r) => r.connections.some((c) => c.gate));
+    const conn = base.regions[ri]!.connections.find((c) => c.gate)!;
+    conn.gate = { kind: "items", ref: item, n: 4 } as typeof conn.gate;
+    const out = settleCounts(base, report([
+      issue("quest.item_unobtainable", `quests[${qi}].stages[${si}].objective.n`, `Quest x needs 3 × ${item}, but the spec guarantees only 2.`),
+      issue("world.count_short", `regions[${ri}]`, `The exit of a to b in a needs 4 × ${item}; the built world places 0 and the spec gives 7 more in play, but none can be held when the player gets there.`),
+    ]));
+    expect(out.spec.quests[qi]!.stages[si]!.objective.n).toBe(2);
+    expect(out.spec.regions[ri]!.connections.find((c) => c.to === conn.to)!.gate).toBeUndefined();
+    expect(out.changes).toHaveLength(2);
+  });
+
+  it("changes nothing without such errors", () => {
+    const spec = OPEN_FIXTURES.open_saltmarrow!;
+    expect(settleCounts(spec, report([])).spec).toBe(spec);
+  });
+});
+
+describe("static code fixes", () => {
+  it("a choice stage nothing offers becomes a talk with the mission's giver", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m4_witness");
+    s.quests[qi]!.stages.push({ text: "Choose", objective: { type: "choice", ref: "nobody_sets_this", to: "", n: 1 }, then: [] } as never);
+    const k = s.quests[qi]!.stages.length - 1;
+    const r = choiceFix([`quests[${qi}].stages[${k}].objective.ref`]).apply(s);
+    expect(r.spec.quests[qi]!.stages[k]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
+    expect(r.changes).toHaveLength(1);
+  });
+});

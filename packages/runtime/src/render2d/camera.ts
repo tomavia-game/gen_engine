@@ -35,6 +35,10 @@ export class Camera {
   private slide: { fromX: number; fromY: number; t: number; dur: number } | null = null;
   private time = 0;
   private snapped = false;
+  /** Open world: above 1 shows more of the world (pulled back while driving fast). */
+  zoom = 1;
+  private cssW = 960;
+  private cssH = 540;
 
   constructor(private view: "side" | "top") {}
 
@@ -44,13 +48,22 @@ export class Camera {
 
   /** Choose zoom: about 26 tiles across (side) or 24 (top) at 16:9, keeping visible area similar at other aspects. */
   resize(cssW: number, cssH: number): void {
+    this.cssW = cssW;
+    this.cssH = cssH;
     const base = this.view === "side" ? 26 : 24;
     const aspect = cssW / Math.max(1, cssH);
     let across = base * Math.sqrt(aspect / (16 / 9));
-    across = Math.max(base * 0.62, Math.min(base * 1.35, across));
+    across = Math.max(base * 0.62, Math.min(base * 1.35, across)) * this.zoom;
     this.ppt = cssW / across;
     this.viewW = across;
     this.viewH = cssH / this.ppt;
+  }
+
+  /** Change the zoom (1 = the usual framing) and refit the view. */
+  setZoom(z: number): void {
+    if (Math.abs(z - this.zoom) < 0.001) return;
+    this.zoom = z;
+    this.resize(this.cssW, this.cssH);
   }
 
   snap(x: number, y: number, bounds: CamBounds | null): void {

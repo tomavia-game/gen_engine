@@ -32,9 +32,23 @@ export function getSkill(name: string): Skill {
  */
 export function skillsBlock(names: readonly string[]): string {
   if (!names.length) return "";
-  const parts = names.map((n) => {
-    const s = getSkill(n);
-    return `<skill name="${s.name}">\n${s.body}\n</skill>`;
-  });
-  return `# Writing skills\nFollow these skills for every player-facing line you write. Where a skill and any other guidance disagree about wording, the skill wins.\n\n${parts.join("\n\n")}`;
+  return `# Writing skills\nFollow these skills for every player-facing line you write. Where a skill and any other guidance disagree about wording, the skill wins.\n\n${bodies(names)}`;
+}
+
+/**
+ * The prompt block for design skills (open-world structure and systems):
+ * how to shape what the stage writes, rather than how to word it.
+ */
+export function designSkillsBlock(names: readonly string[]): string {
+  if (!names.length) return "";
+  return `# Design skills\nFollow these skills when you decide what this game contains. They use the engine vocabulary above.\n\n${bodies(names)}`;
+}
+
+function bodies(names: readonly string[]): string {
+  return names
+    .map((n) => {
+      const s = getSkill(n);
+      return `<skill name="${s.name}">\n${s.body}\n</skill>`;
+    })
+    .join("\n\n");
 }

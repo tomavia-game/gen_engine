@@ -1,0 +1,80 @@
+{
+ "job": "ow_facade_timber_frame",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [
+  "busy texture (std 0.21)"
+ ],
+ "assets": [
+  {
+   "id": "tex_facade_timber_frame",
+   "kind": "texture",
+   "name": "Timber Frame Facade",
+   "tags": [
+    "timber",
+    "frame",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "village",
+    "castle",
+    "farm",
+    "wall",
+    "building",
+    "fantasy",
+    "medieval",
+    "dark",
+    "framed"
+   ],
+   "desc": "Seamless facade texture: a timber-framed cottage wall: dark wooden beams over cream plaster, one storey with two small leaded windows.",
+   "biomes": [
+    "village",
+    "castle",
+    "farm"
+   ],
+   "file": "texture/tex_facade_timber_frame.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.712,
+   "colors": [
+    "#786659",
+    "#c9baa4",
+    "#a99985",
+    "#878577",
+    "#544e4b"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "timber",
+    "fantasy",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_timber_frame#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:06.644Z"
+}

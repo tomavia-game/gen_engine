@@ -18,6 +18,7 @@ import { checkPlainTextRules, checkTextRules } from "./text";
 import { checkProgress } from "./progress";
 import { checkWinLose } from "./winlose";
 import { evaluateChecklist } from "./checklist";
+import { checkContentLimits, checkOpen, checkOpenProgress } from "./open";
 
 export interface Pass {
   name: string;
@@ -39,12 +40,15 @@ export const CHECK_PASSES: Pass[] = [
   { name: "view", run: checkView },
   { name: "structure", run: checkStructure },
   { name: "text", run: checkTextRules },
+  { name: "limits", run: checkContentLimits },
   { name: "dialogue", run: checkDialogue },
   { name: "quests", run: checkQuests },
   { name: "rules", run: checkRules },
+  { name: "open", run: checkOpen },
   { name: "fairness", run: checkFairness },
   { name: "winlose", run: checkWinLose },
   { name: "progress", run: checkProgress },
+  { name: "open_progress", run: checkOpenProgress },
   { name: "checklist", run: checklistIssues },
   // Last, so its warnings on stage text never stand in for a progress finding on the same stage.
   { name: "plain_text", run: checkPlainTextRules },

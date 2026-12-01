@@ -50,6 +50,35 @@ export interface JobCost {
   notes?: string[];
 }
 
+/**
+ * Mature content (docs/OPENWORLD.md, "Mature content"). Intake detects mature themes;
+ * the creator may confirm they are 18 or older when starting the job. Without the
+ * confirmation the game is still made, with those themes toned down as today.
+ */
+export interface MatureInfo {
+  /** Themes intake found in the prompt (MATURE_THEMES ids). Empty when none. */
+  themes: import("./vocab").MatureTheme[];
+  /** The creator ticked the 18+ confirmation when starting the job. */
+  confirmed: boolean;
+  /** When the creator confirmed (ms since the epoch). Set together with `confirmed: true`. */
+  confirmedAt?: number;
+}
+
+/** Body of POST /api/jobs. */
+export interface CreateJobRequest {
+  prompt: string;
+}
+
+/** Body of POST /api/jobs/:id/start. */
+export interface StartJobRequest {
+  answers: Record<string, string>;
+  /**
+   * The creator confirms they are 18 or older and wants the mature themes written
+   * plainly. Accepted only when the job's `mature.themes` is not empty; ignored otherwise.
+   */
+  mature?: boolean;
+}
+
 export interface Job {
   id: string;
   /**
@@ -76,6 +105,8 @@ export interface Job {
   /** Player-facing reason when status is "failed" (including safety refusals). */
   error?: string;
   cost?: JobCost;
+  /** Set by intake when the prompt has mature themes; `confirmed` is set by start. */
+  mature?: MatureInfo;
   createdAt: number;
   updatedAt: number;
 }
@@ -101,6 +132,14 @@ export interface GameRecord {
   thumbUrl: string;
   published: boolean;
   createdAt: number;
+  /**
+   * The game was made with the creator's 18+ confirmation. The play page shows a content
+   * notice listing `themes` before play; players are not asked to confirm anything.
+   */
+  mature?: boolean;
+  themes?: import("./vocab").MatureTheme[];
+  /** Open-world game: the play page offers "Continue" when a browser save exists. */
+  open?: boolean;
 }
 
 /** What the play page fetches from specUrl: everything needed to run the game. */

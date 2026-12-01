@@ -9,7 +9,7 @@
  * (optimistic): the solver proves impossibility, not possibility; playtest
  * bots prove the rest.
  */
-import type { Action, Gate, GameSpec } from "@gen/spec";
+import { openTables, type Action, type Gate, type GameSpec } from "@gen/spec";
 
 export interface SolveState {
   regions: Set<string>;
@@ -18,6 +18,8 @@ export interface SolveState {
   flags: Set<string>;
   bosses: Set<string>;
   quests: Set<string>;
+  /** Open worlds: the highest tool tier held per tool kind. */
+  tools: Map<string, number>;
   /** Connections still locked although their source region is reachable. */
   locked: { from: string; to: string; gate: Gate }[];
   /** Objects with gates that stay closed. */
@@ -26,7 +28,7 @@ export interface SolveState {
 
 const CONTAINER_TYPES = new Set(["chest", "pickup", "breakable", "altar"]);
 
-export function gateOpen(g: Gate | undefined, s: Pick<SolveState, "items" | "abilities" | "flags" | "bosses" | "quests">): boolean {
+export function gateOpen(g: Gate | undefined, s: Pick<SolveState, "items" | "abilities" | "flags" | "bosses" | "quests"> & { tools?: Map<string, number> }): boolean {
   if (!g) return true;
   switch (g.kind) {
     case "key":
@@ -42,17 +44,24 @@ export function gateOpen(g: Gate | undefined, s: Pick<SolveState, "items" | "abi
       return s.bosses.has(g.ref);
     case "clear":
       return true;
+    // Open worlds: a tool gate needs that tool kind at the tier (docs/OPENWORLD.md). Reputation and
+    // vehicle gates are treated as open (optimistic: reputation comes from missions, vehicles from traffic).
+    case "tool":
+      return (s.tools?.get(g.ref) ?? 0) >= g.n;
+    default:
+      return true;
   }
 }
 
 export function solve(spec: GameSpec): SolveState {
   const s: SolveState = {
     regions: new Set([spec.start]),
-    items: new Set(spec.player.items.map((i) => i.item)),
+    items: new Set(),
     abilities: new Set(spec.player.abilities),
     flags: new Set(),
     bosses: new Set(),
     quests: new Set(),
+    tools: new Map(),
     locked: [],
     lockedObjects: [],
   };
@@ -70,8 +79,12 @@ export function solve(spec: GameSpec): SolveState {
     s.items.add(item);
     const it = itemById.get(item);
     if (it?.kind === "ability" && it.ref) s.abilities.add(it.ref);
+    if (it?.kind === "tool" && it.ref && (s.tools.get(it.ref) ?? 0) < it.n) s.tools.set(it.ref, it.n);
     return true;
   };
+  for (const i of spec.player.items) take(i.item);
+  const { blocks, recipes } = openTables(spec);
+  const blockItem = new Map(blocks.map((b) => [b.id, b.item]));
   const run = (acts: Action[]) => {
     let changed = false;
     for (const a of acts) {
@@ -101,6 +114,12 @@ export function solve(spec: GameSpec): SolveState {
       }
       case "clear":
         return reachable(o.ref);
+      // Open worlds: gathering and crafting need the item to be obtainable; an escort needs the npc.
+      case "gather":
+      case "craft":
+        return s.items.has(o.ref);
+      case "escort":
+        return reachable(regionOfNpc.get(o.ref) ?? "");
       default:
         return true;
     }
@@ -139,6 +158,7 @@ export function solve(spec: GameSpec): SolveState {
       if (s.quests.has(q.id)) continue;
       let ok = true;
       for (const st of q.stages) {
+        if (st.begin && run(st.begin)) changed = true;
         if (!objectiveDoable(st.objective)) {
           ok = false;
           break;
@@ -152,6 +172,17 @@ export function solve(spec: GameSpec): SolveState {
       }
     }
     for (const rule of spec.rules) if (run(rule.do)) changed = true;
+    // Open worlds: natural blocks in reached regions give their drops to a good enough tool; recipes craft.
+    for (const b of blocks) {
+      if (b.abundance <= 0 || !b.regions.some(reachable)) continue;
+      if (b.tier > 0 && (s.tools.get(b.tool) ?? 0) < b.tier) continue;
+      for (const d of b.drops) if (take(d.item)) changed = true;
+    }
+    for (const r of recipes) {
+      if (s.items.has(r.item)) continue;
+      if (r.station && !s.items.has(blockItem.get(r.station) ?? "")) continue;
+      if (r.inputs.every((x) => s.items.has(x.item)) && take(r.item)) changed = true;
+    }
     for (const r of spec.regions) {
       if (!reachable(r.id)) continue;
       for (const c of r.connections) {

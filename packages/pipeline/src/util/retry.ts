@@ -51,18 +51,40 @@ export function isRetryable(err: unknown): boolean {
   return /APIConnection|Timeout|FetchError/i.test(name) || /ECONNRESET|ETIMEDOUT|socket hang up|network/i.test(msg);
 }
 
-/** Run fn, and on a retryable failure wait (with jitter) and run it once more. */
+/** A dropped connection, as opposed to an answer from the server (which has a status). */
+export function isConnectionError(err: unknown): boolean {
+  if (statusOf(err) !== undefined || err instanceof TimeoutError) return false;
+  const name = (err as Error)?.name ?? "";
+  const msg = String((err as Error)?.message ?? "");
+  return /APIConnectionError|FetchError/i.test(name) || /ECONNRESET|EPIPE|socket hang up|Connection error/i.test(msg);
+}
+
+/** A connection that failed this fast did no work: the request never reached the model. */
+export const INSTANT_FAILURE_MS = 2000;
+
+/**
+ * Run fn, and on a retryable failure wait (with jitter) and run it once more.
+ *
+ * `canRetry` lets the caller refuse a retry it cannot afford (the deadline). A connection
+ * that fails at once is retried whatever it says: the usual cause is a keep-alive socket the
+ * server closed while this process was busy playing the game for a minute, the retry costs no
+ * time, and without it the first call after verification (the content review, a text repair)
+ * fails every time the run is behind schedule.
+ */
 export async function retryOnce<T>(
   fn: (attempt: number) => Promise<T>,
   clock: Clock,
   opts: { baseMs?: number; canRetry?: () => boolean } = {},
 ): Promise<T> {
+  const t0 = clock.now();
   try {
     return await fn(0);
   } catch (err) {
-    if (!isRetryable(err) || (opts.canRetry && !opts.canRetry())) throw err;
+    if (!isRetryable(err)) throw err;
+    const instant = isConnectionError(err) && clock.now() - t0 < INSTANT_FAILURE_MS;
+    if (!instant && opts.canRetry && !opts.canRetry()) throw err;
     const retryAfter = Number((err as { headers?: Record<string, string> })?.headers?.["retry-after"]);
-    const wait = Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 8000) : (opts.baseMs ?? 1500) * (1 + Math.random());
+    const wait = instant ? 200 : Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(retryAfter * 1000, 8000) : (opts.baseMs ?? 1500) * (1 + Math.random());
     await clock.sleep(wait);
     return fn(1);
   }

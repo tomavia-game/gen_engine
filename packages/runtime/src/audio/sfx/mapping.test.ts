@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ITEM_KINDS, WEAPON_KINDS, type SimEvent } from "@gen/spec";
+import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { blockMaterial } from "./materials";
 import { enemy, entity, testSpec, testState } from "../testkit";
 import { EVENT_SOUNDS, EventMapper, PAN_MAX, STREAK_WINDOW } from "./mapping";
 import { SOUND_NAMES, soundDef, soundLength } from "./sounds";
@@ -36,10 +38,27 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   ambience: { t: "ambience", lighting: "day", weather: "none", music: "eerie" },
   respawn: { t: "respawn", x: 10, y: 5 },
   end: { t: "end", result: "won", text: "" },
+  // Open-world events (R2, docs/OPENWORLD.md).
+  vehicle: { t: "vehicle", id: 3, ref: "car", state: "enter", x: 1, y: 1 },
+  crash: { t: "crash", id: 3, x: 1, y: 1, speed: 12 },
+  wanted: { t: "wanted", level: 2, from: 1 },
+  crime: { t: "crime", crime: "theft", x: 1, y: 1 },
+  weapon: { t: "weapon", weapon: "pistol", state: "reload" },
+  money: { t: "money", n: 50, total: 120 },
+  rep: { t: "rep", faction: "f", value: 40, attitude: "friendly" },
+  mission: { t: "mission", quest: "q", state: "passed", title: "Q", text: "", reward: 50 },
+  race: { t: "race", quest: "q", i: 1, of: 6, x: 1, y: 1 },
+  clock: { t: "clock", phase: "night", day: 1 },
+  discover: { t: "discover", poi: "p", name: "P", kind: "garage" },
+  save: { t: "save", label: "Day 1" },
+  block: { t: "block", state: "mined", block: "stone_rock", x: 1, y: 1, progress: 1 },
+  craft: { t: "craft", recipe: "r", item: "plank", n: 4 },
 };
 
 /** Events that are purely visual or drive music through state. */
-const SILENT = new Set(["shake", "hitstop", "flash", "ambience"]);
+const SILENT = new Set([
+  "shake", "hitstop", "flash", "ambience",
+]);
 
 const spec = testSpec();
 const state = testState({ entities: [entity({}), enemy(2, 12), entity({ id: 7, kind: "boss", x: 14 })] });
@@ -120,10 +139,12 @@ describe("event to sound mapping", () => {
 
   it("picks a pickup sound for every item kind", () => {
     const s = testSpec();
-    s.items = Object.keys(ITEM_KINDS).map((kind) => ({ id: `it_${kind}`, name: kind, kind: kind as never, look: { tags: "" }, desc: "", ref: "", n: 1 }));
+    // Every kind, open-world ones included, has its own sound.
+    const kinds = Object.keys(ITEM_KINDS);
+    s.items = kinds.map((kind) => ({ id: `it_${kind}`, name: kind, kind: kind as never, look: { tags: "" }, desc: "", ref: "", n: 1 }));
     const m = new EventMapper(s);
-    const got = m.map(Object.keys(ITEM_KINDS).map((k) => ({ ...SAMPLES.pickup, item: `it_${k}` })), state, 0).map((c) => c.sound);
-    expect(new Set(got).size).toBe(Object.keys(ITEM_KINDS).length);
+    const got = m.map(kinds.map((k) => ({ ...SAMPLES.pickup, item: `it_${k}` })), state, 0).map((c) => c.sound);
+    expect(new Set(got).size).toBe(kinds.length);
   });
 
   it("climbs in pitch through a currency streak and resets after a pause", () => {
@@ -152,6 +173,67 @@ describe("event to sound mapping", () => {
     const theirs = map([{ ...SAMPLES.move_fx, id: 2 }])[0]!;
     expect(theirs.vol).toBeLessThan(mine.vol);
     expect(theirs.priority).toBeLessThan(mine.priority);
+  });
+});
+
+describe("open-world events", () => {
+  const city = OPEN_FIXTURES.open_saltmarrow!;
+  const vale = OPEN_FIXTURES.open_sundered_vale!;
+  const s = SAMPLES;
+
+  it("gives every state of the multi-state open-world events its own sound", () => {
+    const veh = ["enter", "exit", "wreck", "horn", "siren_on", "siren_off", "skid"] as const;
+    expect(new Set(sounds(veh.map((st) => ({ ...s.vehicle, state: st })))).size).toBe(veh.length);
+    const weap = ["switch", "reload", "reloaded", "empty", "pickup"] as const;
+    expect(new Set(sounds(weap.map((st) => ({ ...s.weapon, state: st })))).size).toBe(weap.length);
+    const mis = ["offered", "started", "passed", "failed", "retry", "abandoned"] as const;
+    expect(new Set(sounds(mis.map((st) => ({ ...s.mission, state: st })))).size).toBe(mis.length);
+    const phases = ["dawn", "day", "dusk", "night"] as const;
+    expect(sounds(phases.map((p) => ({ ...s.clock, phase: p })))).toEqual(["clock_dawn", "clock_day", "clock_dusk", "clock_night"]);
+    const blk = ["hit", "mined", "placed"] as const;
+    expect(sounds(blk.map((st) => ({ ...s.block, state: st })))).toEqual(["block_hit", "block_break", "block_place"]);
+  });
+
+  it("raises and lowers the wanted stinger, and pays in and out", () => {
+    expect(sounds([{ ...s.wanted, level: 3, from: 2 }])).toEqual(["wanted_up"]);
+    expect(sounds([{ ...s.wanted, level: 1, from: 2 }])).toEqual(["wanted_down"]);
+    expect(sounds([{ ...s.money, n: 40 }, { ...s.money, n: -10 }])).toEqual(["cash_in", "cash_out"]);
+    expect(sounds([{ ...s.race, i: 2, of: 6 }, { ...s.race, i: 6, of: 6 }])).toEqual(["race_gate", "race_finish"]);
+    expect(sounds([{ ...s.rep, value: -40, attitude: "hostile" }])).toEqual(["rep_down"]);
+  });
+
+  it("bangs for guns in an arsenal game, and enemies shoot guns there too", () => {
+    const m = new EventMapper(city);
+    const gun = city.weapons.find((w) => w.ammo && w.kind === "ranged_shot");
+    expect(gun, "the city fixture has a single-shot gun").toBeTruthy();
+    const atk = { ...s.attack, weapon: gun!.id, kind: "ranged_shot" };
+    expect(m.map([atk], state, 0).map((c) => c.sound)).toEqual(["gunshot"]);
+    expect(m.map([s.shoot], state, 0).map((c) => c.sound)).toEqual(["gunshot"]);
+    // The same kind without ammo in a classic game keeps the fantasy shot.
+    expect(sounds([{ ...s.attack, kind: "ranged_shot" }])).toEqual(["shot"]);
+    expect(sounds([{ ...s.attack, kind: "ranged_auto" }, { ...s.attack, kind: "ranged_spray" }])).toEqual(["gun_auto", "gun_spray"]);
+  });
+
+  it("voices mining by what the block is made of", () => {
+    const m = new EventMapper(vale);
+    const mats = new Set<string>();
+    for (const b of vale.blocks ?? []) {
+      const [c] = m.map([{ ...s.block, block: b.id, state: "hit", progress: 0.5 }], state, 0);
+      mats.add(c!.params.material!);
+      expect(c!.params.material).toBe(blockMaterial(b));
+    }
+    expect(mats.size, [...mats].join(",")).toBeGreaterThanOrEqual(3);
+    expect(blockMaterial({ kind: "tree", name: "Oak", look: { tags: "oak tree" } } as never)).toBe("wood");
+    expect(blockMaterial({ kind: "ore", name: "Iron Ore", look: { tags: "iron ore in stone" } } as never)).toBe("metal");
+    expect(blockMaterial({ kind: "station", name: "Furnace", look: { tags: "stone furnace" } } as never)).toBe("stone");
+  });
+
+  it("does not double a mission's jingle with its quest's, nor a money change with its coin pickup", () => {
+    const passed = { ...s.mission, quest: "q", state: "passed" as const };
+    expect(sounds([passed, { ...s.quest, quest: "q", state: "done" }])).toEqual(["mission_pass"]);
+    expect(sounds([{ ...s.quest, quest: "q", state: "advanced" }, passed])).toEqual(["quest_advance", "mission_pass"]);
+    const coin = { ...s.pickup, item: "glim" };
+    expect(sounds([coin, { ...s.money, n: 1 }])).toEqual(["pickup_currency"]);
   });
 });
 

@@ -65,8 +65,14 @@ export function collectText(spec: GameSpec): TextString[] {
   }));
   forEachActionList(spec, (arr, path) => (arr as { do: string; text?: string }[]).forEach((a, i) => {
     const needs = a.do === "toast" || a.do === "banner" || a.do === "hint";
-    if (needs || a.text) t(`${path}[${i}].text`, a.text, 240, needs);
+    // spawn_vehicle's text is its driver's enemy id, not words.
+    if (needs || (a.text && a.do !== "spawn_vehicle")) t(`${path}[${i}].text`, a.text, 240, needs);
   }));
+  // Open-world tables (absent in every other game).
+  spec.vehicles?.forEach((v, i) => { t(`vehicles[${i}].name`, v.name, 40, true); look(`vehicles[${i}].look`, v.look); });
+  spec.factions?.forEach((f, i) => t(`factions[${i}].name`, f.name, 40, true));
+  spec.peds?.forEach((p, i) => { t(`peds[${i}].name`, p.name, 40); look(`peds[${i}].look`, p.look); });
+  spec.blocks?.forEach((b, i) => { t(`blocks[${i}].name`, b.name, 40, true); look(`blocks[${i}].look`, b.look); });
   spec.behaviors.forEach((b, bi) => b.states.forEach((s, si) => [...s.enter, ...s.tick].forEach((st, i) => {
     if (st.do === "say") t(`behaviors[${bi}].states[${si}].steps[${i}].text`, st.text, 120, true);
   })));
@@ -106,6 +112,7 @@ export function checkTextRules(ctx: Ctx): void {
     ["weapons", spec.weapons], ["enemies", spec.enemies], ["bosses", spec.bosses], ["npcs", spec.npcs],
     ["items", spec.items], ["upgrades", spec.upgrades], ["regions", spec.regions],
     ["quests", spec.quests.map((q) => ({ name: q.title }))],
+    ["vehicles", spec.vehicles ?? []], ["factions", spec.factions ?? []], ["blocks", spec.blocks ?? []],
   ];
   for (const [table, rows] of tables) {
     const seen = new Map<string, number>();
@@ -287,8 +294,15 @@ export const OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
   "drive", "push", "lift", "post", "send", "mail", "unseal", "investigate", "inspect", "stock", "tend", "repel", "hold", "keep", "wipe",
 ]);
 
-export function startsWithVerb(text: string): boolean {
-  return OBJECTIVE_VERBS.has(words(text)[0] ?? "");
+/** Verbs of the open-world objectives (gathering, crafting, driving, getting away), accepted in open worlds only. */
+export const OPEN_OBJECTIVE_VERBS: ReadonlySet<string> = new Set([
+  "chop", "make", "craft", "smelt", "forge", "place", "put", "set", "lose", "shake", "wreck", "ram", "grab", "race", "ride",
+  "park", "cut", "have", "loot", "rob", "sabotage", "torch", "spray", "tail", "evade",
+]);
+
+export function startsWithVerb(text: string, open = false): boolean {
+  const w = words(text)[0] ?? "";
+  return OBJECTIVE_VERBS.has(w) || (open && OPEN_OBJECTIVE_VERBS.has(w));
 }
 
 const INTERJECTIONS = new Set([
@@ -400,14 +414,17 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   });
 
   // Quest titles and tracker lines are imperatives that name their target.
+  const open = !!spec.open;
   spec.quests.forEach((q, qi) => {
-    if (!startsWithVerb(q.title)) add("text.no_verb", `quests[${qi}].title`, `Quest title "${q.title}" is not an instruction.`, "Start with a verb and name what the quest is for, e.g. \"Relight the Great Beacon\".");
+    // An open-world mission's title is its name on the offer card, beside the engine's instruction.
+    const named = open && !!q.mission;
+    if (!named && !startsWithVerb(q.title)) add("text.no_verb", `quests[${qi}].title`, `Quest title "${q.title}" is not an instruction.`, "Start with a verb and name what the quest is for, e.g. \"Relight the Great Beacon\".");
     else if (q.title.length > PLAIN_LIMITS.questTitle) add("text.wordy", `quests[${qi}].title`, `Quest title "${q.title}" is long.`, `Keep it under ${PLAIN_LIMITS.questTitle} characters.`);
     q.stages.forEach((s, si) => {
       const t = targetOf(spec, s.objective);
       const p = `quests[${qi}].stages[${si}].text`;
       const where = `${t.name ? ` "${t.name}"` : ""}${t.place ? ` and the place "${t.place}"` : ""}`;
-      if (!startsWithVerb(s.text)) add("text.no_verb", p, `Stage line "${s.text}" does not start with a verb.`, `Start with a verb and name${where || " the target"}.`);
+      if (!startsWithVerb(s.text, open)) add("text.no_verb", p, `Stage line "${s.text}" does not start with a verb.`, `Start with a verb and name${where || " the target"}.`);
       else if (t.name && !mentions(s.text, t.name)) add("text.no_verb", p, `Stage line "${s.text}" does not name its target "${t.name}".`, `Name${where}.`);
       else if (s.text.length > PLAIN_LIMITS.stage) add("text.wordy", p, `Stage line "${s.text}" is long.`, `Keep it under ${PLAIN_LIMITS.stage} characters.`);
     });

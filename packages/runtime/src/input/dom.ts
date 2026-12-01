@@ -7,7 +7,9 @@
 import type { InputFrame, UiCommand, View } from "@gen/spec";
 import type { InputKind, InputSource } from "../contracts";
 import type { NavAction } from "./bindings";
-import { InputCore, type InputMode } from "./core";
+import { DRAG_TURN, InputCore, type InputMode, type RawControls } from "./core";
+import type { BindingProfile, DriveControl, OpenIntent } from "./openBindings";
+import type { Vec } from "./stick";
 import { readPads, type PadLike } from "./gamepad";
 
 /** Marks HUD elements that take clicks; mouse presses on them never reach the game as attacks. */
@@ -23,6 +25,14 @@ export interface TouchFeed {
   button(bit: number, down: boolean): void;
   /** A finger touched the game surface (switches prompts to touch). */
   activity(): void;
+  /** Open world, build layout: a tap on the world at this point (CSS pixels in the game element) targets that cell. */
+  tap(x: number, y: number): void;
+  /** Forget the build target (leaving build mode). */
+  clearTap(): void;
+  /** Open world, driving layout: the brake button. */
+  drive(control: DriveControl, down: boolean): void;
+  /** Open world: an on-screen button that asks for the map, crafting or build mode. */
+  intent(intent: OpenIntent): void;
 }
 
 /** The input source plus the extra seams the HUD uses. Still a plain `InputSource` to the shell. */
@@ -37,6 +47,20 @@ export interface GameInput extends InputSource {
   setRelevant(bits: number): void;
   onNav(fn: (nav: NavAction) => void): () => void;
   readonly touch: TouchFeed;
+  /**
+   * Open world (docs/OPENWORLD.md, input): the binding profile in use. "open" for games
+   * with spec.open; the HUD passes it to `controlLabel` for glyphs and the controls list.
+   */
+  readonly profile: BindingProfile;
+  setProfile(profile: BindingProfile): void;
+  /** Pad triggers become accelerator and brake while driving (set from state by camera.ts). */
+  setDriving(on: boolean): void;
+  takeIntent(): OpenIntent | null;
+  controls(): RawControls;
+  /** Mouse position in CSS pixels relative to the game element while the mouse is the device in use. */
+  readonly pointer: Vec | null;
+  /** Last build-mode tap, CSS pixels, or null. */
+  readonly touchTarget: Vec | null;
 }
 
 export function isGameInput(input: InputSource | null | undefined): input is GameInput {
@@ -49,6 +73,7 @@ export interface DomInputOptions {
   view: View;
   twinStick: boolean;
   initialKind?: InputKind;
+  profile?: BindingProfile;
 }
 
 function guessKind(win: Window): InputKind {
@@ -74,7 +99,7 @@ export function createDomInput(options: DomInputOptions): GameInput {
   const { target, view } = options;
   const doc = target.ownerDocument;
   const win = doc.defaultView ?? window;
-  const core = new InputCore({ view, twinStick: options.twinStick, initialKind: options.initialKind ?? guessKind(win) });
+  const core = new InputCore({ view, twinStick: options.twinStick, initialKind: options.initialKind ?? guessKind(win), profile: options.profile });
   const now = () => win.performance.now();
   const off: (() => void)[] = [];
   const on = <K extends string>(el: EventTarget, type: K, fn: (e: any) => void, opts?: AddEventListenerOptions) => {
@@ -133,6 +158,8 @@ export function createDomInput(options: DomInputOptions): GameInput {
       const onUi = (e.target as Element | null)?.closest?.(`[${UI_ATTR}]`);
       if (!onUi) {
         core.mouseButton(e.button, true, now());
+        // Open profile: a right button held still becomes Secondary; moved sideways first, a camera drag.
+        if (e.button === 2 && core.profile === "open") win.setTimeout(() => core.commitRightButton(), DRAG_TURN.holdMs);
         if (!target.contains(doc.activeElement)) target.focus({ preventScroll: true });
       }
     } else {
@@ -143,6 +170,15 @@ export function createDomInput(options: DomInputOptions): GameInput {
     if (e.pointerType === "mouse") core.mouseButton(e.button, false, now());
   });
   on(target, "contextmenu", (e: Event) => e.preventDefault());
+  // Open world: the wheel cycles weapons, and the middle button must not start autoscroll.
+  on(target, "wheel", (e: WheelEvent) => {
+    if (core.profile !== "open" || (e.target as Element | null)?.closest?.(`[${SCROLL_ATTR}], [${UI_ATTR}]`)) return;
+    const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY;
+    if (core.wheel(dy, now()) && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  on(target, "mousedown", (e: MouseEvent) => {
+    if (core.profile === "open" && e.button === 1) e.preventDefault();
+  });
 
   /* ---------------------------------------------------------------- touch */
   on(target, "touchmove", (e: TouchEvent) => {
@@ -173,7 +209,7 @@ export function createDomInput(options: DomInputOptions): GameInput {
   };
   const pollPads = () => {
     const list = pads();
-    if (list.length) core.padUpdate(readPads(list, view), now());
+    if (list.length) core.padUpdate(readPads(list, view, core.profile), now());
     return list.length;
   };
   // Polled on its own frame loop, not only in read(): menus must work while the sim is paused.
@@ -186,7 +222,7 @@ export function createDomInput(options: DomInputOptions): GameInput {
   };
   on(win, "gamepadconnected", startLoop);
   on(win, "gamepaddisconnected", () => {
-    if (pads().length === 0) core.padUpdate(readPads([], view), now());
+    if (pads().length === 0) core.padUpdate(readPads([], view, core.profile), now());
   });
   if (pads().length) startLoop();
 
@@ -196,6 +232,10 @@ export function createDomInput(options: DomInputOptions): GameInput {
     aim: (x, y, active) => core.touchAimStick(x, y, active),
     button: (bit, down) => core.touchButton(bit, down),
     activity: () => core.touchActivity(now()),
+    tap: (x, y) => core.touchTap(x, y),
+    clearTap: () => core.touchTap(null),
+    drive: (control, down) => core.touchDrive(control, down),
+    intent: (i) => core.touchIntent(i),
   };
 
   return {
@@ -210,6 +250,19 @@ export function createDomInput(options: DomInputOptions): GameInput {
     get relevant() {
       return core.relevant;
     },
+    get profile() {
+      return core.profile;
+    },
+    get pointer() {
+      return core.pointer;
+    },
+    get touchTarget() {
+      return core.touchTarget;
+    },
+    setProfile: (p) => core.setProfile(p),
+    setDriving: (on) => core.setDriving(on),
+    takeIntent: () => core.takeIntent(),
+    controls: () => core.controls(),
     touch,
     read(aimFrom?: { x: number; y: number }): InputFrame {
       return core.read(aimFrom);

@@ -1,0 +1,139 @@
+{
+ "job": "harbor_structures_a",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_harbor_warehouse",
+   "kind": "prop",
+   "name": "Warehouse",
+   "tags": [
+    "warehouse",
+    "harbor",
+    "structure",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "building",
+    "landmark",
+    "large",
+    "long",
+    "brick",
+    "corrugated",
+    "metal"
+   ],
+   "desc": "A long brick and corrugated metal warehouse, a structure prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_warehouse.webp",
+   "w": 640,
+   "h": 505,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 505,
+      "px": 320,
+      "py": 505
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.539,
+   "colors": [
+    "#7a8457",
+    "#b96539",
+    "#978a77",
+    "#575a57",
+    "#363938"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_structures_a#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_stacked_containers",
+   "kind": "prop",
+   "name": "Stacked Containers",
+   "tags": [
+    "stacked",
+    "containers",
+    "harbor",
+    "structure",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "green",
+    "blue",
+    "salty",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "Stacked steel shipping containers in red, blue and green, a structure prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_stacked_containers.webp",
+   "w": 559,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 559,
+      "h": 640,
+      "px": 280,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 9,
+   "hueShare": 0.312,
+   "colors": [
+    "#b74838",
+    "#768558",
+    "#384738",
+    "#682b27",
+    "#557489"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_structures_a#0",
+    "batch": "biome:harbor"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:53:15.811Z"
+}

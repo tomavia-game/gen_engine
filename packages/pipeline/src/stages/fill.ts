@@ -42,11 +42,12 @@ const fillTimeout = (run: Run) => {
 export function startEarlyFill(run: Run, brief: BriefOut, plan: string): { encounters: Promise<EncountersOut | null> } {
   const b = JSON.stringify(brief);
   const view = run.axes.view;
+  const open = !!run.open;
   return {
     encounters: optional(run, "encounters", () =>
       run.models.json<EncountersOut>({
-        role: "mid", label: "encounters", system: encountersSystem(view), user: encountersUser(b, plan),
-        schema: encountersSchema().json, schemaName: "encounters", effort: "low", maxTokens: 12000, timeoutMs: fillTimeout(run),
+        role: "mid", label: "encounters", system: encountersSystem(view, open), user: encountersUser(b, plan),
+        schema: encountersSchema(open).json, schemaName: "encounters", effort: "low", maxTokens: 12000, timeoutMs: fillTimeout(run),
       }),
     ),
   };
@@ -61,18 +62,26 @@ export function startEarlyFill(run: Run, brief: BriefOut, plan: string): { encou
 export async function stageTables(run: Run, brief: BriefOut, preview: GameSpec): Promise<TablesOut | null> {
   return optional(run, "tables", () =>
     run.models.json<TablesOut>({
-      role: "small", label: "tables", system: tablesSystem(run.axes.view), user: tablesUser(JSON.stringify(brief), digest(preview), openingFacts(preview)),
+      role: "small", label: "tables", system: tablesSystem(run.axes.view, !!run.open), user: tablesUser(JSON.stringify(brief), digest(preview), openingFacts(preview)),
       schema: tablesSchema().json, schemaName: "tables", effort: "low", maxTokens: 8000, timeoutMs: fillTimeout(run),
     }),
   );
 }
 
+/**
+ * The narrative normally takes 15 to 40 s. A call that hangs is cut here, not at the
+ * fill timeout, so the model layer's single retry still fits before the deadline: the
+ * fallback for a failed narrative is one template line per character, which is the
+ * weakest text a game can ship with.
+ */
+export const NARRATIVE_CAP_MS = 50_000;
+
 export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpec): Promise<NarrativeOut | null> {
   if (!preview.npcs.length) return { dialogues: [] };
   return optional(run, "narrative", () =>
     run.models.json<NarrativeOut>({
-      role: "mid", label: "narrative", system: narrativeSystem(run.axes.view), user: narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview)),
-      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: fillTimeout(run),
+      role: "mid", label: "narrative", system: narrativeSystem(run.axes.view, !!run.open), user: narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview)),
+      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS),
     }),
   );
 }
@@ -85,8 +94,8 @@ export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpe
 export async function stageRules(run: Run, brief: BriefOut, preview: GameSpec): Promise<SkeletonOut["rules"] | null> {
   const out = await optional(run, "rules", () =>
     run.models.json<Pick<SkeletonOut, "rules">>({
-      role: "mid", label: "rules", system: skeletonSystem(run.axes.view), user: rulesUser(JSON.stringify(brief), digest(preview)),
-      schema: pick(skeletonSchema(run.axes.view).json, ["rules"]), schemaName: "rules", effort: "low", maxTokens: 10000, timeoutMs: fillTimeout(run),
+      role: "mid", label: "rules", system: skeletonSystem(run.axes.view, !!run.open), user: rulesUser(JSON.stringify(brief), digest(preview)),
+      schema: pick(skeletonSchema(run.axes.view, !!run.open).json, ["rules"]), schemaName: "rules", effort: "low", maxTokens: 10000, timeoutMs: fillTimeout(run),
     }),
   );
   return out?.rules ?? null;

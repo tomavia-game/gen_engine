@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
-import type { GameSpec, ResolvedAssets, SimState, UiCommand, View } from "@gen/spec";
-import type { HudProps, HudStore, InputKind, InputSource } from "../contracts";
+import type { BuiltWorld, GameSpec, ResolvedAssets, SimState, UiCommand, View } from "@gen/spec";
+import type { HudProps, HudStore, InputKind, InputSource, SaveAccess } from "../contracts";
 import type { GameInput } from "../input/dom";
 import type { Notices } from "./notices";
 
@@ -27,6 +27,12 @@ export interface HudCtx {
   openHelp(): void;
   /** UI sound hook for the shell's audio (optional, no-op by default). */
   sound(name: "ui_move" | "ui_select" | "ui_back" | "blip"): void;
+  /** Open world: the built world (minimap and map), the camera heading and the save slot. */
+  world?: BuiltWorld;
+  camera?: HudProps["view"];
+  saves?: SaveAccess;
+  /** Open world: the 3D or 2D setting in the pause menu. */
+  graphics?: HudProps["graphics"];
 }
 
 export const HudContext = createContext<HudCtx | null>(null);

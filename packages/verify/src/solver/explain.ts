@@ -4,9 +4,11 @@
  * boss rime_warden is fought in summit"). A chain that comes back to a
  * requirement already on the stack is a circular dependency.
  */
+import type { Gate } from "@gen/spec";
 import type { Model, Source, ActionHome } from "./model";
 import type { Union } from "./search";
 import { objectiveTargets } from "./search";
+import { forEachActionList } from "../view";
 
 export interface Why {
   steps: string[];
@@ -89,8 +91,199 @@ export class Explainer {
         case "quest": return this.chain(`${label} quest ${gate.ref} done`, this.quest(gate.ref));
         case "boss": return this.chain(`${label} boss ${gate.ref} defeated`, this.boss(gate.ref));
         case "clear": return { steps: [`${label} the area cleared, and the player cannot deal damage`], cycle: false };
+        default: return this.openGate(gate, label);
       }
     });
+  }
+
+  /* ------------------------------------------------------- open world */
+
+  /** Tool, reputation and vehicle gates (and any gate a mission requires). */
+  private openGate(gate: Gate, label: string): Why | null {
+    switch (gate.kind) {
+      case "tool": return this.chain(`${label} a ${gate.ref} of tier ${gate.n}`, this.tool(gate.ref, gate.n));
+      case "rep": return this.rep(gate.ref, gate.n);
+      case "vehicle": return this.chain(`${label} a vehicle of kind ${gate.ref}`, this.vehicleKind(gate.ref));
+      default: return { steps: [`${label} ${gate.kind} ${gate.ref}, which the solver does not model`], cycle: false };
+    }
+  }
+
+  /** Whether a gate (without a gate id: a mission requirement) ever holds. */
+  private gateHolds(g: Gate): boolean {
+    const u = this.u;
+    switch (g.kind) {
+      case "items": return (u.items.get(g.ref) ?? 0) >= Math.max(1, g.n);
+      case "key": return (u.items.get(g.ref) ?? 0) > 0;
+      case "ability": return u.abilities.has(g.ref);
+      case "flag": return u.flags.has(g.ref);
+      case "quest": { const q = this.m.ix.quests.get(g.ref); return !!q && u.quests.get(g.ref) === q.stages.length; }
+      case "boss": return u.bosses.has(g.ref);
+      case "clear": return u.enemies.size > 0 || this.m.startCanDamage;
+      case "tool": return (u.tools.get(g.ref) ?? 0) >= Math.max(1, g.n);
+      case "rep": return (u.rep.get(g.ref) ?? this.m.open?.repStart.get(g.ref) ?? 0) >= g.n;
+      case "vehicle": return u.vehicleKinds.has(g.ref);
+    }
+  }
+
+  /** Explain a gate that has no gate id (a mission requirement). */
+  requirement(g: Gate): Why | null {
+    if (this.gateHolds(g)) return null;
+    const label = `it needs`;
+    switch (g.kind) {
+      case "key": case "items": return this.chain(`${label} ${Math.max(1, g.n)} × ${g.ref}`, this.item(g.ref, Math.max(1, g.n)));
+      case "ability": return this.chain(`${label} ability ${g.ref}`, this.ability(g.ref));
+      case "flag": return this.chain(`${label} flag ${g.ref}`, this.flag(g.ref));
+      case "quest": return this.chain(`${label} quest ${g.ref} done`, this.quest(g.ref));
+      case "boss": return this.chain(`${label} boss ${g.ref} defeated`, this.boss(g.ref));
+      case "clear": return { steps: [`${label} an area cleared, and the player cannot deal damage`], cycle: false };
+      default: return this.openGate(g, label);
+    }
+  }
+
+  tool(kind: string, tier: number): Why | null {
+    if ((this.u.tools.get(kind) ?? 0) >= tier) return null;
+    return this.guard(`tool:${kind}:${tier}`, `a ${kind} of tier ${tier}`, () => {
+      const items = [...(this.m.open?.tools ?? new Map())].filter(([, t]) => t.kind === kind && t.tier >= tier).map(([id]) => id);
+      if (!items.length) return { steps: [`no tool item is a ${kind} of tier ${tier} or better`], cycle: false };
+      const w = this.pick(items.map((id) => this.item(id, 1)));
+      return w ? this.chain(`a ${kind} of tier ${tier} is ${items.join(" or ")}`, w) : null;
+    });
+  }
+
+  rep(faction: string, n: number): Why | null {
+    const best = this.u.rep.get(faction) ?? this.m.open?.repStart.get(faction) ?? 0;
+    if (best >= n) return null;
+    return { steps: [`reputation with ${faction} must reach ${n}, but the mission rewards and add_rep actions on any path raise it to at most ${best}`], cycle: false };
+  }
+
+  vehicleKind(kind: string): Why | null {
+    if (this.u.vehicleKinds.has(kind)) return null;
+    const any = [...(this.m.open?.vehicles.values() ?? [])].filter((v) => v.kind === kind).map((v) => v.id);
+    if (!any.length) return { steps: [`no vehicle of kind ${kind} exists in the vehicles table`], cycle: false };
+    return { steps: [`no ${kind} (${any.join(", ")}) can be had: none is the start vehicle, given by give_vehicle or an ownership item, and none stands parked or in traffic where a player with hotwire could take it`], cycle: false };
+  }
+
+  recipe(id: string): Why | null {
+    const r = this.m.open?.recipes.get(id);
+    if (!r) return { steps: [`recipe ${id} does not exist`], cycle: false };
+    if (this.u.recipes.has(id)) return null;
+    return this.guard(`recipe:${id}`, `recipe ${id}`, () => {
+      if (!r.known && !this.learnable(id)) return { steps: [`recipe ${id} is not known and nothing teaches it (unlock_recipe or a blueprint)`], cycle: false };
+      if (r.station) {
+        const b = this.m.open!.blocks.get(r.station);
+        if (!b) return { steps: [`recipe ${id} needs station ${r.station}, which is not a block`], cycle: false };
+        const w = b.item ? this.item(b.item, 1) : { steps: [`station ${r.station} has no placing item`], cycle: false };
+        if (w) return this.chain(`recipe ${id} needs the station ${r.station} nearby`, w);
+      }
+      for (const x of r.inputs) {
+        const w = this.item(x.item, x.n);
+        if (w) return this.chain(`recipe ${id} needs ${x.n} × ${x.item}`, w);
+      }
+      if (!r.known) {
+        const w = this.learn(id);
+        if (w) return this.chain(`recipe ${id} must be learned first`, w);
+      }
+      return null;
+    });
+  }
+
+  private learnable(id: string): boolean {
+    let found = false;
+    forEachActionList(this.m.spec, (arr) => { if (arr.some((a) => a.do === "unlock_recipe" && a.ref === id)) found = true; });
+    return found || [...(this.m.open?.blueprints ?? new Map())].some(([, r]) => r === id);
+  }
+
+  private learn(id: string): Why | null {
+    const ways: (Why | null)[] = [];
+    forEachActionList(this.m.spec, (arr, path) => {
+      if (arr.some((a) => a.do === "unlock_recipe" && a.ref === id) && /^(rules|dialogues|quests)\[/.test(path)) {
+        ways.push(this.chain(`it is taught at ${path}`, this.homeOfPath(path)));
+      }
+    });
+    for (const [item, r] of this.m.open?.blueprints ?? new Map()) if (r === id) ways.push(this.item(item, 1));
+    return ways.length ? this.pick(ways) : null;
+  }
+
+  private homeOfPath(path: string): Why | null {
+    const m = /^quests\[(\d+)\]/.exec(path);
+    if (m) return this.quest(this.m.spec.quests[Number(m[1])]!.id);
+    const r = /^rules\[(\d+)\]/.exec(path);
+    if (r) return this.rule(Number(r[1]));
+    return null;
+  }
+
+  mine(block: string): Why | null {
+    const mine = this.m.open?.mines.find((x) => x.block === block);
+    if (!mine || this.u.mines.has(block)) return null;
+    return this.guard(`mine:${block}`, `block ${block}`, () => {
+      if (!mine.regions.length) return { steps: [`block ${block} grows in no district`], cycle: false };
+      if (!mine.regions.some((r) => this.u.regions.has(r))) {
+        return this.chain(`block ${block} grows in ${mine.regions.join(", ")}`, this.pick(mine.regions.map((r) => this.region(r))));
+      }
+      if (mine.tier > 0) return this.chain(`block ${block} needs a ${mine.tool} of tier ${mine.tier}`, this.tool(mine.tool, mine.tier));
+      return null;
+    });
+  }
+
+  mission(qid: string): Why | null {
+    const info = this.m.open?.missions.get(qid);
+    if (!info) return null;
+    return this.guard(`mission:${qid}`, `mission ${qid}`, () => {
+      for (const g of info.mission.requires) {
+        const w = this.requirement(g);
+        if (w) return this.chain(`mission ${qid} is offered only once ${g.kind} ${g.ref}${g.kind === "tool" || g.kind === "rep" || g.kind === "items" ? ` ${g.n}` : ""} holds`, w);
+      }
+      const m = info.mission;
+      if (m.giver) {
+        const w = this.npc(m.giver);
+        if (w) return this.chain(`mission ${qid} is offered by ${m.giver}`, w);
+      } else if (m.at) {
+        const l = this.m.landmarkAt.get(m.at);
+        const w = l ? this.region(l.region) : { steps: [`landmark ${m.at} does not exist`], cycle: false };
+        if (w) return this.chain(`mission ${qid} is offered at ${m.at}`, w);
+      } else return { steps: [`mission ${qid} names no giver and no place`], cycle: false };
+      return null;
+    });
+  }
+
+  /** The new objective types (see the search's openMet). */
+  private openObjective(o: { type: string; ref: string; to: string; n: number }): Why | null {
+    const om = this.m.open;
+    if (!om) return null;
+    const place = (id: string): Why | null => {
+      if (!id) return null;
+      const l = this.m.landmarkAt.get(id);
+      return l ? this.region(l.region) : { steps: [`landmark ${id} does not exist`], cycle: false };
+    };
+    const vehicle = (ref: string): Why | null => {
+      if (!ref) return this.u.vehicleKinds.size ? null : { steps: [`the player never has a vehicle: no start vehicle, give_vehicle or ownership item, and no hotwire to take one`], cycle: false };
+      const v = om.vehicles.get(ref);
+      return this.vehicleKind(v ? v.kind : ref);
+    };
+    switch (o.type) {
+      case "escape": return om.wanted || o.ref ? null : { steps: [`there is no wanted system to escape: open.wanted.faction names no law faction`], cycle: false };
+      case "gather": {
+        const mines = om.mines.filter((m) => m.drops.some((d) => d.item === o.ref));
+        if (!mines.length) return { steps: [`no natural block drops ${o.ref}`], cycle: false };
+        return this.pick(mines.map((m) => this.mine(m.block)));
+      }
+      case "craft": {
+        const rs = om.recipesFor.get(o.ref) ?? [];
+        if (!rs.length) return { steps: [`no recipe makes ${o.ref}`], cycle: false };
+        return this.pick(rs.map((r) => this.recipe(r.id)));
+      }
+      case "build": {
+        const b = om.blocks.get(o.ref);
+        return (b?.item ? this.item(b.item, 1) : null) ?? place(o.to);
+      }
+      case "escort": return this.npc(o.ref) ?? place(o.to);
+      case "race": return vehicle("") ?? place(o.ref) ?? place(o.to);
+      case "drive": return vehicle(o.ref) ?? place(o.to);
+      case "steal": return vehicle(o.ref) ?? place(o.to);
+      case "chase": case "destroy":
+        return this.m.startCanDamage || this.u.enemies.size ? null : { steps: [`the player cannot deal damage`], cycle: false };
+      default: return null;
+    }
   }
 
   item(id: string, n = 1): Why | null {
@@ -119,10 +312,13 @@ export class Explainer {
       case "item": return this.item(s.item, 1);
       case "behavior": return null;
       case "scatter": return this.pick(s.regions.map((r) => this.region(r)));
+      case "recipe": return this.recipe(s.recipe);
+      case "block": return this.mine(s.block);
+      case "reward": return this.quest(s.quest);
     }
   }
 
-  home(h: ActionHome | { type: "object"; object: string } | { type: "behavior" } | { type: "next"; quest: string } | { type: "auto" }): Why | null {
+  home(h: ActionHome | { type: "object"; object: string } | { type: "behavior" } | { type: "next"; quest: string } | { type: "auto" } | { type: "mission"; quest: string }): Why | null {
     switch (h.type) {
       case "rule": return this.rule(h.rule);
       case "dialogue": {
@@ -136,10 +332,11 @@ export class Explainer {
         const q = this.m.ix.quests.get(h.quest);
         if (!q) return null;
         const at = this.u.quests.get(h.quest);
-        const need = h.stage === undefined ? q.stages.length : h.stage + 1;
+        const need = h.stage === undefined ? q.stages.length : h.begin ? h.stage : h.stage + 1;
         if (at !== undefined && at >= need) return null;
         return this.quest(h.quest);
       }
+      case "mission": return this.mission(h.quest);
       case "object": return this.object(h.object);
       case "next": return this.quest(h.quest);
       case "auto": case "behavior": return null;
@@ -222,7 +419,7 @@ export class Explainer {
       case "choice": w = this.flag(o.ref); break;
       case "clear": w = this.region(o.ref); break;
       case "defend": w = this.object(o.ref); break;
-      default: break;
+      default: w = this.openObjective(o); break;
     }
     return this.chain(head, w ?? { steps: [`its target is reachable, but not while this stage is active (an earlier step uses up or locks what it needs)`], cycle: false });
   }
@@ -293,6 +490,9 @@ export function describeSource(s: Source): string {
     case "item": return `item ${s.item}`;
     case "behavior": return `a behaviour at ${s.path}`;
     case "scatter": return `the generator's scatter in ${s.regions.join(", ")}`;
+    case "recipe": return `recipe ${s.recipe}`;
+    case "block": return `mining ${s.block}`;
+    case "reward": return `mission ${s.quest}'s reward`;
   }
 }
 

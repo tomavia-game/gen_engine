@@ -1,0 +1,6806 @@
+{
+ "prompt": "an open-world desert border town where you are a smuggler with a pickup truck, run contraband past the sheriff's patrols, buy guns from a scrapyard dealer and finally storm the cartel boss's ranch",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:14:35.371Z",
+ "intake": {
+  "ok": true,
+  "summary": "A desert border town open world where you run contraband in a pickup truck past sheriff patrols, buy guns from a scrapyard dealer, and finally attack the cartel boss's ranch.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "city_sandbox",
+      "label": "City of crime",
+      "hint": "Roam a whole city: take jobs, steal cars, lose the police and take on the gangs."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "city_sandbox"
+   },
+   {
+    "id": "combat",
+    "text": "How should you fight the sheriffs and the cartel?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Truck and gun",
+      "hint": "Ram patrols with your truck and shoot from its window or door."
+     },
+     {
+      "id": "ranged",
+      "label": "Guns from range",
+      "hint": "Stay out of reach and shoot from a distance at every fight."
+     },
+     {
+      "id": "close",
+      "label": "Close and rough",
+      "hint": "Fights are up close with fists, knives and bats, and the truck is for escape."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "tone",
+    "text": "Should the desert feel more tense or more mysterious?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Pounding music, hot dangers and fights that test you."
+     },
+     {
+      "id": "mysterious",
+      "label": "Dusty and mysterious",
+      "hint": "Quiet roads, hidden smuggling routes and secrets to uncover."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and lonely",
+      "hint": "A quiet road story with a hopeful ending."
+     }
+    ],
+    "default": "intense"
+   }
+  ],
+  "cost": {
+   "usd": 0.0011,
+   "tokensIn": 8926,
+   "tokensOut": 1918,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "guns",
+   "crime",
+   "police",
+   "drugs"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "violence",
+   "guns",
+   "crime",
+   "police",
+   "drugs"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Dust Run",
+  "view": "top",
+  "regions": 5,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 9,
+  "dialogueNodes": 20,
+  "rules": 3,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 46,
+  "brief_extras": 5.7,
+  "encounters": 7.2,
+  "brief_open": 8.2,
+  "skeleton_logic": 11.2,
+  "skeleton_fighters": 11.2,
+  "skeleton_people": 14.1,
+  "skeleton_regions": 14.2,
+  "skeleton": 14.2,
+  "sandbox": 9.9,
+  "missions": 19.8,
+  "open_parts": 19.8,
+  "rules": 5.4,
+  "tables": 13.1,
+  "asset_match": 15.4,
+  "narrative": 15.7,
+  "comprehension": 2.4,
+  "verify_static": 1.7,
+  "repair_missions": 20.8,
+  "verify_full": 29.1,
+  "content_review": 2.2
+ },
+ "pipelineSeconds": 146.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "rule ledger_to_dez: waits on flag chose_sell_ledger_to_dez, which nothing sets; dropped",
+   "rule ledger_to_ana: waits on flag chose_give_ledger_to_ana, which nothing sets; dropped",
+   "text template: quests[4].stages[0].text: stage line from its objective",
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[2].stages[1].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 6,
+   "seeds": [
+    9153,
+    24991
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "soften: mission catch_the_courier stage 2: no timer and no fail conditions",
+    "simplify: mission catch_the_courier stage 2: chase became a drive to sheriffs_office",
+    "sure: the way from main_street to bone_flats is open (no flag gate fence_gap_open); the way from bone_flats to vega_ranch is open (no key gate ranch_gate_key)",
+    "sure: the way from main_street to bone_flats is open (no flag gate fence_gap_open); the way from bone_flats to vega_ranch is open (no key gate ranch_gate_key); world seed 24991"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.key_unused",
+    "item.unobtainable",
+    "open.plan_unsourced",
+    "playtest.open_mission_failed",
+    "playtest.open_mission_stuck",
+    "text.wordy",
+    "world.check"
+   ],
+   "runs": [
+    "first: 6.5s, playtests won/won/lost/won/won/softlock/softlock, fail: open.plan_unsourced Mission the_ledger_choice is planned from a start holding ranch_gate_key, which a gate asks for, but nothing a player does before it gives r | playtest.open_mission_failed Mission \"Catch the Cartel Courier\" (catch_the_courier, story, seed 1234) failed even after a retry, at Main Street (open at x 129.5, y 121), | playtest.open_mission_stuck Mission \"Burn the Cartel Stash\" (burn_the_stash, story, seed 1234) is stuck at Bone Flats (int_cartel_stash_house at x 9.2, y 4.5) on burn_t",
+    "seed: 5.4s, playtests won/won/lost/won/won/won/won, fail: open.plan_unsourced Mission the_ledger_choice is planned from a start holding ranch_gate_key, which a gate asks for, but nothing a player does before it gives r | playtest.open_mission_failed Mission \"Catch the Cartel Courier\" (catch_the_courier, story, seed 9153) failed even after a retry, at Main Street (open at x 142.5, y 138.5",
+    "soften: 3.9s, playtests won/won/softlock/won/won/won/won, fail: open.plan_unsourced Mission the_ledger_choice is planned from a start holding ranch_gate_key, which a gate asks for, but nothing a player does before it gives r | playtest.open_mission_stuck Mission \"Catch the Cartel Courier\" (catch_the_courier, story, seed 9153) is stuck at Main Street (open at x 148.1, y 139.2) on catch_the_cou",
+    "simplify: 6.9s, playtests won/won/won/won/won/won/won, fail: open.plan_unsourced Mission the_ledger_choice is planned from a start holding ranch_gate_key, which a gate asks for, but nothing a player does before it gives r",
+    "sure path: 2.8s, playtests won/won/won/won/won/softlock/softlock, fail: playtest.open_mission_stuck Mission \"Burn the Cartel Stash\" (burn_the_stash, story, seed 9153) is stuck at Main Street (open at x 68.5, y 133.7) on burn_the_stash stage | playtest.open_mission_stuck Mission \"Kill Silas Vega\" (storm_vega_ranch, finale, seed 9153) is stuck at Bone Flats (open at x 67.2, y 115.5) on storm_vega_ranch stage 1",
+    "sure path: 3.7s, playtests won/won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "soften",
+    "simplify",
+    "sure",
+    "sure"
+   ],
+   "cut": [
+    "mission catch_the_courier stage 2: no timer and no fail conditions",
+    "mission catch_the_courier stage 2: chase became a drive to sheriffs_office",
+    "the way from main_street to bone_flats is open (no flag gate fence_gap_open)",
+    "the way from bone_flats to vega_ranch is open (no key gate ranch_gate_key)"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 7,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "flag.unused quests[3].rewards[0]",
+   "flag.unused dialogues[2].nodes[2].choices[0].do[0]",
+   "flag.unused dialogues[2].nodes[2].choices[1].do[0]",
+   "item.unobtainable items[6]",
+   "item.key_unused items[3]",
+   "text.wordy quests[2].stages[1].text"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_layout_top_open",
+    "pass": true,
+    "note": "4 top_open regions (need 1)"
+   },
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_has_item_kind_vehicle",
+    "pass": true,
+    "note": "1 vehicle item (need 1)"
+   },
+   {
+    "id": "c_has_shop_3",
+    "pass": true,
+    "note": "2 shopkeepers (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_shielded",
+    "pass": true,
+    "note": "1 shielded enemy (need 1)"
+   },
+   {
+    "id": "c_min_quests_6",
+    "pass": true,
+    "note": "9 quests (need 6)"
+   },
+   {
+    "id": "c_boss_min_phases_silas_vega",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 0 lines rewritten by the model, 1 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "changed to make every mission playable: mission catch_the_courier stage 2: no timer and no fail conditions; mission catch_the_courier stage 2: chase became a drive to sheriffs_office; the way from main_street to bone_flats is open (no flag gate fence_gap_open); the way from bone_flats to vega_ranch is open (no key gate ranch_gate_key)",
+  "playtested: 6 story missions and the finale won by the bot",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[4].stages[0].text"
+  ],
+  "issuesAfter": [
+   "text.wordy quests[2].stages[1].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Silas Vega in Vega Ranch to end the cartel's hold on San Polvo.",
+     "firstStep": "Talk to Rosa at Rosa's Cantina.",
+     "where": "Rosa's Cantina",
+     "confusing": "Rosa calls the Dust Sedan a deputy's truck, and the quest marker says \"Steal the Deputy's Truck\" while she says to drive the sedan to Tio's Garage, so it is unclear which vehicle is the target and where it should be delivered."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "cost": {
+  "usd": 0.6016,
+  "tokensIn": 401982,
+  "tokensOut": 35546,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (6 full runs, steps seed > soften > simplify > sure > sure)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Dust Run",
+   "tagline": "Haul hot cargo past sheriff patrols, buy bigger guns, then storm Silas Vega's ranch.",
+   "synopsis": "You are Cal Reyna, a broke ex-trucker in a battered pickup, running contraband for Rosa to pay off a cartel debt. Haul crates past deputies, ram patrols, shake the heat at Tio's Garage and spend your pesos on guns. Then fight through Vega Ranch to defeat Silas Vega.",
+   "seed": 24991,
+   "view": "top",
+   "render": "3d",
+   "tone": "Gritty, sun-scorched and tense; a hunted smuggler's border town where every job",
+   "minutes": 25,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "police",
+    "drugs"
+   ]
+  },
+  "brief": {
+   "loop": "Take a job from Rosa, load hot cargo, drive and ram past patrols, shake the heat, then spend pesos on bigger guns.",
+   "fantasy": "You are a border smuggler with a battered pickup, outrunning the law and outgunning a cartel.",
+   "twist": "Every Contraband Crate in your truck bed is heat: the longer you haul it, the harder the sheriff hunts you.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "The world is an open border town of several districts joined into one map.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "Cal can take other people's vehicles, starting with a deputy's truck.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_vehicle",
+     "text": "Cal owns a pickup truck, Old Mule, parked at the Hideout.",
+     "check": "has_item_kind",
+     "ref": "vehicle",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_3",
+     "text": "Dez sells guns, ammo and armor at the Rattler Scrapyard for pesos.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_shielded",
+     "text": "Sheriff's patrols chase Cal with deputies, gunners and riot shields.",
+     "check": "uses_archetype",
+     "ref": "shielded",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "Five or more story missions lead from San Polvo to Vega Ranch.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_boss_min_phases_silas_vega",
+     "text": "Silas Vega fights in three phases at the end of Vega Ranch.",
+     "check": "boss_min_phases",
+     "ref": "silas_vega",
+     "n": 3
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "tense",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Cal Reyna",
+   "look": {
+    "tags": "lean man, dusty denim jacket, sweat-stained tan cowboy hat, red bandana, revolver on hip",
+    "asset": "chr_m_driver"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "fists",
+   "secondary": "revolver",
+   "special": "dynamite",
+   "items": [
+    {
+     "item": "pesos",
+     "n": 2
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "fists",
+    "name": "Fists",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "bare scarred knuckles, quick punch arc, dust puff",
+     "asset": "wpn_baseball_bat"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 1,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "revolver",
+    "name": "Revolver",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "worn six-shooter, dark steel, wooden grip, small brass bullet",
+     "asset": "wpn_revolver"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "revolver",
+    "mag": 2
+   },
+   {
+    "id": "pump_shotgun",
+    "name": "Pump Shotgun",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "pump shotgun, scratched black barrel, wood stock, orange pellets",
+     "asset": "wpn_shotgun"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 2,
+    "knockback": 3,
+    "element": "none",
+    "count": 5,
+    "spread": 28,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "shotgun_shells",
+    "mag": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "compact submachine gun, grey metal, long magazine, yellow tracers",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_rounds",
+    "mag": 4
+   },
+   {
+    "id": "dynamite",
+    "name": "Dynamite",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "bundle of red dynamite sticks, short lit fuse, orange blast",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 5,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "deputy",
+    "name": "Deputy",
+    "archetype": "chaser",
+    "look": {
+     "tags": "officer in tan shirt, brown hat, baton, badge, sunburnt",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pesos",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "polvo_county_sheriff"
+   },
+   {
+    "id": "cartel_bruiser",
+    "name": "Cartel Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge bald thug, black tank top, tattooed arms, gold chain",
+     "asset": "enm_m_biker"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pesos",
+      "chance": 0.5
+     },
+     {
+      "item": "medkit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "vega_cartel"
+   },
+   {
+    "id": "patrol_gunner",
+    "name": "Patrol Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "deputy in tan uniform, aviator shades, rifle, dusty boots",
+     "asset": "enm_m_mercenary"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pesos",
+      "chance": 0.5
+     },
+     {
+      "item": "shotgun_shells",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "polvo_county_sheriff"
+   },
+   {
+    "id": "riot_deputy",
+    "name": "Riot Deputy",
+    "archetype": "shielded",
+    "look": {
+     "tags": "deputy in dark helmet, large steel riot shield, baton, tan vest",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pesos",
+      "chance": 0.6
+     },
+     {
+      "item": "medkit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "polvo_county_sheriff"
+   },
+   {
+    "id": "cartel_gunman",
+    "name": "Cartel Gunman",
+    "archetype": "shooter",
+    "look": {
+     "tags": "man in black shirt, red bandana mask, pistol, straw hat",
+     "asset": "enm_m_gang_shooter"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pesos",
+      "chance": 0.5
+     },
+     {
+      "item": "shotgun_shells",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "vega_cartel"
+   },
+   {
+    "id": "rooftop_marksman",
+    "name": "Rooftop Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "hooded sniper, long rifle, red laser sight, grey scarf",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pesos",
+      "chance": 0.6
+     },
+     {
+      "item": "medkit",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "polvo_county_sheriff"
+   },
+   {
+    "id": "ranch_guard",
+    "name": "Ranch Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "ranch hand in leather vest, wide hat, long machete, scarred face",
+     "asset": "enm_goblin_scout"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pesos",
+      "chance": 0.6
+     },
+     {
+      "item": "medkit",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "vega_cartel"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "silas_vega",
+    "name": "Silas Vega",
+    "title": "Lord of the Bone Flats",
+    "look": {
+     "tags": "broad older man, white suit, black hat, gold rings, silver revolver, grey beard",
+     "scale": 1.4,
+     "asset": "bos_jailer_king"
+    },
+    "toughness": 3,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "cartel_gunman"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My shots hit where you stand. Keep running sideways to dodge them!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": "ranch_guard"
+       }
+      ],
+      "bark": "My Ranch Guards cover me. Beat them all to break my shield!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Enough! Run from the red beam, or it burns you down."
+     }
+    ],
+    "intro": "You burned my stash, Cal Reyna. Now you pay in blood. My men shoot where you stand, so keep moving!",
+    "defeat": "Silas Vega falls. The cartel is broken. Rosa's debt is paid and the Bone Flats are quiet.",
+    "drops": [
+     {
+      "item": "pesos",
+      "chance": 1
+     },
+     {
+      "item": "medkit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "rosa",
+    "name": "Rosa",
+    "role": "main quest giver",
+    "look": {
+     "tags": "middle-aged woman, black apron over red blouse, silver hoop earrings, dark braid, cantina rag on shoulder",
+     "asset": "npc_innkeeper"
+    },
+    "bible": {
+     "personality": "Hard, tired and shrewd. Runs the town's smuggling and owes Silas Vega. Wants him gone, but never shows fear.",
+     "voice": "Short flat sentences. Dry. Calls the player 'Reyna' or 'trucker'. Gives the job first, then a cold remark.",
+     "wants": "Silas Vega dead and her debt wiped, using Cal as her cheapest tool."
+    },
+    "dialogue": "rosa_talk",
+    "shop": [],
+    "region": "san_polvo",
+    "at": "rosas_cantina",
+    "faction": "rosas_runners"
+   },
+   {
+    "id": "dez",
+    "name": "Dez",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "stocky man, welding goggles on forehead, grease-black overalls, scarred forearms, cigarette stub",
+     "asset": "npc_mechanic"
+    },
+    "bible": {
+     "personality": "Greedy and cheerful. Sells guns to anyone with pesos, including the cartel. Loyal only to the till.",
+     "voice": "Fast, salesman patter. Calls the player 'amigo'. Names the price after the gun.",
+     "wants": "Steady money from both sides and no trouble in his yard."
+    },
+    "dialogue": "dez_talk",
+    "shop": [
+     {
+      "item": "pump_shotgun",
+      "price": 150
+     },
+     {
+      "item": "shotgun_shells",
+      "price": 20
+     },
+     {
+      "item": "submachine_gun",
+      "price": 400
+     },
+     {
+      "item": "dynamite",
+      "price": 60
+     },
+     {
+      "item": "kevlar_vest",
+      "price": 150
+     },
+     {
+      "item": "medkit",
+      "price": 20
+     },
+     {
+      "item": "smg_rounds",
+      "price": 20
+     }
+    ],
+    "region": "rattler_scrapyard",
+    "at": "dezs_scrapyard",
+    "faction": "rosas_runners"
+   },
+   {
+    "id": "ana_reyes",
+    "name": "Ana Reyes",
+    "role": "second quest giver",
+    "look": {
+     "tags": "young woman, torn tan deputy shirt, no badge, dark ponytail, dusty boots, bruised cheek",
+     "asset": "chr_m_courier"
+    },
+    "bible": {
+     "personality": "Honest and scared. Hides from her crooked sheriff. Brave once someone backs her up.",
+     "voice": "Quiet, clear and direct. Says 'Mr. Reyna' until she trusts him, then 'Cal'.",
+     "wants": "Reach safety, then expose the sheriff and the cartel using the Cartel Ledger."
+    },
+    "dialogue": "ana_talk",
+    "shop": [],
+    "region": "main_street",
+    "at": "water_tower",
+    "faction": "polvo_county_sheriff"
+   },
+   {
+    "id": "tio_beto",
+    "name": "Tio Beto",
+    "role": "garage owner",
+    "look": {
+     "tags": "old man, gray mustache, oil-stained work shirt, wrench in back pocket, flat straw hat",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Gruff, kind and patient. Fixes anything, asks no questions about cargo.",
+     "voice": "Slow and gravelly. Calls the player 'mijo'. Talks about the truck like a sick animal.",
+     "wants": "Keep Old Mule running and keep Cal out of a cell."
+    },
+    "dialogue": "tio_talk",
+    "shop": [
+     {
+      "item": "medkit",
+      "price": 20
+     },
+     {
+      "item": "kevlar_vest",
+      "price": 400
+     }
+    ],
+    "region": "san_polvo",
+    "at": "tios_garage",
+    "faction": "rosas_runners"
+   }
+  ],
+  "items": [
+   {
+    "id": "pesos",
+    "name": "Pesos",
+    "kind": "currency",
+    "look": {
+     "tags": "small roll of worn paper bills tied with string",
+     "asset": "itm_banknote_roll"
+    },
+    "desc": "Buys guns, ammo, armor and repairs. Spend them at Dez's Scrapyard or Tio's Garage.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "contraband_crate",
+    "name": "Contraband Crate",
+    "kind": "quest",
+    "look": {
+     "tags": "wooden crate, taped lid, red stencil marks, rope handles",
+     "asset": "itm_mysterious_box"
+    },
+    "desc": "Smuggled cargo. While it is in your truck bed, the sheriff hunts you harder. Deliver it to Rosa at Rosa's Cantina.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "cartel_ledger",
+    "name": "Cartel Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick black ledger book, cracked leather cover, rubber band",
+     "asset": "itm_magic_tome"
+    },
+    "desc": "Hand it to Ana Reyes for a Kevlar Vest and cleared heat, or sell it to Dez for the Submachine Gun.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ranch_gate_key",
+    "name": "Ranch Gate Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key, bull head handle, rust and brass",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the Ranch Gate in Vega Ranch. Found in the Bone Flats.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "medkit",
+    "name": "Medkit",
+    "kind": "consumable",
+    "look": {
+     "tags": "small white box, red cross, canvas strap",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores health when you are hurt. Buy from Dez's Scrapyard or Tio Beto at Tio's Garage.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "kevlar_vest",
+    "name": "Kevlar Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark gray body armor vest, scuffed straps, patched front",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Permanent armor that takes less damage from every attack. Sold by Dez and Tio Beto.",
+    "ref": "vest_armor",
+    "n": 0
+   },
+   {
+    "id": "old_mule",
+    "name": "Old Mule",
+    "kind": "vehicle",
+    "look": {
+     "tags": "rusty faded green pickup truck, dented bed, cracked windshield, dusty",
+     "asset": "itm_car_keys_plain"
+    },
+    "desc": "Your rusty pickup truck, parked at the Hideout. Drive it to haul crates and ram patrols.",
+    "ref": "old_mule",
+    "n": 0
+   },
+   {
+    "id": "shotgun_shells",
+    "name": "Shotgun Shells",
+    "kind": "ammo",
+    "look": {
+     "tags": "handful of red shotgun shells with brass bases",
+     "asset": "itm_shotgun_shells"
+    },
+    "desc": "Reloads the Pump Shotgun. Buy from Dez's Scrapyard for pesos.",
+    "ref": "pump_shotgun",
+    "n": 3
+   },
+   {
+    "id": "revolver",
+    "name": "Revolver",
+    "kind": "ammo",
+    "look": {
+     "tags": "six-shot revolver, worn wooden grip, blued steel",
+     "asset": "itm_teddy_bear"
+    },
+    "desc": "Bullets for the Revolver, your ranged gun for taking down patrols from a distance.",
+    "ref": "revolver",
+    "n": 2
+   },
+   {
+    "id": "pump_shotgun",
+    "name": "Pump Shotgun",
+    "kind": "weapon",
+    "look": {
+     "tags": "pump shotgun, scratched black barrel, wooden pump grip",
+     "asset": "itm_wooden_sword_2"
+    },
+    "desc": "Close-range gun that hits hard. Buy from Dez's Scrapyard for pesos.",
+    "ref": "pump_shotgun",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact submachine gun, black metal, long curved magazine",
+     "asset": "itm_ray_gun"
+    },
+    "desc": "Fires fast bursts at close range. Dez sells it, or the Cartel Ledger choice can win it.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "dynamite",
+    "name": "Dynamite",
+    "kind": "weapon",
+    "look": {
+     "tags": "bundle of red dynamite sticks, short fuse, twine",
+     "asset": "itm_short_bow"
+    },
+    "desc": "Thrown bomb that blows up enemies and stash piles. Buy from Dez's Scrapyard.",
+    "ref": "dynamite",
+    "n": 0
+   },
+   {
+    "id": "smg_rounds",
+    "name": "Smg Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "smg rounds box",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Ammo for the Submachine Gun. Buy from Dez's Scrapyard for pesos.",
+    "ref": "submachine_gun",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "vest_armor",
+    "name": "Kevlar Vest",
+    "desc": "You take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 1
+   },
+   {
+    "id": "toughness",
+    "name": "Thick Skin",
+    "desc": "Your maximum health goes up.",
+    "stat": "max_hp",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "hideout_safehouse",
+    "type": "safehouse",
+    "name": "Hideout Safehouse",
+    "look": {
+     "tags": "small adobe shack, rusty tin roof, blue door, cot and lantern inside",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "san_polvo",
+    "at": "the_hideout",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hideout_storage",
+    "type": "storage",
+    "name": "Hideout Crate",
+    "look": {
+     "tags": "battered wooden footlocker, iron latches, faded stencil letters",
+     "asset": "prop_storage_crate"
+    },
+    "region": "san_polvo",
+    "at": "the_hideout",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tios_garage_bay",
+    "type": "garage",
+    "name": "Tio's Garage",
+    "look": {
+     "tags": "corrugated metal garage, open bay, oil stains, tire stack, hand-painted sign",
+     "asset": "prop_garage_bay"
+    },
+    "region": "san_polvo",
+    "at": "tios_garage",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cantina_sign",
+    "type": "sign",
+    "name": "Cantina Sign",
+    "look": {
+     "tags": "weathered wooden signboard, red painted letters, hanging on chains",
+     "asset": "obj_sign_wood"
+    },
+    "region": "san_polvo",
+    "at": "rosas_cantina",
+    "item": "",
+    "flag": "",
+    "text": "Rosa's Cantina. Talk to Rosa for jobs. Tio's Garage clears your wanted level for pesos.",
+    "hidden": false
+   },
+   {
+    "id": "scrapyard_sign",
+    "type": "sign",
+    "name": "Scrapyard Sign",
+    "look": {
+     "tags": "rusted car door nailed to a post, white painted arrow",
+     "asset": "obj_sign_tech"
+    },
+    "region": "rattler_scrapyard",
+    "at": "dezs_scrapyard",
+    "item": "",
+    "flag": "",
+    "text": "Dez sells guns and ammo here. Cartel Bruisers rush in a straight line. Dodge them.",
+    "hidden": false
+   },
+   {
+    "id": "fence_door",
+    "type": "door",
+    "name": "Border Fence Gap",
+    "look": {
+     "tags": "cut chain-link fence, bent wire, sandy gap with torn barbed wire",
+     "asset": "obj_door_wood"
+    },
+    "region": "bone_flats",
+    "at": "border_fence",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stash_pile_a",
+    "type": "breakable",
+    "name": "Stash Pile",
+    "look": {
+     "tags": "stack of taped plastic bricks under a tan tarp, wooden pallet",
+     "asset": "obj_breakable_wood"
+    },
+    "region": "bone_flats",
+    "at": "cartel_stash_house",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stash_pile_b",
+    "type": "breakable",
+    "name": "Stash Pile",
+    "look": {
+     "tags": "stack of taped plastic bricks under a tan tarp, wooden pallet",
+     "asset": "obj_breakable_wood"
+    },
+    "region": "bone_flats",
+    "at": "cartel_stash_house",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stash_pile_c",
+    "type": "breakable",
+    "name": "Stash Pile",
+    "look": {
+     "tags": "stack of taped plastic bricks under a tan tarp, wooden pallet",
+     "asset": "obj_breakable_wood"
+    },
+    "region": "bone_flats",
+    "at": "cartel_stash_house",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ranch_gate_door",
+    "type": "door",
+    "name": "Ranch Gate",
+    "look": {
+     "tags": "heavy iron ranch gate, bull skull on top, rusted chains and padlock",
+     "asset": "obj_door_wood"
+    },
+    "region": "bone_flats",
+    "at": "border_fence",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ranch_portal",
+    "type": "portal",
+    "name": "Road to Vega Ranch",
+    "look": {
+     "tags": "dirt road through open ranch gate, fence posts both sides",
+     "asset": "obj_portal_wood"
+    },
+    "region": "bone_flats",
+    "at": "border_fence",
+    "item": "",
+    "flag": "",
+    "text": "vega_ranch",
+    "hidden": false
+   },
+   {
+    "id": "bull_pen_checkpoint",
+    "type": "checkpoint",
+    "name": "Bull Pen Camp",
+    "look": {
+     "tags": "hay bales around a small fire, wooden fence, water barrel",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "vega_ranch",
+    "at": "bull_pen",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "house_chest",
+    "type": "chest",
+    "name": "Ranch Medkit Chest",
+    "look": {
+     "tags": "dark wood chest with brass corners, red cross painted on lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "vega_ranch",
+    "at": "main_house",
+    "item": "medkit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "san_polvo",
+    "name": "San Polvo",
+    "biome": "village",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_hideout"
+     },
+     {
+      "beat": "npc",
+      "ref": "rosa"
+     },
+     {
+      "beat": "landmark",
+      "ref": "rosas_cantina"
+     },
+     {
+      "beat": "npc",
+      "ref": "tio_beto"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tios_garage"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "deputy",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "the_hideout",
+      "name": "The Hideout",
+      "tags": "low adobe shack, tin roof, rusty pickup parked out front, hanging lantern",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "rosas_cantina",
+      "name": "Rosa's Cantina",
+      "tags": "whitewashed adobe bar, red awning, neon beer sign, wooden porch with stools",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "tios_garage",
+      "name": "Tio's Garage",
+      "tags": "corrugated tin garage, open bay doors, stacked tires, oil drums, tow hook",
+      "poi": "garage"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rattler_scrapyard"
+     }
+    ],
+    "intro": "San Polvo: Rosa has a job for you. Deputies patrol the streets.",
+    "district": {
+     "style": "village",
+     "density": 2,
+     "traffic": 2,
+     "peds": 2,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "rattler_scrapyard",
+    "name": "Rattler Scrapyard",
+    "biome": "factory",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "rust_works",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "dezs_scrapyard"
+     },
+     {
+      "beat": "shop",
+      "ref": "dez"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crusher_pit"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "deputy",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "dezs_scrapyard",
+      "name": "Dez's Scrapyard",
+      "tags": "fenced yard of wrecked cars, welded gun rack shed, hand-painted sign, sodium lamp",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "id": "crusher_pit",
+      "name": "Crusher Pit",
+      "tags": "sunken pit with a rusted car crusher, scrap piles, oil stains, yellow steel gantry",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "san_polvo"
+     },
+     {
+      "to": "main_street"
+     }
+    ],
+    "intro": "Rattler Scrapyard: Dez sells guns here. Cartel Bruisers rush at you.",
+    "district": {
+     "style": "industrial",
+     "density": 3,
+     "traffic": 2,
+     "peds": 1,
+     "water": "none",
+     "safe": false,
+     "turf": "vega_cartel"
+    }
+   },
+   {
+    "id": "main_street",
+    "name": "Main Street",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "desert_gold",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sheriffs_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "ana_reyes"
+     },
+     {
+      "beat": "landmark",
+      "ref": "water_tower"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dry_gulch_race_start"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "deputy",
+      "weight": 2
+     },
+     {
+      "enemy": "patrol_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "riot_deputy",
+      "weight": 1.5,
+      "when": "night"
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 0.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sheriffs_office",
+      "name": "Sheriff's Office",
+      "tags": "squat stone station, tan walls, star sign, parked patrol cruisers, barred windows",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "id": "water_tower",
+      "name": "Water Tower",
+      "tags": "tall wooden water tank on steel legs, rust streaks, ladder, faded town name",
+      "poi": "tower"
+     },
+     {
+      "id": "dry_gulch_race_start",
+      "name": "Dry Gulch Race Start",
+      "tags": "dirt road starting line, checkered banner on posts, tire marks, painted barrels",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "rattler_scrapyard"
+     },
+     {
+      "to": "bone_flats"
+     }
+    ],
+    "intro": "Main Street: Patrol Gunners and Riot Deputies hold the sheriff's turf.",
+    "district": {
+     "style": "downtown",
+     "density": 4,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "bone_flats",
+    "name": "Bone Flats",
+    "biome": "desert",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "ashen_ruin",
+    "lighting": "day",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "border_fence"
+     },
+     {
+      "beat": "landmark",
+      "ref": "cartel_stash_house"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dead_cow_wells"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ranch_gate_key"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cartel_gunman",
+      "weight": 3
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "rooftop_marksman",
+      "weight": 1.5,
+      "when": "night"
+     },
+     {
+      "enemy": "patrol_gunner",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "border_fence",
+      "name": "Border Fence",
+      "tags": "long rusted wire fence, leaning posts, one torn gap, warning signs",
+      "poi": "landmark"
+     },
+     {
+      "id": "cartel_stash_house",
+      "name": "Cartel Stash House",
+      "tags": "flat-roofed concrete hut, boarded windows, stacked wrapped bundles, black truck",
+      "poi": "camp",
+      "interior": true
+     },
+     {
+      "id": "dead_cow_wells",
+      "name": "Dead Cow Wells",
+      "tags": "dry stone well, windmill with broken blades, bleached cattle skulls, cracked ground",
+      "poi": "clinic"
+     }
+    ],
+    "connections": [
+     {
+      "to": "main_street"
+     },
+     {
+      "to": "vega_ranch"
+     }
+    ],
+    "waves": {
+     "count": 3,
+     "seconds": 45
+    },
+    "intro": "Bone Flats: Cartel Gunmen guard the stash. Marksmen watch from above.",
+    "district": {
+     "style": "wasteland",
+     "density": 1,
+     "traffic": 1,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": "vega_cartel"
+    }
+   },
+   {
+    "id": "vega_ranch",
+    "name": "Vega Ranch",
+    "biome": "farm",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ranch_gate"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bull_pen"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "main_house"
+     },
+     {
+      "beat": "boss",
+      "ref": "silas_vega"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ranch_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "cartel_gunman",
+      "weight": 2
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 1.5
+     }
+    ],
+    "boss": "silas_vega",
+    "landmarks": [
+     {
+      "id": "ranch_gate",
+      "name": "Ranch Gate",
+      "tags": "tall iron gate, stone posts, bull skull emblem, chain and padlock"
+     },
+     {
+      "id": "bull_pen",
+      "name": "Bull Pen",
+      "tags": "dusty fenced corral, trampled dirt, hay bales, empty feed troughs"
+     },
+     {
+      "id": "main_house",
+      "name": "Main House",
+      "tags": "big white hacienda, red tile roof, arched porch, iron lanterns, tiled hall"
+     }
+    ],
+    "connections": [
+     {
+      "to": "bone_flats"
+     }
+    ],
+    "intro": "Vega Ranch: Ranch Guards hold each room. Silas Vega waits in the Main House."
+   }
+  ],
+  "start": "san_polvo",
+  "quests": [
+   {
+    "id": "wheels_of_your_own",
+    "title": "Steal the Deputy's Truck",
+    "desc": "Steal the Dust Sedan outside Rosa's Cantina in San Polvo and bring it to Tio's Garage. Rosa pays you and gives you a Revolver.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Dust Sedan at Rosa's Cantina",
+      "objective": {
+       "type": "steal",
+       "ref": "dust_sedan",
+       "to": "tios_garage",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "dust_sedan",
+        "n": 1,
+        "at": "rosas_cantina",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Talk to Rosa at Rosa's Cantina",
+      "objective": {
+       "type": "talk",
+       "ref": "rosa",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "revolver",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "rosas_runners",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "first_hot_load",
+    "title": "Haul the First Crate",
+    "desc": "Pick up a Contraband Crate at Dez's Scrapyard and drive it to Rosa's Cantina. Lose the sheriff on the way. Dez will sell you guns after.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Collect the Contraband Crate at Dez's Scrapyard",
+      "objective": {
+       "type": "collect",
+       "ref": "contraband_crate",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "contraband_crate",
+        "n": 1,
+        "at": "dezs_scrapyard",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Escape the Polvo County Sheriff",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Crate to Rosa at Rosa's Cantina",
+      "objective": {
+       "type": "deliver",
+       "ref": "contraband_crate",
+       "to": "rosa",
+       "n": 1
+      },
+      "then": [],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "add_rep",
+      "ref": "polvo_county_sheriff",
+      "n": -1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "rosas_runners",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "catch_the_courier",
+    "title": "Catch the Cartel Courier",
+    "desc": "Chase the Cartel Hauler from the Water Tower in Main Street and wreck it before it reaches the Sheriff's Office. You take the Cartel Ledger.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Water Tower in Main Street",
+      "objective": {
+       "type": "reach",
+       "ref": "water_tower",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Drive to Sheriff's Office on Main Street",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "sheriffs_office",
+       "n": 1
+      },
+      "then": [],
+      "begin": [],
+      "fail": []
+     },
+     {
+      "text": "Collect the Cartel Ledger from the wreck",
+      "objective": {
+       "type": "collect",
+       "ref": "cartel_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "cartel_ledger",
+        "n": 1,
+        "at": "water_tower",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pump_shotgun",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_hot_load",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "vega_cartel",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "deputy_on_the_run",
+    "title": "Escort Ana Reyes",
+    "desc": "Ana Reyes hides on Main Street. Take her to The Hideout alive. She opens the Border Fence to Bone Flats.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Take Ana Reyes to The Hideout",
+      "objective": {
+       "type": "escort",
+       "ref": "ana_reyes",
+       "to": "the_hideout",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "ana_reyes",
+        "n": 0
+       },
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "fence_gap_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "ana_reyes",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "catch_the_courier",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "polvo_county_sheriff",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "the_ledger_choice",
+    "title": "Decide the Ledger's Fate",
+    "desc": "Give the Cartel Ledger to Ana Reyes or sell it to Dez at Dez's Scrapyard. Ana gives a Kevlar Vest. Dez gives a Submachine Gun.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Ana Reyes at the Water Tower",
+      "objective": {
+       "type": "talk",
+       "ref": "ana_reyes",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "shotgun_shells",
+      "n": 4,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "ana_reyes",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "deputy_on_the_run",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "burn_the_stash",
+    "title": "Burn the Cartel Stash",
+    "desc": "Burn 3 stash piles at the Cartel Stash House in Bone Flats, then escape the cartel. You take the Ranch Gate Key.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Cartel Stash House in Bone Flats",
+      "objective": {
+       "type": "reach",
+       "ref": "cartel_stash_house",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Burn 3 stash piles at the Stash House",
+      "objective": {
+       "type": "destroy",
+       "ref": "stash_pile",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "cartel_gunman",
+        "n": 4,
+        "at": "cartel_stash_house",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the Vega Cartel",
+      "objective": {
+       "type": "escape",
+       "ref": "vega_cartel",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "rooftop_marksman",
+        "n": 1,
+        "at": "dead_cow_wells",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "ranch_gate_key",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "the_ledger_choice",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "vega_cartel",
+       "n": -3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "storm_vega_ranch",
+    "title": "Kill Silas Vega",
+    "desc": "Open the Ranch Gate, fight through Vega Ranch and defeat Silas Vega in the Main House.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Ranch Gate at Vega Ranch",
+      "objective": {
+       "type": "reach",
+       "ref": "ranch_gate",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Silas Vega in the Main House",
+      "objective": {
+       "type": "defeat",
+       "ref": "silas_vega",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Silas Vega in Vega Ranch. The cartel's hold on San Polvo is broken, and Rosa's debt is paid."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "rosa",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "burn_the_stash",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "rosas_runners",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "dry_gulch_sprint",
+    "title": "Dry Gulch Sprint",
+    "desc": "Race the Sidewinder from Dry Gulch Race Start through 6 checkpoints to the Water Tower. Pays pesos every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to the Water Tower on Main Street",
+      "objective": {
+       "type": "race",
+       "ref": "dry_gulch_race_start",
+       "to": "water_tower",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "sidewinder",
+        "n": 1,
+        "at": "dry_gulch_race_start",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "dry_gulch_race_start",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "scrapyard_bruisers",
+    "title": "Clear the Cartel Bruisers",
+    "desc": "Defeat 4 Cartel Bruisers at the Crusher Pit in Rattler Scrapyard. Pays pesos every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Cartel Bruisers at the Crusher Pit",
+      "objective": {
+       "type": "defeat",
+       "ref": "cartel_bruiser",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "cartel_bruiser",
+        "n": 4,
+        "at": "crusher_pit",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "crusher_pit",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "vega_cartel",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "rosa_talk",
+    "starts": [
+     {
+      "node": "after_finale",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "storm_vega_ranch",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ranch_step",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "burn_the_stash",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "stash_step",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "the_ledger_choice",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "courier_step",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "first_hot_load",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "rosa",
+      "text": "Steal the Dust Sedan and drive it to Tio's Garage in San Polvo. I pay in pesos and a Revolver. Don't get shot, Reyna.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first_b",
+      "who": "rosa",
+      "text": "The sedan is a deputy's truck. Take it near the Hideout. You owe me, trucker, so this is cheap work.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "crate_step",
+      "who": "rosa",
+      "text": "Find the Contraband Crate at Dez's Scrapyard and bring it to me. The sheriff hunts harder the longer you carry it. Pay is pesos.",
+      "emote": "neutral",
+      "next": "crate_b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "crate_b",
+      "who": "rosa",
+      "text": "Tio's Garage clears your heat. Don't dawdle, trucker.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "courier_step",
+      "who": "rosa",
+      "text": "Reach the Water Tower on Main Street. A cartel courier passes there. Chase him and take the Cartel Ledger. You get pesos and a way to hurt Vega.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "stash_step",
+      "who": "rosa",
+      "text": "Reach the Cartel Stash House in the Bone Flats. Burn all 3 stash piles, then lose the cartel. You get the Ranch Gate Key. Bring dynamite.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ranch_step",
+      "who": "rosa",
+      "text": "Reach the Ranch Gate in Vega Ranch. Use the Ranch Gate Key, fight through the guards and kill Silas Vega. My debt dies with him.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_finale",
+      "who": "rosa",
+      "text": "Vega is dead and my debt is gone. Drinks are free for you, Reyna.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "dez_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_dez",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "dez",
+      "text": "Amigo! Pump Shotgun: 1 blast hits hard up close. Shotgun Shells reload it. Submachine Gun fires fast, and Smg Rounds feed it.",
+      "emote": "happy",
+      "next": "first_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_dez",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first_b",
+      "who": "dez",
+      "text": "Dynamite is thrown and blows up crowds. Kevlar Vest makes you tougher for good. Medkit heals you. Pay in pesos, amigo, no credit.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "dez",
+      "text": "Guns, Shells, Dynamite, Kevlar Vest, Medkits, Smg Rounds. Bring pesos. Keep trouble out of my yard, amigo.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ana_talk",
+    "starts": [
+     {
+      "node": "done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "the_ledger_choice",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ledger",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "deputy_on_the_run",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ana_reyes",
+      "text": "Take Ana Reyes to the Hideout in San Polvo. The sheriff wants me quiet. I open the gap in the Border Fence for you. Please hurry, Mr. Reyna.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger",
+      "who": "ana_reyes",
+      "text": "Talk to Ana Reyes at the Water Tower to settle the Cartel Ledger. Give it to me for a Kevlar Vest and cleared heat. Or sell it to Dez.",
+      "emote": "neutral",
+      "next": "pick",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pick",
+      "who": "ana_reyes",
+      "text": "What will you do with the Ledger, Cal?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give it to Ana (get a Kevlar Vest and cleared heat)",
+        "next": "gave",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_give_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it to sell to Dez (get the Submachine Gun)",
+        "next": "sold",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_sell_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gave",
+      "who": "ana_reyes",
+      "text": "Thank you. This ends the sheriff. Rosa has your next job: the Cartel Stash House.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sold",
+      "who": "ana_reyes",
+      "text": "I hoped you'd choose otherwise. Go see Dez at Rattler Scrapyard for your gun.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done",
+      "who": "ana_reyes",
+      "text": "Rosa has your next job: burn the Cartel Stash in the Bone Flats. Stay alive, Cal.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tio_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tio",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tio_beto",
+      "text": "Mijo, I sell Medkits to heal you and Kevlar Vests for lasting armor. I fix Old Mule and wipe your heat for pesos.",
+      "emote": "neutral",
+      "next": "first_b",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tio",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first_b",
+      "who": "tio_beto",
+      "text": "Bring the truck in before she dies on you. I ask no questions about cargo.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tio_beto",
+      "text": "Medkits heal you, Vests give armor, and I clear your heat. Bring pesos, mijo.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "crate_heat",
+    "on": "timer",
+    "ref": "",
+    "n": 20,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "contraband_crate",
+      "op": "ge",
+      "n": 1
+     },
+     {
+      "test": "wanted",
+      "ref": "",
+      "op": "lt",
+      "n": 5
+     }
+    ],
+    "do": [
+     {
+      "do": "add_wanted",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The crate is hot. The sheriff hunts harder. Deliver it or lose the heat."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "crate_first_pickup",
+    "on": "item_collected",
+    "ref": "contraband_crate",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Every 20 seconds with a Contraband Crate adds a star. Deliver it to Rosa, or pay Tio's Garage to clear the heat."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "vega_enrage",
+    "on": "boss_phase",
+    "ref": "silas_vega",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Silas Vega is enraged. Keep moving and shoot back."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "old_mule",
+    "name": "Old Mule",
+    "kind": "car",
+    "look": {
+     "tags": "rust-brown pickup, dented tailgate, cracked sun-faded hood"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "san_polvo"
+    ],
+    "price": 0
+   },
+   {
+    "id": "dust_sedan",
+    "name": "Dust Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "tan four-door sedan, dusty windows, one missing hubcap"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [],
+    "price": 2
+   },
+   {
+    "id": "sidewinder",
+    "name": "Sidewinder",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low black coupe, orange flame decals, loud open exhaust"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "main_street",
+     "san_polvo"
+    ],
+    "price": 4
+   },
+   {
+    "id": "sheriff_cruiser",
+    "name": "Sheriff Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "white and tan cruiser, star on the door, red and blue light bar"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [
+     "san_polvo",
+     "main_street",
+     "rattler_scrapyard"
+    ],
+    "price": 0
+   },
+   {
+    "id": "cartel_hauler",
+    "name": "Cartel Hauler",
+    "kind": "heavy",
+    "look": {
+     "tags": "black box truck, bullet-scarred doors, bull skull on the grille"
+    },
+    "speed": 2,
+    "handling": 1,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "rattler_scrapyard",
+     "bone_flats"
+    ],
+    "price": 0
+   },
+   {
+    "id": "border_dirt_bike",
+    "name": "Border Dirt Bike",
+    "kind": "bike",
+    "look": {
+     "tags": "red dirt bike, knobby tires, mud-caked frame"
+    },
+    "speed": 4,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "san_polvo",
+     "bone_flats",
+     "rattler_scrapyard"
+    ],
+    "price": 2
+   }
+  ],
+  "factions": [
+   {
+    "id": "polvo_county_sheriff",
+    "name": "Polvo County Sheriff",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "deputy",
+     "patrol_gunner",
+     "riot_deputy",
+     "rooftop_marksman"
+    ],
+    "vehicles": [
+     "sheriff_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "deputy",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "deputy",
+      "vehicle": "sheriff_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "patrol_gunner",
+      "vehicle": "sheriff_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_deputy",
+      "vehicle": "sheriff_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "vega_cartel",
+    "name": "Vega Cartel",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "cartel_bruiser",
+     "cartel_gunman",
+     "rooftop_marksman",
+     "ranch_guard"
+    ],
+    "vehicles": [
+     "cartel_hauler"
+    ],
+    "turf": [
+     "rattler_scrapyard",
+     "bone_flats"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "rosas_runners"
+    ]
+   },
+   {
+    "id": "rosas_runners",
+    "name": "Rosa's Runners",
+    "kind": "crew",
+    "color": "#8a3ad8",
+    "members": [],
+    "vehicles": [
+     "old_mule",
+     "dust_sedan"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "vega_cartel"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "dusty_farmhand",
+    "name": "Farmhand",
+    "look": {
+     "tags": "sunburnt man, straw hat, faded work shirt"
+    },
+    "regions": []
+   },
+   {
+    "id": "cantina_regular",
+    "name": "Cantina Regular",
+    "look": {
+     "tags": "woman in a red sun dress, wide hat, woven bag"
+    },
+    "regions": []
+   },
+   {
+    "id": "street_vendor",
+    "name": "Street Vendor",
+    "look": {
+     "tags": "older man, white apron, cart of peppers"
+    },
+    "regions": [
+     "san_polvo",
+     "main_street"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "the_hideout",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 10,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "polvo_county_sheriff",
+    "max": 4,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "old_mule",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "pesos",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "silas_vega",
+   "n": 0,
+   "text": "You defeated Silas Vega in Vega Ranch. The cartel's hold on San Polvo is broken, and Rosa's debt is paid."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Silas Vega's men dropped you at Vega Ranch. Stock up on Medkits from Dez and wear a Kevlar Vest before you go back in."
+  },
+  "text": {
+   "goal": "Defeat Silas Vega in Vega Ranch to end the cartel's hold on San Polvo.",
+   "intro": [
+    "Defeat Silas Vega in Vega Ranch to end the cartel's hold on San Polvo.",
+    "Start in San Polvo. Talk to Rosa at Rosa's Cantina.",
+    "Rosa owes Silas Vega, and she wants you to pay her debt in cargo."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Dust Run",
+   "tagline": "Run contraband past sheriff patrols in your pickup, buy guns, then storm the cartel's ranch.",
+   "tone": "Gritty, sun-scorched and tense; a hunted smuggler's border town where every job has a price.",
+   "minutes": 25,
+   "difficulty": "standard",
+   "fantasy": "You are a border smuggler with a battered pickup, outrunning the law and outgunning a cartel.",
+   "loop": "Take a job from Rosa, load hot cargo, drive and ram past patrols, shake the heat, then spend pesos on bigger guns.",
+   "twist": "Every Contraband Crate in your truck bed is heat: the longer you haul it, the harder the sheriff hunts you.",
+   "twistMechanics": "Rule: timer every 20 seconds, if has_item contraband_crate ge 1, add_wanted 1; delivering takes the crate; Tio's Garage clears wanted.",
+   "player": {
+    "name": "Cal Reyna",
+    "concept": "A broke ex-trucker running loads for Rosa to pay off a cartel debt he never chose.",
+    "lookTags": "lean man, dusty denim jacket, sweat-stained tan cowboy hat, red bandana, revolver on hip",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Fists",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Revolver",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    },
+    {
+     "name": "Pump Shotgun",
+     "kind": "ranged_shot",
+     "role": "found later"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later"
+    },
+    {
+     "name": "Dynamite",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Pesos",
+     "kind": "currency",
+     "purpose": "Buys guns, ammo, armor and repairs."
+    },
+    {
+     "name": "Contraband Crate",
+     "kind": "quest",
+     "purpose": "Cargo you smuggle; raises your wanted level while held."
+    },
+    {
+     "name": "Cartel Ledger",
+     "kind": "quest",
+     "purpose": "Taken from the courier; decides your choice."
+    },
+    {
+     "name": "Ranch Gate Key",
+     "kind": "key",
+     "purpose": "Opens the Ranch Gate to Vega Ranch."
+    },
+    {
+     "name": "Medkit",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "purpose": "Permanent armor; sold by Dez."
+    },
+    {
+     "name": "Old Mule",
+     "kind": "vehicle",
+     "purpose": "Your rusty starting pickup truck, parked at the Hideout."
+    },
+    {
+     "name": "Shotgun Shells",
+     "kind": "ammo",
+     "purpose": "Reloads the Pump Shotgun and other guns."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Rosa",
+     "role": "main quest giver",
+     "concept": "Cantina owner who runs the town's smuggling; she owes Silas Vega and wants him gone.",
+     "region": "San Polvo"
+    },
+    {
+     "name": "Dez",
+     "role": "shopkeeper",
+     "concept": "Scrapyard gun dealer who sells shotguns and dynamite; secretly sells to the cartel too.",
+     "region": "Rattler Scrapyard"
+    },
+    {
+     "name": "Ana Reyes",
+     "role": "second quest giver",
+     "concept": "Honest deputy hiding from her own crooked sheriff; she knows the gap in the Border Fence.",
+     "region": "Main Street"
+    },
+    {
+     "name": "Tio Beto",
+     "role": "garage owner",
+     "concept": "Old mechanic who repairs Old Mule and clears your heat for pesos; sells a fast car.",
+     "region": "San Polvo"
+    }
+   ],
+   "regions": [
+    {
+     "name": "San Polvo",
+     "biome": "village",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home streets: learn to drive, steal and lose one star; Rosa's first job.",
+     "gateIn": "",
+     "landmarks": [
+      "The Hideout",
+      "Rosa's Cantina",
+      "Tio's Garage"
+     ]
+    },
+    {
+     "name": "Rattler Scrapyard",
+     "biome": "factory",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Buy guns from Dez and load your first Contraband Crate; cartel bruisers lurk.",
+     "gateIn": "",
+     "landmarks": [
+      "Dez's Scrapyard",
+      "Crusher Pit"
+     ]
+    },
+    {
+     "name": "Main Street",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Sheriff's turf: escape two-star pursuits and chase the courier through traffic.",
+     "gateIn": "",
+     "landmarks": [
+      "Sheriff's Office",
+      "Water Tower",
+      "Dry Gulch Race Start"
+     ]
+    },
+    {
+     "name": "Bone Flats",
+     "biome": "desert",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Cartel land: burn 3 stash piles against the clock, then escape.",
+     "gateIn": "Flag fence_gap_open from escorting Ana Reyes",
+     "landmarks": [
+      "Border Fence",
+      "Cartel Stash House",
+      "Dead Cow Wells"
+     ]
+    },
+    {
+     "name": "Vega Ranch",
+     "biome": "farm",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight through ranch guards room by room to Silas Vega.",
+     "gateIn": "Ranch Gate Key",
+     "landmarks": [
+      "Ranch Gate",
+      "Bull Pen",
+      "Main House"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Deputy",
+     "archetype": "chaser",
+     "concept": "Tan-shirted officer who runs you down at one star and swings a baton.",
+     "region": "San Polvo"
+    },
+    {
+     "name": "Cartel Bruiser",
+     "archetype": "charger",
+     "concept": "Heavy thug who stamps, then rushes in a straight line; dodge into a wall.",
+     "region": "Rattler Scrapyard"
+    },
+    {
+     "name": "Patrol Gunner",
+     "archetype": "shooter",
+     "concept": "Deputy with a rifle who stops at range and fires after a tell.",
+     "region": "Main Street"
+    },
+    {
+     "name": "Riot Deputy",
+     "archetype": "shielded",
+     "concept": "Steel shield up front at four stars; flank him or hit after his swing.",
+     "region": "Main Street"
+    },
+    {
+     "name": "Cartel Gunman",
+     "archetype": "shooter",
+     "concept": "Pistol-armed cartel man guarding stash piles, keeping you pinned.",
+     "region": "Bone Flats"
+    },
+    {
+     "name": "Rooftop Marksman",
+     "archetype": "sniper",
+     "concept": "Red laser sight from water towers, then one heavy shot; close in fast.",
+     "region": "Bone Flats"
+    },
+    {
+     "name": "Ranch Guard",
+     "archetype": "guard",
+     "concept": "Machete-armed guard holding his post in ranch rooms until you step in.",
+     "region": "Vega Ranch"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Silas Vega",
+     "title": "Lord of the Bone Flats",
+     "concept": "The cartel boss in his Main House; tests dodging, flanking shields and fighting his summoned men.",
+     "phases": [
+      "aimed_burst, summon Cartel Gunman, sweep_melee",
+      "fan, dash_combo, shield_phase until his Ranch Guards fall",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Vega Ranch"
+    }
+   ],
+   "progression": "Missions give the Revolver, Dez's goodwill, the fence flag and the Ranch Gate Key; pesos buy shotgun, SMG, vest, fast car.",
+   "beats": [
+    "Rosa sends you to steal a deputy's truck; you earn the Revolver.",
+    "You haul your first crate from Dez's Scrapyard past Main Street patrols.",
+    "You chase a cartel courier and take the Cartel Ledger.",
+    "You escort Deputy Ana Reyes to the Hideout; she opens the Border Fence.",
+    "You burn the cartel stash in Bone Flats and take the Ranch Gate Key.",
+    "You storm Vega Ranch and kill Silas Vega in the Main House."
+   ],
+   "choice": "Give the Cartel Ledger to Ana for a Kevlar Vest and cleared heat, or sell it to Dez for the Submachine Gun.",
+   "checklist": [
+    {
+     "text": "The world is an open border town of several districts joined into one map.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "Cal can take other people's vehicles, starting with a deputy's truck.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "Cal owns a pickup truck, Old Mule, parked at the Hideout.",
+     "check": "has_item_kind",
+     "ref": "vehicle",
+     "n": 0
+    },
+    {
+     "text": "Dez sells guns, ammo and armor at the Rattler Scrapyard for pesos.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Sheriff's patrols chase Cal with deputies, gunners and riot shields.",
+     "check": "uses_archetype",
+     "ref": "shielded",
+     "n": 0
+    },
+    {
+     "text": "Five or more story missions lead from San Polvo to Vega Ranch.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "Silas Vega fights in three phases at the end of Vega Ranch.",
+     "check": "boss_min_phases",
+     "ref": "Silas Vega",
+     "n": 3
+    }
+   ],
+   "designNotes": [
+    "Every crate in your truck bed makes the sheriff hunt harder",
+    "Ram the patrol, then shoot from the cab",
+    "Tio's Garage wipes your heat, if you can pay"
+   ],
+   "titleCard": "Cal in his dusty hat leans from Old Mule's window with a revolver, red sirens behind, Vega Ranch burning on a sunset ridge."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Cal Reyna",
+    "lookTags": "lean man, dusty denim jacket, sweat-stained tan cowboy hat, red bandana, revolver on hip",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "fists",
+    "secondary": "revolver",
+    "special": "dynamite",
+    "startItems": [
+     {
+      "item": "pesos",
+      "n": 2
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "fists",
+     "name": "Fists",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 1,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "bare scarred knuckles, quick punch arc, dust puff"
+    },
+    {
+     "id": "revolver",
+     "name": "Revolver",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "revolver",
+     "mag": 2,
+     "lookTags": "worn six-shooter, dark steel, wooden grip, small brass bullet"
+    },
+    {
+     "id": "pump_shotgun",
+     "name": "Pump Shotgun",
+     "kind": "ranged_shot",
+     "damage": 4,
+     "speed": 2,
+     "range": 2,
+     "knockback": 3,
+     "element": "none",
+     "count": 5,
+     "spread": 28,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "shotgun_shells",
+     "mag": 2,
+     "lookTags": "pump shotgun, scratched black barrel, wood stock, orange pellets"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "smg_rounds",
+     "mag": 4,
+     "lookTags": "compact submachine gun, grey metal, long magazine, yellow tracers"
+    },
+    {
+     "id": "dynamite",
+     "name": "Dynamite",
+     "kind": "thrown_bomb",
+     "damage": 5,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "bundle of red dynamite sticks, short lit fuse, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "deputy",
+     "name": "Deputy",
+     "archetype": "chaser",
+     "lookTags": "officer in tan shirt, brown hat, baton, badge, sunburnt",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pesos",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "cartel_bruiser",
+     "name": "Cartel Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge bald thug, black tank top, tattooed arms, gold chain",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pesos",
+       "chance": 0.5
+      },
+      {
+       "item": "medkit",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "patrol_gunner",
+     "name": "Patrol Gunner",
+     "archetype": "shooter",
+     "lookTags": "deputy in tan uniform, aviator shades, rifle, dusty boots",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pesos",
+       "chance": 0.5
+      },
+      {
+       "item": "shotgun_shells",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "riot_deputy",
+     "name": "Riot Deputy",
+     "archetype": "shielded",
+     "lookTags": "deputy in dark helmet, large steel riot shield, baton, tan vest",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pesos",
+       "chance": 0.6
+      },
+      {
+       "item": "medkit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "cartel_gunman",
+     "name": "Cartel Gunman",
+     "archetype": "shooter",
+     "lookTags": "man in black shirt, red bandana mask, pistol, straw hat",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pesos",
+       "chance": 0.5
+      },
+      {
+       "item": "shotgun_shells",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "rooftop_marksman",
+     "name": "Rooftop Marksman",
+     "archetype": "sniper",
+     "lookTags": "hooded sniper, long rifle, red laser sight, grey scarf",
+     "toughness": 2,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pesos",
+       "chance": 0.6
+      },
+      {
+       "item": "medkit",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "ranch_guard",
+     "name": "Ranch Guard",
+     "archetype": "guard",
+     "lookTags": "ranch hand in leather vest, wide hat, long machete, scarred face",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pesos",
+       "chance": 0.6
+      },
+      {
+       "item": "medkit",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "silas_vega",
+     "name": "Silas Vega",
+     "title": "Lord of the Bone Flats",
+     "lookTags": "broad older man, white suit, black hat, gold rings, silver revolver, grey beard",
+     "toughness": 3,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.4
+    }
+   ],
+   "npcs": [
+    {
+     "id": "rosa",
+     "name": "Rosa",
+     "role": "main quest giver",
+     "lookTags": "middle-aged woman, black apron over red blouse, silver hoop earrings, dark braid, cantina rag on shoulder",
+     "personality": "Hard, tired and shrewd. Runs the town's smuggling and owes Silas Vega. Wants him gone, but never shows fear.",
+     "voice": "Short flat sentences. Dry. Calls the player 'Reyna' or 'trucker'. Gives the job first, then a cold remark.",
+     "wants": "Silas Vega dead and her debt wiped, using Cal as her cheapest tool.",
+     "region": "san_polvo",
+     "at": "rosas_cantina",
+     "shop": []
+    },
+    {
+     "id": "dez",
+     "name": "Dez",
+     "role": "shopkeeper",
+     "lookTags": "stocky man, welding goggles on forehead, grease-black overalls, scarred forearms, cigarette stub",
+     "personality": "Greedy and cheerful. Sells guns to anyone with pesos, including the cartel. Loyal only to the till.",
+     "voice": "Fast, salesman patter. Calls the player 'amigo'. Names the price after the gun.",
+     "wants": "Steady money from both sides and no trouble in his yard.",
+     "region": "rattler_scrapyard",
+     "at": "dezs_scrapyard",
+     "shop": [
+      {
+       "item": "pump_shotgun",
+       "price": 3
+      },
+      {
+       "item": "shotgun_shells",
+       "price": 1
+      },
+      {
+       "item": "submachine_gun",
+       "price": 4
+      },
+      {
+       "item": "dynamite",
+       "price": 2
+      },
+      {
+       "item": "kevlar_vest",
+       "price": 3
+      },
+      {
+       "item": "medkit",
+       "price": 1
+      },
+      {
+       "item": "smg_rounds",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "ana_reyes",
+     "name": "Ana Reyes",
+     "role": "second quest giver",
+     "lookTags": "young woman, torn tan deputy shirt, no badge, dark ponytail, dusty boots, bruised cheek",
+     "personality": "Honest and scared. Hides from her crooked sheriff. Brave once someone backs her up.",
+     "voice": "Quiet, clear and direct. Says 'Mr. Reyna' until she trusts him, then 'Cal'.",
+     "wants": "Reach safety, then expose the sheriff and the cartel using the Cartel Ledger.",
+     "region": "main_street",
+     "at": "water_tower",
+     "shop": []
+    },
+    {
+     "id": "tio_beto",
+     "name": "Tio Beto",
+     "role": "garage owner",
+     "lookTags": "old man, gray mustache, oil-stained work shirt, wrench in back pocket, flat straw hat",
+     "personality": "Gruff, kind and patient. Fixes anything, asks no questions about cargo.",
+     "voice": "Slow and gravelly. Calls the player 'mijo'. Talks about the truck like a sick animal.",
+     "wants": "Keep Old Mule running and keep Cal out of a cell.",
+     "region": "san_polvo",
+     "at": "tios_garage",
+     "shop": [
+      {
+       "item": "medkit",
+       "price": 1
+      },
+      {
+       "item": "kevlar_vest",
+       "price": 4
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "id": "pesos",
+     "name": "Pesos",
+     "kind": "currency",
+     "lookTags": "small roll of worn paper bills tied with string",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "contraband_crate",
+     "name": "Contraband Crate",
+     "kind": "quest",
+     "lookTags": "wooden crate, taped lid, red stencil marks, rope handles",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "cartel_ledger",
+     "name": "Cartel Ledger",
+     "kind": "quest",
+     "lookTags": "thick black ledger book, cracked leather cover, rubber band",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ranch_gate_key",
+     "name": "Ranch Gate Key",
+     "kind": "key",
+     "lookTags": "heavy iron key, bull head handle, rust and brass",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "medkit",
+     "name": "Medkit",
+     "kind": "consumable",
+     "lookTags": "small white box, red cross, canvas strap",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "kevlar_vest",
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "lookTags": "dark gray body armor vest, scuffed straps, patched front",
+     "ref": "vest_armor",
+     "n": 0
+    },
+    {
+     "id": "old_mule",
+     "name": "Old Mule",
+     "kind": "vehicle",
+     "lookTags": "rusty faded green pickup truck, dented bed, cracked windshield, dusty",
+     "ref": "old_mule",
+     "n": 0
+    },
+    {
+     "id": "shotgun_shells",
+     "name": "Shotgun Shells",
+     "kind": "ammo",
+     "lookTags": "handful of red shotgun shells with brass bases",
+     "ref": "pump_shotgun",
+     "n": 3
+    },
+    {
+     "id": "revolver",
+     "name": "Revolver",
+     "kind": "ammo",
+     "lookTags": "six-shot revolver, worn wooden grip, blued steel",
+     "ref": "revolver",
+     "n": 2
+    },
+    {
+     "id": "pump_shotgun",
+     "name": "Pump Shotgun",
+     "kind": "weapon",
+     "lookTags": "pump shotgun, scratched black barrel, wooden pump grip",
+     "ref": "pump_shotgun",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "compact submachine gun, black metal, long curved magazine",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "dynamite",
+     "name": "Dynamite",
+     "kind": "weapon",
+     "lookTags": "bundle of red dynamite sticks, short fuse, twine",
+     "ref": "dynamite",
+     "n": 0
+    },
+    {
+     "id": "smg_rounds",
+     "name": "Smg Rounds",
+     "kind": "ammo",
+     "lookTags": "smg rounds box",
+     "ref": "submachine_gun",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "vest_armor",
+     "name": "Kevlar Vest",
+     "desc": "You take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 1
+    },
+    {
+     "id": "toughness",
+     "name": "Thick Skin",
+     "desc": "Your maximum health goes up.",
+     "stat": "max_hp",
+     "amount": 15,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "hideout_safehouse",
+     "type": "safehouse",
+     "name": "Hideout Safehouse",
+     "lookTags": "small adobe shack, rusty tin roof, blue door, cot and lantern inside",
+     "region": "san_polvo",
+     "at": "the_hideout",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hideout_storage",
+     "type": "storage",
+     "name": "Hideout Crate",
+     "lookTags": "battered wooden footlocker, iron latches, faded stencil letters",
+     "region": "san_polvo",
+     "at": "the_hideout",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tios_garage_bay",
+     "type": "garage",
+     "name": "Tio's Garage",
+     "lookTags": "corrugated metal garage, open bay, oil stains, tire stack, hand-painted sign",
+     "region": "san_polvo",
+     "at": "tios_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cantina_sign",
+     "type": "sign",
+     "name": "Cantina Sign",
+     "lookTags": "weathered wooden signboard, red painted letters, hanging on chains",
+     "region": "san_polvo",
+     "at": "rosas_cantina",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Rosa's Cantina. Talk to Rosa for jobs. Tio's Garage clears your wanted level for pesos.",
+     "hidden": false
+    },
+    {
+     "id": "scrapyard_sign",
+     "type": "sign",
+     "name": "Scrapyard Sign",
+     "lookTags": "rusted car door nailed to a post, white painted arrow",
+     "region": "rattler_scrapyard",
+     "at": "dezs_scrapyard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Dez sells guns and ammo here. Cartel Bruisers rush in a straight line. Dodge them.",
+     "hidden": false
+    },
+    {
+     "id": "fence_door",
+     "type": "door",
+     "name": "Border Fence Gap",
+     "lookTags": "cut chain-link fence, bent wire, sandy gap with torn barbed wire",
+     "region": "bone_flats",
+     "at": "border_fence",
+     "gate": {
+      "kind": "flag",
+      "ref": "fence_gap_open",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stash_pile_a",
+     "type": "breakable",
+     "name": "Stash Pile",
+     "lookTags": "stack of taped plastic bricks under a tan tarp, wooden pallet",
+     "region": "bone_flats",
+     "at": "cartel_stash_house",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stash_pile_b",
+     "type": "breakable",
+     "name": "Stash Pile",
+     "lookTags": "stack of taped plastic bricks under a tan tarp, wooden pallet",
+     "region": "bone_flats",
+     "at": "cartel_stash_house",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stash_pile_c",
+     "type": "breakable",
+     "name": "Stash Pile",
+     "lookTags": "stack of taped plastic bricks under a tan tarp, wooden pallet",
+     "region": "bone_flats",
+     "at": "cartel_stash_house",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ranch_gate_door",
+     "type": "door",
+     "name": "Ranch Gate",
+     "lookTags": "heavy iron ranch gate, bull skull on top, rusted chains and padlock",
+     "region": "bone_flats",
+     "at": "border_fence",
+     "gate": {
+      "kind": "key",
+      "ref": "ranch_gate_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ranch_portal",
+     "type": "portal",
+     "name": "Road to Vega Ranch",
+     "lookTags": "dirt road through open ranch gate, fence posts both sides",
+     "region": "bone_flats",
+     "at": "border_fence",
+     "gate": {
+      "kind": "key",
+      "ref": "ranch_gate_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "vega_ranch",
+     "hidden": false
+    },
+    {
+     "id": "bull_pen_checkpoint",
+     "type": "checkpoint",
+     "name": "Bull Pen Camp",
+     "lookTags": "hay bales around a small fire, wooden fence, water barrel",
+     "region": "vega_ranch",
+     "at": "bull_pen",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "house_chest",
+     "type": "chest",
+     "name": "Ranch Medkit Chest",
+     "lookTags": "dark wood chest with brass corners, red cross painted on lid",
+     "region": "vega_ranch",
+     "at": "main_house",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "medkit",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "san_polvo",
+     "name": "San Polvo",
+     "biome": "village",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_hideout"
+      },
+      {
+       "beat": "npc",
+       "ref": "rosa"
+      },
+      {
+       "beat": "landmark",
+       "ref": "rosas_cantina"
+      },
+      {
+       "beat": "npc",
+       "ref": "tio_beto"
+      },
+      {
+       "beat": "landmark",
+       "ref": "tios_garage"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "the_hideout",
+       "name": "The Hideout",
+       "tags": "low adobe shack, tin roof, rusty pickup parked out front, hanging lantern",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "rosas_cantina",
+       "name": "Rosa's Cantina",
+       "tags": "whitewashed adobe bar, red awning, neon beer sign, wooden porch with stools",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "tios_garage",
+       "name": "Tio's Garage",
+       "tags": "corrugated tin garage, open bay doors, stacked tires, oil drums, tow hook",
+       "poi": "garage"
+      }
+     ],
+     "connections": [
+      {
+       "to": "rattler_scrapyard",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "San Polvo: Rosa has a job for you. Deputies patrol the streets."
+    },
+    {
+     "id": "rattler_scrapyard",
+     "name": "Rattler Scrapyard",
+     "biome": "factory",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "dezs_scrapyard"
+      },
+      {
+       "beat": "shop",
+       "ref": "dez"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crusher_pit"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "dezs_scrapyard",
+       "name": "Dez's Scrapyard",
+       "tags": "fenced yard of wrecked cars, welded gun rack shed, hand-painted sign, sodium lamp",
+       "poi": "armory",
+       "interior": true
+      },
+      {
+       "id": "crusher_pit",
+       "name": "Crusher Pit",
+       "tags": "sunken pit with a rusted car crusher, scrap piles, oil stains, yellow steel gantry",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "san_polvo",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "main_street",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Rattler Scrapyard: Dez sells guns here. Cartel Bruisers rush at you."
+    },
+    {
+     "id": "main_street",
+     "name": "Main Street",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "sheriffs_office"
+      },
+      {
+       "beat": "npc",
+       "ref": "ana_reyes"
+      },
+      {
+       "beat": "landmark",
+       "ref": "water_tower"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dry_gulch_race_start"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "sheriffs_office",
+       "name": "Sheriff's Office",
+       "tags": "squat stone station, tan walls, star sign, parked patrol cruisers, barred windows",
+       "poi": "station",
+       "interior": true
+      },
+      {
+       "id": "water_tower",
+       "name": "Water Tower",
+       "tags": "tall wooden water tank on steel legs, rust streaks, ladder, faded town name",
+       "poi": "tower"
+      },
+      {
+       "id": "dry_gulch_race_start",
+       "name": "Dry Gulch Race Start",
+       "tags": "dirt road starting line, checkered banner on posts, tire marks, painted barrels",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "rattler_scrapyard",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "bone_flats",
+       "gate": {
+        "kind": "flag",
+        "ref": "fence_gap_open",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Main Street: Patrol Gunners and Riot Deputies hold the sheriff's turf."
+    },
+    {
+     "id": "bone_flats",
+     "name": "Bone Flats",
+     "biome": "desert",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "day",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "border_fence"
+      },
+      {
+       "beat": "landmark",
+       "ref": "cartel_stash_house"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dead_cow_wells"
+      },
+      {
+       "beat": "treasure",
+       "ref": "ranch_gate_key"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "border_fence",
+       "name": "Border Fence",
+       "tags": "long rusted wire fence, leaning posts, one torn gap, warning signs",
+       "poi": "landmark"
+      },
+      {
+       "id": "cartel_stash_house",
+       "name": "Cartel Stash House",
+       "tags": "flat-roofed concrete hut, boarded windows, stacked wrapped bundles, black truck",
+       "poi": "camp",
+       "interior": true
+      },
+      {
+       "id": "dead_cow_wells",
+       "name": "Dead Cow Wells",
+       "tags": "dry stone well, windmill with broken blades, bleached cattle skulls, cracked ground",
+       "poi": "clinic"
+      }
+     ],
+     "connections": [
+      {
+       "to": "main_street",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "vega_ranch",
+       "gate": {
+        "kind": "key",
+        "ref": "ranch_gate_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Bone Flats: Cartel Gunmen guard the stash. Marksmen watch from above."
+    },
+    {
+     "id": "vega_ranch",
+     "name": "Vega Ranch",
+     "biome": "farm",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "ranch_gate"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bull_pen"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "main_house"
+      },
+      {
+       "beat": "boss",
+       "ref": "silas_vega"
+      }
+     ],
+     "boss": "silas_vega",
+     "landmarks": [
+      {
+       "id": "ranch_gate",
+       "name": "Ranch Gate",
+       "tags": "tall iron gate, stone posts, bull skull emblem, chain and padlock"
+      },
+      {
+       "id": "bull_pen",
+       "name": "Bull Pen",
+       "tags": "dusty fenced corral, trampled dirt, hay bales, empty feed troughs"
+      },
+      {
+       "id": "main_house",
+       "name": "Main House",
+       "tags": "big white hacienda, red tile roof, arched porch, iron lanterns, tiled hall"
+      }
+     ],
+     "connections": [
+      {
+       "to": "bone_flats",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Vega Ranch: Ranch Guards hold each room. Silas Vega waits in the Main House."
+    }
+   ],
+   "start": "san_polvo",
+   "quests": [],
+   "rules": [
+    {
+     "id": "crate_heat",
+     "on": "timer",
+     "ref": "",
+     "n": 20,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "contraband_crate",
+       "op": "ge",
+       "n": 1
+      },
+      {
+       "test": "wanted",
+       "ref": "",
+       "op": "lt",
+       "n": 5
+      }
+     ],
+     "do": [
+      {
+       "do": "add_wanted",
+       "ref": "",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The crate is hot. The sheriff hunts harder. Deliver it or lose the heat."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "crate_first_pickup",
+     "on": "item_collected",
+     "ref": "contraband_crate",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Every 20 seconds with a Contraband Crate adds a star. Deliver it to Rosa, or pay Tio's Garage to clear the heat."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_to_ana",
+     "on": "flag_set",
+     "ref": "chose_give_ledger_to_ana",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "kevlar_vest",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "clear_wanted",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Ana took the Ledger. You got a Kevlar Vest and your heat is cleared."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ledger_to_dez",
+     "on": "flag_set",
+     "ref": "chose_sell_ledger_to_dez",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "submachine_gun",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "give_item",
+       "ref": "smg_rounds",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Dez paid in guns. You got the Submachine Gun and rounds."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "vega_enrage",
+     "on": "boss_phase",
+     "ref": "silas_vega",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Silas Vega is enraged. Keep moving and shoot back."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "pesos",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "silas_vega",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "rosa_talk",
+     "npc": "rosa",
+     "starts": [
+      {
+       "node": "after_finale",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "storm_vega_ranch",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ranch_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "burn_the_stash",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "stash_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "the_ledger_choice",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "courier_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "first_hot_load",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "crate_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "wheels_of_your_own",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "rosa",
+       "text": "Steal the Dust Sedan and drive it to Tio's Garage in San Polvo. I pay in pesos and a Revolver. Don't get shot, Reyna.",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first_b",
+       "who": "rosa",
+       "text": "The sedan is a deputy's truck. Take it near the Hideout. You owe me, trucker, so this is cheap work.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "crate_step",
+       "who": "rosa",
+       "text": "Find the Contraband Crate at Dez's Scrapyard and bring it to me. The sheriff hunts harder the longer you carry it. Pay is pesos.",
+       "emote": "neutral",
+       "next": "crate_b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "crate_b",
+       "who": "rosa",
+       "text": "Tio's Garage clears your heat. Don't dawdle, trucker.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "courier_step",
+       "who": "rosa",
+       "text": "Reach the Water Tower on Main Street. A cartel courier passes there. Chase him and take the Cartel Ledger. You get pesos and a way to hurt Vega.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "stash_step",
+       "who": "rosa",
+       "text": "Reach the Cartel Stash House in the Bone Flats. Burn all 3 stash piles, then lose the cartel. You get the Ranch Gate Key. Bring dynamite.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ranch_step",
+       "who": "rosa",
+       "text": "Reach the Ranch Gate in Vega Ranch. Use the Ranch Gate Key, fight through the guards and kill Silas Vega. My debt dies with him.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_finale",
+       "who": "rosa",
+       "text": "Vega is dead and my debt is gone. Drinks are free for you, Reyna.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "dez_talk",
+     "npc": "dez",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_dez",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "dez",
+       "text": "Amigo! Pump Shotgun: 1 blast hits hard up close. Shotgun Shells reload it. Submachine Gun fires fast, and Smg Rounds feed it.",
+       "emote": "happy",
+       "next": "first_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_dez",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first_b",
+       "who": "dez",
+       "text": "Dynamite is thrown and blows up crowds. Kevlar Vest makes you tougher for good. Medkit heals you. Pay in pesos, amigo, no credit.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "dez",
+       "text": "Guns, Shells, Dynamite, Kevlar Vest, Medkits, Smg Rounds. Bring pesos. Keep trouble out of my yard, amigo.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ana_talk",
+     "npc": "ana_reyes",
+     "starts": [
+      {
+       "node": "done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "the_ledger_choice",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ledger",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "deputy_on_the_run",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "ana_reyes",
+       "text": "Take Ana Reyes to the Hideout in San Polvo. The sheriff wants me quiet. I open the gap in the Border Fence for you. Please hurry, Mr. Reyna.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ledger",
+       "who": "ana_reyes",
+       "text": "Talk to Ana Reyes at the Water Tower to settle the Cartel Ledger. Give it to me for a Kevlar Vest and cleared heat. Or sell it to Dez.",
+       "emote": "neutral",
+       "next": "pick",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pick",
+       "who": "ana_reyes",
+       "text": "What will you do with the Ledger, Cal?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give it to Ana (get a Kevlar Vest and cleared heat)",
+         "next": "gave",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_give_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep it to sell to Dez (get the Submachine Gun)",
+         "next": "sold",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_sell_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "gave",
+       "who": "ana_reyes",
+       "text": "Thank you. This ends the sheriff. Rosa has your next job: the Cartel Stash House.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sold",
+       "who": "ana_reyes",
+       "text": "I hoped you'd choose otherwise. Go see Dez at Rattler Scrapyard for your gun.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "done",
+       "who": "ana_reyes",
+       "text": "Rosa has your next job: burn the Cartel Stash in the Bone Flats. Stay alive, Cal.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tio_talk",
+     "npc": "tio_beto",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tio",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tio_beto",
+       "text": "Mijo, I sell Medkits to heal you and Kevlar Vests for lasting armor. I fix Old Mule and wipe your heat for pesos.",
+       "emote": "neutral",
+       "next": "first_b",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tio",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first_b",
+       "who": "tio_beto",
+       "text": "Bring the truck in before she dies on you. I ask no questions about cargo.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "tio_beto",
+       "text": "Medkits heal you, Vests give armor, and I clear your heat. Bring pesos, mijo.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "silas_vega",
+     "intro": "You burned my stash, Cal Reyna. Now you pay in blood. My men shoot where you stand, so keep moving!",
+     "defeat": "Silas Vega falls. The cartel is broken. Rosa's debt is paid and the Bone Flats are quiet.",
+     "drops": [
+      {
+       "item": "pesos",
+       "chance": 1
+      },
+      {
+       "item": "medkit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My shots hit where you stand. Keep running sideways to dodge them!",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "cartel_gunman"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My Ranch Guards cover me. Beat them all to break my shield!",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": "ranch_guard"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Enough! Run from the red beam, or it burns you down.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "san_polvo",
+     "enemies": [
+      {
+       "enemy": "deputy",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "rattler_scrapyard",
+     "enemies": [
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "deputy",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "main_street",
+     "enemies": [
+      {
+       "enemy": "deputy",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_gunner",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_deputy",
+       "weight": 1.5,
+       "when": "night"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 0.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "bone_flats",
+     "enemies": [
+      {
+       "enemy": "cartel_gunman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "rooftop_marksman",
+       "weight": 1.5,
+       "when": "night"
+      },
+      {
+       "enemy": "patrol_gunner",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 3,
+     "waveSeconds": 45
+    },
+    {
+     "region": "vega_ranch",
+     "enemies": [
+      {
+       "enemy": "ranch_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_gunman",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 1.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Silas Vega in Vega Ranch to end the cartel's hold on San Polvo.",
+   "tagline": "Haul hot cargo past sheriff patrols, buy bigger guns, then storm Silas Vega's ranch.",
+   "synopsis": "You are Cal Reyna, a broke ex-trucker in a battered pickup, running contraband for Rosa to pay off a cartel debt. Haul crates past deputies, ram patrols, shake the heat at Tio's Garage and spend your pesos on guns. Then fight through Vega Ranch to defeat Silas Vega.",
+   "intro": [
+    "Defeat Silas Vega in Vega Ranch to end the cartel's hold on San Polvo.",
+    "Start in San Polvo. Talk to Rosa at Rosa's Cantina.",
+    "Rosa owes Silas Vega, and she wants you to pay her debt in cargo."
+   ],
+   "items": [
+    {
+     "id": "pesos",
+     "desc": "Buys guns, ammo, armor and repairs. Spend them at Dez's Scrapyard or Tio's Garage."
+    },
+    {
+     "id": "contraband_crate",
+     "desc": "Smuggled cargo. While it is in your truck bed, the sheriff hunts you harder. Deliver it to Rosa at Rosa's Cantina."
+    },
+    {
+     "id": "cartel_ledger",
+     "desc": "Hand it to Ana Reyes for a Kevlar Vest and cleared heat, or sell it to Dez for the Submachine Gun."
+    },
+    {
+     "id": "ranch_gate_key",
+     "desc": "Opens the Ranch Gate in Vega Ranch. Found in the Bone Flats."
+    },
+    {
+     "id": "medkit",
+     "desc": "Restores health when you are hurt. Buy from Dez's Scrapyard or Tio Beto at Tio's Garage."
+    },
+    {
+     "id": "kevlar_vest",
+     "desc": "Permanent armor that takes less damage from every attack. Sold by Dez and Tio Beto."
+    },
+    {
+     "id": "old_mule",
+     "desc": "Your rusty pickup truck, parked at the Hideout. Drive it to haul crates and ram patrols."
+    },
+    {
+     "id": "shotgun_shells",
+     "desc": "Reloads the Pump Shotgun. Buy from Dez's Scrapyard for pesos."
+    },
+    {
+     "id": "revolver",
+     "desc": "Bullets for the Revolver, your ranged gun for taking down patrols from a distance."
+    },
+    {
+     "id": "pump_shotgun",
+     "desc": "Close-range gun that hits hard. Buy from Dez's Scrapyard for pesos."
+    },
+    {
+     "id": "submachine_gun",
+     "desc": "Fires fast bursts at close range. Dez sells it, or the Cartel Ledger choice can win it."
+    },
+    {
+     "id": "dynamite",
+     "desc": "Thrown bomb that blows up enemies and stash piles. Buy from Dez's Scrapyard."
+    },
+    {
+     "id": "smg_rounds",
+     "desc": "Ammo for the Submachine Gun. Buy from Dez's Scrapyard for pesos."
+    }
+   ],
+   "winText": "You defeated Silas Vega in Vega Ranch. The cartel's hold on San Polvo is broken, and Rosa's debt is paid.",
+   "loseText": "Silas Vega's men dropped you at Vega Ranch. Stock up on Medkits from Dez and wear a Kevlar Vest before you go back in.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "tense",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "san_polvo",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "rattler_scrapyard",
+     "palette": "rust_works"
+    },
+    {
+     "region": "main_street",
+     "palette": "desert_gold"
+    },
+    {
+     "region": "bone_flats",
+     "palette": "ashen_ruin"
+    },
+    {
+     "region": "vega_ranch",
+     "palette": "ember_dusk"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "the_hideout",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 10,
+    "nights": 1,
+    "law": "polvo_county_sheriff",
+    "maxStars": 4,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "old_mule",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Old Mule",
+      "kind": "car"
+     },
+     {
+      "name": "Dust Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Sidewinder",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Sheriff Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Cartel Hauler",
+      "kind": "heavy"
+     },
+     {
+      "name": "Border Dirt Bike",
+      "kind": "bike"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Polvo County Sheriff",
+      "kind": "law"
+     },
+     {
+      "name": "Vega Cartel",
+      "kind": "gang"
+     },
+     {
+      "name": "Rosa's Runners",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "san_polvo",
+      "style": "village",
+      "density": 2,
+      "traffic": 2,
+      "peds": 2,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "rattler_scrapyard",
+      "style": "industrial",
+      "density": 3,
+      "traffic": 2,
+      "peds": 1,
+      "water": "none",
+      "safe": false,
+      "turf": "vega_cartel"
+     },
+     {
+      "region": "main_street",
+      "style": "downtown",
+      "density": 4,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "bone_flats",
+      "style": "wasteland",
+      "density": 1,
+      "traffic": 1,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": "vega_cartel"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "the_hideout",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "rosas_cantina",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "tios_garage",
+      "poi": "garage",
+      "interior": false
+     },
+     {
+      "landmark": "dezs_scrapyard",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "landmark": "crusher_pit",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "sheriffs_office",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "landmark": "water_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "dry_gulch_race_start",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "border_fence",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "cartel_stash_house",
+      "poi": "camp",
+      "interior": true
+     },
+     {
+      "landmark": "dead_cow_wells",
+      "poi": "clinic",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "old_mule",
+      "name": "Old Mule",
+      "kind": "car",
+      "lookTags": "rust-brown pickup, dented tailgate, cracked sun-faded hood",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "san_polvo"
+      ]
+     },
+     {
+      "id": "dust_sedan",
+      "name": "Dust Sedan",
+      "kind": "car",
+      "lookTags": "tan four-door sedan, dusty windows, one missing hubcap",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "sidewinder",
+      "name": "Sidewinder",
+      "kind": "fast_car",
+      "lookTags": "low black coupe, orange flame decals, loud open exhaust",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "main_street",
+       "san_polvo"
+      ]
+     },
+     {
+      "id": "sheriff_cruiser",
+      "name": "Sheriff Cruiser",
+      "kind": "car",
+      "lookTags": "white and tan cruiser, star on the door, red and blue light bar",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": [
+       "san_polvo",
+       "main_street",
+       "rattler_scrapyard"
+      ]
+     },
+     {
+      "id": "cartel_hauler",
+      "name": "Cartel Hauler",
+      "kind": "heavy",
+      "lookTags": "black box truck, bullet-scarred doors, bull skull on the grille",
+      "speed": 2,
+      "handling": 1,
+      "toughness": 5,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "rattler_scrapyard",
+       "bone_flats"
+      ]
+     },
+     {
+      "id": "border_dirt_bike",
+      "name": "Border Dirt Bike",
+      "kind": "bike",
+      "lookTags": "red dirt bike, knobby tires, mud-caked frame",
+      "speed": 4,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 2,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "san_polvo",
+       "bone_flats",
+       "rattler_scrapyard"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "polvo_county_sheriff",
+      "name": "Polvo County Sheriff",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "deputy",
+       "patrol_gunner",
+       "riot_deputy",
+       "rooftop_marksman"
+      ],
+      "vehicles": [
+       "sheriff_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "ana_reyes"
+      ],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "deputy",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "deputy",
+        "vehicle": "sheriff_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "patrol_gunner",
+        "vehicle": "sheriff_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_deputy",
+        "vehicle": "sheriff_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "vega_cartel",
+      "name": "Vega Cartel",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "cartel_bruiser",
+       "cartel_gunman",
+       "rooftop_marksman",
+       "ranch_guard"
+      ],
+      "vehicles": [
+       "cartel_hauler"
+      ],
+      "turf": [
+       "rattler_scrapyard",
+       "bone_flats"
+      ],
+      "rivals": [
+       "rosas_runners"
+      ],
+      "allies": [],
+      "ranks": []
+     },
+     {
+      "id": "rosas_runners",
+      "name": "Rosa's Runners",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "old_mule",
+       "dust_sedan"
+      ],
+      "turf": [],
+      "rivals": [
+       "vega_cartel"
+      ],
+      "allies": [
+       "rosa",
+       "dez",
+       "tio_beto"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "dusty_farmhand",
+      "name": "Farmhand",
+      "lookTags": "sunburnt man, straw hat, faded work shirt",
+      "regions": []
+     },
+     {
+      "id": "cantina_regular",
+      "name": "Cantina Regular",
+      "lookTags": "woman in a red sun dress, wide hat, woven bag",
+      "regions": []
+     },
+     {
+      "id": "street_vendor",
+      "name": "Street Vendor",
+      "lookTags": "older man, white apron, cart of peppers",
+      "regions": [
+       "san_polvo",
+       "main_street"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "revolver",
+      "ammo": "revolver",
+      "mag": 2
+     },
+     {
+      "weapon": "pump_shotgun",
+      "ammo": "shotgun_shells",
+      "mag": 2
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "smg_rounds",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "wheels_of_your_own",
+      "title": "Steal the Deputy's Truck",
+      "desc": "Steal the Dust Sedan outside Rosa's Cantina in San Polvo and bring it to Tio's Garage. Rosa pays you and gives you a Revolver.",
+      "kind": "story",
+      "giver": "rosa",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "rosas_runners",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Dust Sedan at Rosa's Cantina",
+        "type": "steal",
+        "ref": "dust_sedan",
+        "to": "tios_garage",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "dust_sedan",
+         "n": 1,
+         "at": "rosas_cantina",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Rosa at Rosa's Cantina",
+        "type": "talk",
+        "ref": "rosa",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "revolver",
+        "n": 1
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "first_hot_load",
+      "title": "Haul the First Crate",
+      "desc": "Pick up a Contraband Crate at Dez's Scrapyard and drive it to Rosa's Cantina. Lose the sheriff on the way. Dez will sell you guns after.",
+      "kind": "story",
+      "giver": "rosa",
+      "at": "",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "rosas_runners",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Collect the Contraband Crate at Dez's Scrapyard",
+        "type": "collect",
+        "ref": "contraband_crate",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "contraband_crate",
+         "n": 1,
+         "at": "dezs_scrapyard",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Sheriff Patrol",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Crate to Rosa at Rosa's Cantina",
+        "type": "deliver",
+        "ref": "contraband_crate",
+        "to": "rosa",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "add_rep",
+        "ref": "polvo_county_sheriff",
+        "n": -1
+       }
+      ]
+     },
+     {
+      "id": "catch_the_courier",
+      "title": "Catch the Cartel Courier",
+      "desc": "Chase the Cartel Hauler from the Water Tower in Main Street and wreck it before it reaches the Sheriff's Office. You take the Cartel Ledger.",
+      "kind": "story",
+      "giver": "rosa",
+      "at": "",
+      "requires": [
+       "first_hot_load"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vega_cartel",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Water Tower in Main Street",
+        "type": "reach",
+        "ref": "water_tower",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Wreck the Cartel Hauler",
+        "type": "chase",
+        "ref": "cartel_hauler",
+        "to": "sheriffs_office",
+        "n": 1,
+        "timer": 0,
+        "fail": "target_escapes",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "cartel_hauler",
+         "n": 1,
+         "at": "water_tower",
+         "text": "cartel_gunman"
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Cartel Ledger from the wreck",
+        "type": "collect",
+        "ref": "cartel_ledger",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "cartel_ledger",
+         "n": 1,
+         "at": "water_tower",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pump_shotgun",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "deputy_on_the_run",
+      "title": "Escort Ana Reyes",
+      "desc": "Ana Reyes hides on Main Street. Take her to The Hideout alive. She opens the Border Fence to Bone Flats.",
+      "kind": "story",
+      "giver": "ana_reyes",
+      "at": "",
+      "requires": [
+       "catch_the_courier"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "polvo_county_sheriff",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Take Ana Reyes to The Hideout",
+        "type": "escort",
+        "ref": "ana_reyes",
+        "to": "the_hideout",
+        "n": 1,
+        "timer": 2,
+        "fail": "npc_dies",
+        "failRef": "ana_reyes",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "fence_gap_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "the_ledger_choice",
+      "title": "Decide the Ledger's Fate",
+      "desc": "Give the Cartel Ledger to Ana Reyes or sell it to Dez at Dez's Scrapyard. Ana gives a Kevlar Vest. Dez gives a Submachine Gun.",
+      "kind": "story",
+      "giver": "ana_reyes",
+      "at": "",
+      "requires": [
+       "deputy_on_the_run"
+      ],
+      "reward": 1,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Choose who gets the Cartel Ledger",
+        "type": "talk",
+        "ref": "ana_reyes",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "shotgun_shells",
+        "n": 4
+       }
+      ]
+     },
+     {
+      "id": "burn_the_stash",
+      "title": "Burn the Cartel Stash",
+      "desc": "Burn 3 stash piles at the Cartel Stash House in Bone Flats, then escape the cartel. You take the Ranch Gate Key.",
+      "kind": "story",
+      "giver": "rosa",
+      "at": "",
+      "requires": [
+       "the_ledger_choice"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vega_cartel",
+        "n": -3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Cartel Stash House in Bone Flats",
+        "type": "reach",
+        "ref": "cartel_stash_house",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Burn 3 stash piles at the Stash House",
+        "type": "destroy",
+        "ref": "stash_pile",
+        "to": "",
+        "n": 3,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "cartel_gunman",
+         "n": 4,
+         "at": "cartel_stash_house",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Escape the Vega Cartel",
+        "type": "escape",
+        "ref": "vega_cartel",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "rooftop_marksman",
+         "n": 1,
+         "at": "dead_cow_wells",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "ranch_gate_key",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "storm_vega_ranch",
+      "title": "Kill Silas Vega",
+      "desc": "Open the Ranch Gate, fight through Vega Ranch and defeat Silas Vega in the Main House.",
+      "kind": "finale",
+      "giver": "rosa",
+      "at": "",
+      "requires": [
+       "burn_the_stash"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "rosas_runners",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Ranch Gate at Vega Ranch",
+        "type": "reach",
+        "ref": "ranch_gate",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Silas Vega in the Main House",
+        "type": "defeat",
+        "ref": "silas_vega",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "dry_gulch_sprint",
+      "title": "Dry Gulch Sprint",
+      "desc": "Race the Sidewinder from Dry Gulch Race Start through 6 checkpoints to the Water Tower. Pays pesos every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "dry_gulch_race_start",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race to the Water Tower in 6 checkpoints",
+        "type": "race",
+        "ref": "dry_gulch_race_start",
+        "to": "water_tower",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "sidewinder",
+         "n": 1,
+         "at": "dry_gulch_race_start",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "scrapyard_bruisers",
+      "title": "Clear the Cartel Bruisers",
+      "desc": "Defeat 4 Cartel Bruisers at the Crusher Pit in Rattler Scrapyard. Pays pesos every time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "crusher_pit",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "vega_cartel",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Cartel Bruisers at the Crusher Pit",
+        "type": "defeat",
+        "ref": "cartel_bruiser",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "cartel_bruiser",
+         "n": 4,
+         "at": "crusher_pit",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 186,
+  "generated": 0
+ },
+ "seconds": 156.1,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.6,
+   "stop": "end_turn",
+   "tokensIn": 8926,
+   "tokensOut": 1918,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 46,
+   "stop": "end_turn",
+   "tokensIn": 30015,
+   "tokensOut": 4634,
+   "cachedIn": 25975,
+   "cacheWrite": 3514,
+   "images": 0,
+   "usd": 0.1175
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 29954,
+   "tokensOut": 501,
+   "cachedIn": 23178,
+   "cacheWrite": 3514,
+   "images": 0,
+   "usd": 0.0453
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.2,
+   "stop": "end_turn",
+   "tokensIn": 14606,
+   "tokensOut": 1179,
+   "cachedIn": 10692,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0207
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.2,
+   "stop": "end_turn",
+   "tokensIn": 14887,
+   "tokensOut": 978,
+   "cachedIn": 11806,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0342
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 32100,
+   "tokensOut": 1742,
+   "cachedIn": 24253,
+   "cacheWrite": 3514,
+   "images": 0,
+   "usd": 0.0373
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 33362,
+   "tokensOut": 1897,
+   "cachedIn": 25514,
+   "cacheWrite": 3514,
+   "images": 0,
+   "usd": 0.039
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 32351,
+   "tokensOut": 1943,
+   "cachedIn": 24493,
+   "cacheWrite": 3514,
+   "images": 0,
+   "usd": 0.0394
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.2,
+   "stop": "end_turn",
+   "tokensIn": 32724,
+   "tokensOut": 2328,
+   "cachedIn": 24839,
+   "cacheWrite": 3514,
+   "images": 0,
+   "usd": 0.0433
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 20513,
+   "tokensOut": 1496,
+   "cachedIn": 14938,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0276
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.8,
+   "stop": "end_turn",
+   "tokensIn": 25684,
+   "tokensOut": 3816,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0513
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 32594,
+   "tokensOut": 826,
+   "cachedIn": 24546,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0268
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.1,
+   "stop": "end_turn",
+   "tokensIn": 20292,
+   "tokensOut": 2921,
+   "cachedIn": 11537,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0025
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.4,
+   "stop": "end_turn",
+   "tokensIn": 16432,
+   "tokensOut": 3995,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0036
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.7,
+   "stop": "end_turn",
+   "tokensIn": 23641,
+   "tokensOut": 2626,
+   "cachedIn": 15037,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.045
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "end_turn",
+   "tokensIn": 888,
+   "tokensOut": 175,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.8,
+   "stop": "end_turn",
+   "tokensIn": 31925,
+   "tokensOut": 4127,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0669
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.2,
+   "stop": "end_turn",
+   "tokensIn": 10014,
+   "tokensOut": 362,
+   "cachedIn": 825,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 56552,
+   "tokensOut": 9371,
+   "cachedIn": 21810,
+   "cacheWrite": 0,
+   "usd": 0.0085,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 74856,
+   "tokensOut": 6113,
+   "cachedIn": 60959,
+   "cacheWrite": 7028,
+   "usd": 0.197,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 279500,
+   "tokensOut": 21980,
+   "cachedIn": 204514,
+   "cacheWrite": 14056,
+   "usd": 0.3973,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (6 full runs, steps seed > soften > simplify > sure > sure)"
+ ],
+ "usd": 0.6027,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 9622,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 9622,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 55620,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 55624,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 61287,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 83648,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 83648,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 83648,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 99509,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 99509,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 102024,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 102711,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 123510,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 130288,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 135908,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 140092,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 147252,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  },
+  {
+   "t": 150064,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  },
+  {
+   "t": 153733,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 156088,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 156088,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 156088,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

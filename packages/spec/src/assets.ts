@@ -20,7 +20,8 @@ export type AssetKind =
   | "backdrop" // parallax layers and skies
   | "portrait"
   | "titlecard"
-  | "ui";
+  | "ui"
+  | "vehicle"; // open world: cars, boats, mounts; directional (see Asset.dirs)
 
 /** A rectangle in the image, in pixels, with the pivot the renderer anchors on. */
 export interface Frame {
@@ -37,7 +38,18 @@ export interface Frame {
 /** Object states use "open", "closed", "on", "off". */
 export type AnimName =
   | "idle" | "walk" | "jump" | "attack" | "hurt" | "tell" | "dead" | "cast"
-  | "open" | "closed" | "on" | "off";
+  | "open" | "closed" | "on" | "off"
+  /**
+   * Directional sprites (open world vehicles and mounts): one frame per drawn compass
+   * direction, in the order south, south-east, east, north-east, north as seen by the
+   * 3D camera from above and behind (`Asset.dirs` says how many). West-facing views
+   * are mirrors of east-facing ones.
+   */
+  | "dir"
+  /** Straight-down view for the 2D top-down renderer, facing east (rotated freely). */
+  | "top"
+  /** Wrecked vehicle, any direction. */
+  | "wreck";
 
 export interface Asset {
   id: string;
@@ -72,6 +84,11 @@ export interface Asset {
   solid?: { w: number; h: number };
   /** Role hints for generators: "tree", "rock", "building", "light", "container", "foliage", "flying", "humanoid"... */
   roles: string[];
+  /**
+   * Directional sprites only: how many compass directions `frames.dir` holds (5: S, SE,
+   * E, NE, N; mirrored for the west half). Absent for everything else.
+   */
+  dirs?: number;
   source: { model: string; sheet: string; batch: string };
 }
 

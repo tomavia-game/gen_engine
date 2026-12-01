@@ -1,0 +1,6950 @@
+{
+ "prompt": "an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T23:04:23.200Z",
+ "intake": {
+  "ok": true,
+  "summary": "A courier on a motorbike roams a city split by gang war, taking jobs from both sides, escaping police and toppling the boss behind the fighting.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the city feel while you ride through it?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Pounding music, hostile streets and frequent chases."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and bold",
+      "hint": "Bright colours and cartoonish gang members."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and secretive",
+      "hint": "Dim streets and hidden clues about the boss."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon night city",
+      "hint": "Glowing signs and synth music in a future city."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should come with the jobs?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A few key characters",
+      "hint": "Short job briefings and a clear goal to the boss."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable gang members and choices that change the ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the jobs",
+      "hint": "Short job notes and straight to riding."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9073,
+   "tokensOut": 839,
+   "images": 0
+  },
+  "mature": [
+   "guns",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "guns",
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Redline Courier",
+  "view": "top",
+  "regions": 5,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 10,
+  "dialogueNodes": 21,
+  "rules": 3,
+  "checklist": "7/8"
+ },
+ "timings": {
+  "brief": 37.2,
+  "brief_extras": 5.4,
+  "encounters": 8.1,
+  "brief_open": 8.7,
+  "skeleton_logic": 10,
+  "skeleton_fighters": 11.2,
+  "skeleton_people": 12.4,
+  "skeleton_regions": 12.9,
+  "skeleton": 12.9,
+  "sandbox": 10,
+  "missions": 21,
+  "open_parts": 21,
+  "asset_match": 4.7,
+  "rules": 4.9,
+  "tables": 5.6,
+  "narrative": 15.1,
+  "comprehension": 2.3,
+  "verify_static": 0.5,
+  "repair_narrative": 15.1,
+  "verify_full": 36.2,
+  "content_review": 2.7
+ },
+ "pipelineSeconds": 139.2,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "rule chose_tess_effect: waits on flag chose_tess, which nothing sets; dropped",
+   "rule chose_marco_effect: waits on flag chose_marco, which nothing sets; dropped",
+   "mission bookkeeper_escort: its first stage asked to talk to its own giver nadia, whose offer starts it; dropped",
+   "text template: quests[0].stages[1].text: stage line from its objective",
+   "text template: quests[1].stages[2].text: stage line from its objective",
+   "text template: quests[2].stages[0].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective",
+   "text template: quests[8].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 5,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "open: the way from mirror_mile to slag_yards is open (no flag gate witness_safe); the way from slag_yards to crane_tower is open (no key gate tower_keycard)",
+    "simplify: mission stolen_van stage 1: no timer and no fail conditions; mission saints_run stage 3: escape stage dropped; mission ledger_chase stage 1: no timer and no fail conditions; mission burn_crates stage 2: no timer and no fail conditions; mission last_deal stage 1: reach stage dropped; mission silas_finale stage 1: reach stage dropped",
+    "simplify: mission stolen_van stage 2: escape stage dropped"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.key_unused",
+    "playtest.open_mission_failed",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_timeout",
+    "rule.never_fires"
+   ],
+   "runs": [
+    "first: 13.5s, playtests lost/softlock/softlock/won/won/won/won, fail: playtest.open_mission_failed Mission \"Recover Nadia's Stolen Van\" (stolen_van, story, seed 1234) failed even after a retry, at Lantern Row (open at x 18.9, y 111.9), whi | playtest.open_mission_stuck Mission \"Run Saints Cargo\" (saints_run, story, seed 1234) is stuck at Gull Docks (open at x 69.5, y 145.2) on saints_run stage 2 (Steal the  | playtest.open_mission_stuck Mission \"Chase the Ledger Car\" (ledger_chase, story, seed 1234) is stuck at Mirror Mile (open at x 125.8, y 137.3) on ledger_chase stage 1 (",
+    "seed: 4.2s, playtests lost/softlock/timeout/won/won/won/softlock, fail: playtest.open_mission_failed Mission \"Recover Nadia's Stolen Van\" (stolen_van, story, seed 9153) failed even after a retry, at Gull Docks (open at x 218.9, y 182.8), whi | playtest.open_mission_stuck Mission \"Run Saints Cargo\" (saints_run, story, seed 9153) is stuck at Mirror Mile (open at x 67.3, y 123) on saints_run stage 3 (Escape the  | playtest.open_mission_timeout Mission \"Chase the Ledger Car\" (ledger_chase, story, seed 9153) was not finished within 240s of play; the bot was at Mirror Mile (open at x ",
+    "open: 4.5s, playtests lost/softlock/timeout/won/lost/softlock/softlock, fail: playtest.open_mission_failed Mission \"Recover Nadia's Stolen Van\" (stolen_van, story, seed 9153) failed even after a retry, at Gull Docks (open at x 231.1, y 186.1), whi | playtest.open_mission_stuck Mission \"Run Saints Cargo\" (saints_run, story, seed 9153) is stuck at Slag Yards (open at x 64.8, y 59.9) on saints_run stage 3 (Escape the  | playtest.open_mission_timeout Mission \"Chase the Ledger Car\" (ledger_chase, story, seed 9153) was not finished within 240s of play; the bot was at Mirror Mile (open at x ",
+    "simplify: 7.5s, playtests softlock/won/won/won/won/won/won, fail: playtest.open_mission_stuck Mission \"Recover Nadia's Stolen Van\" (stolen_van, story, seed 9153) is stuck at Mirror Mile (open at x 39.6, y 191.1) on stolen_van stage 2 ",
+    "simplify: 6.5s, playtests won/won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "open",
+    "simplify",
+    "simplify"
+   ],
+   "cut": [
+    "the way from mirror_mile to slag_yards is open (no flag gate witness_safe)",
+    "the way from slag_yards to crane_tower is open (no key gate tower_keycard)",
+    "mission stolen_van stage 1: no timer and no fail conditions",
+    "mission saints_run stage 3: escape stage dropped",
+    "mission ledger_chase stage 1: no timer and no fail conditions",
+    "mission burn_crates stage 2: no timer and no fail conditions",
+    "mission last_deal stage 1: reach stage dropped",
+    "mission silas_finale stage 1: reach stage dropped",
+    "mission stolen_van stage 2: escape stage dropped"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 7,
+  "errors": [],
+  "warns": [
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "flag.unused quests[3].rewards[0]",
+   "flag.unused quests[5].rewards[0]",
+   "flag.unused dialogues[2].nodes[4].choices[0].do[2]",
+   "flag.unused dialogues[2].nodes[4].choices[1].do[2]",
+   "rule.never_fires rules[0]",
+   "item.key_unused items[5]",
+   "checklist.fail brief.checklist[2]"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_has_objective_escape",
+    "pass": false,
+    "note": "0 escape objectives (need 1)"
+   },
+   {
+    "id": "c_min_quests_6",
+    "pass": true,
+    "note": "10 quests (need 6)"
+   },
+   {
+    "id": "c_has_choice_4",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_silas_crane",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "changed to make every mission playable: the way from mirror_mile to slag_yards is open (no flag gate witness_safe); the way from slag_yards to crane_tower is open (no key gate tower_keycard); mission stolen_van stage 1: no timer and no fail conditions; mission saints_run stage 3: escape stage dropped; mission ledger_chase stage 1: no timer and no fail conditions; mission burn_crates stage 2: no timer and no fail conditions; mission last_deal stage 1: reach stage dropped; mission silas_finale stage 1: reach stage dropped; mission stolen_van stage 2: escape stage dropped",
+  "playtested: 6 story missions and the finale won by the bot",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Silas Crane in the Crane Tower and end the gang war.",
+     "firstStep": "Talk to Nadia at the Courier Depot.",
+     "where": "Courier Depot",
+     "confusing": "Nadia's van was stolen and you must get it back, but then she tells you to steal the Courier Van and drive it to the Courier Depot. It's unclear whether the van is hers or someone else's."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 1.3595,
+  "tokensIn": 400985,
+  "tokensOut": 28934,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (5 full runs, steps seed > open > simplify > simplify)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Redline Courier",
+   "tagline": "Ride a courier bike through a gang war, run jobs for both sides, and topple the man behind it.",
+   "synopsis": "You are Rook, a broke courier who takes any job that pays. Run cargo for the Red Saints and the Ninth Street Kings, shake the City Police, and spend your cash on guns and armor at Gus's Garage. Then climb the Crane Tower and defeat Silas Crane, the arms dealer who sold both sides.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Tense and gritty, restless street energy under sodium lamps and sirens.",
+   "minutes": 20,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "guns",
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Ride to a giver, take a job, deliver or chase across hostile turf, shake the police, then spend the cash on guns and armor.",
+   "fantasy": "You are the fastest courier in a burning city, trusted by two gangs and owned by neither.",
+   "twist": "Every job for one gang turns the other gang's turf hostile, so your route choices decide which streets shoot at you.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The city has at least four open districts plus Crane Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "Rook rides a motorbike and can hotwire other vehicles.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_escape",
+     "text": "Players can escape a police pursuit to lose the wanted level.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 1
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "Five story missions and a finale carry the war story.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_has_choice_4",
+     "text": "Giving the Gun Crate Ledger to Marco or Tess is a real choice.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Gus's Garage sells guns, vests and a faster bike for cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_silas_crane",
+     "text": "Silas Crane fights in three phases at the top of Crane Tower.",
+     "check": "boss_min_phases",
+     "ref": "silas_crane",
+     "n": 3
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "adventurous",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rook",
+   "look": {
+    "tags": "lean young courier, scuffed black riding jacket, orange helmet, satchel across chest, bike chain in hand",
+    "asset": "chr_m_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "bike_chain",
+   "secondary": "pistol",
+   "special": "pipe_bomb",
+   "items": [
+    {
+     "item": "med_kit",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "bike_chain",
+    "name": "Bike Chain",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "heavy steel bike chain, grey links, oily black grip, swung in a wide arc",
+     "asset": "wpn_police_baton"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small black semi-auto pistol, short barrel, yellow muzzle flash",
+     "asset": "wpn_pistol"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_rounds",
+    "mag": 3
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "compact dark grey submachine gun, long magazine, orange tracer rounds",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 1,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_rounds",
+    "mag": 4
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "short rusty steel pipe, taped ends, short red fuse, orange blast",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_officer",
+    "name": "Patrol Officer",
+    "archetype": "chaser",
+    "look": {
+     "tags": "police foot officer, navy uniform, peaked cap, white baton, reflective badge",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "saints_brawler",
+    "name": "Saints Brawler",
+    "archetype": "chaser",
+    "look": {
+     "tags": "street thug, red jacket, shaved head, taped fists, red bandana",
+     "asset": "enm_m_biker"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "red_saints"
+   },
+   {
+    "id": "squad_gunner",
+    "name": "Squad Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police gunner, dark navy tactical vest, cap, black pistol, aimed stance",
+     "asset": "enm_m_officer_pistol"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pistol_rounds",
+      "chance": 0.3
+     },
+     {
+      "item": "cash",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "kings_bruiser",
+    "name": "Kings Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge enforcer, purple coat with gold crown patch, broad shoulders, scarred face",
+     "asset": "enm_m_enforcer"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "ninth_street_kings"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "riot police, black armour, clear tall shield, helmet with visor, baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "rooftop_marksman",
+    "name": "Rooftop Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "sniper in grey suit jacket, long rifle, red laser sight, crouched on a rooftop",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pistol_rounds",
+      "chance": 0.5
+     },
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "crane_guard",
+    "name": "Crane Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "tall guard, charcoal suit, steel badge, pump shotgun held two-handed, earpiece",
+     "asset": "enm_m_security_guard"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "pistol_rounds",
+      "chance": 0.3
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "crane_security"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "silas_crane",
+    "name": "Silas Crane",
+    "title": "The Man Who Sold Both Sides",
+    "look": {
+     "tags": "older arms dealer, slick grey hair, long charcoal coat, gold cufflinks, heavy revolver",
+     "scale": 1.4,
+     "asset": "bos_m_hollow_king"
+    },
+    "toughness": 2,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "crane_guard"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My shots go where you stand. Keep moving sideways, and hit me when I swing and miss."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": "crane_guard"
+       }
+      ],
+      "bark": "Break my pylons first. Until then I cannot be hurt."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The red laser sweeps the floor. Run the other way, then close in and strike."
+     }
+    ],
+    "intro": "You carried my guns for both sides, Rook. Now you die in my Tower. Stay moving when I raise the pistol.",
+    "defeat": "The war ends here. Crane's guards stand down and the Tower goes quiet. Both gangs will hear who did it.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "nadia",
+    "name": "Nadia",
+    "role": "main giver",
+    "look": {
+     "tags": "tough woman in her forties, grey work jacket, headset around neck, short dark hair, clipboard",
+     "asset": "chr_m_jogger"
+    },
+    "bible": {
+     "personality": "Hard-nosed dispatcher who keeps her couriers alive. Secretly owes Silas Crane money and hates it.",
+     "voice": "Short, clipped orders. Says 'Rook' first, never smiles, ends with a warning. Swears once in a while, a word or two.",
+     "wants": "Keep her couriers alive and get out from under her debt to Silas Crane."
+    },
+    "dialogue": "nadia_talk",
+    "shop": [],
+    "region": "lantern_row",
+    "at": "courier_depot"
+   },
+   {
+    "id": "marco_vey",
+    "name": "Marco Vey",
+    "role": "gang giver",
+    "look": {
+     "tags": "broad man, red leather jacket, shaved head, gold chain, scar over one eye",
+     "asset": "chr_m_arms_dealer"
+    },
+    "bible": {
+     "personality": "Loud, loyal Red Saints boss. Grieves his brother and blames the Kings.",
+     "voice": "Booming and warm, then sudden anger. Calls the player 'kid' and 'my courier'. Talks about family and blood.",
+     "wants": "Revenge on the Ninth Street Kings for his brother, and fast, quiet cargo runs."
+    },
+    "dialogue": "marco_talk",
+    "shop": [],
+    "region": "gull_docks",
+    "at": "saints_warehouse",
+    "faction": "red_saints"
+   },
+   {
+    "id": "tess_okafor",
+    "name": "Tess Okafor",
+    "role": "gang giver",
+    "look": {
+     "tags": "tall woman, long charcoal coat, silver rings, tight braids, cold stare",
+     "asset": "chr_m_businesswoman"
+    },
+    "bible": {
+     "personality": "Cold and exact Kings boss. Suspects someone is selling guns to both sides.",
+     "voice": "Quiet, slow, no wasted words. Calls the player 'courier'. Asks questions that sound like threats.",
+     "wants": "Find who is arming both gangs, and prove it."
+    },
+    "dialogue": "tess_talk",
+    "shop": [],
+    "region": "mirror_mile",
+    "at": "kings_lounge",
+    "faction": "ninth_street_kings"
+   },
+   {
+    "id": "gus",
+    "name": "Gus",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "old mechanic, grease-stained blue overalls, grey beard, flat cap, wrench in back pocket",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Gruff old mechanic who sells guns, vests and bikes. Neutral to everyone, loyal to cash.",
+     "voice": "Grumbly and practical. Calls the player 'son'. Names the price first, then complains about it.",
+     "wants": "Steady business, and for the war to stop wrecking his street."
+    },
+    "dialogue": "gus_talk",
+    "shop": [
+     {
+      "item": "pistol_rounds",
+      "price": 20
+     },
+     {
+      "item": "med_kit",
+      "price": 20
+     },
+     {
+      "item": "pipe_bomb_pack",
+      "price": 60
+     },
+     {
+      "item": "kevlar_vest",
+      "price": 150
+     },
+     {
+      "item": "submachine_gun",
+      "price": 150
+     },
+     {
+      "item": "fast_bike_key",
+      "price": 400
+     }
+    ],
+    "region": "lantern_row",
+    "at": "guss_garage"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "folded roll of green bills with a rubber band",
+     "asset": "itm_banknote_stack"
+    },
+    "desc": "Buys guns, ammo, armor and the Fast Bike Key at Gus's Garage. Earned from jobs.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black semi-automatic pistol, worn grip",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Your first gun, from Nadia after mission one. Fires at enemies from range. Reload with Pistol Rounds.",
+    "ref": "pistol",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "short black submachine gun, long magazine, scuffed metal",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Fires fast bursts at close range. Sold at Gus's Garage in Lantern Row.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "pipe_bomb_pack",
+    "name": "Pipe Bomb Pack",
+    "kind": "weapon",
+    "look": {
+     "tags": "three taped steel pipes with short fuses",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Throw to blow up enemies and breakable crates. Bought in packs at Gus's Garage.",
+    "ref": "pipe_bomb",
+    "n": 0
+   },
+   {
+    "id": "gun_crate_ledger",
+    "name": "Gun Crate Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "battered black ledger, stained cover, red elastic band",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Proves Silas Crane arms both gangs. Collect it from the Kings Coupe at Crane Lot in the Gull Docks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tower_keycard",
+    "name": "Tower Keycard",
+    "kind": "key",
+    "look": {
+     "tags": "white plastic keycard, silver stripe, orange tower logo",
+     "asset": "itm_keycard"
+    },
+    "desc": "Opens the door to the Crane Tower from the Slag Yards. Found after you burn Crane's gun crates.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "med_kit",
+    "name": "Med Kit",
+    "kind": "consumable",
+    "look": {
+     "tags": "small white box, red cross, black strap",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores your health right away. Keep one ready before a fight.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "kevlar_vest",
+    "name": "Kevlar Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark grey bulletproof vest with straps",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Armor upgrade that takes less damage. Sold at Gus's Garage in Lantern Row.",
+    "ref": "kevlar_armor",
+    "n": 0
+   },
+   {
+    "id": "pistol_rounds",
+    "name": "Pistol Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass bullets",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Reloads your Pistol and Submachine Gun. Sold at Gus's Garage in Lantern Row.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "fast_bike_key",
+    "name": "Fast Bike Key",
+    "kind": "collectible",
+    "look": {
+     "tags": "orange sport motorbike, low black fairing, thin tires",
+     "asset": "itm_sunkey"
+    },
+    "desc": "Unlocks the Redline Bike, a faster ride for chases. Sold at Gus's Garage in Lantern Row.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "kevlar_armor",
+    "name": "Kevlar Vest",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "street_toughness",
+    "name": "Street Toughness",
+    "desc": "Raises your maximum health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Rook's Safehouse",
+    "look": {
+     "tags": "small brick flat door, orange lamp above, scuffed metal stairs, mailbox",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "lantern_row",
+    "at": "rooks_flat",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gus_garage",
+    "type": "garage",
+    "name": "Gus's Garage",
+    "look": {
+     "tags": "rusty roll-up garage door, oil stained concrete, tool racks, sodium lamp, parked bikes",
+     "asset": "prop_garage_bay"
+    },
+    "region": "lantern_row",
+    "at": "guss_garage",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "depot_sign",
+    "type": "sign",
+    "name": "Depot Sign",
+    "look": {
+     "tags": "battered metal signpost, orange painted arrow, peeling stickers",
+     "asset": "obj_sign_tech"
+    },
+    "region": "lantern_row",
+    "at": "courier_depot",
+    "item": "",
+    "flag": "",
+    "text": "Nadia gives jobs at the Courier Depot. Gus's Garage sells guns and vests. Ride east to Gull Docks.",
+    "hidden": false
+   },
+   {
+    "id": "med_kit_crate",
+    "type": "chest",
+    "name": "Med Kit Crate",
+    "look": {
+     "tags": "dented green metal crate, white cross stencil, latch lid",
+     "asset": "obj_chest_tech"
+    },
+    "region": "gull_docks",
+    "at": "pier_nine",
+    "item": "med_kit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crate_target_a",
+    "type": "breakable",
+    "name": "Gun Crate A",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "crane_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crate_target_b",
+    "type": "breakable",
+    "name": "Gun Crate B",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "crane_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crate_target_c",
+    "type": "breakable",
+    "name": "Gun Crate C",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "smelter_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_door",
+    "type": "door",
+    "name": "Crane Tower Door",
+    "look": {
+     "tags": "heavy glass and steel door, keycard reader glowing red, chrome frame",
+     "asset": "obj_door_tech"
+    },
+    "region": "slag_yards",
+    "at": "smelter_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_portal",
+    "type": "portal",
+    "name": "Crane Tower Entrance",
+    "look": {
+     "tags": "glowing elevator doors, pale teal light, brushed steel panels",
+     "asset": "obj_portal_tech"
+    },
+    "region": "slag_yards",
+    "at": "smelter_gate",
+    "item": "",
+    "flag": "",
+    "text": "crane_tower",
+    "hidden": false
+   },
+   {
+    "id": "tower_rest",
+    "type": "checkpoint",
+    "name": "Lobby Checkpoint",
+    "look": {
+     "tags": "white panel console, blinking green light, steel bench",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "crane_tower",
+    "at": "tower_lobby",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crane_pylon_a",
+    "type": "pylon",
+    "name": "Shield Pylon",
+    "look": {
+     "tags": "tall chrome pylon, cyan energy core, cable base",
+     "asset": "obj_pylon_tech"
+    },
+    "region": "crane_tower",
+    "at": "cranes_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crane_pylon_b",
+    "type": "pylon",
+    "name": "Shield Pylon",
+    "look": {
+     "tags": "tall chrome pylon, cyan energy core, cable base",
+     "asset": "obj_pylon_tech"
+    },
+    "region": "crane_tower",
+    "at": "cranes_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crate_target_a_b",
+    "type": "breakable",
+    "name": "Gun Crate A",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "crane_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crate_target_a_c",
+    "type": "breakable",
+    "name": "Gun Crate A",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "crane_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crate_target_a_d",
+    "type": "breakable",
+    "name": "Gun Crate A",
+    "look": {
+     "tags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "crane_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lantern_row",
+    "name": "Lantern Row",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "nadia"
+     },
+     {
+      "beat": "landmark",
+      "ref": "courier_depot"
+     },
+     {
+      "beat": "shop",
+      "ref": "gus"
+     },
+     {
+      "beat": "landmark",
+      "ref": "guss_garage"
+     },
+     {
+      "beat": "landmark",
+      "ref": "rooks_flat"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "courier_depot",
+      "name": "Courier Depot",
+      "tags": "brick dispatch office, roll-up door, orange sign, parked courier vans",
+      "poi": "hangout"
+     },
+     {
+      "id": "rooks_flat",
+      "name": "Rook's Flat",
+      "tags": "narrow apartment block, fire escape, lit window, bike rack out front",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "guss_garage",
+      "name": "Gus's Garage",
+      "tags": "corrugated repair shop, oil-stained floor, tyre stacks, hanging work lamps",
+      "poi": "garage",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "gull_docks"
+     },
+     {
+      "to": "mirror_mile"
+     }
+    ],
+    "intro": "Lantern Row: Nadia waits at the Courier Depot with your first job.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "gull_docks",
+    "name": "Gull Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "saints_warehouse"
+     },
+     {
+      "beat": "npc",
+      "ref": "marco_vey"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pier_nine"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_lot"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "saints_brawler",
+      "weight": 3
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "saints_warehouse",
+      "name": "Saints Warehouse",
+      "tags": "red-painted brick warehouse, graffiti, stacked crates, guarded loading bay",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "pier_nine",
+      "name": "Pier Nine",
+      "tags": "long wooden pier, moored boats, sodium lamps, rusty bollards",
+      "poi": "dock"
+     },
+     {
+      "id": "crane_lot",
+      "name": "Crane Lot",
+      "tags": "fenced container yard, tall yellow gantry crane, stacked blue containers",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_row"
+     },
+     {
+      "to": "mirror_mile"
+     }
+    ],
+    "intro": "Gull Docks: Marco Vey pays well. Saints Brawlers guard the piers.",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 2,
+     "peds": 2,
+     "water": "coast",
+     "safe": false,
+     "turf": "red_saints"
+    }
+   },
+   {
+    "id": "mirror_mile",
+    "name": "Mirror Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "kings_lounge"
+     },
+     {
+      "beat": "npc",
+      "ref": "tess_okafor"
+     },
+     {
+      "beat": "landmark",
+      "ref": "central_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "glass_plaza"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "kings_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "kings_lounge",
+      "name": "Kings Lounge",
+      "tags": "dark club with purple neon sign, velvet rope, black sedans outside",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "central_station",
+      "name": "Central Station",
+      "tags": "grey police station, blue lamp, cruisers lined up, steel steps",
+      "poi": "station"
+     },
+     {
+      "id": "glass_plaza",
+      "name": "Glass Plaza",
+      "tags": "wide plaza ringed by glass towers, dry fountain, billboards, wet pavement",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_row"
+     },
+     {
+      "to": "gull_docks"
+     },
+     {
+      "to": "slag_yards"
+     }
+    ],
+    "intro": "Mirror Mile: Tess Okafor holds the Kings Lounge. Police crowd Central Station.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": "ninth_street_kings"
+    }
+   },
+   {
+    "id": "slag_yards",
+    "name": "Slag Yards",
+    "biome": "factory",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "rust_works",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_depot"
+     },
+     {
+      "beat": "landmark",
+      "ref": "smelter_gate"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "rooftop_marksman",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "kings_bruiser",
+      "weight": 1.5
+     },
+     {
+      "enemy": "saints_brawler",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "crane_depot",
+      "name": "Crane Depot",
+      "tags": "fenced yard, stacked wooden gun crates, floodlights, parked trucks",
+      "poi": "ruin"
+     },
+     {
+      "id": "smelter_gate",
+      "name": "Smelter Gate",
+      "tags": "huge steel gate, glowing furnace behind, steam vents, orange light",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "mirror_mile"
+     },
+     {
+      "to": "crane_tower"
+     }
+    ],
+    "intro": "Slag Yards: Rooftop Marksmen watch the yard. Burn the gun crates.",
+    "district": {
+     "style": "industrial",
+     "density": 3,
+     "traffic": 1,
+     "peds": 0,
+     "water": "river",
+     "safe": false,
+     "turf": "crane_security"
+    }
+   },
+   {
+    "id": "crane_tower",
+    "name": "Crane Tower",
+    "biome": "lab",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "clean_lab",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "tower_lobby"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cranes_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "silas_crane"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "crane_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 1.5
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 1
+     }
+    ],
+    "boss": "silas_crane",
+    "landmarks": [
+     {
+      "id": "tower_lobby",
+      "name": "Tower Lobby",
+      "tags": "marble lobby, glass doors, security desk, cold white light"
+     },
+     {
+      "id": "cranes_office",
+      "name": "Crane's Office",
+      "tags": "top floor office, big dark desk, gun display wall, city view"
+     }
+    ],
+    "connections": [
+     {
+      "to": "slag_yards"
+     }
+    ],
+    "intro": "Crane Tower: Silas Crane waits at the top. Crane Guards hold each floor."
+   }
+  ],
+  "start": "lantern_row",
+  "quests": [
+   {
+    "id": "stolen_van",
+    "title": "Recover Nadia's Stolen Van",
+    "desc": "Find Nadia's Courier Van at Pier Nine in Gull Docks and drive it to the Courier Depot. Nadia pays you and gives you a Pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Courier Van at Pier Nine",
+      "objective": {
+       "type": "steal",
+       "ref": "courier_van",
+       "to": "courier_depot",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "courier_van",
+        "n": 1,
+        "at": "pier_nine",
+        "text": ""
+       }
+      ],
+      "fail": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "pistol_rounds",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "nadia",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "city_police",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "saints_run",
+    "title": "Run Saints Cargo",
+    "desc": "Take hot cargo from Saints Warehouse to Marco Vey at Pier Nine, then lose the police. Marco pays well, but the Ninth Street Kings will hate you for it.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Saints Warehouse in Gull Docks",
+      "objective": {
+       "type": "reach",
+       "ref": "saints_warehouse",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Steal the Courier Van at Saints Warehouse",
+      "objective": {
+       "type": "steal",
+       "ref": "courier_van",
+       "to": "pier_nine",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "courier_van",
+        "n": 1,
+        "at": "saints_warehouse",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       },
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "marco_vey",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "stolen_van",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "red_saints",
+       "n": 2
+      },
+      {
+       "faction": "ninth_street_kings",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "ledger_chase",
+    "title": "Chase the Ledger Car",
+    "desc": "Tess Okafor wants the Gun Crate Ledger. Wreck the Kings Coupe before it reaches Crane Lot. Tess pays you, and the Saints will not like it.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Catch the Kings Coupe before it reaches Crane Lot at the Gull Docks",
+      "objective": {
+       "type": "chase",
+       "ref": "kings_coupe",
+       "to": "crane_lot",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "kings_coupe",
+        "n": 1,
+        "at": "glass_plaza",
+        "text": "saints_brawler"
+       }
+      ],
+      "fail": []
+     },
+     {
+      "text": "Take the Gun Crate Ledger from the wreck",
+      "objective": {
+       "type": "collect",
+       "ref": "gun_crate_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "gun_crate_ledger",
+        "n": 1,
+        "at": "crane_lot",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol_rounds",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "tess_okafor",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "saints_run",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "ninth_street_kings",
+       "n": 3
+      },
+      {
+       "faction": "red_saints",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "bookkeeper_escort",
+    "title": "Escort Crane's Bookkeeper",
+    "desc": "Take Nadia's contact safely to Rook's Flat and decide who gets the Gun Crate Ledger. Slag Yards opens when the witness is safe.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Take Nadia to Rook's Flat",
+      "objective": {
+       "type": "escort",
+       "ref": "nadia",
+       "to": "rooks_flat",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       },
+       {
+        "kind": "npc_dies",
+        "ref": "nadia",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "witness_safe",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "nadia",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "ledger_chase",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "burn_crates",
+    "title": "Burn Crane's Gun Crates",
+    "desc": "Blow up 4 gun crates at Crane Depot in Slag Yards, then escape through Smelter Gate. You get the Tower Keycard.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Crane Depot in Slag Yards",
+      "objective": {
+       "type": "reach",
+       "ref": "crane_depot",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Destroy 4 gun crates at Crane Depot",
+      "objective": {
+       "type": "destroy",
+       "ref": "crate_target_a",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "rooftop_marksman",
+        "n": 2,
+        "at": "crane_depot",
+        "text": ""
+       }
+      ],
+      "fail": []
+     },
+     {
+      "text": "Reach Smelter Gate and take the keycard",
+      "objective": {
+       "type": "reach",
+       "ref": "smelter_gate",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "tower_keycard",
+        "n": 1,
+        "at": "smelter_gate",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "tower_keycard",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "nadia",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "bookkeeper_escort",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "city_police",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "last_deal",
+    "title": "Clear Crane's Lobby",
+    "desc": "Ride to Tower Lobby and beat the Crane Guards. The way up to Crane's Office opens.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 3 Crane Guards in Tower Lobby",
+      "objective": {
+       "type": "defeat",
+       "ref": "crane_guard",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "crane_guard",
+        "n": 3,
+        "at": "tower_lobby",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "tower_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "nadia",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "burn_crates",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "silas_finale",
+    "title": "Beat Silas Crane",
+    "desc": "Go up to Crane's Office and defeat Silas Crane to end the war.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat Silas Crane in Crane's Office",
+      "objective": {
+       "type": "defeat",
+       "ref": "silas_crane",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Silas Crane in the Crane Tower and ended the gang war. The Red Saints and the Ninth Street Kings have no more gun supplier."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "",
+     "at": "tower_lobby",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "last_deal",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "dockside_sprint",
+    "title": "Dockside Sprint",
+    "desc": "Race from Pier Nine through 6 checkpoints to Crane Lot before time runs out. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to Crane Lot at the Gull Docks",
+      "objective": {
+       "type": "race",
+       "ref": "pier_nine",
+       "to": "crane_lot",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "redline_bike",
+        "n": 1,
+        "at": "pier_nine",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "pier_nine",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "stolen_van",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "parcel_round",
+    "title": "Parcel Round",
+    "desc": "Deliver a rush parcel from the Courier Depot to Glass Plaza on time. Pays cash every run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to the Glass Plaza in Mirror Mile",
+      "objective": {
+       "type": "drive",
+       "ref": "bike",
+       "to": "glass_plaza",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "courier_scooter",
+        "n": 1,
+        "at": "courier_depot",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "courier_depot",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "stolen_van",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "turf_fight",
+    "title": "Kings Turf Fight",
+    "desc": "Defeat 4 Kings Bruisers near Kings Lounge on Mirror Mile. Pays cash.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Kings Bruisers at Kings Lounge",
+      "objective": {
+       "type": "defeat",
+       "ref": "kings_bruiser",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "kings_bruiser",
+        "n": 4,
+        "at": "kings_lounge",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "kings_lounge",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "stolen_van",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "red_saints",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "nadia_talk",
+    "starts": [
+     {
+      "node": "n_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "burn_crates",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "n_burn",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "bookkeeper_escort",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "n_escort_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "bookkeeper_escort",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "n_escort",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "ledger_chase",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "n_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "n_first",
+      "who": "nadia",
+      "text": "Rook, steal the Courier Van and drive it to the Courier Depot in Lantern Row. Do it and you get cash and a Pistol. Don't get shot.",
+      "emote": "neutral",
+      "next": "n_first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "n_first2",
+      "who": "nadia",
+      "text": "Cops will chase you with the van. Lose them before you park, or Gus repaints it for cash.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "n_repeat",
+      "who": "nadia",
+      "text": "Rook, steal the Courier Van and drive it to the Courier Depot in Lantern Row. Then lose the police. Move.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "n_escort",
+      "who": "nadia",
+      "text": "Rook, Crane's bookkeeper is ready to talk. Talk to Nadia at the Courier Depot, then take them to safety. You get cash. Keep your head down.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "n_escort_active",
+      "who": "nadia",
+      "text": "Rook, take Nadia to Rook's Flat in Lantern Row. Stay close and watch the corners. Nobody dies on my route.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "n_burn",
+      "who": "nadia",
+      "text": "Rook, reach the Crane Depot in the Slag Yards and burn Crane's gun crates. You get cash and the Tower Keycard. Snipers watch the roofs. Stay moving.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "n_done",
+      "who": "nadia",
+      "text": "Rook, reach the Tower Lobby in the Crane Tower and clear the guards. You get cash. I owe Crane too much to say more. Damn it, be careful.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "marco_talk",
+    "starts": [
+     {
+      "node": "m_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "saints_run",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "m_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "saints_run",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "m_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "m_first",
+      "who": "marco_vey",
+      "text": "Kid, reach the Saints Warehouse at the Gull Docks. Run the cargo to Pier Nine past the police. You get good cash. The Kings killed my brother, so Kings turf will hate you for it.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_repeat",
+      "who": "marco_vey",
+      "text": "My courier, reach the Saints Warehouse at the Gull Docks, then run the cargo to Pier Nine. Lose the cops after.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_after",
+      "who": "marco_vey",
+      "text": "Good run, kid. Saints streets are safe for you now. Kings turf will shoot at you, so ride careful on Mirror Mile.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tess_talk",
+    "starts": [
+     {
+      "node": "t_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "ledger_chase",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "t_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "ledger_chase",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "t_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "t_first",
+      "who": "tess_okafor",
+      "text": "Courier, catch the Kings Coupe before it reaches Crane Lot at the Gull Docks. It carries the Gun Crate Ledger. You get cash and the Ledger.",
+      "emote": "neutral",
+      "next": "t_first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "t_first2",
+      "who": "tess_okafor",
+      "text": "Someone sells guns to both of us. The Ledger names him. Do you work for the Saints too?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "t_repeat",
+      "who": "tess_okafor",
+      "text": "Courier, catch the Kings Coupe before it reaches Crane Lot at the Gull Docks. Bring me the Gun Crate Ledger.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "t_after",
+      "who": "tess_okafor",
+      "text": "You have the Gun Crate Ledger. Decide who gets it. Marco Vey or me. That gang stays friendly and sends gunners to the Slag Yards.",
+      "emote": "thinking",
+      "next": "t_choose",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "t_choose",
+      "who": "tess_okafor",
+      "text": "Choose now, courier.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Ledger to Tess (Kings stay friendly and send gunners)",
+        "next": "t_gave",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "gun_crate_ledger",
+          "op": "ge",
+          "n": 1
+         },
+         {
+          "test": "flag",
+          "ref": "ledger_given",
+          "op": "not",
+          "n": 0
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "gun_crate_ledger",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_given",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_to_kings",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "add_var",
+          "ref": "kings_help",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Give the Ledger to Marco Vey (Saints stay friendly and send gunners)",
+        "next": "t_marco",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "gun_crate_ledger",
+          "op": "ge",
+          "n": 1
+         },
+         {
+          "test": "flag",
+          "ref": "ledger_given",
+          "op": "not",
+          "n": 0
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "gun_crate_ledger",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_given",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_to_saints",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "add_var",
+          "ref": "saints_help",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Decide later",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "t_gave",
+      "who": "tess_okafor",
+      "text": "Good. The Kings will back you in the Slag Yards. Talk to Nadia for your next job.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "t_marco",
+      "who": "tess_okafor",
+      "text": "You chose Marco. The Saints will back you in the Slag Yards. Talk to Nadia for your next job.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "gus_talk",
+    "starts": [
+     {
+      "node": "g_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_gus",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "g_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "g_first",
+      "who": "gus",
+      "text": "Son, I sell Pistol Rounds to reload your guns, and Med Kits that heal you fast. Prices are a robbery, I know.",
+      "emote": "neutral",
+      "next": "g_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_gus",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "g_two",
+      "who": "gus",
+      "text": "Pipe Bomb Packs are thrown bombs. Kevlar Vests make you tougher. The Submachine Gun fires fast. All cost cash.",
+      "emote": "neutral",
+      "next": "g_three",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "g_three",
+      "who": "gus",
+      "text": "The Fast Bike Key gets you a quicker bike and counts toward your collection. I also repaint hot bikes to shake the cops.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "g_repeat",
+      "who": "gus",
+      "text": "Son, buy Pistol Rounds, Med Kits, Pipe Bomb Packs, Kevlar Vests, the Submachine Gun or the Fast Bike Key. Bring cash. Pay up or get off my street.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "saints_hostile_warning",
+    "on": "rep_reached",
+    "ref": "red_saints",
+    "n": -1,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Red Saints want you gone. Stay out of Gull Docks."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "kings_hostile_warning",
+    "on": "rep_reached",
+    "ref": "ninth_street_kings",
+    "n": -1,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Ninth Street Kings are hostile. Avoid Mirror Mile."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "crane_phase_three",
+    "on": "boss_phase",
+    "ref": "silas_crane",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Silas Crane is enraged. Dodge his beam and keep moving."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "courier_scooter",
+    "name": "Courier Scooter",
+    "kind": "bike",
+    "look": {
+     "tags": "scuffed orange scooter, dented panniers, one cracked mirror"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [],
+    "price": 1
+   },
+   {
+    "id": "redline_bike",
+    "name": "Redline Bike",
+    "kind": "bike",
+    "look": {
+     "tags": "black racing bike, red stripe along the tank, loud twin exhaust"
+    },
+    "speed": 4,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 3
+   },
+   {
+    "id": "street_sedan",
+    "name": "Street Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "faded grey four-door sedan, rusted wheel arches, dented bumper"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [],
+    "price": 2
+   },
+   {
+    "id": "kings_coupe",
+    "name": "Kings Coupe",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low purple two-door coupe, gold wheels, tinted windows"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "mirror_mile"
+    ],
+    "price": 4
+   },
+   {
+    "id": "courier_van",
+    "name": "Courier Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "white box van, orange roof stripe, scratched rear doors"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 4,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "lantern_row",
+     "gull_docks",
+     "slag_yards"
+    ],
+    "price": 3
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "blue and white patrol car, roof light bar, steel push bumper"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "harbor_skiff",
+    "name": "Harbor Skiff",
+    "kind": "boat",
+    "look": {
+     "tags": "small rust-red motor skiff, outboard engine, coiled rope on the bow"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "gull_docks",
+     "slag_yards"
+    ],
+    "price": 2
+   }
+  ],
+  "factions": [
+   {
+    "id": "city_police",
+    "name": "City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_officer",
+     "squad_gunner",
+     "riot_officer",
+     "rooftop_marksman"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_officer",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "squad_gunner",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "red_saints",
+    "name": "Red Saints",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "saints_brawler",
+     "squad_gunner"
+    ],
+    "vehicles": [
+     "street_sedan",
+     "courier_van"
+    ],
+    "turf": [
+     "gull_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "ninth_street_kings"
+    ]
+   },
+   {
+    "id": "ninth_street_kings",
+    "name": "Ninth Street Kings",
+    "kind": "gang",
+    "color": "#8a3ad8",
+    "members": [
+     "kings_bruiser",
+     "squad_gunner"
+    ],
+    "vehicles": [
+     "kings_coupe",
+     "street_sedan"
+    ],
+    "turf": [
+     "mirror_mile"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "red_saints"
+    ]
+   },
+   {
+    "id": "crane_security",
+    "name": "Crane Security",
+    "kind": "raiders",
+    "color": "#3ad88a",
+    "members": [
+     "rooftop_marksman",
+     "crane_guard"
+    ],
+    "vehicles": [
+     "courier_van"
+    ],
+    "turf": [
+     "slag_yards"
+    ],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": []
+   }
+  ],
+  "peds": [
+   {
+    "id": "night_commuter",
+    "name": "Night Commuter",
+    "look": {
+     "tags": "grey raincoat, folded umbrella, tired walk"
+    },
+    "regions": []
+   },
+   {
+    "id": "street_vendor",
+    "name": "Street Vendor",
+    "look": {
+     "tags": "green apron, steaming food cart, wool cap"
+    },
+    "regions": [
+     "lantern_row",
+     "mirror_mile"
+    ]
+   },
+   {
+    "id": "club_kid",
+    "name": "Club Kid",
+    "look": {
+     "tags": "bright yellow jacket, silver sneakers, headphones"
+    },
+    "regions": [
+     "mirror_mile"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "rooks_flat",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 20,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "city_police",
+    "max": 4,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "courier_scooter",
+   "deathCost": 2,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "silas_crane",
+   "n": 0,
+   "text": "You defeated Silas Crane in the Crane Tower and ended the gang war. The Red Saints and the Ninth Street Kings have no more gun supplier."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Silas Crane's guards and gunfire brought you down in the Crane Tower. Stock up on Med Kits at Gus's Garage and use cover near the pylons."
+  },
+  "text": {
+   "goal": "Defeat the Silas Crane in the Crane Tower and end the gang war.",
+   "intro": [
+    "The gang war is burning the city. Defeat the Silas Crane in the Crane Tower to end it.",
+    "Start in Lantern Row. Talk to Nadia at the Courier Depot.",
+    "Nadia's van was stolen. Get it back before the police find it."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Redline Courier",
+   "tagline": "Ride a courier bike through a gang war, run jobs for both sides, and topple the man behind it.",
+   "tone": "Tense and gritty, restless street energy under sodium lamps and sirens.",
+   "minutes": 20,
+   "difficulty": "standard",
+   "fantasy": "You are the fastest courier in a burning city, trusted by two gangs and owned by neither.",
+   "loop": "Ride to a giver, take a job, deliver or chase across hostile turf, shake the police, then spend the cash on guns and armor.",
+   "twist": "Every job for one gang turns the other gang's turf hostile, so your route choices decide which streets shoot at you.",
+   "twistMechanics": "Saints missions add_rep red_saints and subtract ninth_kings, and vice versa; rep below zero makes that gang hostile, with rep_reached banners warning you.",
+   "player": {
+    "name": "Rook",
+    "concept": "A broke motorbike courier who takes any job that pays and asks no questions.",
+    "lookTags": "lean young courier, scuffed black riding jacket, orange helmet, satchel across chest, bike chain in hand",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Bike Chain",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "secondary, from mission one"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later, sold at Gus's Garage"
+    },
+    {
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "role": "special, bought in packs"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, ammo, armor and the fast bike."
+    },
+    {
+     "name": "Pistol",
+     "kind": "weapon",
+     "purpose": "Your first gun, from Nadia after mission one."
+    },
+    {
+     "name": "Gun Crate Ledger",
+     "kind": "quest",
+     "purpose": "Proves Silas Crane arms both gangs."
+    },
+    {
+     "name": "Tower Keycard",
+     "kind": "key",
+     "purpose": "Opens the door to Crane Tower."
+    },
+    {
+     "name": "Med Kit",
+     "kind": "heal",
+     "purpose": "Restores health right away."
+    },
+    {
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "purpose": "Armor upgrade sold at Gus's Garage."
+    },
+    {
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "purpose": "Reloads the Pistol and Submachine Gun."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Nadia",
+     "role": "main giver",
+     "concept": "Hard-nosed dispatcher who keeps her couriers alive; secretly owes Silas Crane money.",
+     "region": "Lantern Row"
+    },
+    {
+     "name": "Marco Vey",
+     "role": "gang giver",
+     "concept": "Red Saints boss, loud and loyal, who thinks the Kings shot his brother.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Tess Okafor",
+     "role": "gang giver",
+     "concept": "Cold Ninth Street Kings boss who suspects someone is feeding both sides guns.",
+     "region": "Mirror Mile"
+    },
+    {
+     "name": "Gus",
+     "role": "shopkeeper",
+     "concept": "Old mechanic who sells guns, vests and the fast bike, and repaints hot bikes for cash.",
+     "region": "Lantern Row"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Lantern Row",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home streets: learn to ride, take a job and lose one police star.",
+     "gateIn": "",
+     "landmarks": [
+      "Courier Depot",
+      "Rook's Flat",
+      "Gus's Garage"
+     ]
+    },
+    {
+     "name": "Gull Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Red Saints turf: run hot cargo and escape a two-star chase between containers.",
+     "gateIn": "",
+     "landmarks": [
+      "Saints Warehouse",
+      "Pier Nine",
+      "Crane Lot"
+     ]
+    },
+    {
+     "name": "Mirror Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Kings turf and the police station: high-speed chase through heavy traffic.",
+     "gateIn": "",
+     "landmarks": [
+      "Kings Lounge",
+      "Central Station",
+      "Glass Plaza"
+     ]
+    },
+    {
+     "name": "Slag Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Sealed industrial yards: blow up Crane's gun crates against the clock, then escape.",
+     "gateIn": "flag: witness_safe set by mission four",
+     "landmarks": [
+      "Crane Depot",
+      "Smelter Gate"
+     ]
+    },
+    {
+     "name": "Crane Tower",
+     "biome": "lab",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight up guarded floors to Silas Crane's office for the final showdown.",
+     "gateIn": "key: Tower Keycard",
+     "landmarks": [
+      "Tower Lobby",
+      "Crane's Office"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "concept": "Foot cop with a baton who sprints at you at one star.",
+     "region": "Lantern Row"
+    },
+    {
+     "name": "Saints Brawler",
+     "archetype": "chaser",
+     "concept": "Red-jacket thug who swarms couriers on hostile Saints turf.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "concept": "Officer firing pistol shots from behind cruisers at two stars and up.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Kings Bruiser",
+     "archetype": "charger",
+     "concept": "Huge Kings enforcer who winds up and rushes you down the street.",
+     "region": "Mirror Mile"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Shield wall at four stars; flank or wait for the swing.",
+     "region": "Mirror Mile"
+    },
+    {
+     "name": "Rooftop Marksman",
+     "archetype": "sniper",
+     "concept": "Crane sniper with a red laser covering the Slag Yards.",
+     "region": "Slag Yards"
+    },
+    {
+     "name": "Crane Guard",
+     "archetype": "guard",
+     "concept": "Suited guard holding each tower floor with a shotgun swing.",
+     "region": "Crane Tower"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Silas Crane",
+     "title": "The Man Who Sold Both Sides",
+     "concept": "Arms dealer who started the war to sell guns; tests dodging, flanking and crowd control.",
+     "phases": [
+      "aimed_burst, summon Crane Guards, sweep_melee",
+      "fan, dash_combo, shield_phase behind pylons",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Crane Tower"
+    }
+   ],
+   "progression": "Mission one gives the Pistol; two and three swing gang rep; four sets witness_safe opening Slag Yards; five gives the Tower Keycard; cash buys gear.",
+   "beats": [
+    "Nadia sends you to recover her stolen courier van in Lantern Row.",
+    "Marco Vey pays you to run Saints cargo past the police.",
+    "Tess Okafor has you chase a mystery car carrying the Gun Crate Ledger.",
+    "You escort Crane's bookkeeper to Rook's Flat, opening the Slag Yards.",
+    "You burn Crane's gun crates and take the Tower Keycard.",
+    "You climb Crane Tower and beat Silas Crane to end the war."
+   ],
+   "choice": "Give the Gun Crate Ledger to Marco or Tess: that gang stays friendly and sends gunners to help in Slag Yards.",
+   "checklist": [
+    {
+     "text": "The city has at least four open districts plus Crane Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Rook rides a motorbike and can hotwire other vehicles.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "Players can escape a police pursuit to lose the wanted level.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 0
+    },
+    {
+     "text": "Five story missions and a finale carry the war story.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "Giving the Gun Crate Ledger to Marco or Tess is a real choice.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Gus's Garage sells guns, vests and a faster bike for cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Silas Crane fights in three phases at the top of Crane Tower.",
+     "check": "boss_min_phases",
+     "ref": "Silas Crane",
+     "n": 3
+    }
+   ],
+   "designNotes": [
+    "Every Saints job makes Kings turf shoot at you",
+    "Lose the police by breaking sight, or pay Gus to repaint",
+    "One man sells guns to both gangs. Find him."
+   ],
+   "titleCard": "Rook in an orange helmet leans a motorbike hard around a wet corner, sirens flashing red and blue, Crane Tower glowing above burning docks at dusk."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Rook",
+    "lookTags": "lean young courier, scuffed black riding jacket, orange helmet, satchel across chest, bike chain in hand",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "bike_chain",
+    "secondary": "pistol",
+    "special": "pipe_bomb",
+    "startItems": [
+     {
+      "item": "med_kit",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "bike_chain",
+     "name": "Bike Chain",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "heavy steel bike chain, grey links, oily black grip, swung in a wide arc"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_rounds",
+     "mag": 3,
+     "lookTags": "small black semi-auto pistol, short barrel, yellow muzzle flash"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 1,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_rounds",
+     "mag": 4,
+     "lookTags": "compact dark grey submachine gun, long magazine, orange tracer rounds"
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "short rusty steel pipe, taped ends, short red fuse, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "patrol_officer",
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "lookTags": "police foot officer, navy uniform, peaked cap, white baton, reflective badge",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "saints_brawler",
+     "name": "Saints Brawler",
+     "archetype": "chaser",
+     "lookTags": "street thug, red jacket, shaved head, taped fists, red bandana",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "squad_gunner",
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "lookTags": "police gunner, dark navy tactical vest, cap, black pistol, aimed stance",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pistol_rounds",
+       "chance": 0.3
+      },
+      {
+       "item": "cash",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "kings_bruiser",
+     "name": "Kings Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge enforcer, purple coat with gold crown patch, broad shoulders, scarred face",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "riot police, black armour, clear tall shield, helmet with visor, baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "rooftop_marksman",
+     "name": "Rooftop Marksman",
+     "archetype": "sniper",
+     "lookTags": "sniper in grey suit jacket, long rifle, red laser sight, crouched on a rooftop",
+     "toughness": 2,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pistol_rounds",
+       "chance": 0.5
+      },
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "crane_guard",
+     "name": "Crane Guard",
+     "archetype": "guard",
+     "lookTags": "tall guard, charcoal suit, steel badge, pump shotgun held two-handed, earpiece",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "pistol_rounds",
+       "chance": 0.3
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.15
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "silas_crane",
+     "name": "Silas Crane",
+     "title": "The Man Who Sold Both Sides",
+     "lookTags": "older arms dealer, slick grey hair, long charcoal coat, gold cufflinks, heavy revolver",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.4
+    }
+   ],
+   "npcs": [
+    {
+     "id": "nadia",
+     "name": "Nadia",
+     "role": "main giver",
+     "lookTags": "tough woman in her forties, grey work jacket, headset around neck, short dark hair, clipboard",
+     "personality": "Hard-nosed dispatcher who keeps her couriers alive. Secretly owes Silas Crane money and hates it.",
+     "voice": "Short, clipped orders. Says 'Rook' first, never smiles, ends with a warning. Swears once in a while, a word or two.",
+     "wants": "Keep her couriers alive and get out from under her debt to Silas Crane.",
+     "region": "lantern_row",
+     "at": "courier_depot",
+     "shop": []
+    },
+    {
+     "id": "marco_vey",
+     "name": "Marco Vey",
+     "role": "gang giver",
+     "lookTags": "broad man, red leather jacket, shaved head, gold chain, scar over one eye",
+     "personality": "Loud, loyal Red Saints boss. Grieves his brother and blames the Kings.",
+     "voice": "Booming and warm, then sudden anger. Calls the player 'kid' and 'my courier'. Talks about family and blood.",
+     "wants": "Revenge on the Ninth Street Kings for his brother, and fast, quiet cargo runs.",
+     "region": "gull_docks",
+     "at": "saints_warehouse",
+     "shop": []
+    },
+    {
+     "id": "tess_okafor",
+     "name": "Tess Okafor",
+     "role": "gang giver",
+     "lookTags": "tall woman, long charcoal coat, silver rings, tight braids, cold stare",
+     "personality": "Cold and exact Kings boss. Suspects someone is selling guns to both sides.",
+     "voice": "Quiet, slow, no wasted words. Calls the player 'courier'. Asks questions that sound like threats.",
+     "wants": "Find who is arming both gangs, and prove it.",
+     "region": "mirror_mile",
+     "at": "kings_lounge",
+     "shop": []
+    },
+    {
+     "id": "gus",
+     "name": "Gus",
+     "role": "shopkeeper",
+     "lookTags": "old mechanic, grease-stained blue overalls, grey beard, flat cap, wrench in back pocket",
+     "personality": "Gruff old mechanic who sells guns, vests and bikes. Neutral to everyone, loyal to cash.",
+     "voice": "Grumbly and practical. Calls the player 'son'. Names the price first, then complains about it.",
+     "wants": "Steady business, and for the war to stop wrecking his street.",
+     "region": "lantern_row",
+     "at": "guss_garage",
+     "shop": [
+      {
+       "item": "pistol_rounds",
+       "price": 1
+      },
+      {
+       "item": "med_kit",
+       "price": 1
+      },
+      {
+       "item": "pipe_bomb_pack",
+       "price": 2
+      },
+      {
+       "item": "kevlar_vest",
+       "price": 3
+      },
+      {
+       "item": "submachine_gun",
+       "price": 3
+      },
+      {
+       "item": "fast_bike_key",
+       "price": 4
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "folded roll of green bills with a rubber band",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "weapon",
+     "lookTags": "compact black semi-automatic pistol, worn grip",
+     "ref": "pistol",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "short black submachine gun, long magazine, scuffed metal",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "pipe_bomb_pack",
+     "name": "Pipe Bomb Pack",
+     "kind": "weapon",
+     "lookTags": "three taped steel pipes with short fuses",
+     "ref": "pipe_bomb",
+     "n": 0
+    },
+    {
+     "id": "gun_crate_ledger",
+     "name": "Gun Crate Ledger",
+     "kind": "quest",
+     "lookTags": "battered black ledger, stained cover, red elastic band",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "tower_keycard",
+     "name": "Tower Keycard",
+     "kind": "key",
+     "lookTags": "white plastic keycard, silver stripe, orange tower logo",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "med_kit",
+     "name": "Med Kit",
+     "kind": "consumable",
+     "lookTags": "small white box, red cross, black strap",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "kevlar_vest",
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "lookTags": "dark grey bulletproof vest with straps",
+     "ref": "kevlar_armor",
+     "n": 0
+    },
+    {
+     "id": "pistol_rounds",
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "lookTags": "small cardboard box of brass bullets",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "fast_bike_key",
+     "name": "Fast Bike Key",
+     "kind": "collectible",
+     "lookTags": "orange sport motorbike, low black fairing, thin tires",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "kevlar_armor",
+     "name": "Kevlar Vest",
+     "desc": "Take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 2
+    },
+    {
+     "id": "street_toughness",
+     "name": "Street Toughness",
+     "desc": "Raises your maximum health.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Rook's Safehouse",
+     "lookTags": "small brick flat door, orange lamp above, scuffed metal stairs, mailbox",
+     "region": "lantern_row",
+     "at": "rooks_flat",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "gus_garage",
+     "type": "garage",
+     "name": "Gus's Garage",
+     "lookTags": "rusty roll-up garage door, oil stained concrete, tool racks, sodium lamp, parked bikes",
+     "region": "lantern_row",
+     "at": "guss_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "depot_sign",
+     "type": "sign",
+     "name": "Depot Sign",
+     "lookTags": "battered metal signpost, orange painted arrow, peeling stickers",
+     "region": "lantern_row",
+     "at": "courier_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Nadia gives jobs at the Courier Depot. Gus's Garage sells guns and vests. Ride east to Gull Docks.",
+     "hidden": false
+    },
+    {
+     "id": "med_kit_crate",
+     "type": "chest",
+     "name": "Med Kit Crate",
+     "lookTags": "dented green metal crate, white cross stencil, latch lid",
+     "region": "gull_docks",
+     "at": "pier_nine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "med_kit",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crate_target_a",
+     "type": "breakable",
+     "name": "Gun Crate A",
+     "lookTags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "region": "slag_yards",
+     "at": "crane_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crate_target_b",
+     "type": "breakable",
+     "name": "Gun Crate B",
+     "lookTags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "region": "slag_yards",
+     "at": "crane_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crate_target_c",
+     "type": "breakable",
+     "name": "Gun Crate C",
+     "lookTags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "region": "slag_yards",
+     "at": "smelter_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_door",
+     "type": "door",
+     "name": "Crane Tower Door",
+     "lookTags": "heavy glass and steel door, keycard reader glowing red, chrome frame",
+     "region": "slag_yards",
+     "at": "smelter_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_keycard",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_portal",
+     "type": "portal",
+     "name": "Crane Tower Entrance",
+     "lookTags": "glowing elevator doors, pale teal light, brushed steel panels",
+     "region": "slag_yards",
+     "at": "smelter_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_keycard",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "crane_tower",
+     "hidden": false
+    },
+    {
+     "id": "tower_rest",
+     "type": "checkpoint",
+     "name": "Lobby Checkpoint",
+     "lookTags": "white panel console, blinking green light, steel bench",
+     "region": "crane_tower",
+     "at": "tower_lobby",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crane_pylon_a",
+     "type": "pylon",
+     "name": "Shield Pylon",
+     "lookTags": "tall chrome pylon, cyan energy core, cable base",
+     "region": "crane_tower",
+     "at": "cranes_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crane_pylon_b",
+     "type": "pylon",
+     "name": "Shield Pylon",
+     "lookTags": "tall chrome pylon, cyan energy core, cable base",
+     "region": "crane_tower",
+     "at": "cranes_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crate_target_a_b",
+     "type": "breakable",
+     "name": "Gun Crate A",
+     "lookTags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "region": "slag_yards",
+     "at": "crane_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crate_target_a_c",
+     "type": "breakable",
+     "name": "Gun Crate A",
+     "lookTags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "region": "slag_yards",
+     "at": "crane_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crate_target_a_d",
+     "type": "breakable",
+     "name": "Gun Crate A",
+     "lookTags": "stacked wooden gun crate, black stencil, steel bands, hazard stripe",
+     "region": "slag_yards",
+     "at": "crane_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "lantern_row",
+     "name": "Lantern Row",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "nadia"
+      },
+      {
+       "beat": "landmark",
+       "ref": "courier_depot"
+      },
+      {
+       "beat": "shop",
+       "ref": "gus"
+      },
+      {
+       "beat": "landmark",
+       "ref": "guss_garage"
+      },
+      {
+       "beat": "landmark",
+       "ref": "rooks_flat"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "courier_depot",
+       "name": "Courier Depot",
+       "tags": "brick dispatch office, roll-up door, orange sign, parked courier vans",
+       "poi": "hangout",
+       "interior": false
+      },
+      {
+       "id": "rooks_flat",
+       "name": "Rook's Flat",
+       "tags": "narrow apartment block, fire escape, lit window, bike rack out front",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "guss_garage",
+       "name": "Gus's Garage",
+       "tags": "corrugated repair shop, oil-stained floor, tyre stacks, hanging work lamps",
+       "poi": "garage",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "gull_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "mirror_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Lantern Row: Nadia waits at the Courier Depot with your first job."
+    },
+    {
+     "id": "gull_docks",
+     "name": "Gull Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "saints_warehouse"
+      },
+      {
+       "beat": "npc",
+       "ref": "marco_vey"
+      },
+      {
+       "beat": "landmark",
+       "ref": "pier_nine"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_lot"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "saints_warehouse",
+       "name": "Saints Warehouse",
+       "tags": "red-painted brick warehouse, graffiti, stacked crates, guarded loading bay",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "pier_nine",
+       "name": "Pier Nine",
+       "tags": "long wooden pier, moored boats, sodium lamps, rusty bollards",
+       "poi": "dock"
+      },
+      {
+       "id": "crane_lot",
+       "name": "Crane Lot",
+       "tags": "fenced container yard, tall yellow gantry crane, stacked blue containers",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "mirror_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Gull Docks: Marco Vey pays well. Saints Brawlers guard the piers."
+    },
+    {
+     "id": "mirror_mile",
+     "name": "Mirror Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "kings_lounge"
+      },
+      {
+       "beat": "npc",
+       "ref": "tess_okafor"
+      },
+      {
+       "beat": "landmark",
+       "ref": "central_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "glass_plaza"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "kings_lounge",
+       "name": "Kings Lounge",
+       "tags": "dark club with purple neon sign, velvet rope, black sedans outside",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "central_station",
+       "name": "Central Station",
+       "tags": "grey police station, blue lamp, cruisers lined up, steel steps",
+       "poi": "station"
+      },
+      {
+       "id": "glass_plaza",
+       "name": "Glass Plaza",
+       "tags": "wide plaza ringed by glass towers, dry fountain, billboards, wet pavement",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gull_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "slag_yards",
+       "gate": {
+        "kind": "flag",
+        "ref": "witness_safe",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Mirror Mile: Tess Okafor holds the Kings Lounge. Police crowd Central Station."
+    },
+    {
+     "id": "slag_yards",
+     "name": "Slag Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_depot"
+      },
+      {
+       "beat": "landmark",
+       "ref": "smelter_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "crane_depot",
+       "name": "Crane Depot",
+       "tags": "fenced yard, stacked wooden gun crates, floodlights, parked trucks",
+       "poi": "ruin"
+      },
+      {
+       "id": "smelter_gate",
+       "name": "Smelter Gate",
+       "tags": "huge steel gate, glowing furnace behind, steam vents, orange light",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "mirror_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "crane_tower",
+       "gate": {
+        "kind": "key",
+        "ref": "tower_keycard",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Slag Yards: Rooftop Marksmen watch the yard. Burn the gun crates."
+    },
+    {
+     "id": "crane_tower",
+     "name": "Crane Tower",
+     "biome": "lab",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "tower_lobby"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "cranes_office"
+      },
+      {
+       "beat": "boss",
+       "ref": "silas_crane"
+      }
+     ],
+     "boss": "silas_crane",
+     "landmarks": [
+      {
+       "id": "tower_lobby",
+       "name": "Tower Lobby",
+       "tags": "marble lobby, glass doors, security desk, cold white light"
+      },
+      {
+       "id": "cranes_office",
+       "name": "Crane's Office",
+       "tags": "top floor office, big dark desk, gun display wall, city view"
+      }
+     ],
+     "connections": [
+      {
+       "to": "slag_yards",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Crane Tower: Silas Crane waits at the top. Crane Guards hold each floor."
+    }
+   ],
+   "start": "lantern_row",
+   "quests": [],
+   "rules": [
+    {
+     "id": "saints_hostile_warning",
+     "on": "rep_reached",
+     "ref": "red_saints",
+     "n": -1,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Red Saints want you gone. Stay out of Gull Docks."
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "kings_hostile_warning",
+     "on": "rep_reached",
+     "ref": "ninth_street_kings",
+     "n": -1,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Ninth Street Kings are hostile. Avoid Mirror Mile."
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "chose_marco_effect",
+     "on": "flag_set",
+     "ref": "chose_marco",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "red_saints",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "ninth_street_kings",
+       "n": -2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You gave the Ledger to Marco. Saints gunners will help in Slag Yards."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "chose_tess_effect",
+     "on": "flag_set",
+     "ref": "chose_tess",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_rep",
+       "ref": "ninth_street_kings",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "red_saints",
+       "n": -2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You gave the Ledger to Tess. Kings gunners will help in Slag Yards."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "crane_phase_three",
+     "on": "boss_phase",
+     "ref": "silas_crane",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Silas Crane is enraged. Dodge his beam and keep moving."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "silas_crane",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "nadia_talk",
+     "npc": "nadia",
+     "starts": [
+      {
+       "node": "n_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "burn_crates",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "n_burn",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "bookkeeper_escort",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "n_escort_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "bookkeeper_escort",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "n_escort",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "ledger_chase",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "n_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "stolen_van",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "n_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "n_first",
+       "who": "nadia",
+       "text": "Rook, steal the Courier Van and drive it to the Courier Depot in Lantern Row. Do it and you get cash and a Pistol. Don't get shot.",
+       "emote": "neutral",
+       "next": "n_first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "n_first2",
+       "who": "nadia",
+       "text": "Cops will chase you with the van. Lose them before you park, or Gus repaints it for cash.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "n_repeat",
+       "who": "nadia",
+       "text": "Rook, steal the Courier Van and drive it to the Courier Depot in Lantern Row. Then lose the police. Move.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "n_escort",
+       "who": "nadia",
+       "text": "Rook, Crane's bookkeeper is ready to talk. Talk to Nadia at the Courier Depot, then take them to safety. You get cash. Keep your head down.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "n_escort_active",
+       "who": "nadia",
+       "text": "Rook, take Nadia to Rook's Flat in Lantern Row. Stay close and watch the corners. Nobody dies on my route.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "n_burn",
+       "who": "nadia",
+       "text": "Rook, reach the Crane Depot in the Slag Yards and burn Crane's gun crates. You get cash and the Tower Keycard. Snipers watch the roofs. Stay moving.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "n_done",
+       "who": "nadia",
+       "text": "Rook, reach the Tower Lobby in the Crane Tower and clear the guards. You get cash. I owe Crane too much to say more. Damn it, be careful.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "marco_talk",
+     "npc": "marco_vey",
+     "starts": [
+      {
+       "node": "m_after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "saints_run",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "m_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "saints_run",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "m_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "m_first",
+       "who": "marco_vey",
+       "text": "Kid, reach the Saints Warehouse at the Gull Docks. Run the cargo to Pier Nine past the police. You get good cash. The Kings killed my brother, so Kings turf will hate you for it.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_repeat",
+       "who": "marco_vey",
+       "text": "My courier, reach the Saints Warehouse at the Gull Docks, then run the cargo to Pier Nine. Lose the cops after.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_after",
+       "who": "marco_vey",
+       "text": "Good run, kid. Saints streets are safe for you now. Kings turf will shoot at you, so ride careful on Mirror Mile.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tess_talk",
+     "npc": "tess_okafor",
+     "starts": [
+      {
+       "node": "t_after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "ledger_chase",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "t_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "ledger_chase",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "t_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "t_first",
+       "who": "tess_okafor",
+       "text": "Courier, catch the Kings Coupe before it reaches Crane Lot at the Gull Docks. It carries the Gun Crate Ledger. You get cash and the Ledger.",
+       "emote": "neutral",
+       "next": "t_first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "t_first2",
+       "who": "tess_okafor",
+       "text": "Someone sells guns to both of us. The Ledger names him. Do you work for the Saints too?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "t_repeat",
+       "who": "tess_okafor",
+       "text": "Courier, catch the Kings Coupe before it reaches Crane Lot at the Gull Docks. Bring me the Gun Crate Ledger.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "t_after",
+       "who": "tess_okafor",
+       "text": "You have the Gun Crate Ledger. Decide who gets it. Marco Vey or me. That gang stays friendly and sends gunners to the Slag Yards.",
+       "emote": "thinking",
+       "next": "t_choose",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "t_choose",
+       "who": "tess_okafor",
+       "text": "Choose now, courier.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give the Ledger to Tess (Kings stay friendly and send gunners)",
+         "next": "t_gave",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "gun_crate_ledger",
+           "op": "ge",
+           "n": 1
+          },
+          {
+           "test": "flag",
+           "ref": "ledger_given",
+           "op": "not",
+           "n": 0
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "gun_crate_ledger",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_given",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_to_kings",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "add_var",
+           "ref": "kings_help",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Give the Ledger to Marco Vey (Saints stay friendly and send gunners)",
+         "next": "t_marco",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "gun_crate_ledger",
+           "op": "ge",
+           "n": 1
+          },
+          {
+           "test": "flag",
+           "ref": "ledger_given",
+           "op": "not",
+           "n": 0
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "gun_crate_ledger",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_given",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "ledger_to_saints",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "add_var",
+           "ref": "saints_help",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Decide later",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "t_gave",
+       "who": "tess_okafor",
+       "text": "Good. The Kings will back you in the Slag Yards. Talk to Nadia for your next job.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "t_marco",
+       "who": "tess_okafor",
+       "text": "You chose Marco. The Saints will back you in the Slag Yards. Talk to Nadia for your next job.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "gus_talk",
+     "npc": "gus",
+     "starts": [
+      {
+       "node": "g_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_gus",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "g_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "g_first",
+       "who": "gus",
+       "text": "Son, I sell Pistol Rounds to reload your guns, and Med Kits that heal you fast. Prices are a robbery, I know.",
+       "emote": "neutral",
+       "next": "g_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_gus",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "g_two",
+       "who": "gus",
+       "text": "Pipe Bomb Packs are thrown bombs. Kevlar Vests make you tougher. The Submachine Gun fires fast. All cost cash.",
+       "emote": "neutral",
+       "next": "g_three",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "g_three",
+       "who": "gus",
+       "text": "The Fast Bike Key gets you a quicker bike and counts toward your collection. I also repaint hot bikes to shake the cops.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "g_repeat",
+       "who": "gus",
+       "text": "Son, buy Pistol Rounds, Med Kits, Pipe Bomb Packs, Kevlar Vests, the Submachine Gun or the Fast Bike Key. Bring cash. Pay up or get off my street.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "silas_crane",
+     "intro": "You carried my guns for both sides, Rook. Now you die in my Tower. Stay moving when I raise the pistol.",
+     "defeat": "The war ends here. Crane's guards stand down and the Tower goes quiet. Both gangs will hear who did it.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My shots go where you stand. Keep moving sideways, and hit me when I swing and miss.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "crane_guard"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Break my pylons first. Until then I cannot be hurt.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": "crane_guard"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The red laser sweeps the floor. Run the other way, then close in and strike.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "lantern_row",
+     "enemies": [
+      {
+       "enemy": "patrol_officer",
+       "weight": 3,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "gull_docks",
+     "enemies": [
+      {
+       "enemy": "saints_brawler",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "mirror_mile",
+     "enemies": [
+      {
+       "enemy": "kings_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "slag_yards",
+     "enemies": [
+      {
+       "enemy": "rooftop_marksman",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "kings_bruiser",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "saints_brawler",
+       "weight": 1.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "crane_tower",
+     "enemies": [
+      {
+       "enemy": "crane_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Silas Crane in the Crane Tower and end the gang war.",
+   "tagline": "Ride a courier bike through a gang war, run jobs for both sides, and topple the man behind it.",
+   "synopsis": "You are Rook, a broke courier who takes any job that pays. Run cargo for the Red Saints and the Ninth Street Kings, shake the City Police, and spend your cash on guns and armor at Gus's Garage. Then climb the Crane Tower and defeat Silas Crane, the arms dealer who sold both sides.",
+   "intro": [
+    "The gang war is burning the city. Defeat the Silas Crane in the Crane Tower to end it.",
+    "Start in Lantern Row. Talk to Nadia at the Courier Depot.",
+    "Nadia's van was stolen. Get it back before the police find it."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, ammo, armor and the Fast Bike Key at Gus's Garage. Earned from jobs."
+    },
+    {
+     "id": "pistol",
+     "desc": "Your first gun, from Nadia after mission one. Fires at enemies from range. Reload with Pistol Rounds."
+    },
+    {
+     "id": "submachine_gun",
+     "desc": "Fires fast bursts at close range. Sold at Gus's Garage in Lantern Row."
+    },
+    {
+     "id": "pipe_bomb_pack",
+     "desc": "Throw to blow up enemies and breakable crates. Bought in packs at Gus's Garage."
+    },
+    {
+     "id": "gun_crate_ledger",
+     "desc": "Proves Silas Crane arms both gangs. Collect it from the Kings Coupe at Crane Lot in the Gull Docks."
+    },
+    {
+     "id": "tower_keycard",
+     "desc": "Opens the door to the Crane Tower from the Slag Yards. Found after you burn Crane's gun crates."
+    },
+    {
+     "id": "med_kit",
+     "desc": "Restores your health right away. Keep one ready before a fight."
+    },
+    {
+     "id": "kevlar_vest",
+     "desc": "Armor upgrade that takes less damage. Sold at Gus's Garage in Lantern Row."
+    },
+    {
+     "id": "pistol_rounds",
+     "desc": "Reloads your Pistol and Submachine Gun. Sold at Gus's Garage in Lantern Row."
+    },
+    {
+     "id": "fast_bike_key",
+     "desc": "Unlocks the Redline Bike, a faster ride for chases. Sold at Gus's Garage in Lantern Row."
+    }
+   ],
+   "winText": "You defeated Silas Crane in the Crane Tower and ended the gang war. The Red Saints and the Ninth Street Kings have no more gun supplier.",
+   "loseText": "Silas Crane's guards and gunfire brought you down in the Crane Tower. Stock up on Med Kits at Gus's Garage and use cover near the pylons.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "adventurous",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "lantern_row",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "gull_docks",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "mirror_mile",
+     "palette": "neon_night"
+    },
+    {
+     "region": "slag_yards",
+     "palette": "rust_works"
+    },
+    {
+     "region": "crane_tower",
+     "palette": "clean_lab"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "rooks_flat",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 20,
+    "nights": 1,
+    "law": "city_police",
+    "maxStars": 4,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "courier_scooter",
+    "deathCost": 2,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Courier Scooter",
+      "kind": "bike"
+     },
+     {
+      "name": "Redline Bike",
+      "kind": "bike"
+     },
+     {
+      "name": "Street Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Kings Coupe",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Courier Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Police Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Harbor Skiff",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Red Saints",
+      "kind": "gang"
+     },
+     {
+      "name": "Ninth Street Kings",
+      "kind": "gang"
+     },
+     {
+      "name": "Crane Security",
+      "kind": "raiders"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "lantern_row",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 2,
+      "peds": 3,
+      "water": "none",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "gull_docks",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 2,
+      "peds": 2,
+      "water": "coast",
+      "safe": false,
+      "turf": "red_saints"
+     },
+     {
+      "region": "mirror_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": "ninth_street_kings"
+     },
+     {
+      "region": "slag_yards",
+      "style": "industrial",
+      "density": 3,
+      "traffic": 1,
+      "peds": 0,
+      "water": "river",
+      "safe": false,
+      "turf": "crane_security"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "courier_depot",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "rooks_flat",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "guss_garage",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "landmark": "saints_warehouse",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "pier_nine",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "crane_lot",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "kings_lounge",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "central_station",
+      "poi": "station",
+      "interior": false
+     },
+     {
+      "landmark": "glass_plaza",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "crane_depot",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "smelter_gate",
+      "poi": "landmark",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "courier_scooter",
+      "name": "Courier Scooter",
+      "kind": "bike",
+      "lookTags": "scuffed orange scooter, dented panniers, one cracked mirror",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 3,
+      "price": 1,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "redline_bike",
+      "name": "Redline Bike",
+      "kind": "bike",
+      "lookTags": "black racing bike, red stripe along the tank, loud twin exhaust",
+      "speed": 4,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 0,
+      "price": 3,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "street_sedan",
+      "name": "Street Sedan",
+      "kind": "car",
+      "lookTags": "faded grey four-door sedan, rusted wheel arches, dented bumper",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "kings_coupe",
+      "name": "Kings Coupe",
+      "kind": "fast_car",
+      "lookTags": "low purple two-door coupe, gold wheels, tinted windows",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "mirror_mile"
+      ]
+     },
+     {
+      "id": "courier_van",
+      "name": "Courier Van",
+      "kind": "heavy",
+      "lookTags": "white box van, orange roof stripe, scratched rear doors",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 4,
+      "traffic": 2,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "lantern_row",
+       "gull_docks",
+       "slag_yards"
+      ]
+     },
+     {
+      "id": "police_cruiser",
+      "name": "Police Cruiser",
+      "kind": "car",
+      "lookTags": "blue and white patrol car, roof light bar, steel push bumper",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "harbor_skiff",
+      "name": "Harbor Skiff",
+      "kind": "boat",
+      "lookTags": "small rust-red motor skiff, outboard engine, coiled rope on the bow",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "gull_docks",
+       "slag_yards"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "city_police",
+      "name": "City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "patrol_officer",
+       "squad_gunner",
+       "riot_officer",
+       "rooftop_marksman"
+      ],
+      "vehicles": [
+       "police_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "patrol_officer",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "patrol_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "squad_gunner",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_officer",
+        "vehicle": "police_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "red_saints",
+      "name": "Red Saints",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "saints_brawler",
+       "squad_gunner"
+      ],
+      "vehicles": [
+       "street_sedan",
+       "courier_van"
+      ],
+      "turf": [
+       "gull_docks"
+      ],
+      "rivals": [
+       "ninth_street_kings"
+      ],
+      "allies": [
+       "marco_vey"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "ninth_street_kings",
+      "name": "Ninth Street Kings",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "kings_bruiser",
+       "squad_gunner"
+      ],
+      "vehicles": [
+       "kings_coupe",
+       "street_sedan"
+      ],
+      "turf": [
+       "mirror_mile"
+      ],
+      "rivals": [
+       "red_saints"
+      ],
+      "allies": [
+       "tess_okafor"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "crane_security",
+      "name": "Crane Security",
+      "kind": "raiders",
+      "attitude": "hostile",
+      "members": [
+       "rooftop_marksman",
+       "crane_guard"
+      ],
+      "vehicles": [
+       "courier_van"
+      ],
+      "turf": [
+       "slag_yards"
+      ],
+      "rivals": [],
+      "allies": [],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "night_commuter",
+      "name": "Night Commuter",
+      "lookTags": "grey raincoat, folded umbrella, tired walk",
+      "regions": []
+     },
+     {
+      "id": "street_vendor",
+      "name": "Street Vendor",
+      "lookTags": "green apron, steaming food cart, wool cap",
+      "regions": [
+       "lantern_row",
+       "mirror_mile"
+      ]
+     },
+     {
+      "id": "club_kid",
+      "name": "Club Kid",
+      "lookTags": "bright yellow jacket, silver sneakers, headphones",
+      "regions": [
+       "mirror_mile"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "pistol_rounds",
+      "mag": 3
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "pistol_rounds",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "stolen_van",
+      "title": "Recover Nadia's Stolen Van",
+      "desc": "Find Nadia's Courier Van at Pier Nine in Gull Docks and drive it to the Courier Depot. Nadia pays you and gives you a Pistol.",
+      "kind": "story",
+      "giver": "nadia",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "city_police",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Courier Van at Pier Nine",
+        "type": "steal",
+        "ref": "courier_van",
+        "to": "courier_depot",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "courier_van",
+         "n": 1,
+         "at": "pier_nine",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Patrol Officer",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "pistol_rounds",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "saints_run",
+      "title": "Run Saints Cargo",
+      "desc": "Take hot cargo from Saints Warehouse to Marco Vey at Pier Nine, then lose the police. Marco pays well, but the Ninth Street Kings will hate you for it.",
+      "kind": "story",
+      "giver": "marco_vey",
+      "at": "",
+      "requires": [
+       "stolen_van"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "red_saints",
+        "n": 2
+       },
+       {
+        "faction": "ninth_street_kings",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Saints Warehouse in Gull Docks",
+        "type": "reach",
+        "ref": "saints_warehouse",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Steal the Courier Van at Saints Warehouse",
+        "type": "steal",
+        "ref": "courier_van",
+        "to": "pier_nine",
+        "n": 1,
+        "timer": 3,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "courier_van",
+         "n": 1,
+         "at": "saints_warehouse",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Squad Gunners",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "med_kit",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "ledger_chase",
+      "title": "Chase the Ledger Car",
+      "desc": "Tess Okafor wants the Gun Crate Ledger. Wreck the Kings Coupe before it reaches Crane Lot. Tess pays you, and the Saints will not like it.",
+      "kind": "story",
+      "giver": "tess_okafor",
+      "at": "",
+      "requires": [
+       "saints_run"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "ninth_street_kings",
+        "n": 3
+       },
+       {
+        "faction": "red_saints",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Wreck the Kings Coupe before Crane Lot",
+        "type": "chase",
+        "ref": "kings_coupe",
+        "to": "crane_lot",
+        "n": 1,
+        "timer": 3,
+        "fail": "target_escapes",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "kings_coupe",
+         "n": 1,
+         "at": "glass_plaza",
+         "text": "saints_brawler"
+        },
+        "then": []
+       },
+       {
+        "text": "Take the Gun Crate Ledger from the wreck",
+        "type": "collect",
+        "ref": "gun_crate_ledger",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "gun_crate_ledger",
+         "n": 1,
+         "at": "crane_lot",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol_rounds",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "bookkeeper_escort",
+      "title": "Escort Crane's Bookkeeper",
+      "desc": "Take Nadia's contact safely to Rook's Flat and decide who gets the Gun Crate Ledger. Slag Yards opens when the witness is safe.",
+      "kind": "story",
+      "giver": "nadia",
+      "at": "",
+      "requires": [
+       "ledger_chase"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Give the Ledger to Marco or Tess",
+        "type": "talk",
+        "ref": "nadia",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Take Nadia to Rook's Flat",
+        "type": "escort",
+        "ref": "nadia",
+        "to": "rooks_flat",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "witness_safe",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "burn_crates",
+      "title": "Burn Crane's Gun Crates",
+      "desc": "Blow up 4 gun crates at Crane Depot in Slag Yards, then escape through Smelter Gate. You get the Tower Keycard.",
+      "kind": "story",
+      "giver": "nadia",
+      "at": "",
+      "requires": [
+       "bookkeeper_escort"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "city_police",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Crane Depot in Slag Yards",
+        "type": "reach",
+        "ref": "crane_depot",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Destroy 4 gun crates at Crane Depot",
+        "type": "destroy",
+        "ref": "crate_target_a",
+        "to": "",
+        "n": 4,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "rooftop_marksman",
+         "n": 2,
+         "at": "crane_depot",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Reach Smelter Gate and take the keycard",
+        "type": "reach",
+        "ref": "smelter_gate",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "tower_keycard",
+         "n": 1,
+         "at": "smelter_gate",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "tower_keycard",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "last_deal",
+      "title": "Clear Crane's Lobby",
+      "desc": "Ride to Tower Lobby and beat the Crane Guards. The way up to Crane's Office opens.",
+      "kind": "story",
+      "giver": "nadia",
+      "at": "",
+      "requires": [
+       "burn_crates"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Tower Lobby in Crane Tower",
+        "type": "reach",
+        "ref": "tower_lobby",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 3 Crane Guards in Tower Lobby",
+        "type": "defeat",
+        "ref": "crane_guard",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "crane_guard",
+         "n": 3,
+         "at": "tower_lobby",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "tower_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "silas_finale",
+      "title": "Beat Silas Crane",
+      "desc": "Go up to Crane's Office and defeat Silas Crane to end the war.",
+      "kind": "finale",
+      "giver": "",
+      "at": "tower_lobby",
+      "requires": [
+       "last_deal"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Crane's Office at the top of the Tower",
+        "type": "reach",
+        "ref": "cranes_office",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Silas Crane in Crane's Office",
+        "type": "defeat",
+        "ref": "silas_crane",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "dockside_sprint",
+      "title": "Dockside Sprint",
+      "desc": "Race from Pier Nine through 6 checkpoints to Crane Lot before time runs out. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "pier_nine",
+      "requires": [
+       "stolen_van"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race from Pier Nine to Crane Lot",
+        "type": "race",
+        "ref": "pier_nine",
+        "to": "crane_lot",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "redline_bike",
+         "n": 1,
+         "at": "pier_nine",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "parcel_round",
+      "title": "Parcel Round",
+      "desc": "Deliver a rush parcel from the Courier Depot to Glass Plaza on time. Pays cash every run.",
+      "kind": "activity",
+      "giver": "",
+      "at": "courier_depot",
+      "requires": [
+       "stolen_van"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Ride to Glass Plaza with the parcel",
+        "type": "drive",
+        "ref": "bike",
+        "to": "glass_plaza",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "courier_scooter",
+         "n": 1,
+         "at": "courier_depot",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "turf_fight",
+      "title": "Kings Turf Fight",
+      "desc": "Defeat 4 Kings Bruisers near Kings Lounge on Mirror Mile. Pays cash.",
+      "kind": "activity",
+      "giver": "",
+      "at": "kings_lounge",
+      "requires": [
+       "stolen_van"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "red_saints",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Kings Bruisers at Kings Lounge",
+        "type": "defeat",
+        "ref": "kings_bruiser",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "kings_bruiser",
+         "n": 4,
+         "at": "kings_lounge",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 178,
+  "generated": 0
+ },
+ "seconds": 143.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 9073,
+   "tokensOut": 839,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 37.2,
+   "stop": "end_turn",
+   "tokensIn": 30482,
+   "tokensOut": 3821,
+   "cachedIn": 0,
+   "cacheWrite": 30020,
+   "images": 0,
+   "usd": 0.2284
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 30253,
+   "tokensOut": 466,
+   "cachedIn": 0,
+   "cacheWrite": 27223,
+   "images": 0,
+   "usd": 0.1576
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.1,
+   "stop": "end_turn",
+   "tokensIn": 14352,
+   "tokensOut": 1201,
+   "cachedIn": 0,
+   "cacheWrite": 10692,
+   "images": 0,
+   "usd": 0.0461
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 14687,
+   "tokensOut": 982,
+   "cachedIn": 0,
+   "cacheWrite": 11806,
+   "images": 0,
+   "usd": 0.0902
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 32355,
+   "tokensOut": 1559,
+   "cachedIn": 0,
+   "cacheWrite": 28298,
+   "images": 0,
+   "usd": 0.0944
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 33617,
+   "tokensOut": 1822,
+   "cachedIn": 0,
+   "cacheWrite": 29559,
+   "images": 0,
+   "usd": 0.1002
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 32606,
+   "tokensOut": 1722,
+   "cachedIn": 0,
+   "cacheWrite": 28538,
+   "images": 0,
+   "usd": 0.0967
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.9,
+   "stop": "end_turn",
+   "tokensIn": 32979,
+   "tokensOut": 2130,
+   "cachedIn": 0,
+   "cacheWrite": 28884,
+   "images": 0,
+   "usd": 0.1017
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 20257,
+   "tokensOut": 1597,
+   "cachedIn": 0,
+   "cacheWrite": 14938,
+   "images": 0,
+   "usd": 0.064
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21,
+   "stop": "end_turn",
+   "tokensIn": 25428,
+   "tokensOut": 4024,
+   "cachedIn": 0,
+   "cacheWrite": 20101,
+   "images": 0,
+   "usd": 0.1011
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 14532,
+   "tokensOut": 1369,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0021
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 32256,
+   "tokensOut": 786,
+   "cachedIn": 0,
+   "cacheWrite": 24546,
+   "images": 0,
+   "usd": 0.0846
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 19914,
+   "tokensOut": 1116,
+   "cachedIn": 0,
+   "cacheWrite": 11537,
+   "images": 0,
+   "usd": 0.0028
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.1,
+   "stop": "end_turn",
+   "tokensIn": 23288,
+   "tokensOut": 2391,
+   "cachedIn": 0,
+   "cacheWrite": 15037,
+   "images": 0,
+   "usd": 0.078
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.3,
+   "stop": "end_turn",
+   "tokensIn": 853,
+   "tokensOut": 363,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.1,
+   "stop": "end_turn",
+   "tokensIn": 33483,
+   "tokensOut": 3153,
+   "cachedIn": 0,
+   "cacheWrite": 23254,
+   "images": 0,
+   "usd": 0.1101
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.7,
+   "stop": "end_turn",
+   "tokensIn": 9643,
+   "tokensOut": 432,
+   "cachedIn": 0,
+   "cacheWrite": 825,
+   "images": 0,
+   "usd": 0.0012
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 54015,
+   "tokensOut": 4119,
+   "cachedIn": 9612,
+   "cacheWrite": 12362,
+   "usd": 0.0069,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75422,
+   "tokensOut": 5269,
+   "cachedIn": 0,
+   "cacheWrite": 69049,
+   "usd": 0.4762,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 280621,
+   "tokensOut": 20385,
+   "cachedIn": 0,
+   "cacheWrite": 223847,
+   "usd": 0.8769,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (5 full runs, steps seed > open > simplify > simplify)"
+ ],
+ "usd": 1.36,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4573,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4574,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41744,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41746,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 47190,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 71408,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 71408,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 71408,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 86623,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 86623,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 89029,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 89265,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 104745,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 118259,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 122471,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 126940,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 134480,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 140967,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 143800,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 143800,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 143800,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

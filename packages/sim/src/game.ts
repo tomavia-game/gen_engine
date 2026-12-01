@@ -22,7 +22,7 @@ import { updateZone } from "./combat/zones";
 import { tickStatus } from "./combat/elements";
 import { contactDamage } from "./combat/damage";
 import { updateEnemy } from "./ai/kernel";
-import { updateBoss } from "./boss/machine";
+import { rebalanceBosses, updateBoss } from "./boss/machine";
 import { updateObject, updatePlatform } from "./objects";
 import { updateRooms, updateCamera } from "./rooms";
 import { logicTick, signal as logicSignal, type Trigger } from "./logic";
@@ -33,6 +33,9 @@ import { doInject } from "./inject";
 import { advanceTells } from "./ai/helpers";
 import { refreshGuide } from "./guide";
 import { hintText, openingLessons, pumpHints, queueHint } from "./guide/hints";
+import { openBlockAt, openEntity, openInject, openModes, openPrePlayer, openSync, openUi, openWorld } from "./open/systems";
+// Open-world systems register themselves on import (no-ops for games without spec.open).
+import "./open/register";
 
 const SAVE_VERSION = 1;
 
@@ -300,10 +303,12 @@ export class Game implements Sim {
   /* ------------------------------------------------------------- step */
 
   step(input: InputFrame): void {
+    if (input.ui && this.spec.open && openUi(this, input.ui)) input = { ...input, ui: undefined };
     this.input = input;
     const d = this.d;
     const s = d.state;
     s.tick++;
+    openModes(this);
     handleModes(this);
     if (s.mode === "playing") this.worldTick();
     else s.timeScale = s.mode === "transition" ? 1 : 0;
@@ -348,10 +353,11 @@ export class Game implements Sim {
 
     // 1. platforms and moving solids carry their riders first
     for (let i = 0; i < this.platforms.length; i++) updatePlatform(this, this.platforms[i]!);
-    // 2. player
-    updatePlayer(this);
+    // 2. player (open-world systems may take over, e.g. while driving)
+    const driven = openPrePlayer(this);
+    if (!driven) updatePlayer(this);
     updateWeapons(this);
-    interactPass(this);
+    if (!driven) interactPass(this);
     // 3. everything else
     const n = list.length;
     for (let i = 0; i < n; i++) {
@@ -379,13 +385,16 @@ export class Game implements Sim {
         case "npc":
           updateObject(this, e);
           break;
+        default:
+          openEntity(this, e);
       }
       if (e.alive && (e.burnT > 0 || e.chillT > 0 || e.poisonT > 0 || e.stunT > 0 || e.invulnT > 0)) tickStatus(this, e);
     }
     tickStatus(this, this.player);
     // 4. contact damage after everyone moved
     contactDamage(this);
-    // 5. rules, quests, waves, win and lose
+    // 5. open-world systems, then rules, quests, waves, win and lose
+    openWorld(this);
     logicTick(this);
     updateCamera(this);
     this.compact();
@@ -408,6 +417,7 @@ export class Game implements Sim {
     setFlag(p, Flag.Invulnerable, p.invulnT > 0 || this.d.pl.dashT > 0 || this.d.pl.pound === 2);
     syncQuestViews(this);
     refreshGuide(this);
+    openSync(this);
   }
 
   /* --------------------------------------------------------------- api */
@@ -420,6 +430,7 @@ export class Game implements Sim {
 
   inject(inj: Injection): void {
     doInject(this, inj);
+    openInject(this, inj);
     this.d.guideDirty = true;
     this.compact();
     this.syncViews();
@@ -445,6 +456,7 @@ export class Game implements Sim {
     for (const e of liveList) this.byId.set(e.id, e);
     this.player = liveList.find((e) => e.kind === "player")!;
     loadArea(this, data.state.areaId, "", null, false, true);
+    rebalanceBosses(this);
     this.recalcPlayer(false);
     this.events = [];
     this.syncViews();
@@ -453,6 +465,11 @@ export class Game implements Sim {
   solidAt(x: number, y: number): boolean {
     const t = this.grid.atf(x, y);
     return t === 1 || t === 7;
+  }
+
+  /** Open world: block id at a tile of the current area after edits, "" for none (S4 survival answers). */
+  blockAt(x: number, y: number): string {
+    return openBlockAt(this, x, y);
   }
 
   /** Player team helper for systems. */

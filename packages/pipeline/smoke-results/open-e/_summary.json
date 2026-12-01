@@ -1,0 +1,405 @@
+{
+ "at": "2026-12-01T22:19:16.345Z",
+ "runs": [
+  {
+   "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+   "ok": true,
+   "seconds": 137.7,
+   "usd": 1.372,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 41.3,
+    "brief_extras": 5.2,
+    "encounters": 7.7,
+    "brief_open": 8,
+    "skeleton_fighters": 10,
+    "skeleton_logic": 11.9,
+    "skeleton_regions": 13.3,
+    "skeleton_people": 13.3,
+    "skeleton": 13.3,
+    "sandbox": 9.9,
+    "missions": 23.8,
+    "open_parts": 23.8,
+    "rules": 5,
+    "narrative": 12.5,
+    "tables": 13.2,
+    "asset_match": 14.1,
+    "comprehension": 1.3,
+    "verify_static": 0.8,
+    "repair_narrative": 13.7,
+    "verify_full": 27.5,
+    "content_review": 3
+   },
+   "headline": {
+    "title": "Getaway Heat",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 10,
+    "dialogueNodes": 17,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Marlo Crane in Crane Warehouse to end the Tide Syndicate.",
+      "firstStep": "Talk to Dutch Moreno at Dutch's Garage in Brickside.",
+      "where": "Dutch's Garage",
+      "confusing": "Every job pays only after you lose the City Police, but the screens never say how to lose the City Police, and the quest log is empty."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+   "ok": false,
+   "seconds": 111.6,
+   "usd": 1.2483,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Old Mossheart in the Heartwood to end the curse on Lanternwood.",
+      "firstStep": "Talk to Granny Wick at the Home Clearing, then gather 4 Logs in the Hollow Glade and craft a Workbench and a Wooden Pick.",
+      "where": "Home Clearing",
+      "confusing": "The quest log is empty, and Granny Wick says to come back after the job to learn shelter-building, but the screens never say where the Heartwood is or how to reach it."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+   "ok": false,
+   "seconds": 106.1,
+   "usd": 0.5216,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "story",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Cinderwing at Dragon's Peak",
+      "firstStep": "Talk to Captain Elsa at Elsa's Inn",
+      "where": "Elsa's Inn",
+      "confusing": "Captain Elsa mentions riding the Chestnut Mare, but the screens do not say how to get or mount it."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war",
+   "ok": true,
+   "seconds": 156.3,
+   "usd": 1.3763,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 41.8,
+    "brief_extras": 6.3,
+    "encounters": 7.4,
+    "brief_open": 8.4,
+    "skeleton_fighters": 10.5,
+    "skeleton_logic": 11.4,
+    "skeleton_regions": 13.4,
+    "skeleton_people": 14.1,
+    "skeleton": 14.1,
+    "sandbox": 9.3,
+    "missions": 22,
+    "open_parts": 22,
+    "rules": 4.8,
+    "tables": 10,
+    "asset_match": 12.4,
+    "narrative": 13.6,
+    "comprehension": 2.8,
+    "verify_static": 0.3,
+    "repair_narrative": 17.6,
+    "verify_full": 37.1,
+    "content_review": 3.4
+   },
+   "headline": {
+    "title": "Last Parcel",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 10,
+    "dialogueNodes": 24,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Rook Calder in the Calder Tower",
+      "firstStep": "Talk to Dee Okafor at the Courier Loft",
+      "where": "Courier Loft",
+      "confusing": "The screens say you start in Ash Market and then talk to Dee Okafor at the Courier Loft, yet Dee's Hot Delivery task repeats the same talk instruction, and Gus, where the Sealed Parcel goes, is never located."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world frozen island where you gather wood and stone, craft warm gear, build a camp, explore old research stations and defeat the ice giant at the summit",
+   "ok": true,
+   "seconds": 105.3,
+   "usd": 0.5616,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 42.3,
+    "brief_extras": 5.2,
+    "encounters": 7.2,
+    "brief_open": 7.8,
+    "skeleton_fighters": 8.3,
+    "skeleton_logic": 9.4,
+    "skeleton_regions": 11.9,
+    "skeleton_people": 12.4,
+    "skeleton": 12.4,
+    "crafting": 16.5,
+    "missions": 23.6,
+    "open_parts": 23.6,
+    "rules": 4.5,
+    "tables": 9.2,
+    "narrative": 14,
+    "comprehension": 2,
+    "verify_static": 0.5,
+    "verify_full": 10.9,
+    "asset_match": 27.5
+   },
+   "headline": {
+    "title": "Rime Island",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 11,
+    "dialogueNodes": 19,
+    "rules": 4,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Skarn at Giant's Summit to stop the Ice Giant.",
+      "firstStep": "Talk to Ingrid at the Camp Hollow.",
+      "where": "Driftwood Cove",
+      "confusing": "The title says to climb and defeat the Ice Giant, but the goal names Skarn at Giant's Summit, and the map marker asks you to make a Workbench and Wood Pick while Ingrid's line says to gather 4 Pine Logs first, so it is unclear whether the Workbench needs the logs before you talk to her."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world desert border town where you are a smuggler with a pickup truck, run contraband past the sheriff's patrols, buy guns from a scrapyard dealer and finally storm the cartel boss's ranch",
+   "ok": true,
+   "seconds": 156.1,
+   "usd": 0.6027,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 46,
+    "brief_extras": 5.7,
+    "encounters": 7.2,
+    "brief_open": 8.2,
+    "skeleton_logic": 11.2,
+    "skeleton_fighters": 11.2,
+    "skeleton_people": 14.1,
+    "skeleton_regions": 14.2,
+    "skeleton": 14.2,
+    "sandbox": 9.9,
+    "missions": 19.8,
+    "open_parts": 19.8,
+    "rules": 5.4,
+    "tables": 13.1,
+    "asset_match": 15.4,
+    "narrative": 15.7,
+    "comprehension": 2.4,
+    "verify_static": 1.7,
+    "repair_missions": 20.8,
+    "verify_full": 29.1,
+    "content_review": 2.2
+   },
+   "headline": {
+    "title": "Dust Run",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 9,
+    "dialogueNodes": 20,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Silas Vega in Vega Ranch to end the cartel's hold on San Polvo.",
+      "firstStep": "Talk to Rosa at Rosa's Cantina.",
+      "where": "Rosa's Cantina",
+      "confusing": "Rosa calls the Dust Sedan a deputy's truck, and the quest marker says \"Steal the Deputy's Truck\" while she says to drive the sedan to Tio's Garage, so it is unclear which vehicle is the target and where it should be delivered."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove",
+   "ok": false,
+   "seconds": 124.9,
+   "usd": 0.5275,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Kraken in the Kraken Lair and win back the Brass Spyglass for Captain Rosa.",
+      "firstStep": "Talk to Captain Rosa at Rosa's Tavern in Gull Harbor.",
+      "where": "Rosa's Tavern",
+      "confusing": "The map marker says to bring the Spyglass to Rosa, but Rosa says to reach the Gull Lighthouse first, and the Spyglass is at the Lighthouse. It's unclear whether you collect it there before returning to her."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  }
+ ]
+}

@@ -139,6 +139,54 @@ export const CODES = {
   "balance.failed": { severity: "error", desc: "Even after auto-balance the mid-skill bot cannot finish the game." },
   "balance.applied": { severity: "info", desc: "Auto-balance chose multipliers (see report.balance)." },
 
+  /*
+   * Open world (V1, docs/OPENWORLD.md "Static checks"). Only games with `open` get these,
+   * except open.outside_open (open-world data in a game without `open`). Paths point at the
+   * field to change; the pipeline's repair maps them to the briefOpen, sandbox, crafting and
+   * missions sections.
+   */
+  "open.settings_missing": { severity: "error", desc: "A game has top_open districts but no open settings, or open settings but no top_open district." },
+  "open.outside_open": { severity: "error", desc: "Open-world vocabulary or tables in a game without open settings." },
+  "open.start_not_district": { severity: "error", desc: "An open world's start region is not a top_open district." },
+  "open.district_missing": { severity: "error", desc: "A top_open region has no district settings." },
+  "open.district_not_open": { severity: "warn", desc: "District settings on a region whose layout is not top_open (ignored)." },
+  "open.home": { severity: "error", desc: "open.home is not a landmark of a district, or is not a home or safehouse point of interest." },
+  "open.special_unanchored": { severity: "warn", desc: "A special region (interior, dungeon, arena) has no connection with any district, so no door leads to it." },
+  "open.seal_kind": { severity: "error", desc: "A gate between two districts of a kind the world generator cannot build as a crossing." },
+  "open.seal_leak": { severity: "error", desc: "A sealed district also joins another district without the gate, so the seal would leak or cut that way off." },
+  "open.seal_multiple": { severity: "error", desc: "A district is sealed from more than one neighbour; a seal has exactly one crossing." },
+  "open.mission_place": { severity: "error", desc: "A mission names no giver or place, or one outside the world." },
+  "open.mission_cycle": { severity: "error", desc: "Mission requirements loop back on themselves." },
+  "open.finale": { severity: "error", desc: "An open world needs exactly one finale mission, on the main chain." },
+  "open.mission_locked": { severity: "error", desc: "A mission's requirements are never met in any order of play." },
+  "open.giver_unreachable": { severity: "error", desc: "A mission becomes available but its giver or place can never be reached." },
+  "open.stage_invalid": { severity: "error", desc: "A mission stage's refs do not suit its objective type (nothing to gather, craft, steal or chase)." },
+  "open.timer_not_route": { severity: "warn", desc: "A stage timer on an objective with no route to time." },
+  "open.fail_invalid": { severity: "error", desc: "A stage fail condition that cannot happen or names the wrong thing." },
+  "open.recipe_input": { severity: "error", desc: "A recipe input that no block, drop, recipe or other source provides." },
+  "open.station_invalid": { severity: "error", desc: "A recipe's station is not a station block the player can obtain and place." },
+  "open.tool_uncraftable": { severity: "error", desc: "A tool gate's tier is not reached by the tool ladder: no tool of that kind and tier can be made from what lower tiers mine." },
+  "open.supply_short": { severity: "warn", desc: "Estimated natural supply of an item (abundance x free tiles x density) is below three times what recipes and objectives need." },
+  "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
+  "open.plan_unsourced": { severity: "error", desc: "A mission start the plan injects holds a flag or gate key that nothing a player does before it provides." },
+  "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
+  "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
+
+  /*
+   * Open-world playtests (V2, src/dynamic/open/). Per-mission runs from the solver's
+   * injected starts and the survival ladder; messages name the mission, the stage, what
+   * the bot was trying to reach or do and where it got stuck. Side missions and
+   * activities report as warnings, story missions and the finale as errors.
+   */
+  "playtest.open_mission_stuck": { severity: "error", desc: "A mission run from its injected start made no progress: the stage, target and place are named." },
+  "playtest.open_mission_timeout": { severity: "error", desc: "A mission run was not finished within its cap of simulated seconds." },
+  "playtest.open_mission_failed": { severity: "error", desc: "A mission stage failed (timer, wrecked vehicle, escort killed...) and failed again on the retry." },
+  "playtest.open_mission_lost": { severity: "error", desc: "The bot lost a mission's boss fight twice (open worlds are not auto-balanced), or the game reached its lose state." },
+  "playtest.open_ladder": { severity: "error", desc: "The survival ladder run from a fresh start did not craft every tool tier within its cap." },
+  "playtest.open_bot_error": { severity: "error", desc: "The open-world bot or the simulation threw during a playtest." },
+  "playtest.open_finale_home": { severity: "info", desc: "The finale was played from its planned start at home after getting stuck on the way from the previous mission's end (the repair ladder's last rung)." },
+  "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },
+
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },

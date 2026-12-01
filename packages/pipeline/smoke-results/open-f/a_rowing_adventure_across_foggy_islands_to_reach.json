@@ -1,0 +1,4603 @@
+{
+ "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T23:16:35.755Z",
+ "intake": {
+  "ok": true,
+  "summary": "Row a small boat through a foggy sea of islands to reach the last lighthouse.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What should the trip across the islands feel like?",
+    "options": [
+     {
+      "id": "open_adventure",
+      "label": "Missions from island folk",
+      "hint": "Meet islanders, take errands and sail toward the lighthouse."
+     },
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle wander",
+      "hint": "A calm trip to explore, help people and find little treasures."
+     },
+     {
+      "id": "story_adventure",
+      "label": "Story with choices",
+      "hint": "Islanders you help shape how the final light is reached."
+     }
+    ],
+    "default": "story_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "Should the sea hold any danger or fighting?",
+    "options": [
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Only fog, currents and puzzles stand in your way."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic flares",
+      "hint": "Your boat fires flares on its own against sea creatures."
+     },
+     {
+      "id": "close",
+      "label": "Hook and oar fights",
+      "hint": "Strike back at sea creatures up close with your oar."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     }
+    ],
+    "default": "connected"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9045,
+   "tokensOut": 747,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "close",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Last Lamp",
+  "view": "top",
+  "regions": 4,
+  "enemies": 5,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 3,
+  "dialogueNodes": 15,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 32.7,
+  "brief_extras": 5.4,
+  "encounters": 6.8,
+  "skeleton_fighters": 7.1,
+  "skeleton_people": 11,
+  "skeleton_regions": 11.1,
+  "skeleton_logic": 17.4,
+  "skeleton": 17.4,
+  "tables": 5,
+  "rules": 5.5,
+  "narrative": 12.3,
+  "asset_match": 12.6,
+  "comprehension": 3.5,
+  "verify_static": 0.3,
+  "verify_full": 33.1
+ },
+ "pipelineSeconds": 99.7,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 4,
+   "seeds": [
+    9153,
+    24991
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "bosses:fog_warden: boss fog_warden: toughness 2, attacks one tier softer, 3 phases",
+    "simplify:sunken_grotto,lighthouse_rock: region sunken_grotto: top_dungeon, 1 optional beats dropped, soft gates opened; region lighthouse_rock: top_overworld, 1 optional beats dropped, soft gates opened",
+    "bosses:fog_warden: boss fog_warden: toughness 1, attacks one tier softer, 3 phases",
+    "seed+2: world seed 9153 -> 24991"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "balance.failed",
+    "flag.unused",
+    "inject.boss_phase",
+    "inject.gate_leaks",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.region_hard",
+    "playtest.softlock",
+    "playtest.timeout",
+    "progress.teach_order"
+   ],
+   "runs": [
+    "first: 5.4s, playtests timeout, fail: playtest.timeout Playtest (seed 1234) ran out of time after 1350s of play, at region sunken_grotto (intro beat) at x 58.1, y 50.1, while working on: relight_ | inject.boss_phase Started at phase 1, the fight with fog_warden was not won within 120s (time; boss at 76% health, phase 1) even with the player invulnerable. | inject.gate_open Holding lamp_oil, the player still could not get through the items gate (lamp_oil) door lighthouse_door in lighthouse_rock at region lightho",
+    "seed+1+counts+bosses:fog_warden: 18.1s, playtests won/softlock, fail: inject.boss_phase Started at phase 1, the fight with fog_warden was not won within 120s (time; boss at 70% health, phase 1) even with the player invulnerable. | inject.boss_phase Started at phase 2, the fight with fog_warden was not won within 120s (time; boss at 18% health, phase 3) even with the player invulnerable. | inject.gate_leaks The items gate (lamp_oil) door sunken_grotto_door_o1 in sunken_grotto let the player through without lamp_oil.",
+    "simplify:sunken_grotto,lighthouse_rock+bosses:fog_warden: 4.9s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1350s of play, at region sunken_grotto (hazards beat) at x 57.3, y 34.7, while working on: religh",
+    "seed+2: 4.8s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[3].nodes[1].choices[1].do[0]",
+   "item.unobtainable items[4]",
+   "progress.teach_order regions[2].beats[1]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_fog_warden",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_min_quests_2",
+    "pass": true,
+    "note": "3 quests (need 2)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "5 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "13/13 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Fog Warden in Lighthouse Rock, then use the Great Lamp at the Last Lighthouse.",
+     "firstStep": "Talk to Old Bram in Gull Harbor.",
+     "where": "Bram's Boathouse",
+     "confusing": "It is unclear whether Lighthouse Rock and the Last Lighthouse are the same place, and Old Bram says to get 3 Lamp Oil for the Lighthouse Rock door while the goal only mentions the Great Lamp."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.6879,
+  "tokensIn": 193851,
+  "tokensOut": 19727,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after code repair (4 full runs, seeds 9153/24991)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Last Lamp",
+   "tagline": "Row through foggy islands, swing your oar at sea beasts, and relight the last Lighthouse.",
+   "synopsis": "You are Fen, a harbor kid who rows out alone into the fog when the Lighthouse goes dark. Collect the Oars and the Storm Lantern, then row past sea beasts and into the Sunken Grotto. Defeat the Fog Warden on Lighthouse Rock and light the Great Lamp.",
+   "seed": 24991,
+   "view": "top",
+   "render": "2d",
+   "tone": "Quiet, misty and mysterious, with a hopeful pull toward a far light.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Row between islands, swing your oar at sea beasts, and help islanders to earn Lamp Oil and new tools.",
+   "fantasy": "You are a young rower who braves the fog alone to bring light back to the sea.",
+   "twist": "Water is a wall until you win the Oars, and fog is darkness until you carry the Storm Lantern.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "Rowing across water needs the swim ability from the Oars.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Storm Lantern grants light to explore the dark Sunken Grotto.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Fen fights sea beasts up close with an oar swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "At least four connected regions from Gull Harbor to Lighthouse Rock.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_fog_warden",
+     "text": "The Fog Warden boss has three phases at the Lighthouse.",
+     "check": "boss_min_phases",
+     "ref": "fog_warden",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "A Sea Pearl choice changes the boss fight and the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_2",
+     "text": "Islanders give quests, including Ivy's Gull Eggs and the Lamp Oil.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 2
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "serene",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Fen",
+   "look": {
+    "tags": "small human child, yellow rain slicker, grey wool cap, rubber boots, holds a wooden oar",
+    "asset": "chr_ranger_girl",
+    "hue": 20
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "oar_swing",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "oar_swing",
+    "name": "Oar Swing",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long wooden oar with a flat pale blade, worn brown handle",
+     "asset": "wpn_spear"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "boat_hook",
+    "name": "Boat Hook",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long pole with a curved iron hook, rope-wrapped grip, rusty grey metal",
+     "asset": "wpn_held_iron_pick"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "fog_gull",
+    "name": "Fog Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "grey seagull with pale wings, hooked yellow beak, misty feathers",
+     "asset": "enm_seagull"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mud_hopper",
+    "name": "Mud Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "fat brown mudskipper, bulging eyes, wet slimy skin, small splashes",
+     "asset": "enm_bog_frog",
+     "hue": -16
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.4
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "reef_eel",
+    "name": "Reef Eel",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "long dark green eel, sharp teeth, glowing yellow eyes, slick skin",
+     "asset": "enm_angler_fish"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spit_clam",
+    "name": "Spit Clam",
+    "archetype": "turret",
+    "look": {
+     "tags": "giant ridged grey clam shell, open mouth showing a white pearl, barnacles",
+     "asset": "enm_crystal_turtle"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shell_guard",
+    "name": "Shell Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "red crab knight, large round shell shield, armored claws, stands upright",
+     "asset": "enm_crab_soldier"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.6
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "fog_warden",
+    "name": "Fog Warden",
+    "title": "Coil of the Grey Sea",
+    "look": {
+     "tags": "huge grey mist serpent, pale glowing eyes, coiled scales, trailing fog",
+     "scale": 2,
+     "asset": "bos_m_cave_worm"
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "fog_gull"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My gulls come first. Hit them with your oar, then dodge my fan of mist by moving sideways."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my shadow on the rocks. When it grows, move away, then swing your oar at me."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The fog is thick now! Look for the gap in my wall and walk through it."
+     }
+    ],
+    "intro": "I am the Fog Warden. Stay back from my Lighthouse! Watch for my wave of mist and slip through the gap.",
+    "defeat": "The Fog Warden fades away. The mist lifts, and the Last Lighthouse is free to burn again. Climb up and light the Lamp.",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_bram",
+    "name": "Old Bram",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly man, white beard, navy fisherman coat, brass pipe, leaning on a walking stick",
+     "asset": "npc_village_elder"
+    },
+    "bible": {
+     "personality": "Gruff but kind retired lighthouse keeper who blames himself for the Lighthouse going dark.",
+     "voice": "Short, steady sentences. Calls the player 'young Fen'. Says the task first, then a quiet regret.",
+     "wants": "To see the Lighthouse Lamp lit again before he gets too old."
+    },
+    "dialogue": "old_bram_talk",
+    "shop": [],
+    "region": "gull_harbor",
+    "at": "brams_boathouse"
+   },
+   {
+    "id": "nell",
+    "name": "Nell",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "cheerful woman, red knit scarf, patched apron, holds a fishing net, market stall with crates of pies",
+     "asset": "npc_innkeeper"
+    },
+    "bible": {
+     "personality": "Warm and chatty net-mender who hides her worry about her lost brother Tobin.",
+     "voice": "Bright, quick talker. Calls the player 'sailor'. Names the price and the effect, then adds a small joke.",
+     "wants": "To find her brother Tobin, who rowed out and never came back."
+    },
+    "dialogue": "nell_talk",
+    "shop": [
+     {
+      "item": "fish_pie",
+      "price": 3
+     },
+     {
+      "item": "boat_hook",
+      "price": 8
+     }
+    ],
+    "region": "gull_harbor",
+    "at": "breakwater_lamp"
+   },
+   {
+    "id": "ivy",
+    "name": "Ivy",
+    "role": "quest giver",
+    "look": {
+     "tags": "thin hermit woman, green hooded cloak, tangled grey braid, feather charms, basket on her arm",
+     "asset": "npc_hermit"
+    },
+    "bible": {
+     "personality": "Prickly island hermit who loves her gulls and trusts few people.",
+     "voice": "Blunt and dry. Calls the player 'kid'. Gives the ask and the place plainly, then grumbles once.",
+     "wants": "Her 3 lost Gull Eggs back in her nest."
+    },
+    "dialogue": "ivy_talk",
+    "shop": [],
+    "region": "fog_isles",
+    "at": "ivys_hut"
+   },
+   {
+    "id": "tobin",
+    "name": "Tobin",
+    "role": "mystery",
+    "look": {
+     "tags": "lean young man, torn blue sweater, salt-stained beard, sits on a rock ledge holding a small oil flask",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Tired but hopeful fisherman trapped in the Sunken Grotto; honest and a bit ashamed.",
+     "voice": "Calm, plain sentences. Calls the player 'little rower'. Gives warnings first, then thanks.",
+     "wants": "To get home to his sister Nell."
+    },
+    "dialogue": "tobin_talk",
+    "shop": [],
+    "region": "sunken_grotto",
+    "at": "tobins_ledge"
+   }
+  ],
+  "items": [
+   {
+    "id": "oars",
+    "name": "Oars",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of wooden oars with brass locks, crossed",
+     "asset": "itm_fairy_wings"
+    },
+    "desc": "Lets you swim so you can row across water to reach Fog Isles. Found in Bram's Boathouse.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "storm_lantern",
+    "name": "Storm Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "round brass lantern with glass panes, warm yellow flame, ring handle",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "Lights up dark rooms so you can see in the Sunken Grotto. Ivy trades it for her Gull Eggs.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "lamp_oil",
+    "name": "Lamp Oil",
+    "kind": "quest",
+    "look": {
+     "tags": "small amber glass flask with cork stopper, golden liquid",
+     "asset": "itm_oil_flask"
+    },
+    "desc": "Bring 3 to Lighthouse Rock to open the Lighthouse door.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "grotto_key",
+    "name": "Grotto Key",
+    "kind": "key",
+    "look": {
+     "tags": "rusty iron key with a seashell handle, green barnacle crust",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the deep door in the Sunken Grotto.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sea_pearl",
+    "name": "Sea Pearl",
+    "kind": "upgrade",
+    "look": {
+     "tags": "large glowing white pearl, pale blue shimmer",
+     "asset": "itm_pearl"
+    },
+    "desc": "Keep it for more max health, or give it to Tobin at Tobin's Ledge.",
+    "ref": "pearl_heart",
+    "n": 0
+   },
+   {
+    "id": "sea_glass",
+    "name": "Sea Glass",
+    "kind": "currency",
+    "look": {
+     "tags": "small frosted teal glass shard, smooth edges",
+     "asset": "itm_glass_pane",
+     "hue": -19
+    },
+    "desc": "Money from sea beasts and islanders. Spend it at Nell's stall in Gull Harbor.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "fish_pie",
+    "name": "Fish Pie",
+    "kind": "heal",
+    "look": {
+     "tags": "small golden pie with a fish tail poking out, steam",
+     "asset": "itm_fish_skewer"
+    },
+    "desc": "Restores your health. Buy it from Nell in Gull Harbor.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "boat_hook",
+    "name": "Boat Hook",
+    "kind": "weapon",
+    "look": {
+     "tags": "long wooden pole with a curved iron hook tip",
+     "asset": "itm_wooden_sword_2"
+    },
+    "desc": "A thrust weapon that reaches past your oar. Buy it from Nell in Gull Harbor.",
+    "ref": "boat_hook",
+    "n": 0
+   },
+   {
+    "id": "gull_egg",
+    "name": "Gull Egg",
+    "kind": "quest",
+    "look": {
+     "tags": "small speckled grey-white egg",
+     "asset": "itm_egg"
+    },
+    "desc": "Deliver to Ivy in Fog Isles to earn the Storm Lantern.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "pearl_heart",
+    "name": "Pearl Heart",
+    "desc": "Gives you more max health.",
+    "stat": "max_hp",
+    "amount": 2,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "bram_chest",
+    "type": "chest",
+    "name": "Bram's Sea Chest",
+    "look": {
+     "tags": "small oak chest with brass corners, salt-stained, rope handle",
+     "asset": "obj_chest_wood"
+    },
+    "region": "gull_harbor",
+    "at": "brams_boathouse",
+    "item": "oars",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "harbor_sign",
+    "type": "sign",
+    "name": "Harbor Sign",
+    "look": {
+     "tags": "weathered wooden signpost with an arrow, peeling white paint",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "gull_harbor",
+    "at": "breakwater_lamp",
+    "item": "",
+    "flag": "",
+    "text": "Fog Isles are past the Breakwater. You need the Oars to cross the water.",
+    "hidden": false
+   },
+   {
+    "id": "harbor_portal",
+    "type": "portal",
+    "name": "Breakwater Boat",
+    "look": {
+     "tags": "small wooden rowboat tied to a stone pier, lantern at the bow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "gull_harbor",
+    "at": "breakwater_lamp",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "fog_isles",
+    "hidden": false
+   },
+   {
+    "id": "isles_checkpoint",
+    "type": "checkpoint",
+    "name": "Driftwood Fire",
+    "look": {
+     "tags": "small campfire ringed by pale driftwood and shells, warm orange glow",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "fog_isles",
+    "at": "wreck_of_the_heron",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gull_egg_one",
+    "type": "pickup",
+    "name": "Gull Egg",
+    "look": {
+     "tags": "speckled cream egg in a nest of dry seaweed",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "fog_isles",
+    "at": "wreck_of_the_heron",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "isles_chest",
+    "type": "chest",
+    "name": "Heron Chest",
+    "look": {
+     "tags": "waterlogged chest with barnacles and green rope",
+     "asset": "obj_chest_wood"
+    },
+    "region": "fog_isles",
+    "at": "wreck_of_the_heron",
+    "item": "lamp_oil",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "isles_portal",
+    "type": "portal",
+    "name": "Grotto Mouth",
+    "look": {
+     "tags": "dark sea cave opening with dripping stalactites and teal water",
+     "asset": "obj_portal_wood"
+    },
+    "region": "fog_isles",
+    "at": "ivys_hut",
+    "gate": {
+     "kind": "ability",
+     "ref": "light",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "sunken_grotto",
+    "hidden": false
+   },
+   {
+    "id": "grotto_door",
+    "type": "door",
+    "name": "Deep Door",
+    "look": {
+     "tags": "rusted iron door set in wet black rock, big keyhole",
+     "asset": "obj_door_wood"
+    },
+    "region": "sunken_grotto",
+    "at": "tobins_ledge",
+    "gate": {
+     "kind": "key",
+     "ref": "grotto_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grotto_key_chest",
+    "type": "chest",
+    "name": "Clam Chest",
+    "look": {
+     "tags": "chest shaped like a open clam shell, pearly pink inside",
+     "asset": "obj_chest_wood"
+    },
+    "region": "sunken_grotto",
+    "at": "pearl_pool",
+    "item": "grotto_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pearl_altar",
+    "type": "altar",
+    "name": "Pearl Pool Altar",
+    "look": {
+     "tags": "flat stone basin glowing soft blue with a small hollow for a pearl",
+     "asset": "obj_altar_wood"
+    },
+    "region": "sunken_grotto",
+    "at": "pearl_pool",
+    "item": "sea_pearl",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grotto_portal",
+    "type": "portal",
+    "name": "Rock Boat",
+    "look": {
+     "tags": "narrow rowboat moored at a cave dock, glowing lantern hung on a post",
+     "asset": "obj_portal_wood"
+    },
+    "region": "sunken_grotto",
+    "at": "tobins_ledge",
+    "item": "",
+    "flag": "",
+    "text": "lighthouse_rock",
+    "hidden": false
+   },
+   {
+    "id": "cliff_fire",
+    "type": "campfire",
+    "name": "Cliff Camp Fire",
+    "look": {
+     "tags": "stone fire pit with a kettle and a patched tent beside it",
+     "asset": "obj_campfire_wood"
+    },
+    "region": "lighthouse_rock",
+    "at": "cliff_camp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lighthouse_door",
+    "type": "door",
+    "name": "Lighthouse Door",
+    "look": {
+     "tags": "tall oak door with iron bands at the foot of a white tower",
+     "asset": "obj_door_wood"
+    },
+    "region": "lighthouse_rock",
+    "at": "the_last_lighthouse",
+    "gate": {
+     "kind": "items",
+     "ref": "lamp_oil",
+     "n": 3
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "great_lamp",
+    "type": "altar",
+    "name": "Great Lamp",
+    "look": {
+     "tags": "huge brass lamp with cold glass panes and an empty wick",
+     "asset": "obj_altar_wood"
+    },
+    "region": "lighthouse_rock",
+    "at": "the_last_lighthouse",
+    "gate": {
+     "kind": "boss",
+     "ref": "fog_warden",
+     "n": 1
+    },
+    "item": "",
+    "flag": "lamp_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "gull_harbor",
+    "name": "Gull Harbor",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_bram"
+     },
+     {
+      "beat": "landmark",
+      "ref": "brams_boathouse"
+     },
+     {
+      "beat": "treasure",
+      "ref": "oars"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "shop",
+      "ref": "nell"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "breakwater_lamp"
+     },
+     {
+      "beat": "treasure",
+      "ref": "gull_egg"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lamp_oil"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "brams_boathouse",
+      "name": "Bram's Boathouse",
+      "tags": "weathered blue timber boathouse, upturned rowboat on the roof, hanging lanterns"
+     },
+     {
+      "id": "breakwater_lamp",
+      "name": "Breakwater Lamp",
+      "tags": "short stone pier ending in a dim iron lamp post, wet planks, grey mist"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fog_isles",
+      "gate": {
+       "kind": "ability",
+       "ref": "swim",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Gull Harbor: Old Bram waits at his Boathouse with the Oars."
+   },
+   {
+    "id": "fog_isles",
+    "name": "Fog Isles",
+    "biome": "beach",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "ivy"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wreck_of_the_heron"
+     },
+     {
+      "beat": "secret",
+      "ref": "lamp_oil"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "storm_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "gull_egg"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_gull",
+      "weight": 3
+     },
+     {
+      "enemy": "mud_hopper",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ivys_hut",
+      "name": "Ivy's Hut",
+      "tags": "small driftwood hut with a turf roof, gull feather charms, smoking chimney"
+     },
+     {
+      "id": "wreck_of_the_heron",
+      "name": "Wreck of the Heron",
+      "tags": "broken wooden ship half sunk in sand, torn grey sails, barnacled hull"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gull_harbor"
+     },
+     {
+      "to": "sunken_grotto"
+     }
+    ],
+    "intro": "Fog Isles: Fog Gulls swoop here. Ivy needs her 3 Gull Eggs."
+   },
+   {
+    "id": "sunken_grotto",
+    "name": "Sunken Grotto",
+    "biome": "cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "grotto_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "grotto_door"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pearl_pool"
+     },
+     {
+      "beat": "npc",
+      "ref": "tobin"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "gull_egg"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "reef_eel",
+      "weight": 3
+     },
+     {
+      "enemy": "spit_clam",
+      "weight": 2
+     },
+     {
+      "enemy": "mud_hopper",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "tobins_ledge",
+      "name": "Tobin's Ledge",
+      "tags": "narrow rock ledge above dark water, small camp, blanket and a tin cup"
+     },
+     {
+      "id": "pearl_pool",
+      "name": "Pearl Pool",
+      "tags": "round glowing pool, pale blue light, a single large white pearl on a stone"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fog_isles"
+     },
+     {
+      "to": "lighthouse_rock"
+     }
+    ],
+    "intro": "Sunken Grotto: Reef Eels lurk in the dark. Tobin is trapped inside."
+   },
+   {
+    "id": "lighthouse_rock",
+    "name": "Lighthouse Rock",
+    "biome": "mountain",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cliff_camp"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_last_lighthouse"
+     },
+     {
+      "beat": "boss",
+      "ref": "fog_warden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "shell_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "fog_gull",
+      "weight": 2
+     },
+     {
+      "enemy": "mud_hopper",
+      "weight": 1.5
+     },
+     {
+      "enemy": "spit_clam",
+      "weight": 1
+     }
+    ],
+    "boss": "fog_warden",
+    "landmarks": [
+     {
+      "id": "cliff_camp",
+      "name": "Cliff Camp",
+      "tags": "small campfire under a rock overhang, patched tent, coiled rope"
+     },
+     {
+      "id": "the_last_lighthouse",
+      "name": "The Last Lighthouse",
+      "tags": "tall white and red striped tower, dark lamp room, grey mist serpent coils"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunken_grotto"
+     }
+    ],
+    "intro": "Lighthouse Rock: Shell Guards block the path. The Fog Warden waits at the top."
+   }
+  ],
+  "start": "gull_harbor",
+  "quests": [
+   {
+    "id": "relight_last_lamp",
+    "title": "Relight the Last Lighthouse",
+    "desc": "The sea is lost in fog until the Lighthouse shines again.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Bram in Gull Harbor",
+      "objective": {
+       "type": "talk",
+       "ref": "old_bram",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Oars in Bram's Sea Chest",
+      "objective": {
+       "type": "collect",
+       "ref": "oars",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned to swim. Row to the Fog Isles."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Fog Isles by boat",
+      "objective": {
+       "type": "reach",
+       "ref": "fog_isles",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Get the Storm Lantern from Ivy",
+      "objective": {
+       "type": "collect",
+       "ref": "storm_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find Tobin in the Sunken Grotto",
+      "objective": {
+       "type": "talk",
+       "ref": "tobin",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Fog Warden on Lighthouse Rock",
+      "objective": {
+       "type": "defeat",
+       "ref": "fog_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Great Lamp at The Last Lighthouse",
+      "objective": {
+       "type": "activate",
+       "ref": "great_lamp",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   },
+   {
+    "id": "ivys_eggs",
+    "title": "Return Ivy's Gull Eggs",
+    "desc": "Ivy will trade the Storm Lantern for her lost eggs.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find 3 Gull Eggs on the Fog Isles",
+      "objective": {
+       "type": "collect",
+       "ref": "gull_egg",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Gull Eggs to Ivy at Ivy's Hut",
+      "objective": {
+       "type": "deliver",
+       "ref": "gull_egg",
+       "to": "ivy",
+       "n": 3
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "storm_lantern",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "sea_glass",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "nells_brother",
+    "title": "Find Nell's Brother",
+    "desc": "Nell waits for her lost brother Tobin to come home.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find Tobin in the Sunken Grotto",
+      "objective": {
+       "type": "talk",
+       "ref": "tobin",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Tell Nell he is safe in Gull Harbor",
+      "objective": {
+       "type": "talk",
+       "ref": "nell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "fish_pie",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_bram_talk",
+    "starts": [
+     {
+      "node": "bram_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "relight_last_lamp",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "bram_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_bram",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "bram_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "bram_first",
+      "who": "old_bram",
+      "text": "Find the Oars in the chest in Gull Harbor, young Fen. They let you row across water. The Lighthouse went dark on my watch.",
+      "emote": "sad",
+      "next": "bram_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_bram",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "bram_two",
+      "who": "old_bram",
+      "text": "Then row to the Fog Isles. Get 3 Lamp Oil to open the door at Lighthouse Rock and relight the Lamp.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bram_repeat",
+      "who": "old_bram",
+      "text": "Find the Oars in the chest in Gull Harbor, young Fen. Then row to the Fog Isles. Light the Lamp before I get too old.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bram_done",
+      "who": "old_bram",
+      "text": "The Lamp is lit, young Fen. The fog is lifting. I am proud of you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "nell_talk",
+    "starts": [
+     {
+      "node": "nell_brother",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tobin",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nell_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_nell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "nell_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "nell_first",
+      "who": "nell",
+      "text": "Welcome, sailor! I sell Fish Pie, which heals you, and the Boat Hook, a new weapon that thrusts. Pay in Sea Glass. No refunds on jokes!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_nell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "nell_repeat",
+      "who": "nell",
+      "text": "Fish Pie heals you. The Boat Hook is a new weapon. Both cost Sea Glass, sailor. If you see my brother Tobin, tell me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "nell_brother",
+      "who": "nell",
+      "text": "Tobin is alive! Thank you, sailor. Fish Pie and the Boat Hook are still for sale for Sea Glass. Take what you need.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ivy_talk",
+    "starts": [
+     {
+      "node": "ivy_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "ivys_eggs",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ivy_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_ivy",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ivy_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "ivy_first",
+      "who": "ivy",
+      "text": "Kid, find my 3 Gull Eggs and bring them to me at Ivy's Hut. I will trade you the Storm Lantern. Fog Gulls swoop, so dash aside, then swing.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_ivy",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ivy_repeat",
+      "who": "ivy",
+      "text": "Still need 3 Gull Eggs, kid. Bring them to Ivy's Hut for the Storm Lantern. Dash aside when a Fog Gull swoops.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ivy_done",
+      "who": "ivy",
+      "text": "Head on to the Sunken Grotto next, kid. Carry the Storm Lantern to see there. Thanks for the eggs.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tobin_talk",
+    "starts": [
+     {
+      "node": "tobin_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tobin",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tobin_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tobin_first",
+      "who": "tobin",
+      "text": "Defeat the Fog Warden in Lighthouse Rock, little rower. It leaps, so move away when it crouches. Take this Lamp Oil. Then talk to Nell at the Breakwater Lamp.",
+      "emote": "worried",
+      "next": "tobin_pearl",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tobin",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "lamp_oil",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "tobin_pearl",
+      "who": "tobin",
+      "text": "The Sea Pearl at Pearl Pool can light my way home. You can keep it for more max health instead. It is your choice.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Pearl to Tobin (Harbor boats help in the Warden fight)",
+        "next": "tobin_thanks",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_give_pearl",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the Pearl (more max health)",
+        "next": "tobin_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_pearl",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "tobin_thanks",
+      "who": "tobin",
+      "text": "Thank you, little rower. I will find my way home.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tobin_keep",
+      "who": "tobin",
+      "text": "I understand, little rower. Stay strong. I will wait for the tide.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tobin_after",
+      "who": "tobin",
+      "text": "Defeat the Fog Warden in Lighthouse Rock, little rower. Talk to Nell at the Breakwater Lamp when you can. The Warden leaps.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "oars_won",
+    "on": "item_collected",
+    "ref": "oars",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Oars. Walk into water to row to the Fog Isles."
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lantern_won",
+    "on": "item_collected",
+    "ref": "storm_lantern",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Storm Lantern. Go to the Sunken Grotto and look for Tobin."
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_wakes",
+    "on": "boss_phase",
+    "ref": "fog_warden",
+    "n": 2,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_give_pearl",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Harbor boats shine their lamps. You heal a little."
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 30,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_enrage",
+    "on": "boss_phase",
+    "ref": "fog_warden",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Fog Warden is enraged. Watch for its walls and strikes."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "fog_lifts",
+    "on": "flag_set",
+    "ref": "lamp_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "day",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Last Lamp is lit. The fog is lifting."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "sea_glass",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_last_lamp",
+   "n": 0,
+   "text": "You defeated the Fog Warden on Lighthouse Rock and used the Great Lamp at the Last Lighthouse. The fog lifts over the sea."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Fog Warden knocked you out. Watch for its wall attack and fight it with your oar after it lands. Try again."
+  },
+  "text": {
+   "goal": "Defeat the Fog Warden in Lighthouse Rock, then use the Great Lamp at the Last Lighthouse.",
+   "intro": [
+    "The Lighthouse is dark. Defeat the Fog Warden in Lighthouse Rock, then use the Great Lamp at the Last Lighthouse.",
+    "Start in Gull Harbor. Talk to Old Bram at Bram's Boathouse.",
+    "Without the light, the boats cannot find their way home."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "The Last Lamp",
+   "tagline": "Row through foggy islands, fight sea beasts with your oar, and relight the last Lighthouse.",
+   "tone": "Quiet, misty and mysterious, with a hopeful pull toward a far light.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are a young rower who braves the fog alone to bring light back to the sea.",
+   "loop": "Row between islands, swing your oar at sea beasts, and help islanders to earn Lamp Oil and new tools.",
+   "twist": "Water is a wall until you win the Oars, and fog is darkness until you carry the Storm Lantern.",
+   "twistMechanics": "Water tiles need swim, granted by the Oars ability item; Sunken Grotto has dark lighting and needs light from the Storm Lantern.",
+   "player": {
+    "name": "Fen",
+    "concept": "A harbor kid who has never rowed past the breakwater until the Lighthouse goes dark.",
+    "lookTags": "small human child, yellow rain slicker, grey wool cap, rubber boots, holds a wooden oar",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "swim",
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Oar Swing",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Boat Hook",
+     "kind": "melee_thrust",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Oars",
+     "kind": "ability",
+     "purpose": "Grants swim so you can row across water."
+    },
+    {
+     "name": "Storm Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see in the Sunken Grotto."
+    },
+    {
+     "name": "Lamp Oil",
+     "kind": "quest",
+     "purpose": "Bring 3 to open the Lighthouse door."
+    },
+    {
+     "name": "Grotto Key",
+     "kind": "key",
+     "purpose": "Opens the deep door in the Sunken Grotto."
+    },
+    {
+     "name": "Sea Pearl",
+     "kind": "upgrade",
+     "purpose": "Keep it for more max health, or give it away."
+    },
+    {
+     "name": "Sea Glass",
+     "kind": "currency",
+     "purpose": "Spent at Nell's stall in Gull Harbor."
+    },
+    {
+     "name": "Fish Pie",
+     "kind": "heal",
+     "purpose": "Restores health."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Old Bram",
+     "role": "mentor",
+     "concept": "Retired keeper who gives you the Oars and asks you to relight the Lighthouse; he blames himself it went dark.",
+     "region": "Gull Harbor"
+    },
+    {
+     "name": "Nell",
+     "role": "shopkeeper",
+     "concept": "Cheerful net-mender who sells Fish Pies and the Boat Hook for Sea Glass; secretly waiting for her lost brother.",
+     "region": "Gull Harbor"
+    },
+    {
+     "name": "Ivy",
+     "role": "quest giver",
+     "concept": "Island hermit who trades the Storm Lantern for her 3 lost Gull Eggs; she warns about Fog Gulls swooping.",
+     "region": "Fog Isles"
+    },
+    {
+     "name": "Tobin",
+     "role": "mystery",
+     "concept": "Nell's lost brother, trapped in the Sunken Grotto; he holds Lamp Oil and warns the Fog Warden leaps.",
+     "region": "Sunken Grotto"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Gull Harbor",
+     "biome": "village",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Bram and Nell, earn the Oars, and row out past the breakwater.",
+     "gateIn": "",
+     "landmarks": [
+      "Bram's Boathouse",
+      "Breakwater Lamp"
+     ]
+    },
+    {
+     "name": "Fog Isles",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "difficulty": 3,
+     "purpose": "Learn rowing and oar fights; find Ivy's eggs and earn the Storm Lantern.",
+     "gateIn": "swim",
+     "landmarks": [
+      "Ivy's Hut",
+      "Wreck of the Heron"
+     ]
+    },
+    {
+     "name": "Sunken Grotto",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Explore a dark sea cave by lantern, rescue Tobin, and make the Pearl choice.",
+     "gateIn": "light",
+     "landmarks": [
+      "Tobin's Ledge",
+      "Pearl Pool"
+     ]
+    },
+    {
+     "name": "Lighthouse Rock",
+     "biome": "mountain",
+     "layout": "top_overworld",
+     "difficulty": 6,
+     "purpose": "Rest at the cliff camp, then climb to beat the Fog Warden and light the Lamp.",
+     "gateIn": "3 Lamp Oil",
+     "landmarks": [
+      "Cliff Camp",
+      "The Last Lighthouse"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Fog Gull",
+     "archetype": "flyer",
+     "concept": "Grey gull that drifts in the mist, then swoops at your head.",
+     "region": "Fog Isles"
+    },
+    {
+     "name": "Mud Hopper",
+     "archetype": "hopper",
+     "concept": "Fat mudskipper that jumps at you with small splash shockwaves.",
+     "region": "Fog Isles"
+    },
+    {
+     "name": "Reef Eel",
+     "archetype": "ambusher",
+     "concept": "Hides in dark pools, lunges out, then slips back under.",
+     "region": "Sunken Grotto"
+    },
+    {
+     "name": "Spit Clam",
+     "archetype": "turret",
+     "concept": "Giant clam that spits pearls in a fixed rhythm across corridors.",
+     "region": "Sunken Grotto"
+    },
+    {
+     "name": "Shell Guard",
+     "archetype": "shielded",
+     "concept": "Crab knight with a shell shield; hit it from behind or after it snaps.",
+     "region": "Lighthouse Rock"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Fog Warden",
+     "title": "Coil of the Grey Sea",
+     "concept": "A mist serpent wrapped around the Lighthouse; tests dodging, oar timing and fighting with your lantern.",
+     "phases": [
+      "hover: fan and summon Fog Gulls",
+      "stalk: ring, leap and rain",
+      "enrage: wall and teleport_strike"
+     ],
+     "region": "Lighthouse Rock"
+    }
+   ],
+   "progression": "Oars grant swim to reach Fog Isles; Storm Lantern grants light for Sunken Grotto; 3 Lamp Oil open the Lighthouse.",
+   "beats": [
+    "The Lighthouse goes dark and Bram gives you his Oars.",
+    "Ivy trades her Storm Lantern for her lost Gull Eggs.",
+    "You find Tobin in the Sunken Grotto and choose what to do with the Sea Pearl.",
+    "You climb Lighthouse Rock and fight the Fog Warden.",
+    "You light the Lamp and the fog lifts over the sea."
+   ],
+   "choice": "Give the Sea Pearl to Tobin to light his way home, so Harbor boats help in phase two, or keep it for max health.",
+   "checklist": [
+    {
+     "text": "Rowing across water needs the swim ability from the Oars.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "text": "The Storm Lantern grants light to explore the dark Sunken Grotto.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "Fen fights sea beasts up close with an oar swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "At least four connected regions from Gull Harbor to Lighthouse Rock.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "The Fog Warden boss has three phases at the Lighthouse.",
+     "check": "boss_min_phases",
+     "ref": "Fog Warden",
+     "n": 3
+    },
+    {
+     "text": "A Sea Pearl choice changes the boss fight and the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Islanders give quests, including Ivy's Gull Eggs and the Lamp Oil.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 2
+    }
+   ],
+   "designNotes": [
+    "Your oar rows the boat and swats the gulls",
+    "Carry the Storm Lantern to see inside the Sunken Grotto",
+    "Keep the Sea Pearl, or give it to someone who needs it more"
+   ],
+   "titleCard": "A small child in a yellow slicker stands in a rowboat, oar raised, as a distant lighthouse glows faintly through thick grey fog on a calm sea."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Fen",
+    "lookTags": "small human child, yellow rain slicker, grey wool cap, rubber boots, holds a wooden oar",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "oar_swing",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "oar_swing",
+     "name": "Oar Swing",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 3,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "long wooden oar with a flat pale blade, worn brown handle"
+    },
+    {
+     "id": "boat_hook",
+     "name": "Boat Hook",
+     "kind": "melee_thrust",
+     "damage": 4,
+     "speed": 3,
+     "range": 4,
+     "knockback": 2,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "long pole with a curved iron hook, rope-wrapped grip, rusty grey metal"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "fog_gull",
+     "name": "Fog Gull",
+     "archetype": "flyer",
+     "lookTags": "grey seagull with pale wings, hooked yellow beak, misty feathers",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "mud_hopper",
+     "name": "Mud Hopper",
+     "archetype": "hopper",
+     "lookTags": "fat brown mudskipper, bulging eyes, wet slimy skin, small splashes",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.4
+      },
+      {
+       "item": "fish_pie",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "reef_eel",
+     "name": "Reef Eel",
+     "archetype": "ambusher",
+     "lookTags": "long dark green eel, sharp teeth, glowing yellow eyes, slick skin",
+     "toughness": 3,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.5
+      },
+      {
+       "item": "fish_pie",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "spit_clam",
+     "name": "Spit Clam",
+     "archetype": "turret",
+     "lookTags": "giant ridged grey clam shell, open mouth showing a white pearl, barnacles",
+     "toughness": 3,
+     "speed": 1,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "shell_guard",
+     "name": "Shell Guard",
+     "archetype": "shielded",
+     "lookTags": "red crab knight, large round shell shield, armored claws, stands upright",
+     "toughness": 4,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.6
+      },
+      {
+       "item": "fish_pie",
+       "chance": 0.2
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "fog_warden",
+     "name": "Fog Warden",
+     "title": "Coil of the Grey Sea",
+     "lookTags": "huge grey mist serpent, pale glowing eyes, coiled scales, trailing fog",
+     "toughness": 3,
+     "movement": "hover",
+     "flying": true,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "old_bram",
+     "name": "Old Bram",
+     "role": "mentor",
+     "lookTags": "elderly man, white beard, navy fisherman coat, brass pipe, leaning on a walking stick",
+     "personality": "Gruff but kind retired lighthouse keeper who blames himself for the Lighthouse going dark.",
+     "voice": "Short, steady sentences. Calls the player 'young Fen'. Says the task first, then a quiet regret.",
+     "wants": "To see the Lighthouse Lamp lit again before he gets too old.",
+     "region": "gull_harbor",
+     "at": "brams_boathouse",
+     "shop": []
+    },
+    {
+     "id": "nell",
+     "name": "Nell",
+     "role": "shopkeeper",
+     "lookTags": "cheerful woman, red knit scarf, patched apron, holds a fishing net, market stall with crates of pies",
+     "personality": "Warm and chatty net-mender who hides her worry about her lost brother Tobin.",
+     "voice": "Bright, quick talker. Calls the player 'sailor'. Names the price and the effect, then adds a small joke.",
+     "wants": "To find her brother Tobin, who rowed out and never came back.",
+     "region": "gull_harbor",
+     "at": "breakwater_lamp",
+     "shop": [
+      {
+       "item": "fish_pie",
+       "price": 3
+      },
+      {
+       "item": "boat_hook",
+       "price": 8
+      }
+     ]
+    },
+    {
+     "id": "ivy",
+     "name": "Ivy",
+     "role": "quest giver",
+     "lookTags": "thin hermit woman, green hooded cloak, tangled grey braid, feather charms, basket on her arm",
+     "personality": "Prickly island hermit who loves her gulls and trusts few people.",
+     "voice": "Blunt and dry. Calls the player 'kid'. Gives the ask and the place plainly, then grumbles once.",
+     "wants": "Her 3 lost Gull Eggs back in her nest.",
+     "region": "fog_isles",
+     "at": "ivys_hut",
+     "shop": []
+    },
+    {
+     "id": "tobin",
+     "name": "Tobin",
+     "role": "mystery",
+     "lookTags": "lean young man, torn blue sweater, salt-stained beard, sits on a rock ledge holding a small oil flask",
+     "personality": "Tired but hopeful fisherman trapped in the Sunken Grotto; honest and a bit ashamed.",
+     "voice": "Calm, plain sentences. Calls the player 'little rower'. Gives warnings first, then thanks.",
+     "wants": "To get home to his sister Nell.",
+     "region": "sunken_grotto",
+     "at": "tobins_ledge",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "oars",
+     "name": "Oars",
+     "kind": "ability",
+     "lookTags": "pair of wooden oars with brass locks, crossed",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "storm_lantern",
+     "name": "Storm Lantern",
+     "kind": "ability",
+     "lookTags": "round brass lantern with glass panes, warm yellow flame, ring handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "lamp_oil",
+     "name": "Lamp Oil",
+     "kind": "quest",
+     "lookTags": "small amber glass flask with cork stopper, golden liquid",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "grotto_key",
+     "name": "Grotto Key",
+     "kind": "key",
+     "lookTags": "rusty iron key with a seashell handle, green barnacle crust",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "sea_pearl",
+     "name": "Sea Pearl",
+     "kind": "upgrade",
+     "lookTags": "large glowing white pearl, pale blue shimmer",
+     "ref": "pearl_heart",
+     "n": 0
+    },
+    {
+     "id": "sea_glass",
+     "name": "Sea Glass",
+     "kind": "currency",
+     "lookTags": "small frosted teal glass shard, smooth edges",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "fish_pie",
+     "name": "Fish Pie",
+     "kind": "heal",
+     "lookTags": "small golden pie with a fish tail poking out, steam",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "boat_hook",
+     "name": "Boat Hook",
+     "kind": "weapon",
+     "lookTags": "long wooden pole with a curved iron hook tip",
+     "ref": "boat_hook",
+     "n": 0
+    },
+    {
+     "id": "gull_egg",
+     "name": "Gull Egg",
+     "kind": "quest",
+     "lookTags": "small speckled grey-white egg",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "pearl_heart",
+     "name": "Pearl Heart",
+     "desc": "Gives you more max health.",
+     "stat": "max_hp",
+     "amount": 2,
+     "maxStacks": 1
+    }
+   ],
+   "objects": [
+    {
+     "id": "bram_chest",
+     "type": "chest",
+     "name": "Bram's Sea Chest",
+     "lookTags": "small oak chest with brass corners, salt-stained, rope handle",
+     "region": "gull_harbor",
+     "at": "brams_boathouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "oars",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "harbor_sign",
+     "type": "sign",
+     "name": "Harbor Sign",
+     "lookTags": "weathered wooden signpost with an arrow, peeling white paint",
+     "region": "gull_harbor",
+     "at": "breakwater_lamp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Fog Isles are past the Breakwater. You need the Oars to cross the water.",
+     "hidden": false
+    },
+    {
+     "id": "harbor_portal",
+     "type": "portal",
+     "name": "Breakwater Boat",
+     "lookTags": "small wooden rowboat tied to a stone pier, lantern at the bow",
+     "region": "gull_harbor",
+     "at": "breakwater_lamp",
+     "gate": {
+      "kind": "ability",
+      "ref": "swim",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "fog_isles",
+     "hidden": false
+    },
+    {
+     "id": "isles_checkpoint",
+     "type": "checkpoint",
+     "name": "Driftwood Fire",
+     "lookTags": "small campfire ringed by pale driftwood and shells, warm orange glow",
+     "region": "fog_isles",
+     "at": "wreck_of_the_heron",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "gull_egg_one",
+     "type": "pickup",
+     "name": "Gull Egg",
+     "lookTags": "speckled cream egg in a nest of dry seaweed",
+     "region": "fog_isles",
+     "at": "wreck_of_the_heron",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "isles_chest",
+     "type": "chest",
+     "name": "Heron Chest",
+     "lookTags": "waterlogged chest with barnacles and green rope",
+     "region": "fog_isles",
+     "at": "wreck_of_the_heron",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "lamp_oil",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "isles_portal",
+     "type": "portal",
+     "name": "Grotto Mouth",
+     "lookTags": "dark sea cave opening with dripping stalactites and teal water",
+     "region": "fog_isles",
+     "at": "ivys_hut",
+     "gate": {
+      "kind": "ability",
+      "ref": "light",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "sunken_grotto",
+     "hidden": false
+    },
+    {
+     "id": "grotto_door",
+     "type": "door",
+     "name": "Deep Door",
+     "lookTags": "rusted iron door set in wet black rock, big keyhole",
+     "region": "sunken_grotto",
+     "at": "tobins_ledge",
+     "gate": {
+      "kind": "key",
+      "ref": "grotto_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "grotto_key_chest",
+     "type": "chest",
+     "name": "Clam Chest",
+     "lookTags": "chest shaped like a open clam shell, pearly pink inside",
+     "region": "sunken_grotto",
+     "at": "pearl_pool",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "grotto_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pearl_altar",
+     "type": "altar",
+     "name": "Pearl Pool Altar",
+     "lookTags": "flat stone basin glowing soft blue with a small hollow for a pearl",
+     "region": "sunken_grotto",
+     "at": "pearl_pool",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "sea_pearl",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "grotto_portal",
+     "type": "portal",
+     "name": "Rock Boat",
+     "lookTags": "narrow rowboat moored at a cave dock, glowing lantern hung on a post",
+     "region": "sunken_grotto",
+     "at": "tobins_ledge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "lighthouse_rock",
+     "hidden": false
+    },
+    {
+     "id": "cliff_fire",
+     "type": "campfire",
+     "name": "Cliff Camp Fire",
+     "lookTags": "stone fire pit with a kettle and a patched tent beside it",
+     "region": "lighthouse_rock",
+     "at": "cliff_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lighthouse_door",
+     "type": "door",
+     "name": "Lighthouse Door",
+     "lookTags": "tall oak door with iron bands at the foot of a white tower",
+     "region": "lighthouse_rock",
+     "at": "the_last_lighthouse",
+     "gate": {
+      "kind": "items",
+      "ref": "lamp_oil",
+      "n": 3
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "great_lamp",
+     "type": "altar",
+     "name": "Great Lamp",
+     "lookTags": "huge brass lamp with cold glass panes and an empty wick",
+     "region": "lighthouse_rock",
+     "at": "the_last_lighthouse",
+     "gate": {
+      "kind": "boss",
+      "ref": "fog_warden",
+      "n": 1
+     },
+     "item": "",
+     "flag": "lamp_lit",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "gull_harbor",
+     "name": "Gull Harbor",
+     "biome": "village",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "old_bram"
+      },
+      {
+       "beat": "landmark",
+       "ref": "brams_boathouse"
+      },
+      {
+       "beat": "treasure",
+       "ref": "oars"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "shop",
+       "ref": "nell"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "breakwater_lamp"
+      },
+      {
+       "beat": "treasure",
+       "ref": "gull_egg"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lamp_oil"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "brams_boathouse",
+       "name": "Bram's Boathouse",
+       "tags": "weathered blue timber boathouse, upturned rowboat on the roof, hanging lanterns"
+      },
+      {
+       "id": "breakwater_lamp",
+       "name": "Breakwater Lamp",
+       "tags": "short stone pier ending in a dim iron lamp post, wet planks, grey mist"
+      }
+     ],
+     "connections": [
+      {
+       "to": "fog_isles",
+       "gate": {
+        "kind": "ability",
+        "ref": "swim",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Gull Harbor: Old Bram waits at his Boathouse with the Oars."
+    },
+    {
+     "id": "fog_isles",
+     "name": "Fog Isles",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "eerie",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "ivy"
+      },
+      {
+       "beat": "landmark",
+       "ref": "wreck_of_the_heron"
+      },
+      {
+       "beat": "secret",
+       "ref": "lamp_oil"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "storm_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "gull_egg"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "ivys_hut",
+       "name": "Ivy's Hut",
+       "tags": "small driftwood hut with a turf roof, gull feather charms, smoking chimney"
+      },
+      {
+       "id": "wreck_of_the_heron",
+       "name": "Wreck of the Heron",
+       "tags": "broken wooden ship half sunk in sand, torn grey sails, barnacled hull"
+      }
+     ],
+     "connections": [
+      {
+       "to": "gull_harbor",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "sunken_grotto",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Fog Isles: Fog Gulls swoop here. Ivy needs her 3 Gull Eggs."
+    },
+    {
+     "id": "sunken_grotto",
+     "name": "Sunken Grotto",
+     "biome": "cave",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "grotto_key"
+      },
+      {
+       "beat": "key_door",
+       "ref": "grotto_door"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pearl_pool"
+      },
+      {
+       "beat": "npc",
+       "ref": "tobin"
+      },
+      {
+       "beat": "choice",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "gull_egg"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "tobins_ledge",
+       "name": "Tobin's Ledge",
+       "tags": "narrow rock ledge above dark water, small camp, blanket and a tin cup"
+      },
+      {
+       "id": "pearl_pool",
+       "name": "Pearl Pool",
+       "tags": "round glowing pool, pale blue light, a single large white pearl on a stone"
+      }
+     ],
+     "connections": [
+      {
+       "to": "fog_isles",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "lighthouse_rock",
+       "gate": {
+        "kind": "items",
+        "ref": "lamp_oil",
+        "n": 3
+       }
+      }
+     ],
+     "intro": "Sunken Grotto: Reef Eels lurk in the dark. Tobin is trapped inside."
+    },
+    {
+     "id": "lighthouse_rock",
+     "name": "Lighthouse Rock",
+     "biome": "mountain",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "cliff_camp"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_last_lighthouse"
+      },
+      {
+       "beat": "boss",
+       "ref": "fog_warden"
+      }
+     ],
+     "boss": "fog_warden",
+     "landmarks": [
+      {
+       "id": "cliff_camp",
+       "name": "Cliff Camp",
+       "tags": "small campfire under a rock overhang, patched tent, coiled rope"
+      },
+      {
+       "id": "the_last_lighthouse",
+       "name": "The Last Lighthouse",
+       "tags": "tall white and red striped tower, dark lamp room, grey mist serpent coils"
+      }
+     ],
+     "connections": [
+      {
+       "to": "sunken_grotto",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Lighthouse Rock: Shell Guards block the path. The Fog Warden waits at the top."
+    }
+   ],
+   "start": "gull_harbor",
+   "quests": [
+    {
+     "id": "relight_last_lamp",
+     "title": "Relight the Last Lighthouse",
+     "desc": "The sea is lost in fog until the Lighthouse shines again.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Old Bram in Gull Harbor",
+       "objective": {
+        "type": "talk",
+        "ref": "old_bram",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Oars in Bram's Sea Chest",
+       "objective": {
+        "type": "collect",
+        "ref": "oars",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You learned to swim. Row to the Fog Isles."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Fog Isles by boat",
+       "objective": {
+        "type": "reach",
+        "ref": "fog_isles",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Get the Storm Lantern from Ivy",
+       "objective": {
+        "type": "collect",
+        "ref": "storm_lantern",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find Tobin in the Sunken Grotto",
+       "objective": {
+        "type": "talk",
+        "ref": "tobin",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat the Fog Warden on Lighthouse Rock",
+       "objective": {
+        "type": "defeat",
+        "ref": "fog_warden",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light the Great Lamp at The Last Lighthouse",
+       "objective": {
+        "type": "activate",
+        "ref": "great_lamp",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "ivys_eggs",
+     "title": "Return Ivy's Gull Eggs",
+     "desc": "Ivy will trade the Storm Lantern for her lost eggs.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 3 Gull Eggs on the Fog Isles",
+       "objective": {
+        "type": "collect",
+        "ref": "gull_egg",
+        "to": "",
+        "n": 3
+       },
+       "then": []
+      },
+      {
+       "text": "Bring the Gull Eggs to Ivy at Ivy's Hut",
+       "objective": {
+        "type": "deliver",
+        "ref": "gull_egg",
+        "to": "ivy",
+        "n": 3
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "storm_lantern",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "sea_glass",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "nells_brother",
+     "title": "Find Nell's Brother",
+     "desc": "Nell waits for her lost brother Tobin to come home.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find Tobin in the Sunken Grotto",
+       "objective": {
+        "type": "talk",
+        "ref": "tobin",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Tell Nell he is safe in Gull Harbor",
+       "objective": {
+        "type": "talk",
+        "ref": "nell",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "fish_pie",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "oars_won",
+     "on": "item_collected",
+     "ref": "oars",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got the Oars. Walk into water to row to the Fog Isles."
+      },
+      {
+       "do": "set_music",
+       "ref": "adventurous",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "lantern_won",
+     "on": "item_collected",
+     "ref": "storm_lantern",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got the Storm Lantern. Go to the Sunken Grotto and look for Tobin."
+      },
+      {
+       "do": "set_music",
+       "ref": "mysterious",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_wakes",
+     "on": "boss_phase",
+     "ref": "fog_warden",
+     "n": 2,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_give_pearl",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Harbor boats shine their lamps. You heal a little."
+      },
+      {
+       "do": "heal",
+       "ref": "",
+       "n": 30,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_enrage",
+     "on": "boss_phase",
+     "ref": "fog_warden",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Fog Warden is enraged. Watch for its walls and strikes."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "fog_lifts",
+     "on": "flag_set",
+     "ref": "lamp_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_weather",
+       "ref": "none",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_lighting",
+       "ref": "day",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Last Lamp is lit. The fog is lifting."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "sea_glass",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "relight_last_lamp",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "old_bram_talk",
+     "npc": "old_bram",
+     "starts": [
+      {
+       "node": "bram_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "relight_last_lamp",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "bram_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_bram",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "bram_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "bram_first",
+       "who": "old_bram",
+       "text": "Find the Oars in the chest in Gull Harbor, young Fen. They let you row across water. The Lighthouse went dark on my watch.",
+       "emote": "sad",
+       "next": "bram_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_bram",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "bram_two",
+       "who": "old_bram",
+       "text": "Then row to the Fog Isles. Get 3 Lamp Oil to open the door at Lighthouse Rock and relight the Lamp.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bram_repeat",
+       "who": "old_bram",
+       "text": "Find the Oars in the chest in Gull Harbor, young Fen. Then row to the Fog Isles. Light the Lamp before I get too old.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bram_done",
+       "who": "old_bram",
+       "text": "The Lamp is lit, young Fen. The fog is lifting. I am proud of you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "nell_talk",
+     "npc": "nell",
+     "starts": [
+      {
+       "node": "nell_brother",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tobin",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nell_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_nell",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "nell_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "nell_first",
+       "who": "nell",
+       "text": "Welcome, sailor! I sell Fish Pie, which heals you, and the Boat Hook, a new weapon that thrusts. Pay in Sea Glass. No refunds on jokes!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_nell",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "nell_repeat",
+       "who": "nell",
+       "text": "Fish Pie heals you. The Boat Hook is a new weapon. Both cost Sea Glass, sailor. If you see my brother Tobin, tell me.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "nell_brother",
+       "who": "nell",
+       "text": "Tobin is alive! Thank you, sailor. Fish Pie and the Boat Hook are still for sale for Sea Glass. Take what you need.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ivy_talk",
+     "npc": "ivy",
+     "starts": [
+      {
+       "node": "ivy_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "ivys_eggs",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ivy_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_ivy",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ivy_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "ivy_first",
+       "who": "ivy",
+       "text": "Kid, find my 3 Gull Eggs and bring them to me at Ivy's Hut. I will trade you the Storm Lantern. Fog Gulls swoop, so dash aside, then swing.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_ivy",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "ivy_repeat",
+       "who": "ivy",
+       "text": "Still need 3 Gull Eggs, kid. Bring them to Ivy's Hut for the Storm Lantern. Dash aside when a Fog Gull swoops.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ivy_done",
+       "who": "ivy",
+       "text": "Head on to the Sunken Grotto next, kid. Carry the Storm Lantern to see there. Thanks for the eggs.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tobin_talk",
+     "npc": "tobin",
+     "starts": [
+      {
+       "node": "tobin_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tobin",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tobin_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "tobin_first",
+       "who": "tobin",
+       "text": "Defeat the Fog Warden in Lighthouse Rock, little rower. It leaps, so move away when it crouches. Take this Lamp Oil. Then talk to Nell at the Breakwater Lamp.",
+       "emote": "worried",
+       "next": "tobin_pearl",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tobin",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "lamp_oil",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "tobin_pearl",
+       "who": "tobin",
+       "text": "The Sea Pearl at Pearl Pool can light my way home. You can keep it for more max health instead. It is your choice.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give the Pearl to Tobin (Harbor boats help in the Warden fight)",
+         "next": "tobin_thanks",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_give_pearl",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep the Pearl (more max health)",
+         "next": "tobin_keep",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_pearl",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "tobin_thanks",
+       "who": "tobin",
+       "text": "Thank you, little rower. I will find my way home.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tobin_keep",
+       "who": "tobin",
+       "text": "I understand, little rower. Stay strong. I will wait for the tide.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tobin_after",
+       "who": "tobin",
+       "text": "Defeat the Fog Warden in Lighthouse Rock, little rower. Talk to Nell at the Breakwater Lamp when you can. The Warden leaps.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "fog_warden",
+     "intro": "I am the Fog Warden. Stay back from my Lighthouse! Watch for my wave of mist and slip through the gap.",
+     "defeat": "The Fog Warden fades away. The mist lifts, and the Last Lighthouse is free to burn again. Climb up and light the Lamp.",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My gulls come first. Hit them with your oar, then dodge my fan of mist by moving sideways.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "fog_gull"
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Watch my shadow on the rocks. When it grows, move away, then swing your oar at me.",
+       "attacks": [
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The fog is thick now! Look for the gap in my wall and walk through it.",
+       "attacks": [
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "teleport_strike",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "gull_harbor",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "fog_isles",
+     "enemies": [
+      {
+       "enemy": "fog_gull",
+       "weight": 3
+      },
+      {
+       "enemy": "mud_hopper",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "sunken_grotto",
+     "enemies": [
+      {
+       "enemy": "reef_eel",
+       "weight": 3
+      },
+      {
+       "enemy": "spit_clam",
+       "weight": 2
+      },
+      {
+       "enemy": "mud_hopper",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "lighthouse_rock",
+     "enemies": [
+      {
+       "enemy": "shell_guard",
+       "weight": 3
+      },
+      {
+       "enemy": "fog_gull",
+       "weight": 2
+      },
+      {
+       "enemy": "mud_hopper",
+       "weight": 1.5
+      },
+      {
+       "enemy": "spit_clam",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat the Fog Warden in Lighthouse Rock, then use the Great Lamp at the Last Lighthouse.",
+   "tagline": "Row through foggy islands, swing your oar at sea beasts, and relight the last Lighthouse.",
+   "synopsis": "You are Fen, a harbor kid who rows out alone into the fog when the Lighthouse goes dark. Collect the Oars and the Storm Lantern, then row past sea beasts and into the Sunken Grotto. Defeat the Fog Warden on Lighthouse Rock and light the Great Lamp.",
+   "intro": [
+    "The Lighthouse is dark. Defeat the Fog Warden in Lighthouse Rock, then use the Great Lamp at the Last Lighthouse.",
+    "Start in Gull Harbor. Talk to Old Bram at Bram's Boathouse.",
+    "Without the light, the boats cannot find their way home."
+   ],
+   "items": [
+    {
+     "id": "oars",
+     "desc": "Lets you swim so you can row across water to reach Fog Isles. Found in Bram's Boathouse."
+    },
+    {
+     "id": "storm_lantern",
+     "desc": "Lights up dark rooms so you can see in the Sunken Grotto. Ivy trades it for her Gull Eggs."
+    },
+    {
+     "id": "lamp_oil",
+     "desc": "Bring 3 to Lighthouse Rock to open the Lighthouse door."
+    },
+    {
+     "id": "grotto_key",
+     "desc": "Opens the deep door in the Sunken Grotto."
+    },
+    {
+     "id": "sea_pearl",
+     "desc": "Keep it for more max health, or give it to Tobin at Tobin's Ledge."
+    },
+    {
+     "id": "sea_glass",
+     "desc": "Money from sea beasts and islanders. Spend it at Nell's stall in Gull Harbor."
+    },
+    {
+     "id": "fish_pie",
+     "desc": "Restores your health. Buy it from Nell in Gull Harbor."
+    },
+    {
+     "id": "boat_hook",
+     "desc": "A thrust weapon that reaches past your oar. Buy it from Nell in Gull Harbor."
+    },
+    {
+     "id": "gull_egg",
+     "desc": "Deliver to Ivy in Fog Isles to earn the Storm Lantern."
+    }
+   ],
+   "winText": "You defeated the Fog Warden on Lighthouse Rock and used the Great Lamp at the Last Lighthouse. The fog lifts over the sea.",
+   "loseText": "The Fog Warden knocked you out. Watch for its wall attack and fight it with your oar after it lands. Try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "serene",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "gull_harbor",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "fog_isles",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "sunken_grotto",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "lighthouse_rock",
+     "palette": "storm_teal"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 132,
+  "generated": 0
+ },
+ "seconds": 103.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 9045,
+   "tokensOut": 747,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 32.7,
+   "stop": "end_turn",
+   "tokensIn": 18134,
+   "tokensOut": 3310,
+   "cachedIn": 0,
+   "cacheWrite": 17744,
+   "images": 0,
+   "usd": 0.1565
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 17719,
+   "tokensOut": 493,
+   "cachedIn": 0,
+   "cacheWrite": 15059,
+   "images": 0,
+   "usd": 0.0958
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.8,
+   "stop": "end_turn",
+   "tokensIn": 11359,
+   "tokensOut": 931,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0362
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 21806,
+   "tokensOut": 1193,
+   "cachedIn": 0,
+   "cacheWrite": 18368,
+   "images": 0,
+   "usd": 0.0647
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 20769,
+   "tokensOut": 1491,
+   "cachedIn": 0,
+   "cacheWrite": 17321,
+   "images": 0,
+   "usd": 0.0651
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 21091,
+   "tokensOut": 1844,
+   "cachedIn": 0,
+   "cacheWrite": 17616,
+   "images": 0,
+   "usd": 0.0694
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.4,
+   "stop": "end_turn",
+   "tokensIn": 22283,
+   "tokensOut": 2876,
+   "cachedIn": 0,
+   "cacheWrite": 18822,
+   "images": 0,
+   "usd": 0.0827
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 14118,
+   "tokensOut": 1001,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0021
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 19975,
+   "tokensOut": 788,
+   "cachedIn": 0,
+   "cacheWrite": 14302,
+   "images": 0,
+   "usd": 0.055
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.3,
+   "stop": "end_turn",
+   "tokensIn": 15193,
+   "tokensOut": 2252,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0575
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 10502,
+   "tokensOut": 3011,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0025
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.5,
+   "stop": "end_turn",
+   "tokensIn": 902,
+   "tokensOut": 537,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 34567,
+   "tokensOut": 5296,
+   "cachedIn": 9612,
+   "cacheWrite": 8074,
+   "usd": 0.0055,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 35853,
+   "tokensOut": 3803,
+   "cachedIn": 0,
+   "cacheWrite": 32803,
+   "usd": 0.2523,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 132476,
+   "tokensOut": 11375,
+   "cachedIn": 0,
+   "cacheWrite": 103980,
+   "usd": 0.4306,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after code repair (4 full runs, seeds 9153/24991)"
+ ],
+ "usd": 0.6884,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4107,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4108,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 36834,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 36836,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 42210,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 54246,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 54246,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 54246,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 66644,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 66644,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 70194,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 70348,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 75750,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts, bosses)"
+  },
+  {
+   "t": 93929,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, bosses)"
+  },
+  {
+   "t": 98865,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 103711,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 103762,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 103762,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 103762,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

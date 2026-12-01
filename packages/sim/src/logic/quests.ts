@@ -12,6 +12,7 @@ import { memory } from "../area";
 import { runActions } from "./index";
 import { takeItem } from "./items";
 import { stageInstruction } from "../guide";
+import { openSignal, openStage } from "../open/systems";
 
 export interface ObjectiveImpl {
   /** Counter value captured when the stage begins (progress counts from it). */
@@ -98,6 +99,7 @@ function beginStage(g: Game, q: QuestData): void {
   q.timer = 0;
   q.progress = 0;
   q.base = o ? OBJECTIVE_IMPLS[o.type]?.base?.(g, o) ?? 0 : 0;
+  openStage(g, q);
   // Progress already made counts from the start, so the stage's first instruction says "(6 of 12)", not "(0 of 12)".
   if (o) q.progress = Math.max(0, Math.min(goalOf(g, o), OBJECTIVE_IMPLS[o.type]?.progress(g, o, q) ?? 0));
 }
@@ -182,7 +184,8 @@ export function tickQuestTimers(g: Game): void {
   }
 }
 
-export function questSignal(g: Game, _type: string, _ref: string, _n: number): void {
+export function questSignal(g: Game, type: string, ref: string, n: number): void {
+  openSignal(g, type, ref, n);
   updateQuests(g);
 }
 

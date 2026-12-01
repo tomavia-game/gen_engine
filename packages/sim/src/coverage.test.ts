@@ -7,7 +7,13 @@ import { describe, expect, it } from "vitest";
 import {
   ABILITIES, ACTIONS, AIM_MODES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS, ELEMENTS, ENEMY_ARCHETYPES, GATE_KINDS,
   ITEM_KINDS, OBJECTIVES, OBJECT_TYPES, TRIGGERS, UPGRADE_STATS, WEAPON_KINDS, available,
+  BLOCK_KINDS, FACTION_KINDS, MISSION_FAILS, POI_KINDS, TOOL_KINDS, VEHICLE_KINDS,
 } from "@gen/spec";
+// Open-world systems fill the tables below (and add ids to the core tables) on import.
+import "./open/register";
+import {
+  BLOCK_KIND_IMPLS, FACTION_KIND_IMPLS, MISSION_FAIL_IMPLS, POI_KIND_IMPLS, TOOL_KIND_IMPLS, VEHICLE_KIND_IMPLS,
+} from "./open/impls";
 import { ABILITY_IMPLS } from "./player/abilities";
 import { WEAPON_IMPLS } from "./combat/weapons";
 import { AIM_IMPLS } from "./combat/aim";
@@ -36,6 +42,13 @@ const tables: [string, Record<string, { enabled?: boolean }>, Record<string, unk
   ["ITEM_KINDS", ITEM_KINDS, ITEM_KIND_IMPLS],
   ["UPGRADE_STATS", UPGRADE_STATS, UPGRADE_STAT_IMPLS],
   ["BOSS_MOVEMENT", BOSS_MOVEMENT, BOSS_MOVES],
+  // Open world (docs/OPENWORLD.md)
+  ["VEHICLE_KINDS", VEHICLE_KINDS, VEHICLE_KIND_IMPLS],
+  ["FACTION_KINDS", FACTION_KINDS, FACTION_KIND_IMPLS],
+  ["POI_KINDS", POI_KINDS, POI_KIND_IMPLS],
+  ["BLOCK_KINDS", BLOCK_KINDS, BLOCK_KIND_IMPLS],
+  ["TOOL_KINDS", TOOL_KINDS, TOOL_KIND_IMPLS],
+  ["MISSION_FAILS", MISSION_FAILS, MISSION_FAIL_IMPLS],
 ];
 
 describe("vocabulary coverage", () => {

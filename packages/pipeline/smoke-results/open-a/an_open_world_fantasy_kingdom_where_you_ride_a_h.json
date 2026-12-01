@@ -1,0 +1,2037 @@
+{
+ "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T14:43:49.979Z",
+ "intake": {
+  "ok": true,
+  "summary": "Ride a horse across an open fantasy kingdom, take jobs from villagers and finally face a dragon on the mountain.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What should the kingdom feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and brave",
+      "hint": "Sunny fields, brave music and a big adventure."
+     },
+     {
+      "id": "mysterious",
+      "label": "Misty and secretive",
+      "hint": "Fog, old ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and gentle",
+      "hint": "Soft colours, friendly villagers and easy trails."
+     }
+    ],
+    "default": "heroic"
+   },
+   {
+    "id": "combat",
+    "text": "How should you fight the dragon and the monsters on the road?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Sword and throwing spears",
+      "hint": "A close strike plus something to throw from the saddle."
+     },
+     {
+      "id": "close",
+      "label": "Sword up close",
+      "hint": "Strike and dodge on foot or on horseback."
+     },
+     {
+      "id": "ranged",
+      "label": "Bow from the saddle",
+      "hint": "Keep your distance and aim while you ride."
+     },
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Talk and sneak your way past every danger."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     }
+    ],
+    "default": "story"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8901,
+   "tokensOut": 789,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "open_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "open_adventure",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "story",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Sunny and the Dragon",
+  "view": "top",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 7,
+  "rules": 0,
+  "checklist": "5/8"
+ },
+ "timings": {
+  "brief": 40.1,
+  "brief_extras": 5.3,
+  "encounters": 6.9,
+  "brief_open": 7.3,
+  "skeleton_fighters": 8.6,
+  "skeleton_logic": 9.1,
+  "skeleton_regions": 11.5,
+  "skeleton_people": 13.5,
+  "skeleton": 13.5,
+  "sandbox": 6.2,
+  "missions": 19.5,
+  "open_parts": 19.5,
+  "asset_match": 4.5,
+  "rules": 5.8,
+  "tables": 5.9,
+  "narrative": 13.9,
+  "comprehension": 3.4,
+  "verify_static": 0.9,
+  "repair_skeleton": 33.1,
+  "repair_narrative": 20,
+  "repair_missions": 22.7,
+  "verify_full": 4.7
+ },
+ "pipelineSeconds": 113,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [
+   "1 key gates no longer consume their key",
+   "gate on thornwood -> stonecrown removed"
+  ],
+  "compileRepairs": [
+   "rule egg_to_elda_reward: waits on flag chose_give_to_elda, which nothing sets; dropped",
+   "rule egg_returned_reward: waits on flag chose_return_egg, which nothing sets; dropped",
+   "open world: items gate into stonecrown cannot be built as a crossing; now a key gate on dragon_egg",
+   "text template: quests[0].stages[1].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 11,
+   "seeds": [
+    88343,
+    88343,
+    88343,
+    88343
+   ],
+   "fixes": [
+    "counts: no change",
+    "trim: side quests cut: goldfield_dash, scarecrow_patrol, mill_hay_run",
+    "open: 4 gates opened",
+    "softer: boss pyrrax: toughness 1, attacks one tier softer, 3 phases",
+    "bare:brightford,goldfield,thornwood,stonecrown,dragon_roost: region dragon_roost: 1 beats cut",
+    "spine: spine only: brightford -> dragon_roost; regions cut: goldfield, thornwood, stonecrown; main quest talk -> defeat"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.start_shadowed",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.open_mission_failed",
+    "playtest.open_mission_stuck",
+    "quest.stage_unreachable",
+    "text.quest_giver_vague",
+    "win.bypass",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 1.3s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sad | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_b",
+    "counts: 0.8s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sad | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_b",
+    "trim: 0.6s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sad | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_b",
+    "trim, seed 88343: 0.3s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 88343) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sa | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 88343) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_",
+    "open: 0.3s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sad | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_b",
+    "open, seed 88343: 0.3s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 88343) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sa | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 88343) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_",
+    "softer: 0.3s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sad | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_b",
+    "softer, seed 88343: 0.3s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 88343) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sa | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 88343) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_",
+    "bare: 0.3s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sad | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 1234) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_b",
+    "bare, seed 88343: 0.3s, playtests softlock/softlock/softlock/lost, fail: quest.stage_unreachable Stage 2 of quest face_pyrrax can never be completed: stage 2 of face_pyrrax (defeat pyrrax) is never completed ← its target is reachable, bu | playtest.open_mission_stuck Mission \"Fetch the Saddle\" (fetch_the_saddle, story, seed 88343) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on fetch_the_sa | playtest.open_mission_stuck Mission \"Warn Farmer Bram\" (warn_farmer_bram, story, seed 88343) is stuck at Brightford (int_brightford_inn at x 6.2, y 8.4) on warn_farmer_",
+    "spine: 0.1s, playtests none, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: goldfield_dash, scarecrow_patrol, mill_hay_run",
+    "4 gates opened",
+    "boss pyrrax: toughness 1, attacks one tier softer, 3 phases",
+    "region dragon_roost: 1 beats cut",
+    "spine only: brightford -> dragon_roost; regions cut: goldfield, thornwood, stonecrown; main quest talk -> defeat"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 0,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[0]",
+   "enemy.unused enemies[1]",
+   "enemy.unused enemies[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[1]",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[1].nodes[1]",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[4]",
+   "item.unobtainable items[5]",
+   "item.unobtainable items[6]",
+   "item.unobtainable items[8]",
+   "item.unobtainable items[12]",
+   "item.unobtainable items[13]",
+   "item.key_unused items[8]",
+   "checklist.fail brief.checklist[0]",
+   "checklist.fail brief.checklist[4]",
+   "checklist.fail brief.checklist[5]",
+   "text.quest_giver_vague dialogues[0]",
+   "world.shop_unaffordable npcs[1].shop[0].price",
+   "world.shop_unaffordable npcs[1].shop[1].price",
+   "world.shop_unaffordable npcs[1].shop[2].price",
+   "world.shop_unaffordable npcs[1].shop[3].price",
+   "degraded (fixed) ",
+   "degraded (fixed) "
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_5",
+    "pass": false,
+    "note": "2 regions (need 5)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_pyrrax",
+    "pass": true,
+    "note": "3 phases (need 2)"
+   },
+   {
+    "id": "c_min_quests_5",
+    "pass": false,
+    "note": "1 quest (need 5)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": false,
+    "note": "0 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "static repair round 2 skipped: behind schedule",
+  "simplified to make it playable: side quests cut: goldfield_dash, scarecrow_patrol, mill_hay_run; 4 gates opened; boss pyrrax: toughness 1, attacks one tier softer, 3 phases; region dragon_roost: 1 beats cut; spine only: brightford -> dragon_roost; regions cut: goldfield, thornwood, stonecrown; main quest talk -> defeat",
+  "text: 19 names of removed things (Goldfield, Goldfield Mill, Scarecrow Hill, Thornwood, Raider Camp, Oren's Hut); 11 lines naming them rewritten",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Pyrrax in Dragon Roost to save Brightford",
+     "firstStep": "Talk to Captain Elda at the Brightford Inn",
+     "where": "Brightford Inn",
+     "confusing": "The screens say Pyrrax's egg was stolen and the kingdom needs it back, but they never say who took it or where it is."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.8869,
+  "tokensIn": 443742,
+  "tokensOut": 37077,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (11 full runs, seeds 88343/88343/88343/88343, ladder trim > open > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Sunny and the Dragon",
+   "tagline": "Ride Sunny between villages, help the people, then face the dragon in Dragon Roost.",
+   "synopsis": "You are Wren, a squire from Brightford who wants to prove she is a real knight.",
+   "seed": 1234,
+   "view": "top",
+   "render": "3d",
+   "tone": "Bright and heroic storybook adventure with a warm heart and a little danger on",
+   "minutes": 20,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Ride Sunny to a marker, fight raiders and beasts with sword and spears, then help a villager. Each job opens more kingdom.",
+   "fantasy": "You are a young knight on a brave horse who the whole kingdom learns to trust.",
+   "twist": "The dragon is raging because raiders stole its egg, and returning it shortens the final fight.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The kingdom is an open world of four districts you ride between.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You fight with a sword up close.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You throw spears at raiders and beasts from range.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_pyrrax",
+     "text": "Pyrrax the dragon waits in Dragon Roost with at least two phases.",
+     "check": "boss_min_phases",
+     "ref": "pyrrax",
+     "n": 2
+    },
+    {
+     "id": "c_min_quests_5",
+     "text": "Villagers give you at least five story jobs to do.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You choose to return the Dragon Egg or give it to Captain Elda.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Tilda sells Honey Bread and upgrades at Tilda's Forge.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wren",
+   "look": {
+    "tags": "young human knight, blue tunic over light mail, red cape, short brown hair, steel sword",
+    "asset": "chr_knight_pim"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "squire_sword",
+   "secondary": "",
+   "special": "",
+   "items": [
+    {
+     "item": "honey_bread",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "squire_sword",
+    "name": "Squire Sword",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short steel sword, silver blade, brown leather grip, small gold guard",
+     "asset": "wpn_steel_shortsword"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "throwing_spears",
+    "name": "Throwing Spears",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "slim wooden throwing spear, steel tip, red feather tail",
+     "asset": "wpn_longbow"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "spare_spears",
+    "mag": 2
+   }
+  ],
+  "enemies": [
+   {
+    "id": "road_raider",
+    "name": "Road Raider",
+    "archetype": "chaser",
+    "look": {
+     "tags": "grinning human bandit, patched brown leather, red headscarf, short club",
+     "asset": "enm_desert_bandit"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coins",
+      "chance": 0.5
+     },
+     {
+      "item": "honey_bread",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "road_raiders"
+   },
+   {
+    "id": "raider_archer",
+    "name": "Raider Archer",
+    "archetype": "shooter",
+    "look": {
+     "tags": "hooded bandit archer, green cloak, wooden bow, quiver on back",
+     "asset": "enm_bramble_archer"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coins",
+      "chance": 0.5
+     }
+    ],
+    "behavior": "",
+    "faction": "road_raiders"
+   },
+   {
+    "id": "thorn_boar",
+    "name": "Thorn Boar",
+    "archetype": "charger",
+    "look": {
+     "tags": "large brown boar, spiky thorn bristles, white tusks, small red eyes",
+     "asset": "enm_rime_boar",
+     "hue": -30
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "honey_bread",
+      "chance": 0.25
+     },
+     {
+      "item": "gold_coins",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "road_raiders"
+   },
+   {
+    "id": "crag_bat",
+    "name": "Crag Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "grey cliff bat, wide leathery wings, pointed ears, pale belly",
+     "asset": "enm_ember_bat"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rock_brute",
+    "name": "Rock Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "slow stone giant, grey boulder body, mossy shoulders, huge fists",
+     "asset": "enm_cave_troll"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "honey_bread",
+      "chance": 0.4
+     },
+     {
+      "item": "gold_coins",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ember_whelp",
+    "name": "Ember Whelp",
+    "archetype": "lobber",
+    "look": {
+     "tags": "small red drake, orange belly, tiny wings, glowing fire in mouth",
+     "asset": "enm_lava_salamander"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "honey_bread",
+      "chance": 0.3
+     },
+     {
+      "item": "gold_coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "pyrrax",
+    "name": "Pyrrax",
+    "title": "",
+    "look": {
+     "tags": "huge red dragon, golden eyes, spiked horns, leathery wings, glowing orange chest",
+     "scale": 2,
+     "asset": "bos_dragon"
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Raise your shield when I breathe fire. It sends the flames back at me!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": "ember_whelp"
+       }
+      ],
+      "bark": "Fire rains on marked spots. Move off the red marks fast!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "spiral",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Give me back my egg! Run through the gap in my fire wall!"
+     }
+    ],
+    "intro": "I am Pyrrax. Raiders took my egg! I charge in a straight line. Step aside when I crouch.",
+    "defeat": "Pyrrax falls. Your road as a knight is done.",
+    "drops": [
+     {
+      "item": "gold_coins",
+      "chance": 1
+     },
+     {
+      "item": "honey_bread",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "captain_elda",
+    "name": "Captain Elda",
+    "role": "main quest giver",
+    "look": {
+     "tags": "tall woman knight, grey-streaked braid, dented silver armor, crimson cloak, tired kind face",
+     "asset": "npc_queen"
+    },
+    "bible": {
+     "personality": "Tired but kind captain of Brightford. Wants the dragon stopped, and secretly wants its egg as a trophy.",
+     "voice": "Calm, short orders. Calls the player 'squire' or 'Wren'. Ends with a plain thank you.",
+     "wants": "Stop the dragon and get the Dragon Egg for Brightford."
+    },
+    "dialogue": "captain_elda_talk",
+    "shop": [],
+    "region": "brightford",
+    "at": "brightford_inn",
+    "faction": "brightford_guard"
+   },
+   {
+    "id": "tilda",
+    "name": "Tilda",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "muscular woman smith, leather apron, soot-smudged face, red headscarf, hammer on belt",
+     "asset": "npc_blacksmith"
+    },
+    "bible": {
+     "personality": "Brightford's cheerful smith. Sells food and gear, and forges the Smith's Shield.",
+     "voice": "Quick and friendly. Calls the player 'knight'. Names the price and what the item does.",
+     "wants": "Keep the knights of Brightford well armed and fed."
+    },
+    "dialogue": "tilda_talk",
+    "shop": [
+     {
+      "item": "honey_bread",
+      "price": 20
+     },
+     {
+      "item": "sword_edge",
+      "price": 150
+     },
+     {
+      "item": "padded_vest",
+      "price": 150
+     },
+     {
+      "item": "spear_bundle",
+      "price": 60
+     }
+    ],
+    "region": "brightford",
+    "at": "tildas_forge",
+    "faction": "brightford_guard"
+   }
+  ],
+  "items": [
+   {
+    "id": "gold_coins",
+    "name": "Gold Coins",
+    "kind": "currency",
+    "look": {
+     "tags": "small round gold coins, stamped with a crown",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Currency. Spend it at Tilda's Forge on Honey Bread and upgrades.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "sunny",
+    "name": "Sunny",
+    "kind": "vehicle",
+    "look": {
+     "tags": "chestnut horse, white blaze, brown leather saddle, red bridle",
+     "asset": "itm_leather"
+    },
+    "desc": "Your horse. Ride it between villages. Sunny waits at the Old Stable and the Brightford Inn.",
+    "ref": "sunny",
+    "n": 0
+   },
+   {
+    "id": "warning_letter",
+    "name": "Warning Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream letter, red wax seal",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Is needed for a quest.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "throwing_spears",
+    "name": "Throwing Spears",
+    "kind": "weapon",
+    "look": {
+     "tags": "bundle of three short spears, wooden shafts, steel tips",
+     "asset": "itm_spear"
+    },
+    "desc": "Throw spears at raiders and beasts from range.",
+    "ref": "throwing_spears",
+    "n": 0
+   },
+   {
+    "id": "dragon_egg",
+    "name": "Dragon Egg",
+    "kind": "quest",
+    "look": {
+     "tags": "large red egg, gold speckles, warm glow",
+     "asset": "itm_dragon_egg"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "smiths_shield",
+    "name": "Smith's Shield",
+    "kind": "ability",
+    "look": {
+     "tags": "round steel shield, blue rim, brass boss",
+     "asset": "itm_shield_emblem"
+    },
+    "desc": "Lets you block with your shield to send dragon fire back at Pyrrax. Tilda forges it at Tilda's Forge.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "hermits_lantern",
+    "name": "Hermit's Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern, warm yellow flame, iron handle",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Lets you light the dark Ember Tunnels in Dragon Roost.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "honey_bread",
+    "name": "Honey Bread",
+    "kind": "heal",
+    "look": {
+     "tags": "golden round loaf, honey glaze, linen wrap",
+     "asset": "itm_honey_jar"
+    },
+    "desc": "Restores your health. Buy it from Tilda at Tilda's Forge.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "roost_key",
+    "name": "Roost Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy black iron key, red gem in the bow",
+     "asset": "itm_gold_key"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sword_edge",
+    "name": "Sharp Whetstone",
+    "kind": "upgrade",
+    "look": {
+     "tags": "grey whetstone, steel sparks, leather grip",
+     "asset": "itm_attack_speed_token"
+    },
+    "desc": "Sharp Whetstone. Raises your sword damage. Buy it from Tilda at Tilda's Forge.",
+    "ref": "damage_up",
+    "n": 0
+   },
+   {
+    "id": "padded_vest",
+    "name": "Padded Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "quilted brown vest, brass buttons",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Raises your maximum health. Buy it from Tilda at Tilda's Forge.",
+    "ref": "hp_up",
+    "n": 0
+   },
+   {
+    "id": "spear_bundle",
+    "name": "Spear Bundle",
+    "kind": "ammo",
+    "look": {
+     "tags": "three small spears tied with twine",
+     "asset": "itm_spear"
+    },
+    "desc": "Adds Throwing Spears ammo. Buy it from Tilda at Tilda's Forge.",
+    "ref": "throwing_spears",
+    "n": 3
+   },
+   {
+    "id": "saddle",
+    "name": "Brightford Saddle",
+    "kind": "quest",
+    "look": {
+     "tags": "brown leather saddle, brass buckles, red blanket",
+     "asset": "itm_leather"
+    },
+    "desc": "Brightford Saddle. Bring it to Sunny so you can ride her. Captain Elda sends you for it.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "spare_spears",
+    "name": "Spare Spears",
+    "kind": "ammo",
+    "look": {
+     "tags": "spare spears box",
+     "asset": "itm_spear"
+    },
+    "desc": "Extra Throwing Spears ammo for long fights.",
+    "ref": "throwing_spears",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hp_up",
+    "name": "Padded Heart",
+    "desc": "Gain more max health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "damage_up",
+    "name": "Sharp Edge",
+    "desc": "Your attacks hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "elda_trophy_hp",
+    "name": "Captain's Thanks",
+    "desc": "Captain Elda's reward: much more max health.",
+    "stat": "max_hp",
+    "amount": 40,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Brightford Inn Bed",
+    "look": {
+     "tags": "cozy wooden inn bed with red quilt and small lantern beside it",
+     "asset": "prop_log_cabin"
+    },
+    "region": "brightford",
+    "at": "brightford_inn",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stable_chest",
+    "type": "chest",
+    "name": "Saddle Chest",
+    "look": {
+     "tags": "small oak chest with iron bands and a leather saddle draped on top",
+     "asset": "obj_chest_wood"
+    },
+    "region": "brightford",
+    "at": "old_stable",
+    "item": "sunny",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "forge_garage",
+    "type": "garage",
+    "name": "Tilda's Anvil Stall",
+    "look": {
+     "tags": "stone forge with glowing coals, iron anvil and hanging horseshoes",
+     "asset": "prop_garage_bay"
+    },
+    "region": "brightford",
+    "at": "tildas_forge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "brightford",
+    "name": "Brightford",
+    "biome": "village",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "captain_elda"
+     },
+     {
+      "beat": "shop",
+      "ref": "tilda"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_stable"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tildas_forge"
+     },
+     {
+      "beat": "landmark",
+      "ref": "brightford_inn"
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "brightford_inn",
+      "name": "Brightford Inn",
+      "tags": "timber inn with red tiled roof, hanging sign, warm lit windows",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "tildas_forge",
+      "name": "Tilda's Forge",
+      "tags": "stone smithy with glowing furnace, anvil, racks of swords",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "id": "old_stable",
+      "name": "Old Stable",
+      "tags": "weathered wooden stable, hay bales, saddle rack, open half doors",
+      "poi": "garage",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "dragon_roost"
+     }
+    ],
+    "intro": "Brightford: Captain Elda waits at the inn with your first job.",
+    "district": {
+     "style": "village",
+     "density": 2,
+     "traffic": 1,
+     "peds": 2,
+     "water": "river",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "dragon_roost",
+    "name": "Dragon Roost",
+    "biome": "volcano",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "lava_core",
+    "lighting": "dark",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ember_tunnels"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "dragons_nest"
+     },
+     {
+      "beat": "boss",
+      "ref": "pyrrax"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ember_whelp",
+      "weight": 3
+     },
+     {
+      "enemy": "crag_bat",
+      "weight": 2
+     },
+     {
+      "enemy": "rock_brute",
+      "weight": 1
+     }
+    ],
+    "boss": "pyrrax",
+    "landmarks": [
+     {
+      "id": "ember_tunnels",
+      "name": "Ember Tunnels",
+      "tags": "dark basalt tunnels with lava streams and glowing cracks"
+     },
+     {
+      "id": "dragons_nest",
+      "name": "Dragon's Nest",
+      "tags": "vast lava cavern, bone-and-gold nest on black rock"
+     }
+    ],
+    "connections": [
+     {
+      "to": "brightford"
+     }
+    ],
+    "intro": "Dragon Roost: Ember Whelps lob fire. Pyrrax waits in the Dragon's Nest."
+   }
+  ],
+  "start": "brightford",
+  "quests": [
+   {
+    "id": "fetch_the_saddle",
+    "title": "Defeat Pyrrax",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Captain Elda",
+      "objective": {
+       "type": "talk",
+       "ref": "captain_elda",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Pyrrax",
+      "objective": {
+       "type": "defeat",
+       "ref": "pyrrax",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "captain_elda_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "captain_elda",
+      "text": "Defeat Pyrrax in Dragon Roost. Reach the Old Stable in Brightford and bring back the saddle. You get Sunny, your own horse. Thank you, squire.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "saddle_repeat",
+      "who": "captain_elda",
+      "text": "Reach the Old Stable in Brightford and fetch the saddle, then ride Sunny to the Brightford Inn. Thank you, Wren.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "warn_offer",
+      "who": "captain_elda",
+      "text": "Defeat Pyrrax in Dragon Roost.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "warn_step",
+      "who": "captain_elda",
+      "text": "Then bring him the letter. Thank you, Wren.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "captain_elda",
+      "text": "Visit Tilda's Forge first to buy gear. Thank you, squire.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tilda_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tilda",
+      "text": "I sell Honey Bread, which heals you. Sharp Whetstone and Padded Vest make you stronger. Spear Bundle gives more Throwing Spears. Pay in Gold Coins, knight.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tilda",
+      "text": "Buy Honey Bread to heal, Sharp Whetstone or Padded Vest to get stronger, and Spear Bundle for spears. Pay in Gold Coins, knight.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "sunny",
+    "name": "Sunny",
+    "kind": "mount",
+    "look": {
+     "tags": "chestnut horse, white blaze on the face, red saddle blanket"
+    },
+    "speed": 3,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "brightford"
+    ],
+    "price": 0
+   },
+   {
+    "id": "swift_courser",
+    "name": "Swift Courser",
+    "kind": "mount",
+    "look": {
+     "tags": "tall grey horse, braided silver mane, blue bridle"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "brightford"
+    ],
+    "price": 3
+   },
+   {
+    "id": "hay_cart",
+    "name": "Hay Cart",
+    "kind": "cart",
+    "look": {
+     "tags": "yellow wooden cart, piled with hay, big red wheels"
+    },
+    "speed": 1,
+    "handling": 2,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "brightford"
+    ],
+    "price": 1
+   },
+   {
+    "id": "raider_pony",
+    "name": "Raider Pony",
+    "kind": "mount",
+    "look": {
+     "tags": "shaggy black pony, patched leather saddle, torn red ribbon"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "road_raiders",
+    "name": "Road Raiders",
+    "kind": "raiders",
+    "color": "#3a6fd8",
+    "members": [
+     "road_raider",
+     "raider_archer",
+     "thorn_boar"
+    ],
+    "vehicles": [
+     "raider_pony"
+    ],
+    "turf": [],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": [
+     "brightford_guard"
+    ]
+   },
+   {
+    "id": "brightford_guard",
+    "name": "Brightford Guard",
+    "kind": "guild",
+    "color": "#d8a93a",
+    "members": [],
+    "vehicles": [
+     "hay_cart"
+    ],
+    "turf": [
+     "brightford"
+    ],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "road_raiders"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "villager_baker",
+    "name": "Villager",
+    "look": {
+     "tags": "round baker, flour-white apron, straw hat"
+    },
+    "regions": [
+     "brightford"
+    ]
+   },
+   {
+    "id": "villager_child",
+    "name": "Village Child",
+    "look": {
+     "tags": "small child, green hood, wooden toy sword"
+    },
+    "regions": [
+     "brightford"
+    ]
+   }
+  ],
+  "open": {
+   "family": "core",
+   "size": "M",
+   "home": "brightford_inn",
+   "clock": {
+    "dayLength": 3,
+    "startHour": 9,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "sunny",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "gold_coins",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "fetch_the_saddle",
+   "n": 0,
+   "text": "You defeated Pyrrax. You won!"
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Pyrrax knocked you out. Raise your shield to block its fire, then attack when it stops to breathe."
+  },
+  "text": {
+   "goal": "Defeat Pyrrax in Dragon Roost.",
+   "intro": [
+    "Defeat Pyrrax in Dragon Roost.",
+    "Talk to Captain Elda at the Brightford Inn."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 92,
+  "generated": 0
+ },
+ "seconds": 116.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 8901,
+   "tokensOut": 789,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.1,
+   "stop": "end_turn",
+   "tokensIn": 27868,
+   "tokensOut": 4200,
+   "cachedIn": 23673,
+   "cacheWrite": 3765,
+   "images": 0,
+   "usd": 0.1093
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 27613,
+   "tokensOut": 499,
+   "cachedIn": 20876,
+   "cacheWrite": 3765,
+   "images": 0,
+   "usd": 0.0449
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 11910,
+   "tokensOut": 1086,
+   "cachedIn": 8390,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0187
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.3,
+   "stop": "end_turn",
+   "tokensIn": 12320,
+   "tokensOut": 868,
+   "cachedIn": 9504,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0305
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.6,
+   "stop": "end_turn",
+   "tokensIn": 30889,
+   "tokensOut": 1340,
+   "cachedIn": 23212,
+   "cacheWrite": 3765,
+   "images": 0,
+   "usd": 0.033
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.1,
+   "stop": "end_turn",
+   "tokensIn": 29627,
+   "tokensOut": 1294,
+   "cachedIn": 21951,
+   "cacheWrite": 3765,
+   "images": 0,
+   "usd": 0.0324
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.5,
+   "stop": "end_turn",
+   "tokensIn": 30251,
+   "tokensOut": 2035,
+   "cachedIn": 22537,
+   "cacheWrite": 3765,
+   "images": 0,
+   "usd": 0.0399
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "end_turn",
+   "tokensIn": 29878,
+   "tokensOut": 1900,
+   "cachedIn": 22191,
+   "cacheWrite": 3765,
+   "images": 0,
+   "usd": 0.0385
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.2,
+   "stop": "end_turn",
+   "tokensIn": 17613,
+   "tokensOut": 829,
+   "cachedIn": 0,
+   "cacheWrite": 12636,
+   "images": 0,
+   "usd": 0.0498
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.5,
+   "stop": "end_turn",
+   "tokensIn": 22784,
+   "tokensOut": 3998,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0517
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 13346,
+   "tokensOut": 1187,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0019
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 29633,
+   "tokensOut": 849,
+   "cachedIn": 22244,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0255
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 17332,
+   "tokensOut": 1258,
+   "cachedIn": 9235,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.9,
+   "stop": "end_turn",
+   "tokensIn": 20652,
+   "tokensOut": 2281,
+   "cachedIn": 12735,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0399
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.3,
+   "stop": "end_turn",
+   "tokensIn": 815,
+   "tokensOut": 524,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.8,
+   "stop": "end_turn",
+   "tokensIn": 30236,
+   "tokensOut": 2495,
+   "cachedIn": 0,
+   "cacheWrite": 20124,
+   "images": 0,
+   "usd": 0.0955
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.2,
+   "stop": "end_turn",
+   "tokensIn": 30496,
+   "tokensOut": 2487,
+   "cachedIn": 0,
+   "cacheWrite": 21333,
+   "images": 0,
+   "usd": 0.0965
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20,
+   "stop": "end_turn",
+   "tokensIn": 30731,
+   "tokensOut": 3537,
+   "cachedIn": 0,
+   "cacheWrite": 20952,
+   "images": 0,
+   "usd": 0.1073
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.7,
+   "stop": "end_turn",
+   "tokensIn": 29748,
+   "tokensOut": 4410,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0698
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 40394,
+   "tokensOut": 3758,
+   "cachedIn": 18683,
+   "cacheWrite": 0,
+   "usd": 0.0042,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 67801,
+   "tokensOut": 5567,
+   "cachedIn": 54053,
+   "cacheWrite": 7530,
+   "usd": 0.1847,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 13,
+   "tokensIn": 344448,
+   "tokensOut": 28541,
+   "cachedIn": 168858,
+   "cacheWrite": 90105,
+   "usd": 0.6985,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (11 full runs, seeds 88343/88343/88343/88343, ladder trim > open > softer > bare > spine)"
+ ],
+ "usd": 0.8874,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3817,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3817,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 43962,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 43964,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 49302,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 70760,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 70760,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 70760,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 84735,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 84735,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 88135,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 88218,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 6 problems (round 1)"
+  },
+  {
+   "t": 111407,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 112882,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts)"
+  },
+  {
+   "t": 113958,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 114887,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 115535,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 116129,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 116688,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 116760,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 116835,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 116835,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 116835,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

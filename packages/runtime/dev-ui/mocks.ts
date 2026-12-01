@@ -4,7 +4,7 @@
  * assets that point at the spike art in /library/_spike.
  */
 import {
-  Button, Flag, type EntityView, type GameSpec, type InputFrame, type QuestView, type ResolvedAssets, type SimEvent, type SimState,
+  Button, Flag, type EntityView, type GameSpec, type InputFrame, type QuestView, type ResolvedAssets, type SimEvent, type SimState, type UiCommand,
 } from "@gen/spec";
 import type { HudStore } from "../src/contracts";
 
@@ -61,7 +61,7 @@ export function mockAssets(spec: GameSpec, withCard: boolean): ResolvedAssets {
 
 /* ------------------------------------------------------------------- state */
 
-function entity(partial: Partial<EntityView>): EntityView {
+export function entity(partial: Partial<EntityView>): EntityView {
   return {
     id: 1, kind: "npc", ref: "", x: 0, y: 0, z: 0, vx: 0, vy: 0, w: 1, h: 1, facing: 1, dir: 0, anim: "idle", animT: 0,
     hp: 1, maxHp: 1, flags: 0, hurtT: 999, scale: 1, telegraphs: [], variant: "", light: 0, ...partial,
@@ -400,7 +400,11 @@ export class MockSim {
   lastFrame: InputFrame | null = null;
   readonly store: HudStore;
 
-  constructor(readonly spec: GameSpec, setup: ScenarioSetup) {
+  /**
+   * `extra` answers commands and presses this mock does not know (the open-world mocks):
+   * return true when it handled the frame's command or button press.
+   */
+  constructor(readonly spec: GameSpec, setup: ScenarioSetup, private extra?: (sim: MockSim, ui: UiCommand | undefined, pressed: number) => boolean) {
     this.state = setup.state;
     this.pending = [...setup.events];
     if (setup.state.dialogue) {
@@ -419,6 +423,11 @@ export class MockSim {
         return () => this.fns.delete(fn);
       },
     };
+  }
+
+  /** Replace parts of the state (open-world mocks). */
+  patch(patch: Partial<SimState>): void {
+    this.set(patch);
   }
 
   private set(patch: Partial<SimState>): void {
@@ -512,11 +521,18 @@ export class MockSim {
           this.set({ mode: "playing", player: { ...s.player, hp: s.player.maxHp } });
           this.emit({ t: "respawn", x: 0, y: 0 });
           break;
+        default:
+          this.extra?.(this, ui, 0);
+          break;
       }
     }
     // Interact with the flagged entity: open its dialogue.
     const pressed = f.buttons & ~this.prevButtons;
     this.prevButtons = f.buttons;
+    if (pressed && this.extra?.(this, undefined, pressed)) {
+      this.publish();
+      return;
+    }
     if (s.mode === "playing" && pressed & Button.Interact) {
       const e = s.entities.find((x) => x.flags & Flag.Interactable);
       const npc = e && this.spec.npcs.find((n) => n.id === e.ref);

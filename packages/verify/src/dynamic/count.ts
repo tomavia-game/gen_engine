@@ -392,6 +392,12 @@ export function countWorld(spec: GameSpec, world: BuiltWorld, reachCache: ReachC
       }
     }
 
+    // Open worlds: what blocks drop and recipes make is renewable (mined and crafted without limit, as the
+    // progression solver treats it); without this a gate asking for a crafted tool or torch iron read as short.
+    if (spec.open) {
+      for (const b of spec.blocks ?? []) for (const d of b.drops) forever(d.item);
+      for (const r of spec.recipes ?? []) forever(r.item);
+    }
     // Spec-level sources whose place is now reached.
     for (const n of spec.npcs) {
       if (!npcs.has(n.id)) continue;

@@ -1,0 +1,137 @@
+{
+ "job": "harbor_structures_b",
+ "group": "biome:harbor",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_harbor_lighthouse",
+   "kind": "prop",
+   "name": "Lighthouse",
+   "tags": [
+    "lighthouse",
+    "harbor",
+    "structure",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "red",
+    "white",
+    "salty",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A small red and white lighthouse, a structure prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_lighthouse.webp",
+   "w": 315,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 640,
+      "px": 158,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.89,
+   "colors": [
+    "#da6546",
+    "#462917",
+    "#973829",
+    "#f8e4c8",
+    "#c9a686"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_structures_b#0",
+    "batch": "biome:harbor"
+   }
+  },
+  {
+   "id": "prop_harbor_harbor_office",
+   "kind": "prop",
+   "name": "Harbor Office",
+   "tags": [
+    "harbor",
+    "office",
+    "structure",
+    "docks",
+    "industrial",
+    "waterfront",
+    "modern",
+    "salty",
+    "building",
+    "landmark",
+    "large",
+    "harbour",
+    "masters",
+    "hut",
+    "lookout"
+   ],
+   "desc": "A small harbour master's hut with a lookout window, a structure prop for harbor scenes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "prop/harbor/prop_harbor_harbor_office.webp",
+   "w": 544,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 544,
+      "h": 640,
+      "px": 272,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.728,
+   "colors": [
+    "#f3d8b8",
+    "#677779",
+    "#472916",
+    "#495658",
+    "#b87944"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_structures_b#0",
+    "batch": "biome:harbor"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:53:27.321Z"
+}

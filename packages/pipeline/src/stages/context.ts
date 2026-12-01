@@ -1,5 +1,6 @@
-import type { GameSpec, PipelineHost, Reveal, StageId, StageStatus } from "@gen/spec";
+import type { GameSpec, OpenFamily, PipelineHost, Reveal, StageId, StageStatus } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
+import type { OpenSections } from "../authoring/open";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import type { CostMeter } from "../providers/cost";
 import type { Models } from "../providers/types";
@@ -14,6 +15,8 @@ export interface Sections {
   tables: TablesOut | null;
   /** Rewrites of player-facing strings by stable key (text/keys.ts), applied after compile. */
   textFixes?: Record<string, string>;
+  /** Open-world sections (docs/OPENWORLD.md); absent for every other game. */
+  open?: OpenSections;
 }
 
 export interface Run {
@@ -33,6 +36,8 @@ export interface Run {
    * record them, but change no text (for before-and-after measurement).
    */
   textMode?: "fix" | "measure";
+  /** The open-world family when this game is an open world (docs/OPENWORLD.md); unset for every other game. */
+  open?: OpenFamily;
   log: (line: string) => void;
   /** Wall-clock ms per stage, for the dev script and reports. */
   timings: Record<string, number>;
@@ -75,6 +80,18 @@ export function digest(spec: GameSpec): string {
     rules: spec.rules.map((r) => `${r.id}: on ${r.on} ${r.ref} -> ${r.do.map((a) => `${a.do} ${a.ref}`.trim()).join(", ")}`),
     upgrades: spec.upgrades.map((u) => u.id),
     win: spec.win,
+    // Open worlds: the tables later stages may reference, and each mission's giver and order.
+    ...(spec.open
+      ? {
+          open: { family: spec.open.family, home: spec.open.home, startVehicle: spec.open.startVehicle || undefined, law: spec.open.wanted.faction || undefined },
+          vehicles: (spec.vehicles ?? []).map((v) => ({ id: v.id, name: v.name, kind: v.kind })),
+          factions: (spec.factions ?? []).map((f) => ({ id: f.id, name: f.name, kind: f.kind, turf: f.turf })),
+          blocks: (spec.blocks ?? []).map((b) => ({ id: b.id, name: b.name, kind: b.kind, drops: b.drops.map((x) => x.item) })),
+          recipes: (spec.recipes ?? []).map((r) => `${r.id}: ${r.inputs.map((x) => `${x.n} ${x.item}`).join(" + ")} -> ${r.item}${r.station ? ` at ${r.station}` : ""}`),
+          missions: spec.quests.filter((q) => q.mission).map((q) => ({ id: q.id, kind: q.mission!.kind, giver: q.mission!.giver || q.mission!.at, requires: q.mission!.requires.map((g) => g.ref) })),
+          places: spec.regions.flatMap((r) => r.landmarks.filter((l) => l.poi).map((l) => `${l.id} (${l.poi}, ${r.id})`)),
+        }
+      : {}),
   };
   return JSON.stringify(d);
 }

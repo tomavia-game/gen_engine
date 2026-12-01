@@ -1,0 +1,6262 @@
+{
+ "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T23:02:34.350Z",
+ "intake": {
+  "ok": true,
+  "summary": "Ride a horse across a fantasy kingdom, take jobs from village folk, and finally climb the mountain to face a dragon.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic"
+   },
+   {
+    "id": "combat",
+    "text": "How should your hero fight the dragon and the bandits you meet on the road?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Sword up close",
+      "hint": "You strike and dodge at close range with a sword."
+     },
+     {
+      "id": "ranged",
+      "label": "Bow from afar",
+      "hint": "You keep your distance and shoot arrows or spells."
+     },
+     {
+      "id": "mixed",
+      "label": "Sword and bow",
+      "hint": "A close attack plus a ranged attack you can throw or shoot."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger on the journey?",
+    "options": [
+     {
+      "id": "level_ups",
+      "label": "Pick power-ups",
+      "hint": "Choose one of three power-ups each time you level up."
+     },
+     {
+      "id": "gear",
+      "label": "Coins and better gear",
+      "hint": "Earn coins from jobs and buy better armour and weapons."
+     },
+     {
+      "id": "abilities",
+      "label": "Find new abilities",
+      "hint": "Find items like boots or a charm that open new paths."
+     }
+    ],
+    "default": "level_ups"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9065,
+   "tokensOut": 769,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "open_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "open_adventure",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "level_ups",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:482:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:134:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:227:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:224:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Dragonroad",
+   "tagline": "Ride between villages, help the people, forge the Dragonward Shield and slay Scorchwing.",
+   "synopsis": "You are Sir Wren, a young squire newly knighted, riding Old Bess across the sunny kingdom. Take jobs from villagers, fight bandits and beasts with your sword and bow, and collect 3 Village Seals to forge the Dragonward Shield. Then climb Emberpeak and defeat Scorchwing in its lair.",
+   "seed": 24991,
+   "view": "top",
+   "render": "3d",
+   "tone": "Bright and heroic: sunny roads, brave music, a grand dragon showdown at the end.",
+   "minutes": 20,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Ride to a job marker, fight bandits and beasts with sword and bow, and earn XP. Then pick one of three power-ups and return for the next job.",
+   "fantasy": "You are a young knight on horseback whom every village learns to trust.",
+   "twist": "Three Village Seals from the people you help forge the Dragonward Shield, which reflects the dragon's fire back at it.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The world has at least four open districts to ride between, plus the dragon's lair.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "The player rides a horse between villages using the open-world district layout.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_scorchwing",
+     "text": "Scorchwing the dragon waits on the mountain with at least three phases.",
+     "check": "boss_min_phases",
+     "ref": "scorchwing",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "The hero fights with a sword swing up close.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "The hero earns a bow that shoots arrows.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_5",
+     "text": "Villagers give at least five jobs to do across the kingdom.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_ability_shield_block",
+     "text": "The Dragonward Shield grants shield blocking to reflect the dragon's fireballs.",
+     "check": "has_ability",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Sir Wren",
+   "look": {
+    "tags": "young human knight, blue tabard with gold sun, silver half-helm, red cape, steel sword"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "knights_sword",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "knights_sword",
+    "name": "Knight's Sword",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "steel longsword with gold crossguard, bright silver arc swing"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "hunters_bow",
+    "name": "Hunter's Bow",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "curved wooden bow, green-fletched arrows, brown leather grip"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "arrows",
+    "mag": 3
+   },
+   {
+    "id": "fire_flask",
+    "name": "Fire Flask",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round glass flask with glowing orange liquid, cork stopper"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "road_bandit",
+    "name": "Road Bandit",
+    "archetype": "chaser",
+    "look": {
+     "tags": "masked human raider, brown leather vest, red scarf, wooden club"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "healing_apple",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "road_bandits"
+   },
+   {
+    "id": "bandit_archer",
+    "name": "Bandit Archer",
+    "archetype": "shooter",
+    "look": {
+     "tags": "hooded human bowman, dark green cloak, short bow, quiver"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "healing_apple",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "road_bandits"
+   },
+   {
+    "id": "thorn_boar",
+    "name": "Thorn Boar",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky brown boar, white tusks, thorny bristles along the back"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "healing_apple",
+      "chance": 0.25
+     },
+     {
+      "item": "gold_crowns",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "road_bandits"
+   },
+   {
+    "id": "ember_bat",
+    "name": "Ember Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small black bat, glowing orange wing veins, ember eyes"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "roost_cult"
+   },
+   {
+    "id": "lava_lobber",
+    "name": "Lava Lobber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "squat red rock imp, cracked black skin, glowing lava ball in hands"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "healing_apple",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "roost_cult"
+   },
+   {
+    "id": "roost_guard",
+    "name": "Roost Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "scaled red-armored cultist, horned helm, heavy double-bladed axe"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "healing_apple",
+      "chance": 0.3
+     },
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     }
+    ],
+    "behavior": "",
+    "faction": "roost_cult"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "scorchwing",
+    "name": "Scorchwing",
+    "title": "Terror of Emberpeak",
+    "look": {
+     "tags": "huge red dragon, golden belly scales, spread bat wings, glowing orange maw",
+     "scale": 2
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Dodge my charge by stepping aside. Block my fireballs with your shield to reflect them!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ember_bat"
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": "ember_bat"
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Shoot my pylons with your bow. Run from the red circles when fire rains down!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "I will crush you! Watch my shadow and roll away before I land."
+     }
+    ],
+    "intro": "I am Scorchwing! My fireballs burn all who stand still. Raise your Dragonward Shield to send them back!",
+    "defeat": "The fire is out. Scorchwing falls and Emberpeak is safe. You are a true knight, Sir Wren!",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "captain_rowan",
+    "name": "Captain Rowan",
+    "role": "main quest giver",
+    "look": {
+     "tags": "stern woman captain, silver plate armor, red plume helm, grey braid, gold sun crest cloak"
+    },
+    "bible": {
+     "personality": "Gruff and proud. Hides her grief over the horse she lost to Scorchwing. Fair to those who work hard.",
+     "voice": "Short, firm orders. No fuss. Calls the player 'knight' and never 'kid'. Ends with a plain next step.",
+     "wants": "Stop Scorchwing and the burning of the kingdom. She also wants to avenge her lost horse."
+    },
+    "dialogue": "captain_rowan_talk",
+    "shop": [],
+    "region": "brightford",
+    "at": "town_well",
+    "faction": "brightford_guard"
+   },
+   {
+    "id": "farmer_hilde",
+    "name": "Farmer Hilde",
+    "role": "second quest giver",
+    "look": {
+     "tags": "broad cheerful woman farmer, straw hat, green apron, rolled sleeves, pitchfork, sunburned cheeks"
+    },
+    "bible": {
+     "personality": "Loud, warm and generous. Furious at the bandits who stole her harvest gold. Trusts quickly.",
+     "voice": "Booming and friendly, lots of exclamation marks, calls the player 'young Wren' and 'my dear'.",
+     "wants": "Get her stolen harvest gold back and keep her farm safe from the Road Bandits."
+    },
+    "dialogue": "farmer_hilde_talk",
+    "shop": [],
+    "region": "goldfield_farms",
+    "at": "hildes_barn",
+    "faction": "brightford_guard"
+   },
+   {
+    "id": "smith_oswin",
+    "name": "Smith Oswin",
+    "role": "shopkeeper and shield forger",
+    "look": {
+     "tags": "stocky bearded smith, leather apron, soot-black arms, big hammer, orange forge glow behind him"
+    },
+    "bible": {
+     "personality": "Jolly and talkative. Loves his craft. Gets serious when talking about the Dragonward Shield.",
+     "voice": "Cheery and chatty, forge jokes, calls the player 'Sir Wren' or 'lad'. Says prices plainly.",
+     "wants": "Forge the Dragonward Shield from 3 Village Seals and see Scorchwing beaten."
+    },
+    "dialogue": "smith_oswin_talk",
+    "shop": [
+     {
+      "item": "healing_apple",
+      "price": 20
+     },
+     {
+      "item": "fire_flask",
+      "price": 60
+     },
+     {
+      "item": "swift_steed",
+      "price": 400
+     }
+    ],
+    "region": "brightford",
+    "at": "oswins_forge",
+    "faction": "brightford_guard"
+   },
+   {
+    "id": "pilgrim_tamsin",
+    "name": "Pilgrim Tamsin",
+    "role": "escort and guide",
+    "look": {
+     "tags": "thin nervous pilgrim, hooded brown robe, wooden staff, small satchel, pale face, wide eyes"
+    },
+    "bible": {
+     "personality": "Timid but brave when it counts. Knows the hidden path to Emberpeak and fears Lava Lobbers.",
+     "voice": "Quiet, polite, full sentences. Says 'please stay close' and calls the player 'Sir Knight'.",
+     "wants": "Reach the Old Watchtower safely so she can show the path to Emberpeak."
+    },
+    "dialogue": "pilgrim_tamsin_talk",
+    "shop": [],
+    "region": "thornwood",
+    "at": "mossy_ruins",
+    "faction": "brightford_guard"
+   }
+  ],
+  "items": [
+   {
+    "id": "gold_crowns",
+    "name": "Gold Crowns",
+    "kind": "currency",
+    "look": {
+     "tags": "small shiny gold coin stamped with a crown"
+    },
+    "desc": "Currency. Spend it at Smith Oswin's shop on Healing Apples, Fire Flasks and the Swift Steed.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "healing_apple",
+    "name": "Healing Apple",
+    "kind": "consumable",
+    "look": {
+     "tags": "round red apple with a green leaf"
+    },
+    "desc": "Restores one heart. Buy it from Smith Oswin in Brightford.",
+    "ref": "",
+    "n": 33
+   },
+   {
+    "id": "village_seal",
+    "name": "Village Seal",
+    "kind": "quest",
+    "look": {
+     "tags": "round bronze seal medallion with a tiny house emblem and ribbon"
+    },
+    "desc": "Bring 3 to Smith Oswin at Oswin's Forge to forge the Dragonward Shield. Villagers give these for your help.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "dragonward_shield",
+    "name": "Dragonward Shield",
+    "kind": "ability",
+    "look": {
+     "tags": "round steel shield, gold sun boss, red rim, mirror-bright face"
+    },
+    "desc": "Grants shield_block. Block Scorchwing's fireballs at the right moment to send the fire back at it.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "hunters_bow",
+    "name": "Hunter's Bow",
+    "kind": "weapon",
+    "look": {
+     "tags": "curved wooden longbow with green string and leather grip"
+    },
+    "desc": "Shoots arrows at range. Won at the Bandit Camp in Thornwood.",
+    "ref": "hunters_bow",
+    "n": 0
+   },
+   {
+    "id": "roost_key",
+    "name": "Roost Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy black iron key with a red dragon-scale handle"
+    },
+    "desc": "Opens the Roost Gate to Dragon's Roost. Find it at the Ember Shrine on the Emberpeak Slopes.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "swift_steed",
+    "name": "Swift Steed",
+    "kind": "vehicle",
+    "look": {
+     "tags": "tall white horse, golden saddle, blue blanket, flowing mane"
+    },
+    "desc": "A faster horse. Buy it from Smith Oswin for 2 extra speed on the open roads.",
+    "ref": "swift_steed",
+    "n": 0
+   },
+   {
+    "id": "fire_flask",
+    "name": "Fire Flask",
+    "kind": "weapon",
+    "look": {
+     "tags": "round glass flask of orange fire liquid with cork stopper"
+    },
+    "desc": "Throw it to burn enemies in an area. Buy it from Smith Oswin in Brightford.",
+    "ref": "fire_flask",
+    "n": 0
+   },
+   {
+    "id": "stolen_gold",
+    "name": "Stolen Gold",
+    "kind": "quest",
+    "look": {
+     "tags": "brown leather sack tied with rope, gold coins spilling out"
+    },
+    "desc": "Return it to Farmer Hilde at Hilde's Barn for a max health upgrade, or keep it to buy the Swift Steed.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "arrow_bundle",
+    "name": "Arrow Bundle",
+    "kind": "ammo",
+    "look": {
+     "tags": "bundle of wooden arrows with white feathers tied with twine"
+    },
+    "desc": "Gives you more Arrows for the Hunter's Bow.",
+    "ref": "hunters_bow",
+    "n": 3
+   },
+   {
+    "id": "arrows",
+    "name": "Arrows",
+    "kind": "ammo",
+    "look": {
+     "tags": "arrows box"
+    },
+    "desc": "Ammunition for the Hunter's Bow. Fire them at bandits and bosses from range.",
+    "ref": "hunters_bow",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "stout_heart",
+    "name": "Stout Heart",
+    "desc": "Gain more maximum health.",
+    "stat": "max_hp",
+    "amount": 15,
+    "maxStacks": 4
+   },
+   {
+    "id": "keen_edge",
+    "name": "Keen Edge",
+    "desc": "Your attacks deal more damage.",
+    "stat": "damage",
+    "amount": 12,
+    "maxStacks": 5
+   },
+   {
+    "id": "quick_hands",
+    "name": "Quick Hands",
+    "desc": "Attack faster with sword and bow.",
+    "stat": "attack_speed",
+    "amount": 10,
+    "maxStacks": 4
+   },
+   {
+    "id": "fleet_boots",
+    "name": "Fleet Boots",
+    "desc": "Move faster on foot.",
+    "stat": "move_speed",
+    "amount": 8,
+    "maxStacks": 3
+   },
+   {
+    "id": "iron_plate",
+    "name": "Iron Plate",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 8,
+    "maxStacks": 4
+   },
+   {
+    "id": "lucky_horseshoe",
+    "name": "Lucky Horseshoe",
+    "desc": "Enemies drop more Gold Crowns and apples.",
+    "stat": "luck",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "double_arrow",
+    "name": "Double Arrow",
+    "desc": "Fire one extra arrow with the bow.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 2
+   },
+   {
+    "id": "hero_spirit",
+    "name": "Hero's Spirit",
+    "desc": "Heal a little for each enemy you defeat.",
+    "stat": "lifesteal",
+    "amount": 3,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Brightford Inn",
+    "look": {
+     "tags": "small timber inn, thatched roof, blue door, hanging gold sun sign"
+    },
+    "region": "brightford",
+    "at": "town_well",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stable_garage",
+    "type": "garage",
+    "name": "Stable Farrier",
+    "look": {
+     "tags": "wooden horse stall, hay bales, horseshoes on wall, brown planks"
+    },
+    "region": "brightford",
+    "at": "brightford_stables",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "brightford_sign",
+    "type": "sign",
+    "name": "Road Sign",
+    "look": {
+     "tags": "wooden signpost, carved arrows, weathered oak, gold paint"
+    },
+    "region": "brightford",
+    "at": "town_well",
+    "item": "",
+    "flag": "",
+    "text": "East: Goldfield Farms. Then Thornwood. Emberpeak is far north.",
+    "hidden": false
+   },
+   {
+    "id": "bandit_crate_a",
+    "type": "breakable",
+    "name": "Stolen Crate",
+    "look": {
+     "tags": "wooden crate with rope, stamped sack of grain, brown planks"
+    },
+    "region": "thornwood",
+    "at": "bandit_camp",
+    "item": "gold_crowns",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bandit_crate_b",
+    "type": "breakable",
+    "name": "Stolen Crate",
+    "look": {
+     "tags": "wooden crate with rope, stamped sack of grain, brown planks"
+    },
+    "region": "thornwood",
+    "at": "bandit_camp",
+    "item": "healing_apple",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "slopes_gate_door",
+    "type": "door",
+    "name": "Emberpeak Gate",
+    "look": {
+     "tags": "heavy stone gate, iron bands, carved flame, dark grey rock"
+    },
+    "region": "thornwood",
+    "at": "old_watchtower",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shrine_chest",
+    "type": "chest",
+    "name": "Ember Shrine Chest",
+    "look": {
+     "tags": "red-lacquered chest, brass corners, glowing rune lock, basalt base"
+    },
+    "region": "emberpeak_slopes",
+    "at": "ember_shrine",
+    "item": "roost_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_door",
+    "type": "door",
+    "name": "Roost Door",
+    "look": {
+     "tags": "huge black iron door, dragon claw handles, glowing red cracks"
+    },
+    "region": "emberpeak_slopes",
+    "at": "roost_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_portal",
+    "type": "portal",
+    "name": "Roost Entrance",
+    "look": {
+     "tags": "dark cave mouth, red glow inside, scorched stone arch, drifting embers"
+    },
+    "region": "emberpeak_slopes",
+    "at": "roost_gate",
+    "item": "",
+    "flag": "",
+    "text": "dragons_roost",
+    "hidden": true
+   },
+   {
+    "id": "roost_rest",
+    "type": "checkpoint",
+    "name": "Guard Hall Brazier",
+    "look": {
+     "tags": "iron brazier with blue flame, black stone floor, red banner"
+    },
+    "region": "dragons_roost",
+    "at": "guard_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_pylon_a",
+    "type": "pylon",
+    "name": "Dragon Pylon",
+    "look": {
+     "tags": "crimson crystal pillar, cracked obsidian base, glowing core"
+    },
+    "region": "dragons_roost",
+    "at": "crater_nest",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_pylon_b",
+    "type": "pylon",
+    "name": "Dragon Pylon",
+    "look": {
+     "tags": "crimson crystal pillar, cracked obsidian base, glowing core"
+    },
+    "region": "dragons_roost",
+    "at": "crater_nest",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "brightford",
+    "name": "Brightford",
+    "biome": "village",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "captain_rowan"
+     },
+     {
+      "beat": "landmark",
+      "ref": "brightford_stables"
+     },
+     {
+      "beat": "shop",
+      "ref": "smith_oswin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "oswins_forge"
+     },
+     {
+      "beat": "landmark",
+      "ref": "town_well"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "town_well",
+      "name": "Town Well",
+      "tags": "round stone well with a wooden roof and a bucket, in a cobbled square",
+      "poi": "safehouse"
+     },
+     {
+      "id": "oswins_forge",
+      "name": "Oswin's Forge",
+      "tags": "open stone smithy with glowing furnace, anvil and a big iron hammer sign",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "id": "brightford_stables",
+      "name": "Brightford Stables",
+      "tags": "red-roofed timber stable with hay bales and a brown horse in the paddock",
+      "poi": "garage"
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldfield_farms"
+     }
+    ],
+    "intro": "Brightford: Captain Rowan waits in the square with your first job.",
+    "district": {
+     "style": "village",
+     "density": 2,
+     "traffic": 1,
+     "peds": 2,
+     "water": "river",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "goldfield_farms",
+    "name": "Goldfield Farms",
+    "biome": "farm",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "golden_hour",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "farmer_hilde"
+     },
+     {
+      "beat": "landmark",
+      "ref": "hildes_barn"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_windmill"
+     },
+     {
+      "beat": "landmark",
+      "ref": "race_gate_meadow"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "road_bandit",
+      "weight": 4
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "hildes_barn",
+      "name": "Hilde's Barn",
+      "tags": "big red barn with white trim, hay loft and a scarecrow by the door",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "old_windmill",
+      "name": "Old Windmill",
+      "tags": "tall stone windmill with four wooden sails on a grassy hill",
+      "poi": "landmark"
+     },
+     {
+      "id": "race_gate_meadow",
+      "name": "Race Gate Meadow",
+      "tags": "flowery meadow with two tall wooden banner posts marking a race start",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "brightford"
+     },
+     {
+      "to": "thornwood"
+     }
+    ],
+    "intro": "Goldfield Farms: Road Bandits chase riders along the farm roads.",
+    "district": {
+     "style": "farmland",
+     "density": 1,
+     "traffic": 1,
+     "peds": 1,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "thornwood",
+    "name": "Thornwood",
+    "biome": "forest",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "autumn_rust",
+    "lighting": "dusk",
+    "weather": "leaves",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bandit_camp"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mossy_ruins"
+     },
+     {
+      "beat": "npc",
+      "ref": "pilgrim_tamsin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_watchtower"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "road_bandit",
+      "weight": 2
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 3
+     },
+     {
+      "enemy": "thorn_boar",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "bandit_camp",
+      "name": "Bandit Camp",
+      "tags": "ragged tents around a campfire, wooden stakes and a stolen gold chest",
+      "poi": "camp"
+     },
+     {
+      "id": "mossy_ruins",
+      "name": "Mossy Ruins",
+      "tags": "broken grey pillars covered in moss and ivy among tall oaks",
+      "poi": "ruin"
+     },
+     {
+      "id": "old_watchtower",
+      "name": "Old Watchtower",
+      "tags": "tall crumbling stone tower with a wooden top platform and a torn banner",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldfield_farms"
+     },
+     {
+      "to": "emberpeak_slopes"
+     }
+    ],
+    "intro": "Thornwood: Thorn Boars charge and archers hide in the Bandit Camp.",
+    "district": {
+     "style": "wilds",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "emberpeak_slopes",
+    "name": "Emberpeak Slopes",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "scorched_bridge"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ember_shrine"
+     },
+     {
+      "beat": "treasure",
+      "ref": "roost_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "roost_gate"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ember_bat",
+      "weight": 3
+     },
+     {
+      "enemy": "lava_lobber",
+      "weight": 3
+     },
+     {
+      "enemy": "thorn_boar",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ember_shrine",
+      "name": "Ember Shrine",
+      "tags": "small black stone shrine with a red glowing brazier and dragon carvings",
+      "poi": "ruin"
+     },
+     {
+      "id": "scorched_bridge",
+      "name": "Scorched Bridge",
+      "tags": "charred wooden bridge over a lava stream with blackened rails",
+      "poi": "landmark"
+     },
+     {
+      "id": "roost_gate",
+      "name": "Roost Gate",
+      "tags": "huge basalt gate carved like a dragon mouth with orange glow inside",
+      "poi": "lair"
+     }
+    ],
+    "connections": [
+     {
+      "to": "thornwood"
+     },
+     {
+      "to": "dragons_roost"
+     }
+    ],
+    "intro": "Emberpeak Slopes: Ember Bats and Lava Lobbers guard the Roost Key.",
+    "district": {
+     "style": "highlands",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "dragons_roost",
+    "name": "Dragon's Roost",
+    "biome": "volcano",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "lava_core",
+    "lighting": "dark",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "guard_hall"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crater_nest"
+     },
+     {
+      "beat": "boss",
+      "ref": "scorchwing"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "roost_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "ember_bat",
+      "weight": 2
+     },
+     {
+      "enemy": "lava_lobber",
+      "weight": 2
+     }
+    ],
+    "boss": "scorchwing",
+    "landmarks": [
+     {
+      "id": "guard_hall",
+      "name": "Guard Hall",
+      "tags": "long basalt hall with lava channels, red banners and axe racks"
+     },
+     {
+      "id": "crater_nest",
+      "name": "Crater Nest",
+      "tags": "wide volcanic crater ringed by lava with a bone-and-gold nest in the middle"
+     }
+    ],
+    "connections": [
+     {
+      "to": "emberpeak_slopes"
+     }
+    ],
+    "intro": "Dragon's Roost: Roost Guards block the way to the dragon Scorchwing."
+   }
+  ],
+  "start": "brightford",
+  "quests": [
+   {
+    "id": "m1_old_bess",
+    "title": "Fetch Old Bess",
+    "desc": "Captain Rowan knights you. Ride Old Bess from Brightford Stables to the Town Well. You get your horse and some Gold Crowns.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Brightford Stables in Brightford",
+      "objective": {
+       "type": "reach",
+       "ref": "brightford",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Drive to Town Well in Brightford",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "town_well",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "old_bess",
+        "n": 1,
+        "at": "brightford_stables",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_vehicle",
+      "ref": "old_bess",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_rowan",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "brightford_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m2_warn_hilde",
+    "title": "Warn Farmer Hilde",
+    "desc": "Ride to Hilde's Barn in Goldfield Farms and warn Farmer Hilde. Beat the Road Bandits on the road. Hilde gives you a Village Seal.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Hilde's Barn in Goldfield Farms",
+      "objective": {
+       "type": "reach",
+       "ref": "hildes_barn",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 3,
+        "at": "old_windmill",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defeat 3 Road Bandits near the Old Windmill",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Farmer Hilde at Hilde's Barn",
+      "objective": {
+       "type": "talk",
+       "ref": "farmer_hilde",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "village_seal",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_rowan",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_old_bess",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brightford_guard",
+       "n": 1
+      },
+      {
+       "faction": "road_bandits",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m3_bandit_camp",
+    "title": "Clear the Bandit Camp",
+    "desc": "Farmer Hilde knows where the bandits hide. Defeat them at the Bandit Camp in Thornwood. You win the Hunter's Bow and a Village Seal.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Bandit Camp in Thornwood",
+      "objective": {
+       "type": "reach",
+       "ref": "bandit_camp",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat 4 Bandit Archers at the Bandit Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "bandit_archer",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "bandit_archer",
+        "n": 4,
+        "at": "bandit_camp",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Find the Hunter's Bow at the Bandit Camp",
+      "objective": {
+       "type": "collect",
+       "ref": "hunters_bow",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "hunters_bow",
+        "n": 1,
+        "at": "bandit_camp",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "hunters_bow",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "village_seal",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "farmer_hilde",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m2_warn_hilde",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "road_bandits",
+       "n": -2
+      },
+      {
+       "faction": "brightford_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m5_forge_shield",
+    "title": "Forge the Dragonward Shield",
+    "desc": "Bring 3 Village Seals to Smith Oswin at Oswin's Forge in Brightford. He forges the Dragonward Shield, which reflects dragon fire.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Oswin's Forge in Brightford",
+      "objective": {
+       "type": "reach",
+       "ref": "oswins_forge",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring 3 Village Seals to Smith Oswin",
+      "objective": {
+       "type": "deliver",
+       "ref": "village_seal",
+       "to": "smith_oswin",
+       "n": 3
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "dragonward_shield",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_ability",
+      "ref": "shield_block",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "smith_oswin",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m3_bandit_camp",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brightford_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m6_roost_key",
+    "title": "Find the Roost Key",
+    "desc": "Climb Emberpeak Slopes and take the Roost Key from the Ember Shrine. Ember Bats and Lava Lobbers guard the way. The key opens Dragon's Roost.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Ember Shrine on Emberpeak Slopes",
+      "objective": {
+       "type": "reach",
+       "ref": "ember_shrine",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "ember_bat",
+        "n": 3,
+        "at": "scorched_bridge",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defeat 2 Lava Lobbers at the Ember Shrine",
+      "objective": {
+       "type": "defeat",
+       "ref": "lava_lobber",
+       "to": "",
+       "n": 2
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "lava_lobber",
+        "n": 2,
+        "at": "ember_shrine",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Find the Roost Key at the Ember Shrine",
+      "objective": {
+       "type": "collect",
+       "ref": "roost_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "roost_key",
+        "n": 1,
+        "at": "ember_shrine",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "roost_key",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_rowan",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m5_forge_shield",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "roost_cult",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m7_finale",
+    "title": "Defeat Scorchwing",
+    "desc": "Open Roost Gate and enter Dragon's Roost. Beat the Roost Guards, then defeat Scorchwing in the Crater Nest. Block its fire to send it back.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Crater Nest in Dragon's Roost",
+      "objective": {
+       "type": "reach",
+       "ref": "crater_nest",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Scorchwing in the Crater Nest",
+      "objective": {
+       "type": "defeat",
+       "ref": "scorchwing",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": "You defeated Scorchwing in Dragon's Roost and saved the kingdom. Brightford will sing of Sir Wren for years."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "",
+     "at": "roost_gate",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m6_roost_key",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "brightford_guard",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "a1_meadow_race",
+    "title": "Meadow Ride",
+    "desc": "Ride through 5 checkpoints from Race Gate Meadow to Hilde's Barn before time runs out. Pays Gold Crowns every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to Hilde's Barn in the Goldfield Farms",
+      "objective": {
+       "type": "race",
+       "ref": "race_gate_meadow",
+       "to": "hildes_barn",
+       "n": 5
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "old_bess",
+        "n": 1,
+        "at": "race_gate_meadow",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "race_gate_meadow",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_old_bess",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "a2_bandit_patrol",
+    "title": "Road Patrol",
+    "desc": "Defeat 4 Road Bandits near the Old Windmill. Pays Gold Crowns every time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Road Bandits at the Old Windmill",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 4,
+        "at": "old_windmill",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "old_windmill",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_old_bess",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "road_bandits",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "s1_stolen_gold",
+    "title": "Return the Stolen Gold",
+    "desc": "Find the stolen harvest gold at Mossy Ruins in Thornwood and bring it to Farmer Hilde. Give it back for a health boost, or keep it to buy the Swift Steed.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Find the Gold Crowns at Mossy Ruins",
+      "objective": {
+       "type": "collect",
+       "ref": "gold_crowns",
+       "to": "",
+       "n": 5
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "gold_crowns",
+        "n": 5,
+        "at": "mossy_ruins",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Gold Crowns to Farmer Hilde",
+      "objective": {
+       "type": "deliver",
+       "ref": "gold_crowns",
+       "to": "farmer_hilde",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "farmer_hilde",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m2_warn_hilde",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brightford_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "captain_rowan_talk",
+    "starts": [
+     {
+      "node": "after_key",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m6_roost_key",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "key_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m6_roost_key",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "forge_wait",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m5_forge_shield",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "escort_repeat",
+      "if": []
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "captain_rowan",
+      "text": "Reach Brightford Stables and fetch Old Bess, your horse. Riding her gets you across the kingdom fast. You are a knight now, so act like one.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first2",
+      "who": "captain_rowan",
+      "text": "After that, I have more jobs for you. Scorchwing burns our land, knight. We stop it together.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "bess_repeat",
+      "who": "captain_rowan",
+      "text": "Reach Brightford, then ride Old Bess to the Town Well. Move, knight.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hilde_repeat",
+      "who": "captain_rowan",
+      "text": "Reach Hilde's Barn in the Goldfield Farms. Beat the Road Bandits on the way, then talk to Farmer Hilde.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "escort_repeat",
+      "who": "captain_rowan",
+      "text": "Talk to Pilgrim Tamsin at the Mossy Ruins in Thornwood. Then take her to the Old Watchtower. Keep her alive.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "forge_wait",
+      "who": "captain_rowan",
+      "text": "Smith Oswin needs 3 Village Seals for the shield. Get them from Hilde, the Bandit Camp and Tamsin's trip, then see him at Oswin's Forge.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "key_repeat",
+      "who": "captain_rowan",
+      "text": "Reach the Ember Shrine on the Emberpeak Slopes. Beat the Lava Lobber there and take the Roost Key.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_key",
+      "who": "captain_rowan",
+      "text": "Take the Roost Key to Roost Gate on the Emberpeak Slopes. Beat Scorchwing for me. She took my horse.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "farmer_hilde_talk",
+    "starts": [
+     {
+      "node": "gold_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "s1_stolen_gold",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "camp_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_bandit_camp",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "farmer_hilde",
+      "text": "Reach the Bandit Camp in Thornwood and clear it, young Wren! You get the Hunter's Bow and a Village Seal.",
+      "emote": "angry",
+      "next": "second",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "second",
+      "who": "farmer_hilde",
+      "text": "The bandits also stole my harvest gold. Find 5 Gold Crowns at the Bandit Camp and bring them back, my dear. Pay is up to you!",
+      "emote": "happy",
+      "next": "choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "choice",
+      "who": "farmer_hilde",
+      "text": "What will you do with the gold when you find it?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give it back to Hilde (max health upgrade)",
+        "next": "give",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_return_gold",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it (buy the Swift Steed)",
+        "next": "keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_gold",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "give",
+      "who": "farmer_hilde",
+      "text": "Bless you, my dear! Bring it to me and I will thank you well.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "keep",
+      "who": "farmer_hilde",
+      "text": "Hm, it is a hard time. Spend it well on the Swift Steed at Brightford Stables!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "camp_repeat",
+      "who": "farmer_hilde",
+      "text": "Reach the Bandit Camp in Thornwood, east of my farm. Beat the Bandit Archers and take the Hunter's Bow!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gold_repeat",
+      "who": "farmer_hilde",
+      "text": "Find 5 Gold Crowns at the Bandit Camp, then bring them to me, young Wren!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "smith_oswin_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m5_forge_shield",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "smith_oswin",
+      "text": "Reach Oswin's Forge in Brightford with 3 Village Seals. I forge the Dragonward Shield, which reflects dragon fire. You get it free, lad!",
+      "emote": "happy",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop",
+      "who": "smith_oswin",
+      "text": "I sell Healing Apples to heal you in a pinch, Fire Flasks to throw as a new weapon, and the Swift Steed, a faster horse. Pay in Gold Crowns.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "smith_oswin",
+      "text": "Bring 3 Village Seals to me at Oswin's Forge and I forge the Dragonward Shield. Apples, Flasks and the Swift Steed are still for sale.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pilgrim_tamsin_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": []
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pilgrim_tamsin",
+      "text": "Please take me to the Old Watchtower in Thornwood. From there I can show you the hidden path to Emberpeak. Please stay close, Sir Knight.",
+      "emote": "worried",
+      "next": "warn",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "warn",
+      "who": "pilgrim_tamsin",
+      "text": "On the mountain, Lava Lobbers throw lava at marked spots. Step out of the glowing mark.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "pilgrim_tamsin",
+      "text": "Take Pilgrim Tamsin to the Old Watchtower in Thornwood. Please stay close and guard me.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "shield_forged_reward",
+    "on": "quest_done",
+    "ref": "m5_forge_shield",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "dragonward_shield",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_ability",
+      "ref": "shield_block",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "shield_forged",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You forged the Dragonward Shield. Hold block to reflect fire."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "scorchwing_phase_two",
+    "on": "boss_phase",
+    "ref": "scorchwing",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Scorchwing is shielded. Shoot the 2 pylons with your bow."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "old_bess",
+    "name": "Old Bess",
+    "kind": "mount",
+    "look": {
+     "tags": "grey cart horse, braided mane, brown saddle blanket"
+    },
+    "speed": 2,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "brightford"
+    ],
+    "price": 0
+   },
+   {
+    "id": "swift_steed",
+    "name": "Swift Steed",
+    "kind": "mount",
+    "look": {
+     "tags": "tall chestnut horse, white socks, red bridle"
+    },
+    "speed": 4,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "brightford"
+    ],
+    "price": 3
+   },
+   {
+    "id": "hay_cart",
+    "name": "Hay Cart",
+    "kind": "cart",
+    "look": {
+     "tags": "yellow wooden wagon, piled hay, two big wheels"
+    },
+    "speed": 1,
+    "handling": 2,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "brightford",
+     "goldfield_farms"
+    ],
+    "price": 0
+   },
+   {
+    "id": "bandit_pony",
+    "name": "Bandit Pony",
+    "kind": "mount",
+    "look": {
+     "tags": "shaggy black pony, torn saddle, rusty stirrups"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "goldfield_farms",
+     "thornwood"
+    ],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "road_bandits",
+    "name": "Road Bandits",
+    "kind": "raiders",
+    "color": "#3a6fd8",
+    "members": [
+     "road_bandit",
+     "thorn_boar",
+     "bandit_archer"
+    ],
+    "vehicles": [
+     "bandit_pony"
+    ],
+    "turf": [
+     "goldfield_farms",
+     "thornwood"
+    ],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": [
+     "brightford_guard"
+    ]
+   },
+   {
+    "id": "brightford_guard",
+    "name": "Brightford Guard",
+    "kind": "crew",
+    "color": "#d8a93a",
+    "members": [],
+    "vehicles": [],
+    "turf": [
+     "brightford"
+    ],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "road_bandits"
+    ]
+   },
+   {
+    "id": "roost_cult",
+    "name": "Roost Cult",
+    "kind": "raiders",
+    "color": "#8a3ad8",
+    "members": [
+     "ember_bat",
+     "lava_lobber",
+     "roost_guard"
+    ],
+    "vehicles": [],
+    "turf": [
+     "emberpeak_slopes",
+     "dragons_roost"
+    ],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": [
+     "brightford_guard"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "villager_baker",
+    "name": "Baker",
+    "look": {
+     "tags": "round man, flour apron, white cap"
+    },
+    "regions": [
+     "brightford"
+    ]
+   },
+   {
+    "id": "villager_child",
+    "name": "Village Child",
+    "look": {
+     "tags": "small kid, green tunic, wooden toy sword"
+    },
+    "regions": [
+     "brightford"
+    ]
+   },
+   {
+    "id": "villager_farmhand",
+    "name": "Farmhand",
+    "look": {
+     "tags": "tanned woman, straw hat, pitchfork"
+    },
+    "regions": [
+     "brightford",
+     "goldfield_farms"
+    ]
+   }
+  ],
+  "open": {
+   "family": "core",
+   "size": "M",
+   "home": "town_well",
+   "clock": {
+    "dayLength": 3,
+    "startHour": 8,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "old_bess",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "gold_crowns",
+   "xp": true,
+   "draft": [
+    "stout_heart",
+    "keen_edge",
+    "quick_hands",
+    "fleet_boots",
+    "iron_plate",
+    "lucky_horseshoe",
+    "double_arrow",
+    "hero_spirit"
+   ]
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "scorchwing",
+   "n": 0,
+   "text": "You defeated Scorchwing in Dragon's Roost and saved the kingdom. Brightford will sing of Sir Wren for years."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Scorchwing burned you down in its crater. Block its fireballs with the Dragonward Shield, then strike when it lands, and try again."
+  },
+  "text": {
+   "goal": "Defeat Scorchwing in Dragon's Roost.",
+   "intro": [
+    "Scorchwing is burning the kingdom. Defeat Scorchwing in Dragon's Roost.",
+    "Start in Brightford. Talk to Captain Rowan at the Town Well.",
+    "She has your first job, and Old Bess is waiting at the Brightford Stables."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Dragonroad",
+   "tagline": "Ride your horse between villages, help the people, then slay the dragon on Emberpeak.",
+   "tone": "Bright and heroic: sunny roads, brave music, a grand dragon showdown at the end.",
+   "minutes": 20,
+   "difficulty": "standard",
+   "fantasy": "You are a young knight on horseback whom every village learns to trust.",
+   "loop": "Ride to a job marker, fight bandits and beasts with sword and bow, and earn XP. Then pick one of three power-ups and return for the next job.",
+   "twist": "Three Village Seals from the people you help forge the Dragonward Shield, which reflects the dragon's fire back at it.",
+   "twistMechanics": "Missions 2-4 each give a Village Seal. Deliver 3 seals to the Forge altar to grant the Dragonward Shield item and the shield_block ability. Scorchwing's fan and aimed_burst fireballs can be reflected with a well-timed block.",
+   "player": {
+    "name": "Sir Wren",
+    "concept": "A cheerful squire knighted the morning the dragon woke, eager to prove the title.",
+    "lookTags": "young human knight, blue tabard with gold sun, silver half-helm, red cape, steel sword",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "shield_block"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Knight's Sword",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Hunter's Bow",
+     "kind": "ranged_shot",
+     "role": "secondary, found on the Bandit Camp mission"
+    },
+    {
+     "name": "Fire Flask",
+     "kind": "thrown_bomb",
+     "role": "special, bought at the Forge"
+    }
+   ],
+   "items": [
+    {
+     "name": "Gold Crowns",
+     "kind": "currency",
+     "purpose": "Buy Healing Apples, Fire Flasks and the Swift Steed."
+    },
+    {
+     "name": "Healing Apple",
+     "kind": "heal",
+     "purpose": "Restores one heart."
+    },
+    {
+     "name": "Village Seal",
+     "kind": "quest",
+     "purpose": "Bring 3 to Smith Oswin to forge the Dragonward Shield."
+    },
+    {
+     "name": "Dragonward Shield",
+     "kind": "ability",
+     "purpose": "Grants shield_block to reflect dragon fireballs."
+    },
+    {
+     "name": "Hunter's Bow",
+     "kind": "weapon",
+     "purpose": "Shoot arrows; reward for clearing the Bandit Camp."
+    },
+    {
+     "name": "Roost Key",
+     "kind": "key",
+     "purpose": "Opens the gate to Dragon's Roost."
+    },
+    {
+     "name": "Swift Steed",
+     "kind": "vehicle",
+     "purpose": "A faster horse sold at Brightford Stables."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Captain Rowan",
+     "role": "main quest giver",
+     "concept": "A gruff, proud captain who knighted you; secretly she lost her own horse to Scorchwing.",
+     "region": "Brightford"
+    },
+    {
+     "name": "Farmer Hilde",
+     "role": "second quest giver",
+     "concept": "A loud, kind farmer whose harvest gold the bandits stole; she knows the camp's location.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Smith Oswin",
+     "role": "shopkeeper",
+     "concept": "A jolly smith selling apples and Fire Flasks who can forge the Dragonward Shield from 3 Village Seals.",
+     "region": "Brightford"
+    },
+    {
+     "name": "Pilgrim Tamsin",
+     "role": "escort and guide",
+     "concept": "A nervous pilgrim who knows the hidden path to Emberpeak and warns about Lava Lobbers.",
+     "region": "Thornwood"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Brightford",
+     "biome": "village",
+     "layout": "top_open",
+     "difficulty": 1,
+     "purpose": "Home village: take jobs, shop, and mount your horse Old Bess for the first time.",
+     "gateIn": "",
+     "landmarks": [
+      "Town Well",
+      "Oswin's Forge",
+      "Brightford Stables"
+     ]
+    },
+    {
+     "name": "Goldfield Farms",
+     "biome": "farm",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Open fields teach riding fast and fighting Road Bandits on the road.",
+     "gateIn": "",
+     "landmarks": [
+      "Hilde's Barn",
+      "Old Windmill",
+      "Race Gate Meadow"
+     ]
+    },
+    {
+     "name": "Thornwood",
+     "biome": "forest",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Dense woods with charging boars and a bandit camp to clear for the bow.",
+     "gateIn": "",
+     "landmarks": [
+      "Bandit Camp",
+      "Mossy Ruins",
+      "Old Watchtower"
+     ]
+    },
+    {
+     "name": "Emberpeak Slopes",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Sealed mountain of lava and bats; find the Roost Key at the Ember Shrine.",
+     "gateIn": "Escort Pilgrim Tamsin to the Old Watchtower",
+     "landmarks": [
+      "Ember Shrine",
+      "Scorched Bridge",
+      "Roost Gate"
+     ]
+    },
+    {
+     "name": "Dragon's Roost",
+     "biome": "volcano",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight past Roost Guards, rest once, then face Scorchwing in the crater.",
+     "gateIn": "Roost Key",
+     "landmarks": [
+      "Guard Hall",
+      "Crater Nest"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Road Bandit",
+     "archetype": "chaser",
+     "concept": "Masked raider with a club who chases riders off the road in groups.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "concept": "Hooded bowman who keeps distance and punishes standing still.",
+     "region": "Thornwood"
+    },
+    {
+     "name": "Thorn Boar",
+     "archetype": "charger",
+     "concept": "Tusked boar that paws the ground, then charges in a straight line.",
+     "region": "Thornwood"
+    },
+    {
+     "name": "Ember Bat",
+     "archetype": "flyer",
+     "concept": "Glowing bat that drifts in waves and swoops from above.",
+     "region": "Emberpeak Slopes"
+    },
+    {
+     "name": "Lava Lobber",
+     "archetype": "lobber",
+     "concept": "Rock imp that lobs lava balls at marked spots, zoning the paths.",
+     "region": "Emberpeak Slopes"
+    },
+    {
+     "name": "Roost Guard",
+     "archetype": "guard",
+     "concept": "Scaled dragon cultist guarding doors with heavy axe swings.",
+     "region": "Dragon's Roost"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Scorchwing",
+     "title": "Terror of Emberpeak",
+     "concept": "The red dragon burning the kingdom; tests sword, bow and reflecting fire with the Dragonward Shield.",
+     "phases": [
+      "Phase 1: charge, fan, sweep_melee while stalking",
+      "Phase 2: shield_phase with pylons for the bow, summon Ember Bats, rain",
+      "Phase 3: leap, aimed_burst, enrage"
+     ],
+     "region": "Dragon's Roost"
+    }
+   ],
+   "progression": "XP gives a pick of three power-ups. Missions give Old Bess, the bow and Village Seals; mission 4 opens Emberpeak; seals forge the shield.",
+   "beats": [
+    "Captain Rowan knights you and sends you to fetch Old Bess at Brightford Stables.",
+    "Ride to Hilde's Barn and warn Farmer Hilde; she gives a Village Seal.",
+    "Clear the Bandit Camp in Thornwood; win the Hunter's Bow and a seal.",
+    "Escort Pilgrim Tamsin to the Old Watchtower; the path to Emberpeak opens.",
+    "Forge the Dragonward Shield, then find the Roost Key at the Ember Shrine.",
+    "Enter Dragon's Roost and defeat Scorchwing in the Crater Nest."
+   ],
+   "choice": "Return the Stolen Gold to Farmer Hilde for a max health upgrade, or keep it to buy the Swift Steed.",
+   "checklist": [
+    {
+     "text": "The world has at least four open districts to ride between, plus the dragon's lair.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "The player rides a horse between villages using the open-world district layout.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "Scorchwing the dragon waits on the mountain with at least three phases.",
+     "check": "boss_min_phases",
+     "ref": "Scorchwing",
+     "n": 3
+    },
+    {
+     "text": "The hero fights with a sword swing up close.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "The hero earns a bow that shoots arrows.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "Villagers give at least five jobs to do across the kingdom.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "The Dragonward Shield grants shield blocking to reflect the dragon's fireballs.",
+     "check": "has_ability",
+     "ref": "shield_block",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Three Village Seals forge the shield that turns dragon fire back",
+    "Old Bess is slow but brave; the Swift Steed is not",
+    "Keep the farmer's gold, or give it back? Your choice"
+   ],
+   "titleCard": "Sir Wren on a grey horse rears on a sunny ridge, red cape flying, sword raised toward a red dragon circling a smoking mountain peak, golden morning light behind."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Sir Wren",
+    "lookTags": "young human knight, blue tabard with gold sun, silver half-helm, red cape, steel sword",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "knights_sword",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "knights_sword",
+     "name": "Knight's Sword",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "steel longsword with gold crossguard, bright silver arc swing"
+    },
+    {
+     "id": "hunters_bow",
+     "name": "Hunter's Bow",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "arrows",
+     "mag": 3,
+     "lookTags": "curved wooden bow, green-fletched arrows, brown leather grip"
+    },
+    {
+     "id": "fire_flask",
+     "name": "Fire Flask",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 3,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "round glass flask with glowing orange liquid, cork stopper"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "road_bandit",
+     "name": "Road Bandit",
+     "archetype": "chaser",
+     "lookTags": "masked human raider, brown leather vest, red scarf, wooden club",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "healing_apple",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "bandit_archer",
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "lookTags": "hooded human bowman, dark green cloak, short bow, quiver",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "healing_apple",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "thorn_boar",
+     "name": "Thorn Boar",
+     "archetype": "charger",
+     "lookTags": "stocky brown boar, white tusks, thorny bristles along the back",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "healing_apple",
+       "chance": 0.25
+      },
+      {
+       "item": "gold_crowns",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "ember_bat",
+     "name": "Ember Bat",
+     "archetype": "flyer",
+     "lookTags": "small black bat, glowing orange wing veins, ember eyes",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "lava_lobber",
+     "name": "Lava Lobber",
+     "archetype": "lobber",
+     "lookTags": "squat red rock imp, cracked black skin, glowing lava ball in hands",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "healing_apple",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "roost_guard",
+     "name": "Roost Guard",
+     "archetype": "guard",
+     "lookTags": "scaled red-armored cultist, horned helm, heavy double-bladed axe",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "healing_apple",
+       "chance": 0.3
+      },
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "scorchwing",
+     "name": "Scorchwing",
+     "title": "Terror of Emberpeak",
+     "lookTags": "huge red dragon, golden belly scales, spread bat wings, glowing orange maw",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "captain_rowan",
+     "name": "Captain Rowan",
+     "role": "main quest giver",
+     "lookTags": "stern woman captain, silver plate armor, red plume helm, grey braid, gold sun crest cloak",
+     "personality": "Gruff and proud. Hides her grief over the horse she lost to Scorchwing. Fair to those who work hard.",
+     "voice": "Short, firm orders. No fuss. Calls the player 'knight' and never 'kid'. Ends with a plain next step.",
+     "wants": "Stop Scorchwing and the burning of the kingdom. She also wants to avenge her lost horse.",
+     "region": "brightford",
+     "at": "town_well",
+     "shop": []
+    },
+    {
+     "id": "farmer_hilde",
+     "name": "Farmer Hilde",
+     "role": "second quest giver",
+     "lookTags": "broad cheerful woman farmer, straw hat, green apron, rolled sleeves, pitchfork, sunburned cheeks",
+     "personality": "Loud, warm and generous. Furious at the bandits who stole her harvest gold. Trusts quickly.",
+     "voice": "Booming and friendly, lots of exclamation marks, calls the player 'young Wren' and 'my dear'.",
+     "wants": "Get her stolen harvest gold back and keep her farm safe from the Road Bandits.",
+     "region": "goldfield_farms",
+     "at": "hildes_barn",
+     "shop": []
+    },
+    {
+     "id": "smith_oswin",
+     "name": "Smith Oswin",
+     "role": "shopkeeper and shield forger",
+     "lookTags": "stocky bearded smith, leather apron, soot-black arms, big hammer, orange forge glow behind him",
+     "personality": "Jolly and talkative. Loves his craft. Gets serious when talking about the Dragonward Shield.",
+     "voice": "Cheery and chatty, forge jokes, calls the player 'Sir Wren' or 'lad'. Says prices plainly.",
+     "wants": "Forge the Dragonward Shield from 3 Village Seals and see Scorchwing beaten.",
+     "region": "brightford",
+     "at": "oswins_forge",
+     "shop": [
+      {
+       "item": "healing_apple",
+       "price": 1
+      },
+      {
+       "item": "fire_flask",
+       "price": 2
+      },
+      {
+       "item": "swift_steed",
+       "price": 4
+      }
+     ]
+    },
+    {
+     "id": "pilgrim_tamsin",
+     "name": "Pilgrim Tamsin",
+     "role": "escort and guide",
+     "lookTags": "thin nervous pilgrim, hooded brown robe, wooden staff, small satchel, pale face, wide eyes",
+     "personality": "Timid but brave when it counts. Knows the hidden path to Emberpeak and fears Lava Lobbers.",
+     "voice": "Quiet, polite, full sentences. Says 'please stay close' and calls the player 'Sir Knight'.",
+     "wants": "Reach the Old Watchtower safely so she can show the path to Emberpeak.",
+     "region": "thornwood",
+     "at": "mossy_ruins",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "gold_crowns",
+     "name": "Gold Crowns",
+     "kind": "currency",
+     "lookTags": "small shiny gold coin stamped with a crown",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "healing_apple",
+     "name": "Healing Apple",
+     "kind": "consumable",
+     "lookTags": "round red apple with a green leaf",
+     "ref": "",
+     "n": 33
+    },
+    {
+     "id": "village_seal",
+     "name": "Village Seal",
+     "kind": "quest",
+     "lookTags": "round bronze seal medallion with a tiny house emblem and ribbon",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "dragonward_shield",
+     "name": "Dragonward Shield",
+     "kind": "ability",
+     "lookTags": "round steel shield, gold sun boss, red rim, mirror-bright face",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "hunters_bow",
+     "name": "Hunter's Bow",
+     "kind": "weapon",
+     "lookTags": "curved wooden longbow with green string and leather grip",
+     "ref": "hunters_bow",
+     "n": 0
+    },
+    {
+     "id": "roost_key",
+     "name": "Roost Key",
+     "kind": "key",
+     "lookTags": "heavy black iron key with a red dragon-scale handle",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "swift_steed",
+     "name": "Swift Steed",
+     "kind": "vehicle",
+     "lookTags": "tall white horse, golden saddle, blue blanket, flowing mane",
+     "ref": "swift_steed",
+     "n": 0
+    },
+    {
+     "id": "fire_flask",
+     "name": "Fire Flask",
+     "kind": "weapon",
+     "lookTags": "round glass flask of orange fire liquid with cork stopper",
+     "ref": "fire_flask",
+     "n": 0
+    },
+    {
+     "id": "stolen_gold",
+     "name": "Stolen Gold",
+     "kind": "quest",
+     "lookTags": "brown leather sack tied with rope, gold coins spilling out",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "arrow_bundle",
+     "name": "Arrow Bundle",
+     "kind": "ammo",
+     "lookTags": "bundle of wooden arrows with white feathers tied with twine",
+     "ref": "hunters_bow",
+     "n": 3
+    },
+    {
+     "id": "arrows",
+     "name": "Arrows",
+     "kind": "ammo",
+     "lookTags": "arrows box",
+     "ref": "hunters_bow",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "stout_heart",
+     "name": "Stout Heart",
+     "desc": "Gain more maximum health.",
+     "stat": "max_hp",
+     "amount": 15,
+     "maxStacks": 4
+    },
+    {
+     "id": "keen_edge",
+     "name": "Keen Edge",
+     "desc": "Your attacks deal more damage.",
+     "stat": "damage",
+     "amount": 12,
+     "maxStacks": 5
+    },
+    {
+     "id": "quick_hands",
+     "name": "Quick Hands",
+     "desc": "Attack faster with sword and bow.",
+     "stat": "attack_speed",
+     "amount": 10,
+     "maxStacks": 4
+    },
+    {
+     "id": "fleet_boots",
+     "name": "Fleet Boots",
+     "desc": "Move faster on foot.",
+     "stat": "move_speed",
+     "amount": 8,
+     "maxStacks": 3
+    },
+    {
+     "id": "iron_plate",
+     "name": "Iron Plate",
+     "desc": "Take less damage from every hit.",
+     "stat": "armor",
+     "amount": 8,
+     "maxStacks": 4
+    },
+    {
+     "id": "lucky_horseshoe",
+     "name": "Lucky Horseshoe",
+     "desc": "Enemies drop more Gold Crowns and apples.",
+     "stat": "luck",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "double_arrow",
+     "name": "Double Arrow",
+     "desc": "Fire one extra arrow with the bow.",
+     "stat": "projectile_count",
+     "amount": 1,
+     "maxStacks": 2
+    },
+    {
+     "id": "hero_spirit",
+     "name": "Hero's Spirit",
+     "desc": "Heal a little for each enemy you defeat.",
+     "stat": "lifesteal",
+     "amount": 3,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Brightford Inn",
+     "lookTags": "small timber inn, thatched roof, blue door, hanging gold sun sign",
+     "region": "brightford",
+     "at": "town_well",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "forge_altar",
+     "type": "altar",
+     "name": "Forge Anvil",
+     "lookTags": "black iron anvil on stone base, glowing embers, hanging tongs, red coals",
+     "region": "brightford",
+     "at": "oswins_forge",
+     "gate": {
+      "kind": "items",
+      "ref": "village_seal",
+      "n": 3
+     },
+     "item": "dragonward_shield",
+     "flag": "shield_forged",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stable_garage",
+     "type": "garage",
+     "name": "Stable Farrier",
+     "lookTags": "wooden horse stall, hay bales, horseshoes on wall, brown planks",
+     "region": "brightford",
+     "at": "brightford_stables",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "brightford_sign",
+     "type": "sign",
+     "name": "Road Sign",
+     "lookTags": "wooden signpost, carved arrows, weathered oak, gold paint",
+     "region": "brightford",
+     "at": "town_well",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Goldfield Farms. Then Thornwood. Emberpeak is far north.",
+     "hidden": false
+    },
+    {
+     "id": "bandit_crate_a",
+     "type": "breakable",
+     "name": "Stolen Crate",
+     "lookTags": "wooden crate with rope, stamped sack of grain, brown planks",
+     "region": "thornwood",
+     "at": "bandit_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "gold_crowns",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "bandit_crate_b",
+     "type": "breakable",
+     "name": "Stolen Crate",
+     "lookTags": "wooden crate with rope, stamped sack of grain, brown planks",
+     "region": "thornwood",
+     "at": "bandit_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "healing_apple",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "slopes_gate_door",
+     "type": "door",
+     "name": "Emberpeak Gate",
+     "lookTags": "heavy stone gate, iron bands, carved flame, dark grey rock",
+     "region": "thornwood",
+     "at": "old_watchtower",
+     "gate": {
+      "kind": "flag",
+      "ref": "emberpeak_open",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "shrine_chest",
+     "type": "chest",
+     "name": "Ember Shrine Chest",
+     "lookTags": "red-lacquered chest, brass corners, glowing rune lock, basalt base",
+     "region": "emberpeak_slopes",
+     "at": "ember_shrine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "roost_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_door",
+     "type": "door",
+     "name": "Roost Door",
+     "lookTags": "huge black iron door, dragon claw handles, glowing red cracks",
+     "region": "emberpeak_slopes",
+     "at": "roost_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "roost_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_portal",
+     "type": "portal",
+     "name": "Roost Entrance",
+     "lookTags": "dark cave mouth, red glow inside, scorched stone arch, drifting embers",
+     "region": "emberpeak_slopes",
+     "at": "roost_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "dragons_roost",
+     "hidden": true
+    },
+    {
+     "id": "roost_rest",
+     "type": "checkpoint",
+     "name": "Guard Hall Brazier",
+     "lookTags": "iron brazier with blue flame, black stone floor, red banner",
+     "region": "dragons_roost",
+     "at": "guard_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_pylon_a",
+     "type": "pylon",
+     "name": "Dragon Pylon",
+     "lookTags": "crimson crystal pillar, cracked obsidian base, glowing core",
+     "region": "dragons_roost",
+     "at": "crater_nest",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_pylon_b",
+     "type": "pylon",
+     "name": "Dragon Pylon",
+     "lookTags": "crimson crystal pillar, cracked obsidian base, glowing core",
+     "region": "dragons_roost",
+     "at": "crater_nest",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "brightford",
+     "name": "Brightford",
+     "biome": "village",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "captain_rowan"
+      },
+      {
+       "beat": "landmark",
+       "ref": "brightford_stables"
+      },
+      {
+       "beat": "shop",
+       "ref": "smith_oswin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "oswins_forge"
+      },
+      {
+       "beat": "landmark",
+       "ref": "town_well"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "town_well",
+       "name": "Town Well",
+       "tags": "round stone well with a wooden roof and a bucket, in a cobbled square",
+       "poi": "safehouse"
+      },
+      {
+       "id": "oswins_forge",
+       "name": "Oswin's Forge",
+       "tags": "open stone smithy with glowing furnace, anvil and a big iron hammer sign",
+       "poi": "shop",
+       "interior": true
+      },
+      {
+       "id": "brightford_stables",
+       "name": "Brightford Stables",
+       "tags": "red-roofed timber stable with hay bales and a brown horse in the paddock",
+       "poi": "garage"
+      }
+     ],
+     "connections": [
+      {
+       "to": "goldfield_farms",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Brightford: Captain Rowan waits in the square with your first job."
+    },
+    {
+     "id": "goldfield_farms",
+     "name": "Goldfield Farms",
+     "biome": "farm",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "farmer_hilde"
+      },
+      {
+       "beat": "landmark",
+       "ref": "hildes_barn"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_windmill"
+      },
+      {
+       "beat": "landmark",
+       "ref": "race_gate_meadow"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "hildes_barn",
+       "name": "Hilde's Barn",
+       "tags": "big red barn with white trim, hay loft and a scarecrow by the door",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "old_windmill",
+       "name": "Old Windmill",
+       "tags": "tall stone windmill with four wooden sails on a grassy hill",
+       "poi": "landmark"
+      },
+      {
+       "id": "race_gate_meadow",
+       "name": "Race Gate Meadow",
+       "tags": "flowery meadow with two tall wooden banner posts marking a race start",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "brightford",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "thornwood",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Goldfield Farms: Road Bandits chase riders along the farm roads."
+    },
+    {
+     "id": "thornwood",
+     "name": "Thornwood",
+     "biome": "forest",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "leaves",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bandit_camp"
+      },
+      {
+       "beat": "landmark",
+       "ref": "mossy_ruins"
+      },
+      {
+       "beat": "npc",
+       "ref": "pilgrim_tamsin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_watchtower"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "bandit_camp",
+       "name": "Bandit Camp",
+       "tags": "ragged tents around a campfire, wooden stakes and a stolen gold chest",
+       "poi": "camp"
+      },
+      {
+       "id": "mossy_ruins",
+       "name": "Mossy Ruins",
+       "tags": "broken grey pillars covered in moss and ivy among tall oaks",
+       "poi": "ruin"
+      },
+      {
+       "id": "old_watchtower",
+       "name": "Old Watchtower",
+       "tags": "tall crumbling stone tower with a wooden top platform and a torn banner",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "goldfield_farms",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "emberpeak_slopes",
+       "gate": {
+        "kind": "flag",
+        "ref": "emberpeak_open",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Thornwood: Thorn Boars charge and archers hide in the Bandit Camp."
+    },
+    {
+     "id": "emberpeak_slopes",
+     "name": "Emberpeak Slopes",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "scorched_bridge"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ember_shrine"
+      },
+      {
+       "beat": "treasure",
+       "ref": "roost_key"
+      },
+      {
+       "beat": "landmark",
+       "ref": "roost_gate"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "ember_shrine",
+       "name": "Ember Shrine",
+       "tags": "small black stone shrine with a red glowing brazier and dragon carvings",
+       "poi": "ruin"
+      },
+      {
+       "id": "scorched_bridge",
+       "name": "Scorched Bridge",
+       "tags": "charred wooden bridge over a lava stream with blackened rails",
+       "poi": "landmark"
+      },
+      {
+       "id": "roost_gate",
+       "name": "Roost Gate",
+       "tags": "huge basalt gate carved like a dragon mouth with orange glow inside",
+       "poi": "lair"
+      }
+     ],
+     "connections": [
+      {
+       "to": "thornwood",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dragons_roost",
+       "gate": {
+        "kind": "key",
+        "ref": "roost_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Emberpeak Slopes: Ember Bats and Lava Lobbers guard the Roost Key."
+    },
+    {
+     "id": "dragons_roost",
+     "name": "Dragon's Roost",
+     "biome": "volcano",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "dark",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "guard_hall"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "crater_nest"
+      },
+      {
+       "beat": "boss",
+       "ref": "scorchwing"
+      }
+     ],
+     "boss": "scorchwing",
+     "landmarks": [
+      {
+       "id": "guard_hall",
+       "name": "Guard Hall",
+       "tags": "long basalt hall with lava channels, red banners and axe racks"
+      },
+      {
+       "id": "crater_nest",
+       "name": "Crater Nest",
+       "tags": "wide volcanic crater ringed by lava with a bone-and-gold nest in the middle"
+      }
+     ],
+     "connections": [
+      {
+       "to": "emberpeak_slopes",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dragon's Roost: Roost Guards block the way to the dragon Scorchwing."
+    }
+   ],
+   "start": "brightford",
+   "quests": [],
+   "rules": [
+    {
+     "id": "open_emberpeak_after_escort",
+     "on": "quest_done",
+     "ref": "m4_escort_tamsin",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "emberpeak_open",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "open",
+       "ref": "slopes_gate_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The path to Emberpeak Slopes is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "shield_forged_reward",
+     "on": "quest_done",
+     "ref": "m5_forge_shield",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "dragonward_shield",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "grant_ability",
+       "ref": "shield_block",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "shield_forged",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You forged the Dragonward Shield. Hold block to reflect fire."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "gold_returned_reward",
+     "on": "flag_set",
+     "ref": "chose_return_stolen_gold",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "grant_upgrade",
+       "ref": "stout_heart",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Hilde thanks you. Your max health went up."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "gold_kept_reward",
+     "on": "flag_set",
+     "ref": "chose_keep_stolen_gold",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You kept the gold. Buy the Swift Steed from Smith Oswin."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "scorchwing_phase_two",
+     "on": "boss_phase",
+     "ref": "scorchwing",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Scorchwing is shielded. Shoot the 2 pylons with your bow."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "gold_crowns",
+    "xp": true,
+    "draft": [
+     "stout_heart",
+     "keen_edge",
+     "quick_hands",
+     "fleet_boots",
+     "iron_plate",
+     "lucky_horseshoe",
+     "double_arrow",
+     "hero_spirit"
+    ]
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "scorchwing",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "captain_rowan_talk",
+     "npc": "captain_rowan",
+     "starts": [
+      {
+       "node": "after_key",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m6_roost_key",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "key_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m6_roost_key",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "forge_wait",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m5_forge_shield",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "escort_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_escort_tamsin",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hilde_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m2_warn_hilde",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "bess_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_old_bess",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "captain_rowan",
+       "text": "Reach Brightford Stables and fetch Old Bess, your horse. Riding her gets you across the kingdom fast. You are a knight now, so act like one.",
+       "emote": "neutral",
+       "next": "first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first2",
+       "who": "captain_rowan",
+       "text": "After that, I have more jobs for you. Scorchwing burns our land, knight. We stop it together.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "bess_repeat",
+       "who": "captain_rowan",
+       "text": "Reach Brightford, then ride Old Bess to the Town Well. Move, knight.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hilde_repeat",
+       "who": "captain_rowan",
+       "text": "Reach Hilde's Barn in the Goldfield Farms. Beat the Road Bandits on the way, then talk to Farmer Hilde.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "escort_repeat",
+       "who": "captain_rowan",
+       "text": "Talk to Pilgrim Tamsin at the Mossy Ruins in Thornwood. Then take her to the Old Watchtower. Keep her alive.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "forge_wait",
+       "who": "captain_rowan",
+       "text": "Smith Oswin needs 3 Village Seals for the shield. Get them from Hilde, the Bandit Camp and Tamsin's trip, then see him at Oswin's Forge.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "key_repeat",
+       "who": "captain_rowan",
+       "text": "Reach the Ember Shrine on the Emberpeak Slopes. Beat the Lava Lobber there and take the Roost Key.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_key",
+       "who": "captain_rowan",
+       "text": "Take the Roost Key to Roost Gate on the Emberpeak Slopes. Beat Scorchwing for me. She took my horse.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "farmer_hilde_talk",
+     "npc": "farmer_hilde",
+     "starts": [
+      {
+       "node": "gold_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "s1_stolen_gold",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "camp_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_bandit_camp",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "farmer_hilde",
+       "text": "Reach the Bandit Camp in Thornwood and clear it, young Wren! You get the Hunter's Bow and a Village Seal.",
+       "emote": "angry",
+       "next": "second",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "second",
+       "who": "farmer_hilde",
+       "text": "The bandits also stole my harvest gold. Find 5 Gold Crowns at the Bandit Camp and bring them back, my dear. Pay is up to you!",
+       "emote": "happy",
+       "next": "choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "choice",
+       "who": "farmer_hilde",
+       "text": "What will you do with the gold when you find it?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give it back to Hilde (max health upgrade)",
+         "next": "give",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_return_gold",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep it (buy the Swift Steed)",
+         "next": "keep",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_gold",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "give",
+       "who": "farmer_hilde",
+       "text": "Bless you, my dear! Bring it to me and I will thank you well.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "keep",
+       "who": "farmer_hilde",
+       "text": "Hm, it is a hard time. Spend it well on the Swift Steed at Brightford Stables!",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "camp_repeat",
+       "who": "farmer_hilde",
+       "text": "Reach the Bandit Camp in Thornwood, east of my farm. Beat the Bandit Archers and take the Hunter's Bow!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "gold_repeat",
+       "who": "farmer_hilde",
+       "text": "Find 5 Gold Crowns at the Bandit Camp, then bring them to me, young Wren!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "smith_oswin_talk",
+     "npc": "smith_oswin",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m5_forge_shield",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "smith_oswin",
+       "text": "Reach Oswin's Forge in Brightford with 3 Village Seals. I forge the Dragonward Shield, which reflects dragon fire. You get it free, lad!",
+       "emote": "happy",
+       "next": "shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shop",
+       "who": "smith_oswin",
+       "text": "I sell Healing Apples to heal you in a pinch, Fire Flasks to throw as a new weapon, and the Swift Steed, a faster horse. Pay in Gold Crowns.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "smith_oswin",
+       "text": "Bring 3 Village Seals to me at Oswin's Forge and I forge the Dragonward Shield. Apples, Flasks and the Swift Steed are still for sale.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pilgrim_tamsin_talk",
+     "npc": "pilgrim_tamsin",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_escort_tamsin",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "pilgrim_tamsin",
+       "text": "Please take me to the Old Watchtower in Thornwood. From there I can show you the hidden path to Emberpeak. Please stay close, Sir Knight.",
+       "emote": "worried",
+       "next": "warn",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "warn",
+       "who": "pilgrim_tamsin",
+       "text": "On the mountain, Lava Lobbers throw lava at marked spots. Step out of the glowing mark.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "pilgrim_tamsin",
+       "text": "Take Pilgrim Tamsin to the Old Watchtower in Thornwood. Please stay close and guard me.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "scorchwing",
+     "intro": "I am Scorchwing! My fireballs burn all who stand still. Raise your Dragonward Shield to send them back!",
+     "defeat": "The fire is out. Scorchwing falls and Emberpeak is safe. You are a true knight, Sir Wren!",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Dodge my charge by stepping aside. Block my fireballs with your shield to reflect them!",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Shoot my pylons with your bow. Run from the red circles when fire rains down!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "ember_bat"
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": "ember_bat"
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "I will crush you! Watch my shadow and roll away before I land.",
+       "attacks": [
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "brightford",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "goldfield_farms",
+     "enemies": [
+      {
+       "enemy": "road_bandit",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "thornwood",
+     "enemies": [
+      {
+       "enemy": "road_bandit",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "thorn_boar",
+       "weight": 3,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "emberpeak_slopes",
+     "enemies": [
+      {
+       "enemy": "ember_bat",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "lava_lobber",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "thorn_boar",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dragons_roost",
+     "enemies": [
+      {
+       "enemy": "roost_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "ember_bat",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "lava_lobber",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Scorchwing in Dragon's Roost.",
+   "tagline": "Ride between villages, help the people, forge the Dragonward Shield and slay Scorchwing.",
+   "synopsis": "You are Sir Wren, a young squire newly knighted, riding Old Bess across the sunny kingdom. Take jobs from villagers, fight bandits and beasts with your sword and bow, and collect 3 Village Seals to forge the Dragonward Shield. Then climb Emberpeak and defeat Scorchwing in its lair.",
+   "intro": [
+    "Scorchwing is burning the kingdom. Defeat Scorchwing in Dragon's Roost.",
+    "Start in Brightford. Talk to Captain Rowan at the Town Well.",
+    "She has your first job, and Old Bess is waiting at the Brightford Stables."
+   ],
+   "items": [
+    {
+     "id": "gold_crowns",
+     "desc": "Currency. Spend it at Smith Oswin's shop on Healing Apples, Fire Flasks and the Swift Steed."
+    },
+    {
+     "id": "healing_apple",
+     "desc": "Restores one heart. Buy it from Smith Oswin in Brightford."
+    },
+    {
+     "id": "village_seal",
+     "desc": "Bring 3 to Smith Oswin at Oswin's Forge to forge the Dragonward Shield. Villagers give these for your help."
+    },
+    {
+     "id": "dragonward_shield",
+     "desc": "Grants shield_block. Block Scorchwing's fireballs at the right moment to send the fire back at it."
+    },
+    {
+     "id": "hunters_bow",
+     "desc": "Shoots arrows at range. Won at the Bandit Camp in Thornwood."
+    },
+    {
+     "id": "roost_key",
+     "desc": "Opens the Roost Gate to Dragon's Roost. Find it at the Ember Shrine on the Emberpeak Slopes."
+    },
+    {
+     "id": "swift_steed",
+     "desc": "A faster horse. Buy it from Smith Oswin for 2 extra speed on the open roads."
+    },
+    {
+     "id": "fire_flask",
+     "desc": "Throw it to burn enemies in an area. Buy it from Smith Oswin in Brightford."
+    },
+    {
+     "id": "stolen_gold",
+     "desc": "Return it to Farmer Hilde at Hilde's Barn for a max health upgrade, or keep it to buy the Swift Steed."
+    },
+    {
+     "id": "arrow_bundle",
+     "desc": "Gives you more Arrows for the Hunter's Bow."
+    },
+    {
+     "id": "arrows",
+     "desc": "Ammunition for the Hunter's Bow. Fire them at bandits and bosses from range."
+    }
+   ],
+   "winText": "You defeated Scorchwing in Dragon's Roost and saved the kingdom. Brightford will sing of Sir Wren for years.",
+   "loseText": "Scorchwing burned you down in its crater. Block its fireballs with the Dragonward Shield, then strike when it lands, and try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "playful",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "brightford",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "goldfield_farms",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "thornwood",
+     "palette": "autumn_rust"
+    },
+    {
+     "region": "emberpeak_slopes",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "dragons_roost",
+     "palette": "lava_core"
+    }
+   ]
+  },
+  "open": {
+   "family": "core",
+   "briefOpen": {
+    "family": "core",
+    "size": "M",
+    "home": "town_well",
+    "goal": "",
+    "dayLength": 3,
+    "startHour": 8,
+    "nights": 1,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "old_bess",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Old Bess",
+      "kind": "mount"
+     },
+     {
+      "name": "Swift Steed",
+      "kind": "mount"
+     },
+     {
+      "name": "Hay Cart",
+      "kind": "cart"
+     },
+     {
+      "name": "Bandit Pony",
+      "kind": "mount"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Road Bandits",
+      "kind": "raiders"
+     },
+     {
+      "name": "Brightford Guard",
+      "kind": "crew"
+     },
+     {
+      "name": "Roost Cult",
+      "kind": "raiders"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "brightford",
+      "style": "village",
+      "density": 2,
+      "traffic": 1,
+      "peds": 2,
+      "water": "river",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "goldfield_farms",
+      "style": "farmland",
+      "density": 1,
+      "traffic": 1,
+      "peds": 1,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "thornwood",
+      "style": "wilds",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "emberpeak_slopes",
+      "style": "highlands",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "town_well",
+      "poi": "safehouse",
+      "interior": false
+     },
+     {
+      "landmark": "oswins_forge",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "landmark": "brightford_stables",
+      "poi": "garage",
+      "interior": false
+     },
+     {
+      "landmark": "hildes_barn",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "old_windmill",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "race_gate_meadow",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "bandit_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "mossy_ruins",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "old_watchtower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "ember_shrine",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "scorched_bridge",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "roost_gate",
+      "poi": "lair",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "old_bess",
+      "name": "Old Bess",
+      "kind": "mount",
+      "lookTags": "grey cart horse, braided mane, brown saddle blanket",
+      "speed": 2,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "brightford"
+      ]
+     },
+     {
+      "id": "swift_steed",
+      "name": "Swift Steed",
+      "kind": "mount",
+      "lookTags": "tall chestnut horse, white socks, red bridle",
+      "speed": 4,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "brightford"
+      ]
+     },
+     {
+      "id": "hay_cart",
+      "name": "Hay Cart",
+      "kind": "cart",
+      "lookTags": "yellow wooden wagon, piled hay, two big wheels",
+      "speed": 1,
+      "handling": 2,
+      "toughness": 3,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "brightford",
+       "goldfield_farms"
+      ]
+     },
+     {
+      "id": "bandit_pony",
+      "name": "Bandit Pony",
+      "kind": "mount",
+      "lookTags": "shaggy black pony, torn saddle, rusty stirrups",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "goldfield_farms",
+       "thornwood"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "road_bandits",
+      "name": "Road Bandits",
+      "kind": "raiders",
+      "attitude": "hostile",
+      "members": [
+       "road_bandit",
+       "thorn_boar",
+       "bandit_archer"
+      ],
+      "vehicles": [
+       "bandit_pony"
+      ],
+      "turf": [
+       "goldfield_farms",
+       "thornwood"
+      ],
+      "rivals": [
+       "brightford_guard"
+      ],
+      "allies": [],
+      "ranks": []
+     },
+     {
+      "id": "brightford_guard",
+      "name": "Brightford Guard",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [],
+      "turf": [
+       "brightford"
+      ],
+      "rivals": [
+       "road_bandits"
+      ],
+      "allies": [
+       "captain_rowan",
+       "farmer_hilde",
+       "smith_oswin",
+       "pilgrim_tamsin"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "roost_cult",
+      "name": "Roost Cult",
+      "kind": "raiders",
+      "attitude": "hostile",
+      "members": [
+       "ember_bat",
+       "lava_lobber",
+       "roost_guard"
+      ],
+      "vehicles": [],
+      "turf": [
+       "emberpeak_slopes",
+       "dragons_roost"
+      ],
+      "rivals": [
+       "brightford_guard"
+      ],
+      "allies": [],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "villager_baker",
+      "name": "Baker",
+      "lookTags": "round man, flour apron, white cap",
+      "regions": [
+       "brightford"
+      ]
+     },
+     {
+      "id": "villager_child",
+      "name": "Village Child",
+      "lookTags": "small kid, green tunic, wooden toy sword",
+      "regions": [
+       "brightford"
+      ]
+     },
+     {
+      "id": "villager_farmhand",
+      "name": "Farmhand",
+      "lookTags": "tanned woman, straw hat, pitchfork",
+      "regions": [
+       "brightford",
+       "goldfield_farms"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "hunters_bow",
+      "ammo": "arrows",
+      "mag": 3
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "m1_old_bess",
+      "title": "Fetch Old Bess",
+      "desc": "Captain Rowan knights you. Ride Old Bess from Brightford Stables to the Town Well. You get your horse and some Gold Crowns.",
+      "kind": "story",
+      "giver": "captain_rowan",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightford_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Brightford Stables in Brightford",
+        "type": "reach",
+        "ref": "brightford",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Ride Old Bess to the Town Well",
+        "type": "drive",
+        "ref": "",
+        "to": "town_well",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "old_bess",
+         "n": 1,
+         "at": "brightford_stables",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_vehicle",
+        "ref": "old_bess",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m2_warn_hilde",
+      "title": "Warn Farmer Hilde",
+      "desc": "Ride to Hilde's Barn in Goldfield Farms and warn Farmer Hilde. Beat the Road Bandits on the road. Hilde gives you a Village Seal.",
+      "kind": "story",
+      "giver": "captain_rowan",
+      "at": "",
+      "requires": [
+       "m1_old_bess"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightford_guard",
+        "n": 1
+       },
+       {
+        "faction": "road_bandits",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Hilde's Barn in Goldfield Farms",
+        "type": "reach",
+        "ref": "hildes_barn",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 3,
+         "at": "old_windmill",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 3 Road Bandits near the Old Windmill",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Farmer Hilde at Hilde's Barn",
+        "type": "talk",
+        "ref": "farmer_hilde",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "village_seal",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m3_bandit_camp",
+      "title": "Clear the Bandit Camp",
+      "desc": "Farmer Hilde knows where the bandits hide. Defeat them at the Bandit Camp in Thornwood. You win the Hunter's Bow and a Village Seal.",
+      "kind": "story",
+      "giver": "farmer_hilde",
+      "at": "",
+      "requires": [
+       "m2_warn_hilde"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "road_bandits",
+        "n": -2
+       },
+       {
+        "faction": "brightford_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Bandit Camp in Thornwood",
+        "type": "reach",
+        "ref": "bandit_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 4 Bandit Archers at the Bandit Camp",
+        "type": "defeat",
+        "ref": "bandit_archer",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "bandit_archer",
+         "n": 4,
+         "at": "bandit_camp",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Find the Hunter's Bow at the Bandit Camp",
+        "type": "collect",
+        "ref": "hunters_bow",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "hunters_bow",
+         "n": 1,
+         "at": "bandit_camp",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "hunters_bow",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "village_seal",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m4_escort_tamsin",
+      "title": "Escort Pilgrim Tamsin",
+      "desc": "Pilgrim Tamsin knows the hidden path to Emberpeak. Walk her from Mossy Ruins to the Old Watchtower in Thornwood. You get a Village Seal and the path to Emberpeak Slopes opens.",
+      "kind": "story",
+      "giver": "captain_rowan",
+      "at": "",
+      "requires": [
+       "m3_bandit_camp"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightford_guard",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Pilgrim Tamsin at Mossy Ruins",
+        "type": "talk",
+        "ref": "pilgrim_tamsin",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Escort Pilgrim Tamsin to the Old Watchtower",
+        "type": "escort",
+        "ref": "pilgrim_tamsin",
+        "to": "old_watchtower",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "pilgrim_tamsin",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "thorn_boar",
+         "n": 3,
+         "at": "mossy_ruins",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "village_seal",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "emberpeak_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m5_forge_shield",
+      "title": "Forge the Dragonward Shield",
+      "desc": "Bring 3 Village Seals to Smith Oswin at Oswin's Forge in Brightford. He forges the Dragonward Shield, which reflects dragon fire.",
+      "kind": "story",
+      "giver": "smith_oswin",
+      "at": "",
+      "requires": [
+       "m4_escort_tamsin"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightford_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Oswin's Forge in Brightford",
+        "type": "reach",
+        "ref": "oswins_forge",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring 3 Village Seals to Smith Oswin",
+        "type": "deliver",
+        "ref": "village_seal",
+        "to": "smith_oswin",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "dragonward_shield",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "shield_block",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m6_roost_key",
+      "title": "Find the Roost Key",
+      "desc": "Climb Emberpeak Slopes and take the Roost Key from the Ember Shrine. Ember Bats and Lava Lobbers guard the way. The key opens Dragon's Roost.",
+      "kind": "story",
+      "giver": "captain_rowan",
+      "at": "",
+      "requires": [
+       "m5_forge_shield"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "roost_cult",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Ember Shrine on Emberpeak Slopes",
+        "type": "reach",
+        "ref": "ember_shrine",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "ember_bat",
+         "n": 3,
+         "at": "scorched_bridge",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 2 Lava Lobbers at the Ember Shrine",
+        "type": "defeat",
+        "ref": "lava_lobber",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "lava_lobber",
+         "n": 2,
+         "at": "ember_shrine",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Find the Roost Key at the Ember Shrine",
+        "type": "collect",
+        "ref": "roost_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "roost_key",
+         "n": 1,
+         "at": "ember_shrine",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "roost_key",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m7_finale",
+      "title": "Defeat Scorchwing",
+      "desc": "Open Roost Gate and enter Dragon's Roost. Beat the Roost Guards, then defeat Scorchwing in the Crater Nest. Block its fire to send it back.",
+      "kind": "finale",
+      "giver": "",
+      "at": "roost_gate",
+      "requires": [
+       "m6_roost_key"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightford_guard",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Crater Nest in Dragon's Roost",
+        "type": "reach",
+        "ref": "crater_nest",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Scorchwing in the Crater Nest",
+        "type": "defeat",
+        "ref": "scorchwing",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "a1_meadow_race",
+      "title": "Meadow Ride",
+      "desc": "Ride through 5 checkpoints from Race Gate Meadow to Hilde's Barn before time runs out. Pays Gold Crowns every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "race_gate_meadow",
+      "requires": [
+       "m1_old_bess"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race to Hilde's Barn through 5 checkpoints",
+        "type": "race",
+        "ref": "race_gate_meadow",
+        "to": "hildes_barn",
+        "n": 5,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "old_bess",
+         "n": 1,
+         "at": "race_gate_meadow",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "a2_bandit_patrol",
+      "title": "Road Patrol",
+      "desc": "Defeat 4 Road Bandits near the Old Windmill. Pays Gold Crowns every time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "old_windmill",
+      "requires": [
+       "m1_old_bess"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "road_bandits",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Road Bandits at the Old Windmill",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 4,
+         "at": "old_windmill",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "s1_stolen_gold",
+      "title": "Return the Stolen Gold",
+      "desc": "Find the stolen harvest gold at Mossy Ruins in Thornwood and bring it to Farmer Hilde. Give it back for a health boost, or keep it to buy the Swift Steed.",
+      "kind": "side",
+      "giver": "farmer_hilde",
+      "at": "",
+      "requires": [
+       "m2_warn_hilde"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightford_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Find the Gold Crowns at Mossy Ruins",
+        "type": "collect",
+        "ref": "gold_crowns",
+        "to": "",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "gold_crowns",
+         "n": 5,
+         "at": "mossy_ruins",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Gold Crowns to Farmer Hilde",
+        "type": "deliver",
+        "ref": "gold_crowns",
+        "to": "farmer_hilde",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 5,
+   "seeds": [
+    9153,
+    24991
+   ],
+   "fixes": [
+    "clean: objects removed: forge_altar",
+    "seed: another world seed (9153)",
+    "sure: the way from thornwood to emberpeak_slopes is open (no flag gate emberpeak_open); the way from emberpeak_slopes to dragons_roost is open (no key gate roost_key); story mission m4_escort_tamsin cut; the chain goes around it",
+    "sure: the way from thornwood to emberpeak_slopes is open (no flag gate emberpeak_open); the way from emberpeak_slopes to dragons_roost is open (no key gate roost_key); story mission m4_escort_tamsin cut; the chain goes around it; world seed 24991"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "item.unobtainable",
+    "world.count_short",
+    "world.check",
+    "playtest.open_mission_stuck",
+    "dialogue.start_shadowed",
+    "quest.item_unobtainable",
+    "rule.never_fires",
+    "item.key_unused"
+   ],
+   "runs": [
+    "first: 8.9s, playtests won/won/won/won/won/won/won, fail: world.count_short The altar forge_altar in brightford needs 3 × village_seal; the built world places 0 and the spec gives 3 more in play, but none can be held",
+    "clean: 2.7s, playtests won/won/won/won/won/softlock/softlock, fail: playtest.open_mission_stuck Mission \"Find the Roost Key\" (m6_roost_key, story, seed 1234) is stuck at Emberpeak Slopes (open at x 169.4, y 21.5) on m6_roost_key stage 1 | playtest.open_mission_stuck Mission \"Defeat Scorchwing\" (m7_finale, finale, seed 1234) is stuck at Dragon's Roost (dragons_roost at x 57.5, y 20.5) on m7_finale stage 1",
+    "seed: 4.2s, playtests won/won/won/softlock/won/won/won, fail: playtest.open_mission_stuck Mission \"Escort Pilgrim Tamsin\" (m4_escort_tamsin, story, seed 9153) is stuck at Brightford (open at x 182, y 109.5) on m4_escort_tamsin sta",
+    "sure path: 0.7s, playtests won/won/won, fail: quest.item_unobtainable Quest m5_forge_shield needs 3 × village_seal, but the spec guarantees only 2.",
+    "sure path: 0.6s, playtests won/won/won, fail: quest.item_unobtainable Quest m5_forge_shield needs 3 × village_seal, but the spec guarantees only 2."
+   ],
+   "steps": [
+    "clean",
+    "seed",
+    "sure",
+    "sure"
+   ],
+   "cut": [
+    "objects removed: forge_altar",
+    "the way from thornwood to emberpeak_slopes is open (no flag gate emberpeak_open)",
+    "the way from emberpeak_slopes to dragons_roost is open (no key gate roost_key)",
+    "story mission m4_escort_tamsin cut; the chain goes around it"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "unproven mission m5_forge_shield",
+   "unproven mission m6_roost_key",
+   "unproven mission m7_finale",
+   "quest.item_unobtainable quests[3].stages[1].objective.n: Quest m5_forge_shield needs 3 × village_seal, but the spec guarantees only 2."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Scorchwing in Dragon's Roost.",
+     "firstStep": "Talk to Captain Rowan at the Town Well.",
+     "where": "Brightford",
+     "confusing": "The map marker says \"Fetch Old Bess\" at Captain Rowan, but Rowan says to reach Brightford Stables to fetch Old Bess, so it is unclear whether Old Bess is at the Stables or with Rowan. Also, the title mentions forging the Dragonward Shield, but the screens never say how or where to forge it."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 108.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.9,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 9065,
+   "tokensOut": 769,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 39,
+   "stop": "end_turn",
+   "tokensIn": 28070,
+   "tokensOut": 4185,
+   "cachedIn": 23673,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.11
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 27937,
+   "tokensOut": 497,
+   "cachedIn": 20876,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0463
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7,
+   "stop": "end_turn",
+   "tokensIn": 12141,
+   "tokensOut": 1074,
+   "cachedIn": 8390,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0191
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 12455,
+   "tokensOut": 915,
+   "cachedIn": 9504,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.032
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.8,
+   "stop": "end_turn",
+   "tokensIn": 31307,
+   "tokensOut": 1469,
+   "cachedIn": 23212,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0352
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 30045,
+   "tokensOut": 1691,
+   "cachedIn": 21951,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0373
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.9,
+   "stop": "end_turn",
+   "tokensIn": 30669,
+   "tokensOut": 2208,
+   "cachedIn": 22537,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0426
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 17895,
+   "tokensOut": 1007,
+   "cachedIn": 0,
+   "cacheWrite": 12636,
+   "images": 0,
+   "usd": 0.0522
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.7,
+   "stop": "end_turn",
+   "tokensIn": 30296,
+   "tokensOut": 2227,
+   "cachedIn": 22191,
+   "cacheWrite": 3939,
+   "images": 0,
+   "usd": 0.0427
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.5,
+   "stop": "end_turn",
+   "tokensIn": 23066,
+   "tokensOut": 4419,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0565
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 13394,
+   "tokensOut": 1218,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0019
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 30139,
+   "tokensOut": 789,
+   "cachedIn": 22244,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0259
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 17817,
+   "tokensOut": 1697,
+   "cachedIn": 9235,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.7,
+   "stop": "end_turn",
+   "tokensIn": 21192,
+   "tokensOut": 2758,
+   "cachedIn": 12735,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0458
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.1,
+   "stop": "end_turn",
+   "tokensIn": 860,
+   "tokensOut": 181,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 41136,
+   "tokensOut": 3865,
+   "cachedIn": 18847,
+   "cacheWrite": 0,
+   "usd": 0.0044,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 68462,
+   "tokensOut": 5597,
+   "cachedIn": 54053,
+   "cacheWrite": 7878,
+   "usd": 0.1883,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 226750,
+   "tokensOut": 17642,
+   "cachedIn": 151059,
+   "cacheWrite": 28392,
+   "usd": 0.3573,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (missions not finished by the playtest: m5_forge_shield, m6_roost_key, m7_finale; quest.item_unobtainable)"
+ ],
+ "usd": 0.5497,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3618,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3619,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 42592,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 42593,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 48263,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 72877,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 72877,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 72877,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 88634,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 88634,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 90805,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 91528,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 100633,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 103349,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 107587,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  },
+  {
+   "t": 108248,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  }
+ ]
+}

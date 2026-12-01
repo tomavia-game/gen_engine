@@ -1,0 +1,431 @@
+{
+ "at": "2026-12-01T20:42:05.872Z",
+ "runs": [
+  {
+   "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+   "ok": true,
+   "seconds": 134,
+   "usd": 1.1845,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 39.5,
+    "brief_extras": 5.1,
+    "encounters": 7.5,
+    "brief_open": 8.3,
+    "skeleton_fighters": 10.3,
+    "skeleton_people": 10.6,
+    "skeleton_regions": 11.1,
+    "skeleton_logic": 12,
+    "skeleton": 12,
+    "crafting": 18.4,
+    "missions": 21.9,
+    "open_parts": 21.9,
+    "rules": 5,
+    "tables": 6,
+    "narrative": 13.7,
+    "comprehension": 2.4,
+    "verify_static": 0.4,
+    "verify_full": 41.8,
+    "asset_match": 58.4
+   },
+   "headline": {
+    "title": "Hollowlight",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 9,
+    "dialogueNodes": 14,
+    "rules": 4,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Elder Bough in Heartwood Barrow to end the curse on Hollow Glade.",
+      "firstStep": "Talk to Warden Hesk at the Home Clearing and accept the mission Chop and Craft at Home.",
+      "where": "Home Clearing",
+      "confusing": "Warden Hesk says to gather 4 Oak Logs in the Hollow Glade, but the screens do not say where in Hollow Glade the Oak Logs are found."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+   "ok": true,
+   "seconds": 185.9,
+   "usd": 1.5553,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 39.6,
+    "brief_extras": 5.5,
+    "encounters": 7.5,
+    "brief_open": 8.4,
+    "skeleton_logic": 11.2,
+    "skeleton_fighters": 11.5,
+    "skeleton_people": 12.6,
+    "skeleton_regions": 13.3,
+    "skeleton": 13.3,
+    "sandbox": 9.7,
+    "missions": 23.7,
+    "open_parts": 23.7,
+    "rules": 4.6,
+    "tables": 9.7,
+    "asset_match": 11.1,
+    "narrative": 12,
+    "comprehension": 1.6,
+    "verify_static": 2.9,
+    "repair_skeleton": 86.4,
+    "repair_narrative": 43.2,
+    "verify_full": 49.4,
+    "content_review": 0
+   },
+   "headline": {
+    "title": "Redline Harbor",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 9,
+    "dialogueNodes": 19,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Silas Crane in Crane Nine Warehouse to bring down the Crane Syndicate.",
+      "firstStep": "Talk to Vic Moreno at Moreno's Garage, then steal the Grey Sedan and drive it to Moreno's Garage in Lantern Row.",
+      "where": "Moreno's Garage in Lantern Row",
+      "confusing": "The screens say the pay only counts once you lose the City Police, but do not explain how to lose them or whether the Grey Sedan job itself requires it; also the quest log is empty while the map marker points to Vic Moreno."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war",
+   "ok": true,
+   "seconds": 169.4,
+   "usd": 0.5244,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 40,
+    "brief_extras": 5.5,
+    "encounters": 8,
+    "brief_open": 8.2,
+    "skeleton_logic": 9.9,
+    "skeleton_fighters": 10.6,
+    "skeleton_regions": 12.4,
+    "skeleton_people": 14,
+    "skeleton": 14,
+    "sandbox": 10.3,
+    "missions": 22.1,
+    "open_parts": 22.1,
+    "rules": 5.3,
+    "asset_match": 13.1,
+    "tables": 13.5,
+    "narrative": 15,
+    "comprehension": 1.8,
+    "verify_static": 1.1,
+    "verify_full": 34,
+    "content_review": 42.5
+   },
+   "headline": {
+    "title": "Two Flags Running",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 10,
+    "dialogueNodes": 18,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Dorian Vale in the Vale Tower and end the gang war.",
+      "firstStep": "Talk to Mama Ruiz at the Ruiz Courier Office in Lantern Row.",
+      "where": "Ruiz Courier Office",
+      "confusing": "The map marker says \"Get Back the Courier Bike\" but Mama Ruiz tells you to steal the Street Racer Bike, and it is unclear whether these are the same bike."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+   "ok": true,
+   "seconds": 221.1,
+   "usd": 0.829,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "close",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 48.5,
+    "brief_extras": 4.7,
+    "encounters": 6.8,
+    "skeleton_fighters": 9.2,
+    "skeleton_regions": 11.2,
+    "skeleton_people": 11.3,
+    "skeleton_logic": 15,
+    "skeleton": 15,
+    "asset_match": 4.7,
+    "tables": 4.8,
+    "rules": 4.9,
+    "narrative": 11.5,
+    "comprehension": 2.2,
+    "text_repair": 2.6,
+    "verify_static": 0.2,
+    "repair_skeleton": 11,
+    "repair_narrative": 46.7,
+    "verify_full": 41.4
+   },
+   "headline": {
+    "title": "Clover and the Crag",
+    "view": "side",
+    "regions": 2,
+    "enemies": 8,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 7,
+    "rules": 0,
+    "checklist": "5/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Emberwing in Dragon's Roost and win back the kingdom's gold.",
+      "firstStep": "Talk to Sir Bram in Meadowbrook (at Sir Bram's Cottage).",
+      "where": "Sir Bram's Cottage",
+      "confusing": "Sir Bram calls the dragon's location Dragon Peak, but the goal names it Dragon's Roost, and it is unclear whether they are the same place."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world frozen island where you gather wood and stone, craft warm gear, build a camp, explore old research stations and defeat the ice giant at the summit",
+   "ok": false,
+   "seconds": 127.8,
+   "usd": 1.3819,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Ice Giant at Giant's Summit and bring warmth back to Driftwood Cove.",
+      "firstStep": "Talk to Mira at the Camp Clearing.",
+      "where": "Camp Clearing",
+      "confusing": "Mira says to gather 4 Pine Logs in Pine Hollow, but the map marker says to build a Workbench and Pick at Mira, and the opening lines say warm gear comes first, so it is unclear whether the Workbench and Pick come before the warm gear."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "an open-world desert border town where you are a smuggler with a pickup truck, run contraband past the sheriff's patrols, buy guns from a scrapyard dealer and finally storm the cartel boss's ranch",
+   "ok": false,
+   "seconds": 160.2,
+   "usd": 1.0585,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "ranged",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Teodoro Vela in Vela Ranch.",
+      "firstStep": "Talk to Lupe at Lupe's Cantina in Dry Wells.",
+      "where": "Lupe's Cantina",
+      "confusing": "Lupe says to steal the Rust Pickup from the Sheriff's Office lot and drive it to Lupe's Cantina, but the opening lines say the pickup is locked and must be hotwired, and the map marker says \"Steal Back Your Pickup\"; it is unclear whether hotwiring and stealing are the same step."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove",
+   "ok": true,
+   "seconds": 125,
+   "usd": 0.7355,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "close",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 38.4,
+    "brief_extras": 5.3,
+    "encounters": 6.5,
+    "skeleton_fighters": 10.3,
+    "skeleton_regions": 11.2,
+    "skeleton_people": 13.7,
+    "skeleton_logic": 14.1,
+    "skeleton": 14.1,
+    "tables": 4.5,
+    "rules": 4.7,
+    "asset_match": 4.8,
+    "narrative": 12.1,
+    "comprehension": 2.2,
+    "text_repair": 1.6,
+    "verify_static": 0,
+    "verify_full": 21.8
+   },
+   "headline": {
+    "title": "Brine and Blade",
+    "view": "side",
+    "regions": 4,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 14,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Kraken in Kraken Cove",
+      "firstStep": "Talk to Captain Marlo at Marlo's Pier",
+      "where": "Marlo's Pier",
+      "confusing": "The quest log says to find the Dash Boots at Harbor Dock, but Captain Marlo says to find them in the Gull Harbor, and it's unclear whether those are the same place."
+     }
+    }
+   ]
+  }
+ ]
+}

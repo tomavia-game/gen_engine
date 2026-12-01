@@ -1,0 +1,7079 @@
+{
+ "prompt": "roam a whole city as a taxi driver who takes jobs from a crime boss, steals faster cars, loses the police and finally brings the boss down",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T23:13:54.797Z",
+ "intake": {
+  "ok": true,
+  "summary": "Roam a whole city as a taxi driver who takes crime jobs, steals faster cars, escapes the police and finally topples the crime boss.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "How should the city feel as you climb the ranks?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Pounding music, busy streets and sharp police chases."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and bold",
+      "hint": "Bright colours and cartoonish chases that make you grin."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon night city",
+      "hint": "Glowing streets and synth music under a neon sky."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the boss and the jobs carry?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A few key jobs",
+      "hint": "A handful of named contacts and one clear goal to bring the boss down."
+     },
+     {
+      "id": "rich",
+      "label": "Full story arc",
+      "hint": "Many characters, side jobs and choices that change the ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the driving",
+      "hint": "A short intro, then straight to jobs and chases."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How tough should the police and the jobs be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Fair challenge",
+      "hint": "Police escalate at a steady pace and most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Easy going",
+      "hint": "Police give up quickly and jobs are forgiving."
+     },
+     {
+      "id": "tough",
+      "label": "Hard streets",
+      "hint": "Police hunt you hard and jobs punish mistakes."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9068,
+   "tokensOut": 833,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:482:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:134:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:227:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:224:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Night Fare",
+   "tagline": "Drive a cab for a crime boss, steal getaway cars, lose the police, then take him down.",
+   "synopsis": "You are Vic Moreno, a broke cab driver who owes Sal Corvo more than you can pay. Take his dirty jobs across the city, steal cars, escape the police and collect Ledger Pages as proof of his crimes. Then climb the Corvo Tower and defeat Sal Corvo in his penthouse.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Tense and gritty neon-noir, rain on glass, sirens close behind, a slow climb to",
+   "minutes": 30,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Take a job from a contact, drive across the city, fight or flee when it turns hot, then spend the cash on guns and faster wheels.",
+   "fantasy": "You are a broke night-shift cab driver who learns the city's crime from the driver's seat and ends it.",
+   "twist": "Every job for Sal Corvo secretly hands you a Ledger Page, and those pages are what finally open his tower.",
+   "checklist": [
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "The player can steal other people's cars from the start.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_6",
+     "text": "The city has at least five districts plus Corvo Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_boss_min_phases_sal_corvo",
+     "text": "Sal Corvo is the final boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "sal_corvo",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_3",
+     "text": "Dot's Garage sells guns, armor and the Red Comet.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "Districts are joined in one seamless open city.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "The player chooses to give the Ledger to Hale or keep it for cash.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "Jobs from the contacts are a chain of at least six missions.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Vic Moreno",
+   "look": {
+    "tags": "lean man, rumpled grey jacket, flat cap, yellow taxi badge on chest, pistol in hand"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "fists",
+   "secondary": "",
+   "special": "pipe_bomb",
+   "items": [
+    {
+     "item": "med_kit",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "fists",
+    "name": "Fists",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "bare knuckles swing, quick grey jacket sleeve arc"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 1,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "compact black pistol, small yellow muzzle flash, brass bullet"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_ammo",
+    "mag": 2
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "short dark submachine gun, long magazine, rapid orange tracers"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "smg_rounds",
+    "mag": 4
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "short grey steel pipe with taped ends, red fuse spark"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "beat_cop",
+    "name": "Beat Cop",
+    "archetype": "chaser",
+    "look": {
+     "tags": "police officer on foot, navy uniform, peaked cap, baton, badge"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "patrol_gunner",
+    "name": "Patrol Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police officer, navy uniform, dark vest, aiming pistol, flashing blue light"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "corvo_bruiser",
+    "name": "Corvo Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge man, black suit, shaved head, scarred knuckles, red tie"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "corvo_crew"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "police in black armour, helmet with visor, large clear riot shield, baton"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "corvo_gunman",
+    "name": "Corvo Gunman",
+    "archetype": "shooter",
+    "look": {
+     "tags": "man in long black coat, fedora, red armband, holding pistol"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "corvo_crew"
+   },
+   {
+    "id": "yard_marksman",
+    "name": "Yard Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "rifleman in orange work vest, dark balaclava, long rifle, red laser sight"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.7
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "corvo_crew"
+   },
+   {
+    "id": "tower_guard",
+    "name": "Tower Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "broad guard, charcoal suit, earpiece, gold Corvo pin, black baton"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.6
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "corvo_crew"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "sal_corvo",
+    "name": "Sal Corvo",
+    "title": "Owner of the Night Shift",
+    "look": {
+     "tags": "silver-haired man, cream suit, crimson shirt, gold ring, black cane, pistol",
+     "scale": 1.4
+    },
+    "toughness": 2,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "corvo_gunman"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My gunmen shoot in bursts. Keep moving sideways and the shots miss you."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "corvo_bruiser"
+       }
+      ],
+      "bark": "My cane swings wide when I get close. Step back out of range, then hit me."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The window lights sweep the floor. Watch the beam and run the other way."
+     }
+    ],
+    "intro": "Vic, you drove my fares and carried my pages. Now you die in my office. Nothing personal.",
+    "defeat": "The shield is gone and I'm done. The pages are out. The police have what they need.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "sal_corvo",
+    "name": "Sal Corvo",
+    "role": "Crime boss who owns your debt. Gives the main jobs and is",
+    "look": {
+     "tags": "broad man, charcoal suit, red tie, silver cane, slicked black hair, gold ring"
+    },
+    "bible": {
+     "personality": "Charming, patient and cruel. Smiles while he threatens. Treats debt as friendship.",
+     "voice": "Slow and warm, full sentences. Calls the player 'my friend' or 'Vic'. Never raises his voice.",
+     "wants": "Wants Vic to keep running dirty jobs, so the blame lands on Vic and not on Sal."
+    },
+    "dialogue": "sal_corvo_talk",
+    "shop": [],
+    "region": "lamplight_row",
+    "at": "velvet_lounge",
+    "faction": "corvo_crew"
+   },
+   {
+    "id": "detective_ines_hale",
+    "name": "Detective Ines Hale",
+    "role": "Worn-out cop who wants proof against Sal. Offers a police",
+    "look": {
+     "tags": "tired woman, tan trench coat, badge on belt, dark ponytail, paper coffee cup"
+    },
+    "bible": {
+     "personality": "Blunt, exhausted and honest. Does not trust Vic yet, but is running out of options.",
+     "voice": "Short flat sentences. Dry. Calls the player 'Moreno'.",
+     "wants": "Wants Sal's Ledger Pages as proof so she can arrest him."
+    },
+    "dialogue": "hale_talk",
+    "shop": [],
+    "region": "glass_mile",
+    "at": "precinct_nine",
+    "faction": "city_police"
+   },
+   {
+    "id": "dot_ferraro",
+    "name": "Dot Ferraro",
+    "role": "Mechanic and gun seller. Sells guns, ammo, med kits, armor",
+    "look": {
+     "tags": "stocky woman, oil-stained overalls, grey braids, welding goggles on head, wrench"
+    },
+    "bible": {
+     "personality": "Gruff and practical. Hates Sal for burning her old shop. Respects people who pay.",
+     "voice": "Grumbling and direct. Talks in prices. Calls the player 'cabbie'.",
+     "wants": "Wants Sal brought down and her customers to pay on time."
+    },
+    "dialogue": "dot_talk",
+    "shop": [
+     {
+      "item": "med_kit",
+      "price": 20
+     },
+     {
+      "item": "pistol_ammo",
+      "price": 20
+     },
+     {
+      "item": "smg_ammo",
+      "price": 60
+     },
+     {
+      "item": "submachine_gun",
+      "price": 150
+     },
+     {
+      "item": "pipe_bomb",
+      "price": 60
+     },
+     {
+      "item": "body_armor",
+      "price": 150
+     },
+     {
+      "item": "red_comet",
+      "price": 400
+     },
+     {
+      "item": "smg_rounds",
+      "price": 20
+     }
+    ],
+    "region": "lamplight_row",
+    "at": "dots_garage"
+   },
+   {
+    "id": "benny_ash",
+    "name": "Benny Ash",
+    "role": "Nervous bookkeeper who saw Sal order a killing. Needs an",
+    "look": {
+     "tags": "thin man, round glasses, brown cardigan, sweaty face, clutching a satchel"
+    },
+    "bible": {
+     "personality": "Scared but decent. Will do the right thing if someone stays near him.",
+     "voice": "Quick, anxious full sentences. Calls the player 'Mr. Moreno'.",
+     "wants": "Wants to reach Precinct Nine alive and tell the police what he saw."
+    },
+    "dialogue": "benny_talk",
+    "shop": [],
+    "region": "maple_heights",
+    "at": "bennys_house"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "fold of green banknotes with a paper band"
+    },
+    "desc": "Buys guns, armor, Med Kits and the Red Comet at Dot's Garage. Earned from jobs.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "ledger_page",
+    "name": "Ledger Page",
+    "kind": "quest",
+    "look": {
+     "tags": "torn yellow accounting page with columns of ink and a red stamp"
+    },
+    "desc": "Proof of Sal Corvo's crimes. Bring 4 to open the Corvo Tower door.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black semi-automatic pistol, worn grip"
+    },
+    "desc": "Your first gun. Fires at enemies from a distance. Found in your first mission.",
+    "ref": "pistol",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "short dark submachine gun with long magazine"
+    },
+    "desc": "Fires fast bursts at close and medium range. Buy it at Dot's Garage.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "grey steel pipe with taped ends and a short fuse"
+    },
+    "desc": "Throw it at a group of enemies or a Fuel Truck to blow them up.",
+    "ref": "pipe_bomb",
+    "n": 0
+   },
+   {
+    "id": "pistol_ammo",
+    "name": "Pistol Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass pistol rounds"
+    },
+    "desc": "Pistol Rounds. Reload the Pistol. Buy them at Dot's Garage.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "smg_ammo",
+    "name": "SMG Magazine",
+    "kind": "ammo",
+    "look": {
+     "tags": "long steel magazine packed with brass rounds"
+    },
+    "desc": "SMG Magazine. Reload the Submachine Gun. Buy it at Dot's Garage.",
+    "ref": "submachine_gun",
+    "n": 3
+   },
+   {
+    "id": "med_kit",
+    "name": "Med Kit",
+    "kind": "consumable",
+    "look": {
+     "tags": "white tin box with a red cross and a strap"
+    },
+    "desc": "Restores your health. Use it when your health is low during a fight.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "body_armor",
+    "name": "Body Armor",
+    "kind": "upgrade",
+    "look": {
+     "tags": "black ballistic vest with grey straps"
+    },
+    "desc": "Permanent armor that lowers damage you take. Bought at Dot's Garage.",
+    "ref": "body_armor",
+    "n": 0
+   },
+   {
+    "id": "red_comet",
+    "name": "Red Comet",
+    "kind": "vehicle",
+    "look": {
+     "tags": "low red sports car with white racing stripe and chrome wheels"
+    },
+    "desc": "Fast red sports car with a white stripe. Bought at Dot's Garage for quick getaways.",
+    "ref": "red_comet",
+    "n": 0
+   },
+   {
+    "id": "tower_keycard",
+    "name": "Tower Keycard",
+    "kind": "key",
+    "look": {
+     "tags": "white plastic keycard with a gold C and a magnetic strip"
+    },
+    "desc": "Opens the elevator to Sal Corvo's penthouse floor in the Corvo Tower.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "briefcase",
+    "name": "Rival's Briefcase",
+    "kind": "quest",
+    "look": {
+     "tags": "battered black leather briefcase with brass latches"
+    },
+    "desc": "Rival's Briefcase. Deliver it to Sal Corvo at the Velvet Lounge to prove the job is done.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "smg_rounds",
+    "name": "Smg Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "smg rounds box"
+    },
+    "desc": "Extra rounds for the Submachine Gun. Buy them at Dot's Garage.",
+    "ref": "submachine_gun",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "body_armor",
+    "name": "Body Armor",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 1
+   },
+   {
+    "id": "street_toughness",
+    "name": "Street Toughness",
+    "desc": "Raises your maximum health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "safehouse_main",
+    "type": "safehouse",
+    "name": "Cab Stand Safehouse",
+    "look": {
+     "tags": "small brick garage with a yellow taxi sign, rolling door, warm lamp, rain-wet pavement"
+    },
+    "region": "lamplight_row",
+    "at": "cab_stand_safehouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "dots_garage_bay",
+    "type": "garage",
+    "name": "Dot's Garage",
+    "look": {
+     "tags": "corrugated steel workshop, orange sodium lamp, oil-stained floor, tire stacks, red sports car on lift"
+    },
+    "region": "lamplight_row",
+    "at": "dots_garage",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sign_row_start",
+    "type": "sign",
+    "name": "Row Signpost",
+    "look": {
+     "tags": "battered street sign post, peeling paint, taped paper note, neon glow"
+    },
+    "region": "lamplight_row",
+    "at": "velvet_lounge",
+    "item": "",
+    "flag": "",
+    "text": "Sal Corvo waits at Velvet Lounge. Dot's Garage repairs your car and clears the wanted level.",
+    "hidden": false
+   },
+   {
+    "id": "sign_docks",
+    "type": "sign",
+    "name": "Dock Notice",
+    "look": {
+     "tags": "rusted metal sign on a pier post, faded white letters, chain, wet planks"
+    },
+    "region": "gull_docks",
+    "at": "pier_nine",
+    "item": "",
+    "flag": "",
+    "text": "Pier Nine is ahead. Dock Saints watch this turf. Cops give up if you break sight and leave the search circle.",
+    "hidden": false
+   },
+   {
+    "id": "storage_cab",
+    "type": "storage",
+    "name": "Trunk Locker",
+    "look": {
+     "tags": "dented grey steel locker with padlock, stencilled number, dim lamp"
+    },
+    "region": "lamplight_row",
+    "at": "cab_stand_safehouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "race_gate_a",
+    "type": "race_gate",
+    "name": "Harbor Race Ring",
+    "look": {
+     "tags": "glowing cyan ring on a pole frame, wet asphalt, chequered banner, containers behind"
+    },
+    "region": "gull_docks",
+    "at": "harbor_race_start",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "armory_crate",
+    "type": "chest",
+    "name": "Mile Armory Crate",
+    "look": {
+     "tags": "green military crate with brass latches, stencilled lid, neon shop glow"
+    },
+    "region": "glass_mile",
+    "at": "mile_armory",
+    "item": "med_kit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_portal",
+    "type": "portal",
+    "name": "Tower Elevator",
+    "look": {
+     "tags": "brass elevator doors, glowing floor numbers, dark mirrored walls, red carpet"
+    },
+    "region": "glass_mile",
+    "at": "corvo_tower_lobby",
+    "gate": {
+     "kind": "key",
+     "ref": "tower_keycard",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "corvo_tower",
+    "hidden": false
+   },
+   {
+    "id": "bed_benny",
+    "type": "bed",
+    "name": "Benny's Couch",
+    "look": {
+     "tags": "worn green sofa with blanket, small lamp, cluttered side table"
+    },
+    "region": "maple_heights",
+    "at": "bennys_house",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_truck_a",
+    "type": "breakable",
+    "name": "Fuel Truck A",
+    "look": {
+     "tags": "rust-red tanker truck, hazard stripes, steam, dented tank"
+    },
+    "region": "slag_yards",
+    "at": "fuel_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_truck_b",
+    "type": "breakable",
+    "name": "Fuel Truck B",
+    "look": {
+     "tags": "rust-red tanker truck, hazard stripes, steam, dented tank"
+    },
+    "region": "slag_yards",
+    "at": "fuel_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_truck_c",
+    "type": "breakable",
+    "name": "Fuel Truck C",
+    "look": {
+     "tags": "rust-red tanker truck, hazard stripes, steam, dented tank"
+    },
+    "region": "slag_yards",
+    "at": "fuel_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lamplight_row",
+    "name": "Lamplight Row",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "moonlit_town",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cab_stand_safehouse"
+     },
+     {
+      "beat": "npc",
+      "ref": "sal_corvo"
+     },
+     {
+      "beat": "shop",
+      "ref": "dot_ferraro"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dots_garage"
+     },
+     {
+      "beat": "landmark",
+      "ref": "velvet_lounge"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "beat_cop",
+      "weight": 3
+     },
+     {
+      "enemy": "corvo_gunman",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "cab_stand_safehouse",
+      "name": "Cab Stand Safehouse",
+      "tags": "small brick taxi office, yellow cab sign, rain-wet awning, parked yellow cab",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "velvet_lounge",
+      "name": "Velvet Lounge",
+      "tags": "narrow nightclub, red neon sign, velvet rope, black double door",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "dots_garage",
+      "name": "Dot's Garage",
+      "tags": "corrugated steel garage, oil stains, tire stacks, orange work lamp",
+      "poi": "garage",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "gull_docks"
+     },
+     {
+      "to": "glass_mile"
+     },
+     {
+      "to": "maple_heights"
+     }
+    ],
+    "intro": "Lamplight Row: Sal Corvo waits at Velvet Lounge with your first job.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 3,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "gull_docks",
+    "name": "Gull Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pier_nine"
+     },
+     {
+      "beat": "landmark",
+      "ref": "harbor_race_start"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_gunner",
+      "weight": 3
+     },
+     {
+      "enemy": "beat_cop",
+      "weight": 2
+     },
+     {
+      "enemy": "corvo_bruiser",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pier_nine",
+      "name": "Pier Nine",
+      "tags": "wooden pier, stacked shipping containers, swinging lamp, cargo crates",
+      "poi": "dock"
+     },
+     {
+      "id": "harbor_race_start",
+      "name": "Harbor Race Start",
+      "tags": "painted start line, checkered banner, floodlights, waterfront road",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lamplight_row"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Gull Docks: Patrol Gunners guard the cargo at Pier Nine.",
+    "district": {
+     "style": "harbor",
+     "density": 2,
+     "traffic": 2,
+     "peds": 2,
+     "water": "coast",
+     "safe": false,
+     "turf": "dock_saints"
+    }
+   },
+   {
+    "id": "glass_mile",
+    "name": "Glass Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "detective_ines_hale"
+     },
+     {
+      "beat": "landmark",
+      "ref": "precinct_nine"
+     },
+     {
+      "beat": "shop",
+      "ref": "dot_ferraro"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mile_armory"
+     },
+     {
+      "beat": "landmark",
+      "ref": "corvo_tower_lobby"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "corvo_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "patrol_gunner",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "beat_cop",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "precinct_nine",
+      "name": "Precinct Nine",
+      "tags": "grey stone police station, blue lamps, parked cruisers, steps",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "id": "mile_armory",
+      "name": "Mile Armory",
+      "tags": "barred gun shop, green neon sign, steel shutters, glass counter",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "id": "corvo_tower_lobby",
+      "name": "Corvo Tower Lobby",
+      "tags": "black glass skyscraper base, gold doors, marble lobby, red neon C",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lamplight_row"
+     },
+     {
+      "to": "gull_docks"
+     },
+     {
+      "to": "maple_heights"
+     },
+     {
+      "to": "slag_yards",
+      "gate": {
+       "kind": "flag",
+       "ref": "benny_safe",
+       "n": 1
+      }
+     },
+     {
+      "to": "corvo_tower",
+      "gate": {
+       "kind": "items",
+       "ref": "ledger_page",
+       "n": 4
+      }
+     }
+    ],
+    "intro": "Glass Mile: Riot Officers and Corvo Bruisers patrol the busy streets.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": "corvo_crew"
+    }
+   },
+   {
+    "id": "maple_heights",
+    "name": "Maple Heights",
+    "biome": "suburbs",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "benny_ash"
+     },
+     {
+      "beat": "landmark",
+      "ref": "bennys_house"
+     },
+     {
+      "beat": "landmark",
+      "ref": "maple_park"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "corvo_gunman",
+      "weight": 3
+     },
+     {
+      "enemy": "corvo_bruiser",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "bennys_house",
+      "name": "Benny's House",
+      "tags": "small white house, drawn curtains, picket fence, dim porch light",
+      "poi": "clinic"
+     },
+     {
+      "id": "maple_park",
+      "name": "Maple Park",
+      "tags": "quiet park, maple trees, wet benches, iron lamp posts",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lamplight_row"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Maple Heights: Benny Ash is hiding here. Corvo Gunmen are looking for him.",
+    "district": {
+     "style": "residential",
+     "density": 2,
+     "traffic": 2,
+     "peds": 2,
+     "water": "lake",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "slag_yards",
+    "name": "Slag Yards",
+    "biome": "factory",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "rust_works",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "fuel_depot"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_row"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "yard_marksman",
+      "weight": 3
+     },
+     {
+      "enemy": "corvo_gunman",
+      "weight": 2
+     },
+     {
+      "enemy": "corvo_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "fuel_depot",
+      "name": "Fuel Depot",
+      "tags": "fenced yard, rusty fuel tanks, parked tanker trucks, orange lamps"
+     },
+     {
+      "id": "crane_row",
+      "name": "Crane Row",
+      "tags": "line of tall rusted cranes, steel gantries, red warning lights",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "waves": {
+     "count": 5,
+     "seconds": 35
+    },
+    "intro": "Slag Yards: Yard Marksmen watch from the cranes. Blow up the Fuel Trucks.",
+    "district": {
+     "style": "industrial",
+     "density": 3,
+     "traffic": 2,
+     "peds": 1,
+     "water": "river",
+     "safe": false,
+     "turf": "corvo_crew"
+    }
+   },
+   {
+    "id": "corvo_tower",
+    "name": "Corvo Tower",
+    "biome": "castle",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "royal_hall",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "penthouse_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "sal_corvo"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "tower_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "corvo_gunman",
+      "weight": 2
+     },
+     {
+      "enemy": "corvo_bruiser",
+      "weight": 1.5
+     }
+    ],
+    "boss": "sal_corvo",
+    "landmarks": [
+     {
+      "id": "penthouse_office",
+      "name": "Penthouse Office",
+      "tags": "top floor office, floor-to-ceiling windows, dark wood desk, city lights"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Corvo Tower: Tower Guards hold each floor. Sal Corvo waits at the top."
+   }
+  ],
+  "start": "lamplight_row",
+  "quests": [
+   {
+    "id": "m1_wheels_for_sal",
+    "title": "Steal a Van for Sal",
+    "desc": "Steal the Delivery Van near Velvet Lounge and drive it to Dot's Garage. Sal pays you, gives you a Pistol and slips you a Ledger Page.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Delivery Van at Velvet Lounge",
+      "objective": {
+       "type": "steal",
+       "ref": "delivery_van",
+       "to": "dots_garage",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "delivery_van",
+        "n": 1,
+        "at": "velvet_lounge",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "ledger_page",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "sal_corvo",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "corvo_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m2_pier_nine_cargo",
+    "title": "Grab the Cargo at Pier Nine",
+    "desc": "Take Sal's cargo van at Pier Nine in Gull Docks and bring it to Dot's Garage. Lose the police and the Dock Saints will respect you. You get a Ledger Page.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Pier Nine in Gull Docks",
+      "objective": {
+       "type": "reach",
+       "ref": "pier_nine",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Steal the Cargo Van at Pier Nine",
+      "objective": {
+       "type": "steal",
+       "ref": "delivery_van",
+       "to": "dots_garage",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "delivery_van",
+        "n": 1,
+        "at": "pier_nine",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "ledger_page",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "sal_corvo",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_for_sal",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "dock_saints",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m3_wreck_the_comet",
+    "title": "Wreck the Rival Sports Car",
+    "desc": "Chase a rival's sports car from Glass Mile and wreck it before it reaches Pier Nine. Take the briefcase for Sal and get a Ledger Page.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Mile Armory in Glass Mile",
+      "objective": {
+       "type": "reach",
+       "ref": "mile_armory",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Catch the Red Comet before it reaches Pier Nine at the Gull Docks",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "pier_nine",
+       "n": 1
+      },
+      "then": [],
+      "begin": [],
+      "fail": []
+     },
+     {
+      "text": "Bring the Ledger Page to Sal Corvo at the Velvet Lounge",
+      "objective": {
+       "type": "deliver",
+       "ref": "ledger_page",
+       "to": "sal_corvo",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "ledger_page",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "ledger_page",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "sal_corvo",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m2_pier_nine_cargo",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "corvo_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m4_benny_to_precinct",
+    "title": "Walk Benny Ash to Precinct Nine",
+    "desc": "Benny Ash saw Sal order a killing. Take him from Benny's House in Maple Heights to Detective Hale at Precinct Nine in Glass Mile. This opens the Slag Yards.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Benny Ash at Benny's House",
+      "objective": {
+       "type": "talk",
+       "ref": "benny_ash",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "corvo_gunman",
+        "n": 3,
+        "at": "maple_park",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Take Benny Ash to Precinct Nine",
+      "objective": {
+       "type": "escort",
+       "ref": "benny_ash",
+       "to": "precinct_nine",
+       "n": 1
+      },
+      "then": [],
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "benny_ash",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Talk to Detective Hale at Precinct Nine",
+      "objective": {
+       "type": "talk",
+       "ref": "detective_ines_hale",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "benny_safe",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "ledger_page",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "detective_ines_hale",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m3_wreck_the_comet",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "city_police",
+       "n": 2
+      },
+      {
+       "faction": "corvo_crew",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m5_burn_fuel_trucks",
+    "title": "Blow Up 3 Fuel Trucks",
+    "desc": "Destroy 3 Fuel Trucks at the Fuel Depot in the Slag Yards, then lose the police. You get the Tower Keycard.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Fuel Depot in the Slag Yards",
+      "objective": {
+       "type": "reach",
+       "ref": "fuel_depot",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "yard_marksman",
+        "n": 2,
+        "at": "crane_row",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Destroy 3 Fuel Trucks at the Fuel Depot",
+      "objective": {
+       "type": "destroy",
+       "ref": "fuel_truck",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "tower_keycard",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "detective_ines_hale",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m4_benny_to_precinct",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "corvo_crew",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m6_hale_choice",
+    "title": "Decide What to Do With the Ledger",
+    "desc": "Talk to Detective Hale at Precinct Nine and choose: give her the Ledger for a police raid, or keep it. Your choice changes the Corvo Tower fight.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Precinct Nine in Glass Mile",
+      "objective": {
+       "type": "reach",
+       "ref": "precinct_nine",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Choose: Give the Ledger to Hale",
+      "objective": {
+       "type": "talk",
+       "ref": "detective_ines_hale",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Corvo Tower Lobby in Glass Mile",
+      "objective": {
+       "type": "reach",
+       "ref": "corvo_tower",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "ledger_page",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "tower_ready",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "detective_ines_hale",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m5_burn_fuel_trucks",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "city_police",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "finale_bring_down_sal",
+    "title": "Bring Down Sal Corvo",
+    "desc": "Climb Corvo Tower with 4 Ledger Pages and defeat Sal Corvo in the Penthouse Office. This ends his hold on the city.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Penthouse Office in Corvo Tower",
+      "objective": {
+       "type": "reach",
+       "ref": "penthouse_office",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Sal Corvo in the Penthouse Office",
+      "objective": {
+       "type": "defeat",
+       "ref": "sal_corvo",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Sal Corvo in the Penthouse Office of the Corvo Tower. The Night Shift is over and Lamplight Row is free."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "",
+     "at": "corvo_tower_lobby",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m6_hale_choice",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "city_police",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "act_harbor_sprint",
+    "title": "Harbor Sprint",
+    "desc": "Race the Red Comet from Harbor Race Start through 6 checkpoints to Pier Nine before time runs out. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to Pier Nine at the Gull Docks",
+      "objective": {
+       "type": "race",
+       "ref": "harbor_race_start",
+       "to": "pier_nine",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "red_comet",
+        "n": 1,
+        "at": "harbor_race_start",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "harbor_race_start",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_for_sal",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "act_night_fare",
+    "title": "Night Fare Run",
+    "desc": "Drive the Night Cab from Cab Stand Safehouse to Mile Armory before time runs out. Pays cash every run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive the Night Cab to Mile Armory",
+      "objective": {
+       "type": "drive",
+       "ref": "car",
+       "to": "mile_armory",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "night_cab",
+        "n": 1,
+        "at": "cab_stand_safehouse",
+        "text": ""
+       }
+      ],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "cab_stand_safehouse",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_for_sal",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "act_crew_turf",
+    "title": "Corvo Turf Fight",
+    "desc": "Defeat 4 Corvo Gunmen in Maple Heights. Pays cash and the city police take notice.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Corvo Gunmen at Maple Park",
+      "objective": {
+       "type": "defeat",
+       "ref": "corvo_gunman",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "corvo_gunman",
+        "n": 4,
+        "at": "maple_park",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "maple_park",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_for_sal",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "corvo_crew",
+       "n": -1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "side_dots_grudge",
+    "title": "Dot's Grudge",
+    "desc": "Defeat 3 Corvo Bruisers near Mile Armory for Dot Ferraro. She sells you better guns at her garage and gives you a Med Kit.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 3 Corvo Bruisers at Mile Armory",
+      "objective": {
+       "type": "defeat",
+       "ref": "corvo_bruiser",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "corvo_bruiser",
+        "n": 3,
+        "at": "mile_armory",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Talk to Dot Ferraro at Dot's Garage",
+      "objective": {
+       "type": "talk",
+       "ref": "dot_ferraro",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "dot_ferraro",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_for_sal",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "corvo_crew",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "sal_corvo_talk",
+    "starts": [
+     {
+      "node": "sal_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_wreck_the_comet",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "sal_m3",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m2_pier_nine_cargo",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "sal_m2",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m1_wheels_for_sal",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "sal_m1_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m1_wheels_for_sal",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "sal_m1",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "sal_m1",
+      "who": "sal_corvo",
+      "text": "Steal the Delivery Van and drive it to Dot's Garage in Lamplight Row. You get cash and a Pistol. It all goes on your debt, my friend.",
+      "emote": "smug",
+      "next": "sal_m1b",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_m1b",
+      "who": "sal_corvo",
+      "text": "Don't get caught, Vic. Police remember faces, and so do I.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_m1_repeat",
+      "who": "sal_corvo",
+      "text": "Steal the Delivery Van and drive it to Dot's Garage in Lamplight Row. Then lose the police.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_m2",
+      "who": "sal_corvo",
+      "text": "Reach the Pier Nine at the Gull Docks and grab my cargo. The Dock Saints won't like it. You get cash and a Ledger Page to hold for me.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_m3",
+      "who": "sal_corvo",
+      "text": "Reach the Mile Armory in the Glass Mile. A rival drives a fast red car there. Wreck it and bring me his briefcase. You get cash and another Ledger Page.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "sal_done",
+      "who": "sal_corvo",
+      "text": "You have done well, Vic. Your debt shrinks every night. Go see Detective Hale in the Glass Mile if you want work, you only need to stay out of trouble.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "hale_talk",
+    "starts": [
+     {
+      "node": "hale_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "police_raid",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hale_m6",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m5_burn_fuel_trucks",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hale_m5",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m4_benny_to_precinct",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hale_m4_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m4_benny_to_precinct",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hale_m4",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hale_m4",
+      "who": "detective_ines_hale",
+      "text": "Talk to Benny Ash at Benny's House in Maple Heights. He saw Sal order a killing. Bring him here alive and I owe you.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_m4_repeat",
+      "who": "detective_ines_hale",
+      "text": "Talk to Benny Ash at Benny's House, then walk him to Precinct Nine. Watch for Corvo Gunmen.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_m5",
+      "who": "detective_ines_hale",
+      "text": "Reach the Fuel Depot in the Slag Yards and blow up 3 Fuel Trucks. It cuts Sal's money. You get cash and the Tower Keycard.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_m6",
+      "who": "detective_ines_hale",
+      "text": "Reach the Precinct Nine in the Glass Mile and talk to me. I need Sal's Ledger. You get my help at the Tower.",
+      "emote": "neutral",
+      "next": "hale_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_choice",
+      "who": "detective_ines_hale",
+      "text": "So, Moreno. What do you do with the Ledger?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Ledger to Hale (police raid, fewer Tower Guards)",
+        "next": "hale_give",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "police_raid",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_give_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the Ledger (big cash, full Tower defense)",
+        "next": "hale_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_ledger",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "cash",
+          "n": 99,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "hale_give",
+      "who": "detective_ines_hale",
+      "text": "Good. Reach the Corvo Tower. My officers hit it at the same time, so there are fewer Tower Guards.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_keep",
+      "who": "detective_ines_hale",
+      "text": "Your call. Reach the Corvo Tower. You go in alone, so expect every Tower Guard.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hale_after",
+      "who": "detective_ines_hale",
+      "text": "Reach the Corvo Tower. My officers are in place. Bring Sal down.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "dot_talk",
+    "starts": [
+     {
+      "node": "dot_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "side_dots_grudge",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "dot_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "dot_first",
+      "who": "dot_ferraro",
+      "text": "Defeat 3 Corvo Bruisers in the Corvo Tower. Sal burned my shop. I pay you cash for it.",
+      "emote": "angry",
+      "next": "dot_shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "dot_shop",
+      "who": "dot_ferraro",
+      "text": "I sell Med Kits to heal you. Pistol Rounds and SMG Magazines are ammo. Submachine Gun and Pipe Bomb are new weapons. Smg Rounds refill it.",
+      "emote": "neutral",
+      "next": "dot_shop2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "dot_shop2",
+      "who": "dot_ferraro",
+      "text": "Body Armor makes you tougher. The Red Comet is the fastest car in town. Pay in cash, cabbie.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "dot_repeat",
+      "who": "dot_ferraro",
+      "text": "Defeat 3 Corvo Bruisers in the Corvo Tower, then come back. Need guns, armor or the Red Comet? Cash only.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "benny_talk",
+    "starts": [
+     {
+      "node": "benny_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m4_benny_to_precinct",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "benny_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "benny_first",
+      "who": "benny_ash",
+      "text": "Mr. Moreno, take me to Precinct Nine in the Glass Mile. I saw Sal order a killing and his gunmen are hunting me.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "benny_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "benny_repeat",
+      "who": "benny_ash",
+      "text": "Take Benny Ash to Precinct Nine in the Glass Mile. Please stay close to me, Mr. Moreno.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "ledger_page_from_job",
+    "on": "quest_done",
+    "ref": "m1_wheels_for_sal",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "ledger_page",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Sal's driver slip hid a Ledger Page. You have 1 of 4."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "chose_keep_cash",
+    "on": "flag_set",
+    "ref": "chose_keep_ledger",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 4,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "add_wanted",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You keep the Ledger and take Sal's cash. Hale is watching you."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "tower_boss_enrage",
+    "on": "boss_phase",
+    "ref": "sal_corvo",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Sal is enraged. Dodge the window lasers and shoot him."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "tower_entry_warning",
+    "on": "enter_region",
+    "ref": "corvo_tower",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Beat the Tower Guards and climb to the Penthouse Office."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "night_cab",
+    "name": "Night Cab",
+    "kind": "car",
+    "look": {
+     "tags": "yellow sedan taxi, dented hood, cracked roof light"
+    },
+    "speed": 2,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "lamplight_row",
+     "glass_mile",
+     "maple_heights"
+    ],
+    "price": 0
+   },
+   {
+    "id": "city_sedan",
+    "name": "City Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "dark blue four-door, mud on the doors, one dim headlight"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [],
+    "price": 2
+   },
+   {
+    "id": "red_comet",
+    "name": "Red Comet",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low red sports car with a white stripe, tinted glass"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 4
+   },
+   {
+    "id": "delivery_van",
+    "name": "Delivery Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "white box van, rusted bumper, faded crate logo"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "lamplight_row",
+     "gull_docks",
+     "slag_yards"
+    ],
+    "price": 3
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "black and white sedan, blue and red light bar, push bar"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "street_scooter",
+    "name": "Street Scooter",
+    "kind": "bike",
+    "look": {
+     "tags": "mint green scooter, small seat, rear delivery box"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "lamplight_row",
+     "glass_mile",
+     "maple_heights"
+    ],
+    "price": 1
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "grey motor boat, open deck, rope coil at the bow"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "gull_docks",
+     "maple_heights",
+     "slag_yards"
+    ],
+    "price": 3
+   }
+  ],
+  "factions": [
+   {
+    "id": "city_police",
+    "name": "City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "beat_cop",
+     "patrol_gunner",
+     "riot_officer"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "beat_cop",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "beat_cop",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "patrol_gunner",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "corvo_crew",
+    "name": "Corvo Crew",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "corvo_gunman",
+     "corvo_bruiser",
+     "yard_marksman",
+     "tower_guard"
+    ],
+    "vehicles": [
+     "city_sedan",
+     "delivery_van"
+    ],
+    "turf": [
+     "glass_mile",
+     "slag_yards"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "dock_saints"
+    ]
+   },
+   {
+    "id": "dock_saints",
+    "name": "Dock Saints",
+    "kind": "gang",
+    "color": "#8a3ad8",
+    "members": [
+     "corvo_gunman",
+     "corvo_bruiser"
+    ],
+    "vehicles": [
+     "city_sedan",
+     "harbor_launch"
+    ],
+    "turf": [
+     "gull_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "corvo_crew"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "night_commuter",
+    "name": "Night Commuter",
+    "look": {
+     "tags": "rain coat, folded umbrella, briefcase"
+    },
+    "regions": []
+   },
+   {
+    "id": "club_goer",
+    "name": "Club Goer",
+    "look": {
+     "tags": "bright jacket, slick hair, neon wristband"
+    },
+    "regions": [
+     "lamplight_row",
+     "glass_mile"
+    ]
+   },
+   {
+    "id": "dock_worker",
+    "name": "Dock Worker",
+    "look": {
+     "tags": "orange vest, hard hat, heavy boots"
+    },
+    "regions": [
+     "gull_docks",
+     "slag_yards"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "cab_stand_safehouse",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "city_police",
+    "max": 4,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "night_cab",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "sal_corvo",
+   "n": 0,
+   "text": "You defeated Sal Corvo in the Penthouse Office of the Corvo Tower. The Night Shift is over and Lamplight Row is free."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Sal Corvo's crew brought you down in the Corvo Tower. Use Med Kits when your health is low, and step back from Tower Guards before you swing at them."
+  },
+  "text": {
+   "goal": "Defeat Sal Corvo in the Corvo Tower.",
+   "intro": [
+    "Sal Corvo owns your debt. Pay it off with dirty jobs, then defeat Sal Corvo in the Corvo Tower.",
+    "Start in Lamplight Row. Talk to Sal Corvo at the Velvet Lounge.",
+    "Every job he gives you also hands you a Ledger Page, the proof you need to open his tower."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Night Fare",
+   "tagline": "Drive a cab for a crime boss, steal faster cars, lose the police, then take him down.",
+   "tone": "Tense and gritty neon-noir, rain on glass, sirens close behind, a slow climb to a rooftop showdown.",
+   "minutes": 30,
+   "difficulty": "standard",
+   "fantasy": "You are a broke night-shift cab driver who learns the city's crime from the driver's seat and ends it.",
+   "loop": "Take a job from a contact, drive across the city, fight or flee when it turns hot, then spend the cash on guns and faster wheels.",
+   "twist": "Every job for Sal Corvo secretly hands you a Ledger Page, and those pages are what finally open his tower.",
+   "twistMechanics": "Story rewards give_item ledger_page; the Corvo Tower door has an items gate needing 4 ledger_page; Detective Hale's dialogue choice sets flag police_raid.",
+   "player": {
+    "name": "Vic Moreno",
+    "concept": "A tired cab driver deep in debt to Sal Corvo, paying it off one dirty fare at a time.",
+    "lookTags": "lean man, rumpled grey jacket, flat cap, yellow taxi badge on chest, pistol in hand",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Fists",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "found later"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later"
+    },
+    {
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, armor, med kits and the Red Comet."
+    },
+    {
+     "name": "Ledger Page",
+     "kind": "quest",
+     "purpose": "Proof of Sal's crimes; 4 open Corvo Tower."
+    },
+    {
+     "name": "Pistol",
+     "kind": "weapon",
+     "purpose": "First gun, from mission one."
+    },
+    {
+     "name": "Med Kit",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "purpose": "Permanent armor, bought at Dot's Garage."
+    },
+    {
+     "name": "Red Comet",
+     "kind": "vehicle",
+     "purpose": "Fast red sports car with a white stripe, bought at Dot's Garage."
+    },
+    {
+     "name": "Tower Keycard",
+     "kind": "key",
+     "purpose": "Opens the elevator to Sal's penthouse floor."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Sal Corvo",
+     "role": "main quest giver and final boss",
+     "concept": "Charming boss who owns your debt; secretly plans to pin his crimes on you.",
+     "region": "Lamplight Row"
+    },
+    {
+     "name": "Detective Ines Hale",
+     "role": "second giver",
+     "concept": "Worn-out cop who wants Sal's ledger and will trust you only if you bring proof.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Dot Ferraro",
+     "role": "shopkeeper",
+     "concept": "Gruff mechanic who sells guns, armor and the Red Comet; hates Sal for burning her old shop.",
+     "region": "Lamplight Row"
+    },
+    {
+     "name": "Benny Ash",
+     "role": "witness",
+     "concept": "Nervous bookkeeper who saw Sal order a killing and needs a ride to safety.",
+     "region": "Maple Heights"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Lamplight Row",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home streets: learn to drive, steal a van and shake your first wanted star.",
+     "gateIn": "",
+     "landmarks": [
+      "Cab Stand Safehouse",
+      "Velvet Lounge",
+      "Dot's Garage"
+     ]
+    },
+    {
+     "name": "Gull Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Dock Saints turf; grab cargo at Pier Nine and escape a two-star chase.",
+     "gateIn": "",
+     "landmarks": [
+      "Pier Nine",
+      "Harbor Race Start"
+     ]
+    },
+    {
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Busy downtown with heavy traffic; chase and wreck a fleeing sports car.",
+     "gateIn": "",
+     "landmarks": [
+      "Precinct Nine",
+      "Mile Armory",
+      "Corvo Tower Lobby"
+     ]
+    },
+    {
+     "name": "Maple Heights",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Quiet breather: walk Benny Ash to safety past Corvo gunmen.",
+     "gateIn": "",
+     "landmarks": [
+      "Benny's House",
+      "Maple Park"
+     ]
+    },
+    {
+     "name": "Slag Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Sealed industrial yards; blow up 3 Fuel Trucks against the clock.",
+     "gateIn": "flag benny_safe",
+     "landmarks": [
+      "Fuel Depot",
+      "Crane Row"
+     ]
+    },
+    {
+     "name": "Corvo Tower",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight floor by floor through guards to Sal's penthouse.",
+     "gateIn": "4 Ledger Pages",
+     "landmarks": [
+      "Penthouse Office"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Beat Cop",
+     "archetype": "chaser",
+     "concept": "Officer on foot who runs you down at one star.",
+     "region": "Lamplight Row"
+    },
+    {
+     "name": "Patrol Gunner",
+     "archetype": "shooter",
+     "concept": "Cop who fires from behind cruisers at two and three stars.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Corvo Bruiser",
+     "archetype": "charger",
+     "concept": "Big gang enforcer who rushes in a straight line after a shoulder-drop tell.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Shield up front at four stars; flank him or shoot after his swing.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Corvo Gunman",
+     "archetype": "shooter",
+     "concept": "Sal's shooter in a black coat who keeps distance and fires in bursts.",
+     "region": "Maple Heights"
+    },
+    {
+     "name": "Yard Marksman",
+     "archetype": "sniper",
+     "concept": "Rifleman on cranes with a red laser sight; backs away when you close in.",
+     "region": "Slag Yards"
+    },
+    {
+     "name": "Tower Guard",
+     "archetype": "guard",
+     "concept": "Holds each tower doorway and swings a baton when you step close.",
+     "region": "Corvo Tower"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Sal Corvo",
+     "title": "Owner of the Night Shift",
+     "concept": "Sal fights from his penthouse with his own crew; tests dodging, flanking shields and gunplay.",
+     "phases": [
+      "Phase 1: aimed_burst, summon Corvo Gunmen, sweep_melee with his cane.",
+      "Phase 2: fan, dash_combo, shield_phase while Corvo Bruisers guard him.",
+      "Phase 3: laser_sweep from the window lights, aimed_burst, enrage."
+     ],
+     "region": "Corvo Tower"
+    }
+   ],
+   "progression": "Missions give the Pistol, Ledger Pages and flags; cash buys Submachine Gun, Pipe Bombs, Body Armor and the Red Comet.",
+   "beats": [
+    "Steal a van near Velvet Lounge for Sal; earn the Pistol and first Ledger Page.",
+    "Grab Sal's cargo at Pier Nine, lose two stars, win the Dock Saints' trust.",
+    "Chase and wreck a rival's sports car in Glass Mile; take its briefcase.",
+    "Walk Benny Ash to Precinct Nine; Hale opens the Slag Yards.",
+    "Blow up 3 Fuel Trucks in the Slag Yards and escape; earn the Tower Keycard.",
+    "Climb Corvo Tower with 4 Ledger Pages and beat Sal in the Penthouse Office."
+   ],
+   "choice": "Give the Ledger to Detective Hale for a police raid with fewer Tower Guards, or keep it for big cash.",
+   "checklist": [
+    {
+     "text": "The player can steal other people's cars from the start.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "The city has at least five districts plus Corvo Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "Sal Corvo is the final boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "Sal Corvo",
+     "n": 3
+    },
+    {
+     "text": "Dot's Garage sells guns, armor and the Red Comet.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Districts are joined in one seamless open city.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "The player chooses to give the Ledger to Hale or keep it for cash.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Jobs from the contacts are a chain of at least six missions.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    }
+   ],
+   "designNotes": [
+    "Every job for Sal hands you a Ledger Page",
+    "Lose the police by breaking sight, or pay Dot to respray",
+    "Four Ledger Pages open the doors of Corvo Tower"
+   ],
+   "titleCard": "A rain-soaked yellow cab skids at a neon crossroads, Vic Moreno leaning out with a pistol, Corvo Tower glowing red above, sirens flashing blue behind."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Vic Moreno",
+    "lookTags": "lean man, rumpled grey jacket, flat cap, yellow taxi badge on chest, pistol in hand",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "fists",
+    "secondary": "",
+    "special": "pipe_bomb",
+    "startItems": [
+     {
+      "item": "med_kit",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "fists",
+     "name": "Fists",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 1,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "bare knuckles swing, quick grey jacket sleeve arc"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_ammo",
+     "mag": 2,
+     "lookTags": "compact black pistol, small yellow muzzle flash, brass bullet"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "smg_rounds",
+     "mag": 4,
+     "lookTags": "short dark submachine gun, long magazine, rapid orange tracers"
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "short grey steel pipe with taped ends, red fuse spark"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "beat_cop",
+     "name": "Beat Cop",
+     "archetype": "chaser",
+     "lookTags": "police officer on foot, navy uniform, peaked cap, baton, badge",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "patrol_gunner",
+     "name": "Patrol Gunner",
+     "archetype": "shooter",
+     "lookTags": "police officer, navy uniform, dark vest, aiming pistol, flashing blue light",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "corvo_bruiser",
+     "name": "Corvo Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge man, black suit, shaved head, scarred knuckles, red tie",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "police in black armour, helmet with visor, large clear riot shield, baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "corvo_gunman",
+     "name": "Corvo Gunman",
+     "archetype": "shooter",
+     "lookTags": "man in long black coat, fedora, red armband, holding pistol",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "yard_marksman",
+     "name": "Yard Marksman",
+     "archetype": "sniper",
+     "lookTags": "rifleman in orange work vest, dark balaclava, long rifle, red laser sight",
+     "toughness": 3,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.7
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "tower_guard",
+     "name": "Tower Guard",
+     "archetype": "guard",
+     "lookTags": "broad guard, charcoal suit, earpiece, gold Corvo pin, black baton",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.6
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "sal_corvo",
+     "name": "Sal Corvo",
+     "title": "Owner of the Night Shift",
+     "lookTags": "silver-haired man, cream suit, crimson shirt, gold ring, black cane, pistol",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.4
+    }
+   ],
+   "npcs": [
+    {
+     "id": "sal_corvo",
+     "name": "Sal Corvo",
+     "role": "Crime boss who owns your debt. Gives the main jobs and is",
+     "lookTags": "broad man, charcoal suit, red tie, silver cane, slicked black hair, gold ring",
+     "personality": "Charming, patient and cruel. Smiles while he threatens. Treats debt as friendship.",
+     "voice": "Slow and warm, full sentences. Calls the player 'my friend' or 'Vic'. Never raises his voice.",
+     "wants": "Wants Vic to keep running dirty jobs, so the blame lands on Vic and not on Sal.",
+     "region": "lamplight_row",
+     "at": "velvet_lounge",
+     "shop": []
+    },
+    {
+     "id": "detective_ines_hale",
+     "name": "Detective Ines Hale",
+     "role": "Worn-out cop who wants proof against Sal. Offers a police",
+     "lookTags": "tired woman, tan trench coat, badge on belt, dark ponytail, paper coffee cup",
+     "personality": "Blunt, exhausted and honest. Does not trust Vic yet, but is running out of options.",
+     "voice": "Short flat sentences. Dry. Calls the player 'Moreno'.",
+     "wants": "Wants Sal's Ledger Pages as proof so she can arrest him.",
+     "region": "glass_mile",
+     "at": "precinct_nine",
+     "shop": []
+    },
+    {
+     "id": "dot_ferraro",
+     "name": "Dot Ferraro",
+     "role": "Mechanic and gun seller. Sells guns, ammo, med kits, armor",
+     "lookTags": "stocky woman, oil-stained overalls, grey braids, welding goggles on head, wrench",
+     "personality": "Gruff and practical. Hates Sal for burning her old shop. Respects people who pay.",
+     "voice": "Grumbling and direct. Talks in prices. Calls the player 'cabbie'.",
+     "wants": "Wants Sal brought down and her customers to pay on time.",
+     "region": "lamplight_row",
+     "at": "dots_garage",
+     "shop": [
+      {
+       "item": "med_kit",
+       "price": 1
+      },
+      {
+       "item": "pistol_ammo",
+       "price": 1
+      },
+      {
+       "item": "smg_ammo",
+       "price": 2
+      },
+      {
+       "item": "submachine_gun",
+       "price": 3
+      },
+      {
+       "item": "pipe_bomb",
+       "price": 2
+      },
+      {
+       "item": "body_armor",
+       "price": 3
+      },
+      {
+       "item": "red_comet",
+       "price": 4
+      },
+      {
+       "item": "smg_rounds",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "benny_ash",
+     "name": "Benny Ash",
+     "role": "Nervous bookkeeper who saw Sal order a killing. Needs an",
+     "lookTags": "thin man, round glasses, brown cardigan, sweaty face, clutching a satchel",
+     "personality": "Scared but decent. Will do the right thing if someone stays near him.",
+     "voice": "Quick, anxious full sentences. Calls the player 'Mr. Moreno'.",
+     "wants": "Wants to reach Precinct Nine alive and tell the police what he saw.",
+     "region": "maple_heights",
+     "at": "bennys_house",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "fold of green banknotes with a paper band",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "ledger_page",
+     "name": "Ledger Page",
+     "kind": "quest",
+     "lookTags": "torn yellow accounting page with columns of ink and a red stamp",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "weapon",
+     "lookTags": "compact black semi-automatic pistol, worn grip",
+     "ref": "pistol",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "short dark submachine gun with long magazine",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "weapon",
+     "lookTags": "grey steel pipe with taped ends and a short fuse",
+     "ref": "pipe_bomb",
+     "n": 0
+    },
+    {
+     "id": "pistol_ammo",
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "lookTags": "small cardboard box of brass pistol rounds",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "smg_ammo",
+     "name": "SMG Magazine",
+     "kind": "ammo",
+     "lookTags": "long steel magazine packed with brass rounds",
+     "ref": "submachine_gun",
+     "n": 3
+    },
+    {
+     "id": "med_kit",
+     "name": "Med Kit",
+     "kind": "consumable",
+     "lookTags": "white tin box with a red cross and a strap",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "body_armor",
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "lookTags": "black ballistic vest with grey straps",
+     "ref": "body_armor",
+     "n": 0
+    },
+    {
+     "id": "red_comet",
+     "name": "Red Comet",
+     "kind": "vehicle",
+     "lookTags": "low red sports car with white racing stripe and chrome wheels",
+     "ref": "red_comet",
+     "n": 0
+    },
+    {
+     "id": "tower_keycard",
+     "name": "Tower Keycard",
+     "kind": "key",
+     "lookTags": "white plastic keycard with a gold C and a magnetic strip",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "briefcase",
+     "name": "Rival's Briefcase",
+     "kind": "quest",
+     "lookTags": "battered black leather briefcase with brass latches",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "smg_rounds",
+     "name": "Smg Rounds",
+     "kind": "ammo",
+     "lookTags": "smg rounds box",
+     "ref": "submachine_gun",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "body_armor",
+     "name": "Body Armor",
+     "desc": "Take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 1
+    },
+    {
+     "id": "street_toughness",
+     "name": "Street Toughness",
+     "desc": "Raises your maximum health.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "safehouse_main",
+     "type": "safehouse",
+     "name": "Cab Stand Safehouse",
+     "lookTags": "small brick garage with a yellow taxi sign, rolling door, warm lamp, rain-wet pavement",
+     "region": "lamplight_row",
+     "at": "cab_stand_safehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dots_garage_bay",
+     "type": "garage",
+     "name": "Dot's Garage",
+     "lookTags": "corrugated steel workshop, orange sodium lamp, oil-stained floor, tire stacks, red sports car on lift",
+     "region": "lamplight_row",
+     "at": "dots_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sign_row_start",
+     "type": "sign",
+     "name": "Row Signpost",
+     "lookTags": "battered street sign post, peeling paint, taped paper note, neon glow",
+     "region": "lamplight_row",
+     "at": "velvet_lounge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Sal Corvo waits at Velvet Lounge. Dot's Garage repairs your car and clears the wanted level.",
+     "hidden": false
+    },
+    {
+     "id": "sign_docks",
+     "type": "sign",
+     "name": "Dock Notice",
+     "lookTags": "rusted metal sign on a pier post, faded white letters, chain, wet planks",
+     "region": "gull_docks",
+     "at": "pier_nine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Pier Nine is ahead. Dock Saints watch this turf. Cops give up if you break sight and leave the search circle.",
+     "hidden": false
+    },
+    {
+     "id": "storage_cab",
+     "type": "storage",
+     "name": "Trunk Locker",
+     "lookTags": "dented grey steel locker with padlock, stencilled number, dim lamp",
+     "region": "lamplight_row",
+     "at": "cab_stand_safehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "race_gate_a",
+     "type": "race_gate",
+     "name": "Harbor Race Ring",
+     "lookTags": "glowing cyan ring on a pole frame, wet asphalt, chequered banner, containers behind",
+     "region": "gull_docks",
+     "at": "harbor_race_start",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "armory_crate",
+     "type": "chest",
+     "name": "Mile Armory Crate",
+     "lookTags": "green military crate with brass latches, stencilled lid, neon shop glow",
+     "region": "glass_mile",
+     "at": "mile_armory",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "med_kit",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_door",
+     "type": "door",
+     "name": "Corvo Tower Door",
+     "lookTags": "black glass double door, gold trim, brass Corvo plaque, rain streaks, neon reflection",
+     "region": "glass_mile",
+     "at": "corvo_tower_lobby",
+     "gate": {
+      "kind": "items",
+      "ref": "ledger_page",
+      "n": 4
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_portal",
+     "type": "portal",
+     "name": "Tower Elevator",
+     "lookTags": "brass elevator doors, glowing floor numbers, dark mirrored walls, red carpet",
+     "region": "glass_mile",
+     "at": "corvo_tower_lobby",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_keycard",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "corvo_tower",
+     "hidden": false
+    },
+    {
+     "id": "bed_benny",
+     "type": "bed",
+     "name": "Benny's Couch",
+     "lookTags": "worn green sofa with blanket, small lamp, cluttered side table",
+     "region": "maple_heights",
+     "at": "bennys_house",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_truck_a",
+     "type": "breakable",
+     "name": "Fuel Truck A",
+     "lookTags": "rust-red tanker truck, hazard stripes, steam, dented tank",
+     "region": "slag_yards",
+     "at": "fuel_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_truck_b",
+     "type": "breakable",
+     "name": "Fuel Truck B",
+     "lookTags": "rust-red tanker truck, hazard stripes, steam, dented tank",
+     "region": "slag_yards",
+     "at": "fuel_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_truck_c",
+     "type": "breakable",
+     "name": "Fuel Truck C",
+     "lookTags": "rust-red tanker truck, hazard stripes, steam, dented tank",
+     "region": "slag_yards",
+     "at": "fuel_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "lamplight_row",
+     "name": "Lamplight Row",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "cab_stand_safehouse"
+      },
+      {
+       "beat": "npc",
+       "ref": "sal_corvo"
+      },
+      {
+       "beat": "shop",
+       "ref": "dot_ferraro"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dots_garage"
+      },
+      {
+       "beat": "landmark",
+       "ref": "velvet_lounge"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "cab_stand_safehouse",
+       "name": "Cab Stand Safehouse",
+       "tags": "small brick taxi office, yellow cab sign, rain-wet awning, parked yellow cab",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "velvet_lounge",
+       "name": "Velvet Lounge",
+       "tags": "narrow nightclub, red neon sign, velvet rope, black double door",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "dots_garage",
+       "name": "Dot's Garage",
+       "tags": "corrugated steel garage, oil stains, tire stacks, orange work lamp",
+       "poi": "garage",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "gull_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "maple_heights",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Lamplight Row: Sal Corvo waits at Velvet Lounge with your first job."
+    },
+    {
+     "id": "gull_docks",
+     "name": "Gull Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pier_nine"
+      },
+      {
+       "beat": "landmark",
+       "ref": "harbor_race_start"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pier_nine",
+       "name": "Pier Nine",
+       "tags": "wooden pier, stacked shipping containers, swinging lamp, cargo crates",
+       "poi": "dock"
+      },
+      {
+       "id": "harbor_race_start",
+       "name": "Harbor Race Start",
+       "tags": "painted start line, checkered banner, floodlights, waterfront road",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lamplight_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Gull Docks: Patrol Gunners guard the cargo at Pier Nine."
+    },
+    {
+     "id": "glass_mile",
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "detective_ines_hale"
+      },
+      {
+       "beat": "landmark",
+       "ref": "precinct_nine"
+      },
+      {
+       "beat": "shop",
+       "ref": "dot_ferraro"
+      },
+      {
+       "beat": "landmark",
+       "ref": "mile_armory"
+      },
+      {
+       "beat": "landmark",
+       "ref": "corvo_tower_lobby"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "precinct_nine",
+       "name": "Precinct Nine",
+       "tags": "grey stone police station, blue lamps, parked cruisers, steps",
+       "poi": "station",
+       "interior": true
+      },
+      {
+       "id": "mile_armory",
+       "name": "Mile Armory",
+       "tags": "barred gun shop, green neon sign, steel shutters, glass counter",
+       "poi": "armory",
+       "interior": true
+      },
+      {
+       "id": "corvo_tower_lobby",
+       "name": "Corvo Tower Lobby",
+       "tags": "black glass skyscraper base, gold doors, marble lobby, red neon C",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lamplight_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gull_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "maple_heights",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "slag_yards",
+       "gate": {
+        "kind": "flag",
+        "ref": "benny_safe",
+        "n": 1
+       }
+      },
+      {
+       "to": "corvo_tower",
+       "gate": {
+        "kind": "items",
+        "ref": "ledger_page",
+        "n": 4
+       }
+      }
+     ],
+     "intro": "Glass Mile: Riot Officers and Corvo Bruisers patrol the busy streets."
+    },
+    {
+     "id": "maple_heights",
+     "name": "Maple Heights",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "benny_ash"
+      },
+      {
+       "beat": "landmark",
+       "ref": "bennys_house"
+      },
+      {
+       "beat": "landmark",
+       "ref": "maple_park"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "bennys_house",
+       "name": "Benny's House",
+       "tags": "small white house, drawn curtains, picket fence, dim porch light",
+       "poi": "clinic",
+       "interior": false
+      },
+      {
+       "id": "maple_park",
+       "name": "Maple Park",
+       "tags": "quiet park, maple trees, wet benches, iron lamp posts",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lamplight_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Maple Heights: Benny Ash is hiding here. Corvo Gunmen are looking for him."
+    },
+    {
+     "id": "slag_yards",
+     "name": "Slag Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "fuel_depot"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_row"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "fuel_depot",
+       "name": "Fuel Depot",
+       "tags": "fenced yard, rusty fuel tanks, parked tanker trucks, orange lamps"
+      },
+      {
+       "id": "crane_row",
+       "name": "Crane Row",
+       "tags": "line of tall rusted cranes, steel gantries, red warning lights",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Slag Yards: Yard Marksmen watch from the cranes. Blow up the Fuel Trucks."
+    },
+    {
+     "id": "corvo_tower",
+     "name": "Corvo Tower",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "penthouse_office"
+      },
+      {
+       "beat": "boss",
+       "ref": "sal_corvo"
+      }
+     ],
+     "boss": "sal_corvo",
+     "landmarks": [
+      {
+       "id": "penthouse_office",
+       "name": "Penthouse Office",
+       "tags": "top floor office, floor-to-ceiling windows, dark wood desk, city lights"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Corvo Tower: Tower Guards hold each floor. Sal Corvo waits at the top."
+    }
+   ],
+   "start": "lamplight_row",
+   "quests": [],
+   "rules": [
+    {
+     "id": "ledger_page_from_job",
+     "on": "quest_done",
+     "ref": "m1_wheels_for_sal",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "ledger_page",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Sal's driver slip hid a Ledger Page. You have 1 of 4."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "chose_hale_raid",
+     "on": "flag_set",
+     "ref": "chose_give_hale",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "police_raid",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "take_item",
+       "ref": "ledger_page",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Hale takes the Ledger. Police raid Corvo Tower."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "chose_keep_cash",
+     "on": "flag_set",
+     "ref": "chose_keep_ledger",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 4,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_wanted",
+       "ref": "",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You keep the Ledger and take Sal's cash. Hale is watching you."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "tower_boss_enrage",
+     "on": "boss_phase",
+     "ref": "sal_corvo",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Sal is enraged. Dodge the window lasers and shoot him."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "tower_entry_warning",
+     "on": "enter_region",
+     "ref": "corvo_tower",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Beat the Tower Guards and climb to the Penthouse Office."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "sal_corvo",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "sal_corvo_talk",
+     "npc": "sal_corvo",
+     "starts": [
+      {
+       "node": "sal_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_wreck_the_comet",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "sal_m3",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m2_pier_nine_cargo",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "sal_m2",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_wheels_for_sal",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "sal_m1_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_wheels_for_sal",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "sal_m1",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "sal_m1",
+       "who": "sal_corvo",
+       "text": "Steal the Delivery Van and drive it to Dot's Garage in Lamplight Row. You get cash and a Pistol. It all goes on your debt, my friend.",
+       "emote": "smug",
+       "next": "sal_m1b",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_m1b",
+       "who": "sal_corvo",
+       "text": "Don't get caught, Vic. Police remember faces, and so do I.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_m1_repeat",
+       "who": "sal_corvo",
+       "text": "Steal the Delivery Van and drive it to Dot's Garage in Lamplight Row. Then lose the police.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_m2",
+       "who": "sal_corvo",
+       "text": "Reach the Pier Nine at the Gull Docks and grab my cargo. The Dock Saints won't like it. You get cash and a Ledger Page to hold for me.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_m3",
+       "who": "sal_corvo",
+       "text": "Reach the Mile Armory in the Glass Mile. A rival drives a fast red car there. Wreck it and bring me his briefcase. You get cash and another Ledger Page.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "sal_done",
+       "who": "sal_corvo",
+       "text": "You have done well, Vic. Your debt shrinks every night. Go see Detective Hale in the Glass Mile if you want work, you only need to stay out of trouble.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "hale_talk",
+     "npc": "detective_ines_hale",
+     "starts": [
+      {
+       "node": "hale_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "police_raid",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hale_m6",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m5_burn_fuel_trucks",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hale_m5",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_benny_to_precinct",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hale_m4_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_benny_to_precinct",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "hale_m4",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "hale_m4",
+       "who": "detective_ines_hale",
+       "text": "Talk to Benny Ash at Benny's House in Maple Heights. He saw Sal order a killing. Bring him here alive and I owe you.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_m4_repeat",
+       "who": "detective_ines_hale",
+       "text": "Talk to Benny Ash at Benny's House, then walk him to Precinct Nine. Watch for Corvo Gunmen.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_m5",
+       "who": "detective_ines_hale",
+       "text": "Reach the Fuel Depot in the Slag Yards and blow up 3 Fuel Trucks. It cuts Sal's money. You get cash and the Tower Keycard.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_m6",
+       "who": "detective_ines_hale",
+       "text": "Reach the Precinct Nine in the Glass Mile and talk to me. I need Sal's Ledger. You get my help at the Tower.",
+       "emote": "neutral",
+       "next": "hale_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_choice",
+       "who": "detective_ines_hale",
+       "text": "So, Moreno. What do you do with the Ledger?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give the Ledger to Hale (police raid, fewer Tower Guards)",
+         "next": "hale_give",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "police_raid",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "chose_give_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep the Ledger (big cash, full Tower defense)",
+         "next": "hale_keep",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_ledger",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "cash",
+           "n": 300,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "hale_give",
+       "who": "detective_ines_hale",
+       "text": "Good. Reach the Corvo Tower. My officers hit it at the same time, so there are fewer Tower Guards.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_keep",
+       "who": "detective_ines_hale",
+       "text": "Your call. Reach the Corvo Tower. You go in alone, so expect every Tower Guard.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "hale_after",
+       "who": "detective_ines_hale",
+       "text": "Reach the Corvo Tower. My officers are in place. Bring Sal down.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "dot_talk",
+     "npc": "dot_ferraro",
+     "starts": [
+      {
+       "node": "dot_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "side_dots_grudge",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "dot_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "dot_first",
+       "who": "dot_ferraro",
+       "text": "Defeat 3 Corvo Bruisers in the Corvo Tower. Sal burned my shop. I pay you cash for it.",
+       "emote": "angry",
+       "next": "dot_shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "dot_shop",
+       "who": "dot_ferraro",
+       "text": "I sell Med Kits to heal you. Pistol Rounds and SMG Magazines are ammo. Submachine Gun and Pipe Bomb are new weapons. Smg Rounds refill it.",
+       "emote": "neutral",
+       "next": "dot_shop2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "dot_shop2",
+       "who": "dot_ferraro",
+       "text": "Body Armor makes you tougher. The Red Comet is the fastest car in town. Pay in cash, cabbie.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "dot_repeat",
+       "who": "dot_ferraro",
+       "text": "Defeat 3 Corvo Bruisers in the Corvo Tower, then come back. Need guns, armor or the Red Comet? Cash only.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "benny_talk",
+     "npc": "benny_ash",
+     "starts": [
+      {
+       "node": "benny_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_benny_to_precinct",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "benny_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "benny_first",
+       "who": "benny_ash",
+       "text": "Mr. Moreno, take me to Precinct Nine in the Glass Mile. I saw Sal order a killing and his gunmen are hunting me.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "benny_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "benny_repeat",
+       "who": "benny_ash",
+       "text": "Take Benny Ash to Precinct Nine in the Glass Mile. Please stay close to me, Mr. Moreno.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "sal_corvo",
+     "intro": "Vic, you drove my fares and carried my pages. Now you die in my office. Nothing personal.",
+     "defeat": "The shield is gone and I'm done. The pages are out. The police have what they need.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My gunmen shoot in bursts. Keep moving sideways and the shots miss you.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "corvo_gunman"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My cane swings wide when I get close. Step back out of range, then hit me.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "corvo_bruiser"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The window lights sweep the floor. Watch the beam and run the other way.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "lamplight_row",
+     "enemies": [
+      {
+       "enemy": "beat_cop",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "corvo_gunman",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "gull_docks",
+     "enemies": [
+      {
+       "enemy": "patrol_gunner",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "beat_cop",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "corvo_bruiser",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glass_mile",
+     "enemies": [
+      {
+       "enemy": "corvo_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_gunner",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "beat_cop",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "maple_heights",
+     "enemies": [
+      {
+       "enemy": "corvo_gunman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "corvo_bruiser",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "slag_yards",
+     "enemies": [
+      {
+       "enemy": "yard_marksman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "corvo_gunman",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "corvo_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 5,
+     "waveSeconds": 35
+    },
+    {
+     "region": "corvo_tower",
+     "enemies": [
+      {
+       "enemy": "tower_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "corvo_gunman",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "corvo_bruiser",
+       "weight": 1.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Sal Corvo in the Corvo Tower.",
+   "tagline": "Drive a cab for a crime boss, steal getaway cars, lose the police, then take him down.",
+   "synopsis": "You are Vic Moreno, a broke cab driver who owes Sal Corvo more than you can pay. Take his dirty jobs across the city, steal cars, escape the police and collect Ledger Pages as proof of his crimes. Then climb the Corvo Tower and defeat Sal Corvo in his penthouse.",
+   "intro": [
+    "Sal Corvo owns your debt. Pay it off with dirty jobs, then defeat Sal Corvo in the Corvo Tower.",
+    "Start in Lamplight Row. Talk to Sal Corvo at the Velvet Lounge.",
+    "Every job he gives you also hands you a Ledger Page, the proof you need to open his tower."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, armor, Med Kits and the Red Comet at Dot's Garage. Earned from jobs."
+    },
+    {
+     "id": "ledger_page",
+     "desc": "Proof of Sal Corvo's crimes. Bring 4 to open the Corvo Tower door."
+    },
+    {
+     "id": "pistol",
+     "desc": "Your first gun. Fires at enemies from a distance. Found in your first mission."
+    },
+    {
+     "id": "submachine_gun",
+     "desc": "Fires fast bursts at close and medium range. Buy it at Dot's Garage."
+    },
+    {
+     "id": "pipe_bomb",
+     "desc": "Throw it at a group of enemies or a Fuel Truck to blow them up."
+    },
+    {
+     "id": "pistol_ammo",
+     "desc": "Pistol Rounds. Reload the Pistol. Buy them at Dot's Garage."
+    },
+    {
+     "id": "smg_ammo",
+     "desc": "SMG Magazine. Reload the Submachine Gun. Buy it at Dot's Garage."
+    },
+    {
+     "id": "med_kit",
+     "desc": "Restores your health. Use it when your health is low during a fight."
+    },
+    {
+     "id": "body_armor",
+     "desc": "Permanent armor that lowers damage you take. Bought at Dot's Garage."
+    },
+    {
+     "id": "red_comet",
+     "desc": "Fast red sports car with a white stripe. Bought at Dot's Garage for quick getaways."
+    },
+    {
+     "id": "tower_keycard",
+     "desc": "Opens the elevator to Sal Corvo's penthouse floor in the Corvo Tower."
+    },
+    {
+     "id": "briefcase",
+     "desc": "Rival's Briefcase. Deliver it to Sal Corvo at the Velvet Lounge to prove the job is done."
+    },
+    {
+     "id": "smg_rounds",
+     "desc": "Extra rounds for the Submachine Gun. Buy them at Dot's Garage."
+    }
+   ],
+   "winText": "You defeated Sal Corvo in the Penthouse Office of the Corvo Tower. The Night Shift is over and Lamplight Row is free.",
+   "loseText": "Sal Corvo's crew brought you down in the Corvo Tower. Use Med Kits when your health is low, and step back from Tower Guards before you swing at them.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "lamplight_row",
+     "palette": "moonlit_town"
+    },
+    {
+     "region": "gull_docks",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "glass_mile",
+     "palette": "neon_night"
+    },
+    {
+     "region": "maple_heights",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "slag_yards",
+     "palette": "rust_works"
+    },
+    {
+     "region": "corvo_tower",
+     "palette": "royal_hall"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "cab_stand_safehouse",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "law": "city_police",
+    "maxStars": 4,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "night_cab",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Night Cab",
+      "kind": "car"
+     },
+     {
+      "name": "City Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Red Comet",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Delivery Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Police Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Street Scooter",
+      "kind": "bike"
+     },
+     {
+      "name": "Harbor Launch",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Corvo Crew",
+      "kind": "gang"
+     },
+     {
+      "name": "Dock Saints",
+      "kind": "gang"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "lamplight_row",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 3,
+      "peds": 3,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "gull_docks",
+      "style": "harbor",
+      "density": 2,
+      "traffic": 2,
+      "peds": 2,
+      "water": "coast",
+      "safe": false,
+      "turf": "dock_saints"
+     },
+     {
+      "region": "glass_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": "corvo_crew"
+     },
+     {
+      "region": "maple_heights",
+      "style": "residential",
+      "density": 2,
+      "traffic": 2,
+      "peds": 2,
+      "water": "lake",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "slag_yards",
+      "style": "industrial",
+      "density": 3,
+      "traffic": 2,
+      "peds": 1,
+      "water": "river",
+      "safe": false,
+      "turf": "corvo_crew"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "cab_stand_safehouse",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "velvet_lounge",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "dots_garage",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "landmark": "pier_nine",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "harbor_race_start",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "precinct_nine",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "landmark": "mile_armory",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "landmark": "corvo_tower_lobby",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "bennys_house",
+      "poi": "clinic",
+      "interior": false
+     },
+     {
+      "landmark": "maple_park",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "fuel_depot",
+      "poi": "",
+      "interior": false
+     },
+     {
+      "landmark": "crane_row",
+      "poi": "tower",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "night_cab",
+      "name": "Night Cab",
+      "kind": "car",
+      "lookTags": "yellow sedan taxi, dented hood, cracked roof light",
+      "speed": 2,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "lamplight_row",
+       "glass_mile",
+       "maple_heights"
+      ]
+     },
+     {
+      "id": "city_sedan",
+      "name": "City Sedan",
+      "kind": "car",
+      "lookTags": "dark blue four-door, mud on the doors, one dim headlight",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "red_comet",
+      "name": "Red Comet",
+      "kind": "fast_car",
+      "lookTags": "low red sports car with a white stripe, tinted glass",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 4,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "delivery_van",
+      "name": "Delivery Van",
+      "kind": "heavy",
+      "lookTags": "white box van, rusted bumper, faded crate logo",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 5,
+      "traffic": 2,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "lamplight_row",
+       "gull_docks",
+       "slag_yards"
+      ]
+     },
+     {
+      "id": "police_cruiser",
+      "name": "Police Cruiser",
+      "kind": "car",
+      "lookTags": "black and white sedan, blue and red light bar, push bar",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "street_scooter",
+      "name": "Street Scooter",
+      "kind": "bike",
+      "lookTags": "mint green scooter, small seat, rear delivery box",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 3,
+      "price": 1,
+      "siren": false,
+      "regions": [
+       "lamplight_row",
+       "glass_mile",
+       "maple_heights"
+      ]
+     },
+     {
+      "id": "harbor_launch",
+      "name": "Harbor Launch",
+      "kind": "boat",
+      "lookTags": "grey motor boat, open deck, rope coil at the bow",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 3,
+      "siren": false,
+      "regions": [
+       "gull_docks",
+       "maple_heights",
+       "slag_yards"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "city_police",
+      "name": "City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "beat_cop",
+       "patrol_gunner",
+       "riot_officer"
+      ],
+      "vehicles": [
+       "police_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "detective_ines_hale"
+      ],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "beat_cop",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "beat_cop",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "patrol_gunner",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_officer",
+        "vehicle": "police_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "corvo_crew",
+      "name": "Corvo Crew",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "corvo_gunman",
+       "corvo_bruiser",
+       "yard_marksman",
+       "tower_guard"
+      ],
+      "vehicles": [
+       "city_sedan",
+       "delivery_van"
+      ],
+      "turf": [
+       "glass_mile",
+       "slag_yards"
+      ],
+      "rivals": [
+       "dock_saints"
+      ],
+      "allies": [
+       "sal_corvo"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "dock_saints",
+      "name": "Dock Saints",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "corvo_gunman",
+       "corvo_bruiser"
+      ],
+      "vehicles": [
+       "city_sedan",
+       "harbor_launch"
+      ],
+      "turf": [
+       "gull_docks"
+      ],
+      "rivals": [
+       "corvo_crew"
+      ],
+      "allies": [],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "night_commuter",
+      "name": "Night Commuter",
+      "lookTags": "rain coat, folded umbrella, briefcase",
+      "regions": []
+     },
+     {
+      "id": "club_goer",
+      "name": "Club Goer",
+      "lookTags": "bright jacket, slick hair, neon wristband",
+      "regions": [
+       "lamplight_row",
+       "glass_mile"
+      ]
+     },
+     {
+      "id": "dock_worker",
+      "name": "Dock Worker",
+      "lookTags": "orange vest, hard hat, heavy boots",
+      "regions": [
+       "gull_docks",
+       "slag_yards"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "pistol_ammo",
+      "mag": 2
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "smg_rounds",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "m1_wheels_for_sal",
+      "title": "Steal a Van for Sal",
+      "desc": "Steal the Delivery Van near Velvet Lounge and drive it to Dot's Garage. Sal pays you, gives you a Pistol and slips you a Ledger Page.",
+      "kind": "story",
+      "giver": "sal_corvo",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "corvo_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Delivery Van at Velvet Lounge",
+        "type": "steal",
+        "ref": "delivery_van",
+        "to": "dots_garage",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "delivery_van",
+         "n": 1,
+         "at": "velvet_lounge",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Beat Cop near Dot's Garage",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "ledger_page",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m2_pier_nine_cargo",
+      "title": "Grab the Cargo at Pier Nine",
+      "desc": "Take Sal's cargo van at Pier Nine in Gull Docks and bring it to Dot's Garage. Lose the police and the Dock Saints will respect you. You get a Ledger Page.",
+      "kind": "story",
+      "giver": "sal_corvo",
+      "at": "",
+      "requires": [
+       "m1_wheels_for_sal"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "dock_saints",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Pier Nine in Gull Docks",
+        "type": "reach",
+        "ref": "pier_nine",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Steal the Cargo Van at Pier Nine",
+        "type": "steal",
+        "ref": "delivery_van",
+        "to": "dots_garage",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "delivery_van",
+         "n": 1,
+         "at": "pier_nine",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Patrol Gunners",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "ledger_page",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m3_wreck_the_comet",
+      "title": "Wreck the Rival Sports Car",
+      "desc": "Chase a rival's sports car from Glass Mile and wreck it before it reaches Pier Nine. Take the briefcase for Sal and get a Ledger Page.",
+      "kind": "story",
+      "giver": "sal_corvo",
+      "at": "",
+      "requires": [
+       "m2_pier_nine_cargo"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "corvo_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Mile Armory in Glass Mile",
+        "type": "reach",
+        "ref": "mile_armory",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Wreck the Rival Sports Car before Pier Nine",
+        "type": "chase",
+        "ref": "red_comet",
+        "to": "pier_nine",
+        "n": 1,
+        "timer": 0,
+        "fail": "target_escapes",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "red_comet",
+         "n": 1,
+         "at": "mile_armory",
+         "text": "corvo_gunman"
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Briefcase to Sal at Velvet Lounge",
+        "type": "deliver",
+        "ref": "ledger_page",
+        "to": "sal_corvo",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "ledger_page",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "ledger_page",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m4_benny_to_precinct",
+      "title": "Walk Benny Ash to Precinct Nine",
+      "desc": "Benny Ash saw Sal order a killing. Take him from Benny's House in Maple Heights to Detective Hale at Precinct Nine in Glass Mile. This opens the Slag Yards.",
+      "kind": "story",
+      "giver": "detective_ines_hale",
+      "at": "",
+      "requires": [
+       "m3_wreck_the_comet"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "city_police",
+        "n": 2
+       },
+       {
+        "faction": "corvo_crew",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Benny Ash at Benny's House",
+        "type": "talk",
+        "ref": "benny_ash",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "corvo_gunman",
+         "n": 3,
+         "at": "maple_park",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Take Benny Ash to Precinct Nine",
+        "type": "escort",
+        "ref": "benny_ash",
+        "to": "precinct_nine",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "benny_ash",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Detective Hale at Precinct Nine",
+        "type": "talk",
+        "ref": "detective_ines_hale",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "set_flag",
+          "ref": "benny_safe",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "ledger_page",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m5_burn_fuel_trucks",
+      "title": "Blow Up 3 Fuel Trucks",
+      "desc": "Destroy 3 Fuel Trucks at the Fuel Depot in the Slag Yards, then lose the police. You get the Tower Keycard.",
+      "kind": "story",
+      "giver": "detective_ines_hale",
+      "at": "",
+      "requires": [
+       "m4_benny_to_precinct"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "corvo_crew",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Fuel Depot in the Slag Yards",
+        "type": "reach",
+        "ref": "fuel_depot",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "yard_marksman",
+         "n": 2,
+         "at": "crane_row",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Destroy 3 Fuel Trucks at the Fuel Depot",
+        "type": "destroy",
+        "ref": "fuel_truck",
+        "to": "",
+        "n": 3,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 3,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "tower_keycard",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m6_hale_choice",
+      "title": "Decide What to Do With the Ledger",
+      "desc": "Talk to Detective Hale at Precinct Nine and choose: give her the Ledger for a police raid, or keep it. Your choice changes the Corvo Tower fight.",
+      "kind": "story",
+      "giver": "detective_ines_hale",
+      "at": "",
+      "requires": [
+       "m5_burn_fuel_trucks"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "city_police",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Precinct Nine in Glass Mile",
+        "type": "reach",
+        "ref": "precinct_nine",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Choose: Give the Ledger to Hale",
+        "type": "talk",
+        "ref": "detective_ines_hale",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Reach Corvo Tower Lobby in Glass Mile",
+        "type": "reach",
+        "ref": "corvo_tower",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "ledger_page",
+        "n": 1
+       },
+       {
+        "do": "set_flag",
+        "ref": "tower_ready",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "finale_bring_down_sal",
+      "title": "Bring Down Sal Corvo",
+      "desc": "Climb Corvo Tower with 4 Ledger Pages and defeat Sal Corvo in the Penthouse Office. This ends his hold on the city.",
+      "kind": "finale",
+      "giver": "",
+      "at": "corvo_tower_lobby",
+      "requires": [
+       "m6_hale_choice"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "city_police",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Penthouse Office in Corvo Tower",
+        "type": "reach",
+        "ref": "penthouse_office",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Sal Corvo in the Penthouse Office",
+        "type": "defeat",
+        "ref": "sal_corvo",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "act_harbor_sprint",
+      "title": "Harbor Sprint",
+      "desc": "Race the Red Comet from Harbor Race Start through 6 checkpoints to Pier Nine before time runs out. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "harbor_race_start",
+      "requires": [
+       "m1_wheels_for_sal"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race from Harbor Race Start to Pier Nine",
+        "type": "race",
+        "ref": "harbor_race_start",
+        "to": "pier_nine",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "red_comet",
+         "n": 1,
+         "at": "harbor_race_start",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "act_night_fare",
+      "title": "Night Fare Run",
+      "desc": "Drive the Night Cab from Cab Stand Safehouse to Mile Armory before time runs out. Pays cash every run.",
+      "kind": "activity",
+      "giver": "",
+      "at": "cab_stand_safehouse",
+      "requires": [
+       "m1_wheels_for_sal"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Drive the Night Cab to Mile Armory",
+        "type": "drive",
+        "ref": "car",
+        "to": "mile_armory",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "night_cab",
+         "n": 1,
+         "at": "cab_stand_safehouse",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "act_crew_turf",
+      "title": "Corvo Turf Fight",
+      "desc": "Defeat 4 Corvo Gunmen in Maple Heights. Pays cash and the city police take notice.",
+      "kind": "activity",
+      "giver": "",
+      "at": "maple_park",
+      "requires": [
+       "m1_wheels_for_sal"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "corvo_crew",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Corvo Gunmen at Maple Park",
+        "type": "defeat",
+        "ref": "corvo_gunman",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "corvo_gunman",
+         "n": 4,
+         "at": "maple_park",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "side_dots_grudge",
+      "title": "Dot's Grudge",
+      "desc": "Defeat 3 Corvo Bruisers near Mile Armory for Dot Ferraro. She sells you better guns at her garage and gives you a Med Kit.",
+      "kind": "side",
+      "giver": "dot_ferraro",
+      "at": "",
+      "requires": [
+       "m1_wheels_for_sal"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "corvo_crew",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 3 Corvo Bruisers at Mile Armory",
+        "type": "defeat",
+        "ref": "corvo_bruiser",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "corvo_bruiser",
+         "n": 3,
+         "at": "mile_armory",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Dot Ferraro at Dot's Garage",
+        "type": "talk",
+        "ref": "dot_ferraro",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "med_kit",
+        "n": 2
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 7,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "clean: objects removed: tower_door",
+    "seed: another world seed (9153)",
+    "simplify: mission m2_pier_nine_cargo stage 3: escape stage dropped",
+    "soften: mission m3_wreck_the_comet stage 2: no timer and no fail conditions",
+    "simplify: mission m3_wreck_the_comet stage 2: chase became a drive to pier_nine",
+    "simplify: mission m5_burn_fuel_trucks stage 3: escape stage dropped"
+   ],
+   "codes": [
+    "ref.npc_elsewhere",
+    "flag.unused",
+    "item.unobtainable",
+    "world.count_short",
+    "playtest.open_mission_stuck",
+    "playtest.open_mission_failed"
+   ],
+   "runs": [
+    "first: 12.4s, playtests softlock/lost/softlock/won/won/won/won, fail: world.count_short The door lamplight_row_door_o2 in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none  | world.count_short The door tower_door in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none can be held | world.count_short The exit of lamplight_row to corvo_tower in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play,",
+    "clean: 7.4s, playtests softlock/lost/lost/won/softlock/won/won, fail: world.count_short The door lamplight_row_door_o2 in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none  | world.count_short The exit of lamplight_row to corvo_tower in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, | playtest.open_mission_stuck Mission \"Steal a Van for Sal\" (m1_wheels_for_sal, story, seed 1234) is stuck at Lamplight Row (open at x 114.1, y 57) on m1_wheels_for_sal s",
+    "seed: 8.9s, playtests won/softlock/won/won/won/won/won, fail: world.count_short The door lamplight_row_door_o2 in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none  | world.count_short The exit of lamplight_row to corvo_tower in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, | playtest.open_mission_stuck Mission \"Grab the Cargo at Pier Nine\" (m2_pier_nine_cargo, story, seed 9153) is stuck at Gull Docks (open at x 182.1, y 211.5) on m2_pier_ni",
+    "simplify: 10.8s, playtests won/won/lost/won/won/won/won, fail: world.count_short The door lamplight_row_door_o2 in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none  | world.count_short The exit of lamplight_row to corvo_tower in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, | playtest.open_mission_failed Mission \"Wreck the Rival Sports Car\" (m3_wreck_the_comet, story, seed 9153) failed even after a retry, at Gull Docks (open at x 131.8, y 234",
+    "soften: 10s, playtests won/won/softlock/won/won/won/won, fail: world.count_short The door lamplight_row_door_o2 in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none  | world.count_short The exit of lamplight_row to corvo_tower in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, | playtest.open_mission_stuck Mission \"Wreck the Rival Sports Car\" (m3_wreck_the_comet, story, seed 9153) is stuck at Gull Docks (open at x 125.8, y 206.7) on m3_wreck_th",
+    "simplify: 7.5s, playtests won/won/won/won/softlock/won/won, fail: world.count_short The door lamplight_row_door_o2 in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none  | world.count_short The exit of lamplight_row to corvo_tower in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, | playtest.open_mission_stuck Mission \"Blow Up 3 Fuel Trucks\" (m5_burn_fuel_trucks, story, seed 9153) is stuck at Maple Heights (open at x 43.7, y 87.5) on m5_burn_fuel_t",
+    "simplify: 4.1s, playtests won/won/won/won/won/won/won, fail: world.count_short The door lamplight_row_door_o2 in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none  | world.count_short The exit of lamplight_row to corvo_tower in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play,"
+   ],
+   "steps": [
+    "clean",
+    "seed",
+    "simplify",
+    "soften",
+    "simplify",
+    "simplify"
+   ],
+   "cut": [
+    "objects removed: tower_door",
+    "mission m2_pier_nine_cargo stage 3: escape stage dropped",
+    "mission m3_wreck_the_comet stage 2: no timer and no fail conditions",
+    "mission m3_wreck_the_comet stage 2: chase became a drive to pier_nine",
+    "mission m5_burn_fuel_trucks stage 3: escape stage dropped"
+   ],
+   "authoredRegions": 6
+  },
+  "issues": [
+   "world.count_short regions[0]: The door lamplight_row_door_o2 in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none can be held when the player gets there.",
+   "world.count_short regions[0]: The exit of lamplight_row to corvo_tower in lamplight_row needs 4 × ledger_page; the built world places 0 and the spec gives 7 more in play, but none can be held when the player gets there."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "text repair skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[2].stages[2].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Sal Corvo in the Corvo Tower.",
+     "firstStep": "Talk to Sal Corvo at the Velvet Lounge in Lamplight Row, then steal the Delivery Van and drive it to Dot's Garage.",
+     "where": "Velvet Lounge",
+     "confusing": "The screens say you must pay off your debt with jobs and also get Ledger Pages to open the tower, but do not explain how many jobs or pages are needed, or whether the Corvo Tower is reached by a separate route after Sal gives you a Ledger Page."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "seconds": 161,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 9068,
+   "tokensOut": 833,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 38.9,
+   "stop": "end_turn",
+   "tokensIn": 30560,
+   "tokensOut": 4112,
+   "cachedIn": 25975,
+   "cacheWrite": 4045,
+   "images": 0,
+   "usd": 0.1098
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 30543,
+   "tokensOut": 460,
+   "cachedIn": 23178,
+   "cacheWrite": 4045,
+   "images": 0,
+   "usd": 0.0473
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.2,
+   "stop": "end_turn",
+   "tokensIn": 14953,
+   "tokensOut": 1027,
+   "cachedIn": 11806,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0355
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.2,
+   "stop": "end_turn",
+   "tokensIn": 14593,
+   "tokensOut": 1307,
+   "cachedIn": 10692,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0219
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.1,
+   "stop": "end_turn",
+   "tokensIn": 33909,
+   "tokensOut": 1762,
+   "cachedIn": 25514,
+   "cacheWrite": 4045,
+   "images": 0,
+   "usd": 0.039
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.3,
+   "stop": "end_turn",
+   "tokensIn": 32647,
+   "tokensOut": 1788,
+   "cachedIn": 24253,
+   "cacheWrite": 4045,
+   "images": 0,
+   "usd": 0.0391
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.4,
+   "stop": "end_turn",
+   "tokensIn": 32898,
+   "tokensOut": 1923,
+   "cachedIn": 24493,
+   "cacheWrite": 4045,
+   "images": 0,
+   "usd": 0.0405
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.8,
+   "stop": "end_turn",
+   "tokensIn": 33271,
+   "tokensOut": 2463,
+   "cachedIn": 24839,
+   "cacheWrite": 4045,
+   "images": 0,
+   "usd": 0.046
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.9,
+   "stop": "end_turn",
+   "tokensIn": 20558,
+   "tokensOut": 1509,
+   "cachedIn": 14938,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0278
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 26,
+   "stop": "end_turn",
+   "tokensIn": 25729,
+   "tokensOut": 5021,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0635
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 32981,
+   "tokensOut": 769,
+   "cachedIn": 24546,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.027
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 20780,
+   "tokensOut": 2207,
+   "cachedIn": 11537,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0021
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "end_turn",
+   "tokensIn": 16064,
+   "tokensOut": 3741,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0034
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.8,
+   "stop": "end_turn",
+   "tokensIn": 24163,
+   "tokensOut": 2878,
+   "cachedIn": 15037,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0485
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 881,
+   "tokensOut": 191,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 46793,
+   "tokensOut": 6972,
+   "cachedIn": 21149,
+   "cacheWrite": 0,
+   "usd": 0.0062,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 76056,
+   "tokensOut": 5599,
+   "cachedIn": 60959,
+   "cacheWrite": 8090,
+   "usd": 0.1926,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 250749,
+   "tokensOut": 19420,
+   "cachedIn": 184413,
+   "cacheWrite": 16180,
+   "usd": 0.3533,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (blocking errors; world.count_short, world.count_short)"
+ ],
+ "usd": 0.5523,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4389,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4389,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 43275,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 43276,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 48525,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 77414,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 77414,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 77414,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 94344,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 94344,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 95811,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 96702,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 109611,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 117408,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 126874,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 138148,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 148566,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 156493,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  }
+ ]
+}

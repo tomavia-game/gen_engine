@@ -1,0 +1,65 @@
+{
+ "job": "suburbs_tex_roof",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_suburbs_roof",
+   "kind": "texture",
+   "name": "Suburbs Roof",
+   "tags": [
+    "suburbs",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "brown",
+    "shingles",
+    "neat",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for suburbs: brown roof shingles in neat overlapping rows.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 1,
+   "colors": [
+    "#995735",
+    "#683a24",
+    "#ba7348",
+    "#3d2215",
+    "#d79565"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_roof#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:12.612Z"
+}

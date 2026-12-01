@@ -1,0 +1,66 @@
+{
+ "job": "ow_block_copper_ore",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_copper_ore",
+   "kind": "texture",
+   "name": "Copper Ore Block",
+   "tags": [
+    "copper",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "stone",
+    "orange",
+    "green",
+    "grey"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone with green and orange copper flecks.",
+   "biomes": [],
+   "file": "texture/tex_blk_copper_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.133,
+   "colors": [
+    "#787569",
+    "#999487",
+    "#5b5b55",
+    "#b9b4a6",
+    "#a67a57"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "copper",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_copper_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:37:07.252Z"
+}

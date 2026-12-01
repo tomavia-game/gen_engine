@@ -7,16 +7,20 @@
  * and id renames, so a new reference field only needs adding here.
  */
 import {
-  ABILITIES, ENEMY_ARCHETYPES, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS, OBJECTIVES, WEAPON_KINDS, WEATHER,
+  ABILITIES, CRIMES, ENEMY_ARCHETYPES, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS, OBJECTIVES, TOOL_KINDS, VEHICLE_KINDS, WEAPON_KINDS, WEATHER,
   type Action, type Cond, type GameSpec, type Gate,
 } from "@gen/spec";
+import { failKind, openSites } from "./open/refs";
 import { type Ctx, type Index } from "./context";
 
 export type RefKind =
   | "region" | "enemy" | "boss" | "enemy_or_boss" | "npc" | "item" | "weapon" | "upgrade" | "object" | "quest"
   | "dialogue" | "behavior" | "landmark" | "region_or_landmark" | "npc_or_object" | "place" | "object_or_tag"
   | "ability" | "teach" | "mood" | "weather" | "lighting" | "node" | "state" | "who" | "name"
-  | "objective_type" | "archetype" | "layout" | "weapon_kind" | "item_kind";
+  | "objective_type" | "archetype" | "layout" | "weapon_kind" | "item_kind"
+  // Open world (V1): ids in the open tables and the open vocabulary tables.
+  | "vehicle" | "faction" | "block" | "recipe" | "vehicle_kind" | "tool_kind" | "vehicle_or_kind"
+  | "enemy_or_vehicle" | "destroy_target" | "crime";
 
 export interface RefSite {
   path: string;
@@ -42,7 +46,10 @@ const gateKind = (g: Gate): RefKind | null =>
       : g.kind === "flag" ? "name"
         : g.kind === "quest" ? "quest"
           : g.kind === "boss" ? "boss"
-            : null;
+            : g.kind === "tool" ? "tool_kind"
+              : g.kind === "rep" ? "faction"
+                : g.kind === "vehicle" ? "vehicle_kind"
+                  : null;
 
 export const actionKinds = (a: Action): { ref: RefKind | null; at: RefKind | null } => {
   switch (a.do) {
@@ -59,6 +66,13 @@ export const actionKinds = (a: Action): { ref: RefKind | null; at: RefKind | nul
     case "grant_ability": return { ref: "ability", at: null };
     case "grant_upgrade": return { ref: "upgrade", at: null };
     case "set_flag": case "clear_flag": case "set_var": case "add_var": return { ref: "name", at: null };
+    // Open world.
+    case "add_rep": return { ref: "faction", at: null };
+    case "give_vehicle": return { ref: "vehicle", at: "landmark" };
+    case "spawn_vehicle": return { ref: "vehicle", at: "place" };
+    case "unlock_recipe": return { ref: "recipe", at: null };
+    case "fail_quest": return { ref: "quest", at: null };
+    case "mark": case "unmark": return { ref: null, at: "place" };
     default: return { ref: null, at: null };
   }
 };
@@ -69,7 +83,10 @@ const condKind = (c: Cond): RefKind | null =>
       : c.test === "quest" ? "quest"
         : c.test === "in_region" ? "region"
           : c.test === "has_ability" ? "ability"
-            : null;
+            : c.test === "rep" ? "faction"
+              : c.test === "knows_recipe" ? "recipe"
+                : c.test === "in_vehicle" ? "vehicle_or_kind"
+                  : null;
 
 export function triggerKind(on: string): { kind: RefKind | null; optional: boolean } {
   switch (on) {
@@ -82,12 +99,34 @@ export function triggerKind(on: string): { kind: RefKind | null; optional: boole
     case "quest_started": case "quest_stage": case "quest_done": return { kind: "quest", optional: false };
     case "interact": return { kind: "object", optional: false };
     case "dialogue_ended": return { kind: "dialogue", optional: false };
+    // Open world.
+    case "vehicle_entered": case "vehicle_wrecked": return { kind: "vehicle", optional: true };
+    case "crime": return { kind: "crime", optional: true };
+    case "crafted": return { kind: "item", optional: true };
+    case "block_mined": case "block_placed": return { kind: "block", optional: true };
+    case "mission_failed": return { kind: "quest", optional: true };
+    case "rep_reached": return { kind: "faction", optional: false };
     default: return { kind: null, optional: true };
   }
 }
 
-export const objectiveKinds = (type: string): { ref: RefKind | null; to: RefKind | null } => {
+/**
+ * What an objective's ref and to must name. `refOptional` and `toOptional` mark fields
+ * that may be empty (only open-world objectives have optional ones).
+ */
+export const objectiveKinds = (type: string): { ref: RefKind | null; to: RefKind | null; refOptional?: boolean; toOptional?: boolean } => {
   switch (type) {
+    // Open world (vocabulary descriptions in @gen/spec vocab.ts).
+    case "escape": return { ref: "faction", to: null, refOptional: true };
+    case "chase": return { ref: "enemy_or_vehicle", to: "landmark", toOptional: true };
+    case "race": return { ref: "landmark", to: "landmark" };
+    case "escort": return { ref: "npc", to: "landmark" };
+    case "steal": return { ref: "vehicle_or_kind", to: "landmark" };
+    case "destroy": return { ref: "destroy_target", to: null };
+    case "gather": return { ref: "item", to: null };
+    case "craft": return { ref: "item", to: null };
+    case "build": return { ref: "block", to: "landmark", refOptional: true, toOptional: true };
+    case "drive": return { ref: "vehicle_kind", to: "landmark", refOptional: true };
     case "reach": return { ref: "region_or_landmark", to: null };
     case "defeat": return { ref: "enemy_or_boss", to: null };
     case "collect": return { ref: "item", to: null };
@@ -152,6 +191,8 @@ export function refSites(spec: GameSpec): RefSite[] {
         const atRegion = a.do === "teleport" ? a.ref : undefined;
         site(a as Holder, "at", `${p}.at`, k.at, true, { drop: clearDrop(a as Holder, "at", "the at field"), region: atRegion });
       }
+      // spawn_vehicle names its driver (an enemy id) in text.
+      if (a.do === "spawn_vehicle" && a.text) site(a as Holder, "text", `${p}.text`, "enemy", true, { drop: clearDrop(a as Holder, "text", "the driver") });
     });
   };
   const conds = (arr: Cond[], path: string) => {
@@ -212,8 +253,11 @@ export function refSites(spec: GameSpec): RefSite[] {
   });
 
   spec.items.forEach((it, ii) => {
-    const k: RefKind | null = it.kind === "ability" ? "ability" : it.kind === "weapon" ? "weapon" : it.kind === "upgrade" ? "upgrade" : null;
-    site(it as Holder, "ref", `items[${ii}].ref`, k, false);
+    const k: RefKind | null = it.kind === "ability" ? "ability" : it.kind === "weapon" ? "weapon" : it.kind === "upgrade" ? "upgrade"
+      : it.kind === "tool" ? "tool_kind" : it.kind === "block" ? "block" : it.kind === "vehicle" ? "vehicle"
+        : it.kind === "blueprint" ? "recipe" : it.kind === "ammo" ? "weapon" : null;
+    // An ammo item with no ref loads every weapon that names it as ammo.
+    site(it as Holder, "ref", `items[${ii}].ref`, k, it.kind === "ammo");
   });
 
   spec.objects.forEach((o, oi) => {
@@ -229,12 +273,26 @@ export function refSites(spec: GameSpec): RefSite[] {
     const qp = `quests[${qi}]`;
     q.stages.forEach((s, si) => {
       const k = objectiveKinds(s.objective.type);
-      site(s.objective as Holder, "ref", `${qp}.stages[${si}].objective.ref`, k.ref, false);
-      site(s.objective as Holder, "to", `${qp}.stages[${si}].objective.to`, k.to, false);
-      actions(s.then, `${qp}.stages[${si}].then`);
+      const sp = `${qp}.stages[${si}]`;
+      site(s.objective as Holder, "ref", `${sp}.objective.ref`, k.ref, !!k.refOptional);
+      site(s.objective as Holder, "to", `${sp}.objective.to`, k.to, !!k.toOptional);
+      if (s.begin) actions(s.begin, `${sp}.begin`);
+      actions(s.then, `${sp}.then`);
+      s.fail?.forEach((f, fi) => {
+        const fk = failKind(f.kind);
+        site(f as Holder, "ref", `${sp}.fail[${fi}].ref`, fk.kind, fk.optional, { drop: removeDrop(s.fail!, fi, "the fail condition") });
+      });
     });
     actions(q.rewards, `${qp}.rewards`);
     site(q as Holder, "next", `${qp}.next`, "quest", true, { drop: clearDrop(q as Holder, "next", "the next link") });
+    const m = q.mission;
+    if (m) {
+      const mp = `${qp}.mission`;
+      site(m as Holder, "giver", `${mp}.giver`, "npc", true);
+      site(m as Holder, "at", `${mp}.at`, "landmark", true);
+      m.requires.forEach((g, gi) => gate(g, `${mp}.requires[${gi}]`));
+      m.rep.forEach((r, ri) => site(r as Holder, "faction", `${mp}.rep[${ri}].faction`, "faction", false, { drop: removeDrop(m.rep, ri, "the reputation change") }));
+    }
   });
 
   spec.dialogues.forEach((d, di) => {
@@ -296,6 +354,8 @@ export function refSites(spec: GameSpec): RefSite[] {
     set: (v) => { pr.draft[i] = v; }, drop: removeDrop(pr.draft, i, "the draft entry"),
   }));
 
+  openSites(spec, { site, push, clearDrop, removeDrop, actions, gate });
+
   const w = spec.win;
   site(w as Holder, "ref", "win.ref", w.kind === "quest" ? "quest" : w.kind === "boss" ? "boss" : w.kind === "flag" ? "name" : null, false);
 
@@ -350,8 +410,20 @@ export function resolves(site: RefSite, spec: GameSpec, ix: Index): boolean {
     case "layout": return Object.hasOwn(LAYOUTS, v);
     case "weapon_kind": return Object.hasOwn(WEAPON_KINDS, v);
     case "item_kind": return Object.hasOwn(ITEM_KINDS, v);
+    case "vehicle": return has(spec.vehicles, v);
+    case "faction": return has(spec.factions, v);
+    case "block": return has(spec.blocks, v);
+    case "recipe": return has(spec.recipes, v);
+    case "vehicle_kind": return Object.hasOwn(VEHICLE_KINDS, v);
+    case "tool_kind": return Object.hasOwn(TOOL_KINDS, v);
+    case "vehicle_or_kind": return has(spec.vehicles, v) || Object.hasOwn(VEHICLE_KINDS, v);
+    case "enemy_or_vehicle": return ix.enemies.has(v) || has(spec.vehicles, v);
+    case "destroy_target": return ix.objects.has(v) || spec.objects.some((o) => o.id.startsWith(v)) || has(spec.vehicles, v);
+    case "crime": return (CRIMES as readonly string[]).includes(v);
   }
 }
+
+const has = (rows: readonly { id: string }[] | undefined, id: string) => !!rows?.some((r) => r.id === id);
 
 const KIND_WORD: Record<RefKind, string> = {
   region: "region", enemy: "enemy", boss: "boss", enemy_or_boss: "enemy or boss", npc: "NPC", item: "item",
@@ -362,6 +434,9 @@ const KIND_WORD: Record<RefKind, string> = {
   node: "dialogue node", state: "behaviour state", who: "speaker (npc id, player or narrator)", name: "name",
   objective_type: "objective type", archetype: "enemy archetype", layout: "layout", weapon_kind: "weapon kind",
   item_kind: "item kind",
+  vehicle: "vehicle", faction: "faction", block: "block", recipe: "recipe", vehicle_kind: "vehicle kind", tool_kind: "tool kind",
+  vehicle_or_kind: "vehicle or vehicle kind", enemy_or_vehicle: "enemy or vehicle",
+  destroy_target: "object, object id prefix or vehicle", crime: "crime kind",
 };
 
 function candidates(site: RefSite, spec: GameSpec, ix: Index): string[] {
@@ -386,6 +461,16 @@ function candidates(site: RefSite, spec: GameSpec, ix: Index): string[] {
     case "state": return spec.behaviors[site.scope!]?.states.map((s) => s.id) ?? [];
     case "ability": case "teach": return Object.keys(ABILITIES);
     case "who": return ["player", "narrator", ...ix.npcs.keys()];
+    case "vehicle": return (spec.vehicles ?? []).map((x) => x.id);
+    case "faction": return (spec.factions ?? []).map((x) => x.id);
+    case "block": return (spec.blocks ?? []).map((x) => x.id);
+    case "recipe": return (spec.recipes ?? []).map((x) => x.id);
+    case "vehicle_kind": return Object.keys(VEHICLE_KINDS);
+    case "tool_kind": return Object.keys(TOOL_KINDS);
+    case "vehicle_or_kind": return [...(spec.vehicles ?? []).map((x) => x.id), ...Object.keys(VEHICLE_KINDS)];
+    case "enemy_or_vehicle": return [...ix.enemies.keys(), ...(spec.vehicles ?? []).map((x) => x.id)];
+    case "destroy_target": return [...ix.objects.keys(), ...(spec.vehicles ?? []).map((x) => x.id)];
+    case "crime": return [...CRIMES];
     default: return [];
   }
 }

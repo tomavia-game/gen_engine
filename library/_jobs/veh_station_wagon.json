@@ -1,0 +1,123 @@
+{
+ "job": "veh_station_wagon",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 440/422/286/409/427 differ by more than 30%"
+ ],
+ "assets": [
+  {
+   "id": "veh_station_wagon",
+   "kind": "vehicle",
+   "name": "Station Wagon",
+   "tags": [
+    "station",
+    "wagon",
+    "vehicle",
+    "car",
+    "modern",
+    "suburbs",
+    "civilian",
+    "retro",
+    "green",
+    "long",
+    "boxy",
+    "sage",
+    "directional"
+   ],
+   "desc": "Vehicle: long boxy station wagon car with sage green paint, wood-look side panels and a roof rack. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_station_wagon.webp",
+   "w": 1761,
+   "h": 302,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 302,
+      "px": 99,
+      "py": 302
+     },
+     {
+      "x": 200,
+      "y": 12,
+      "w": 301,
+      "h": 290,
+      "px": 151,
+      "py": 290
+     },
+     {
+      "x": 503,
+      "y": 107,
+      "w": 379,
+      "h": 195,
+      "px": 190,
+      "py": 195
+     },
+     {
+      "x": 884,
+      "y": 21,
+      "w": 296,
+      "h": 281,
+      "px": 148,
+      "py": 281
+     },
+     {
+      "x": 1182,
+      "y": 9,
+      "w": 193,
+      "h": 293,
+      "px": 97,
+      "py": 293
+     }
+    ],
+    "top": [
+     {
+      "x": 1377,
+      "y": 106,
+      "w": 384,
+      "h": 196,
+      "px": 192,
+      "py": 98
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 302,
+      "px": 99,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.389,
+   "colors": [
+    "#a6a668",
+    "#475956",
+    "#878a56",
+    "#473728",
+    "#89552a"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_station_wagon#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:28:06.392Z"
+}

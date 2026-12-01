@@ -1,0 +1,116 @@
+/**
+ * Open-world stages (docs/OPENWORLD.md, "Generation").
+ *
+ * Right after the brief, alongside the four skeleton parts and the brief
+ * extras: the top model writes the open world's settings (brief_open), which
+ * include the plan of vehicle, faction and material names. Then the open
+ * parts run in parallel on the mid model, each optional: sandbox (vehicles,
+ * factions, pedestrians, guns' ammo; city, core and both), crafting (blocks,
+ * recipes, tools, materials; survival and both) and missions (every open
+ * world). A part that fails is filled by compile()'s code defaults.
+ *
+ * Whether a game is an open world, and whether open worlds are switched on,
+ * is decided here too (openFamilyOf).
+ */
+import { LAYOUTS, available, type OpenFamily } from "@gen/spec";
+import { openFamilyFor } from "@gen/design";
+import type { Axes } from "../authoring/axes";
+import {
+  briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema, writesCrafting, writesSandbox,
+  type BriefOpenOut, type CraftingOut, type MissionsOut, type OpenSections, type SandboxOut,
+} from "../authoring/open";
+import type { BriefOut } from "../authoring/schemas";
+import { briefOpenSystem, briefOpenUser, openPartSystem, openPartUser, openPlanText } from "../prompts/stages";
+import { slug, uniqueSlug } from "../util/text";
+import { idPlan } from "./design";
+import { timed, type Run } from "./context";
+
+/**
+ * Open worlds are generated when the engine can play them (the top_open layout
+ * is enabled, which it is), or when PIPELINE_OPEN_WORLD=1 forces them on.
+ * PIPELINE_OPEN_WORLD=0 switches them off (an operational kill switch): an
+ * open-world request then becomes a regional top-view adventure.
+ */
+export function openWorldsEnabled(env: Record<string, string | undefined>): boolean {
+  if (env.PIPELINE_OPEN_WORLD === "0") return false;
+  return env.PIPELINE_OPEN_WORLD === "1" || (available(LAYOUTS, "top") as string[]).includes("top_open");
+}
+
+/** The open-world family the axes ask for ("" for a regional game). */
+export function openFamilyOf(axes: Axes): OpenFamily | "" {
+  const f = openFamilyFor(axes.genre, axes.secondaryGenre);
+  if (f) return f;
+  return axes.structure === "open_world" ? "core" : "";
+}
+
+/** Axes for a regional game when an open world was asked for but open worlds are off. */
+export function regionalFallback(axes: Axes): Axes {
+  return { ...axes, view: "top", genre: "top_down_adventure", secondaryGenre: "", structure: "connected" };
+}
+
+/** The open world's settings and the shared name plan. Failure leaves code defaults (compile copes). */
+export async function stageBriefOpen(run: Run, brief: BriefOut): Promise<BriefOpenOut | null> {
+  try {
+    return await timed(run, "brief_open", () =>
+      run.models.json<BriefOpenOut>({
+        role: "top", label: "brief_open", system: briefOpenSystem(), user: briefOpenUser(run.prompt, run.axes, run.open!, JSON.stringify(brief)),
+        schema: briefOpenSchema().json, schemaName: "brief_open", effort: "low", maxTokens: 8000, timeoutMs: run.deadline.callTimeout(50_000),
+      }),
+    );
+  } catch (err) {
+    run.log(`[brief_open] failed: ${String((err as Error).message).slice(0, 200)}`);
+    run.notes.push("open-world settings failed; code defaults used");
+    return null;
+  }
+}
+
+/** Ids for the names the open world's settings planned (vehicles, factions, materials). */
+export function openIdPlan(bo: BriefOpenOut | null): string {
+  if (!bo) return "";
+  const lines: string[] = [];
+  const section = (title: string, xs: { name: string; kind: string }[]) => {
+    const used = new Set<string>();
+    if (!xs.length) return;
+    lines.push(`${title}:`);
+    for (const x of xs) lines.push(`- ${uniqueSlug(slug(x.name), used)} = "${x.name}" (${x.kind})`);
+  };
+  section("vehicles", bo.vehicles ?? []);
+  section("factions", bo.factions ?? []);
+  section("natural blocks", bo.materials ?? []);
+  if (bo.home) lines.push(`home landmark: ${slug(bo.home)} = "${bo.home}"`);
+  return lines.join("\n");
+}
+
+async function openPart<T>(run: Run, part: "sandbox" | "crafting" | "missions", schema: ReturnType<typeof sandboxSchema | typeof craftingSchema | typeof missionsSchema>, user: string): Promise<T | null> {
+  try {
+    return await timed(run, part, () =>
+      run.models.json<T>({
+        role: "mid", label: part, system: openPartSystem(part), user, schema: schema.json, schemaName: part,
+        effort: "low", maxTokens: 20000, timeoutMs: Math.min(run.deadline.callTimeout(90_000), Math.max(30_000, run.deadline.remaining() - 35_000)),
+      }),
+    );
+  } catch (err) {
+    run.log(`[${part}] failed: ${String((err as Error).message).slice(0, 200)}`);
+    run.notes.push(`open-world ${part} part failed; code defaults used`);
+    return null;
+  }
+}
+
+/**
+ * The open parts, in parallel, after the open world's settings. Missions are
+ * written for every family; sandbox and crafting only where the family has them.
+ */
+export async function stageOpenParts(run: Run, brief: BriefOut, briefOpen: BriefOpenOut | null): Promise<OpenSections> {
+  const family = run.open!;
+  const b = JSON.stringify(brief);
+  const plans = [`Id plan:\n${idPlan(brief)}`, openPlanText(openIdPlan(briefOpen)), briefOpen ? `Open-world settings:\n${JSON.stringify({ ...briefOpen, places: undefined })}` : ""].filter(Boolean).join("\n\n");
+  const user = (p: "sandbox" | "crafting" | "missions") => openPartUser(run.prompt, run.axes, family, b, plans, p);
+  const t0 = run.clock.now();
+  const [sandbox, crafting, missions] = await Promise.all([
+    writesSandbox(family) ? openPart<SandboxOut>(run, "sandbox", sandboxSchema(), user("sandbox")) : Promise.resolve(null),
+    writesCrafting(family) ? openPart<CraftingOut>(run, "crafting", craftingSchema(), user("crafting")) : Promise.resolve(null),
+    openPart<MissionsOut>(run, "missions", missionsSchema(), user("missions")),
+  ]);
+  run.timings.open_parts = run.clock.now() - t0;
+  return { family, briefOpen, sandbox, crafting, missions };
+}

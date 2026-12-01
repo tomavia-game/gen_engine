@@ -9,7 +9,8 @@ export function siteUrl(): URL {
 
 export const IS_MOCK = process.env.NEXT_PUBLIC_MOCK_API === "1";
 
-export function viewLabel(view: "side" | "top"): string {
+export function viewLabel(view: "side" | "top", open = false): string {
+  if (open) return "Open world";
   return view === "side" ? "Side-scroller" : "Top-down";
 }
 

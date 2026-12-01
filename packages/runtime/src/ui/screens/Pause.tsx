@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type R
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph, GlyphFor, ACTION_ICON, type GlyphAction } from "../Glyph";
+import { OpenControls } from "../open/Controls";
 import { Icon, type IconName } from "../icons";
 import { actionName } from "../labels";
 import { ObjectivesSummary } from "./Summary";
@@ -92,6 +93,8 @@ const ORDER: Action[] = ["jump", "attack", "secondary", "special", "dash", "inte
 
 export function ControlsReference(): ReactElement {
   const { kind, view, relevant, spec, state, game } = useHud();
+  // Open worlds list their controls by situation (on foot, driving, building, menus).
+  if (spec.open) return <OpenControls />;
   const twin = !!game?.twinStick || (view === "top" && spec.player.aim === "twin_stick");
   const actions = ORDER.filter((a) => (relevant & ACTION_BUTTON[a as Exclude<Action, "pause">]) !== 0);
   const rows: { action: GlyphAction; name: string }[] = [
@@ -125,8 +128,9 @@ export function ControlsReference(): ReactElement {
 }
 
 export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void; onRestart(): void; onVolume(m: number, s: number): void }): ReactElement {
-  const { sound } = useHud();
+  const { sound, graphics } = useHud();
   const ref = useRef<HTMLDivElement>(null);
+  const [gfx, setGfx] = useState<"2d" | "3d">(() => graphics?.current() ?? "3d");
   const [vol, setVol] = useState<Volume>(() => loadVolume() ?? { music: 0.8, sfx: 0.8 });
   const [confirming, setConfirming] = useState(false);
   useMenu(ref, { onBack: () => { sound("ui_back"); onResume(); }, onMove: () => sound("ui_move") });
@@ -172,6 +176,22 @@ export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void;
             </button>
             <Slider label="Music" icon="music" value={vol.music} onChange={(m) => update({ ...vol, music: m })} />
             <Slider label="Effects" icon="sound" value={vol.sfx} onChange={(s) => update({ ...vol, sfx: s })} />
+            {graphics && (
+              <button
+                type="button"
+                className="gx-btn"
+                data-gx-graphics={gfx}
+                {...{ [NAV_ATTR]: "" }}
+                onClick={() => {
+                  sound("ui_select");
+                  const next = gfx === "3d" ? "2d" : "3d";
+                  graphics.set(next);
+                  setGfx(next);
+                }}
+              >
+                <Icon name="sparkle" /> Graphics: {gfx === "3d" ? "3D" : "2D"} <span style={{ opacity: 0.7, fontWeight: 400 }}>(switch to {gfx === "3d" ? "2D" : "3D"})</span>
+              </button>
+            )}
           </div>
           <ControlsReference />
         </div>

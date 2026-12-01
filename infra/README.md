@@ -78,7 +78,7 @@ The bucket, table, functions and roles get names starting with the stack name (`
 
 - **CI:** every push to `main` that touches `packages/**`, `infra/**` (except `outputs.json` and this file), `library/**` or the workflow runs `.github/workflows/deploy-aws.yml`. It can also be started by hand (Actions > deploy-aws > Run workflow). It prints the outputs as annotations and commits `infra/outputs.json` with `[skip ci]` when an output changed.
 - **From `v1`:** append a dated line to `infra/deploy-request` and push it to `v1`; `.github/workflows/deploy-request.yml` runs the same deploy job for the current `v1` commit. This is how every deploy so far has been made (`main` holds only the initial stub).
-- **Parameters from CI:** the workflow passes the two model keys and, from repository variables, `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY` and `PIPELINE_MODE`. Other parameters (model ids, image caps, `CREATE_ACCESS_CODE`, ...) keep their current stack value unless you add them to the workflow's `env:` or deploy by hand.
+- **Parameters from CI:** the workflow passes the two model keys and, from repository variables, `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE` and `OPEN_WORLDS` (`0` switches open-world games off). Other parameters (model ids, image caps, `CREATE_ACCESS_CODE`, ...) keep their current stack value unless you add them to the workflow's `env:` or deploy by hand.
 - **By hand** (Linux x64, AWS CLI v2, `jq`, credentials in the environment):
 
   ```bash

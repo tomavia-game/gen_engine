@@ -35,6 +35,14 @@ export const ITEMS: Record<ItemKind, string[]> = {
     "watermelon slice: a slice of watermelon", "pie: a whole cherry pie", "tea cup: a steaming cup of tea",
     "ice cream: an ice cream cone", "peach: a fuzzy peach", "sandwich: a sandwich",
   ],
+  // Open-world item kinds: empty until A1 adds them (docs/OPENWORLD-ASSETS.md). Empty lists
+  // add no jobs, so existing job ids and library files are unchanged.
+  tool: [],
+  block: [],
+  material: [],
+  ammo: [],
+  vehicle: [],
+  blueprint: [],
   currency: [
     "gold coin: a shiny gold coin with a star", "silver coin: a silver coin", "copper coin: a copper coin with a hole",
     "coin stack: a stack of gold coins", "coin pouch: a leather pouch of coins", "red gem: a cut red ruby",

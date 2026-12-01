@@ -11,14 +11,16 @@ import { BIOME_ART_A, type BiomeArt } from "./biomes";
 import { BIOME_ART_B } from "./biomes_b";
 import { BIOME_ART_C } from "./biomes_c";
 import { BIOME_ART_D } from "./biomes_d";
+import { BIOME_ART_E } from "./biomes_e";
 import { BIOME_PATCH } from "./biomes_patch";
 import { HEROES, NPCS, type CharacterDef } from "./characters";
 import { BOSSES, ENEMIES, THEME_BIOMES } from "./enemies";
 import { EFFECTS, ITEMS, PROJECTILES, WEAPONS_HORIZONTAL, WEAPONS_VERTICAL } from "./items";
 import { FAMILIES, OBJECTS, type Family } from "./objects";
+import { openWorldJobs } from "./jobs_ow";
 import { colorsIn, makeTags, slug, splitEntry, title, uniqueIds, words } from "./tags";
 
-const BASE = { ...BIOME_ART_A, ...BIOME_ART_B, ...BIOME_ART_C, ...BIOME_ART_D } as Record<BiomeId, BiomeArt>;
+const BASE = { ...BIOME_ART_A, ...BIOME_ART_B, ...BIOME_ART_C, ...BIOME_ART_D, ...BIOME_ART_E } as Record<BiomeId, BiomeArt>;
 export const BIOME_ART: Record<BiomeId, BiomeArt> = Object.fromEntries(Object.entries(BASE).map(([k, v]) => [k, { ...v, ...BIOME_PATCH[k as BiomeId] }])) as Record<BiomeId, BiomeArt>;
 
 export const SLICE_BIOMES: BiomeId[] = ["forest", "cave", "village", "dungeon", "snow"];
@@ -39,9 +41,12 @@ export interface Entry {
   pivot?: PivotMode;
   /** Stateful objects: the two state animations, first one doubles as idle. */
   states?: [AnimName, AnimName];
+  /** Sheet entries: further animation names that reuse the idle frame (a wreck sprite is `wreck` too). */
+  alias?: AnimName[];
 }
 
-export type JobType = "sheet" | "poses" | "states" | "texture" | "strip" | "backdrop";
+/** `dirs`: one vehicle or mount from six angles (`dirPrompt`), sliced into `frames.dir` and `frames.top`. */
+export type JobType = "sheet" | "poses" | "states" | "texture" | "strip" | "backdrop" | "dirs";
 
 export interface Job {
   id: string;
@@ -332,7 +337,8 @@ function objectJobs(): Job[] {
 /** Every job in priority order: the vertical slice first, then everything else. */
 export function allJobs(): Job[] {
   uid = uniqueIds();
-  const biomes = Object.keys(BIOMES) as BiomeId[];
+  // Biomes with an art set; the open-world biomes join when A1 (docs/OPENWORLD-ASSETS.md) writes theirs.
+  const biomes = (Object.keys(BIOMES) as BiomeId[]).filter((b) => BIOME_ART[b]);
   const jobs = [
     ...biomes.flatMap(biomeJobs),
     ...HEROES.map((c) => characterJob(c, false)),
@@ -343,12 +349,14 @@ export function allJobs(): Job[] {
     ...weaponJobs(),
     ...fxJobs(),
     ...objectJobs(),
+    // Open world last, so older ids never change (docs/OPENWORLD-ASSETS.md).
+    ...openWorldJobs(uid),
   ];
   return [...jobs.filter((j) => j.slice), ...jobs.filter((j) => !j.slice)];
 }
 
 export function categoriesCovered(): Record<string, DecorCategory[]> {
   const out: Record<string, DecorCategory[]> = {};
-  for (const b of Object.keys(BIOMES) as BiomeId[]) out[b] = (Object.keys(DECOR_CATEGORIES) as DecorCategory[]).filter((c) => (BIOME_ART[b][c] as string[]).length > 0);
+  for (const b of Object.keys(BIOMES) as BiomeId[]) out[b] = BIOME_ART[b] ? (Object.keys(DECOR_CATEGORIES) as DecorCategory[]).filter((c) => (BIOME_ART[b][c] as string[]).length > 0) : [];
   return out;
 }

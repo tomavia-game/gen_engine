@@ -136,7 +136,20 @@ export const TOUCH_TUNING = {
 export type DeviceKind = "keyboard" | "gamepad" | "touch";
 
 /** Short label for the control bound to an action, used by prompts and the controls reference. */
-export function bindingLabel(action: Action | "confirm" | "back" | "move" | "aim", kind: DeviceKind, view: View): string[] {
+export function bindingLabel(
+  action: Action | "confirm" | "back" | "move" | "aim",
+  kind: DeviceKind,
+  view: View,
+  profile: "classic" | "open" = "classic",
+): string[] {
+  // The open-world profile (openBindings.ts) keeps every classic key and adds a few.
+  if (profile === "open") {
+    if (kind === "keyboard" && action === "dash") return ["Shift", "Space"];
+    if (kind === "keyboard" && action === "special") return ["L", "Q", "MMB"];
+    if (kind === "gamepad" && action === "secondary") return ["LT"];
+    if (kind === "gamepad" && action === "item") return ["D-Down"];
+    if (kind === "gamepad" && action === "pause") return ["Start"];
+  }
   if (kind === "keyboard") {
     switch (action) {
       case "move": return ["WASD", "Arrows"];

@@ -23,3 +23,7 @@ export { refSites, type RefSite, type RefKind } from "./refs";
 export { buildModel, type Model } from "./solver/model";
 export { search, trace, type SearchResult, type Union } from "./solver/search";
 export type { ProgressNotes } from "./progress";
+export {
+  checkOpen, checkOpenProgress, checkContentLimits, contentLimitHits, supplyEstimate, missionPlan, missionPlanFrom, planFor, storyMoney,
+  type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes,
+} from "./open";

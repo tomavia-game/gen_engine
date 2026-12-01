@@ -25,7 +25,15 @@ export const Button = {
   Interact: 1 << 5,
   /** Use the quick-slot consumable. */
   Item: 1 << 6,
+  /** Open world: next and previous weapon in the arsenal, or block in build mode. Holding Next opens the weapon wheel in the HUD. */
+  Next: 1 << 7,
+  Prev: 1 << 8,
+  /** Open world: reload the current gun. */
+  Reload: 1 << 9,
 } as const;
+
+/** Full-screen menus of an open world. While one is open the sim is in mode "menu" and the world is frozen. */
+export type OpenMenu = "map" | "inventory" | "craft" | "weapons";
 
 /** UI-originated commands. At most one per tick. */
 export type UiCommand =
@@ -35,7 +43,24 @@ export type UiCommand =
   | { type: "pick_upgrade"; index: number }
   | { type: "shop_buy"; item: string }
   | { type: "close" }
-  | { type: "respawn" };
+  | { type: "respawn" }
+  // Open world (docs/OPENWORLD.md). Ignored by games without spec.open.
+  /** Open a menu, or close it with "". */
+  | { type: "menu"; menu: OpenMenu | "" }
+  | { type: "select_weapon"; weapon: string }
+  | { type: "craft"; recipe: string; n: number }
+  /** Enter build mode holding a block item, or leave it with "". */
+  | { type: "build"; item: string }
+  /** Set the map waypoint (world tiles in the open area), or clear it with clear: true. */
+  | { type: "waypoint"; x: number; y: number; clear?: boolean }
+  /** Answer the mission offer card. */
+  | { type: "accept" }
+  | { type: "decline" }
+  /** After a failed mission stage: try the stage again, or give the mission up for now. */
+  | { type: "retry" }
+  | { type: "abandon" }
+  /** Storage box: move n of an item in (positive) or out (negative). */
+  | { type: "storage"; item: string; n: number };
 
 export interface InputFrame {
   /** Movement, each -1..1. In top view y is down-screen. */
@@ -47,13 +72,23 @@ export interface InputFrame {
   /** Bitmask of Button values currently held. The sim derives presses and releases. */
   buttons: number;
   ui?: UiCommand;
+  /**
+   * Open world: the world point under the pointer, or the build target chosen by the
+   * input layer, in tiles. Build mode places at this cell; ranged weapons aim at it
+   * when aimX/aimY are zero. Absent means "the cell in front of the player".
+   */
+  cursor?: { x: number; y: number };
 }
 
 export const NO_INPUT: InputFrame = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 };
 
 /* ------------------------------------------------------------- read models */
 
-export type EntityKind = "player" | "enemy" | "boss" | "npc" | "object" | "pickup" | "projectile" | "zone";
+export type EntityKind = "player" | "enemy" | "boss" | "npc" | "object" | "pickup" | "projectile" | "zone"
+  /** Open world: a car, boat or mount (ref = vehicle id). `dir` is its heading. */
+  | "vehicle"
+  /** Open world: an ambient pedestrian (ref = ped id). */
+  | "ped";
 
 /** Animation state the renderer maps to frames or procedural motion. */
 export type Anim =
@@ -76,6 +111,18 @@ export const Flag = {
   Interactable: 1 << 10,
   Elite: 1 << 11,
   Enraged: 1 << 12,
+  /** Vehicle: someone is driving it. Player: is in a vehicle (renderers draw the vehicle, not the walker). */
+  Driving: 1 << 13,
+  /** Vehicle: lights and siren on. */
+  Siren: 1 << 14,
+  /** Enemy or vehicle: pursuing the player because of the wanted level. */
+  Pursuing: 1 << 15,
+  /** Enemy: belongs to a faction that is not hostile right now (no red outline, no health bar). */
+  Neutral: 1 << 16,
+  /** Vehicle: belongs to the player. */
+  Owned: 1 << 17,
+  /** Vehicle: burning and about to explode; get out. */
+  Wrecking: 1 << 18,
 } as const;
 
 /**
@@ -156,6 +203,12 @@ export interface QuestView {
   progress: number;
   goal: number;
   main: boolean;
+  /** Open world: the mission kind, when the quest is a mission. */
+  kind?: "story" | "side" | "activity" | "finale";
+  /** Open world: seconds left on the stage timer, -1 when there is none. */
+  timeLeft?: number;
+  /** Open world: the stage's fail conditions in plain words ("Keep Dana alive", "Do not wreck the van"). */
+  fails?: string[];
   /**
    * Engine-written instruction for the current stage: what to do, to what, how many
    * and where, in plain words ("Bring 3 Lost Pages to Pell in the Drowned Stacks").
@@ -208,7 +261,15 @@ export interface PlayerView {
 }
 
 export type SimMode =
-  | "title" | "intro" | "playing" | "dialogue" | "levelup" | "shop" | "transition" | "dead" | "won" | "lost";
+  | "title" | "intro" | "playing" | "dialogue" | "levelup" | "shop" | "transition" | "dead" | "won" | "lost"
+  /** Open world: a menu is open (state.open.menu); the world is frozen. */
+  | "menu"
+  /** Open world: the mission offer card is showing (state.open.offer); the world is frozen. */
+  | "offer"
+  /** Open world: a mission stage failed (state.open.failed); retry or abandon. */
+  | "failed"
+  /** Open world: sleeping through the night; the clock runs fast, input is ignored. */
+  | "sleep";
 
 export interface SimStats {
   ticks: number;
@@ -249,6 +310,178 @@ export interface SimState {
   timeLeft: number;
   /** What to do next, or null on the title and intro screens and after the game ends. */
   guide: GuideView | null;
+  /** Present only in open-world games (spec.open). */
+  open?: OpenView;
+}
+
+/* --------------------------------------------------------- open world views */
+
+export interface ClockView {
+  /** Hour of day, 0 to 24 with fractions. */
+  hour: number;
+  /** Day number, starting at 1. */
+  day: number;
+  phase: "dawn" | "day" | "dusk" | "night";
+  /** Sun light 0 (midnight) to 1 (noon), for renderers. */
+  sun: number;
+}
+
+export interface WantedView {
+  /** Stars, 0 to max. */
+  level: number;
+  max: number;
+  /** 0..1 heat toward the next star. */
+  heat: number;
+  /** Pursuers have lost sight of the player: stars flash and the search circle shows. */
+  searching: boolean;
+  /** Seconds unseen so far, and how many drop the next star (0..1 fill for the HUD). */
+  escape: number;
+  search: { x: number; y: number; r: number } | null;
+}
+
+export interface VehicleView {
+  entity: number;
+  ref: string;
+  name: string;
+  kind: string;
+  hp: number;
+  maxHp: number;
+  /** Current and top speed in tiles per second. */
+  speed: number;
+  maxSpeed: number;
+  owned: boolean;
+  /** Mounted weapon id, or "". */
+  weapon: string;
+}
+
+export interface ArsenalView {
+  /** Weapon ids held, in wheel order. */
+  weapons: string[];
+  current: number;
+  /** Rounds in the current magazine and its size; -1 for weapons without ammo. */
+  mag: number;
+  magMax: number;
+  /** Reserve rounds by weapon id. */
+  reserve: Record<string, number>;
+  /** 0..1 reload progress, 1 when not reloading. */
+  reload: number;
+}
+
+export interface BuildView {
+  /** Block item in hand. */
+  item: string;
+  block: string;
+  /** Target cell. */
+  x: number;
+  y: number;
+  ok: boolean;
+  /** Why it cannot be placed, in plain words, when ok is false. */
+  why: string;
+}
+
+export interface RecipeView {
+  id: string;
+  item: string;
+  n: number;
+  /** All inputs are held. */
+  can: boolean;
+  /** Station block id needed, "" for none, and whether one is in reach. */
+  station: string;
+  near: boolean;
+}
+
+export interface MapMarker {
+  id: string;
+  /** What to draw: a POI kind, a mission kind, or one of target, waypoint, vehicle, enemy, enforcer, race, home, custom. */
+  icon: string;
+  /** Area the marker is in; markers in an interior show at its door on the world map. */
+  area: string;
+  x: number;
+  y: number;
+  label: string;
+  /** Follow this entity when it moves. */
+  entity?: number;
+  /** Clamp to the minimap edge when off it (the current target and waypoint). */
+  pin: boolean;
+}
+
+export interface MissionOfferView {
+  quest: string;
+  kind: "story" | "side" | "activity" | "finale";
+  title: string;
+  /** Who offers it, by name. */
+  giver: string;
+  /** The quest's description: what happens, in a sentence or two. */
+  desc: string;
+  /** Engine-written: the first step and where ("Steal the van parked at Pier 4"). */
+  first: string;
+  /** Money the mission pays, already in currency units, and the currency's item id. */
+  reward: number;
+  currency: string;
+  /** Other rewards in plain words ("Wrench's respect", "Iron Pick recipe"). */
+  extras: string[];
+}
+
+export interface OpenView {
+  /** Spec region id of the district under the player (the area's own region inside interiors). */
+  region: string;
+  clock: ClockView;
+  /** Null when the game has no wanted system. */
+  wanted: WantedView | null;
+  /** The vehicle the player is in, or null on foot. */
+  vehicle: VehicleView | null;
+  /** Null unless spec.open.arsenal. */
+  arsenal: ArsenalView | null;
+  /** Null unless the player is in build mode. */
+  build: BuildView | null;
+  /** Known recipes; empty in games without recipes. */
+  recipes: RecipeView[];
+  /**
+   * S4: contents of the storage box the player opened (shown with menu "inventory"), item id
+   * to count; null or absent when no box is open. The `storage` UI command moves items.
+   */
+  storage?: Record<string, number> | null;
+  menu: OpenMenu | null;
+  markers: MapMarker[];
+  waypoint: { x: number; y: number } | null;
+  /**
+   * Explored chunks of the open area as a bitset in base64 (bit i = chunk i, row-major).
+   * The map draws unexplored chunks as fog.
+   */
+  explored: string;
+  /**
+   * Tiles changed from the built world in the current area (mining, building, breaking):
+   * flat triples [cell index, tile, block index]. `rev` increases on every change so
+   * renderers can rebuild only when it moves.
+   */
+  edits: { rev: number; cells: number[] };
+  offer: MissionOfferView | null;
+  /** While mode is "failed". */
+  failed: { quest: string; title: string; why: string; canRetry: boolean } | null;
+  /** Amount of the game's currency held (also in the inventory), for the HUD counter. */
+  money: number;
+  /** Reputation -100..100 by faction id. */
+  rep: Record<string, number>;
+}
+
+/**
+ * A browser save of an open-world game (or any game with spec.open.save). The runtime
+ * writes it to local storage; the sim only produces and consumes `sim`.
+ */
+export interface SaveGame {
+  v: 1;
+  /** Game id and published version (or "draft") the save belongs to. */
+  game: string;
+  version: string;
+  seed: number;
+  /** Hash of the spec JSON, so a save is never loaded into a different game. */
+  specHash: string;
+  /** When it was written (runtime clock; the sim never reads clocks). */
+  savedAt: number;
+  /** Shown on the continue screen: "Day 3, Harbor Row, 4 of 6 story missions". */
+  label: string;
+  /** Sim.save() output. */
+  sim: string;
 }
 
 /* ------------------------------------------------------------------ events */
@@ -289,7 +522,36 @@ export type SimEvent =
   | { t: "area"; from: string; to: string }
   | { t: "ambience"; lighting: string; weather: string; music: string }
   | { t: "respawn"; x: number; y: number }
-  | { t: "end"; result: "won" | "lost"; text: string };
+  | { t: "end"; result: "won" | "lost"; text: string }
+  // Open world events (docs/OPENWORLD.md). The comment names the work package that emits each.
+  /** S2 */
+  | { t: "vehicle"; id: number; ref: string; state: "enter" | "exit" | "wreck" | "horn" | "siren_on" | "siren_off" | "skid"; x: number; y: number }
+  /** S2: a vehicle hit something; speed in tiles per second at impact. */
+  | { t: "crash"; id: number; x: number; y: number; speed: number }
+  /** S3 */
+  | { t: "wanted"; level: number; from: number }
+  /** S3: a crime the law saw. */
+  | { t: "crime"; crime: string; x: number; y: number }
+  /** S3 */
+  | { t: "weapon"; weapon: string; state: "switch" | "reload" | "reloaded" | "empty" | "pickup" }
+  /** S3: money changed by n (negative when spent or lost). */
+  | { t: "money"; n: number; total: number }
+  /** S3 */
+  | { t: "rep"; faction: string; value: number; attitude: "hostile" | "neutral" | "friendly" }
+  /** S5 */
+  | { t: "mission"; quest: string; state: "offered" | "started" | "passed" | "failed" | "retry" | "abandoned"; title: string; text: string; reward: number }
+  /** S5: a race checkpoint passed, i of n (1-based). */
+  | { t: "race"; quest: string; i: number; of: number; x: number; y: number }
+  /** S1 */
+  | { t: "clock"; phase: "dawn" | "day" | "dusk" | "night"; day: number }
+  /** S1: a point of interest seen for the first time. */
+  | { t: "discover"; poi: string; name: string; kind: string }
+  /** S1: the game reached a save point; the runtime writes a SaveGame. */
+  | { t: "save"; label: string }
+  /** S4: tile index is y * area.w + x. */
+  | { t: "block"; state: "hit" | "mined" | "placed"; block: string; x: number; y: number; progress: number }
+  /** S4 */
+  | { t: "craft"; recipe: string; item: string; n: number };
 
 /* --------------------------------------------------------------------- sim */
 
@@ -324,6 +586,21 @@ export interface Injection {
   clearEnemies?: boolean;
   /** Player takes no damage. */
   godMode?: boolean;
+  // Open world
+  /** Clock hour 0-24. */
+  hour?: number;
+  wanted?: number;
+  /** Put the player in a new vehicle of this id, owned. */
+  vehicle?: string;
+  rep?: Record<string, number>;
+  recipes?: string[];
+  /** Reveal the whole map. */
+  explore?: boolean;
+  /**
+   * Seal block ids whose walls in the open area are already broken through (a playthrough
+   * mined them on the way): every tile of those blocks is cleared.
+   */
+  seals?: string[];
 }
 
 export interface Sim {
@@ -341,6 +618,8 @@ export interface Sim {
   load(saved: string): void;
   /** Collision queries for bots and tools. */
   solidAt(x: number, y: number): boolean;
+  /** Open world: block id at a tile of the current area after edits, "" for none. */
+  blockAt?(x: number, y: number): string;
 }
 
 export type CreateSim = (options: SimOptions) => Sim;

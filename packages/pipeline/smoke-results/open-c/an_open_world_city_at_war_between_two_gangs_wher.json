@@ -1,0 +1,6108 @@
+{
+ "prompt": "an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T18:56:54.870Z",
+ "intake": {
+  "ok": true,
+  "summary": "A courier on a motorbike roams an open city at war, taking jobs from both rival gangs, escaping police and toppling the boss who started the fighting.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "Should the city feel gritty and tense, or bright and playful?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Gritty and tense",
+      "hint": "Danger everywhere, pounding music and tough chases."
+     },
+     {
+      "id": "playful",
+      "label": "Loud and playful",
+      "hint": "Silly chases, bold colours and a lighter mood."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon night city",
+      "hint": "Glowing streets and synth music in a sci-fi city."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should come with the jobs?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A few key characters",
+      "hint": "Gang bosses and contacts give jobs and a clear final goal."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and choices that change the ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the jobs",
+      "hint": "Short job briefs and straight to riding."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8909,
+   "tokensOut": 800,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "violence",
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Dead Drop",
+  "view": "top",
+  "regions": 5,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 6,
+  "quests": 3,
+  "dialogueNodes": 20,
+  "rules": 3,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 45.8,
+  "brief_extras": 6.1,
+  "brief_open": 7.9,
+  "encounters": 8,
+  "skeleton_logic": 9.9,
+  "skeleton_fighters": 11.2,
+  "skeleton_regions": 13.5,
+  "skeleton_people": 16.4,
+  "skeleton": 16.4,
+  "sandbox": 9.6,
+  "missions": 10.4,
+  "open_parts": 10.4,
+  "rules": 5,
+  "tables": 5.4,
+  "asset_match": 14.6,
+  "narrative": 15.5,
+  "comprehension": 1.2,
+  "verify_static": 0.1,
+  "verify_full": 7.8,
+  "content_review": 16.7
+ },
+ "pipelineSeconds": 105.8,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [
+   "rule choice_give_detective: waits on flag chose_give_detective, which nothing sets; dropped",
+   "rule choice_sell_pages: waits on flag chose_sell_copies, which nothing sets; dropped",
+   "text template: quests[0].stages[2].text: stage line from its objective",
+   "text template: quests[1].stages[2].text: stage line from its objective",
+   "text template: quests[2].stages[1].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 3,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "soften: mission m3_wreck_saints_car stage 2: no timer and no fail conditions"
+   ],
+   "codes": [
+    "playtest.open_mission_stuck",
+    "rule.never_fires",
+    "text.wordy"
+   ],
+   "runs": [
+    "first: 4s, playtests won/won/softlock, fail: playtest.open_mission_stuck Mission \"Wreck the Saints Car\" (m3_wreck_saints_car, finale, seed 1234) is stuck at Glass Mile (open at x 145.7, y 115.8) on m3_wreck_saints",
+    "seed: 2.7s, playtests won/won/softlock, fail: playtest.open_mission_stuck Mission \"Wreck the Saints Car\" (m3_wreck_saints_car, finale, seed 9153) is stuck at Glass Mile (open at x 38.4, y 159.9) on m3_wreck_saints_",
+    "soften: 1.2s, playtests won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "soften"
+   ],
+   "cut": [
+    "mission m3_wreck_saints_car stage 2: no timer and no fail conditions"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 3,
+  "errors": [],
+  "warns": [
+   "rule.never_fires rules[0]",
+   "rule.never_fires rules[1]",
+   "text.wordy quests[2].stages[1].text"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_layout_top_open",
+    "pass": true,
+    "note": "4 top_open regions (need 1)"
+   },
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_has_objective_escape",
+    "pass": true,
+    "note": "2 escape objectives (need 1)"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_boss_min_phases_vic_halloran",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "2 shopkeepers (need 1)"
+   },
+   {
+    "id": "c_manual_6",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 1 left after rewrite and templates",
+  "changed to make every mission playable: mission m3_wreck_saints_car stage 2: no timer and no fail conditions",
+  "playtested: 2 story missions and the finale won by the bot",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [
+   "text.wordy quests[2].stages[1].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Vic Halloran in the Halloran Foundry and stop the gun deals that armed both gangs.",
+     "firstStep": "Start in Lantern Row and talk to Nina Vos at the Night Shift Depot.",
+     "where": "Halloran Foundry",
+     "confusing": "Nina Vos's first job says to reach Tilly's Garage and steal a City Sedan, but the opening lines and map only point to talking to Nina Vos at the Night Shift Depot, and the quest log is empty, so it is unclear whether stealing the sedan is required first."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.5147,
+  "tokensIn": 369007,
+  "tokensOut": 26996,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (3 full runs, steps seed > soften)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Dead Drop",
+   "tagline": "Ride a courier bike through a city at war, run jobs for both gangs and outrun the police.",
+   "synopsis": "You are Jax, a broke night courier who knows every alley in the city. Run jobs for the Red Saints and the Copper Kings, steal getaway cars and escape the City Police, then spend your Cash on guns and a faster bike. Two Ledger Pages prove who armed both gangs, and they open the way into the Halloran Foundry.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Gritty, fast and tense: a rain-soaked city one gunshot from tipping into open",
+   "minutes": 20,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "violence",
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Ride between districts, take a job, survive the chase or fight at the drop, then spend your cash on better guns and a faster bike.",
+   "fantasy": "You are the courier both gangs trust and neither owns, the one rider who can cross any line.",
+   "twist": "Every job for one gang angers the other, so their turf turns hostile as your loyalty tips.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "The city is an open world of at least four connected districts.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "The player can hotwire and ride other people's vehicles from the start.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_escape",
+     "text": "At least one job asks you to escape a police pursuit.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 1
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "Five or more regions including the Halloran Foundry finale.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_boss_min_phases_vic_halloran",
+     "text": "Vic Halloran is the final boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "vic_halloran",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "A shop sells guns, vests and bikes for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_manual_6",
+     "text": "Jobs from both gangs shift reputation and turf hostility.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "mysterious",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Jax",
+   "look": {
+    "tags": "lean rider, scuffed black leather jacket, orange courier bag, cracked white helmet, red motorbike",
+    "asset": "chr_m_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "fists",
+   "secondary": "pistol",
+   "special": "pipe_bomb",
+   "items": [
+    {
+     "item": "bandage",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "fists",
+    "name": "Fists",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "gloved fist swing, quick white impact arc",
+     "asset": "wpn_baseball_bat"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 1,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small dark steel pistol, yellow muzzle flash, brass tracer",
+     "asset": "wpn_pistol"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_rounds",
+    "mag": 3
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "compact black submachine gun, long magazine, rapid orange tracers",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 8,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_rounds",
+    "mag": 4
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "short grey steel pipe, taped ends, red fuse spark, orange blast",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_officer",
+    "name": "Patrol Officer",
+    "archetype": "chaser",
+    "look": {
+     "tags": "police officer, navy uniform, peaked cap, baton, reflective vest",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.3
+     },
+     {
+      "item": "bandage",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "saints_gunner",
+    "name": "Saints Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "gunman, red scarf, dark hoodie, pistol in hand, crouched stance",
+     "asset": "enm_m_gang_shooter"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "pistol_rounds",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "red_saints"
+   },
+   {
+    "id": "kings_bruiser",
+    "name": "Kings Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge man, copper chain necklaces, gold-trimmed black vest, shaved head",
+     "asset": "enm_m_biker"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "bandage",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "copper_kings"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "police in black armour, clear riot shield, helmet with visor, baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "bandage",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "police_marksman",
+    "name": "Police Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "police sniper, dark tactical gear, long rifle, red laser sight",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "pistol_rounds",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "foundry_guard",
+    "name": "Foundry Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "burly guard, grey work overalls, orange hard hat, steel pipe",
+     "asset": "enm_m_security_guard"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "bandage",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "foundry_shooter",
+    "name": "Foundry Shooter",
+    "archetype": "shooter",
+    "look": {
+     "tags": "armed guard, soot-stained overalls, gas mask, short rifle, catwalk",
+     "asset": "enm_m_tactical"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pistol_rounds",
+      "chance": 0.5
+     },
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "vic_halloran",
+    "name": "Vic Halloran",
+    "title": "The Man Who Lit the Fuse",
+    "look": {
+     "tags": "broad older man, grey tailored suit, soot-streaked, steel-toed boots, glowing furnace behind",
+     "scale": 1.5,
+     "asset": "bos_m_mech_exec"
+    },
+    "toughness": 2,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "foundry_shooter"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I fire at where you are. Keep moving sideways and my shots miss."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "foundry_shooter"
+       }
+      ],
+      "bark": "Kill my guards or you cannot touch me. Shoot the Foundry Shooters first."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "A red beam means I am about to sweep. Run the other way around me."
+     }
+    ],
+    "intro": "You carried my guns to both sides, courier. Now you end up in my furnace. Watch my arm: I shoot where you stand, so keep moving.",
+    "defeat": "The furnace goes quiet. Halloran is down and both gangs lose their guns. The war can end now.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "bandage",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "nina_vos",
+    "name": "Nina Vos",
+    "role": "Main giver. Night Shift dispatcher who sends you on jobs.",
+    "look": {
+     "tags": "woman in a rain-soaked yellow slicker, headset around her neck, dark braid, tired eyes, clipboard",
+     "asset": "chr_m_businesswoman"
+    },
+    "bible": {
+     "personality": "Sharp, protective and tired. Keeps her riders alive. She lost her brother to the gang war and does not talk about it.",
+     "voice": "Short, clipped orders. Says what to do first, then one dry line. Calls the player 'Jax' or 'kid' when worried.",
+     "wants": "End the gang war and make sure no more riders die for it."
+    },
+    "dialogue": "nina_vos_talk",
+    "shop": [],
+    "region": "lantern_row",
+    "at": "night_shift_depot",
+    "faction": "night_shift"
+   },
+   {
+    "id": "mama_reyes",
+    "name": "Mama Reyes",
+    "role": "Red Saints boss and job giver at Gull Docks.",
+    "look": {
+     "tags": "older woman in a crimson coat, silver rings, grey-streaked hair, cane with a brass head",
+     "asset": "chr_m_detective",
+     "hue": -35
+    },
+    "bible": {
+     "personality": "Calm, polite and cold. Pays well and never forgets a debt or an insult.",
+     "voice": "Slow and soft. Plain words, no rush. Calls the player 'little rider'.",
+     "wants": "Keep Saints turf safe and crush the Copper Kings before they grow."
+    },
+    "dialogue": "mama_reyes_talk",
+    "shop": [],
+    "region": "gull_docks",
+    "at": "pier_nine",
+    "faction": "red_saints"
+   },
+   {
+    "id": "dutch_kessler",
+    "name": "Dutch Kessler",
+    "role": "Copper Kings boss and job giver at Glass Mile.",
+    "look": {
+     "tags": "big bald man in a copper-trimmed suit, thick gold chain, scarred knuckles, cigar",
+     "asset": "chr_m_arms_dealer"
+    },
+    "bible": {
+     "personality": "Loud, proud and suspicious. Thinks someone is selling guns to both gangs.",
+     "voice": "Booming, blunt, swears a word or two. Calls the player 'courier' and slaps the table.",
+     "wants": "Find who is arming the Saints and break their hold on the docks."
+    },
+    "dialogue": "dutch_kessler_talk",
+    "shop": [],
+    "region": "glass_mile",
+    "at": "copper_club",
+    "faction": "copper_kings"
+   },
+   {
+    "id": "tilly",
+    "name": "Tilly",
+    "role": "Garage owner. Sells bikes, repairs and clears your wanted",
+    "look": {
+     "tags": "stocky woman in oil-stained orange overalls, welding goggles on forehead, short grey hair, wrench",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Gruff, honest and practical. Likes riders who bring their bikes back in one piece.",
+     "voice": "Fast and gravelly. Talks about prices and parts. Calls the player 'Jax' or 'speedy'.",
+     "wants": "Sell the fastest bike in the city and keep the cops out of her shop."
+    },
+    "dialogue": "tilly_talk",
+    "shop": [
+     {
+      "item": "black_viper",
+      "price": 400
+     },
+     {
+      "item": "bandage",
+      "price": 20
+     }
+    ],
+    "region": "lantern_row",
+    "at": "tillys_garage",
+    "faction": "night_shift"
+   },
+   {
+    "id": "moss",
+    "name": "Moss",
+    "role": "Pawnbroker. Sells guns, ammo and vests at Moss Pawn.",
+    "look": {
+     "tags": "thin man in a green wool coat, round glasses, fingerless gloves, gun case on the counter",
+     "asset": "chr_m_clerk"
+    },
+    "bible": {
+     "personality": "Quiet, wary and fair. Asks no questions as long as the cash is good.",
+     "voice": "Low and dry. Lists what he has in short phrases. Calls the player 'courier'.",
+     "wants": "Stay neutral and stay alive until the war ends."
+    },
+    "dialogue": "moss_talk",
+    "shop": [
+     {
+      "item": "pistol_rounds",
+      "price": 20
+     },
+     {
+      "item": "smg_pickup",
+      "price": 150
+     },
+     {
+      "item": "smg_rounds",
+      "price": 60
+     },
+     {
+      "item": "pipe_bomb_item",
+      "price": 60
+     },
+     {
+      "item": "kevlar_vest",
+      "price": 150
+     },
+     {
+      "item": "bandage",
+      "price": 20
+     }
+    ],
+    "region": "lantern_row",
+    "at": "moss_pawn"
+   },
+   {
+    "id": "ollie",
+    "name": "Ollie",
+    "role": "Witness. Dockhand who saw Foundry trucks deliver guns to",
+    "look": {
+     "tags": "skinny young dockhand in a torn grey hoodie, rope belt, wide eyes, muddy boots",
+     "asset": "chr_m_dockworker"
+    },
+    "bible": {
+     "personality": "Scared but honest. Wants to talk before he loses his nerve.",
+     "voice": "Quick, breathless, full short sentences. Calls the player 'courier'.",
+     "wants": "Get away from the docks alive and tell someone who can stop Halloran."
+    },
+    "dialogue": "ollie_talk",
+    "shop": [],
+    "region": "gull_docks",
+    "at": "crane_yard"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "fold of worn green banknotes with a rubber band",
+     "asset": "itm_banknote_stack"
+    },
+    "desc": "Buys guns, ammo, vests and bikes at Moss Pawn and Tilly's Garage. Earn it from jobs.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "ledger_page",
+    "name": "Ledger Page",
+    "kind": "quest",
+    "look": {
+     "tags": "stained torn ledger page with columns of numbers and a red stamp",
+     "asset": "itm_royal_seal"
+    },
+    "desc": "Proof of who armed both gangs. Hold 2 to open the Halloran Foundry. Found in Saints and Kings chests.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "foundry_keycard",
+    "name": "Foundry Keycard",
+    "kind": "key",
+    "look": {
+     "tags": "grey plastic keycard with a scorched corner and an orange stripe",
+     "asset": "itm_keycard"
+    },
+    "desc": "Opens the Foundry Door at the Halloran Foundry Gate in the Slag Yards.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "bandage",
+    "name": "Bandage",
+    "kind": "consumable",
+    "look": {
+     "tags": "white roll of gauze with a red cross",
+     "asset": "itm_bandage_roll"
+    },
+    "desc": "Restores some health. Sold at Tilly's Garage and Moss Pawn.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "kevlar_vest",
+    "name": "Kevlar Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "black body armour vest with straps and grey panels",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Adds permanent armor. Buy it at Moss Pawn for Cash.",
+    "ref": "vest_armor",
+    "n": 0
+   },
+   {
+    "id": "black_viper",
+    "name": "Black Viper",
+    "kind": "vehicle",
+    "look": {
+     "tags": "low black sport motorbike with a thin red stripe and chrome pipes",
+     "asset": "itm_car_keys_red"
+    },
+    "desc": "A fast sport bike. Buy it at Tilly's Garage for Cash.",
+    "ref": "black_viper",
+    "n": 0
+   },
+   {
+    "id": "pistol_rounds",
+    "name": "Pistol Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass pistol rounds",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Reloads your Pistol. Buy them at Moss Pawn.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "smg_pickup",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black submachine gun with a long magazine",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Fires fast bursts. Buy it at Moss Pawn for Cash.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "smg_rounds",
+    "name": "SMG Magazines",
+    "kind": "ammo",
+    "look": {
+     "tags": "two long steel magazines tied together with tape",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Reloads your Submachine Gun. Buy them at Moss Pawn.",
+    "ref": "submachine_gun",
+    "n": 3
+   },
+   {
+    "id": "pipe_bomb_item",
+    "name": "Pipe Bomb",
+    "kind": "consumable",
+    "look": {
+     "tags": "short steel pipe with end caps, taped fuse and wires",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Throw it at a crowd or a crate. Buy it at Moss Pawn.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "pistol_pickup",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "dark steel pistol with a worn wooden grip",
+     "asset": "itm_wooden_sword_2"
+    },
+    "desc": "A handgun for close and medium range. Buy it at Moss Pawn or find it on the streets.",
+    "ref": "pistol",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "vest_armor",
+    "name": "Kevlar Vest",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 1
+   },
+   {
+    "id": "toughness",
+    "name": "Street Toughness",
+    "desc": "Raises your maximum health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "safehouse_depot",
+    "type": "safehouse",
+    "name": "Night Shift Safehouse",
+    "look": {
+     "tags": "back room with a cot, radio and corkboard map, sodium lamp, brick walls",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "lantern_row",
+    "at": "night_shift_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "garage_tilly",
+    "type": "garage",
+    "name": "Tilly's Garage",
+    "look": {
+     "tags": "corrugated steel garage, orange roll door, tyre stacks, oil stained floor, neon wrench sign",
+     "asset": "prop_garage_bay"
+    },
+    "region": "lantern_row",
+    "at": "tillys_garage",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sign_lantern_row",
+    "type": "sign",
+    "name": "Street Sign",
+    "look": {
+     "tags": "wet metal street sign on a post, white letters on green, rain streaks",
+     "asset": "obj_sign_tech"
+    },
+    "region": "lantern_row",
+    "at": "moss_pawn",
+    "item": "",
+    "flag": "",
+    "text": "East: Gull Docks, Red Saints turf. Ride to Glass Mile for the Copper Kings. Tilly's Garage clears police stars.",
+    "hidden": false
+   },
+   {
+    "id": "vest_chest",
+    "type": "chest",
+    "name": "Pawn Locker",
+    "look": {
+     "tags": "battered grey steel locker, padlock, stickers, pawn shop back wall",
+     "asset": "obj_chest_tech"
+    },
+    "region": "lantern_row",
+    "at": "moss_pawn",
+    "item": "bandage",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ledger_saints_chest",
+    "type": "chest",
+    "name": "Saints Cargo Crate",
+    "look": {
+     "tags": "wooden shipping crate with red paint stripe, rope handles, hidden paper bundle",
+     "asset": "obj_chest_tech"
+    },
+    "region": "gull_docks",
+    "at": "pier_nine",
+    "item": "ledger_page",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ledger_kings_chest",
+    "type": "chest",
+    "name": "Kings Cargo Case",
+    "look": {
+     "tags": "black metal case with copper latches, chain strap, scuffed corners",
+     "asset": "obj_chest_tech"
+    },
+    "region": "glass_mile",
+    "at": "copper_club",
+    "item": "ledger_page",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "dock_race_gate",
+    "type": "race_gate",
+    "name": "Dock Race Ring",
+    "look": {
+     "tags": "glowing orange ring on posts, hazard stripes, wet pier planks",
+     "asset": "prop_race_gate"
+    },
+    "region": "gull_docks",
+    "at": "dock_race_start",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "arms_crate_a",
+    "type": "breakable",
+    "name": "Arms Crate",
+    "look": {
+     "tags": "olive green military crate, stencilled letters, steel bands, stacked",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "arms_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "arms_crate_b",
+    "type": "breakable",
+    "name": "Arms Crate",
+    "look": {
+     "tags": "olive green military crate, stencilled letters, steel bands, stacked",
+     "asset": "obj_breakable_tech"
+    },
+    "region": "slag_yards",
+    "at": "arms_depot",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "foundry_door",
+    "type": "door",
+    "name": "Foundry Door",
+    "look": {
+     "tags": "huge rusted steel door, hazard stripes, red keycard reader, soot streaks",
+     "asset": "obj_door_tech"
+    },
+    "region": "slag_yards",
+    "at": "halloran_foundry_gate",
+    "gate": {
+     "kind": "items",
+     "ref": "ledger_page",
+     "n": 2
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "foundry_portal",
+    "type": "portal",
+    "name": "Foundry Entrance",
+    "look": {
+     "tags": "dark steel doorway glowing orange from furnaces inside, sparks",
+     "asset": "obj_portal_tech"
+    },
+    "region": "slag_yards",
+    "at": "halloran_foundry_gate",
+    "gate": {
+     "kind": "key",
+     "ref": "foundry_keycard",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "halloran_foundry",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lantern_row",
+    "name": "Lantern Row",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "moss"
+     },
+     {
+      "beat": "npc",
+      "ref": "nina_vos"
+     },
+     {
+      "beat": "landmark",
+      "ref": "night_shift_depot"
+     },
+     {
+      "beat": "shop",
+      "ref": "tilly"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tillys_garage"
+     },
+     {
+      "beat": "landmark",
+      "ref": "moss_pawn"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 3
+     },
+     {
+      "enemy": "saints_gunner",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "night_shift_depot",
+      "name": "Night Shift Depot",
+      "tags": "low brick dispatch garage, orange neon sign, rows of parked courier bikes, wet pavement",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "tillys_garage",
+      "name": "Tilly's Garage",
+      "tags": "corrugated steel workshop, open roll door, tyre stacks, oil stains, red bike on a lift",
+      "poi": "garage"
+     },
+     {
+      "id": "moss_pawn",
+      "name": "Moss Pawn",
+      "tags": "narrow pawn shop, barred windows, green awning, guns and jackets hanging in the window",
+      "poi": "armory",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "gull_docks"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Lantern Row: Nina Vos at the Night Shift Depot has your first job.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "gull_docks",
+    "name": "Gull Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pier_nine"
+     },
+     {
+      "beat": "npc",
+      "ref": "mama_reyes"
+     },
+     {
+      "beat": "npc",
+      "ref": "ollie"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_yard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dock_race_start"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "saints_gunner",
+      "weight": 3
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "kings_bruiser",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pier_nine",
+      "name": "Pier Nine",
+      "tags": "long wooden pier, stacked shipping containers, swinging lamps, red scarves tied to rails",
+      "poi": "dock"
+     },
+     {
+      "id": "crane_yard",
+      "name": "Crane Yard",
+      "tags": "rusty gantry cranes, container maze, sodium lamps, puddles, chain-link fences",
+      "poi": "hangout"
+     },
+     {
+      "id": "dock_race_start",
+      "name": "Dock Race Start",
+      "tags": "painted start line on wet concrete, checkered flag on a pole, tyre barriers",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_row"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Gull Docks: Mama Reyes and her Red Saints control these docks.",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 2,
+     "peds": 2,
+     "water": "coast",
+     "safe": false,
+     "turf": "red_saints"
+    }
+   },
+   {
+    "id": "glass_mile",
+    "name": "Glass Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "copper_club"
+     },
+     {
+      "beat": "npc",
+      "ref": "dutch_kessler"
+     },
+     {
+      "beat": "landmark",
+      "ref": "central_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mirror_tower"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "kings_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "police_marksman",
+      "weight": 1,
+      "when": "night"
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 1.5,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "copper_club",
+      "name": "Copper Club",
+      "tags": "nightclub with copper-plated facade, gold neon letters, velvet rope, parked black sedans",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "central_station",
+      "name": "Central Station",
+      "tags": "grey police station, blue lamp over the door, patrol cars lined at the kerb",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "id": "mirror_tower",
+      "name": "Mirror Tower",
+      "tags": "tall glass office tower, reflecting neon signs, rain streaking down the panels",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_row"
+     },
+     {
+      "to": "gull_docks"
+     },
+     {
+      "to": "slag_yards"
+     }
+    ],
+    "intro": "Glass Mile: Dutch Kessler's Copper Kings and heavy police traffic.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": "copper_kings"
+    }
+   },
+   {
+    "id": "slag_yards",
+    "name": "Slag Yards",
+    "biome": "factory",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "rust_works",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "arms_depot"
+     },
+     {
+      "beat": "landmark",
+      "ref": "halloran_foundry_gate"
+     },
+     {
+      "beat": "treasure",
+      "ref": "foundry_keycard"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "foundry_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "foundry_shooter",
+      "weight": 2
+     },
+     {
+      "enemy": "riot_officer",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "arms_depot",
+      "name": "Arms Depot",
+      "tags": "fenced warehouse yard, stacked wooden crates, forklifts, orange floodlights",
+      "poi": "ruin"
+     },
+     {
+      "id": "halloran_foundry_gate",
+      "name": "Halloran Foundry Gate",
+      "tags": "huge steel gate in brick wall, smokestacks behind, keycard reader, guard post",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     },
+     {
+      "to": "halloran_foundry",
+      "gate": {
+       "kind": "items",
+       "ref": "ledger_page",
+       "n": 2
+      }
+     }
+    ],
+    "waves": {
+     "count": 5,
+     "seconds": 30
+    },
+    "intro": "Slag Yards: Foundry Guards patrol the yards. Blow up the arms crates.",
+    "district": {
+     "style": "industrial",
+     "density": 3,
+     "traffic": 1,
+     "peds": 1,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "halloran_foundry",
+    "name": "Halloran Foundry",
+    "biome": "factory",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "lava_core",
+    "lighting": "interior",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "furnace_floor"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "hallorans_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "vic_halloran"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "foundry_shooter",
+      "weight": 3
+     },
+     {
+      "enemy": "foundry_guard",
+      "weight": 2.5
+     }
+    ],
+    "boss": "vic_halloran",
+    "landmarks": [
+     {
+      "id": "furnace_floor",
+      "name": "Furnace Floor",
+      "tags": "huge open furnaces, glowing molten channels, steel catwalks, steam"
+     },
+     {
+      "id": "hallorans_office",
+      "name": "Halloran's Office",
+      "tags": "glass-walled office above the floor, dark wood desk, ledgers, red light from furnaces"
+     }
+    ],
+    "connections": [
+     {
+      "to": "slag_yards"
+     }
+    ],
+    "intro": "Halloran Foundry: Vic Halloran waits in his office above the Furnace Floor."
+   }
+  ],
+  "start": "lantern_row",
+  "quests": [
+   {
+    "id": "m1_get_your_bike_back",
+    "title": "Get Your Bike Back",
+    "desc": "Nina Vos at Night Shift Depot says a chop shop took your bike. Ride to Tilly's Garage, then return to the depot. Nina gives you a pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Tilly's Garage in Lantern Row",
+      "objective": {
+       "type": "reach",
+       "ref": "tillys_garage",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "mark",
+        "ref": "",
+        "n": 0,
+        "at": "tillys_garage",
+        "text": "Chop shop"
+       }
+      ]
+     },
+     {
+      "text": "Steal the City Sedan and bring it to Night Shift Depot",
+      "objective": {
+       "type": "steal",
+       "ref": "city_sedan",
+       "to": "night_shift_depot",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "city_sedan",
+        "n": 1,
+        "at": "tillys_garage",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol_pickup",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "pistol_rounds",
+      "n": 20,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "nina_vos",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "night_shift",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m2_saints_cargo",
+    "title": "Run Saints Cargo",
+    "desc": "Mama Reyes at Pier Nine in Gull Docks pays you to carry hot cargo to Crane Yard past the police. The Copper Kings will not like it.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Pier Nine in Gull Docks",
+      "objective": {
+       "type": "reach",
+       "ref": "pier_nine",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Steal the Cargo Van at Pier Nine",
+      "objective": {
+       "type": "steal",
+       "ref": "cargo_van",
+       "to": "crane_yard",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "cargo_van",
+        "n": 1,
+        "at": "pier_nine",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       },
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the City Police",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "ledger_page",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "mama_reyes",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_get_your_bike_back",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "red_saints",
+       "n": 2
+      },
+      {
+       "faction": "copper_kings",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m3_wreck_saints_car",
+    "title": "Wreck the Saints Car",
+    "desc": "Dutch Kessler at Copper Club in Glass Mile wants a Saints car wrecked and its cargo taken. He pays you and the Saints hate you more.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Copper Club in Glass Mile",
+      "objective": {
+       "type": "reach",
+       "ref": "copper_club",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Catch the Street Racer before it reaches the Central Station in the",
+      "objective": {
+       "type": "chase",
+       "ref": "street_racer",
+       "to": "central_station",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "street_racer",
+        "n": 1,
+        "at": "mirror_tower",
+        "text": "saints_gunner"
+       }
+      ],
+      "fail": []
+     },
+     {
+      "text": "Collect the Ledger Page at Central Station",
+      "objective": {
+       "type": "collect",
+       "ref": "ledger_page",
+       "to": "",
+       "n": 2
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "ledger_page",
+        "n": 1,
+        "at": "central_station",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "dutch_kessler",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m2_saints_cargo",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "copper_kings",
+       "n": 2
+      },
+      {
+       "faction": "red_saints",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "nina_vos_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m1_get_your_bike_back",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m1_get_your_bike_back",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "nina_vos",
+      "text": "Reach Tilly's Garage in Lantern Row. Steal a City Sedan and bring it to Night Shift Depot. You get your bike back and cash. Keep it quiet, kid.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first2",
+      "who": "player",
+      "text": "Where do I lose the police if they chase me?",
+      "emote": "worried",
+      "next": "first3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first3",
+      "who": "nina_vos",
+      "text": "Break their line of sight in the alleys, or pay Tilly to clear your wanted level. Nobody else dies on my shift.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "nina_vos",
+      "text": "Reach Tilly's Garage in Lantern Row, steal the City Sedan and bring it to Night Shift Depot. Move, Jax.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "nina_vos",
+      "text": "Good work. Mama Reyes at Gull Docks has a Saints cargo job. It pays well, but the Copper Kings will not like it.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mama_reyes_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m2_saints_cargo",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m2_saints_cargo",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "mama_reyes",
+      "text": "Reach the Pier Nine at the Gull Docks. Take the Cargo Van to Crane Yard and shake the police. You get good cash and the Saints' trust, little rider.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first2",
+      "who": "mama_reyes",
+      "text": "The Copper Kings will hear of it. I never forget who helps me.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "mama_reyes",
+      "text": "Reach Pier Nine, take the Cargo Van to Crane Yard, then lose the police. Do not scratch my cargo, little rider.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "mama_reyes",
+      "text": "The cargo arrived. Dutch Kessler at Glass Mile wants a rider too. Ollie on the docks has news worth hearing.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "dutch_kessler_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_wreck_saints_car",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_wreck_saints_car",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "dutch_kessler",
+      "text": "Reach the Copper Club in the Glass Mile. Then chase down the Saints' Street Racer, wreck it and grab the Ledger Page inside. You get cash, courier!",
+      "emote": "angry",
+      "next": "first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first2",
+      "who": "dutch_kessler",
+      "text": "Someone is selling guns to both sides. I want to know who, damn it.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "dutch_kessler",
+      "text": "Reach the Copper Club, chase the Street Racer to Central Station and take the Ledger Page. Don't let it get away!",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "dutch_kessler",
+      "text": "Good job, courier. With two Ledger Pages, you can find the arms dealer. Ollie at Gull Docks knows more.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tilly_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tilly",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tilly",
+      "text": "I sell the Black Viper, a fast sport bike, and Bandages that restore some health. Pay in Cash. I also clear your wanted level for a fee, speedy.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tilly",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "tilly",
+      "text": "Black Viper is the fastest bike here. Bandages heal you. Need the cops off your back? Pay me, Jax, and bring the bike back in one piece.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moss_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_moss",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "moss",
+      "text": "Pistol Rounds reload your Pistol. The Submachine Gun fires fast. SMG Magazines feed it. Pipe Bombs blast crowds. Kevlar Vest adds armor. Bandages heal.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_moss",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "moss",
+      "text": "Cash only, courier. I ask no questions.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "moss",
+      "text": "Still stocked: Pistol Rounds, Submachine Gun, SMG Magazines, Pipe Bomb, Kevlar Vest and Bandage. Cash only, courier.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ollie_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_ollie",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ollie",
+      "text": "Head on to the Glass Mile next, courier. I saw Foundry trucks drop guns at both gangs' doors. Vic Halloran runs it. Please, get me out of here.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_ollie",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "ollie",
+      "text": "Go to the Glass Mile, courier. Tell them Halloran's trucks armed both gangs. I'm staying hidden here.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "saints_turf_hostile",
+    "on": "rep_reached",
+    "ref": "red_saints",
+    "n": -30,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Red Saints want you dead. Stay out of Gull Docks or fight."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "kings_turf_hostile",
+    "on": "rep_reached",
+    "ref": "copper_kings",
+    "n": -30,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Copper Kings want you dead. Stay out of Glass Mile or fight."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "halloran_phase3",
+    "on": "boss_phase",
+    "ref": "vic_halloran",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Halloran is enraged. Dodge the lasers and keep moving."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "night_runner",
+    "name": "Night Runner",
+    "kind": "bike",
+    "look": {
+     "tags": "red courier motorbike, scuffed tank, orange cargo rack"
+    },
+    "speed": 3,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "lantern_row"
+    ],
+    "price": 0
+   },
+   {
+    "id": "black_viper",
+    "name": "Black Viper",
+    "kind": "bike",
+    "look": {
+     "tags": "matte black sport bike, low fairing, thin red stripe"
+    },
+    "speed": 5,
+    "handling": 4,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 4
+   },
+   {
+    "id": "city_sedan",
+    "name": "City Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "dull grey four-door sedan, dented bumper, rain-streaked windows"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [],
+    "price": 2
+   },
+   {
+    "id": "street_racer",
+    "name": "Street Racer",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low yellow two-seat coupe, black hood stripe, loud exhaust"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "glass_mile",
+     "gull_docks"
+    ],
+    "price": 0
+   },
+   {
+    "id": "cargo_van",
+    "name": "Cargo Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "white box van, rusted side panel, faded copper stripe"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "gull_docks",
+     "glass_mile",
+     "slag_yards"
+    ],
+    "price": 0
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "blue and white patrol car, roof light bar, steel push bumper"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "small green motorboat, open deck, rope fenders"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "gull_docks",
+     "slag_yards"
+    ],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "city_police",
+    "name": "City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_officer",
+     "riot_officer",
+     "police_marksman"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_officer",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "patrol_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 5,
+      "enemy": "police_marksman",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "red_saints",
+    "name": "Red Saints",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "saints_gunner"
+    ],
+    "vehicles": [
+     "city_sedan",
+     "cargo_van"
+    ],
+    "turf": [
+     "gull_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "copper_kings"
+    ]
+   },
+   {
+    "id": "copper_kings",
+    "name": "Copper Kings",
+    "kind": "gang",
+    "color": "#8a3ad8",
+    "members": [
+     "kings_bruiser"
+    ],
+    "vehicles": [
+     "street_racer",
+     "city_sedan"
+    ],
+    "turf": [
+     "glass_mile"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "red_saints"
+    ]
+   },
+   {
+    "id": "night_shift",
+    "name": "Night Shift",
+    "kind": "crew",
+    "color": "#3ad88a",
+    "members": [],
+    "vehicles": [
+     "night_runner"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": []
+   }
+  ],
+  "peds": [
+   {
+    "id": "night_commuter",
+    "name": "Night Commuter",
+    "look": {
+     "tags": "dark raincoat, umbrella, hurried walk"
+    },
+    "regions": []
+   },
+   {
+    "id": "dock_worker",
+    "name": "Dock Worker",
+    "look": {
+     "tags": "yellow slicker, work boots, thermos"
+    },
+    "regions": [
+     "gull_docks",
+     "lantern_row"
+    ]
+   },
+   {
+    "id": "club_goer",
+    "name": "Club Goer",
+    "look": {
+     "tags": "bright jacket, slick hair, phone in hand"
+    },
+    "regions": [
+     "glass_mile",
+     "lantern_row"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "night_shift_depot",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "city_police",
+    "max": 5,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "night_runner",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "vic_halloran",
+   "n": 0,
+   "text": "You defeated Vic Halloran in the Halloran Foundry. The guns stop flowing and the war ends."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Halloran's guards overwhelmed you in the Foundry. Stop on the catwalks to heal with a Bandage, then move on."
+  },
+  "text": {
+   "goal": "Defeat Vic Halloran in the Halloran Foundry and stop the gun deals that armed both gangs.",
+   "intro": [
+    "The gun deals that armed both gangs must end. Defeat Vic Halloran in the Halloran Foundry.",
+    "Start in Lantern Row. Talk to Nina Vos at the Night Shift Depot.",
+    "Every job you take angers one gang or the other, so pick your riders carefully."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Dead Drop",
+   "tagline": "Ride a courier bike through a city at war, run jobs for both gangs and outrun the police.",
+   "tone": "Gritty, fast and tense: a rain-soaked city one gunshot from tipping into open war.",
+   "minutes": 20,
+   "difficulty": "standard",
+   "fantasy": "You are the courier both gangs trust and neither owns, the one rider who can cross any line.",
+   "loop": "Ride between districts, take a job, survive the chase or fight at the drop, then spend your cash on better guns and a faster bike.",
+   "twist": "Every job for one gang angers the other, so their turf turns hostile as your loyalty tips.",
+   "twistMechanics": "Saints jobs add_rep Red Saints and subtract Copper Kings; gangs turn hostile below a rep threshold; 2 Ledger Pages from both gangs open the finale via an items gate.",
+   "player": {
+    "name": "Jax",
+    "concept": "A broke night courier who owes rent and knows every alley in the city.",
+    "lookTags": "lean rider in a scuffed black leather jacket, orange courier bag, cracked white helmet, red motorbike",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Fists",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later"
+    },
+    {
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "role": "special"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, ammo, vests and bikes."
+    },
+    {
+     "name": "Ledger Page",
+     "kind": "quest",
+     "purpose": "Proof of who armed both gangs; hold 2 to open the finale."
+    },
+    {
+     "name": "Foundry Keycard",
+     "kind": "key",
+     "purpose": "Opens the door to Halloran Foundry."
+    },
+    {
+     "name": "Bandage",
+     "kind": "heal",
+     "purpose": "Restores some health."
+    },
+    {
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "purpose": "Permanent armor upgrade, sold at Moss Pawn."
+    },
+    {
+     "name": "Black Viper",
+     "kind": "vehicle",
+     "purpose": "Fast sport bike sold at Tilly's Garage."
+    },
+    {
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "purpose": "Reloads the Pistol and Submachine Gun."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Nina Vos",
+     "role": "main giver",
+     "concept": "Night Shift dispatcher who keeps her riders alive; secretly lost her brother to the gang war.",
+     "region": "Lantern Row"
+    },
+    {
+     "name": "Mama Reyes",
+     "role": "gang boss and giver",
+     "concept": "Calm leader of the Red Saints who pays well and never forgets a debt.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Dutch Kessler",
+     "role": "gang boss and giver",
+     "concept": "Loud Copper Kings boss who suspects someone is selling guns to both sides.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Tilly",
+     "role": "shopkeeper",
+     "concept": "Garage owner who sells bikes and repairs, and clears your wanted level for cash.",
+     "region": "Lantern Row"
+    },
+    {
+     "name": "Ollie",
+     "role": "witness",
+     "concept": "Scared dockhand who saw Foundry trucks unload guns at both gangs' doors.",
+     "region": "Gull Docks"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Lantern Row",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home streets: learn to ride, take jobs and lose one wanted star.",
+     "gateIn": "",
+     "landmarks": [
+      "Night Shift Depot",
+      "Tilly's Garage",
+      "Moss Pawn"
+     ]
+    },
+    {
+     "name": "Gull Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Red Saints turf: carry hot cargo through a two-star police chase.",
+     "gateIn": "",
+     "landmarks": [
+      "Pier Nine",
+      "Crane Yard",
+      "Dock Race Start"
+     ]
+    },
+    {
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Copper Kings turf and Central Station: chase cars through heavy traffic.",
+     "gateIn": "",
+     "landmarks": [
+      "Copper Club",
+      "Central Station",
+      "Mirror Tower"
+     ]
+    },
+    {
+     "name": "Slag Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Sealed industrial zone: blow up arms crates against the clock.",
+     "gateIn": "Flag set by escorting Ollie in mission four",
+     "landmarks": [
+      "Arms Depot",
+      "Halloran Foundry Gate"
+     ]
+    },
+    {
+     "name": "Halloran Foundry",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight floor by floor to Halloran's office and end the war.",
+     "gateIn": "Foundry Keycard and 2 Ledger Pages",
+     "landmarks": [
+      "Furnace Floor",
+      "Halloran's Office"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "concept": "Cop on foot who runs you down at one star.",
+     "region": "Lantern Row"
+    },
+    {
+     "name": "Saints Gunner",
+     "archetype": "shooter",
+     "concept": "Red-scarved gunman who fires from cover when Saints turf turns hostile.",
+     "region": "Gull Docks"
+    },
+    {
+     "name": "Kings Bruiser",
+     "archetype": "charger",
+     "concept": "Copper-chained heavy who winds up and rushes in a straight line.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Shielded cop at four stars; hit him from behind.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Police Marksman",
+     "archetype": "sniper",
+     "concept": "Rooftop rifleman at five stars with a red laser tell.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Foundry Guard",
+     "archetype": "guard",
+     "concept": "Halloran's hired muscle holding posts with steel pipes.",
+     "region": "Slag Yards"
+    },
+    {
+     "name": "Foundry Shooter",
+     "archetype": "shooter",
+     "concept": "Armed guard firing from catwalks over the furnace floor.",
+     "region": "Halloran Foundry"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Vic Halloran",
+     "title": "The Man Who Lit the Fuse",
+     "concept": "Foundry owner who sold guns to both gangs; tests dodging, aiming and crowd control.",
+     "phases": [
+      "aimed_burst, summon, sweep_melee",
+      "fan, dash_combo, shield_phase",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Halloran Foundry"
+    }
+   ],
+   "progression": "Missions give the Pistol, Ledger Pages, the Slag Yards flag and the Foundry Keycard; cash buys the Submachine Gun, Kevlar Vest and Black Viper.",
+   "beats": [
+    "Nina sends you to steal your bike back from a Lantern Row chop shop.",
+    "Mama Reyes pays you to run Saints cargo past the police.",
+    "Dutch Kessler has you wreck a Saints car and recover its cargo.",
+    "Both cargoes hold Ledger Pages naming Vic Halloran as the arms dealer.",
+    "You escort Ollie on foot to Night Shift Depot; the Slag Yards open.",
+    "You burn Halloran's arms crates, take his Keycard and storm the Foundry."
+   ],
+   "choice": "Give the Ledger Pages to a detective to clear your wanted level and gain armor, or sell copies to both bosses for big cash.",
+   "checklist": [
+    {
+     "text": "The city is an open world of at least four connected districts.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "The player can hotwire and ride other people's vehicles from the start.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "At least one job asks you to escape a police pursuit.",
+     "check": "has_objective",
+     "ref": "escape",
+     "n": 0
+    },
+    {
+     "text": "Five or more regions including the Halloran Foundry finale.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Vic Halloran is the final boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "Vic Halloran",
+     "n": 3
+    },
+    {
+     "text": "A shop sells guns, vests and bikes for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Jobs from both gangs shift reputation and turf hostility.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every Saints job makes the Copper Kings hate you a little more",
+    "Break line of sight to shake the police, or pay Tilly to",
+    "Two Ledger Pages name the man who started this war"
+   ],
+   "titleCard": "Jax on a red motorbike skids sideways across a rain-slick crossing, a burning foundry and police lights glowing behind."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Jax",
+    "lookTags": "lean rider, scuffed black leather jacket, orange courier bag, cracked white helmet, red motorbike",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "fists",
+    "secondary": "pistol",
+    "special": "pipe_bomb",
+    "startItems": [
+     {
+      "item": "bandage",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "fists",
+     "name": "Fists",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 4,
+     "range": 1,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "gloved fist swing, quick white impact arc"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 4,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_rounds",
+     "mag": 3,
+     "lookTags": "small dark steel pistol, yellow muzzle flash, brass tracer"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 8,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_rounds",
+     "mag": 4,
+     "lookTags": "compact black submachine gun, long magazine, rapid orange tracers"
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "short grey steel pipe, taped ends, red fuse spark, orange blast"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "patrol_officer",
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "lookTags": "police officer, navy uniform, peaked cap, baton, reflective vest",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.3
+      },
+      {
+       "item": "bandage",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "saints_gunner",
+     "name": "Saints Gunner",
+     "archetype": "shooter",
+     "lookTags": "gunman, red scarf, dark hoodie, pistol in hand, crouched stance",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      },
+      {
+       "item": "pistol_rounds",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "kings_bruiser",
+     "name": "Kings Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge man, copper chain necklaces, gold-trimmed black vest, shaved head",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "bandage",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "police in black armour, clear riot shield, helmet with visor, baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      },
+      {
+       "item": "bandage",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "police_marksman",
+     "name": "Police Marksman",
+     "archetype": "sniper",
+     "lookTags": "police sniper, dark tactical gear, long rifle, red laser sight",
+     "toughness": 2,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "pistol_rounds",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "foundry_guard",
+     "name": "Foundry Guard",
+     "archetype": "guard",
+     "lookTags": "burly guard, grey work overalls, orange hard hat, steel pipe",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "bandage",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "foundry_shooter",
+     "name": "Foundry Shooter",
+     "archetype": "shooter",
+     "lookTags": "armed guard, soot-stained overalls, gas mask, short rifle, catwalk",
+     "toughness": 3,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pistol_rounds",
+       "chance": 0.5
+      },
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "vic_halloran",
+     "name": "Vic Halloran",
+     "title": "The Man Who Lit the Fuse",
+     "lookTags": "broad older man, grey tailored suit, soot-streaked, steel-toed boots, glowing furnace behind",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "nina_vos",
+     "name": "Nina Vos",
+     "role": "Main giver. Night Shift dispatcher who sends you on jobs.",
+     "lookTags": "woman in a rain-soaked yellow slicker, headset around her neck, dark braid, tired eyes, clipboard",
+     "personality": "Sharp, protective and tired. Keeps her riders alive. She lost her brother to the gang war and does not talk about it.",
+     "voice": "Short, clipped orders. Says what to do first, then one dry line. Calls the player 'Jax' or 'kid' when worried.",
+     "wants": "End the gang war and make sure no more riders die for it.",
+     "region": "lantern_row",
+     "at": "night_shift_depot",
+     "shop": []
+    },
+    {
+     "id": "mama_reyes",
+     "name": "Mama Reyes",
+     "role": "Red Saints boss and job giver at Gull Docks.",
+     "lookTags": "older woman in a crimson coat, silver rings, grey-streaked hair, cane with a brass head",
+     "personality": "Calm, polite and cold. Pays well and never forgets a debt or an insult.",
+     "voice": "Slow and soft. Plain words, no rush. Calls the player 'little rider'.",
+     "wants": "Keep Saints turf safe and crush the Copper Kings before they grow.",
+     "region": "gull_docks",
+     "at": "pier_nine",
+     "shop": []
+    },
+    {
+     "id": "dutch_kessler",
+     "name": "Dutch Kessler",
+     "role": "Copper Kings boss and job giver at Glass Mile.",
+     "lookTags": "big bald man in a copper-trimmed suit, thick gold chain, scarred knuckles, cigar",
+     "personality": "Loud, proud and suspicious. Thinks someone is selling guns to both gangs.",
+     "voice": "Booming, blunt, swears a word or two. Calls the player 'courier' and slaps the table.",
+     "wants": "Find who is arming the Saints and break their hold on the docks.",
+     "region": "glass_mile",
+     "at": "copper_club",
+     "shop": []
+    },
+    {
+     "id": "tilly",
+     "name": "Tilly",
+     "role": "Garage owner. Sells bikes, repairs and clears your wanted",
+     "lookTags": "stocky woman in oil-stained orange overalls, welding goggles on forehead, short grey hair, wrench",
+     "personality": "Gruff, honest and practical. Likes riders who bring their bikes back in one piece.",
+     "voice": "Fast and gravelly. Talks about prices and parts. Calls the player 'Jax' or 'speedy'.",
+     "wants": "Sell the fastest bike in the city and keep the cops out of her shop.",
+     "region": "lantern_row",
+     "at": "tillys_garage",
+     "shop": [
+      {
+       "item": "black_viper",
+       "price": 4
+      },
+      {
+       "item": "bandage",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "moss",
+     "name": "Moss",
+     "role": "Pawnbroker. Sells guns, ammo and vests at Moss Pawn.",
+     "lookTags": "thin man in a green wool coat, round glasses, fingerless gloves, gun case on the counter",
+     "personality": "Quiet, wary and fair. Asks no questions as long as the cash is good.",
+     "voice": "Low and dry. Lists what he has in short phrases. Calls the player 'courier'.",
+     "wants": "Stay neutral and stay alive until the war ends.",
+     "region": "lantern_row",
+     "at": "moss_pawn",
+     "shop": [
+      {
+       "item": "pistol_rounds",
+       "price": 1
+      },
+      {
+       "item": "smg_pickup",
+       "price": 3
+      },
+      {
+       "item": "smg_rounds",
+       "price": 2
+      },
+      {
+       "item": "pipe_bomb_item",
+       "price": 2
+      },
+      {
+       "item": "kevlar_vest",
+       "price": 3
+      },
+      {
+       "item": "bandage",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "ollie",
+     "name": "Ollie",
+     "role": "Witness. Dockhand who saw Foundry trucks deliver guns to",
+     "lookTags": "skinny young dockhand in a torn grey hoodie, rope belt, wide eyes, muddy boots",
+     "personality": "Scared but honest. Wants to talk before he loses his nerve.",
+     "voice": "Quick, breathless, full short sentences. Calls the player 'courier'.",
+     "wants": "Get away from the docks alive and tell someone who can stop Halloran.",
+     "region": "gull_docks",
+     "at": "crane_yard",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "fold of worn green banknotes with a rubber band",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "ledger_page",
+     "name": "Ledger Page",
+     "kind": "quest",
+     "lookTags": "stained torn ledger page with columns of numbers and a red stamp",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "foundry_keycard",
+     "name": "Foundry Keycard",
+     "kind": "key",
+     "lookTags": "grey plastic keycard with a scorched corner and an orange stripe",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "bandage",
+     "name": "Bandage",
+     "kind": "consumable",
+     "lookTags": "white roll of gauze with a red cross",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "kevlar_vest",
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "lookTags": "black body armour vest with straps and grey panels",
+     "ref": "vest_armor",
+     "n": 0
+    },
+    {
+     "id": "black_viper",
+     "name": "Black Viper",
+     "kind": "vehicle",
+     "lookTags": "low black sport motorbike with a thin red stripe and chrome pipes",
+     "ref": "black_viper",
+     "n": 0
+    },
+    {
+     "id": "pistol_rounds",
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "lookTags": "small cardboard box of brass pistol rounds",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "smg_pickup",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "compact black submachine gun with a long magazine",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "smg_rounds",
+     "name": "SMG Magazines",
+     "kind": "ammo",
+     "lookTags": "two long steel magazines tied together with tape",
+     "ref": "submachine_gun",
+     "n": 3
+    },
+    {
+     "id": "pipe_bomb_item",
+     "name": "Pipe Bomb",
+     "kind": "consumable",
+     "lookTags": "short steel pipe with end caps, taped fuse and wires",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "pistol_pickup",
+     "name": "Pistol",
+     "kind": "weapon",
+     "lookTags": "dark steel pistol with a worn wooden grip",
+     "ref": "pistol",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "vest_armor",
+     "name": "Kevlar Vest",
+     "desc": "Take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 1
+    },
+    {
+     "id": "toughness",
+     "name": "Street Toughness",
+     "desc": "Raises your maximum health.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "safehouse_depot",
+     "type": "safehouse",
+     "name": "Night Shift Safehouse",
+     "lookTags": "back room with a cot, radio and corkboard map, sodium lamp, brick walls",
+     "region": "lantern_row",
+     "at": "night_shift_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "garage_tilly",
+     "type": "garage",
+     "name": "Tilly's Garage",
+     "lookTags": "corrugated steel garage, orange roll door, tyre stacks, oil stained floor, neon wrench sign",
+     "region": "lantern_row",
+     "at": "tillys_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "sign_lantern_row",
+     "type": "sign",
+     "name": "Street Sign",
+     "lookTags": "wet metal street sign on a post, white letters on green, rain streaks",
+     "region": "lantern_row",
+     "at": "moss_pawn",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Gull Docks, Red Saints turf. Ride to Glass Mile for the Copper Kings. Tilly's Garage clears police stars.",
+     "hidden": false
+    },
+    {
+     "id": "vest_chest",
+     "type": "chest",
+     "name": "Pawn Locker",
+     "lookTags": "battered grey steel locker, padlock, stickers, pawn shop back wall",
+     "region": "lantern_row",
+     "at": "moss_pawn",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "bandage",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ledger_saints_chest",
+     "type": "chest",
+     "name": "Saints Cargo Crate",
+     "lookTags": "wooden shipping crate with red paint stripe, rope handles, hidden paper bundle",
+     "region": "gull_docks",
+     "at": "pier_nine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "ledger_page",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ledger_kings_chest",
+     "type": "chest",
+     "name": "Kings Cargo Case",
+     "lookTags": "black metal case with copper latches, chain strap, scuffed corners",
+     "region": "glass_mile",
+     "at": "copper_club",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "ledger_page",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dock_race_gate",
+     "type": "race_gate",
+     "name": "Dock Race Ring",
+     "lookTags": "glowing orange ring on posts, hazard stripes, wet pier planks",
+     "region": "gull_docks",
+     "at": "dock_race_start",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "arms_crate_a",
+     "type": "breakable",
+     "name": "Arms Crate",
+     "lookTags": "olive green military crate, stencilled letters, steel bands, stacked",
+     "region": "slag_yards",
+     "at": "arms_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "arms_crate_b",
+     "type": "breakable",
+     "name": "Arms Crate",
+     "lookTags": "olive green military crate, stencilled letters, steel bands, stacked",
+     "region": "slag_yards",
+     "at": "arms_depot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "foundry_door",
+     "type": "door",
+     "name": "Foundry Door",
+     "lookTags": "huge rusted steel door, hazard stripes, red keycard reader, soot streaks",
+     "region": "slag_yards",
+     "at": "halloran_foundry_gate",
+     "gate": {
+      "kind": "items",
+      "ref": "ledger_page",
+      "n": 2
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "foundry_portal",
+     "type": "portal",
+     "name": "Foundry Entrance",
+     "lookTags": "dark steel doorway glowing orange from furnaces inside, sparks",
+     "region": "slag_yards",
+     "at": "halloran_foundry_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "foundry_keycard",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "halloran_foundry",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "lantern_row",
+     "name": "Lantern Row",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "shop",
+       "ref": "moss"
+      },
+      {
+       "beat": "npc",
+       "ref": "nina_vos"
+      },
+      {
+       "beat": "landmark",
+       "ref": "night_shift_depot"
+      },
+      {
+       "beat": "shop",
+       "ref": "tilly"
+      },
+      {
+       "beat": "landmark",
+       "ref": "tillys_garage"
+      },
+      {
+       "beat": "landmark",
+       "ref": "moss_pawn"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "night_shift_depot",
+       "name": "Night Shift Depot",
+       "tags": "low brick dispatch garage, orange neon sign, rows of parked courier bikes, wet pavement",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "tillys_garage",
+       "name": "Tilly's Garage",
+       "tags": "corrugated steel workshop, open roll door, tyre stacks, oil stains, red bike on a lift",
+       "poi": "garage"
+      },
+      {
+       "id": "moss_pawn",
+       "name": "Moss Pawn",
+       "tags": "narrow pawn shop, barred windows, green awning, guns and jackets hanging in the window",
+       "poi": "armory",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "gull_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Lantern Row: Nina Vos at the Night Shift Depot has your first job."
+    },
+    {
+     "id": "gull_docks",
+     "name": "Gull Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pier_nine"
+      },
+      {
+       "beat": "npc",
+       "ref": "mama_reyes"
+      },
+      {
+       "beat": "npc",
+       "ref": "ollie"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_yard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "dock_race_start"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pier_nine",
+       "name": "Pier Nine",
+       "tags": "long wooden pier, stacked shipping containers, swinging lamps, red scarves tied to rails",
+       "poi": "dock"
+      },
+      {
+       "id": "crane_yard",
+       "name": "Crane Yard",
+       "tags": "rusty gantry cranes, container maze, sodium lamps, puddles, chain-link fences",
+       "poi": "hangout"
+      },
+      {
+       "id": "dock_race_start",
+       "name": "Dock Race Start",
+       "tags": "painted start line on wet concrete, checkered flag on a pole, tyre barriers",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Gull Docks: Mama Reyes and her Red Saints control these docks."
+    },
+    {
+     "id": "glass_mile",
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "copper_club"
+      },
+      {
+       "beat": "npc",
+       "ref": "dutch_kessler"
+      },
+      {
+       "beat": "landmark",
+       "ref": "central_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "mirror_tower"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "copper_club",
+       "name": "Copper Club",
+       "tags": "nightclub with copper-plated facade, gold neon letters, velvet rope, parked black sedans",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "central_station",
+       "name": "Central Station",
+       "tags": "grey police station, blue lamp over the door, patrol cars lined at the kerb",
+       "poi": "station",
+       "interior": true
+      },
+      {
+       "id": "mirror_tower",
+       "name": "Mirror Tower",
+       "tags": "tall glass office tower, reflecting neon signs, rain streaking down the panels",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gull_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "slag_yards",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Glass Mile: Dutch Kessler's Copper Kings and heavy police traffic."
+    },
+    {
+     "id": "slag_yards",
+     "name": "Slag Yards",
+     "biome": "factory",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "arms_depot"
+      },
+      {
+       "beat": "landmark",
+       "ref": "halloran_foundry_gate"
+      },
+      {
+       "beat": "treasure",
+       "ref": "foundry_keycard"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "arms_depot",
+       "name": "Arms Depot",
+       "tags": "fenced warehouse yard, stacked wooden crates, forklifts, orange floodlights",
+       "poi": "ruin"
+      },
+      {
+       "id": "halloran_foundry_gate",
+       "name": "Halloran Foundry Gate",
+       "tags": "huge steel gate in brick wall, smokestacks behind, keycard reader, guard post",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "halloran_foundry",
+       "gate": {
+        "kind": "items",
+        "ref": "ledger_page",
+        "n": 2
+       }
+      }
+     ],
+     "intro": "Slag Yards: Foundry Guards patrol the yards. Blow up the arms crates."
+    },
+    {
+     "id": "halloran_foundry",
+     "name": "Halloran Foundry",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "furnace_floor"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "hallorans_office"
+      },
+      {
+       "beat": "boss",
+       "ref": "vic_halloran"
+      }
+     ],
+     "boss": "vic_halloran",
+     "landmarks": [
+      {
+       "id": "furnace_floor",
+       "name": "Furnace Floor",
+       "tags": "huge open furnaces, glowing molten channels, steel catwalks, steam"
+      },
+      {
+       "id": "hallorans_office",
+       "name": "Halloran's Office",
+       "tags": "glass-walled office above the floor, dark wood desk, ledgers, red light from furnaces"
+      }
+     ],
+     "connections": [
+      {
+       "to": "slag_yards",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Halloran Foundry: Vic Halloran waits in his office above the Furnace Floor."
+    }
+   ],
+   "start": "lantern_row",
+   "quests": [],
+   "rules": [
+    {
+     "id": "saints_turf_hostile",
+     "on": "rep_reached",
+     "ref": "red_saints",
+     "n": -30,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Red Saints want you dead. Stay out of Gull Docks or fight."
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "kings_turf_hostile",
+     "on": "rep_reached",
+     "ref": "copper_kings",
+     "n": -30,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Copper Kings want you dead. Stay out of Glass Mile or fight."
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "choice_sell_pages",
+     "on": "flag_set",
+     "ref": "chose_sell_copies",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 4,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "red_saints",
+       "n": -1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "copper_kings",
+       "n": -1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You sold the copies. Both gangs paid, and both know your face now."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "choice_give_detective",
+     "on": "flag_set",
+     "ref": "chose_give_detective",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "clear_wanted",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "grant_upgrade",
+       "ref": "vest_armor",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Your wanted level is clear. You got armor."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "halloran_phase3",
+     "on": "boss_phase",
+     "ref": "vic_halloran",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Halloran is enraged. Dodge the lasers and keep moving."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "vic_halloran",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "nina_vos_talk",
+     "npc": "nina_vos",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_get_your_bike_back",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_get_your_bike_back",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "nina_vos",
+       "text": "Reach Tilly's Garage in Lantern Row. Steal a City Sedan and bring it to Night Shift Depot. You get your bike back and cash. Keep it quiet, kid.",
+       "emote": "neutral",
+       "next": "first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first2",
+       "who": "player",
+       "text": "Where do I lose the police if they chase me?",
+       "emote": "worried",
+       "next": "first3",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first3",
+       "who": "nina_vos",
+       "text": "Break their line of sight in the alleys, or pay Tilly to clear your wanted level. Nobody else dies on my shift.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "nina_vos",
+       "text": "Reach Tilly's Garage in Lantern Row, steal the City Sedan and bring it to Night Shift Depot. Move, Jax.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "nina_vos",
+       "text": "Good work. Mama Reyes at Gull Docks has a Saints cargo job. It pays well, but the Copper Kings will not like it.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "mama_reyes_talk",
+     "npc": "mama_reyes",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m2_saints_cargo",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m2_saints_cargo",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "mama_reyes",
+       "text": "Reach the Pier Nine at the Gull Docks. Take the Cargo Van to Crane Yard and shake the police. You get good cash and the Saints' trust, little rider.",
+       "emote": "neutral",
+       "next": "first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first2",
+       "who": "mama_reyes",
+       "text": "The Copper Kings will hear of it. I never forget who helps me.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "mama_reyes",
+       "text": "Reach Pier Nine, take the Cargo Van to Crane Yard, then lose the police. Do not scratch my cargo, little rider.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "mama_reyes",
+       "text": "The cargo arrived. Dutch Kessler at Glass Mile wants a rider too. Ollie on the docks has news worth hearing.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "dutch_kessler_talk",
+     "npc": "dutch_kessler",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_wreck_saints_car",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_wreck_saints_car",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "dutch_kessler",
+       "text": "Reach the Copper Club in the Glass Mile. Then chase down the Saints' Street Racer, wreck it and grab the Ledger Page inside. You get cash, courier!",
+       "emote": "angry",
+       "next": "first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first2",
+       "who": "dutch_kessler",
+       "text": "Someone is selling guns to both sides. I want to know who, damn it.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "dutch_kessler",
+       "text": "Reach the Copper Club, chase the Street Racer to Central Station and take the Ledger Page. Don't let it get away!",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "dutch_kessler",
+       "text": "Good job, courier. With two Ledger Pages, you can find the arms dealer. Ollie at Gull Docks knows more.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tilly_talk",
+     "npc": "tilly",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tilly",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tilly",
+       "text": "I sell the Black Viper, a fast sport bike, and Bandages that restore some health. Pay in Cash. I also clear your wanted level for a fee, speedy.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tilly",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "tilly",
+       "text": "Black Viper is the fastest bike here. Bandages heal you. Need the cops off your back? Pay me, Jax, and bring the bike back in one piece.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "moss_talk",
+     "npc": "moss",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_moss",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "moss",
+       "text": "Pistol Rounds reload your Pistol. The Submachine Gun fires fast. SMG Magazines feed it. Pipe Bombs blast crowds. Kevlar Vest adds armor. Bandages heal.",
+       "emote": "neutral",
+       "next": "first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_moss",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first2",
+       "who": "moss",
+       "text": "Cash only, courier. I ask no questions.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "moss",
+       "text": "Still stocked: Pistol Rounds, Submachine Gun, SMG Magazines, Pipe Bomb, Kevlar Vest and Bandage. Cash only, courier.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ollie_talk",
+     "npc": "ollie",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_ollie",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "ollie",
+       "text": "Head on to the Glass Mile next, courier. I saw Foundry trucks drop guns at both gangs' doors. Vic Halloran runs it. Please, get me out of here.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_ollie",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "ollie",
+       "text": "Go to the Glass Mile, courier. Tell them Halloran's trucks armed both gangs. I'm staying hidden here.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "vic_halloran",
+     "intro": "You carried my guns to both sides, courier. Now you end up in my furnace. Watch my arm: I shoot where you stand, so keep moving.",
+     "defeat": "The furnace goes quiet. Halloran is down and both gangs lose their guns. The war can end now.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "bandage",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "I fire at where you are. Keep moving sideways and my shots miss.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "foundry_shooter"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Kill my guards or you cannot touch me. Shoot the Foundry Shooters first.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "foundry_shooter"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "A red beam means I am about to sweep. Run the other way around me.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "lantern_row",
+     "enemies": [
+      {
+       "enemy": "patrol_officer",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "saints_gunner",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "gull_docks",
+     "enemies": [
+      {
+       "enemy": "saints_gunner",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "kings_bruiser",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glass_mile",
+     "enemies": [
+      {
+       "enemy": "kings_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "police_marksman",
+       "weight": 1,
+       "when": "night"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 1.5,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "slag_yards",
+     "enemies": [
+      {
+       "enemy": "foundry_guard",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "foundry_shooter",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "riot_officer",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 5,
+     "waveSeconds": 30
+    },
+    {
+     "region": "halloran_foundry",
+     "enemies": [
+      {
+       "enemy": "foundry_shooter",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "foundry_guard",
+       "weight": 2.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Vic Halloran in the Halloran Foundry and stop the gun deals that armed both gangs.",
+   "tagline": "Ride a courier bike through a city at war, run jobs for both gangs and outrun the police.",
+   "synopsis": "You are Jax, a broke night courier who knows every alley in the city. Run jobs for the Red Saints and the Copper Kings, steal getaway cars and escape the City Police, then spend your Cash on guns and a faster bike. Two Ledger Pages prove who armed both gangs, and they open the way into the Halloran Foundry.",
+   "intro": [
+    "The gun deals that armed both gangs must end. Defeat Vic Halloran in the Halloran Foundry.",
+    "Start in Lantern Row. Talk to Nina Vos at the Night Shift Depot.",
+    "Every job you take angers one gang or the other, so pick your riders carefully."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, ammo, vests and bikes at Moss Pawn and Tilly's Garage. Earn it from jobs."
+    },
+    {
+     "id": "ledger_page",
+     "desc": "Proof of who armed both gangs. Hold 2 to open the Halloran Foundry. Found in Saints and Kings chests."
+    },
+    {
+     "id": "foundry_keycard",
+     "desc": "Opens the Foundry Door at the Halloran Foundry Gate in the Slag Yards."
+    },
+    {
+     "id": "bandage",
+     "desc": "Restores some health. Sold at Tilly's Garage and Moss Pawn."
+    },
+    {
+     "id": "kevlar_vest",
+     "desc": "Adds permanent armor. Buy it at Moss Pawn for Cash."
+    },
+    {
+     "id": "black_viper",
+     "desc": "A fast sport bike. Buy it at Tilly's Garage for Cash."
+    },
+    {
+     "id": "pistol_rounds",
+     "desc": "Reloads your Pistol. Buy them at Moss Pawn."
+    },
+    {
+     "id": "smg_pickup",
+     "desc": "Fires fast bursts. Buy it at Moss Pawn for Cash."
+    },
+    {
+     "id": "smg_rounds",
+     "desc": "Reloads your Submachine Gun. Buy them at Moss Pawn."
+    },
+    {
+     "id": "pipe_bomb_item",
+     "desc": "Throw it at a crowd or a crate. Buy it at Moss Pawn."
+    },
+    {
+     "id": "pistol_pickup",
+     "desc": "A handgun for close and medium range. Buy it at Moss Pawn or find it on the streets."
+    }
+   ],
+   "winText": "You defeated Vic Halloran in the Halloran Foundry. The guns stop flowing and the war ends.",
+   "loseText": "Halloran's guards overwhelmed you in the Foundry. Stop on the catwalks to heal with a Bandage, then move on.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "mysterious",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "lantern_row",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "gull_docks",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "glass_mile",
+     "palette": "neon_night"
+    },
+    {
+     "region": "slag_yards",
+     "palette": "rust_works"
+    },
+    {
+     "region": "halloran_foundry",
+     "palette": "lava_core"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "night_shift_depot",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "law": "city_police",
+    "maxStars": 5,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "night_runner",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Night Runner",
+      "kind": "bike"
+     },
+     {
+      "name": "Black Viper",
+      "kind": "bike"
+     },
+     {
+      "name": "City Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Street Racer",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Cargo Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Police Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Harbor Launch",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Red Saints",
+      "kind": "gang"
+     },
+     {
+      "name": "Copper Kings",
+      "kind": "gang"
+     },
+     {
+      "name": "Night Shift",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "lantern_row",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 2,
+      "peds": 3,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "gull_docks",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 2,
+      "peds": 2,
+      "water": "coast",
+      "safe": false,
+      "turf": "red_saints"
+     },
+     {
+      "region": "glass_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": "copper_kings"
+     },
+     {
+      "region": "slag_yards",
+      "style": "industrial",
+      "density": 3,
+      "traffic": 1,
+      "peds": 1,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "night_shift_depot",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "tillys_garage",
+      "poi": "garage",
+      "interior": false
+     },
+     {
+      "landmark": "moss_pawn",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "landmark": "pier_nine",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "crane_yard",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "dock_race_start",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "copper_club",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "central_station",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "landmark": "mirror_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "arms_depot",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "halloran_foundry_gate",
+      "poi": "landmark",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "night_runner",
+      "name": "Night Runner",
+      "kind": "bike",
+      "lookTags": "red courier motorbike, scuffed tank, orange cargo rack",
+      "speed": 3,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "lantern_row"
+      ]
+     },
+     {
+      "id": "black_viper",
+      "name": "Black Viper",
+      "kind": "bike",
+      "lookTags": "matte black sport bike, low fairing, thin red stripe",
+      "speed": 5,
+      "handling": 4,
+      "toughness": 1,
+      "traffic": 0,
+      "price": 4,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "city_sedan",
+      "name": "City Sedan",
+      "kind": "car",
+      "lookTags": "dull grey four-door sedan, dented bumper, rain-streaked windows",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 4,
+      "price": 2,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "street_racer",
+      "name": "Street Racer",
+      "kind": "fast_car",
+      "lookTags": "low yellow two-seat coupe, black hood stripe, loud exhaust",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "glass_mile",
+       "gull_docks"
+      ]
+     },
+     {
+      "id": "cargo_van",
+      "name": "Cargo Van",
+      "kind": "heavy",
+      "lookTags": "white box van, rusted side panel, faded copper stripe",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 5,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "gull_docks",
+       "glass_mile",
+       "slag_yards"
+      ]
+     },
+     {
+      "id": "police_cruiser",
+      "name": "Police Cruiser",
+      "kind": "car",
+      "lookTags": "blue and white patrol car, roof light bar, steel push bumper",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "harbor_launch",
+      "name": "Harbor Launch",
+      "kind": "boat",
+      "lookTags": "small green motorboat, open deck, rope fenders",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "gull_docks",
+       "slag_yards"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "city_police",
+      "name": "City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "patrol_officer",
+       "riot_officer",
+       "police_marksman"
+      ],
+      "vehicles": [
+       "police_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "patrol_officer",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "patrol_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "patrol_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 5,
+        "enemy": "police_marksman",
+        "vehicle": "police_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "red_saints",
+      "name": "Red Saints",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "saints_gunner"
+      ],
+      "vehicles": [
+       "city_sedan",
+       "cargo_van"
+      ],
+      "turf": [
+       "gull_docks"
+      ],
+      "rivals": [
+       "copper_kings"
+      ],
+      "allies": [
+       "mama_reyes"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "copper_kings",
+      "name": "Copper Kings",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "kings_bruiser"
+      ],
+      "vehicles": [
+       "street_racer",
+       "city_sedan"
+      ],
+      "turf": [
+       "glass_mile"
+      ],
+      "rivals": [
+       "red_saints"
+      ],
+      "allies": [
+       "dutch_kessler"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "night_shift",
+      "name": "Night Shift",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "night_runner"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "nina_vos",
+       "tilly"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "night_commuter",
+      "name": "Night Commuter",
+      "lookTags": "dark raincoat, umbrella, hurried walk",
+      "regions": []
+     },
+     {
+      "id": "dock_worker",
+      "name": "Dock Worker",
+      "lookTags": "yellow slicker, work boots, thermos",
+      "regions": [
+       "gull_docks",
+       "lantern_row"
+      ]
+     },
+     {
+      "id": "club_goer",
+      "name": "Club Goer",
+      "lookTags": "bright jacket, slick hair, phone in hand",
+      "regions": [
+       "glass_mile",
+       "lantern_row"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "pistol_rounds",
+      "mag": 3
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "pistol_rounds",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "m1_get_your_bike_back",
+      "title": "Get Your Bike Back",
+      "desc": "Nina Vos at Night Shift Depot says a chop shop took your bike. Ride to Tilly's Garage, then return to the depot. Nina gives you a pistol.",
+      "kind": "story",
+      "giver": "nina_vos",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "night_shift",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Tilly's Garage in Lantern Row",
+        "type": "reach",
+        "ref": "tillys_garage",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "mark",
+         "ref": "",
+         "n": 0,
+         "at": "tillys_garage",
+         "text": "Chop shop"
+        },
+        "then": []
+       },
+       {
+        "text": "Steal the City Sedan and bring it to Night Shift Depot",
+        "type": "steal",
+        "ref": "city_sedan",
+        "to": "night_shift_depot",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "city_sedan",
+         "n": 1,
+         "at": "tillys_garage",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Patrol Officer",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol_pickup",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "pistol_rounds",
+        "n": 20
+       }
+      ]
+     },
+     {
+      "id": "m2_saints_cargo",
+      "title": "Run Saints Cargo",
+      "desc": "Mama Reyes at Pier Nine in Gull Docks pays you to carry hot cargo to Crane Yard past the police. The Copper Kings will not like it.",
+      "kind": "story",
+      "giver": "mama_reyes",
+      "at": "",
+      "requires": [
+       "m1_get_your_bike_back"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "red_saints",
+        "n": 2
+       },
+       {
+        "faction": "copper_kings",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Pier Nine in Gull Docks",
+        "type": "reach",
+        "ref": "pier_nine",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Steal the Cargo Van at Pier Nine",
+        "type": "steal",
+        "ref": "cargo_van",
+        "to": "crane_yard",
+        "n": 1,
+        "timer": 3,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "cargo_van",
+         "n": 1,
+         "at": "pier_nine",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "add_wanted",
+          "ref": "",
+          "n": 2,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "give_item",
+          "ref": "ledger_page",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "m3_wreck_saints_car",
+      "title": "Wreck the Saints Car",
+      "desc": "Dutch Kessler at Copper Club in Glass Mile wants a Saints car wrecked and its cargo taken. He pays you and the Saints hate you more.",
+      "kind": "finale",
+      "giver": "dutch_kessler",
+      "at": "",
+      "requires": [
+       "m2_saints_cargo"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "copper_kings",
+        "n": 2
+       },
+       {
+        "faction": "red_saints",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Copper Club in Glass Mile",
+        "type": "reach",
+        "ref": "copper_club",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Wreck the Saints Street Racer before it reaches Central Station",
+        "type": "chase",
+        "ref": "street_racer",
+        "to": "central_station",
+        "n": 1,
+        "timer": 3,
+        "fail": "target_escapes",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "street_racer",
+         "n": 1,
+         "at": "mirror_tower",
+         "text": "saints_gunner"
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Ledger Page at Central Station",
+        "type": "collect",
+        "ref": "ledger_page",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "ledger_page",
+         "n": 1,
+         "at": "central_station",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 3
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 172,
+  "generated": 0
+ },
+ "seconds": 109.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 8909,
+   "tokensOut": 800,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 45.8,
+   "stop": "end_turn",
+   "tokensIn": 30637,
+   "tokensOut": 4624,
+   "cachedIn": 25975,
+   "cacheWrite": 4178,
+   "images": 0,
+   "usd": 0.1205
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 30461,
+   "tokensOut": 436,
+   "cachedIn": 23178,
+   "cacheWrite": 4178,
+   "images": 0,
+   "usd": 0.0467
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.9,
+   "stop": "end_turn",
+   "tokensIn": 14751,
+   "tokensOut": 961,
+   "cachedIn": 11806,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0334
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "end_turn",
+   "tokensIn": 14422,
+   "tokensOut": 1181,
+   "cachedIn": 10692,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0203
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 32566,
+   "tokensOut": 1489,
+   "cachedIn": 24253,
+   "cacheWrite": 4178,
+   "images": 0,
+   "usd": 0.036
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 33828,
+   "tokensOut": 1787,
+   "cachedIn": 25514,
+   "cacheWrite": 4178,
+   "images": 0,
+   "usd": 0.0391
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "end_turn",
+   "tokensIn": 33190,
+   "tokensOut": 2225,
+   "cachedIn": 24839,
+   "cacheWrite": 4178,
+   "images": 0,
+   "usd": 0.0435
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.3,
+   "stop": "end_turn",
+   "tokensIn": 32817,
+   "tokensOut": 2273,
+   "cachedIn": 24493,
+   "cacheWrite": 4178,
+   "images": 0,
+   "usd": 0.0439
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.6,
+   "stop": "end_turn",
+   "tokensIn": 20264,
+   "tokensOut": 1572,
+   "cachedIn": 14938,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0279
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.4,
+   "stop": "end_turn",
+   "tokensIn": 25435,
+   "tokensOut": 1682,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0295
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 31905,
+   "tokensOut": 762,
+   "cachedIn": 24546,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0248
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 19382,
+   "tokensOut": 1102,
+   "cachedIn": 11537,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.6,
+   "stop": "end_turn",
+   "tokensIn": 16683,
+   "tokensOut": 3741,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0035
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.5,
+   "stop": "end_turn",
+   "tokensIn": 22773,
+   "tokensOut": 2585,
+   "cachedIn": 15037,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0428
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.2,
+   "stop": "end_turn",
+   "tokensIn": 916,
+   "tokensOut": 191,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.7,
+   "stop": "end_turn",
+   "tokensIn": 8977,
+   "tokensOut": 385,
+   "cachedIn": 0,
+   "cacheWrite": 825,
+   "images": 0,
+   "usd": 0.0011
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 54867,
+   "tokensOut": 6219,
+   "cachedIn": 20985,
+   "cacheWrite": 825,
+   "usd": 0.0068,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75849,
+   "tokensOut": 6021,
+   "cachedIn": 60959,
+   "cacheWrite": 8356,
+   "usd": 0.2006,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 247200,
+   "tokensOut": 15556,
+   "cachedIn": 184413,
+   "cacheWrite": 16712,
+   "usd": 0.3078,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (3 full runs, steps seed > soften)"
+ ],
+ "usd": 0.5152,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3924,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3924,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 49736,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 49737,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 55800,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 68103,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 68103,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 68103,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 83683,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 83683,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 84987,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 85042,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 89060,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 91719,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 92890,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 109728,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 109728,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 109728,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

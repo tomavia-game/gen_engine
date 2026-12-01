@@ -9,6 +9,7 @@ import type { VerifyStage } from "../pipeline";
 import { Bot, type PlaytestRun } from "./bot";
 import type { PlanHints } from "./brain";
 import { dyn, issue, timed, placePath, playCap, worldFor } from "./shared";
+import { openPlaytestStage } from "./open/stage";
 
 export interface PlayOptions {
   seed: number;
@@ -98,6 +99,8 @@ export const playtestStage: VerifyStage = {
   kind: "dynamic",
   run(ctx) {
     timed(ctx, "playtest", () => {
+    // Open worlds: per-mission runs and the survival ladder (docs/OPENWORLD.md, V2).
+    if (ctx.spec.open) return openPlaytestStage(ctx);
     const d = dyn(ctx);
     const spec = ctx.spec;
     const seeds = ctx.options.seeds?.length ? ctx.options.seeds : [spec.meta.seed];

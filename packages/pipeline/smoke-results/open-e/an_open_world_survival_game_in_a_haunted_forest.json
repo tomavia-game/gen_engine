@@ -1,0 +1,6607 @@
+{
+ "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:06:36.108Z",
+ "intake": {
+  "ok": true,
+  "summary": "Gather wood and ore in a haunted forest, craft better tools, build a shelter before night, then defeat the ancient tree spirit.",
+  "questions": [
+   {
+    "id": "difficulty",
+    "text": "How tough should the nights and the spirit be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle nights",
+      "hint": "Fewer haunted creatures and a forgiving spirit fight."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced challenge",
+      "hint": "Nights feel dangerous but you can prepare in time."
+     },
+     {
+      "id": "tough",
+      "label": "Brutal nights",
+      "hint": "Creatures swarm hard and the spirit hits fast."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough take?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "About five minutes",
+      "hint": "A short coffee-break forest with fewer tools to craft."
+     },
+     {
+      "id": "standard",
+      "label": "About ten to fifteen minutes",
+      "hint": "A full day and night cycle with a proper boss fight."
+     },
+     {
+      "id": "long",
+      "label": "Twenty to thirty minutes",
+      "hint": "More forest to explore, more tiers of tools and more nights."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "combat",
+    "text": "How should you fight the haunted creatures and the tree spirit?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Melee plus throwing",
+      "hint": "Swing a tool up close and throw or shoot something from a distance."
+     },
+     {
+      "id": "close",
+      "label": "Up close only",
+      "hint": "Strike and dodge with axes, spears and lanterns."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance",
+      "hint": "Use bows or spells and keep your distance."
+     }
+    ],
+    "default": "mixed"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8914,
+   "tokensOut": 787,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "survival_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "survival_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:461:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:134:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:227:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:224:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Lanternwood",
+   "tagline": "Chop, mine and craft through a haunted forest, then burn out the Ancient Spirit.",
+   "synopsis": "You are Wren, the last woodcutter in a cursed forest. Chop logs, mine stone and iron, and craft tools that open new paths. Keep torches lit at home to hold back the night creatures, then burn Old Mossheart in the Heartwood.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Spooky and tense by night, warm and lantern-lit at home; eerie but never cruel.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Gather wood and stone by day, craft the next tool, then race home before dark and light torches against the night creatures.",
+   "fantasy": "You are the last woodcutter in a cursed forest, building a lantern-lit home and carving a path to its rotten heart.",
+   "twist": "Light is your shelter and your weapon: torches keep night creatures away, and fire burns the Spirit's shield.",
+   "checklist": [
+    {
+     "id": "c_uses_layout_top_open",
+     "text": "The game is a seamless open world of at least four forest districts.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_tool",
+     "text": "Tools drive progress: you craft picks that mine the next tier.",
+     "check": "has_item_kind",
+     "ref": "tool",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_old_mossheart",
+     "text": "Old Mossheart, the Ancient Tree Spirit, is fought in three phases.",
+     "check": "boss_min_phases",
+     "ref": "old_mossheart",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You fight with a Hatchet swing up close.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_thrown_bomb",
+     "text": "You throw fire Ember Flasks from a distance.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Pell's Cart sells flasks, stew and the Lantern.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Lantern grants light for the dark Ashen Hollow.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "adventurous",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wren",
+   "look": {
+    "tags": "small human woodcutter, green hooded cloak, brown boots, patched satchel, iron hatchet, brass lantern at belt"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "hatchet",
+   "secondary": "ember_flask",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "hatchet",
+    "name": "Hatchet",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short iron hatchet, worn wooden handle, pale steel blade"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "ember_flask",
+    "name": "Ember Flask",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round glass flask, glowing orange coals inside, cork stopper"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 2,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "bone_boomerang",
+    "name": "Bone Boomerang",
+    "kind": "boomerang",
+    "look": {
+     "tags": "curved pale bone blade, leather grip, chipped edges"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "night_wisp",
+    "name": "Night Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small floating pale blue flame, glowing hollow eyes, wispy trailing tail"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "hollow_crawler",
+    "name": "Hollow Crawler",
+    "archetype": "chaser",
+    "look": {
+     "tags": "twig-limbed husk, hunched, brown bark skin, glowing amber eyes"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.5
+     },
+     {
+      "item": "mushroom_stew",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mire_lurker",
+    "name": "Mire Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "mossy green hunched shape, reed-covered back, wide pale eyes, long claws"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.6
+     },
+     {
+      "item": "mushroom_stew",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bark_boar",
+    "name": "Bark Boar",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky boar, thick bark plates, curved tusks, dark brown and moss"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.6
+     },
+     {
+      "item": "mushroom_stew",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "root_spitter",
+    "name": "Root Spitter",
+    "archetype": "lobber",
+    "look": {
+     "tags": "rooted purple-brown pod plant, open maw, dripping green sap, tangled roots"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "grave_warden",
+    "name": "Grave Warden",
+    "archetype": "guard",
+    "look": {
+     "tags": "tall Miv Niateind of bark, mossy helm, gnarled wooden sword, glowing green eyes"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.8
+     },
+     {
+      "item": "mushroom_stew",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "old_mossheart",
+    "name": "Old Mossheart",
+    "title": "The Ancient Tree Spirit",
+    "look": {
+     "tags": "giant gnarled tree spirit, mossy trunk body, glowing green heart in chest, root arms, antler branches",
+     "scale": 2
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "night_wisp"
+       }
+      ],
+      "bark": "My slam shakes the ground. Dash through the rings when I rise!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "night_wisp"
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My Root Hearts shield me. Throw Ember Flasks at them to burn them!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Rage! Watch the shadow on the floor and move away before I leap."
+     }
+    ],
+    "intro": "I am Old Mossheart. My roots hold this forest. Dodge my slams, little woodcutter, or be buried.",
+    "defeat": "The Root Hearts are ash and my shield is gone. The forest is free. Take the light home, Wren.",
+    "drops": [
+     {
+      "item": "heartroot",
+      "chance": 1
+     },
+     {
+      "item": "wisp_coins",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "granny_wick",
+    "name": "Granny Wick",
+    "role": "Mentor and main giver",
+    "look": {
+     "tags": "old woman candlemaker, grey bun, patched purple shawl, holds a lit candle, round spectacles"
+    },
+    "bible": {
+     "personality": "Kind, patient and practical. Knows every recipe. Hides a secret about the Ancient Spirit's tree.",
+     "voice": "Short warm sentences, tells the next step first. Calls the player 'dear Wren'.",
+     "wants": "Wants Wren to build a safe home and end the Spirit's curse."
+    },
+    "dialogue": "granny_wick_talk",
+    "shop": [],
+    "region": "hollow_glade",
+    "at": "home_clearing"
+   },
+   {
+    "id": "pell",
+    "name": "Pell",
+    "role": "Shopkeeper",
+    "look": {
+     "tags": "thin peddler, pale blue glow skin, wide straw hat, cart hung with lanterns and jars"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty and half wisp. Loves a good trade.",
+     "voice": "Quick and bouncy, says what each item does, calls the player 'friend'.",
+     "wants": "Wants Wisp Coins and wants the forest bright again."
+    },
+    "dialogue": "pell_talk",
+    "shop": [
+     {
+      "item": "flask_ammo",
+      "price": 60
+     },
+     {
+      "item": "mushroom_stew",
+      "price": 20
+     },
+     {
+      "item": "lantern",
+      "price": 150
+     },
+     {
+      "item": "flask_ammo",
+      "price": 20
+     }
+    ],
+    "region": "hollow_glade",
+    "at": "pells_cart"
+   },
+   {
+    "id": "tamsin",
+    "name": "Tamsin",
+    "role": "Second giver",
+    "look": {
+     "tags": "brave reed-cutter, braided red hair, reed hat, mud-stained apron, long sickle on back"
+    },
+    "bible": {
+     "personality": "Bold and honest, a little jumpy about the reeds.",
+     "voice": "Direct and brisk, warns before she asks, calls the player 'woodcutter'.",
+     "wants": "Wants 4 torches placed at Reed Camp to keep Mire Lurkers away."
+    },
+    "dialogue": "tamsin_talk",
+    "shop": [],
+    "region": "mirefen",
+    "at": "reed_camp"
+   }
+  ],
+  "items": [
+   {
+    "id": "wisp_coins",
+    "name": "Wisp Coins",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing blue coin, wisp flame stamped in the middle"
+    },
+    "desc": "Currency. Spend it at Pell's Cart on Ember Flask Refills, Mushroom Stew and the Lantern.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "lantern",
+    "name": "Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "brass lantern with warm yellow flame, ring handle"
+    },
+    "desc": "Lets you see in the dark Ashen Hollow. Buy it at Pell's Cart.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "stone_pick",
+    "name": "Stone Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "pickaxe with grey stone head and wooden handle"
+    },
+    "desc": "Breaks the Stone Seal into Ashen Hollow. Craft it at the Workbench.",
+    "ref": "pick",
+    "n": 2
+   },
+   {
+    "id": "iron_pick",
+    "name": "Iron Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "pickaxe with dark iron head and wooden handle"
+    },
+    "desc": "Mines Spirit Amber in Ashen Hollow. Craft it at the Furnace from 3 Iron Ingots and 2 Planks.",
+    "ref": "pick",
+    "n": 3
+   },
+   {
+    "id": "wooden_pick",
+    "name": "Wooden Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "crude pickaxe with sharpened wood head, brown"
+    },
+    "desc": "Mines Grey Stone in the Graveroot Hills. Craft it at the Workbench.",
+    "ref": "pick",
+    "n": 1
+   },
+   {
+    "id": "spirit_amber",
+    "name": "Spirit Amber",
+    "kind": "material",
+    "look": {
+     "tags": "glowing orange amber chunk with a tiny leaf trapped inside"
+    },
+    "desc": "Rare ore. Mine 3 and craft them into the Amber Key at the Furnace.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "amber_key",
+    "name": "Amber Key",
+    "kind": "key",
+    "look": {
+     "tags": "ornate key with orange amber bow and brass shaft"
+    },
+    "desc": "Opens the Root Door to the Heartwood. Craft it from 3 Amber Shards and 2 Iron Ingots.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "mushroom_stew",
+    "name": "Mushroom Stew",
+    "kind": "consumable",
+    "look": {
+     "tags": "wooden bowl of steaming brown stew with red mushroom slices"
+    },
+    "desc": "Restores your health. Buy it at Pell's Cart.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "heartroot",
+    "name": "Heartroot",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red glowing root shaped like a heart"
+    },
+    "desc": "Adds one max heart. Tamsin offers it for 4 Torches at Reed Camp.",
+    "ref": "heartroot_up",
+    "n": 0
+   },
+   {
+    "id": "flask_ammo",
+    "name": "Ember Flask Refill",
+    "kind": "ammo",
+    "look": {
+     "tags": "small clay flask with red wax seal and glowing coal"
+    },
+    "desc": "",
+    "ref": "ember_flask",
+    "n": 2
+   },
+   {
+    "id": "coal",
+    "name": "Coal",
+    "kind": "material",
+    "look": {
+     "tags": "black lump of coal with orange glints"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "bone_boomerang_item",
+    "name": "Bone Boomerang",
+    "kind": "weapon",
+    "look": {
+     "tags": "curved pale bone boomerang with leather grip"
+    },
+    "desc": "",
+    "ref": "bone_boomerang",
+    "n": 0
+   },
+   {
+    "id": "log",
+    "name": "Log",
+    "kind": "material",
+    "look": {
+     "tags": "rough black bark log"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "plank",
+    "name": "Plank",
+    "kind": "material",
+    "look": {
+     "tags": "smooth wooden plank"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "fibre",
+    "name": "Plant Fibre",
+    "kind": "material",
+    "look": {
+     "tags": "bundle of pale green fibre"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_ore_chunk",
+    "name": "Iron Ore",
+    "kind": "material",
+    "look": {
+     "tags": "rusty iron ore chunk"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_ingot",
+    "name": "Iron Ingot",
+    "kind": "material",
+    "look": {
+     "tags": "dark iron bar"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_hatchet",
+    "name": "Iron Hatchet",
+    "kind": "tool",
+    "look": {
+     "tags": "small iron woodcutter hatchet"
+    },
+    "desc": "",
+    "ref": "axe",
+    "n": 1
+   },
+   {
+    "id": "amber_shard",
+    "name": "Amber Shard",
+    "kind": "material",
+    "look": {
+     "tags": "amber shard"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "torch",
+    "name": "Torch",
+    "kind": "block",
+    "look": {
+     "tags": "torch"
+    },
+    "desc": "",
+    "ref": "torch",
+    "n": 0
+   },
+   {
+    "id": "workbench",
+    "name": "Workbench",
+    "kind": "material",
+    "look": {
+     "tags": "workbench"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "furnace",
+    "name": "Furnace",
+    "kind": "material",
+    "look": {
+     "tags": "furnace"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "straw_bed",
+    "name": "Straw Bed",
+    "kind": "block",
+    "look": {
+     "tags": "straw bed"
+    },
+    "desc": "",
+    "ref": "straw_bed",
+    "n": 0
+   },
+   {
+    "id": "workbench_item",
+    "name": "Workbench",
+    "kind": "block",
+    "look": {
+     "tags": "sturdy wooden workbench with tools"
+    },
+    "desc": "",
+    "ref": "workbench",
+    "n": 0
+   },
+   {
+    "id": "furnace_item",
+    "name": "Furnace",
+    "kind": "block",
+    "look": {
+     "tags": "stone furnace with glowing coals"
+    },
+    "desc": "",
+    "ref": "furnace",
+    "n": 0
+   },
+   {
+    "id": "plank_wall_item",
+    "name": "Plank Wall",
+    "kind": "block",
+    "look": {
+     "tags": "wooden plank wall, warm brown"
+    },
+    "desc": "",
+    "ref": "plank_wall",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heartroot_up",
+    "name": "Heartroot",
+    "desc": "Adds one heart of maximum health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_bed",
+    "type": "bed",
+    "name": "Woodcutter's Bed",
+    "look": {
+     "tags": "small wooden cot, green wool blanket, patchwork pillow, lantern hanging on a post"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_storage",
+    "type": "storage",
+    "name": "Home Chest",
+    "look": {
+     "tags": "brown wooden chest, iron bands, brass lock, moss on the lid"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "glade_sign",
+    "type": "sign",
+    "name": "Glade Signpost",
+    "look": {
+     "tags": "crooked wooden signpost, carved arrows, hanging lantern, moss"
+    },
+    "region": "hollow_glade",
+    "at": "wishing_stump",
+    "item": "",
+    "flag": "",
+    "text": "East: Mirefen. Pell's Cart sells Ember Flasks and Stew. Torches keep night creatures away from home.",
+    "hidden": false
+   },
+   {
+    "id": "home_torch",
+    "type": "torch",
+    "name": "Home Torch",
+    "look": {
+     "tags": "iron brazier on a post, warm orange flame, glowing embers"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "home_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reed_torch_a",
+    "type": "torch",
+    "name": "Reed Camp Torch",
+    "look": {
+     "tags": "driftwood torch post, bundled reeds, bright yellow flame"
+    },
+    "region": "mirefen",
+    "at": "reed_camp",
+    "item": "",
+    "flag": "reed_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shrine_chest",
+    "type": "chest",
+    "name": "Shrine Chest",
+    "look": {
+     "tags": "sunken stone chest, green slime, glowing blue rune, cracked lid"
+    },
+    "region": "mirefen",
+    "at": "sunken_shrine",
+    "item": "heartroot",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stone_seal_wall",
+    "type": "door",
+    "name": "Stone Seal",
+    "look": {
+     "tags": "massive grey stone wall, carved root pattern, faint violet glow"
+    },
+    "region": "graveroot_hills",
+    "at": "stone_seal",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hills_sign",
+    "type": "sign",
+    "name": "Seal Warning",
+    "look": {
+     "tags": "weathered wooden sign, red painted warning mark, stuck in rocks"
+    },
+    "region": "graveroot_hills",
+    "at": "stone_seal",
+    "item": "",
+    "flag": "",
+    "text": "The Stone Seal blocks Ashen Hollow. Break it with a Stone Pick. Buy the Lantern from Pell first.",
+    "hidden": false
+   },
+   {
+    "id": "root_door_gate",
+    "type": "door",
+    "name": "Root Door",
+    "look": {
+     "tags": "huge door of twisted black roots, amber glow in the cracks, arched frame"
+    },
+    "region": "ashen_hollow",
+    "at": "root_door",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "heartwood_portal",
+    "type": "portal",
+    "name": "Heartwood Entrance",
+    "look": {
+     "tags": "swirling green mist in a root archway, amber sparks"
+    },
+    "region": "ashen_hollow",
+    "at": "root_door",
+    "item": "",
+    "flag": "",
+    "text": "the_heartwood",
+    "hidden": false
+   },
+   {
+    "id": "root_heart_a",
+    "type": "pylon",
+    "name": "Root Heart",
+    "look": {
+     "tags": "pulsing red knot of roots, glowing core, thorny vines"
+    },
+    "region": "the_heartwood",
+    "at": "mossheart_throne",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "root_heart_b",
+    "type": "pylon",
+    "name": "Root Heart",
+    "look": {
+     "tags": "pulsing red knot of roots, glowing core, thorny vines"
+    },
+    "region": "the_heartwood",
+    "at": "mossheart_throne",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "hollow_glade",
+    "name": "Hollow Glade",
+    "biome": "forest",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "granny_wick"
+     },
+     {
+      "beat": "landmark",
+      "ref": "home_clearing"
+     },
+     {
+      "beat": "shop",
+      "ref": "pell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wishing_stump"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "night_wisp",
+      "weight": 2,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "home_clearing",
+      "name": "Home Clearing",
+      "tags": "grassy clearing, small timber cabin, stone firepit, stacked logs, warm lantern light",
+      "poi": "home"
+     },
+     {
+      "id": "pells_cart",
+      "name": "Pell's Cart",
+      "tags": "painted wooden peddler cart, hanging lanterns, striped canvas, crates of flasks",
+      "poi": "shop"
+     },
+     {
+      "id": "wishing_stump",
+      "name": "Wishing Stump",
+      "tags": "huge mossy tree stump, glowing blue mushrooms, small coins on top",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "mirefen"
+     }
+    ],
+    "intro": "Hollow Glade: Granny Wick waits at Home Clearing to teach you crafting.",
+    "district": {
+     "style": "wilds",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "mirefen",
+    "name": "Mirefen",
+    "biome": "swamp",
+    "layout": "top_open",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "tamsin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "reed_camp"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunken_shrine"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "hollow_crawler",
+      "weight": 3,
+      "when": "night"
+     },
+     {
+      "enemy": "mire_lurker",
+      "weight": 2
+     },
+     {
+      "enemy": "night_wisp",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "reed_camp",
+      "name": "Reed Camp",
+      "tags": "small camp of reed tents, tall brown reeds, smoky fire, hanging fish racks",
+      "poi": "camp"
+     },
+     {
+      "id": "sunken_shrine",
+      "name": "Sunken Shrine",
+      "tags": "half-sunk mossy stone shrine, murky green water, broken statue, green glow",
+      "poi": "ruin"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hollow_glade"
+     },
+     {
+      "to": "graveroot_hills"
+     }
+    ],
+    "intro": "Mirefen: Hollow Crawlers and Mire Lurkers hide in the reeds.",
+    "district": {
+     "style": "shore",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "lake",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "graveroot_hills",
+    "name": "Graveroot Hills",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "autumn_rust",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "coal_seam"
+     },
+     {
+      "beat": "landmark",
+      "ref": "stone_seal"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bark_boar",
+      "weight": 3
+     },
+     {
+      "enemy": "hollow_crawler",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "night_wisp",
+      "weight": 1.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "coal_seam",
+      "name": "Coal Seam",
+      "tags": "black coal vein in grey cliff, wooden mine props, scattered boulders",
+      "poi": "cave"
+     },
+     {
+      "id": "stone_seal",
+      "name": "Stone Seal",
+      "tags": "massive carved grey stone wall with glowing green runes, blocking a pass"
+     }
+    ],
+    "connections": [
+     {
+      "to": "mirefen"
+     },
+     {
+      "to": "ashen_hollow"
+     }
+    ],
+    "intro": "Graveroot Hills: Bark Boars charge you near the stone and coal.",
+    "district": {
+     "style": "highlands",
+     "density": 3,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "ashen_hollow",
+    "name": "Ashen Hollow",
+    "biome": "haunted",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "iron_barrow"
+     },
+     {
+      "beat": "landmark",
+      "ref": "amber_vein"
+     },
+     {
+      "beat": "landmark",
+      "ref": "root_door"
+     },
+     {
+      "beat": "treasure",
+      "ref": "amber_key"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "root_spitter",
+      "weight": 2
+     },
+     {
+      "enemy": "grave_warden",
+      "weight": 1.5
+     },
+     {
+      "enemy": "bark_boar",
+      "weight": 1
+     },
+     {
+      "enemy": "night_wisp",
+      "weight": 2,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "iron_barrow",
+      "name": "Iron Barrow",
+      "tags": "earth mound with rusty iron ore veins, dead trees, old bones",
+      "poi": "ruin"
+     },
+     {
+      "id": "amber_vein",
+      "name": "Amber Vein",
+      "tags": "dark rock wall with glowing orange amber, guarded by bark knights",
+      "poi": "landmark"
+     },
+     {
+      "id": "root_door",
+      "name": "Root Door",
+      "tags": "giant door of twisted black roots, amber keyhole, green glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "graveroot_hills"
+     },
+     {
+      "to": "the_heartwood"
+     }
+    ],
+    "intro": "Ashen Hollow: Bring the Lantern. Grave Wardens guard the Amber Vein.",
+    "district": {
+     "style": "wasteland",
+     "density": 3,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "the_heartwood",
+    "name": "The Heartwood",
+    "biome": "haunted",
+    "layout": "top_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "ember_dusk",
+    "lighting": "eerie",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "mossheart_throne"
+     },
+     {
+      "beat": "boss",
+      "ref": "old_mossheart"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "grave_warden",
+      "weight": 3
+     },
+     {
+      "enemy": "bark_boar",
+      "weight": 1.5
+     },
+     {
+      "enemy": "root_spitter",
+      "weight": 1.5
+     }
+    ],
+    "boss": "old_mossheart",
+    "landmarks": [
+     {
+      "id": "mossheart_throne",
+      "name": "Mossheart Throne",
+      "tags": "vast tangle of roots forming a throne, glowing red heart pods, rotten bark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "ashen_hollow"
+     }
+    ],
+    "intro": "The Heartwood: Burn the Root Hearts with Ember Flasks to beat Old Mossheart."
+   }
+  ],
+  "start": "hollow_glade",
+  "quests": [
+   {
+    "id": "first_tools",
+    "title": "Build a Workbench and Wooden Pick",
+    "desc": "Granny Wick teaches you to chop Blackbark Trees and craft at Home Clearing. You get a Workbench and a Wooden Pick.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Make the Workbench",
+      "objective": {
+       "type": "craft",
+       "ref": "workbench",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Build the Workbench at Home Clearing",
+      "objective": {
+       "type": "build",
+       "ref": "workbench",
+       "to": "home_clearing",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "unlock_recipe",
+      "ref": "r_wood_pick",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "granny_wick",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "burn_old_mossheart",
+    "title": "Burn Old Mossheart",
+    "desc": "Open the Root Door and enter the Heartwood. Burn the Root Hearts with Ember Flasks, then defeat Old Mossheart.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Mossheart Throne in the Heartwood",
+      "objective": {
+       "type": "reach",
+       "ref": "mossheart_throne",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Old Mossheart in the Heartwood",
+      "objective": {
+       "type": "defeat",
+       "ref": "old_mossheart",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Old Mossheart in the Heartwood. The Spirit's curse is broken and Hollow Glade is safe again."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "granny_wick",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_tools",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "reed_camp_torches",
+    "title": "Light Torches at Reed Camp",
+    "desc": "Tamsin needs 4 Torches at Reed Camp in Mirefen to keep Hollow Crawlers away. Pick the Bone Boomerang recipe or a Heartroot.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Build 4 Torches at Reed Camp",
+      "objective": {
+       "type": "build",
+       "ref": "torch",
+       "to": "reed_camp",
+       "n": 4
+      },
+      "then": []
+     },
+     {
+      "text": "Choose your reward from Tamsin at Reed Camp",
+      "objective": {
+       "type": "talk",
+       "ref": "tamsin",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_money",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "tamsin",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_tools",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "reed_harvest",
+    "title": "Harvest Marsh Reeds",
+    "desc": "Cut Marsh Reeds in Mirefen for Tamsin. Mire Lurkers hide nearby. Pays Wisp Coins each time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Harvest 5 Marsh Reeds in Mirefen",
+      "objective": {
+       "type": "gather",
+       "ref": "fibre",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "tamsin",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_tools",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "crawler_hunt",
+    "title": "Hunt Hollow Crawlers",
+    "desc": "Clear Hollow Crawlers near Sunken Shrine in Mirefen. Pays Wisp Coins each time.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Hollow Crawlers at Sunken Shrine",
+      "objective": {
+       "type": "defeat",
+       "ref": "hollow_crawler",
+       "to": "",
+       "n": 4
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "sunken_shrine",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "first_tools",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "granny_wick_talk",
+    "starts": [
+     {
+      "node": "after_all",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "burn_old_mossheart",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "finale_step",
+      "if": []
+     },
+     {
+      "node": "amber_step",
+      "if": []
+     },
+     {
+      "node": "iron_step",
+      "if": []
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "granny_wick",
+      "text": "Dear Wren, Gather 4 Logs in the Hollow Glade. Then craft a Workbench and a Wooden Pick. The pick mines stone later.",
+      "emote": "happy",
+      "next": "first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first2",
+      "who": "granny_wick",
+      "text": "Take the job at my map marker. Come back after, and I will teach you how to build a shelter. Night comes fast here.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shelter_step",
+      "who": "granny_wick",
+      "text": "Dear Wren, Build 6 Plank Walls at Home Clearing in the Hollow Glade. Add a Straw Bed and a Torch. Night Wisps stay away from light.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "stone_step",
+      "who": "granny_wick",
+      "text": "Dear Wren, Reach the Coal Seam in the Graveroot Hills. Mine stone and coal there, then craft the Stone Pick. Watch for Bark Boars.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "seal_step",
+      "who": "granny_wick",
+      "text": "Dear Wren, Reach the Stone Seal in the Graveroot Hills. Beat the Bark Boar there, then talk to Pell. The Stone Pick breaks the seal.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "iron_step",
+      "who": "granny_wick",
+      "text": "Dear Wren, Reach the Iron Barrow in Ashen Hollow. Mine Iron Ore and smelt it into the Iron Pick. Buy the Lantern from Pell first, it is dark there.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "amber_step",
+      "who": "granny_wick",
+      "text": "Dear Wren, Defeat 2 Grave Wardens in the Heartwood area near the Amber Vein. Then mine 3 Spirit Amber and craft the Amber Key.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finale_step",
+      "who": "granny_wick",
+      "text": "Dear Wren, Reach the Mossheart Throne in the Heartwood. Defeat Old Mossheart. Throw Ember Flasks at the Root Hearts to break his shield.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_all",
+      "who": "granny_wick",
+      "text": "The forest is bright again, dear Wren. You did what I never could. Rest at home, you earned it.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pell_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pell",
+      "text": "Friend, I sell Ember Flask Refills, Mushroom Stew and the Lantern. Flasks burn enemies, Stew heals you, the Lantern lights dark places. Pay in Wisp Coins!",
+      "emote": "happy",
+      "next": "second",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "who": "pell",
+      "text": "Buy the Lantern before Ashen Hollow, friend. Refills are cheap, and you need flasks for Old Mossheart's Root Hearts.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "pell",
+      "text": "Friend, buy the Lantern for Ashen Hollow, Ember Flask Refills for fire, and Mushroom Stew to heal. Wisp Coins only!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tamsin_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "reed_camp_torches",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "reed_camp_torches",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tamsin",
+      "text": "Woodcutter, Mire Lurkers hide in the reeds and lunge when you gather. Build 4 Torches at Reed Camp in Mirefen to keep them away. I will reward you.",
+      "emote": "worried",
+      "next": "second",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "second",
+      "who": "tamsin",
+      "text": "I also need help with Marsh Reeds. Gather 5 Plant Fibres in the Hollow Glade. You can use fibre for torches too.",
+      "emote": "neutral",
+      "next": "reward",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "reward",
+      "who": "tamsin",
+      "text": "For the torches I can give you the Bone Boomerang recipe or a Heartroot. A Heartroot adds one heart. Which one?",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take the Bone Boomerang recipe (a weapon you throw and it returns)",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_boomerang",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Take the Heartroot (one extra max heart)",
+        "next": "end",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_heartroot",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tamsin",
+      "text": "Woodcutter, build 4 Torches at Reed Camp in Mirefen. Each Torch needs 1 Log and 1 Plant Fibre.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "tamsin",
+      "text": "The reeds are calmer with your torches, woodcutter. Keep a Torch near you when you gather here.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "night_falls_warning",
+    "on": "night_began",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Night has fallen. Stay near Torches at Home Clearing."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "day_breaks",
+    "on": "day_began",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "cozy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Morning is here. Gather wood and stone."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "mossheart_shield",
+    "on": "boss_phase",
+    "ref": "old_mossheart",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Old Mossheart is shielded. Burn both Root Hearts with Ember Flasks."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "mossheart_enrage",
+    "on": "boss_phase",
+    "ref": "old_mossheart",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Old Mossheart is enraged. Dash away from its charges."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "reed_reward_heartroot",
+    "on": "flag_set",
+    "ref": "chose_heartroot",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "heartroot",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_upgrade",
+      "ref": "heartroot_up",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got a Heartroot. Your max health went up."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "blocks": [
+   {
+    "id": "blackbark_tree",
+    "name": "Blackbark Tree",
+    "kind": "tree",
+    "look": {
+     "tags": "tall black bark tree, pale leaves, eerie"
+    },
+    "tool": "axe",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "log",
+      "n": 3
+     },
+     {
+      "item": "spirit_amber",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade",
+     "mirefen"
+    ],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "ghost_fern",
+    "name": "Ghost Fern",
+    "kind": "plant",
+    "look": {
+     "tags": "pale glowing fern fronds"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "fibre",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade",
+     "mirefen"
+    ],
+    "abundance": 4,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "glow_mushroom",
+    "name": "Glow Mushroom",
+    "kind": "plant",
+    "look": {
+     "tags": "small blue glowing mushroom cluster"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "mushroom_stew",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade",
+     "mirefen"
+    ],
+    "abundance": 3,
+    "solid": false,
+    "light": true
+   },
+   {
+    "id": "marsh_reed",
+    "name": "Marsh Reed",
+    "kind": "plant",
+    "look": {
+     "tags": "tall green swamp reeds"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "fibre",
+      "n": 3
+     }
+    ],
+    "item": "",
+    "regions": [
+     "mirefen"
+    ],
+    "abundance": 4,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "forest_dirt",
+    "name": "Forest Dirt",
+    "kind": "soil",
+    "look": {
+     "tags": "dark damp forest soil"
+    },
+    "tool": "shovel",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [],
+    "item": "",
+    "regions": [
+     "hollow_glade",
+     "mirefen"
+    ],
+    "abundance": 3,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "grey_stone",
+    "name": "Grey Stone",
+    "kind": "rock",
+    "look": {
+     "tags": "grey mossy boulder"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "stone_pick",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "graveroot_hills",
+     "ashen_hollow"
+    ],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "coal_ore",
+    "name": "Coal Ore",
+    "kind": "ore",
+    "look": {
+     "tags": "grey rock with black coal veins"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "coal",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "graveroot_hills"
+    ],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "iron_ore",
+    "name": "Iron Ore",
+    "kind": "ore",
+    "look": {
+     "tags": "dark rock with rusty orange iron veins"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [
+     {
+      "item": "iron_ore_chunk",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "ashen_hollow"
+    ],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "spirit_amber",
+    "name": "Spirit Amber",
+    "kind": "ore",
+    "look": {
+     "tags": "glowing orange amber crystal in dark root rock"
+    },
+    "tool": "pick",
+    "tier": 3,
+    "hardness": 3,
+    "drops": [
+     {
+      "item": "amber_shard",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [
+     "ashen_hollow"
+    ],
+    "abundance": 2,
+    "solid": true,
+    "light": true
+   },
+   {
+    "id": "stone_seal",
+    "name": "Stone Seal",
+    "kind": "seal",
+    "look": {
+     "tags": "ancient carved stone wall with glowing runes"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [],
+    "item": "",
+    "regions": [
+     "graveroot_hills"
+    ],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "torch",
+    "name": "Torch",
+    "kind": "light",
+    "look": {
+     "tags": "wooden torch with warm orange flame"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "torch",
+      "n": 1
+     }
+    ],
+    "item": "torch",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": true,
+    "object": "torch"
+   },
+   {
+    "id": "workbench",
+    "name": "Workbench",
+    "kind": "station",
+    "look": {
+     "tags": "sturdy wooden workbench with tools"
+    },
+    "tool": "axe",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "workbench",
+      "n": 1
+     }
+    ],
+    "item": "workbench_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "furnace",
+    "name": "Furnace",
+    "kind": "station",
+    "look": {
+     "tags": "stone furnace with glowing coals"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "furnace",
+      "n": 1
+     }
+    ],
+    "item": "furnace_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": true
+   },
+   {
+    "id": "plank_wall",
+    "name": "Plank Wall",
+    "kind": "built",
+    "look": {
+     "tags": "wooden plank wall, warm brown"
+    },
+    "tool": "axe",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "plank",
+      "n": 1
+     }
+    ],
+    "item": "plank_wall_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "straw_bed",
+    "name": "Straw Bed",
+    "kind": "built",
+    "look": {
+     "tags": "small bed with straw mattress and green blanket"
+    },
+    "tool": "axe",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "straw_bed",
+      "n": 1
+     }
+    ],
+    "item": "straw_bed",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": false,
+    "object": "bed"
+   }
+  ],
+  "recipes": [
+   {
+    "id": "r_planks",
+    "item": "plank",
+    "n": 2,
+    "inputs": [
+     {
+      "item": "log",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_workbench",
+    "item": "workbench",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_torch",
+    "item": "torch",
+    "n": 2,
+    "inputs": [
+     {
+      "item": "log",
+      "n": 1
+     },
+     {
+      "item": "fibre",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_bed",
+    "item": "straw_bed",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 3
+     },
+     {
+      "item": "fibre",
+      "n": 4
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_wood_pick",
+    "item": "stone_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 3
+     },
+     {
+      "item": "fibre",
+      "n": 2
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_furnace",
+    "item": "furnace",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "stone_pick",
+      "n": 8
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_stone_pick",
+    "item": "stone_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 2
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_iron_ingot",
+    "item": "iron_ingot",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ore_chunk",
+      "n": 1
+     },
+     {
+      "item": "coal",
+      "n": 1
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "r_iron_pick",
+    "item": "iron_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ingot",
+      "n": 3
+     },
+     {
+      "item": "plank",
+      "n": 2
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "r_flask",
+    "item": "flask_ammo",
+    "n": 2,
+    "inputs": [
+     {
+      "item": "coal",
+      "n": 2
+     },
+     {
+      "item": "fibre",
+      "n": 1
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_amber_key",
+    "item": "amber_key",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "amber_shard",
+      "n": 3
+     },
+     {
+      "item": "iron_ingot",
+      "n": 2
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "r_workbench_item",
+    "item": "workbench_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "log",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_furnace_item",
+    "item": "furnace_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "log",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_plank_wall_item",
+    "item": "plank_wall_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_wooden_pick",
+    "item": "wooden_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "log",
+      "n": 3
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_iron_hatchet",
+    "item": "iron_hatchet",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "log",
+      "n": 3
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   }
+  ],
+  "open": {
+   "family": "survival",
+   "size": "S",
+   "home": "home_clearing",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 8,
+    "nights": 3,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "wisp_coins",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "old_mossheart",
+   "n": 0,
+   "text": "You defeated Old Mossheart in the Heartwood. The Spirit's curse is broken and Hollow Glade is safe again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Old Mossheart knocked you down. Burn its Root Hearts with Ember Flasks to break its shield, then strike when it is open."
+  },
+  "text": {
+   "goal": "Defeat Old Mossheart in the Heartwood to end the curse on Lanternwood.",
+   "intro": [
+    "The Spirit's curse has spread. Defeat Old Mossheart in the Heartwood to end it.",
+    "Start in Hollow Glade. Talk to Granny Wick at the Home Clearing.",
+    "Without a safe home, the night creatures will find you first."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Lanternwood",
+   "tagline": "Chop, mine and craft your way through a haunted forest, then burn out the Ancient Spirit.",
+   "tone": "Spooky and tense by night, warm and lantern-lit at home; eerie but never cruel.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are the last woodcutter in a cursed forest, building a lantern-lit home and carving a path to its rotten heart.",
+   "loop": "Gather wood and stone by day, craft the next tool, then race home before dark and light torches against the night creatures.",
+   "twist": "Light is your shelter and your weapon: torches keep night creatures away, and fire burns the Spirit's shield.",
+   "twistMechanics": "Placed light blocks stop night spawns near home; the Lantern grants light; fire thrown_bomb Ember Flasks destroy the boss's Root Heart pylons during shield_phase.",
+   "player": {
+    "name": "Wren",
+    "concept": "A young woodcutter who stayed behind when the forest turned dark.",
+    "lookTags": "small human woodcutter, green hooded cloak, brown boots, patched satchel, iron hatchet, brass lantern at belt",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Hatchet",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Ember Flask",
+     "kind": "thrown_bomb",
+     "role": "secondary, fire, crafted from coal"
+    },
+    {
+     "name": "Bone Boomerang",
+     "kind": "boomerang",
+     "role": "found later, optional recipe from the torch side mission"
+    }
+   ],
+   "items": [
+    {
+     "name": "Wisp Coins",
+     "kind": "currency",
+     "purpose": "Spent at Pell's Cart for flasks, stew and the Lantern."
+    },
+    {
+     "name": "Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see in the dark Ashen Hollow."
+    },
+    {
+     "name": "Stone Pick",
+     "kind": "tool",
+     "purpose": "Pick tier 2: breaks the Stone Seal into Ashen Hollow."
+    },
+    {
+     "name": "Iron Pick",
+     "kind": "tool",
+     "purpose": "Pick tier 3: mines Spirit Amber."
+    },
+    {
+     "name": "Spirit Amber",
+     "kind": "material",
+     "purpose": "Rare ore; 3 are crafted into the Amber Key."
+    },
+    {
+     "name": "Amber Key",
+     "kind": "key",
+     "purpose": "Opens the Root Door to the Heartwood."
+    },
+    {
+     "name": "Mushroom Stew",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Heartroot",
+     "kind": "upgrade",
+     "purpose": "Adds one max_hp heart."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Granny Wick",
+     "role": "mentor and main giver",
+     "concept": "Kind old candlemaker who knows the recipes; secretly she planted the Spirit's tree long ago.",
+     "region": "Hollow Glade"
+    },
+    {
+     "name": "Pell",
+     "role": "shopkeeper",
+     "concept": "Cheerful peddler who sells Ember Flasks, Mushroom Stew and the Lantern; he is half wisp himself.",
+     "region": "Hollow Glade"
+    },
+    {
+     "name": "Tamsin",
+     "role": "second giver",
+     "concept": "Brave reed-cutter who warns that Mire Lurkers hide in the reeds and asks for torches.",
+     "region": "Mirefen"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Hollow Glade",
+     "biome": "forest",
+     "layout": "top_open",
+     "difficulty": 1,
+     "purpose": "Teaches chopping, crafting a workbench and wooden pick, and building a shelter with a bed before nightfall.",
+     "gateIn": "",
+     "landmarks": [
+      "Home Clearing",
+      "Pell's Cart",
+      "Wishing Stump"
+     ]
+    },
+    {
+     "name": "Mirefen",
+     "biome": "swamp",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Gentle side district with fibre, mushrooms and the first night creatures; torches tested here.",
+     "gateIn": "",
+     "landmarks": [
+      "Reed Camp",
+      "Sunken Shrine"
+     ]
+    },
+    {
+     "name": "Graveroot Hills",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Mine stone and coal with the wooden pick while Bark Boars charge; craft the Stone Pick.",
+     "gateIn": "",
+     "landmarks": [
+      "Coal Seam",
+      "Stone Seal"
+     ]
+    },
+    {
+     "name": "Ashen Hollow",
+     "biome": "haunted",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Dark iron district: carry the Lantern, mine iron and Spirit Amber, find the Root Door.",
+     "gateIn": "Stone Pick (pick tier 2) breaks the Stone Seal",
+     "landmarks": [
+      "Iron Barrow",
+      "Amber Vein",
+      "Root Door"
+     ]
+    },
+    {
+     "name": "The Heartwood",
+     "biome": "haunted",
+     "layout": "top_arena",
+     "difficulty": 8,
+     "purpose": "Final arena: burn the Root Hearts with Ember Flasks and defeat Old Mossheart.",
+     "gateIn": "Amber Key",
+     "landmarks": [
+      "Mossheart Throne"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Night Wisp",
+     "archetype": "flyer",
+     "concept": "Pale floating flame that swoops at you after dark; torches keep it away.",
+     "region": "Hollow Glade"
+    },
+    {
+     "name": "Hollow Crawler",
+     "archetype": "chaser",
+     "concept": "Twig-limbed husk that rushes you in groups at night.",
+     "region": "Mirefen"
+    },
+    {
+     "name": "Mire Lurker",
+     "archetype": "ambusher",
+     "concept": "Mossy shape hidden in the reeds that lunges when you gather nearby.",
+     "region": "Mirefen"
+    },
+    {
+     "name": "Bark Boar",
+     "archetype": "charger",
+     "concept": "Boar with a bark hide that winds up and charges near the ore.",
+     "region": "Graveroot Hills"
+    },
+    {
+     "name": "Root Spitter",
+     "archetype": "lobber",
+     "concept": "Rooted pod that lobs sap bombs at your mining spot.",
+     "region": "Ashen Hollow"
+    },
+    {
+     "name": "Grave Warden",
+     "archetype": "guard",
+     "concept": "Hollow knight of bark that guards the Amber Vein.",
+     "region": "Ashen Hollow"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Old Mossheart",
+     "title": "The Ancient Tree Spirit",
+     "concept": "The rotten spirit that darkened the forest; tests dodging, melee timing and fire throwing.",
+     "phases": [
+      "slam, sweep_melee, summon Night Wisps",
+      "shield_phase with Root Heart pylons, rain, ring",
+      "spikes, leap, charge, enrage"
+     ],
+     "region": "The Heartwood"
+    }
+   ],
+   "progression": "Wooden pick mines stone; Stone Pick breaks the Stone Seal; Iron Pick mines Spirit Amber; 3 Amber make the Amber Key for the Root Door.",
+   "beats": [
+    "Granny Wick asks you to build a workbench and wooden pick at Home Clearing.",
+    "Build walls and a bed before the first night falls.",
+    "Mine stone in Graveroot Hills and craft the Stone Pick and a furnace.",
+    "Break the Stone Seal, buy the Lantern, smelt iron into the Iron Pick.",
+    "Mine 3 Spirit Amber in Ashen Hollow and craft the Amber Key.",
+    "Open the Root Door and burn Old Mossheart in the Heartwood."
+   ],
+   "choice": "Tamsin offers a reward for 4 torches at Reed Camp: the Bone Boomerang recipe or a Heartroot for one extra heart.",
+   "checklist": [
+    {
+     "text": "The game is a seamless open world of at least four forest districts.",
+     "check": "uses_layout",
+     "ref": "top_open",
+     "n": 0
+    },
+    {
+     "text": "Tools drive progress: you craft picks that mine the next tier.",
+     "check": "has_item_kind",
+     "ref": "tool",
+     "n": 0
+    },
+    {
+     "text": "Old Mossheart, the Ancient Tree Spirit, is fought in three phases.",
+     "check": "boss_min_phases",
+     "ref": "Old Mossheart",
+     "n": 3
+    },
+    {
+     "text": "You fight with a Hatchet swing up close.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "You throw fire Ember Flasks from a distance.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    },
+    {
+     "text": "Pell's Cart sells flasks, stew and the Lantern.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The Lantern grants light for the dark Ashen Hollow.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Build your bed before dark, or the Night Wisps find you",
+    "Torches keep the night creatures away from home",
+    "Burn the Root Hearts to break Old Mossheart's shield"
+   ],
+   "titleCard": "Wren in a green hooded cloak raises a brass lantern before a colossal rotten tree spirit, violet fog, warm amber glow."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Wren",
+    "lookTags": "small human woodcutter, green hooded cloak, brown boots, patched satchel, iron hatchet, brass lantern at belt",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "hatchet",
+    "secondary": "ember_flask",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "hatchet",
+     "name": "Hatchet",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short iron hatchet, worn wooden handle, pale steel blade"
+    },
+    {
+     "id": "ember_flask",
+     "name": "Ember Flask",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 2,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "round glass flask, glowing orange coals inside, cork stopper"
+    },
+    {
+     "id": "bone_boomerang",
+     "name": "Bone Boomerang",
+     "kind": "boomerang",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 2,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "curved pale bone blade, leather grip, chipped edges"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "night_wisp",
+     "name": "Night Wisp",
+     "archetype": "flyer",
+     "lookTags": "small floating pale blue flame, glowing hollow eyes, wispy trailing tail",
+     "toughness": 1,
+     "speed": 3,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "wisp_coins",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "hollow_crawler",
+     "name": "Hollow Crawler",
+     "archetype": "chaser",
+     "lookTags": "twig-limbed husk, hunched, brown bark skin, glowing amber eyes",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "wisp_coins",
+       "chance": 0.5
+      },
+      {
+       "item": "mushroom_stew",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "mire_lurker",
+     "name": "Mire Lurker",
+     "archetype": "ambusher",
+     "lookTags": "mossy green hunched shape, reed-covered back, wide pale eyes, long claws",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "wisp_coins",
+       "chance": 0.6
+      },
+      {
+       "item": "mushroom_stew",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "bark_boar",
+     "name": "Bark Boar",
+     "archetype": "charger",
+     "lookTags": "stocky boar, thick bark plates, curved tusks, dark brown and moss",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "wisp_coins",
+       "chance": 0.6
+      },
+      {
+       "item": "mushroom_stew",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "root_spitter",
+     "name": "Root Spitter",
+     "archetype": "lobber",
+     "lookTags": "rooted purple-brown pod plant, open maw, dripping green sap, tangled roots",
+     "toughness": 3,
+     "speed": 1,
+     "power": 3,
+     "aggression": 3,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "wisp_coins",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "grave_warden",
+     "name": "Grave Warden",
+     "archetype": "guard",
+     "lookTags": "tall hollow knight of bark, mossy helm, gnarled wooden sword, glowing green eyes",
+     "toughness": 4,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "wisp_coins",
+       "chance": 0.8
+      },
+      {
+       "item": "mushroom_stew",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "old_mossheart",
+     "name": "Old Mossheart",
+     "title": "The Ancient Tree Spirit",
+     "lookTags": "giant gnarled tree spirit, mossy trunk body, glowing green heart in chest, root arms, antler branches",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "granny_wick",
+     "name": "Granny Wick",
+     "role": "Mentor and main giver",
+     "lookTags": "old woman candlemaker, grey bun, patched purple shawl, holds a lit candle, round spectacles",
+     "personality": "Kind, patient and practical. Knows every recipe. Hides a secret about the Ancient Spirit's tree.",
+     "voice": "Short warm sentences, tells the next step first. Calls the player 'dear Wren'.",
+     "wants": "Wants Wren to build a safe home and end the Spirit's curse.",
+     "region": "hollow_glade",
+     "at": "home_clearing",
+     "shop": []
+    },
+    {
+     "id": "pell",
+     "name": "Pell",
+     "role": "Shopkeeper",
+     "lookTags": "thin peddler, pale blue glow skin, wide straw hat, cart hung with lanterns and jars",
+     "personality": "Cheerful, chatty and half wisp. Loves a good trade.",
+     "voice": "Quick and bouncy, says what each item does, calls the player 'friend'.",
+     "wants": "Wants Wisp Coins and wants the forest bright again.",
+     "region": "hollow_glade",
+     "at": "pells_cart",
+     "shop": [
+      {
+       "item": "flask_ammo",
+       "price": 2
+      },
+      {
+       "item": "mushroom_stew",
+       "price": 1
+      },
+      {
+       "item": "lantern",
+       "price": 3
+      },
+      {
+       "item": "flask_ammo",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "tamsin",
+     "name": "Tamsin",
+     "role": "Second giver",
+     "lookTags": "brave reed-cutter, braided red hair, reed hat, mud-stained apron, long sickle on back",
+     "personality": "Bold and honest, a little jumpy about the reeds.",
+     "voice": "Direct and brisk, warns before she asks, calls the player 'woodcutter'.",
+     "wants": "Wants 4 torches placed at Reed Camp to keep Mire Lurkers away.",
+     "region": "mirefen",
+     "at": "reed_camp",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "wisp_coins",
+     "name": "Wisp Coins",
+     "kind": "currency",
+     "lookTags": "small glowing blue coin, wisp flame stamped in the middle",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "lantern",
+     "name": "Lantern",
+     "kind": "ability",
+     "lookTags": "brass lantern with warm yellow flame, ring handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "stone_pick",
+     "name": "Stone Pick",
+     "kind": "tool",
+     "lookTags": "pickaxe with grey stone head and wooden handle",
+     "ref": "pick",
+     "n": 2
+    },
+    {
+     "id": "iron_pick",
+     "name": "Iron Pick",
+     "kind": "tool",
+     "lookTags": "pickaxe with dark iron head and wooden handle",
+     "ref": "pick",
+     "n": 3
+    },
+    {
+     "id": "wooden_pick",
+     "name": "Wooden Pick",
+     "kind": "tool",
+     "lookTags": "crude pickaxe with sharpened wood head, brown",
+     "ref": "pick",
+     "n": 1
+    },
+    {
+     "id": "spirit_amber",
+     "name": "Spirit Amber",
+     "kind": "material",
+     "lookTags": "glowing orange amber chunk with a tiny leaf trapped inside",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "amber_key",
+     "name": "Amber Key",
+     "kind": "key",
+     "lookTags": "ornate key with orange amber bow and brass shaft",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "mushroom_stew",
+     "name": "Mushroom Stew",
+     "kind": "consumable",
+     "lookTags": "wooden bowl of steaming brown stew with red mushroom slices",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "heartroot",
+     "name": "Heartroot",
+     "kind": "upgrade",
+     "lookTags": "small red glowing root shaped like a heart",
+     "ref": "heartroot_up",
+     "n": 0
+    },
+    {
+     "id": "flask_ammo",
+     "name": "Ember Flask Refill",
+     "kind": "ammo",
+     "lookTags": "small clay flask with red wax seal and glowing coal",
+     "ref": "ember_flask",
+     "n": 2
+    },
+    {
+     "id": "coal",
+     "name": "Coal",
+     "kind": "material",
+     "lookTags": "black lump of coal with orange glints",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "bone_boomerang_item",
+     "name": "Bone Boomerang",
+     "kind": "weapon",
+     "lookTags": "curved pale bone boomerang with leather grip",
+     "ref": "bone_boomerang",
+     "n": 0
+    },
+    {
+     "id": "log",
+     "name": "Log",
+     "kind": "material",
+     "lookTags": "rough black bark log",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "plank",
+     "name": "Plank",
+     "kind": "material",
+     "lookTags": "smooth wooden plank",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "fibre",
+     "name": "Plant Fibre",
+     "kind": "material",
+     "lookTags": "bundle of pale green fibre",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "iron_ore_chunk",
+     "name": "Iron Ore",
+     "kind": "material",
+     "lookTags": "rusty iron ore chunk",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "iron_ingot",
+     "name": "Iron Ingot",
+     "kind": "material",
+     "lookTags": "dark iron bar",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "iron_hatchet",
+     "name": "Iron Hatchet",
+     "kind": "tool",
+     "lookTags": "small iron woodcutter hatchet",
+     "ref": "axe",
+     "n": 1
+    },
+    {
+     "id": "amber_shard",
+     "name": "Amber Shard",
+     "kind": "material",
+     "lookTags": "amber shard",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "torch",
+     "name": "Torch",
+     "kind": "block",
+     "lookTags": "torch",
+     "ref": "torch",
+     "n": 0
+    },
+    {
+     "id": "workbench",
+     "name": "Workbench",
+     "kind": "material",
+     "lookTags": "workbench",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "furnace",
+     "name": "Furnace",
+     "kind": "material",
+     "lookTags": "furnace",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "straw_bed",
+     "name": "Straw Bed",
+     "kind": "block",
+     "lookTags": "straw bed",
+     "ref": "straw_bed",
+     "n": 0
+    },
+    {
+     "id": "workbench_item",
+     "name": "Workbench",
+     "kind": "block",
+     "lookTags": "sturdy wooden workbench with tools",
+     "ref": "workbench",
+     "n": 0
+    },
+    {
+     "id": "furnace_item",
+     "name": "Furnace",
+     "kind": "block",
+     "lookTags": "stone furnace with glowing coals",
+     "ref": "furnace",
+     "n": 0
+    },
+    {
+     "id": "plank_wall_item",
+     "name": "Plank Wall",
+     "kind": "block",
+     "lookTags": "wooden plank wall, warm brown",
+     "ref": "plank_wall",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "heartroot_up",
+     "name": "Heartroot",
+     "desc": "Adds one heart of maximum health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_bed",
+     "type": "bed",
+     "name": "Woodcutter's Bed",
+     "lookTags": "small wooden cot, green wool blanket, patchwork pillow, lantern hanging on a post",
+     "region": "hollow_glade",
+     "at": "home_clearing",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "home_storage",
+     "type": "storage",
+     "name": "Home Chest",
+     "lookTags": "brown wooden chest, iron bands, brass lock, moss on the lid",
+     "region": "hollow_glade",
+     "at": "home_clearing",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "glade_sign",
+     "type": "sign",
+     "name": "Glade Signpost",
+     "lookTags": "crooked wooden signpost, carved arrows, hanging lantern, moss",
+     "region": "hollow_glade",
+     "at": "wishing_stump",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Mirefen. Pell's Cart sells Ember Flasks and Stew. Torches keep night creatures away from home.",
+     "hidden": false
+    },
+    {
+     "id": "home_torch",
+     "type": "torch",
+     "name": "Home Torch",
+     "lookTags": "iron brazier on a post, warm orange flame, glowing embers",
+     "region": "hollow_glade",
+     "at": "home_clearing",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "home_torch_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "reed_torch_a",
+     "type": "torch",
+     "name": "Reed Camp Torch",
+     "lookTags": "driftwood torch post, bundled reeds, bright yellow flame",
+     "region": "mirefen",
+     "at": "reed_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "reed_torch_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "shrine_chest",
+     "type": "chest",
+     "name": "Shrine Chest",
+     "lookTags": "sunken stone chest, green slime, glowing blue rune, cracked lid",
+     "region": "mirefen",
+     "at": "sunken_shrine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "heartroot",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stone_seal_wall",
+     "type": "door",
+     "name": "Stone Seal",
+     "lookTags": "massive grey stone wall, carved root pattern, faint violet glow",
+     "region": "graveroot_hills",
+     "at": "stone_seal",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hills_sign",
+     "type": "sign",
+     "name": "Seal Warning",
+     "lookTags": "weathered wooden sign, red painted warning mark, stuck in rocks",
+     "region": "graveroot_hills",
+     "at": "stone_seal",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "The Stone Seal blocks Ashen Hollow. Break it with a Stone Pick. Buy the Lantern from Pell first.",
+     "hidden": false
+    },
+    {
+     "id": "root_door_gate",
+     "type": "door",
+     "name": "Root Door",
+     "lookTags": "huge door of twisted black roots, amber glow in the cracks, arched frame",
+     "region": "ashen_hollow",
+     "at": "root_door",
+     "gate": {
+      "kind": "key",
+      "ref": "amber_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "heartwood_portal",
+     "type": "portal",
+     "name": "Heartwood Entrance",
+     "lookTags": "swirling green mist in a root archway, amber sparks",
+     "region": "ashen_hollow",
+     "at": "root_door",
+     "gate": {
+      "kind": "key",
+      "ref": "amber_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "the_heartwood",
+     "hidden": false
+    },
+    {
+     "id": "root_heart_a",
+     "type": "pylon",
+     "name": "Root Heart",
+     "lookTags": "pulsing red knot of roots, glowing core, thorny vines",
+     "region": "the_heartwood",
+     "at": "mossheart_throne",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "root_heart_b",
+     "type": "pylon",
+     "name": "Root Heart",
+     "lookTags": "pulsing red knot of roots, glowing core, thorny vines",
+     "region": "the_heartwood",
+     "at": "mossheart_throne",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "hollow_glade",
+     "name": "Hollow Glade",
+     "biome": "forest",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "granny_wick"
+      },
+      {
+       "beat": "landmark",
+       "ref": "home_clearing"
+      },
+      {
+       "beat": "shop",
+       "ref": "pell"
+      },
+      {
+       "beat": "landmark",
+       "ref": "wishing_stump"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "home_clearing",
+       "name": "Home Clearing",
+       "tags": "grassy clearing, small timber cabin, stone firepit, stacked logs, warm lantern light",
+       "poi": "home"
+      },
+      {
+       "id": "pells_cart",
+       "name": "Pell's Cart",
+       "tags": "painted wooden peddler cart, hanging lanterns, striped canvas, crates of flasks",
+       "poi": "shop"
+      },
+      {
+       "id": "wishing_stump",
+       "name": "Wishing Stump",
+       "tags": "huge mossy tree stump, glowing blue mushrooms, small coins on top",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "mirefen",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Hollow Glade: Granny Wick waits at Home Clearing to teach you crafting."
+    },
+    {
+     "id": "mirefen",
+     "name": "Mirefen",
+     "biome": "swamp",
+     "layout": "top_open",
+     "size": "S",
+     "difficulty": 2,
+     "lighting": "eerie",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "tamsin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "reed_camp"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sunken_shrine"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "reed_camp",
+       "name": "Reed Camp",
+       "tags": "small camp of reed tents, tall brown reeds, smoky fire, hanging fish racks",
+       "poi": "camp"
+      },
+      {
+       "id": "sunken_shrine",
+       "name": "Sunken Shrine",
+       "tags": "half-sunk mossy stone shrine, murky green water, broken statue, green glow",
+       "poi": "ruin"
+      }
+     ],
+     "connections": [
+      {
+       "to": "hollow_glade",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "graveroot_hills",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Mirefen: Hollow Crawlers and Mire Lurkers hide in the reeds."
+    },
+    {
+     "id": "graveroot_hills",
+     "name": "Graveroot Hills",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "coal_seam"
+      },
+      {
+       "beat": "landmark",
+       "ref": "stone_seal"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "coal_seam",
+       "name": "Coal Seam",
+       "tags": "black coal vein in grey cliff, wooden mine props, scattered boulders",
+       "poi": "cave"
+      },
+      {
+       "id": "stone_seal",
+       "name": "Stone Seal",
+       "tags": "massive carved grey stone wall with glowing green runes, blocking a pass"
+      }
+     ],
+     "connections": [
+      {
+       "to": "mirefen",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "ashen_hollow",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Graveroot Hills: Bark Boars charge you near the stone and coal."
+    },
+    {
+     "id": "ashen_hollow",
+     "name": "Ashen Hollow",
+     "biome": "haunted",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dark",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "iron_barrow"
+      },
+      {
+       "beat": "landmark",
+       "ref": "amber_vein"
+      },
+      {
+       "beat": "landmark",
+       "ref": "root_door"
+      },
+      {
+       "beat": "treasure",
+       "ref": "amber_key"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "iron_barrow",
+       "name": "Iron Barrow",
+       "tags": "earth mound with rusty iron ore veins, dead trees, old bones",
+       "poi": "ruin"
+      },
+      {
+       "id": "amber_vein",
+       "name": "Amber Vein",
+       "tags": "dark rock wall with glowing orange amber, guarded by bark knights",
+       "poi": "landmark"
+      },
+      {
+       "id": "root_door",
+       "name": "Root Door",
+       "tags": "giant door of twisted black roots, amber keyhole, green glow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "graveroot_hills",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "the_heartwood",
+       "gate": {
+        "kind": "key",
+        "ref": "amber_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Ashen Hollow: Bring the Lantern. Grave Wardens guard the Amber Vein."
+    },
+    {
+     "id": "the_heartwood",
+     "name": "The Heartwood",
+     "biome": "haunted",
+     "layout": "top_arena",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "eerie",
+     "weather": "spores",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "mossheart_throne"
+      },
+      {
+       "beat": "boss",
+       "ref": "old_mossheart"
+      }
+     ],
+     "boss": "old_mossheart",
+     "landmarks": [
+      {
+       "id": "mossheart_throne",
+       "name": "Mossheart Throne",
+       "tags": "vast tangle of roots forming a throne, glowing red heart pods, rotten bark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ashen_hollow",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "The Heartwood: Burn the Root Hearts with Ember Flasks to beat Old Mossheart."
+    }
+   ],
+   "start": "hollow_glade",
+   "quests": [],
+   "rules": [
+    {
+     "id": "night_falls_warning",
+     "on": "night_began",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Night has fallen. Stay near Torches at Home Clearing."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "day_breaks",
+     "on": "day_began",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "cozy",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Morning is here. Gather wood and stone."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "mossheart_shield",
+     "on": "boss_phase",
+     "ref": "old_mossheart",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Old Mossheart is shielded. Burn both Root Hearts with Ember Flasks."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 2,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "mossheart_enrage",
+     "on": "boss_phase",
+     "ref": "old_mossheart",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Old Mossheart is enraged. Dash away from its charges."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "reed_reward_heartroot",
+     "on": "flag_set",
+     "ref": "chose_heartroot",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "heartroot",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "grant_upgrade",
+       "ref": "heartroot_up",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got a Heartroot. Your max health went up."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "wisp_coins",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "old_mossheart",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "granny_wick_talk",
+     "npc": "granny_wick",
+     "starts": [
+      {
+       "node": "after_all",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "burn_old_mossheart",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "finale_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "amber_key_job",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "amber_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "iron_and_amber",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "iron_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "break_the_seal",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "seal_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "stone_and_coal",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "stone_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "shelter_before_dark",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "shelter_step",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "first_tools",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "granny_wick",
+       "text": "Dear Wren, Gather 4 Logs in the Hollow Glade. Then craft a Workbench and a Wooden Pick. The pick mines stone later.",
+       "emote": "happy",
+       "next": "first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "first2",
+       "who": "granny_wick",
+       "text": "Take the job at my map marker. Come back after, and I will teach you how to build a shelter. Night comes fast here.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shelter_step",
+       "who": "granny_wick",
+       "text": "Dear Wren, Build 6 Plank Walls at Home Clearing in the Hollow Glade. Add a Straw Bed and a Torch. Night Wisps stay away from light.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "stone_step",
+       "who": "granny_wick",
+       "text": "Dear Wren, Reach the Coal Seam in the Graveroot Hills. Mine stone and coal there, then craft the Stone Pick. Watch for Bark Boars.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "seal_step",
+       "who": "granny_wick",
+       "text": "Dear Wren, Reach the Stone Seal in the Graveroot Hills. Beat the Bark Boar there, then talk to Pell. The Stone Pick breaks the seal.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "iron_step",
+       "who": "granny_wick",
+       "text": "Dear Wren, Reach the Iron Barrow in Ashen Hollow. Mine Iron Ore and smelt it into the Iron Pick. Buy the Lantern from Pell first, it is dark there.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "amber_step",
+       "who": "granny_wick",
+       "text": "Dear Wren, Defeat 2 Grave Wardens in the Heartwood area near the Amber Vein. Then mine 3 Spirit Amber and craft the Amber Key.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "finale_step",
+       "who": "granny_wick",
+       "text": "Dear Wren, Reach the Mossheart Throne in the Heartwood. Defeat Old Mossheart. Throw Ember Flasks at the Root Hearts to break his shield.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_all",
+       "who": "granny_wick",
+       "text": "The forest is bright again, dear Wren. You did what I never could. Rest at home, you earned it.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pell_talk",
+     "npc": "pell",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pell",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "pell",
+       "text": "Friend, I sell Ember Flask Refills, Mushroom Stew and the Lantern. Flasks burn enemies, Stew heals you, the Lantern lights dark places. Pay in Wisp Coins!",
+       "emote": "happy",
+       "next": "second",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pell",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "second",
+       "who": "pell",
+       "text": "Buy the Lantern before Ashen Hollow, friend. Refills are cheap, and you need flasks for Old Mossheart's Root Hearts.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "pell",
+       "text": "Friend, buy the Lantern for Ashen Hollow, Ember Flask Refills for fire, and Mushroom Stew to heal. Wisp Coins only!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tamsin_talk",
+     "npc": "tamsin",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "reed_camp_torches",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "reed_camp_torches",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tamsin",
+       "text": "Woodcutter, Mire Lurkers hide in the reeds and lunge when you gather. Build 4 Torches at Reed Camp in Mirefen to keep them away. I will reward you.",
+       "emote": "worried",
+       "next": "second",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "second",
+       "who": "tamsin",
+       "text": "I also need help with Marsh Reeds. Gather 5 Plant Fibres in the Hollow Glade. You can use fibre for torches too.",
+       "emote": "neutral",
+       "next": "reward",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "reward",
+       "who": "tamsin",
+       "text": "For the torches I can give you the Bone Boomerang recipe or a Heartroot. A Heartroot adds one heart. Which one?",
+       "emote": "happy",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Take the Bone Boomerang recipe (a weapon you throw and it returns)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_boomerang",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Take the Heartroot (one extra max heart)",
+         "next": "end",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_heartroot",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "tamsin",
+       "text": "Woodcutter, build 4 Torches at Reed Camp in Mirefen. Each Torch needs 1 Log and 1 Plant Fibre.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "tamsin",
+       "text": "The reeds are calmer with your torches, woodcutter. Keep a Torch near you when you gather here.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "old_mossheart",
+     "intro": "I am Old Mossheart. My roots hold this forest. Dodge my slams, little woodcutter, or be buried.",
+     "defeat": "The Root Hearts are ash and my shield is gone. The forest is free. Take the light home, Wren.",
+     "drops": [
+      {
+       "item": "heartroot",
+       "chance": 1
+      },
+      {
+       "item": "wisp_coins",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My slam shakes the ground. Dash through the rings when I rise!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "night_wisp"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My Root Hearts shield me. Throw Ember Flasks at them to burn them!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "night_wisp"
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "poison",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Rage! Watch the shadow on the floor and move away before I leap.",
+       "attacks": [
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "hollow_glade",
+     "enemies": [
+      {
+       "enemy": "night_wisp",
+       "weight": 2,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "mirefen",
+     "enemies": [
+      {
+       "enemy": "hollow_crawler",
+       "weight": 3,
+       "when": "night"
+      },
+      {
+       "enemy": "mire_lurker",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "night_wisp",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "graveroot_hills",
+     "enemies": [
+      {
+       "enemy": "bark_boar",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "hollow_crawler",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "night_wisp",
+       "weight": 1.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "ashen_hollow",
+     "enemies": [
+      {
+       "enemy": "root_spitter",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "grave_warden",
+       "weight": 1.5,
+       "when": "any"
+      },
+      {
+       "enemy": "bark_boar",
+       "weight": 1,
+       "when": "any"
+      },
+      {
+       "enemy": "night_wisp",
+       "weight": 2,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "the_heartwood",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Old Mossheart in the Heartwood to end the curse on Lanternwood.",
+   "tagline": "Chop, mine and craft through a haunted forest, then burn out the Ancient Spirit.",
+   "synopsis": "You are Wren, the last woodcutter in a cursed forest. Chop logs, mine stone and iron, and craft tools that open new paths. Keep torches lit at home to hold back the night creatures, then burn Old Mossheart in the Heartwood.",
+   "intro": [
+    "The Spirit's curse has spread. Defeat Old Mossheart in the Heartwood to end it.",
+    "Start in Hollow Glade. Talk to Granny Wick at the Home Clearing.",
+    "Without a safe home, the night creatures will find you first."
+   ],
+   "items": [
+    {
+     "id": "wisp_coins",
+     "desc": "Currency. Spend it at Pell's Cart on Ember Flask Refills, Mushroom Stew and the Lantern."
+    },
+    {
+     "id": "lantern",
+     "desc": "Lets you see in the dark Ashen Hollow. Buy it at Pell's Cart."
+    },
+    {
+     "id": "wooden_pick",
+     "desc": "Mines Grey Stone in the Graveroot Hills. Craft it at the Workbench."
+    },
+    {
+     "id": "stone_pick",
+     "desc": "Breaks the Stone Seal into Ashen Hollow. Craft it at the Workbench."
+    },
+    {
+     "id": "iron_pick",
+     "desc": "Mines Spirit Amber in Ashen Hollow. Craft it at the Furnace from 3 Iron Ingots and 2 Planks."
+    },
+    {
+     "id": "spirit_amber",
+     "desc": "Rare ore. Mine 3 and craft them into the Amber Key at the Furnace."
+    },
+    {
+     "id": "amber_key",
+     "desc": "Opens the Root Door to the Heartwood. Craft it from 3 Amber Shards and 2 Iron Ingots."
+    },
+    {
+     "id": "mushroom_stew",
+     "desc": "Restores your health. Buy it at Pell's Cart."
+    },
+    {
+     "id": "heartroot",
+     "desc": "Adds one max heart. Tamsin offers it for 4 Torches at Reed Camp."
+    }
+   ],
+   "winText": "You defeated Old Mossheart in the Heartwood. The Spirit's curse is broken and Hollow Glade is safe again.",
+   "loseText": "Old Mossheart knocked you down. Burn its Root Hearts with Ember Flasks to break its shield, then strike when it is open.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "adventurous",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "hollow_glade",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "mirefen",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "graveroot_hills",
+     "palette": "autumn_rust"
+    },
+    {
+     "region": "ashen_hollow",
+     "palette": "haunted_violet"
+    },
+    {
+     "region": "the_heartwood",
+     "palette": "ember_dusk"
+    }
+   ]
+  },
+  "open": {
+   "family": "survival",
+   "briefOpen": {
+    "family": "survival",
+    "size": "S",
+    "home": "home_clearing",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 8,
+    "nights": 3,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [],
+    "factions": [],
+    "materials": [
+     {
+      "name": "Blackbark Tree",
+      "kind": "tree"
+     },
+     {
+      "name": "Ghost Fern",
+      "kind": "plant"
+     },
+     {
+      "name": "Glow Mushroom",
+      "kind": "plant"
+     },
+     {
+      "name": "Marsh Reed",
+      "kind": "plant"
+     },
+     {
+      "name": "Forest Dirt",
+      "kind": "soil"
+     },
+     {
+      "name": "Grey Stone",
+      "kind": "rock"
+     },
+     {
+      "name": "Coal Ore",
+      "kind": "ore"
+     },
+     {
+      "name": "Iron Ore",
+      "kind": "ore"
+     },
+     {
+      "name": "Spirit Amber",
+      "kind": "ore"
+     },
+     {
+      "name": "Stone Seal",
+      "kind": "seal"
+     }
+    ],
+    "districts": [
+     {
+      "region": "hollow_glade",
+      "style": "wilds",
+      "density": 2,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "mirefen",
+      "style": "shore",
+      "density": 2,
+      "traffic": 0,
+      "peds": 0,
+      "water": "lake",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "graveroot_hills",
+      "style": "highlands",
+      "density": 3,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "ashen_hollow",
+      "style": "wasteland",
+      "density": 3,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "home_clearing",
+      "poi": "home",
+      "interior": false
+     },
+     {
+      "landmark": "pells_cart",
+      "poi": "shop",
+      "interior": false
+     },
+     {
+      "landmark": "wishing_stump",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "reed_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "sunken_shrine",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "coal_seam",
+      "poi": "cave",
+      "interior": false
+     },
+     {
+      "landmark": "stone_seal",
+      "poi": "",
+      "interior": false
+     },
+     {
+      "landmark": "iron_barrow",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "amber_vein",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "root_door",
+      "poi": "",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": null,
+   "crafting": {
+    "blocks": [
+     {
+      "id": "blackbark_tree",
+      "name": "Blackbark Tree",
+      "kind": "tree",
+      "lookTags": "tall black bark tree, pale leaves, eerie",
+      "tool": "axe",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "log",
+      "dropN": 3,
+      "abundance": 4,
+      "regions": [
+       "hollow_glade",
+       "mirefen"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "ghost_fern",
+      "name": "Ghost Fern",
+      "kind": "plant",
+      "lookTags": "pale glowing fern fronds",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "fibre",
+      "dropN": 2,
+      "abundance": 4,
+      "regions": [
+       "hollow_glade",
+       "mirefen"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "glow_mushroom",
+      "name": "Glow Mushroom",
+      "kind": "plant",
+      "lookTags": "small blue glowing mushroom cluster",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "mushroom_stew",
+      "dropN": 2,
+      "abundance": 3,
+      "regions": [
+       "hollow_glade",
+       "mirefen"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": true,
+      "object": ""
+     },
+     {
+      "id": "marsh_reed",
+      "name": "Marsh Reed",
+      "kind": "plant",
+      "lookTags": "tall green swamp reeds",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "fibre",
+      "dropN": 3,
+      "abundance": 4,
+      "regions": [
+       "mirefen"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "forest_dirt",
+      "name": "Forest Dirt",
+      "kind": "soil",
+      "lookTags": "dark damp forest soil",
+      "tool": "shovel",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "",
+      "dropN": 1,
+      "abundance": 3,
+      "regions": [
+       "hollow_glade",
+       "mirefen"
+      ],
+      "placeable": false,
+      "solid": false,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "grey_stone",
+      "name": "Grey Stone",
+      "kind": "rock",
+      "lookTags": "grey mossy boulder",
+      "tool": "pick",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "stone_pick",
+      "dropN": 2,
+      "abundance": 4,
+      "regions": [
+       "graveroot_hills",
+       "ashen_hollow"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "coal_ore",
+      "name": "Coal Ore",
+      "kind": "ore",
+      "lookTags": "grey rock with black coal veins",
+      "tool": "pick",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "coal",
+      "dropN": 2,
+      "abundance": 3,
+      "regions": [
+       "graveroot_hills"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "iron_ore",
+      "name": "Iron Ore",
+      "kind": "ore",
+      "lookTags": "dark rock with rusty orange iron veins",
+      "tool": "pick",
+      "tier": 2,
+      "hardness": 2,
+      "drop": "iron_ore_chunk",
+      "dropN": 2,
+      "abundance": 3,
+      "regions": [
+       "ashen_hollow"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "spirit_amber",
+      "name": "Spirit Amber",
+      "kind": "ore",
+      "lookTags": "glowing orange amber crystal in dark root rock",
+      "tool": "pick",
+      "tier": 3,
+      "hardness": 3,
+      "drop": "amber_shard",
+      "dropN": 1,
+      "abundance": 2,
+      "regions": [
+       "ashen_hollow"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": true,
+      "object": ""
+     },
+     {
+      "id": "stone_seal",
+      "name": "Stone Seal",
+      "kind": "seal",
+      "lookTags": "ancient carved stone wall with glowing runes",
+      "tool": "pick",
+      "tier": 2,
+      "hardness": 2,
+      "drop": "",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [
+       "graveroot_hills"
+      ],
+      "placeable": false,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "torch",
+      "name": "Torch",
+      "kind": "light",
+      "lookTags": "wooden torch with warm orange flame",
+      "tool": "hand",
+      "tier": 0,
+      "hardness": 1,
+      "drop": "torch",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": false,
+      "light": true,
+      "object": "torch"
+     },
+     {
+      "id": "workbench",
+      "name": "Workbench",
+      "kind": "station",
+      "lookTags": "sturdy wooden workbench with tools",
+      "tool": "axe",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "workbench",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "furnace",
+      "name": "Furnace",
+      "kind": "station",
+      "lookTags": "stone furnace with glowing coals",
+      "tool": "pick",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "furnace",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": true,
+      "object": ""
+     },
+     {
+      "id": "plank_wall",
+      "name": "Plank Wall",
+      "kind": "built",
+      "lookTags": "wooden plank wall, warm brown",
+      "tool": "axe",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "plank",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": true,
+      "light": false,
+      "object": ""
+     },
+     {
+      "id": "straw_bed",
+      "name": "Straw Bed",
+      "kind": "built",
+      "lookTags": "small bed with straw mattress and green blanket",
+      "tool": "axe",
+      "tier": 1,
+      "hardness": 1,
+      "drop": "straw_bed",
+      "dropN": 1,
+      "abundance": 0,
+      "regions": [],
+      "placeable": true,
+      "solid": false,
+      "light": false,
+      "object": "bed"
+     }
+    ],
+    "recipes": [
+     {
+      "id": "r_planks",
+      "item": "plank",
+      "n": 2,
+      "inputs": [
+       {
+        "item": "log",
+        "n": 1
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_workbench",
+      "item": "workbench",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 4
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_torch",
+      "item": "torch",
+      "n": 2,
+      "inputs": [
+       {
+        "item": "log",
+        "n": 1
+       },
+       {
+        "item": "fibre",
+        "n": 1
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_bed",
+      "item": "straw_bed",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 3
+       },
+       {
+        "item": "fibre",
+        "n": 4
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_wood_pick",
+      "item": "stone_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 3
+       },
+       {
+        "item": "fibre",
+        "n": 2
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_furnace",
+      "item": "furnace",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "stone_pick",
+        "n": 8
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_stone_pick",
+      "item": "stone_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 2
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_iron_ingot",
+      "item": "iron_ingot",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "iron_ore_chunk",
+        "n": 1
+       },
+       {
+        "item": "coal",
+        "n": 1
+       }
+      ],
+      "station": "furnace",
+      "known": true
+     },
+     {
+      "id": "r_iron_pick",
+      "item": "iron_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "iron_ingot",
+        "n": 3
+       },
+       {
+        "item": "plank",
+        "n": 2
+       }
+      ],
+      "station": "furnace",
+      "known": true
+     },
+     {
+      "id": "r_flask",
+      "item": "flask_ammo",
+      "n": 2,
+      "inputs": [
+       {
+        "item": "coal",
+        "n": 2
+       },
+       {
+        "item": "fibre",
+        "n": 1
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_amber_key",
+      "item": "amber_key",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "amber_shard",
+        "n": 3
+       },
+       {
+        "item": "iron_ingot",
+        "n": 2
+       }
+      ],
+      "station": "furnace",
+      "known": true
+     },
+     {
+      "id": "r_workbench_item",
+      "item": "workbench_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "log",
+        "n": 4
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_furnace_item",
+      "item": "furnace_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "log",
+        "n": 4
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_plank_wall_item",
+      "item": "plank_wall_item",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "plank",
+        "n": 1
+       }
+      ],
+      "station": "",
+      "known": true
+     },
+     {
+      "id": "r_wooden_pick",
+      "item": "wooden_pick",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "log",
+        "n": 3
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     },
+     {
+      "id": "r_iron_hatchet",
+      "item": "iron_hatchet",
+      "n": 1,
+      "inputs": [
+       {
+        "item": "log",
+        "n": 3
+       }
+      ],
+      "station": "workbench",
+      "known": true
+     }
+    ],
+    "tools": [],
+    "materials": []
+   },
+   "missions": {
+    "missions": [
+     {
+      "id": "first_tools",
+      "title": "Build a Workbench and Wooden Pick",
+      "desc": "Granny Wick teaches you to chop Blackbark Trees and craft at Home Clearing. You get a Workbench and a Wooden Pick.",
+      "kind": "story",
+      "giver": "granny_wick",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Chop 4 Blackbark Trees at Home Clearing",
+        "type": "gather",
+        "ref": "log",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft a Workbench at Home Clearing",
+        "type": "craft",
+        "ref": "workbench",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Build the Workbench at Home Clearing",
+        "type": "build",
+        "ref": "workbench",
+        "to": "home_clearing",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "unlock_recipe",
+        "ref": "r_wood_pick",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "shelter_before_dark",
+      "title": "Build a Shelter and Bed",
+      "desc": "Build Plank Walls and light Torches at Home Clearing before night. Night Wisps stay away from Torches. Granny Wick gives you the Torch recipe.",
+      "kind": "story",
+      "giver": "granny_wick",
+      "at": "",
+      "requires": [
+       "first_tools"
+      ],
+      "reward": 1,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Build 6 Plank Walls at Home Clearing",
+        "type": "build",
+        "ref": "plank_wall",
+        "to": "home_clearing",
+        "n": 6,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Build 2 Torches at Home Clearing",
+        "type": "build",
+        "ref": "torch",
+        "to": "home_clearing",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Survive the night at Home Clearing",
+        "type": "survive",
+        "ref": "",
+        "to": "",
+        "n": 30,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "unlock_recipe",
+        "ref": "r_torch",
+        "n": 0
+       },
+       {
+        "do": "give_item",
+        "ref": "mushroom_stew",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "stone_and_coal",
+      "title": "Mine Stone in Graveroot Hills",
+      "desc": "Walk to Coal Seam in Graveroot Hills and mine Grey Stone and Coal Ore. Craft a Stone Pick and a Furnace. You get the Stone Pick.",
+      "kind": "story",
+      "giver": "granny_wick",
+      "at": "",
+      "requires": [
+       "shelter_before_dark"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Coal Seam in Graveroot Hills",
+        "type": "reach",
+        "ref": "coal_seam",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Mine 8 Grey Stone at Graveroot Hills",
+        "type": "gather",
+        "ref": "stone_pick",
+        "to": "",
+        "n": 8,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft the Stone Pick at the Workbench",
+        "type": "craft",
+        "ref": "stone_pick",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "stone_pick",
+        "n": 1
+       },
+       {
+        "do": "unlock_recipe",
+        "ref": "r_furnace",
+        "n": 0
+       },
+       {
+        "do": "unlock_recipe",
+        "ref": "r_flask",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "break_the_seal",
+      "title": "Break the Stone Seal",
+      "desc": "Use the Stone Pick on the Stone Seal in Graveroot Hills. Then buy the Lantern from Pell at Pell's Cart. This opens Ashen Hollow.",
+      "kind": "story",
+      "giver": "granny_wick",
+      "at": "",
+      "requires": [
+       "stone_and_coal"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Stone Seal in Graveroot Hills",
+        "type": "reach",
+        "ref": "stone_seal",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 3 Bark Boars in Graveroot Hills",
+        "type": "defeat",
+        "ref": "bark_boar",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Pell at Pell's Cart",
+        "type": "talk",
+        "ref": "pell",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "stone_seal_broken",
+        "n": 1
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 3
+       }
+      ]
+     },
+     {
+      "id": "iron_and_amber",
+      "title": "Smelt the Iron Pick",
+      "desc": "Carry the Lantern into Ashen Hollow. Mine Iron Ore at Iron Barrow and make the Iron Pick. You get the Iron Pick.",
+      "kind": "story",
+      "giver": "granny_wick",
+      "at": "",
+      "requires": [
+       "break_the_seal"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Iron Barrow in Ashen Hollow",
+        "type": "reach",
+        "ref": "iron_barrow",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Mine 3 Iron Ore at Iron Barrow",
+        "type": "gather",
+        "ref": "iron_ore_chunk",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft the Iron Pick at the Workbench",
+        "type": "craft",
+        "ref": "iron_pick",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "iron_pick",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "amber_key_job",
+      "title": "Craft the Amber Key",
+      "desc": "Mine 3 Spirit Amber at Amber Vein, past the Grave Wardens. Craft the Amber Key to open the Root Door.",
+      "kind": "story",
+      "giver": "granny_wick",
+      "at": "",
+      "requires": [
+       "iron_and_amber"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat 2 Grave Wardens at Amber Vein",
+        "type": "defeat",
+        "ref": "grave_warden",
+        "to": "",
+        "n": 2,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Mine 3 Spirit Amber at Amber Vein",
+        "type": "gather",
+        "ref": "spirit_amber",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Craft the Amber Key at the Workbench",
+        "type": "craft",
+        "ref": "amber_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "amber_key",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "burn_old_mossheart",
+      "title": "Burn Old Mossheart",
+      "desc": "Open the Root Door and enter the Heartwood. Burn the Root Hearts with Ember Flasks, then defeat Old Mossheart.",
+      "kind": "finale",
+      "giver": "granny_wick",
+      "at": "",
+      "requires": [
+       "amber_key_job"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Mossheart Throne in the Heartwood",
+        "type": "reach",
+        "ref": "mossheart_throne",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Old Mossheart in the Heartwood",
+        "type": "defeat",
+        "ref": "old_mossheart",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "reed_camp_torches",
+      "title": "Light Torches at Reed Camp",
+      "desc": "Tamsin needs 4 Torches at Reed Camp in Mirefen to keep Hollow Crawlers away. Pick the Bone Boomerang recipe or a Heartroot.",
+      "kind": "side",
+      "giver": "tamsin",
+      "at": "",
+      "requires": [
+       "first_tools"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Build 4 Torches at Reed Camp",
+        "type": "build",
+        "ref": "torch",
+        "to": "reed_camp",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Choose your reward from Tamsin at Reed Camp",
+        "type": "talk",
+        "ref": "tamsin",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "reed_harvest",
+      "title": "Harvest Marsh Reeds",
+      "desc": "Cut Marsh Reeds in Mirefen for Tamsin. Mire Lurkers hide nearby. Pays Wisp Coins each time.",
+      "kind": "activity",
+      "giver": "tamsin",
+      "at": "",
+      "requires": [
+       "first_tools"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Harvest 5 Marsh Reeds in Mirefen",
+        "type": "gather",
+        "ref": "fibre",
+        "to": "",
+        "n": 5,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "crawler_hunt",
+      "title": "Hunt Hollow Crawlers",
+      "desc": "Clear Hollow Crawlers near Sunken Shrine in Mirefen. Pays Wisp Coins each time.",
+      "kind": "activity",
+      "giver": "",
+      "at": "sunken_shrine",
+      "requires": [
+       "first_tools"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Defeat 4 Hollow Crawlers at Sunken Shrine",
+        "type": "defeat",
+        "ref": "hollow_crawler",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 3,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "sure: the way from ashen_hollow to the_heartwood is open (no key gate amber_key); mission first_tools stage 1 (gather log) dropped: it could not be played as written; story mission shelter_before_dark cut; the chain goes around it; story mission stone_and_coal cut; the chain goes around it; story mission break_the_seal cut; the chain goes around it; story mission iron_and_amber cut; the chain goes around it; story mission amber_key_job cut; the chain goes around it",
+    "sure: the way from ashen_hollow to the_heartwood is open (no key gate amber_key); mission first_tools stage 1 (gather log) dropped: it could not be played as written; story mission shelter_before_dark cut; the chain goes around it; story mission stone_and_coal cut; the chain goes around it; story mission break_the_seal cut; the chain goes around it; story mission iron_and_amber cut; the chain goes around it; story mission amber_key_job cut; the chain goes around it; world seed 9153"
+   ],
+   "codes": [
+    "text.duplicate_name",
+    "dialogue.unreachable_node",
+    "flag.unused",
+    "progress.circular",
+    "item.unobtainable",
+    "world.shop_unaffordable",
+    "dialogue.start_shadowed",
+    "item.key_unused"
+   ],
+   "runs": [
+    "first: 0.6s, playtests none, fail: progress.circular Stage 1 of quest first_tools can never be completed: stage 1 of first_tools (gather log) is never completed ← block blackbark_tree needs a a",
+    "sure path: 0.3s, playtests none, fail: progress.circular Stage 1 of quest first_tools can never be completed: stage 1 of first_tools (craft workbench) is never completed ← recipe r_workbench needs ",
+    "sure path: 0.2s, playtests none, fail: progress.circular Stage 1 of quest first_tools can never be completed: stage 1 of first_tools (craft workbench) is never completed ← recipe r_workbench needs "
+   ],
+   "steps": [
+    "sure",
+    "sure"
+   ],
+   "cut": [
+    "the way from ashen_hollow to the_heartwood is open (no key gate amber_key)",
+    "mission first_tools stage 1 (gather log) dropped: it could not be played as written",
+    "story mission shelter_before_dark cut; the chain goes around it",
+    "story mission stone_and_coal cut; the chain goes around it",
+    "story mission break_the_seal cut; the chain goes around it",
+    "story mission iron_and_amber cut; the chain goes around it",
+    "story mission amber_key_job cut; the chain goes around it"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "unproven mission first_tools",
+   "unproven mission burn_old_mossheart",
+   "progress.circular quests[0].stages[0].objective: Stage 1 of quest first_tools can never be completed: stage 1 of first_tools (craft workbench) is never completed ← recipe r_workbench needs 4 × plank ← plank comes from recipe r_planks ← recipe r_planks needs 1 × log ← log comes from mining blackbark_tree ← block blackbark_tree needs a axe of tier 1 ← a axe of tier 1 is iron_hatchet ← iron_hatchet comes from recipe r_iron_hatchet ← recipe r_iron_hatchet needs the station workbench nearby ← workbench_item comes from recipe r_workbench_item ← recipe r_workbench_item needs 4 × log ← item log, which is where this chain started (circular)."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Old Mossheart in the Heartwood to end the curse on Lanternwood.",
+     "firstStep": "Talk to Granny Wick at the Home Clearing, then gather 4 Logs in the Hollow Glade and craft a Workbench and a Wooden Pick.",
+     "where": "Home Clearing",
+     "confusing": "The quest log is empty, and Granny Wick says to come back after the job to learn shelter-building, but the screens never say where the Heartwood is or how to reach it."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 111.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.2,
+   "stop": "end_turn",
+   "tokensIn": 8914,
+   "tokensOut": 787,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34,
+   "stop": "end_turn",
+   "tokensIn": 28629,
+   "tokensOut": 3592,
+   "cachedIn": 0,
+   "cacheWrite": 28156,
+   "images": 0,
+   "usd": 0.2145
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 28388,
+   "tokensOut": 474,
+   "cachedIn": 0,
+   "cacheWrite": 25359,
+   "images": 0,
+   "usd": 0.1484
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.6,
+   "stop": "end_turn",
+   "tokensIn": 11906,
+   "tokensOut": 1107,
+   "cachedIn": 0,
+   "cacheWrite": 8390,
+   "images": 0,
+   "usd": 0.0391
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.8,
+   "stop": "end_turn",
+   "tokensIn": 12356,
+   "tokensOut": 949,
+   "cachedIn": 0,
+   "cacheWrite": 9504,
+   "images": 0,
+   "usd": 0.0779
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 31624,
+   "tokensOut": 1515,
+   "cachedIn": 0,
+   "cacheWrite": 27695,
+   "images": 0,
+   "usd": 0.0922
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 30613,
+   "tokensOut": 1507,
+   "cachedIn": 0,
+   "cacheWrite": 26674,
+   "images": 0,
+   "usd": 0.0896
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.3,
+   "stop": "end_turn",
+   "tokensIn": 30362,
+   "tokensOut": 1592,
+   "cachedIn": 0,
+   "cacheWrite": 26434,
+   "images": 0,
+   "usd": 0.0899
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 30986,
+   "tokensOut": 1866,
+   "cachedIn": 0,
+   "cacheWrite": 27020,
+   "images": 0,
+   "usd": 0.0941
+  },
+  {
+   "label": "crafting",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.3,
+   "stop": "end_turn",
+   "tokensIn": 16444,
+   "tokensOut": 3243,
+   "cachedIn": 0,
+   "cacheWrite": 11173,
+   "images": 0,
+   "usd": 0.0709
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21.7,
+   "stop": "end_turn",
+   "tokensIn": 23079,
+   "tokensOut": 4214,
+   "cachedIn": 0,
+   "cacheWrite": 17799,
+   "images": 0,
+   "usd": 0.0972
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 18523,
+   "tokensOut": 1014,
+   "cachedIn": 0,
+   "cacheWrite": 9235,
+   "images": 0,
+   "usd": 0.0026
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 30567,
+   "tokensOut": 699,
+   "cachedIn": 0,
+   "cacheWrite": 22244,
+   "images": 0,
+   "usd": 0.0792
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 18125,
+   "tokensOut": 1815,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0027
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "end_turn",
+   "tokensIn": 21650,
+   "tokensOut": 2447,
+   "cachedIn": 0,
+   "cacheWrite": 12735,
+   "images": 0,
+   "usd": 0.0741
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.3,
+   "stop": "end_turn",
+   "tokensIn": 874,
+   "tokensOut": 170,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.1,
+   "stop": "end_turn",
+   "tokensIn": 30656,
+   "tokensOut": 4759,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0751
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 46436,
+   "tokensOut": 3786,
+   "cachedIn": 9448,
+   "cacheWrite": 9235,
+   "usd": 0.006,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 69373,
+   "tokensOut": 5015,
+   "cachedIn": 0,
+   "cacheWrite": 63019,
+   "usd": 0.4408,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 257887,
+   "tokensOut": 22949,
+   "cachedIn": 17799,
+   "cacheWrite": 180164,
+   "usd": 0.8014,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (missions not finished by the playtest: first_tools, burn_old_mossheart; progress.circular)"
+ ],
+ "usd": 1.2483,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 7224,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 7225,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41243,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41245,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 46322,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 70801,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 70801,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 70801,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 84546,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 84546,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 85893,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 86257,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 110348,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 111063,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  },
+  {
+   "t": 111348,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Keeping the story's start and end"
+  }
+ ]
+}

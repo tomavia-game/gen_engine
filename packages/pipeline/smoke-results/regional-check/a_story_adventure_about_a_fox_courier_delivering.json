@@ -1,0 +1,4822 @@
+{
+ "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T22:22:21.551Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier carries the last letters across a haunted marsh, meeting people and facing eerie dangers on the way.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the marsh?",
+    "options": [
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam freely through reeds, paths and ruined huts."
+     },
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump along boardwalks and stepping stones."
+     }
+    ],
+    "default": "top"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     }
+    ],
+    "default": "story"
+   },
+   {
+    "id": "tone",
+    "text": "Should the marsh feel more eerie or more gentle?",
+    "options": [
+     {
+      "id": "spooky",
+      "label": "Eerie and creaky",
+      "hint": "Lanterns in fog, creaking ruins and things that go bump."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet and secretive",
+      "hint": "Fog, old ruins and hidden places that hold secrets."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet journey toward a warm, hopeful ending."
+     }
+    ],
+    "default": "spooky"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8884,
+   "tokensOut": 727,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Last Post at Mirefen",
+  "view": "top",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 19,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 36.2,
+  "brief_extras": 5.8,
+  "encounters": 6.6,
+  "skeleton_fighters": 8.3,
+  "skeleton_regions": 10.6,
+  "skeleton_people": 12.1,
+  "skeleton_logic": 13,
+  "skeleton": 13,
+  "tables": 5.3,
+  "rules": 6.5,
+  "asset_match": 13.2,
+  "narrative": 15.3,
+  "comprehension": 1.3,
+  "verify_static": 2.9,
+  "verify_full": 8.2
+ },
+ "pipelineSeconds": 77.1,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "first",
+   "fullRuns": 1,
+   "seeds": [],
+   "fixes": [],
+   "codes": [
+    "flag.never_set",
+    "flag.unused",
+    "item.unobtainable",
+    "progress.teach_order"
+   ],
+   "runs": [
+    "first: 8.2s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.never_set dialogues[0].starts[1].if[0]",
+   "flag.unused rules[1].do[1]",
+   "flag.unused objects[7].flag",
+   "item.unobtainable items[9]",
+   "progress.teach_order regions[2].beats[1]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "4 NPCs (need 4)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "3 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_the_mire_warden",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "11/11 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Mire Warden in the Sunken Chapel, then talk to Postmistress Bramble at the Post Office.",
+     "firstStep": "Talk to Postmistress Bramble in Post Hollow to get your letters.",
+     "where": "Post Office",
+     "confusing": "The title screen says the goal is to defeat The Mire Warden and then talk to Postmistress Bramble, but the quest log's step 2 asks you to bring the Letter for Moss to the Old Dock, and Bramble says to bring it to Moss's Dock Altar at the Old Dock in Reedlight Fen; it is unclear how the letter delivery relates to defeating the Warden."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.7142,
+  "tokensIn": 198642,
+  "tokensOut": 20968,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed full verification first time (1 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Last Post at Mirefen",
+   "tagline": "Carry 3 letters through a haunted marsh and deliver them to the ghosts waiting for them.",
+   "synopsis": "You are Wick, a small fox courier who promised Postmistress Bramble to deliver every letter, even to the dead. Walk through Reedlight Fen and Lantern Graves, deliver each letter at a ghost's altar, and gain the Glow Lantern and Reed Float. Then dive into the Sunken Chapel and defeat The Mire Warden.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Lonely and eerie, with creaking reeds and fog, but warm and hopeful at heart.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Walk the foggy paths, fight off marsh spirits with your staff, and find each ghost. Each delivered letter clears fog and grants a new ability.",
+   "fantasy": "You are the last courier brave enough to cross the haunted marsh with letters for the dead.",
+   "twist": "Every letter is addressed to a ghost, and each delivery lifts the haunting and opens the next path.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Wick fights with the Courier Staff as a swinging melee weapon.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "Delivering Moss's letter grants the light ability for Lantern Graves.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The marsh spans four regions from Post Hollow to the Sunken Chapel.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least four characters, including ghosts who receive letters.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "The letters are quest items delivered to ghosts.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You choose to read Ash his letter or keep it sealed.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_mire_warden",
+     "text": "The Mire Warden fights in three phases in the Sunken Chapel.",
+     "check": "boss_min_phases",
+     "ref": "the_mire_warden",
+     "n": 3
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "melancholy",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wick",
+   "look": {
+    "tags": "small red fox, blue courier cap and coat, leather satchel of letters, wooden walking staff",
+    "asset": "chr_fox_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "courier_staff",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "courier_staff",
+    "name": "Courier Staff",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "wooden walking staff with a brass cap, pale wood swing arc",
+     "asset": "wpn_wooden_sword"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "brass_postmark",
+    "name": "Brass Postmark",
+    "kind": "boomerang",
+    "look": {
+     "tags": "round brass stamp disc with engraved rim, spinning, golden glint",
+     "asset": "wpn_star_wand"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 4,
+    "knockback": 2,
+    "element": "arcane",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bog_hopper",
+    "name": "Bog Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "round mud-brown frog spirit, glowing yellow eyes, slimy green spots",
+     "asset": "enm_bog_frog"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamps",
+      "chance": 0.4
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "reed_lurker",
+    "name": "Reed Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "tall green reed-covered creature, hidden claws, pale white eyes in the reeds",
+     "asset": "enm_vine_lurker"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamps",
+      "chance": 0.5
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "wisp",
+    "name": "Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale blue floating flame, wispy tail, small ghostly face",
+     "asset": "enm_m_bog_wisp"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamps",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "grave_lantern",
+    "name": "Grave Lantern",
+    "archetype": "shooter",
+    "look": {
+     "tags": "rusted iron lantern with ghostly green flame, floating, cracked glass",
+     "asset": "enm_flame_skull",
+     "hue": 80
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "arcane",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamps",
+      "chance": 0.5
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mud_nest",
+    "name": "Mud Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "bubbling brown mud mound, reeds sticking out, green slime drips",
+     "asset": "enm_bone_pile"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "bog_hopper",
+    "drops": [
+     {
+      "item": "stamps",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drowned_guard",
+    "name": "Drowned Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "rusted knight ghost, dripping seaweed, round tarnished shield, teal glow",
+     "asset": "enm_skeleton_soldier",
+     "hue": 158
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "stamps",
+      "chance": 0.6
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_mire_warden",
+    "name": "The Mire Warden",
+    "title": "Keeper of Unsent Letters",
+    "look": {
+     "tags": "tall ghostly grey heron, tattered cloak, glowing teal eyes, clutching a bundle of old letters",
+     "scale": 1.6,
+     "asset": "bos_storm_roc"
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": "bog_hopper"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Step between the shots in my fan. Then hit the Bog Hoppers I call."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch the shadow on the floor. When I leap, dash away before I land."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "Find the gap in my wall and slip through. Hit me after I strike."
+     }
+    ],
+    "intro": "I am the Mire Warden. I keep every unsent letter. Dodge my glowing fans by stepping between the shots!",
+    "defeat": "The Warden falls and the letters fly free. The Chapel Key is yours. Take Ash's letters home to Bramble.",
+    "drops": [
+     {
+      "item": "heart_seal",
+      "chance": 1
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "postmistress_bramble",
+    "name": "Postmistress Bramble",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old grey badger, round spectacles, green postal apron, tall stack of sealed letters",
+     "asset": "npc_village_elder"
+    },
+    "bible": {
+     "personality": "Kind, tired and stubborn. Hides her grief for her drowned brother Ash behind brisk errands.",
+     "voice": "Warm and brisk, short sentences, calls the player 'little courier' and ends orders with 'Mind the fog.'",
+     "wants": "Have all 3 last letters delivered, including the one to her brother Ash."
+    },
+    "dialogue": "bramble_talk",
+    "shop": [],
+    "region": "post_hollow",
+    "at": "post_office"
+   },
+   {
+    "id": "tallow",
+    "name": "Tallow",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small brown mouse, wax-stained apron, candle hat, basket of candles and buns",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Jumpy and chatty, scared of the marsh, but generous with advice.",
+     "voice": "Fast, nervous sentences, speaks in full lines, calls the player 'Courier'. Warns about Reed Lurkers.",
+     "wants": "Wants the marsh safe again so he can sell candles to travelers."
+    },
+    "dialogue": "tallow_talk",
+    "shop": [
+     {
+      "item": "honey_bun",
+      "price": 3
+     }
+    ],
+    "region": "post_hollow",
+    "at": "tallows_candle_shop"
+   },
+   {
+    "id": "ferryman_moss",
+    "name": "Ferryman Moss",
+    "role": "first recipient",
+    "look": {
+     "tags": "pale translucent toad ghost, mossy boatman hat, long pole oar, blue glow",
+     "asset": "npc_frog_sage"
+    },
+    "bible": {
+     "personality": "Patient and gentle. Has waited a long time for word from his son.",
+     "voice": "Slow and calm, speaks in plain full sentences, calls the player 'young fox'.",
+     "wants": "Hear from his son. He wants the Letter for Moss delivered."
+    },
+    "dialogue": "moss_talk",
+    "shop": [],
+    "region": "reedlight_fen",
+    "at": "old_dock"
+   },
+   {
+    "id": "widow_lark",
+    "name": "Widow Lark",
+    "role": "mystery and choice giver",
+    "look": {
+     "tags": "pale ghost owl, black veil, glowing amber eyes, faint lantern in talon",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Sad but honest. Knows the truth about the Mire Warden and trusts the player to choose well.",
+     "voice": "Soft and clear, plain sentences, calls the player 'dear courier'. States facts first, then gives comfort.",
+     "wants": "Have her letter delivered and see Ash freed from the Sunken Chapel."
+    },
+    "dialogue": "lark_talk",
+    "shop": [],
+    "region": "lantern_graves",
+    "at": "lantern_grave"
+   }
+  ],
+  "items": [
+   {
+    "id": "letter_for_moss",
+    "name": "Letter for Moss",
+    "kind": "quest",
+    "look": {
+     "tags": "sealed cream envelope with blue wax seal, small toad drawn on it",
+     "asset": "itm_sealed_letter",
+     "hue": -173
+    },
+    "desc": "Quest letter. Bring it to Moss's Dock Altar at the Old Dock in Reedlight Fen. Ferryman Moss gives you the Glow Lantern.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_lark",
+    "name": "Letter for Lark",
+    "kind": "quest",
+    "look": {
+     "tags": "sealed cream envelope with amber wax seal, small owl feather tucked in",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Quest letter. Bring it to Lark's Grave Altar at the Lantern Grave in Lantern Graves. Widow Lark gives you the Reed Float.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_ash",
+    "name": "Letter for Ash",
+    "kind": "quest",
+    "look": {
+     "tags": "worn envelope with grey heron feather and a red wax seal",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Quest letter. Read it at the Warden's Altar in the Sunken Chapel to weaken The Mire Warden, or keep it sealed.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "glow_lantern",
+    "name": "Glow Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern with warm yellow flame and a hook handle",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Lets you light dark paths so you can see in Lantern Graves. Given by Ferryman Moss.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "reed_float",
+    "name": "Reed Float",
+    "kind": "ability",
+    "look": {
+     "tags": "bundle of green reeds tied in a ring, light and buoyant",
+     "asset": "itm_fibre_bundle",
+     "hue": 60
+    },
+    "desc": "Lets you swim through flooded halls in the Sunken Chapel. Given by Widow Lark.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "chapel_key",
+    "name": "Chapel Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy rusted iron key with a heron-shaped head, dripping water",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the Warden's Door in the Sunken Chapel. Find it in the chest in Lantern Graves.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "stamps",
+    "name": "Stamps",
+    "kind": "currency",
+    "look": {
+     "tags": "small square postage stamp, gold edge, tiny lantern picture",
+     "asset": "itm_stamp"
+    },
+    "desc": "Currency. Spend them at Tallow's Candle Shop in Post Hollow.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "honey_bun",
+    "name": "Honey Bun",
+    "kind": "heal",
+    "look": {
+     "tags": "round golden bun with honey glaze on a paper wrapper",
+     "asset": "itm_honey_jar"
+    },
+    "desc": "Restores health. Buy it from Tallow in Post Hollow.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "heart_seal",
+    "name": "Heart Seal",
+    "kind": "upgrade",
+    "look": {
+     "tags": "red wax seal stamped with a heart, on a short ribbon",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Adds max health. Each delivered letter grants one. Hidden in Lantern Graves.",
+    "ref": "seal_of_heart",
+    "n": 0
+   },
+   {
+    "id": "brass_postmark",
+    "name": "Brass Postmark",
+    "kind": "weapon",
+    "look": {
+     "tags": "round brass postal stamp disc with scalloped edge and wooden handle",
+     "asset": "itm_boomerang"
+    },
+    "desc": "A boomerang weapon. Throw it to hit enemies from a distance. Found later in the marsh.",
+    "ref": "brass_postmark",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "seal_of_heart",
+    "name": "Heart Seal",
+    "desc": "Adds 1 heart of health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "thick_coat",
+    "name": "Thick Coat",
+    "desc": "Take less damage from hits.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "moss_altar",
+    "type": "altar",
+    "name": "Moss's Dock Altar",
+    "look": {
+     "tags": "small mossy stone altar with a dim blue candle, at a rotting wooden dock",
+     "asset": "obj_altar_wood"
+    },
+    "region": "reedlight_fen",
+    "at": "old_dock",
+    "item": "",
+    "flag": "moss_delivered",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fen_checkpoint",
+    "type": "checkpoint",
+    "name": "Reed Lantern Post",
+    "look": {
+     "tags": "wooden post with a hanging warm yellow lantern among reeds",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "reedlight_fen",
+    "at": "broken_bridge",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fen_sign",
+    "type": "sign",
+    "name": "Fen Sign",
+    "look": {
+     "tags": "leaning weathered wooden signpost with a faded arrow",
+     "asset": "obj_sign_wood"
+    },
+    "region": "reedlight_fen",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "Old Dock is ahead. Reed Lurkers hide in tall reeds, so keep moving.",
+    "hidden": false
+   },
+   {
+    "id": "graves_portal",
+    "type": "portal",
+    "name": "Crooked Gate Path",
+    "look": {
+     "tags": "crooked iron gate with grey fog and violet light behind it",
+     "asset": "obj_portal_wood"
+    },
+    "region": "reedlight_fen",
+    "at": "old_dock",
+    "gate": {
+     "kind": "ability",
+     "ref": "light",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "lantern_graves",
+    "hidden": false
+   },
+   {
+    "id": "lark_altar",
+    "type": "altar",
+    "name": "Lark's Grave Altar",
+    "look": {
+     "tags": "pale stone grave altar with a tiny unlit lantern and white feathers",
+     "asset": "obj_altar_crypt"
+    },
+    "region": "lantern_graves",
+    "at": "lantern_grave",
+    "item": "",
+    "flag": "lark_delivered",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chapel_key_chest",
+    "type": "chest",
+    "name": "Grave Chest",
+    "look": {
+     "tags": "small black iron-banded chest half buried in grave dirt",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "lantern_graves",
+    "at": "crooked_gate",
+    "item": "chapel_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "warden_door",
+    "type": "door",
+    "name": "Warden's Door",
+    "look": {
+     "tags": "heavy dark wooden door with rusted bands and a heron carving",
+     "asset": "obj_door_crypt"
+    },
+    "region": "sunken_chapel",
+    "at": "wardens_altar",
+    "gate": {
+     "kind": "key",
+     "ref": "chapel_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ash_altar",
+    "type": "altar",
+    "name": "Warden's Altar",
+    "look": {
+     "tags": "cracked stone altar with an old candle stub and scattered wet envelopes",
+     "asset": "obj_altar_crypt"
+    },
+    "region": "sunken_chapel",
+    "at": "wardens_altar",
+    "item": "",
+    "flag": "ash_altar_used",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "post_hollow",
+    "name": "Post Hollow",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "post_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "postmistress_bramble"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tallows_candle_shop"
+     },
+     {
+      "beat": "shop",
+      "ref": "tallow"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "post_office",
+      "name": "Post Office",
+      "tags": "small timber post office, round blue door, brass mailbox, hanging lantern"
+     },
+     {
+      "id": "tallows_candle_shop",
+      "name": "Tallow's Candle Shop",
+      "tags": "tiny crooked shop, shelves of candles, warm yellow windows, wax-drip sign"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reedlight_fen"
+     },
+     {
+      "to": "sunken_chapel"
+     }
+    ],
+    "intro": "Post Hollow: Postmistress Bramble has 3 letters for you to deliver."
+   },
+   {
+    "id": "reedlight_fen",
+    "name": "Reedlight Fen",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "broken_bridge"
+     },
+     {
+      "beat": "secret",
+      "ref": "honey_bun"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_dock"
+     },
+     {
+      "beat": "npc",
+      "ref": "ferryman_moss"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_hopper",
+      "weight": 3
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "old_dock",
+      "name": "Old Dock",
+      "tags": "rotting wooden pier, mooring posts, hanging lantern, black water, ghost toad in a hat"
+     },
+     {
+      "id": "broken_bridge",
+      "name": "Broken Bridge",
+      "tags": "snapped plank bridge over murky water, mossy rails, drifting fog"
+     }
+    ],
+    "connections": [
+     {
+      "to": "post_hollow"
+     },
+     {
+      "to": "lantern_graves",
+      "gate": {
+       "kind": "ability",
+       "ref": "light",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Reedlight Fen: Bog Hoppers and Reed Lurkers wait in the fog."
+   },
+   {
+    "id": "lantern_graves",
+    "name": "Lantern Graves",
+    "biome": "haunted",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "reed_float"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "secret",
+      "ref": "heart_seal"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crooked_gate"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lantern_grave"
+     },
+     {
+      "beat": "npc",
+      "ref": "widow_lark"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "wisp",
+      "weight": 3
+     },
+     {
+      "enemy": "grave_lantern",
+      "weight": 2
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 1
+     },
+     {
+      "enemy": "bog_hopper",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "lantern_grave",
+      "name": "Lantern Grave",
+      "tags": "mossy gravestones, ring of unlit iron lanterns, pale ghost owl in a shawl"
+     },
+     {
+      "id": "crooked_gate",
+      "name": "Crooked Gate",
+      "tags": "leaning iron cemetery gate, twisted bars, dead vines, purple mist"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reedlight_fen"
+     },
+     {
+      "to": "sunken_chapel",
+      "gate": {
+       "kind": "ability",
+       "ref": "swim",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Lantern Graves: Wisps and Grave Lanterns guard the graves. Find Widow Lark."
+   },
+   {
+    "id": "sunken_chapel",
+    "name": "Sunken Chapel",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "deep_cave",
+    "lighting": "eerie",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "flooded_nave"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "chapel_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "warden_door"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "wardens_altar"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_mire_warden"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drowned_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "mud_nest",
+      "weight": 2
+     },
+     {
+      "enemy": "wisp",
+      "weight": 1.5
+     },
+     {
+      "enemy": "grave_lantern",
+      "weight": 1.5
+     }
+    ],
+    "boss": "the_mire_warden",
+    "landmarks": [
+     {
+      "id": "flooded_nave",
+      "name": "Flooded Nave",
+      "tags": "knee-deep flooded hall, broken pews, cracked pillars, green water glow"
+     },
+     {
+      "id": "wardens_altar",
+      "name": "Warden's Altar",
+      "tags": "stone altar piled with old letters, tall candles, heron ghost shadow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lantern_graves"
+     },
+     {
+      "to": "post_hollow",
+      "gate": {
+       "kind": "boss",
+       "ref": "the_mire_warden",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Sunken Chapel: The Mire Warden guards the Chapel Key door and the last letter."
+   }
+  ],
+  "start": "post_hollow",
+  "quests": [
+   {
+    "id": "last_post",
+    "title": "Deliver the Last Letters",
+    "desc": "Bramble needs her 3 letters taken to ghosts in the marsh.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Postmistress Bramble in Post Hollow",
+      "objective": {
+       "type": "talk",
+       "ref": "postmistress_bramble",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_moss",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_lark",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_ash",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Letter for Moss to the Old Dock",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_moss",
+       "to": "moss_altar",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "glow_lantern",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "heart_seal",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Letter for Lark to the Lantern Grave",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_lark",
+       "to": "lark_altar",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "reed_float",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "heart_seal",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Talk to Widow Lark in Lantern Graves",
+      "objective": {
+       "type": "talk",
+       "ref": "widow_lark",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Chapel Key in Lantern Graves",
+      "objective": {
+       "type": "collect",
+       "ref": "chapel_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat The Mire Warden in Sunken Chapel",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_mire_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Return to Postmistress Bramble in Post Hollow",
+      "objective": {
+       "type": "talk",
+       "ref": "postmistress_bramble",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The last letters are delivered."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "tallow_candles",
+    "title": "Light Tallow's Candles",
+    "desc": "Tallow is afraid of the dark and wants your help.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find 3 Stamps for Tallow in Reedlight Fen",
+      "objective": {
+       "type": "collect",
+       "ref": "stamps",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Bring 3 Stamps to Tallow in Post Hollow",
+      "objective": {
+       "type": "deliver",
+       "ref": "stamps",
+       "to": "tallow",
+       "n": 3
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "heart_seal",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "bramble_talk",
+    "starts": [
+     {
+      "node": "after_win",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_post",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "after_boss",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "warden_beaten",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "bramble_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "postmistress_bramble",
+      "text": "Bring the Letter for Moss to Moss's Dock Altar at the Old Dock in Reedlight Fen. Here, take it. Mind the fog.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_moss",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_lark",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_ash",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "bramble_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "last_post",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "postmistress_bramble",
+      "text": "You carry 3 letters, little courier. They are the last ones. Tallow sells Honey Buns next door if you need to heal.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "postmistress_bramble",
+      "text": "Bring the Letter for Moss to Moss's Dock Altar at the Old Dock in Reedlight Fen. Mind the fog.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_boss",
+      "who": "postmistress_bramble",
+      "text": "You faced the Mire Warden. Tell me about Ash, little courier. I have waited a long time to hear.",
+      "emote": "sad",
+      "next": "after_boss2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_boss2",
+      "who": "postmistress_bramble",
+      "text": "Thank you for bringing him his letter. The marsh feels lighter now. Mind the fog, always.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "last_post",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "after_win",
+      "who": "postmistress_bramble",
+      "text": "All the letters are delivered. Rest well, little courier. The post is yours whenever you want it.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tallow_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "tallow_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tallow",
+      "text": "I sell Honey Buns, Courier. A Honey Bun heals you. Pay in Stamps. Watch out, Reed Lurkers hide in tall reeds and lunge!",
+      "emote": "worried",
+      "next": "choice",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "tallow_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "choice",
+      "who": "tallow",
+      "text": "Would you like a Honey Bun?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Buy a Honey Bun (costs 3 Stamps, heals you)",
+        "next": "bought",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "stamps",
+          "op": "ge",
+          "n": 3
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "stamps",
+          "n": 3,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "honey_bun",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not now",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "bought",
+      "who": "tallow",
+      "text": "Here you go, Courier. Eat it when your health is low.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tallow",
+      "text": "Honey Buns heal you, Courier. Head east to Reedlight Fen and take the Letter for Moss to the Old Dock. Reed Lurkers hide in the reeds!",
+      "emote": "worried",
+      "next": "choice",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moss_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "moss_delivered",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ferryman_moss",
+      "text": "Put the Letter for Moss on Moss's Dock Altar here, young fox. I have waited long for word from my son.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "ferryman_moss",
+      "text": "Head on to the Lantern Graves next, young fox. Wisps drift there and swoop. Dash away, then hit them when they stop.",
+      "emote": "happy",
+      "next": "after2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after2",
+      "who": "ferryman_moss",
+      "text": "Take my Glow Lantern. It lets you see in the dark Lantern Graves. Thank you for reading to me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "glow_lantern",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "lark_talk",
+    "starts": [
+     {
+      "node": "after_choice",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "lark_choice_made",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "lark_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "widow_lark",
+      "text": "Find the Chapel Key in the Sunken Chapel, dear courier. The Mire Warden guards it, and he is Ash, Bramble's brother.",
+      "emote": "sad",
+      "next": "choice",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "lark_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "last_post",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "choice",
+      "who": "widow_lark",
+      "text": "You hold Ash's letter. What will you do with it?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Read Ash his letter at the Warden's Altar (weakens him, frees him)",
+        "next": "done_read",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_read_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "lark_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the letter sealed (full fight, then return it to Bramble)",
+        "next": "done_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_sealed",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "lark_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "done_read",
+      "who": "widow_lark",
+      "text": "Reading is kind. Take the letter to the Warden's Altar in the Sunken Chapel. You need the Reed Float to swim there.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done_keep",
+      "who": "widow_lark",
+      "text": "Then the fight will be hard. Be ready, dear courier. Bring the letter back to Bramble after.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "widow_lark",
+      "text": "Find the Chapel Key in the Sunken Chapel, dear courier. Decide what to do with Ash's letter.",
+      "emote": "sad",
+      "next": "choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_choice",
+      "who": "widow_lark",
+      "text": "Find the Chapel Key in the Sunken Chapel, dear courier. Then face the Mire Warden. Go gently.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "moss_letter_delivered",
+    "on": "interact",
+    "ref": "moss_altar",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "letter_for_moss",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "letter_for_moss",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "moss_delivered",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "night",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "fireflies",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_ability",
+      "ref": "light",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_upgrade",
+      "ref": "seal_of_heart",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lark_letter_delivered",
+    "on": "interact",
+    "ref": "lark_altar",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "letter_for_lark",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "letter_for_lark",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "lark_delivered",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "fireflies",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_ability",
+      "ref": "swim",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_upgrade",
+      "ref": "seal_of_heart",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Lark is at peace. You learned Swim."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_two",
+    "on": "boss_phase",
+    "ref": "the_mire_warden",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Mire Warden is angry. Dodge the rings and rain."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_freed_by_letter",
+    "on": "flag_set",
+    "ref": "chose_read_letter",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 30,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You read Ash his letter. The Warden grows weaker."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_phase_three",
+    "on": "boss_phase",
+    "ref": "the_mire_warden",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_keep_sealed",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 20,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Warden fights harder. Beat it, then return the letter."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "stamps",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_post",
+   "n": 0,
+   "text": "You defeated The Mire Warden in the Sunken Chapel. Go back to the Post Office and talk to Postmistress Bramble to finish your route."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Mire Warden knocked you out. Stay near the Warden's Altar to dodge its fan of feathers and use your dash to get clear."
+  },
+  "text": {
+   "goal": "Defeat The Mire Warden in the Sunken Chapel, then talk to Postmistress Bramble at the Post Office.",
+   "intro": [
+    "Deliver the last 3 letters across the haunted marsh and defeat The Mire Warden in the Sunken Chapel.",
+    "Start in Post Hollow. Talk to Postmistress Bramble at the Post Office to get your letters.",
+    "Each delivered letter clears some of the fog, so the marsh grows safer."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Last Post at Mirefen",
+   "tagline": "Guide a fox courier through a haunted marsh to deliver the last 3 letters to ghosts.",
+   "tone": "Lonely and eerie, with creaking reeds and fog, but warm and hopeful at heart.",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are the last courier brave enough to cross the haunted marsh with letters for the dead.",
+   "loop": "Walk the foggy paths, fight off marsh spirits with your staff, and find each ghost. Each delivered letter clears fog and grants a new ability.",
+   "twist": "Every letter is addressed to a ghost, and each delivery lifts the haunting and opens the next path.",
+   "twistMechanics": "Deliver a quest letter at a ghost's altar: an interact rule sets lighting from dark to night, fog to fireflies, and grants light, then swim.",
+   "player": {
+    "name": "Wick",
+    "concept": "A small, stubborn fox courier who promised to deliver every letter, even to the dead.",
+    "lookTags": "small red fox, blue courier cap and coat, leather satchel of letters, wooden walking staff",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "light",
+     "swim"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Courier Staff",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Brass Postmark",
+     "kind": "boomerang",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Letter for Moss",
+     "kind": "quest",
+     "purpose": "Deliver to Ferryman Moss at the Old Dock."
+    },
+    {
+     "name": "Letter for Lark",
+     "kind": "quest",
+     "purpose": "Deliver to Widow Lark at the Lantern Grave."
+    },
+    {
+     "name": "Letter for Ash",
+     "kind": "quest",
+     "purpose": "The last letter, from Bramble to her lost brother."
+    },
+    {
+     "name": "Glow Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see in Lantern Graves."
+    },
+    {
+     "name": "Reed Float",
+     "kind": "ability",
+     "purpose": "Grants swim to reach the Sunken Chapel."
+    },
+    {
+     "name": "Chapel Key",
+     "kind": "key",
+     "purpose": "Opens the boss door in the Sunken Chapel."
+    },
+    {
+     "name": "Stamps",
+     "kind": "currency",
+     "purpose": "Spend at Tallow's candle shop."
+    },
+    {
+     "name": "Honey Bun",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Heart Seal",
+     "kind": "upgrade",
+     "purpose": "Adds max health, a reward for each delivery."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Postmistress Bramble",
+     "role": "mentor and quest giver",
+     "concept": "A kind old badger who asks you to deliver 3 letters; she hides that the last is to her drowned brother.",
+     "region": "Post Hollow"
+    },
+    {
+     "name": "Tallow",
+     "role": "shopkeeper",
+     "concept": "A jumpy mouse candlemaker who sells Honey Buns and warns you about Reed Lurkers.",
+     "region": "Post Hollow"
+    },
+    {
+     "name": "Ferryman Moss",
+     "role": "first recipient",
+     "concept": "A ghost toad waiting for word from his son; he gives you the Glow Lantern.",
+     "region": "Reedlight Fen"
+    },
+    {
+     "name": "Widow Lark",
+     "role": "mystery and choice giver",
+     "concept": "A ghost owl who reveals the Mire Warden is Bramble's brother Ash.",
+     "region": "Lantern Graves"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Post Hollow",
+     "biome": "village",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Bramble, get 3 letters, buy Honey Buns; ends with a lantern-lit return.",
+     "gateIn": "",
+     "landmarks": [
+      "Post Office",
+      "Tallow's Candle Shop"
+     ]
+    },
+    {
+     "name": "Reedlight Fen",
+     "biome": "swamp",
+     "layout": "top_overworld",
+     "difficulty": 3,
+     "purpose": "Learn to fight and dash through fog; deliver to Moss at the Old Dock.",
+     "gateIn": "",
+     "landmarks": [
+      "Old Dock",
+      "Broken Bridge"
+     ]
+    },
+    {
+     "name": "Lantern Graves",
+     "biome": "haunted",
+     "layout": "top_overworld",
+     "difficulty": 5,
+     "purpose": "Explore the dark with your lantern; Lark's truth and the big choice.",
+     "gateIn": "light",
+     "landmarks": [
+      "Lantern Grave",
+      "Crooked Gate"
+     ]
+    },
+    {
+     "name": "Sunken Chapel",
+     "biome": "crypt",
+     "layout": "top_dungeon",
+     "difficulty": 7,
+     "purpose": "Swim flooded halls, find the Chapel Key, face the Mire Warden.",
+     "gateIn": "swim",
+     "landmarks": [
+      "Flooded Nave",
+      "Warden's Altar"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Bog Hopper",
+     "archetype": "hopper",
+     "concept": "A mud frog spirit that leaps at you with small shockwaves.",
+     "region": "Reedlight Fen"
+    },
+    {
+     "name": "Reed Lurker",
+     "archetype": "ambusher",
+     "concept": "Hides in tall reeds, lunges when you pass, then hides again.",
+     "region": "Reedlight Fen"
+    },
+    {
+     "name": "Wisp",
+     "archetype": "flyer",
+     "concept": "A pale floating flame that drifts in fog and swoops at you.",
+     "region": "Lantern Graves"
+    },
+    {
+     "name": "Grave Lantern",
+     "archetype": "shooter",
+     "concept": "A haunted lamp that keeps away and fires glowing shots.",
+     "region": "Lantern Graves"
+    },
+    {
+     "name": "Mud Nest",
+     "archetype": "spawner",
+     "concept": "A bubbling mound that keeps spawning Bog Hoppers until broken.",
+     "region": "Sunken Chapel"
+    },
+    {
+     "name": "Drowned Guard",
+     "archetype": "shielded",
+     "concept": "A rusted knight ghost blocking from the front; hit it from behind.",
+     "region": "Sunken Chapel"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Mire Warden",
+     "title": "Keeper of Unsent Letters",
+     "concept": "Bramble's drowned brother Ash, a heron ghost hoarding letters; tests dodging, timing and your choice.",
+     "phases": [
+      "Phase 1: fan, summon Bog Hoppers",
+      "Phase 2: ring, leap, rain",
+      "Phase 3: wall, teleport_strike"
+     ],
+     "region": "Sunken Chapel"
+    }
+   ],
+   "progression": "Each letter delivered grants an ability and a Heart Seal: Moss gives light for Lantern Graves, Lark gives swim for the Sunken Chapel.",
+   "beats": [
+    "Bramble gives you the last 3 letters and asks you to cross the marsh.",
+    "Ferryman Moss reads his letter, fades in peace, and gives you his lantern.",
+    "Widow Lark reveals the Mire Warden is Bramble's brother Ash.",
+    "You choose to read Ash his letter or keep it sealed.",
+    "You face the Mire Warden in the Sunken Chapel.",
+    "You return to Post Hollow at dawn and tell Bramble."
+   ],
+   "choice": "Read Ash's letter at the Warden's Altar to weaken him and free him, or keep it sealed for a full fight and return it.",
+   "checklist": [
+    {
+     "text": "Wick fights with the Courier Staff as a swinging melee weapon.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Delivering Moss's letter grants the light ability for Lantern Graves.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "text": "The marsh spans four regions from Post Hollow to the Sunken Chapel.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "At least four characters, including ghosts who receive letters.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "The letters are quest items delivered to ghosts.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 0
+    },
+    {
+     "text": "You choose to read Ash his letter or keep it sealed.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The Mire Warden fights in three phases in the Sunken Chapel.",
+     "check": "boss_min_phases",
+     "ref": "The Mire Warden",
+     "n": 3
+    }
+   ],
+   "designNotes": [
+    "Every letter you deliver lifts the fog a little",
+    "Ghosts can't read. You'll have to read to them",
+    "Reed Lurkers hide in tall reeds. Walk carefully"
+   ],
+   "titleCard": "A small red fox in a blue courier cap stands on a rotting dock, lantern raised, letters in satchel, facing a misty violet marsh where pale ghost lights hover over a sunken chapel under a thin moon; warm lantern glow against cold fog."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Wick",
+    "lookTags": "small red fox, blue courier cap and coat, leather satchel of letters, wooden walking staff",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "courier_staff",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "courier_staff",
+     "name": "Courier Staff",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 3,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "wooden walking staff with a brass cap, pale wood swing arc"
+    },
+    {
+     "id": "brass_postmark",
+     "name": "Brass Postmark",
+     "kind": "boomerang",
+     "damage": 3,
+     "speed": 4,
+     "range": 4,
+     "knockback": 2,
+     "element": "arcane",
+     "count": 1,
+     "spread": 0,
+     "pierce": 2,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "round brass stamp disc with engraved rim, spinning, golden glint"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "bog_hopper",
+     "name": "Bog Hopper",
+     "archetype": "hopper",
+     "lookTags": "round mud-brown frog spirit, glowing yellow eyes, slimy green spots",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamps",
+       "chance": 0.4
+      },
+      {
+       "item": "honey_bun",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "reed_lurker",
+     "name": "Reed Lurker",
+     "archetype": "ambusher",
+     "lookTags": "tall green reed-covered creature, hidden claws, pale white eyes in the reeds",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamps",
+       "chance": 0.5
+      },
+      {
+       "item": "honey_bun",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "wisp",
+     "name": "Wisp",
+     "archetype": "flyer",
+     "lookTags": "pale blue floating flame, wispy tail, small ghostly face",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamps",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "grave_lantern",
+     "name": "Grave Lantern",
+     "archetype": "shooter",
+     "lookTags": "rusted iron lantern with ghostly green flame, floating, cracked glass",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "arcane",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamps",
+       "chance": 0.5
+      },
+      {
+       "item": "honey_bun",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "mud_nest",
+     "name": "Mud Nest",
+     "archetype": "spawner",
+     "lookTags": "bubbling brown mud mound, reeds sticking out, green slime drips",
+     "toughness": 3,
+     "speed": 1,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "bog_hopper",
+     "drops": [
+      {
+       "item": "stamps",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "drowned_guard",
+     "name": "Drowned Guard",
+     "archetype": "shielded",
+     "lookTags": "rusted knight ghost, dripping seaweed, round tarnished shield, teal glow",
+     "toughness": 4,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "stamps",
+       "chance": 0.6
+      },
+      {
+       "item": "honey_bun",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_mire_warden",
+     "name": "The Mire Warden",
+     "title": "Keeper of Unsent Letters",
+     "lookTags": "tall ghostly grey heron, tattered cloak, glowing teal eyes, clutching a bundle of old letters",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": true,
+     "scale": 1.6
+    }
+   ],
+   "npcs": [
+    {
+     "id": "postmistress_bramble",
+     "name": "Postmistress Bramble",
+     "role": "mentor and quest giver",
+     "lookTags": "old grey badger, round spectacles, green postal apron, tall stack of sealed letters",
+     "personality": "Kind, tired and stubborn. Hides her grief for her drowned brother Ash behind brisk errands.",
+     "voice": "Warm and brisk, short sentences, calls the player 'little courier' and ends orders with 'Mind the fog.'",
+     "wants": "Have all 3 last letters delivered, including the one to her brother Ash.",
+     "region": "post_hollow",
+     "at": "post_office",
+     "shop": []
+    },
+    {
+     "id": "tallow",
+     "name": "Tallow",
+     "role": "shopkeeper",
+     "lookTags": "small brown mouse, wax-stained apron, candle hat, basket of candles and buns",
+     "personality": "Jumpy and chatty, scared of the marsh, but generous with advice.",
+     "voice": "Fast, nervous sentences, speaks in full lines, calls the player 'Courier'. Warns about Reed Lurkers.",
+     "wants": "Wants the marsh safe again so he can sell candles to travelers.",
+     "region": "post_hollow",
+     "at": "tallows_candle_shop",
+     "shop": [
+      {
+       "item": "honey_bun",
+       "price": 3
+      }
+     ]
+    },
+    {
+     "id": "ferryman_moss",
+     "name": "Ferryman Moss",
+     "role": "first recipient",
+     "lookTags": "pale translucent toad ghost, mossy boatman hat, long pole oar, blue glow",
+     "personality": "Patient and gentle. Has waited a long time for word from his son.",
+     "voice": "Slow and calm, speaks in plain full sentences, calls the player 'young fox'.",
+     "wants": "Hear from his son. He wants the Letter for Moss delivered.",
+     "region": "reedlight_fen",
+     "at": "old_dock",
+     "shop": []
+    },
+    {
+     "id": "widow_lark",
+     "name": "Widow Lark",
+     "role": "mystery and choice giver",
+     "lookTags": "pale ghost owl, black veil, glowing amber eyes, faint lantern in talon",
+     "personality": "Sad but honest. Knows the truth about the Mire Warden and trusts the player to choose well.",
+     "voice": "Soft and clear, plain sentences, calls the player 'dear courier'. States facts first, then gives comfort.",
+     "wants": "Have her letter delivered and see Ash freed from the Sunken Chapel.",
+     "region": "lantern_graves",
+     "at": "lantern_grave",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "letter_for_moss",
+     "name": "Letter for Moss",
+     "kind": "quest",
+     "lookTags": "sealed cream envelope with blue wax seal, small toad drawn on it",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "letter_for_lark",
+     "name": "Letter for Lark",
+     "kind": "quest",
+     "lookTags": "sealed cream envelope with amber wax seal, small owl feather tucked in",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "letter_for_ash",
+     "name": "Letter for Ash",
+     "kind": "quest",
+     "lookTags": "worn envelope with grey heron feather and a red wax seal",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "glow_lantern",
+     "name": "Glow Lantern",
+     "kind": "ability",
+     "lookTags": "small brass lantern with warm yellow flame and a hook handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "reed_float",
+     "name": "Reed Float",
+     "kind": "ability",
+     "lookTags": "bundle of green reeds tied in a ring, light and buoyant",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "chapel_key",
+     "name": "Chapel Key",
+     "kind": "key",
+     "lookTags": "heavy rusted iron key with a heron-shaped head, dripping water",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "stamps",
+     "name": "Stamps",
+     "kind": "currency",
+     "lookTags": "small square postage stamp, gold edge, tiny lantern picture",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "honey_bun",
+     "name": "Honey Bun",
+     "kind": "heal",
+     "lookTags": "round golden bun with honey glaze on a paper wrapper",
+     "ref": "",
+     "n": 50
+    },
+    {
+     "id": "heart_seal",
+     "name": "Heart Seal",
+     "kind": "upgrade",
+     "lookTags": "red wax seal stamped with a heart, on a short ribbon",
+     "ref": "seal_of_heart",
+     "n": 0
+    },
+    {
+     "id": "brass_postmark",
+     "name": "Brass Postmark",
+     "kind": "weapon",
+     "lookTags": "round brass postal stamp disc with scalloped edge and wooden handle",
+     "ref": "brass_postmark",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "seal_of_heart",
+     "name": "Heart Seal",
+     "desc": "Adds 1 heart of health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "thick_coat",
+     "name": "Thick Coat",
+     "desc": "Take less damage from hits.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "moss_altar",
+     "type": "altar",
+     "name": "Moss's Dock Altar",
+     "lookTags": "small mossy stone altar with a dim blue candle, at a rotting wooden dock",
+     "region": "reedlight_fen",
+     "at": "old_dock",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "moss_delivered",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fen_checkpoint",
+     "type": "checkpoint",
+     "name": "Reed Lantern Post",
+     "lookTags": "wooden post with a hanging warm yellow lantern among reeds",
+     "region": "reedlight_fen",
+     "at": "broken_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fen_sign",
+     "type": "sign",
+     "name": "Fen Sign",
+     "lookTags": "leaning weathered wooden signpost with a faded arrow",
+     "region": "reedlight_fen",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Old Dock is ahead. Reed Lurkers hide in tall reeds, so keep moving.",
+     "hidden": false
+    },
+    {
+     "id": "graves_portal",
+     "type": "portal",
+     "name": "Crooked Gate Path",
+     "lookTags": "crooked iron gate with grey fog and violet light behind it",
+     "region": "reedlight_fen",
+     "at": "old_dock",
+     "gate": {
+      "kind": "ability",
+      "ref": "light",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "lantern_graves",
+     "hidden": false
+    },
+    {
+     "id": "lark_altar",
+     "type": "altar",
+     "name": "Lark's Grave Altar",
+     "lookTags": "pale stone grave altar with a tiny unlit lantern and white feathers",
+     "region": "lantern_graves",
+     "at": "lantern_grave",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "lark_delivered",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chapel_key_chest",
+     "type": "chest",
+     "name": "Grave Chest",
+     "lookTags": "small black iron-banded chest half buried in grave dirt",
+     "region": "lantern_graves",
+     "at": "crooked_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "chapel_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "warden_door",
+     "type": "door",
+     "name": "Warden's Door",
+     "lookTags": "heavy dark wooden door with rusted bands and a heron carving",
+     "region": "sunken_chapel",
+     "at": "wardens_altar",
+     "gate": {
+      "kind": "key",
+      "ref": "chapel_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ash_altar",
+     "type": "altar",
+     "name": "Warden's Altar",
+     "lookTags": "cracked stone altar with an old candle stub and scattered wet envelopes",
+     "region": "sunken_chapel",
+     "at": "wardens_altar",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "ash_altar_used",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "post_hollow",
+     "name": "Post Hollow",
+     "biome": "village",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "post_office"
+      },
+      {
+       "beat": "npc",
+       "ref": "postmistress_bramble"
+      },
+      {
+       "beat": "landmark",
+       "ref": "tallows_candle_shop"
+      },
+      {
+       "beat": "shop",
+       "ref": "tallow"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "post_office",
+       "name": "Post Office",
+       "tags": "small timber post office, round blue door, brass mailbox, hanging lantern"
+      },
+      {
+       "id": "tallows_candle_shop",
+       "name": "Tallow's Candle Shop",
+       "tags": "tiny crooked shop, shelves of candles, warm yellow windows, wax-drip sign"
+      }
+     ],
+     "connections": [
+      {
+       "to": "reedlight_fen",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "sunken_chapel",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Post Hollow: Postmistress Bramble has 3 letters for you to deliver."
+    },
+    {
+     "id": "reedlight_fen",
+     "name": "Reedlight Fen",
+     "biome": "swamp",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dark",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "broken_bridge"
+      },
+      {
+       "beat": "secret",
+       "ref": "honey_bun"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_dock"
+      },
+      {
+       "beat": "npc",
+       "ref": "ferryman_moss"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "old_dock",
+       "name": "Old Dock",
+       "tags": "rotting wooden pier, mooring posts, hanging lantern, black water, ghost toad in a hat"
+      },
+      {
+       "id": "broken_bridge",
+       "name": "Broken Bridge",
+       "tags": "snapped plank bridge over murky water, mossy rails, drifting fog"
+      }
+     ],
+     "connections": [
+      {
+       "to": "post_hollow",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "lantern_graves",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Reedlight Fen: Bog Hoppers and Reed Lurkers wait in the fog."
+    },
+    {
+     "id": "lantern_graves",
+     "name": "Lantern Graves",
+     "biome": "haunted",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "reed_float"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "secret",
+       "ref": "heart_seal"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "crooked_gate"
+      },
+      {
+       "beat": "landmark",
+       "ref": "lantern_grave"
+      },
+      {
+       "beat": "npc",
+       "ref": "widow_lark"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "lantern_grave",
+       "name": "Lantern Grave",
+       "tags": "mossy gravestones, ring of unlit iron lanterns, pale ghost owl in a shawl"
+      },
+      {
+       "id": "crooked_gate",
+       "name": "Crooked Gate",
+       "tags": "leaning iron cemetery gate, twisted bars, dead vines, purple mist"
+      }
+     ],
+     "connections": [
+      {
+       "to": "reedlight_fen",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "sunken_chapel",
+       "gate": {
+        "kind": "ability",
+        "ref": "swim",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Lantern Graves: Wisps and Grave Lanterns guard the graves. Find Widow Lark."
+    },
+    {
+     "id": "sunken_chapel",
+     "name": "Sunken Chapel",
+     "biome": "crypt",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 7,
+     "lighting": "eerie",
+     "weather": "bubbles",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "flooded_nave"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "chapel_key"
+      },
+      {
+       "beat": "key_door",
+       "ref": "warden_door"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "wardens_altar"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_mire_warden"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "the_mire_warden",
+     "landmarks": [
+      {
+       "id": "flooded_nave",
+       "name": "Flooded Nave",
+       "tags": "knee-deep flooded hall, broken pews, cracked pillars, green water glow"
+      },
+      {
+       "id": "wardens_altar",
+       "name": "Warden's Altar",
+       "tags": "stone altar piled with old letters, tall candles, heron ghost shadow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lantern_graves",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "post_hollow",
+       "gate": {
+        "kind": "boss",
+        "ref": "the_mire_warden",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Sunken Chapel: The Mire Warden guards the Chapel Key door and the last letter."
+    }
+   ],
+   "start": "post_hollow",
+   "quests": [
+    {
+     "id": "last_post",
+     "title": "Deliver the Last Letters",
+     "desc": "Bramble needs her 3 letters taken to ghosts in the marsh.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Postmistress Bramble in Post Hollow",
+       "objective": {
+        "type": "talk",
+        "ref": "postmistress_bramble",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "letter_for_moss",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "letter_for_lark",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "letter_for_ash",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Bring the Letter for Moss to the Old Dock",
+       "objective": {
+        "type": "deliver",
+        "ref": "letter_for_moss",
+        "to": "moss_altar",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "glow_lantern",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "heart_seal",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Bring the Letter for Lark to the Lantern Grave",
+       "objective": {
+        "type": "deliver",
+        "ref": "letter_for_lark",
+        "to": "lark_altar",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "reed_float",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "heart_seal",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Talk to Widow Lark in Lantern Graves",
+       "objective": {
+        "type": "talk",
+        "ref": "widow_lark",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Chapel Key in Lantern Graves",
+       "objective": {
+        "type": "collect",
+        "ref": "chapel_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat The Mire Warden in Sunken Chapel",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_mire_warden",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Return to Postmistress Bramble in Post Hollow",
+       "objective": {
+        "type": "talk",
+        "ref": "postmistress_bramble",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The last letters are delivered."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "tallow_candles",
+     "title": "Light Tallow's Candles",
+     "desc": "Tallow is afraid of the dark and wants your help.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 3 Stamps for Tallow in Reedlight Fen",
+       "objective": {
+        "type": "collect",
+        "ref": "stamps",
+        "to": "",
+        "n": 3
+       },
+       "then": []
+      },
+      {
+       "text": "Bring 3 Stamps to Tallow in Post Hollow",
+       "objective": {
+        "type": "deliver",
+        "ref": "stamps",
+        "to": "tallow",
+        "n": 3
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "heart_seal",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "moss_letter_delivered",
+     "on": "interact",
+     "ref": "moss_altar",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "letter_for_moss",
+       "op": "ge",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "take_item",
+       "ref": "letter_for_moss",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "moss_delivered",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_lighting",
+       "ref": "night",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_weather",
+       "ref": "fireflies",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "grant_ability",
+       "ref": "light",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "grant_upgrade",
+       "ref": "seal_of_heart",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "serene",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Moss is at peace. You learned Light."
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The way to Lantern Graves is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "lark_letter_delivered",
+     "on": "interact",
+     "ref": "lark_altar",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "letter_for_lark",
+       "op": "ge",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "take_item",
+       "ref": "letter_for_lark",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "lark_delivered",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_weather",
+       "ref": "fireflies",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "grant_ability",
+       "ref": "swim",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "grant_upgrade",
+       "ref": "seal_of_heart",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Lark is at peace. You learned Swim."
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Swim to the Sunken Chapel. Talk to Lark first."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_phase_two",
+     "on": "boss_phase",
+     "ref": "the_mire_warden",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Mire Warden is angry. Dodge the rings and rain."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_freed_by_letter",
+     "on": "flag_set",
+     "ref": "chose_read_letter",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "heal",
+       "ref": "",
+       "n": 30,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You read Ash his letter. The Warden grows weaker."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "warden_phase_three",
+     "on": "boss_phase",
+     "ref": "the_mire_warden",
+     "n": 3,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_keep_sealed",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "buff_enemies",
+       "ref": "",
+       "n": 20,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Warden fights harder. Beat it, then return the letter."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "stamps",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "last_post",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "bramble_talk",
+     "npc": "postmistress_bramble",
+     "starts": [
+      {
+       "node": "after_win",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "last_post",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "after_boss",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "warden_beaten",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "bramble_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "postmistress_bramble",
+       "text": "Bring the Letter for Moss to Moss's Dock Altar at the Old Dock in Reedlight Fen. Here, take it. Mind the fog.",
+       "emote": "neutral",
+       "next": "first2",
+       "choices": [],
+       "do": [
+        {
+         "do": "give_item",
+         "ref": "letter_for_moss",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "letter_for_lark",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "letter_for_ash",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "set_flag",
+         "ref": "bramble_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "last_post",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "first2",
+       "who": "postmistress_bramble",
+       "text": "You carry 3 letters, little courier. They are the last ones. Tallow sells Honey Buns next door if you need to heal.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "postmistress_bramble",
+       "text": "Bring the Letter for Moss to Moss's Dock Altar at the Old Dock in Reedlight Fen. Mind the fog.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_boss",
+       "who": "postmistress_bramble",
+       "text": "You faced the Mire Warden. Tell me about Ash, little courier. I have waited a long time to hear.",
+       "emote": "sad",
+       "next": "after_boss2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_boss2",
+       "who": "postmistress_bramble",
+       "text": "Thank you for bringing him his letter. The marsh feels lighter now. Mind the fog, always.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "advance_quest",
+         "ref": "last_post",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "after_win",
+       "who": "postmistress_bramble",
+       "text": "All the letters are delivered. Rest well, little courier. The post is yours whenever you want it.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tallow_talk",
+     "npc": "tallow",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "tallow_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tallow",
+       "text": "I sell Honey Buns, Courier. A Honey Bun heals you. Pay in Stamps. Watch out, Reed Lurkers hide in tall reeds and lunge!",
+       "emote": "worried",
+       "next": "choice",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "tallow_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "choice",
+       "who": "tallow",
+       "text": "Would you like a Honey Bun?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Buy a Honey Bun (costs 3 Stamps, heals you)",
+         "next": "bought",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "stamps",
+           "op": "ge",
+           "n": 3
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "stamps",
+           "n": 3,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "honey_bun",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Not now",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "bought",
+       "who": "tallow",
+       "text": "Here you go, Courier. Eat it when your health is low.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "tallow",
+       "text": "Honey Buns heal you, Courier. Head east to Reedlight Fen and take the Letter for Moss to the Old Dock. Reed Lurkers hide in the reeds!",
+       "emote": "worried",
+       "next": "choice",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "moss_talk",
+     "npc": "ferryman_moss",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "moss_delivered",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "ferryman_moss",
+       "text": "Put the Letter for Moss on Moss's Dock Altar here, young fox. I have waited long for word from my son.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "ferryman_moss",
+       "text": "Head on to the Lantern Graves next, young fox. Wisps drift there and swoop. Dash away, then hit them when they stop.",
+       "emote": "happy",
+       "next": "after2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after2",
+       "who": "ferryman_moss",
+       "text": "Take my Glow Lantern. It lets you see in the dark Lantern Graves. Thank you for reading to me.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "give_item",
+         "ref": "glow_lantern",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "lark_talk",
+     "npc": "widow_lark",
+     "starts": [
+      {
+       "node": "after_choice",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "lark_choice_made",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "lark_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "widow_lark",
+       "text": "Find the Chapel Key in the Sunken Chapel, dear courier. The Mire Warden guards it, and he is Ash, Bramble's brother.",
+       "emote": "sad",
+       "next": "choice",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "lark_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "last_post",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "choice",
+       "who": "widow_lark",
+       "text": "You hold Ash's letter. What will you do with it?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Read Ash his letter at the Warden's Altar (weakens him, frees him)",
+         "next": "done_read",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_read_letter",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "lark_choice_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep the letter sealed (full fight, then return it to Bramble)",
+         "next": "done_keep",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_sealed",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "lark_choice_made",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "done_read",
+       "who": "widow_lark",
+       "text": "Reading is kind. Take the letter to the Warden's Altar in the Sunken Chapel. You need the Reed Float to swim there.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "done_keep",
+       "who": "widow_lark",
+       "text": "Then the fight will be hard. Be ready, dear courier. Bring the letter back to Bramble after.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "widow_lark",
+       "text": "Find the Chapel Key in the Sunken Chapel, dear courier. Decide what to do with Ash's letter.",
+       "emote": "sad",
+       "next": "choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_choice",
+       "who": "widow_lark",
+       "text": "Find the Chapel Key in the Sunken Chapel, dear courier. Then face the Mire Warden. Go gently.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_mire_warden",
+     "intro": "I am the Mire Warden. I keep every unsent letter. Dodge my glowing fans by stepping between the shots!",
+     "defeat": "The Warden falls and the letters fly free. The Chapel Key is yours. Take Ash's letters home to Bramble.",
+     "drops": [
+      {
+       "item": "heart_seal",
+       "chance": 1
+      },
+      {
+       "item": "honey_bun",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Step between the shots in my fan. Then hit the Bog Hoppers I call.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": "bog_hopper"
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Watch the shadow on the floor. When I leap, dash away before I land.",
+       "attacks": [
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 2,
+         "element": "arcane",
+         "minion": ""
+        },
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Find the gap in my wall and slip through. Hit me after I strike.",
+       "attacks": [
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 3,
+         "element": "arcane",
+         "minion": ""
+        },
+        {
+         "pattern": "teleport_strike",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 2,
+         "speed": 3,
+         "element": "arcane",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "post_hollow",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "reedlight_fen",
+     "enemies": [
+      {
+       "enemy": "bog_hopper",
+       "weight": 3
+      },
+      {
+       "enemy": "reed_lurker",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "lantern_graves",
+     "enemies": [
+      {
+       "enemy": "wisp",
+       "weight": 3
+      },
+      {
+       "enemy": "grave_lantern",
+       "weight": 2
+      },
+      {
+       "enemy": "reed_lurker",
+       "weight": 1
+      },
+      {
+       "enemy": "bog_hopper",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "sunken_chapel",
+     "enemies": [
+      {
+       "enemy": "drowned_guard",
+       "weight": 3
+      },
+      {
+       "enemy": "mud_nest",
+       "weight": 2
+      },
+      {
+       "enemy": "wisp",
+       "weight": 1.5
+      },
+      {
+       "enemy": "grave_lantern",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat The Mire Warden in the Sunken Chapel, then talk to Postmistress Bramble at the Post Office.",
+   "tagline": "Carry 3 letters through a haunted marsh and deliver them to the ghosts waiting for them.",
+   "synopsis": "You are Wick, a small fox courier who promised Postmistress Bramble to deliver every letter, even to the dead. Walk through Reedlight Fen and Lantern Graves, deliver each letter at a ghost's altar, and gain the Glow Lantern and Reed Float. Then dive into the Sunken Chapel and defeat The Mire Warden.",
+   "intro": [
+    "Deliver the last 3 letters across the haunted marsh and defeat The Mire Warden in the Sunken Chapel.",
+    "Start in Post Hollow. Talk to Postmistress Bramble at the Post Office to get your letters.",
+    "Each delivered letter clears some of the fog, so the marsh grows safer."
+   ],
+   "items": [
+    {
+     "id": "letter_for_moss",
+     "desc": "Quest letter. Bring it to Moss's Dock Altar at the Old Dock in Reedlight Fen. Ferryman Moss gives you the Glow Lantern."
+    },
+    {
+     "id": "letter_for_lark",
+     "desc": "Quest letter. Bring it to Lark's Grave Altar at the Lantern Grave in Lantern Graves. Widow Lark gives you the Reed Float."
+    },
+    {
+     "id": "letter_for_ash",
+     "desc": "Quest letter. Read it at the Warden's Altar in the Sunken Chapel to weaken The Mire Warden, or keep it sealed."
+    },
+    {
+     "id": "glow_lantern",
+     "desc": "Lets you light dark paths so you can see in Lantern Graves. Given by Ferryman Moss."
+    },
+    {
+     "id": "reed_float",
+     "desc": "Lets you swim through flooded halls in the Sunken Chapel. Given by Widow Lark."
+    },
+    {
+     "id": "chapel_key",
+     "desc": "Opens the Warden's Door in the Sunken Chapel. Find it in the chest in Lantern Graves."
+    },
+    {
+     "id": "stamps",
+     "desc": "Currency. Spend them at Tallow's Candle Shop in Post Hollow."
+    },
+    {
+     "id": "honey_bun",
+     "desc": "Restores health. Buy it from Tallow in Post Hollow."
+    },
+    {
+     "id": "heart_seal",
+     "desc": "Adds max health. Each delivered letter grants one. Hidden in Lantern Graves."
+    },
+    {
+     "id": "brass_postmark",
+     "desc": "A boomerang weapon. Throw it to hit enemies from a distance. Found later in the marsh."
+    }
+   ],
+   "winText": "You defeated The Mire Warden in the Sunken Chapel. Go back to the Post Office and talk to Postmistress Bramble to finish your route.",
+   "loseText": "The Mire Warden knocked you out. Stay near the Warden's Altar to dodge its fan of feathers and use your dash to get clear.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "eerie",
+    "health": "hearts",
+    "music": {
+     "title": "melancholy",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "post_hollow",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "reedlight_fen",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "lantern_graves",
+     "palette": "haunted_violet"
+    },
+    {
+     "region": "sunken_chapel",
+     "palette": "deep_cave"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 119,
+  "generated": 0
+ },
+ "seconds": 80.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 8884,
+   "tokensOut": 727,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.2,
+   "stop": "end_turn",
+   "tokensIn": 18496,
+   "tokensOut": 3852,
+   "cachedIn": 0,
+   "cacheWrite": 18081,
+   "images": 0,
+   "usd": 0.1691
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 18222,
+   "tokensOut": 507,
+   "cachedIn": 0,
+   "cacheWrite": 15396,
+   "images": 0,
+   "usd": 0.0984
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.6,
+   "stop": "end_turn",
+   "tokensIn": 11576,
+   "tokensOut": 954,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0368
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.3,
+   "stop": "end_turn",
+   "tokensIn": 22379,
+   "tokensOut": 1344,
+   "cachedIn": 0,
+   "cacheWrite": 18705,
+   "images": 0,
+   "usd": 0.0676
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 21664,
+   "tokensOut": 1846,
+   "cachedIn": 0,
+   "cacheWrite": 17953,
+   "images": 0,
+   "usd": 0.0708
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 21342,
+   "tokensOut": 1655,
+   "cachedIn": 0,
+   "cacheWrite": 17658,
+   "images": 0,
+   "usd": 0.0681
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 22856,
+   "tokensOut": 2100,
+   "cachedIn": 0,
+   "cacheWrite": 19159,
+   "images": 0,
+   "usd": 0.0763
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 14222,
+   "tokensOut": 1158,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0022
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.5,
+   "stop": "end_turn",
+   "tokensIn": 20015,
+   "tokensOut": 1153,
+   "cachedIn": 0,
+   "cacheWrite": 14302,
+   "images": 0,
+   "usd": 0.0587
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.2,
+   "stop": "end_turn",
+   "tokensIn": 11761,
+   "tokensOut": 3342,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0028
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.3,
+   "stop": "end_turn",
+   "tokensIn": 15189,
+   "tokensOut": 2828,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0633
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.3,
+   "stop": "end_turn",
+   "tokensIn": 920,
+   "tokensOut": 229,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 35787,
+   "tokensOut": 5456,
+   "cachedIn": 9448,
+   "cacheWrite": 8074,
+   "usd": 0.0057,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36718,
+   "tokensOut": 4359,
+   "cachedIn": 0,
+   "cacheWrite": 33477,
+   "usd": 0.2675,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 135021,
+   "tokensOut": 11880,
+   "cachedIn": 0,
+   "cacheWrite": 105328,
+   "usd": 0.4416,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed full verification first time (1 full runs)"
+ ],
+ "usd": 0.7147,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3671,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3672,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 39901,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 39902,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 45684,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 52892,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 52892,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 52892,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 68282,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 68282,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 69650,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 72564,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 80750,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 80820,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 80820,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 80821,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

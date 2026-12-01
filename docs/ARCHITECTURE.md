@@ -50,7 +50,10 @@ No logic beyond schema parsing and a few pure helpers. Every other package depen
 | `verify.ts` | `Issue`, `PlaytestResult`, `VerifyReport`, `Verify`. |
 | `api.ts` | HTTP types: `Job`, `StageStatus`, `GameRecord`, `GameBundle`, `Shot`. |
 | `pipeline.ts` | `PipelineHost`, `RunIntake`, `RunPipeline`: the seam between the pipeline and whatever hosts it. |
-| `fixtures/` | Two hand-written reference games, `side_emberwake` and `top_lanternfox`, that every package tests against. |
+| `content.ts` | `CONTENT_LIMITS`: the four limits every game keeps, mature or not. |
+| `fixtures/` | Four hand-written reference games that every package tests against (`FIXTURES`): two regional, `side_emberwake` and `top_lanternfox` (`REGIONAL_FIXTURES`), and two open-world, `open_saltmarrow` (city) and `open_sundered_vale` (survival) (`OPEN_FIXTURES`). |
+
+Open worlds (one seamless world, missions, vehicles, wanted level, crafting and building) are designed in [OPENWORLD.md](OPENWORLD.md); their contracts are in the files above, behind `spec.open`.
 
 ### `@gen/design`: curated creative data
 
@@ -113,13 +116,29 @@ A game is only playable if the player can always answer three questions: what is
 2. **The HUD shows them.** The objective tracker shows the instruction and a highlighted "Next" step with its reason; a waypoint marker sits on the target, or an edge arrow with a label and distance points to it; the title screen and a briefing card at the start state the goal (`spec.text.goal`) and the first step; the "What now?" panel (H, Tab, left stick click, or the "?" button) repeats goal, next step and controls at any time.
 3. **Model-written text is held to plain language.** Goal, intro, dialogue, titles, banners and item text follow the writing skills in `skills/` (loaded into each stage's prompt). `plainTextIssues` in `@gen/verify` checks the result (the goal names what winning needs, a quest giver names the target and the place, shopkeepers name what they sell, no filler or riddles). The pipeline's text pass (`packages/pipeline/src/text/`) then shows a small model only the first two minutes of the game and asks it for the goal, the first step and the place; if its answers do not match the spec, or checks fail, one rewrite call fixes the failing lines, and anything still failing is rebuilt from code templates.
 
+## Open worlds
+
+A spec with `open` describes one seamless world instead of a chain of separate regions. The full design is in [OPENWORLD.md](OPENWORLD.md); this is how it sits in the packages.
+
+| Layer | Where | What it does |
+|---|---|---|
+| Contracts | `packages/spec` (`spec.ts`, `world.ts`, `sim.ts`, `tuning.ts`, `content.ts`) | `spec.open`, tables for vehicles, factions, pedestrians, blocks and recipes, `Quest.mission`, `Area.open` (districts, roads, points of interest, buildings, block layer), `SimState.open`, `SaveGame`, tuning blocks (`OPEN`, `VEHICLE`, `WANTED`, `BLOCKS`, `MISSION`, `OPEN_FAIR` and others), `CONTENT_LIMITS`. All additive and optional. |
+| World | `packages/worldgen/src/open/` | Every `top_open` region becomes a district of one area (id `"open"`, 192 to 320 tiles per side): district layout, terrain and water, seals with one crossing per gated district, a road graph, lots and buildings, points of interest with interiors (`int_<poi>`), resource blocks, spawns and decor. Exact arithmetic only, so every browser builds the world the bots verified. `checkOpenWorld` proves reachability, crossings and supply. |
+| Simulation | `packages/sim/src/open/` | Systems registered through one seam (`systems.ts`, `register.ts`): `core` (streaming entities by chunk, clock, saves, safety), `vehicles` (driving, traffic, pedestrians), `crime` (wanted level, police, factions, arsenal, money), `survival` (mining, crafting, building, night), `missions` (offer, stages, timers, fail conditions, retry and abandon, ten mission objectives). The guide writes mission instructions and targets as for any quest. |
+| Verification | `packages/verify/src/open/`, `src/dynamic/open/` | Static checks and the solver understand tools, vehicles, recipes and mission chains. `missionPlan` puts the bot at the start of each story mission by injection; the open-world bot walks and drives the road graph, fights with guns, gathers, crafts and builds. Boss fights are auto-balanced as in regional games. |
+| Pipeline | `packages/pipeline/src/stages/open*.ts`, `compile/open/`, `skills/` | Intake detects an open-world request and its family; authoring sections for districts, missions and tables compile into the spec, with code repairs (sources for needed items, placing items for built blocks, fair timers). The open-world ladder simplifies or cuts failing missions and keeps districts and the story chain. Nine design skills are loaded into the stage prompts. |
+| Player | `packages/runtime/src/render3d/open/`, `render2d/open/`, `ui/open/`, `player/saves.ts` | A streamed 3D world with an orbit camera, buildings that cut away, day and night, directional vehicle sprites; a 2D top-down fallback; the open-world HUD (minimap with route, map screen, mission cards, wanted meter, weapon wheel, inventory, crafting, build bar); one browser save per game and version. |
+| Mature flow | `packages/pipeline` (intake, prompts), `packages/server`, `apps/web` | Intake lists the mature themes in a prompt; the creator may confirm they are 18 or older; a confirmed job is written plainly, an unconfirmed one toned down. `CONTENT_LIMITS` are checked on every game's text. The play page shows a content notice. |
+
+Why one area and not many: a seamless world needs one coordinate space for roads, vehicles, pursuit and the minimap. The simulation keeps a single collision grid for it but only keeps entities near the player alive, so cost follows what is on screen, not the size of the map.
+
 ## Seams
 
 There are three seams that let packages be developed and replaced independently.
 
 1. **The contracts in `@gen/spec`.** The spec, world, sim API and asset formats are the only things packages share. Changes are additive only, because published bundles are immutable and must keep loading.
 2. **The pipeline host** (`PipelineHost` in `packages/spec/src/pipeline.ts`). The pipeline asks its host for configuration (`env`), the library manifest, a place to put generated images, a progress sink and client screenshots. The server's `JobHost`, the CLI in `packages/pipeline/scripts/gen.ts` and the smoke script each implement it. The server reaches the pipeline only through `packages/server/src/pipeline/index.ts`, which also supplies the fixture pipeline (`PIPELINE=fake`).
-3. **The runtime contracts** (`packages/runtime/src/contracts.ts`). Renderer, input, audio and HUD each implement one interface. A 3D renderer is being built against the same `Renderer` interface (see [STATUS.md](STATUS.md)).
+3. **The runtime contracts** (`packages/runtime/src/contracts.ts`). Renderer, input, audio and HUD each implement one interface. The 3D renderers (the diorama for regional top-view games and the open-world renderer) implement the same `Renderer` interface, which is why the player shell can fall back from 3D to 2D on a weak device.
 
 ## Request lifecycle in production
 

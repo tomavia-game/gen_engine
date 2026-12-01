@@ -1,0 +1,69 @@
+{
+ "job": "suburbs_bg_near",
+ "group": "biome:suburbs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_suburbs_near",
+   "kind": "backdrop",
+   "name": "Suburbs Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "picket",
+    "fences",
+    "hedges",
+    "mailboxes",
+    "silhouette",
+    "sunny"
+   ],
+   "desc": "Near parallax layer for suburbs: picket fences, hedges and mailboxes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "backdrop/suburbs/bg_suburbs_near.webp",
+   "w": 1536,
+   "h": 893,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 893,
+      "px": 768,
+      "py": 893
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 74,
+   "hueShare": 0.35,
+   "colors": [
+    "#243a2c",
+    "#455a36",
+    "#687737",
+    "#d4b88a",
+    "#988965"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_bg_near#0",
+    "batch": "biome:suburbs"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:52:43.471Z"
+}

@@ -11,14 +11,15 @@
  *
  * Sentences use only names from the spec and positions from the built world.
  */
-import type { Cond, Objective, Rule } from "@gen/spec";
+import { placeInSentence, type Cond, type Objective, type Rule } from "@gen/spec";
 import type { QuestData } from "../data";
 import { Team, type Entity } from "../entity";
 import { COND_IMPLS } from "../logic";
 import { gateOpen, type GateSpec } from "../logic/gates";
 import type { Act, Placement } from "./knowledge";
 import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
-import { doorPhrase, type Ctx } from "./places";
+import { districtSpot, doorPhrase, type Ctx } from "./places";
+import { GATE_GUIDES, ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS, ROUTE_GUIDES } from "./registry";
 import { capitalize, compass, definite, indefinite, inPlace, plural, progressOf, sentence } from "./words";
 
 export interface Spot {
@@ -52,33 +53,36 @@ export class Planner {
 
   constructor(readonly c: Ctx, readonly guiding: boolean) {}
 
-  private get k() {
+  get k() {
     return this.c.k;
   }
-  private get g() {
+  get g() {
     return this.c.g;
   }
 
   /* --------------------------------------------------------------- helpers */
 
-  private spot(p: Placement, label: string): Spot {
+  spot(p: Placement, label: string): Spot {
     const q = this.c.pos(p);
     const e = this.c.entity(p);
     return { area: p.area, x: q.x, y: q.y, entity: e?.id, label };
   }
 
-  private alive(ref: string, kind?: Placement["spawn"]["kind"]): Placement[] {
+  alive(ref: string, kind?: Placement["spawn"]["kind"]): Placement[] {
     return this.k.placements(ref, kind).filter((p) => this.c.alive(p));
   }
 
   /** "at the Post Office in Lowmarsh Village" when an NPC stands at a named landmark, else "in Lowmarsh Village". */
-  private npcWhere(p: Placement): string {
+  npcWhere(p: Placement): string {
     const at = this.k.npcs.get(p.spawn.ref)?.at;
     const lm = at ? this.k.landmarkAt.get(at) : undefined;
     if (at && lm && lm.area === p.area && Math.abs(lm.x - p.spawn.x) < 8 && Math.abs(lm.y - p.spawn.y) < 8) {
-      return `at ${landmarkName(this.k, at)} ${this.c.where(p.area)}`;
+      const name = landmarkName(this.k, at);
+      const where = this.c.where(p.area, lm);
+      // Inside the landmark's own building the place already names it ("in Vance Garage in Lamp Row").
+      return where.toLowerCase().includes(name.toLowerCase()) ? where : `at ${name} ${where}`;
     }
-    return this.c.where(p.area);
+    return this.c.where(p.area, this.c.pos(p));
   }
 
   /** Conditions as the player would meet them now; chance never consumes the game's random numbers. */
@@ -138,7 +142,7 @@ export class Planner {
   }
 
   /** Wrap a requirement: guard depth and cycles, and give its plan a reason when it has none. */
-  private sub(key: string, reason: () => string, fn: () => Plan | null): Plan | null {
+  sub(key: string, reason: () => string, fn: () => Plan | null): Plan | null {
     if (this.depth >= MAX_DEPTH || this.visiting.has(key)) return null;
     this.depth++;
     this.visiting.add(key);
@@ -159,10 +163,14 @@ export class Planner {
    * Null when something shut stands in the way and nothing can be found that opens it:
    * the caller then tries another source, and the guide falls back to the stage.
    */
-  private go(plan: Plan): Plan | null {
+  go(plan: Plan): Plan | null {
     if (!this.guiding || !plan.spot) return plan;
     const c = this.c;
     const s = plan.spot;
+    for (const route of ROUTE_GUIDES) {
+      const r = route(this, s);
+      if (r !== undefined) return r;
+    }
     if (s.area !== c.area) {
       const open = c.route(c.area, s.area, true);
       if (!open) {
@@ -225,7 +233,7 @@ export class Planner {
       case "clear":
         return this.sub(`gate:clear`, () => `${What} opens when the enemies nearby are defeated.`, () => this.hunt([], 0));
       default:
-        return null;
+        return GATE_GUIDES[gate.kind]?.(this, gate, what) ?? null;
     }
   }
 
@@ -247,7 +255,7 @@ export class Planner {
     const p = this.c.nearest(this.alive(boss, "boss"));
     if (!p) return null;
     const name = bossName(this.k, boss);
-    return this.go({ text: sentence(`Defeat ${name} ${this.c.where(p.area)}${purpose}`), reason: "", spot: this.spot(p, name) });
+    return this.go({ text: sentence(`Defeat ${name} ${this.c.where(p.area, this.c.pos(p))}${purpose}`), reason: "", spot: this.spot(p, name) });
   }
 
   /** Defeat n enemies of these kinds (any hostile when `refs` is empty), the nearest first. */
@@ -270,7 +278,7 @@ export class Planner {
     if (!bestEnt) {
       if (!refs.length) return null;
       const list: Placement[] = [];
-      for (const r of refs) for (const p of this.alive(r, "enemy")) if (!region || this.k.regionOf(p.area) === region) list.push(p);
+      for (const r of refs) for (const p of this.alive(r, "enemy")) if (!region || c.regionOfPlacement(p) === region) list.push(p);
       best = c.nearest(list);
       if (!best) return null;
     }
@@ -278,9 +286,9 @@ export class Planner {
     const area = bestEnt ? c.area : best!.area;
     const label = indefinite(enemyName(this.k, ref));
     const spot: Spot = bestEnt ? { area, x: bestEnt.x, y: bestEnt.y, entity: bestEnt.id, label } : this.spot(best!, label);
-    const where = c.where(area);
+    const where = c.where(area, spot);
     let text: string;
-    if (!refs.length) text = `Defeat the enemies ${where === c.where(c.area) ? "here" : where}`;
+    if (!refs.length) text = `Defeat the enemies ${where === c.where(c.area, { x: c.px, y: c.py }) ? "here" : where}`;
     else if (refs.length > 1) text = `Defeat every enemy ${region ? inPlace(this.k.regionName(region)) : where}`;
     else text = `Defeat ${enemyCount(this.k, ref, Math.max(1, n))} ${where}`;
     return this.go({ text: sentence(text + purpose), reason: "", spot });
@@ -308,11 +316,17 @@ export class Planner {
     }
     const verb = verbText || USE_VERB[p.type] || "Use";
     const what = n > 1 && !this.k.objects.has(ref) ? `${n} ${plural(name)}` : label;
-    return this.go({ text: sentence(`${verb} ${what} ${this.c.where(p.area)}`), reason: "", spot: this.spot(p, label) });
+    return this.go({ text: sentence(`${verb} ${what} ${this.c.where(p.area, this.c.pos(p))}`), reason: "", spot: this.spot(p, label) });
   }
 
   reachRegion(region: string): Plan | null {
     const c = this.c;
+    const district = districtSpot(this.g, region, c.px, c.py);
+    if (district) {
+      if (c.region === region && c.area === district.area) return null;
+      const name = placeInSentence(this.k.regionName(region));
+      return this.go({ text: sentence(`Reach ${name}`), reason: "", spot: { ...district, label: name } });
+    }
     const areas = this.k.regionAreas.get(region) ?? [];
     if (!areas.length) return null;
     if (areas.includes(c.area)) return null;
@@ -328,14 +342,20 @@ export class Planner {
     if (!best) best = areas[0]!;
     const r = c.route(c.area, best);
     const at = c.arrival(best, r?.[r.length - 1]);
-    const name = this.k.regionName(region);
-    return this.go({ text: sentence(`Reach ${name.replace(/^The /, "the ")}`), reason: "", spot: { area: best, x: at.x, y: at.y, label: name.replace(/^The /, "the ") } });
+    const raw = this.k.regionName(region);
+    const name = this.g.spec.open ? placeInSentence(raw) : raw.replace(/^The /, "the ");
+    return this.go({ text: sentence(`Reach ${name}`), reason: "", spot: { area: best, x: at.x, y: at.y, label: name } });
   }
 
   reachLandmark(id: string): Plan | null {
     const lm = this.k.landmarkAt.get(id);
     if (!lm) return null;
     const a = this.g.world.areas[lm.area]!;
+    const name = landmarkName(this.k, id);
+    if (a.open) {
+      // Points of interest carry their names on the map: the district is enough to say where.
+      return this.go({ text: sentence(`Reach ${name} ${this.c.where(lm.area, lm)}`), reason: "", spot: { area: lm.area, x: lm.x, y: lm.y, label: name } });
+    }
     const region = this.k.regionName(a.regionId);
     const nx = (lm.x - a.w / 2) / (a.w / 2);
     const ny = (lm.y - a.h / 2) / (a.h / 2);
@@ -352,7 +372,6 @@ export class Planner {
       else if (Math.abs(ny) < 0.5 * Math.abs(nx)) dy = 0;
       where = `in the ${compass(dx, dy)} of ${bare}`;
     }
-    const name = landmarkName(this.k, id);
     const y = this.g.side ? lm.y - 0.5 : lm.y;
     return this.go({ text: sentence(`Reach ${name} ${where}`), reason: "", spot: { area: lm.area, x: lm.x, y, label: name } });
   }
@@ -378,10 +397,13 @@ export class Planner {
     const p = loose ? undefined : c.nearest(spots);
     if (loose || (p && (p.type === "pickup" || p.spawn.kind === "pickup"))) {
       const area = loose ? c.area : p!.area;
+      const at = loose ?? c.pos(p!);
+      const region = c.regionAt(area, at);
       // Copies in the same region: live ones here (drops included), spawns in its other areas.
-      let sameRegion = spots.filter((q) => q.area !== c.area && k.regionOf(q.area) === k.regionOf(area)).length;
-      if (k.regionOf(area) === c.region) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "pickup" && e.ref === item && e.alive && !e.gone) sameRegion++;
-      const text = need === 1 ? `Pick up ${one} ${c.where(area)}` : sameRegion >= need ? `Collect ${need} more ${itemPlural(k, item)} ${c.where(area)}` : `Collect ${need} more ${itemPlural(k, item)}. ${thereAre(sameRegion)} ${c.where(area)}`;
+      let sameRegion = spots.filter((q) => q.area !== c.area && c.regionOfPlacement(q) === region).length;
+      if (region === c.region) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "pickup" && e.ref === item && e.alive && !e.gone && c.regionAt(c.area, e) === region) sameRegion++;
+      const there = c.where(area, at);
+      const text = need === 1 ? `Pick up ${one} ${there}` : sameRegion >= need ? `Collect ${need} more ${itemPlural(k, item)} ${there}` : `Collect ${need} more ${itemPlural(k, item)}. ${thereAre(sameRegion)} ${there}`;
       const spot: Spot = loose ? { area, x: loose.x, y: loose.y, entity: loose.id, label: one } : this.spot(p!, one);
       return this.go({ text: sentence(text), reason: "", spot });
     }
@@ -396,7 +418,7 @@ export class Planner {
         }
       }
       const verb = p.type === "breakable" ? "Break" : "Open";
-      return this.go({ text: sentence(`${verb} ${definite(name)} ${c.where(p.area)} to get ${one}`), reason: "", spot: this.spot(p, definite(name)) });
+      return this.go({ text: sentence(`${verb} ${definite(name)} ${c.where(p.area, c.pos(p))} to get ${one}`), reason: "", spot: this.spot(p, definite(name)) });
     }
     const acts = k.itemActs.get(item) ?? [];
     for (const act of acts) {
@@ -421,6 +443,10 @@ export class Planner {
       const price = cur && shop.price > 0 ? ` for ${itemCount(k, cur, shop.price)}` : "";
       return this.go({ text: sentence(`Buy ${one} from ${name} ${this.npcWhere(sp)}${price}`), reason: "", spot: this.spot(sp, name) });
     }
+    for (const source of ITEM_SOURCES) {
+      const plan = source(this, item, n);
+      if (plan) return plan;
+    }
     for (const act of acts) {
       if (act.home.type !== "quest") continue;
       const qid = act.home.quest;
@@ -439,8 +465,8 @@ export class Planner {
         const sure = foes.every((d) => d.chance >= 1);
         const enemy = foes.length === 1 ? enemyName(k, foes[0]!.enemy!) : "";
         plan.text = enemy
-          ? sentence(sure ? `Defeat ${indefinite(enemy)} ${c.where(plan.spot!.area)} to get ${one}` : `Defeat ${plural(enemy)} ${c.where(plan.spot!.area)}: they can drop ${itemPlural(k, item)}`)
-          : sentence(`Defeat enemies ${c.where(plan.spot!.area)}: some of them drop ${itemPlural(k, item)}`);
+          ? sentence(sure ? `Defeat ${indefinite(enemy)} ${c.where(plan.spot!.area, plan.spot!)} to get ${one}` : `Defeat ${plural(enemy)} ${c.where(plan.spot!.area, plan.spot!)}: they can drop ${itemPlural(k, item)}`)
+          : sentence(`Defeat enemies ${c.where(plan.spot!.area, plan.spot!)}: some of them drop ${itemPlural(k, item)}`);
         return plan;
       }
     }
@@ -481,8 +507,8 @@ export class Planner {
       let text: string;
       if (p.type === "pressure_plate") {
         const block = (this.g.world.areas[p.area]?.spawns ?? []).some((s) => k.typeOf(s) === "push_block");
-        text = block ? `Push the block onto ${name} ${this.c.where(p.area)}` : `Stand on ${name} ${this.c.where(p.area)}`;
-      } else text = `${USE_VERB[p.type] ?? "Use"} ${name} ${this.c.where(p.area)}`;
+        text = block ? `Push the block onto ${name} ${this.c.where(p.area, this.c.pos(p))}` : `Stand on ${name} ${this.c.where(p.area, this.c.pos(p))}`;
+      } else text = `${USE_VERB[p.type] ?? "Use"} ${name} ${this.c.where(p.area, this.c.pos(p))}`;
       return this.go({ text: sentence(text), reason: "", spot: this.spot(p, name) });
     }
     const acts = k.flagActs.get(flag) ?? [];
@@ -530,6 +556,10 @@ export class Planner {
     }
     for (const prev of k.startedBy.get(qid) ?? []) {
       const plan = this.sub(`quest:${prev}`, () => `${capitalize(questName(k, qid))} begins after ${questName(k, prev)}.`, () => this.questDone(prev));
+      if (plan) return plan;
+    }
+    for (const starter of QUEST_STARTERS) {
+      const plan = starter(this, qid);
       if (plan) return plan;
     }
     return null;
@@ -607,7 +637,7 @@ export class Planner {
       case "defeat": {
         if (k.bosses.has(o.ref)) return this.fight(o.ref);
         const plan = this.hunt([o.ref], o.n);
-        if (plan && o.n > 1) plan.text = sentence(`Defeat ${enemyCount(k, o.ref, o.n)} ${c.where(plan.spot!.area)}${progressOf(progress, o.n)}`);
+        if (plan && o.n > 1) plan.text = sentence(`Defeat ${enemyCount(k, o.ref, o.n)} ${c.where(plan.spot!.area, plan.spot!)}${progressOf(progress, o.n)}`);
         return plan;
       }
       case "activate": {
@@ -631,7 +661,7 @@ export class Planner {
         const p = c.nearest(this.alive(o.ref, "object"));
         if (!p) return null;
         const name = definite(k.objectName(p));
-        return this.go({ text: sentence(`Protect ${name} ${c.where(p.area)} for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: this.spot(p, name) });
+        return this.go({ text: sentence(`Protect ${name} ${c.where(p.area, c.pos(p))} for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: this.spot(p, name) });
       }
       case "clear": {
         const foes = k.regions.get(o.ref)?.enemies.map((e) => e.enemy) ?? [];
@@ -643,7 +673,7 @@ export class Planner {
         return plan ?? { text: sentence(text), reason: "", spot: null };
       }
       default:
-        return null;
+        return OBJECTIVE_GUIDES[o.type]?.describe(this, o, q) ?? null;
     }
   }
 
@@ -654,11 +684,11 @@ export class Planner {
     const left = Math.max(1, o.n - progress);
     const spots = (k.itemSpots.get(o.ref) ?? []).filter((p) => c.alive(p));
     const byRegion = new Map<string, number>();
-    for (const p of spots) byRegion.set(k.regionOf(p.area), (byRegion.get(k.regionOf(p.area)) ?? 0) + 1);
+    for (const p of spots) byRegion.set(c.regionOfPlacement(p), (byRegion.get(c.regionOfPlacement(p)) ?? 0) + 1);
     const nearest = c.nearest(spots);
     const base = `Collect ${itemCount(k, o.ref, o.n)}`;
     if (nearest) {
-      const region = k.regionOf(nearest.area);
+      const region = c.regionOfPlacement(nearest);
       const there = byRegion.get(region) ?? 0;
       const place = inPlace(k.regionName(region));
       const text = there >= left ? sentence(`${base} ${place}${progressOf(progress, o.n)}`) : `${sentence(`${base}${progressOf(progress, o.n)}`)} ${sentence(`${thereAre(there)} ${place}`)}`;

@@ -13,11 +13,19 @@
  * Approximations: `chance` and `hp_pct` conditions count as true; repeatable
  * rules fire once per abstract occasion; item counts cap at CAP (renewable
  * items are INF). The search stops at `maxStates` and says so.
+ *
+ * Open worlds (`Model.open`, see ../open/model.ts for the assumptions) add tool
+ * tiers, mining and crafting (eager when renewable, a branch when it consumes
+ * finite items), missions offered by givers (accepting and abandoning are
+ * branches; one mission is active at a time), the new objectives, money,
+ * reputation and vehicles. Clock, wanted and crime triggers are occasions the
+ * player can bring about, like timers.
  */
-import type { Action, Cond, Gate, Objective } from "@gen/spec";
+import type { Action, Cond, Gate, Objective, Recipe } from "@gen/spec";
 import { INF, type Model } from "./model";
 import { GIVING_OBJECTS } from "../supply";
 import { S } from "./state";
+import { repPoints, rewardMoney, type OpenModel } from "../open/model";
 
 export const CAP = 99;
 const MAX_DEPTH = 40;
@@ -45,6 +53,17 @@ export interface Union {
   enemies: Set<string>;
   /** Teach beats (by "region:index") reachable without their ability. */
   teachEarly: Set<string>;
+  /* Open world. */
+  /** Tool kind to the highest tier held. */
+  tools: Map<string, number>;
+  /** Vehicle kinds the player can drive. */
+  vehicleKinds: Set<string>;
+  /** Highest reputation reached per tracked faction. */
+  rep: Map<string, number>;
+  /** Recipes craftable at some point. */
+  recipes: Set<string>;
+  /** Blocks minable at some point. */
+  mines: Set<string>;
 }
 
 export interface SearchResult {
@@ -75,8 +94,10 @@ export class Engine {
   readonly union: Union = {
     regions: new Set(), items: new Map(), abilities: new Set(), flags: new Set(), bosses: new Set(), opened: new Set(),
     quests: new Map(), rules: new Set(), pos: new Map(), talked: new Set(), interacted: new Set(), enemies: new Set(),
-    teachEarly: new Set(),
+    teachEarly: new Set(), tools: new Map(), vehicleKinds: new Set(), rep: new Map(), recipes: new Set(), mines: new Set(),
   };
+  /** The open-world model, when the game has one. */
+  private readonly o?: OpenModel;
   /** Items whose count matters beyond "held": using them as keys must branch. */
   private readonly countedItems = new Set<string>();
   private readonly currency: string;
@@ -87,7 +108,12 @@ export class Engine {
   private readonly farmable: boolean;
   private readonly teach: { region: string; idx: number; ability: string; key: string }[] = [];
 
-  constructor(readonly m: Model) {
+  /**
+   * Paced (open worlds, for the mission plan): mine and craft only what the active
+   * missions' stages need, so the state at each mission's start is what the missions
+   * before it produced rather than everything the world allows.
+   */
+  constructor(readonly m: Model, readonly paced = false) {
     const spec = m.spec;
     for (const q of spec.quests) for (const st of q.stages) {
       if (st.objective.type === "collect" || st.objective.type === "deliver") this.countedItems.add(st.objective.ref);
@@ -99,6 +125,8 @@ export class Engine {
     this.currency = spec.progression.currency;
     this.objectsById = new Map(m.objects.map((o) => [o.value.id, o]));
     for (const r of spec.regions) this.regionFoes.set(r.id, r.enemies.map((e) => e.enemy));
+    this.o = m.open;
+    if (this.o) for (const [r, foes] of this.o.districtFoes) this.regionFoes.set(r, [...(this.regionFoes.get(r) ?? []), ...foes]);
     for (const b of spec.bosses) this.bossMinions.set(b.id, b.phases.flatMap((p) => p.attacks.map((a) => a.minion).filter(Boolean)));
     this.farmable = m.rulesOn.has("enemy_defeated") || spec.enemies.some((e) => e.drops.length > 0);
     for (const r of spec.regions) r.beats.forEach((b, i) => {
@@ -144,6 +172,10 @@ export class Engine {
       case "quest": { const q = this.m.ix.quests.get(g.ref); return !!q && s.quests.get(q.id) === q.stages.length; }
       case "boss": return s.bosses.has(g.ref);
       case "clear": return this.canDamage(s);
+      case "tool": return !!this.o && this.toolTier(s, g.ref) >= Math.max(1, g.n);
+      case "rep": return !!this.o && this.repOf(s, g.ref) >= g.n;
+      case "vehicle": return !!this.o && this.vehicleKinds(s).has(g.ref);
+      default: return false;
     }
   }
 
@@ -184,6 +216,8 @@ export class Engine {
     const addAll = (ids: readonly string[]) => { for (const id of ids) for (const e of this.minionClosure(id)) out.add(e); };
     for (const r of s.regions) addAll(this.regionFoes.get(r) ?? []);
     for (const id of s.spawned) addAll([id]);
+    // The law answers crimes anywhere in the open world.
+    if (this.o?.wanted) addAll(this.o.lawFoes);
     for (const [, b] of this.m.bossAt) if (this.at(P, b.region, b.pos)) addAll(this.bossMinions.get(b.value.id) ?? []);
     return out;
   }
@@ -224,6 +258,12 @@ export class Engine {
       }
       case "has_ability": return c.op === "not" ? !s.abilities.has(c.ref) : s.abilities.has(c.ref);
       case "hp_pct": case "chance": return true;
+      case "rep": return compare(this.repOf(s, c.ref), c.op, c.n);
+      case "knows_recipe": { const known = this.known(s, c.ref); return c.op === "not" ? !known : known; }
+      // On foot is always possible; in a vehicle only when one can be had.
+      case "in_vehicle": return c.op === "not" || (c.ref ? this.vehicleMatches(s, c.ref) : this.vehicleIds(s).size > 0);
+      // wanted, hour, night: states the player can bring about.
+      default: return true;
     }
   }
 
@@ -267,6 +307,7 @@ export class Engine {
     s.items.set(item, n >= INF / 2 ? INF : Math.min(CAP, cur + n));
     const it = this.m.ix.items.get(item);
     if (it?.kind === "ability" && it.ref) s.abilities.add(it.ref);
+    if (it?.kind === "blueprint" && it.ref && this.o) s.recipes.add(it.ref);
     return this.fire(s, { on: "item_collected", ref: item });
   }
 
@@ -283,9 +324,11 @@ export class Engine {
   }
 
   startQuest(s: S, q: string): S[] {
-    if (s.quests.has(q) || !this.m.ix.quests.has(q)) return [s];
+    const quest = this.m.ix.quests.get(q);
+    if (s.quests.has(q) || !quest) return [s];
     s.quests.set(q, 0);
-    return this.fire(s, { on: "quest_started", ref: q });
+    const begin = quest.stages[0]!.begin;
+    return (begin ? this.run(s, begin) : [s]).flatMap((x) => this.fire(x, { on: "quest_started", ref: q }));
   }
 
   completeStage(s: S, qid: string): S[] {
@@ -293,10 +336,15 @@ export class Engine {
     const k = s.quests.get(qid)!;
     if (k >= q.stages.length) return [s];
     s.quests.set(qid, k + 1);
-    let states = this.run(s, q.stages[k]!.then);
+    let states = this.o ? this.stageYield(s, q.stages[k]!.objective) : [s];
+    states = states.flatMap((x) => this.run(x, q.stages[k]!.then));
     states = states.flatMap((x) => this.fire(x, { on: "quest_stage", ref: qid, n: k + 1 }));
-    if (k + 1 < q.stages.length) return states;
+    if (k + 1 < q.stages.length) {
+      const begin = q.stages[k + 1]!.begin;
+      return begin ? states.flatMap((x) => (this.terminal(x) ? [x] : this.run(x, begin))) : states;
+    }
     return states.flatMap((x) => this.run(x, q.rewards))
+      .flatMap((x) => (q.mission && this.o ? this.missionRewards(x, qid) : [x]))
       .flatMap((x) => this.fire(x, { on: "quest_done", ref: qid }))
       .flatMap((x) => (q.next ? this.startQuest(x, q.next) : [x]));
   }
@@ -329,6 +377,14 @@ export class Engine {
       case "start_dialogue": return this.dialogue(s, a.ref);
       case "teleport": return this.enter(s, a.ref);
       case "grant_ability": s.abilities.add(a.ref); return [s];
+      case "give_money": return this.giveMoney(s, rewardMoney(a.n));
+      case "add_rep": return this.addRep(s, a.ref, repPoints(a.n));
+      case "give_vehicle": if (this.o?.vehicles.has(a.ref)) s.vehicles.add(a.ref); return [s];
+      case "spawn_vehicle":
+        if (this.o?.vehicles.has(a.ref)) s.spawnedVehicles.add(a.ref);
+        if (a.text && this.m.ix.enemies.has(a.text)) s.spawned.add(a.text);
+        return [s];
+      case "unlock_recipe": if (this.o?.recipes.has(a.ref)) s.recipes.add(a.ref); return [s];
       case "win": s.won = this.winCondition(s) ? 1 : 2; return [s];
       case "lose": s.lost = true; return [s];
       default: void region; return [s];
@@ -385,7 +441,293 @@ export class Engine {
         return !!r && s.regions.has(o.ref) && this.canDamage(s) && r.enemies.length > 0;
       }
       case "defend": return this.objectReady(s, P, o.ref);
+      default: return !!this.o && this.openMet(o, s, P);
+    }
+  }
+
+  /* ------------------------------------------------------- open world */
+
+  /** Highest tier of a tool kind the player holds (0: none). */
+  toolTier(s: S, kind: string): number {
+    let best = 0;
+    for (const [id, t] of this.o!.tools) if (t.kind === kind && t.tier > best && s.count(id) > 0) best = t.tier;
+    return best;
+  }
+
+  repOf(s: S, faction: string): number {
+    return s.rep.get(faction) ?? this.o?.repStart.get(faction) ?? 0;
+  }
+
+  known(s: S, recipe: string): boolean {
+    const r = this.o?.recipes.get(recipe);
+    return !!r && (r.known || s.recipes.has(recipe));
+  }
+
+  /**
+   * Vehicles the player can drive: owned ones (start vehicle, give_vehicle, ownership
+   * items) and, with hotwire, parked and traffic vehicles of reached districts and
+   * vehicles that stage begin actions spawned.
+   */
+  vehicleIds(s: S, ownedOnly = false): Set<string> {
+    const o = this.o!;
+    const out = new Set<string>(s.vehicles);
+    for (const [item, v] of o.vehicleItems) if (s.count(item) > 0) out.add(v);
+    if (ownedOnly || !s.abilities.has("hotwire")) return out;
+    for (const r of s.regions) for (const v of o.ambientVehicles.get(r) ?? []) out.add(v);
+    for (const v of s.spawnedVehicles) out.add(v);
+    return out;
+  }
+
+  vehicleKinds(s: S): Set<string> {
+    const out = new Set<string>();
+    for (const id of this.vehicleIds(s)) { const v = this.o!.vehicles.get(id); if (v) out.add(v.kind); }
+    return out;
+  }
+
+  /** Can the player drive a vehicle that is `ref` (a vehicle id or a vehicle kind)? */
+  vehicleMatches(s: S, ref: string): boolean {
+    for (const id of this.vehicleIds(s)) if (id === ref || this.o!.vehicles.get(id)?.kind === ref) return true;
+    return false;
+  }
+
+  /** Is a vehicle `ref` (id or kind) somewhere the player can get at it, whoever owns it? */
+  vehiclePresent(s: S, ref: string): boolean {
+    const match = (id: string) => id === ref || this.o!.vehicles.get(id)?.kind === ref;
+    for (const v of s.spawnedVehicles) if (match(v)) return true;
+    for (const r of s.regions) for (const v of this.o!.ambientVehicles.get(r) ?? []) if (match(v)) return true;
+    return [...this.vehicleIds(s, true)].some(match);
+  }
+
+  hasRanged(s: S): boolean {
+    const p = this.m.spec.player;
+    const ranged = (w: string) => { const k = this.m.ix.weapons.get(w)?.kind ?? ""; return k.startsWith("ranged") || k === "thrown_bomb" || k === "boomerang" || k === "auto_shot"; };
+    if ([p.primary, p.secondary, p.special].some(ranged)) return true;
+    for (const [id, n] of s.items) if (n > 0) { const it = this.m.ix.items.get(id); if (it?.kind === "weapon" && ranged(it.ref)) return true; }
+    return false;
+  }
+
+  mineOk(s: S, mine: { regions: string[]; tool: string; tier: number }): boolean {
+    return mine.regions.some((r) => s.regions.has(r)) && (mine.tier <= 0 || this.toolTier(s, mine.tool) >= mine.tier);
+  }
+
+  minable(s: S, item: string): boolean {
+    return this.o!.mines.some((m) => m.drops.some((d) => d.item === item) && this.mineOk(s, m));
+  }
+
+  stationOk(s: S, station: string): boolean {
+    if (!station) return true;
+    const b = this.o!.blocks.get(station);
+    if (!b) return false;
+    if (b.item && s.count(b.item) > 0) return true;
+    return this.o!.mines.some((m) => m.block === station && m.regions.some((r) => s.regions.has(r)));
+  }
+
+  /** Recipe usable now: known, station at hand, and every input held in the needed number. */
+  craftable(s: S, r: Recipe): boolean {
+    return this.known(s, r.id) && this.stationOk(s, r.station) && r.inputs.every((x) => s.count(x.item) >= x.n);
+  }
+
+  private landmarkReached(P: Map<string, number>, id: string): boolean {
+    const l = this.m.landmarkAt.get(id);
+    return !!l && this.at(P, l.region, l.pos);
+  }
+
+  /** The new objective types: satisfiable when their means exist (docs/OPENWORLD.md, "Progression solver"). */
+  openMet(o: Objective, s: S, P: Map<string, number>): boolean {
+    const om = this.o!;
+    switch (o.type) {
+      case "escape": return !!o.ref || om.wanted;
+      case "chase": {
+        if (!this.canDamage(s) || (!this.vehicleIds(s).size && !this.hasRanged(s))) return false;
+        return om.vehicles.has(o.ref) ? this.vehiclePresent(s, o.ref) : this.enemies(s, P).has(o.ref);
+      }
+      case "race": return this.vehicleIds(s).size > 0 && this.landmarkReached(P, o.ref) && this.landmarkReached(P, o.to);
+      case "drive": return (o.ref ? this.vehicleMatches(s, o.ref) : this.vehicleIds(s).size > 0) && this.landmarkReached(P, o.to);
+      case "escort": {
+        const n = this.m.npcs.find((x) => x.value.id === o.ref);
+        return !!n && this.at(P, n.region, n.pos) && this.landmarkReached(P, o.to);
+      }
+      case "steal": return this.vehicleMatches(s, o.ref) && this.landmarkReached(P, o.to);
+      case "destroy": {
+        if (!this.canDamage(s)) return false;
+        if (om.vehicles.has(o.ref)) return this.vehiclePresent(s, o.ref);
+        return this.m.objects.some((x) => (x.value.id === o.ref || x.value.id.startsWith(o.ref)) && this.objectReady(s, P, x.value.id));
+      }
+      case "gather": return this.minable(s, o.ref);
+      case "craft": return (om.recipesFor.get(o.ref) ?? []).some((r) => this.craftable(s, r));
+      case "build": {
+        if (o.to && !this.landmarkReached(P, o.to)) return false;
+        if (o.ref) { const b = om.blocks.get(o.ref); return !!b?.item && s.count(b.item) > 0; }
+        return [...om.blocks.values()].some((b) => (b.kind === "built" || b.kind === "light" || b.kind === "station") && !!b.item && s.count(b.item) > 0);
+      }
       default: return false;
+    }
+  }
+
+  /** What finishing a gather or craft stage leaves in hand: the item mined (renewable) or crafted. */
+  private stageYield(s: S, o: Objective): S[] {
+    if (o.type === "gather" && this.m.ix.items.has(o.ref)) return this.give(s, o.ref, INF);
+    if (o.type !== "craft" || !this.m.ix.items.has(o.ref)) return [s];
+    const r = (this.o!.recipesFor.get(o.ref) ?? []).find((x) => this.craftable(s, x));
+    if (!r) return [s];
+    if (r.inputs.every((x) => s.count(x.item) >= INF / 2)) return this.give(s, o.ref, INF);
+    const crafts = Math.max(1, Math.ceil(o.n / r.n));
+    for (const x of r.inputs) this.take(s, x.item, x.n * crafts);
+    return this.give(s, o.ref, r.n * crafts);
+  }
+
+  giveMoney(s: S, amount: number): S[] {
+    const cur = this.o?.currency;
+    if (!cur || !this.m.ix.items.has(cur) || amount === 0) return [s];
+    const n = Math.ceil(Math.abs(amount) / this.o!.currencyValue);
+    if (amount < 0) { this.take(s, cur, n); return [s]; }
+    return this.give(s, cur, n);
+  }
+
+  addRep(s: S, faction: string, points: number): S[] {
+    if (!this.o?.repStart.has(faction) || points === 0) return [s];
+    const before = this.repOf(s, faction);
+    const after = Math.max(-100, Math.min(100, before + points));
+    s.rep.set(faction, after);
+    let states = [s];
+    for (const i of this.m.rulesOn.get("rep_reached") ?? []) {
+      const r = this.m.rules[i]!;
+      if (r.ref !== faction) continue;
+      const crossed = (before < r.n && after >= r.n) || (before > r.n && after <= r.n);
+      if (crossed) states = states.flatMap((x) => this.fire(x, { on: "rep_reached", ref: faction }));
+    }
+    return states;
+  }
+
+  /** Money and reputation paid when a mission completes. */
+  private missionRewards(s: S, qid: string): S[] {
+    const m = this.m.ix.quests.get(qid)!.mission!;
+    let states = this.giveMoney(s, rewardMoney(m.reward));
+    // A repeatable activity that pays can be run for money without end.
+    if (m.repeat && m.reward > 0 && this.o!.currency && this.m.ix.items.has(this.o!.currency)) states = states.flatMap((x) => this.give(x, this.o!.currency, INF));
+    for (const r of m.rep) states = states.flatMap((x) => this.addRep(x, r.faction, repPoints(r.n)));
+    return states;
+  }
+
+  /** Missions currently active (at most one by the rules of play). */
+  activeMissions(s: S): string[] {
+    const out: string[] = [];
+    for (const [id, k] of s.quests) {
+      const q = this.m.ix.quests.get(id);
+      if (q?.mission && k < q.stages.length) out.push(id);
+    }
+    return out;
+  }
+
+  /** Is a not-started mission on offer: requirements met and its giver or place reached? */
+  offered(s: S, P: Map<string, number>, qid: string): boolean {
+    const info = this.o!.missions.get(qid);
+    if (!info || s.quests.has(qid)) return false;
+    if (!info.mission.requires.every((g, i) => this.gateMet(g, `req:${qid}:${i}`, s))) return false;
+    return this.giverReached(P, qid);
+  }
+
+  giverReached(P: Map<string, number>, qid: string): boolean {
+    const m = this.o!.missions.get(qid)!.mission;
+    if (m.giver) {
+      const n = this.m.npcs.find((x) => x.value.id === m.giver);
+      return !!n && this.at(P, n.region, n.pos);
+    }
+    return !!m.at && this.landmarkReached(P, m.at);
+  }
+
+  /** Eager open-world steps: mining, renewable crafting, and occasions that cannot be regretted. */
+  private eagerOpen(s: S): ((x: S) => S[]) | null {
+    const o = this.o!;
+    const want = this.paced ? this.relevant(s) : null;
+    for (const mine of o.mines) {
+      if (!this.mineOk(s, mine)) continue;
+      const short = mine.drops.find((d) => this.m.ix.items.has(d.item) && s.count(d.item) < INF / 2 && (!want || want.has(d.item)));
+      if (short) {
+        return (x) => {
+          let st = this.give(x, short.item, INF);
+          if (!x.used.has(`bm:${mine.block}`)) {
+            x.used.add(`bm:${mine.block}`);
+            st = st.flatMap((y) => this.fire(y, { on: "block_mined", ref: mine.block }));
+          }
+          return st;
+        };
+      }
+    }
+    for (const r of o.recipes.values()) {
+      if (!this.m.ix.items.has(r.item) || s.count(r.item) >= INF / 2 || !this.craftable(s, r) || (want && !want.has(r.item))) continue;
+      if (!r.inputs.every((x) => s.count(x.item) >= INF / 2)) continue;
+      return (x) => this.give(x, r.item, INF).flatMap((y) => this.fire(y, { on: "crafted", ref: r.item }));
+    }
+    for (const i of this.m.rulesOn.get("vehicle_entered") ?? []) {
+      const r = this.m.rules[i]!;
+      if (s.used.has(`ve:${i}`) || !(r.ref ? this.vehicleMatches(s, r.ref) : this.vehicleIds(s).size > 0)) continue;
+      return (x) => { x.used.add(`ve:${i}`); return this.fire(x, { on: "vehicle_entered", ref: r.ref }); };
+    }
+    for (const i of this.m.rulesOn.get("block_placed") ?? []) {
+      const r = this.m.rules[i]!;
+      if (s.used.has(`bp:${i}`)) continue;
+      const items = r.ref ? [o.blocks.get(r.ref)?.item ?? ""] : [...o.blocks.values()].map((b) => b.item);
+      if (!items.some((it) => it && s.count(it) > 0)) continue;
+      return (x) => { x.used.add(`bp:${i}`); return this.fire(x, { on: "block_placed", ref: r.ref }); };
+    }
+    return null;
+  }
+
+  private readonly relevantCache = new Map<string, Set<string>>();
+
+  /**
+   * Items the active stages need, with what makes them: recipe inputs and station items,
+   * and the tools that mine them or open the tool gates into a place a stage goes to.
+   */
+  relevant(s: S): Set<string> {
+    const o = this.o!;
+    const stages = this.activeStages(s);
+    const key = stages.map(({ q }) => `${q}:${s.quests.get(q)}`).sort().join(",");
+    const hit = this.relevantCache.get(key);
+    if (hit) return hit;
+    const out = new Set<string>();
+    const toolsFor = (kind: string, tier: number) => {
+      const best = [...o.tools].filter(([, t]) => t.kind === kind && t.tier >= tier).sort((a, b) => a[1].tier - b[1].tier)[0];
+      if (best) add(best[0]);
+    };
+    const add = (item: string): void => {
+      if (out.has(item)) return;
+      out.add(item);
+      for (const r of o.recipesFor.get(item) ?? []) {
+        for (const x of r.inputs) add(x.item);
+        const b = r.station ? o.blocks.get(r.station) : undefined;
+        if (b?.item) add(b.item);
+      }
+      for (const mine of o.mines) if (mine.tier > 0 && mine.drops.some((d) => d.item === item)) toolsFor(mine.tool, mine.tier);
+    };
+    for (const { o: obj } of stages) {
+      if (obj.type === "gather" || obj.type === "craft" || obj.type === "collect" || obj.type === "deliver") add(obj.ref);
+      if (obj.type === "build") { const b = o.blocks.get(obj.ref); if (b?.item) add(b.item); }
+      const place = obj.type === "reach" ? (this.m.ix.regions.has(obj.ref) ? obj.ref : this.m.landmarkAt.get(obj.ref)?.region) : this.m.landmarkAt.get(obj.to)?.region;
+      if (place) for (const c of this.m.conns) if (c.to === place && c.gateId) { const g = this.m.gates.get(c.gateId)!.gate; if (g.kind === "tool") toolsFor(g.ref, g.n); }
+    }
+    this.relevantCache.set(key, out);
+    return out;
+  }
+
+  /** Open-world branches: accept a mission, craft from finite inputs. */
+  private branchesOpen(s: S, P: Map<string, number>, out: { label: string; run: (x: S) => S[] }[]): void {
+    const o = this.o!;
+    // Play keeps one mission active at a time, but abandoning one is always possible, so any order of
+    // missions can be played. The search lets accepted missions run side by side instead of modelling
+    // abandon: the same orders, far fewer states.
+    for (const id of o.missions.keys()) {
+      if (this.offered(s, P, id)) out.push({ label: `accept mission ${id}`, run: (x) => this.startQuest(x, id) });
+    }
+    const want = this.paced ? this.relevant(s) : null;
+    for (const r of o.recipes.values()) {
+      if (!this.m.ix.items.has(r.item) || s.count(r.item) >= CAP || !this.craftable(s, r) || (want && !want.has(r.item))) continue;
+      if (r.inputs.every((x) => s.count(x.item) >= INF / 2)) continue;
+      out.push({
+        label: `craft ${r.item} (${r.id})`,
+        run: (x) => { for (const i of r.inputs) this.take(x, i.item, i.n); return this.give(x, r.item, r.n).flatMap((y) => this.fire(y, { on: "crafted", ref: r.item })); },
+      });
     }
   }
 
@@ -403,11 +745,17 @@ export class Engine {
   private eager(s: S): ((x: S) => S[]) | null {
     if (this.terminal(s)) return null;
     const m = this.m;
+    // In an open world the finale mission's last stage completes on the same blow that wins (its rewards and "Mission passed").
+    if (this.o && s.won === 0) {
+      const P = this.positions(s);
+      for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P)) return (x) => this.completeStage(x, q);
+    }
     if (s.won === 0 && m.spec.win.kind !== "survive" && this.winCondition(s)) return (x) => { x.won = 1; return [x]; };
     if (s.won === 0 && m.spec.win.kind === "survive") return (x) => { x.won = 1; return [x]; };
     const P = this.positions(s);
 
     for (const { q, o } of this.activeStages(s)) if (this.stateMet(o, s, P)) return (x) => this.completeStage(x, q);
+    if (this.o) { const step = this.eagerOpen(s); if (step) return step; }
 
     for (const c of m.conns) {
       if (s.regions.has(c.to) || !m.ix.regions.has(c.to) || !this.at(P, c.from, c.pos)) continue;
@@ -452,7 +800,8 @@ export class Engine {
       const rich = !!this.currency && s.count(this.currency) >= INF / 2;
       for (const e of n.value.shop) {
         if (!m.ix.items.has(e.item) || s.count(e.item) >= INF / 2) continue;
-        if (e.price === 0 || rich) return (x) => this.give(x, e.item, INF);
+        // Paced (the mission plan): buy only what the active missions need.
+        if ((e.price === 0 || rich) && (!this.paced || this.relevant(s).has(e.item))) return (x) => this.give(x, e.item, INF);
       }
     }
     for (const i of m.rulesOn.get("enter_landmark") ?? []) {
@@ -537,6 +886,7 @@ export class Engine {
       if (relevant) out.push({ label: `use ${ob.type} ${ob.id}`, run: (x) => this.interact(x, ob.id) });
     }
 
+    if (this.o) this.branchesOpen(s, P, out);
     if (this.canDamage(s)) {
       for (const [id, b] of m.bossAt) {
         if (s.bosses.has(id) || !this.at(P, b.region, b.pos)) continue;
@@ -544,7 +894,14 @@ export class Engine {
       }
     }
 
-    for (const on of ["timer", "at_time", "player_hp_below", "player_died"]) {
+    const occasions = ["timer", "at_time", "player_hp_below", "player_died"];
+    if (this.o) {
+      occasions.push("time_of_day", "night_began", "day_began");
+      if (this.o.wanted) occasions.push("crime", "wanted_changed");
+      if (this.canDamage(s) && (s.spawnedVehicles.size || this.vehicleIds(s).size)) occasions.push("vehicle_wrecked");
+      if (this.activeStages(s).some(({ q }) => { const st = m.ix.quests.get(q)!.stages[s.quests.get(q)!]!; return !!st.fail?.length || !!st.timer; })) occasions.push("mission_failed");
+    }
+    for (const on of occasions) {
       for (const i of m.rulesOn.get(on) ?? []) {
         const r = m.rules[i]!;
         if (r.once && s.fired.has(r.id)) continue;
@@ -628,6 +985,13 @@ export class Engine {
     for (const [r, p] of P) u.pos.set(r, Math.max(u.pos.get(r) ?? 0, p));
     if (this.canDamage(s)) for (const e of this.enemies(s, P)) u.enemies.add(e);
     this.checkTeach(s, P);
+    if (this.o) {
+      for (const t of this.o.tools.values()) u.tools.set(t.kind, Math.max(u.tools.get(t.kind) ?? 0, this.toolTier(s, t.kind)));
+      for (const k of this.vehicleKinds(s)) u.vehicleKinds.add(k);
+      for (const f of this.o.repStart.keys()) u.rep.set(f, Math.max(u.rep.get(f) ?? -100, this.repOf(s, f)));
+      for (const r of this.o.recipes.values()) if (this.craftable(s, r)) u.recipes.add(r.id);
+      for (const mine of this.o.mines) if (this.mineOk(s, mine)) u.mines.add(mine.block);
+    }
   }
 
   /**
@@ -652,13 +1016,17 @@ export function objectiveTargets(o: Objective, objId: string): boolean {
   return false;
 }
 
-export function search(m: Model, maxStates = 20_000): SearchResult {
+export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } = {}): SearchResult {
   const t0 = performance.now();
-  const e = new Engine(m);
+  const e = new Engine(m, !!opts.paced && !!m.open);
   const spec = m.spec;
   const init = new S();
   if (m.ix.regions.has(spec.start)) init.regions.add(spec.start);
   for (const a of spec.player.abilities) init.abilities.add(a);
+  if (m.open) {
+    if (m.open.vehicles.has(m.open.startVehicle)) init.vehicles.add(m.open.startVehicle);
+    for (const [f, v] of m.open.repStart) init.rep.set(f, v);
+  }
   let states = [init];
   for (const it of spec.player.items) if (m.ix.items.has(it.item)) states = states.flatMap((x) => e.give(x, it.item, it.n));
   for (const q of spec.quests) if (q.auto) states = states.flatMap((x) => e.startQuest(x, q.id));

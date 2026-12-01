@@ -1,16 +1,17 @@
 # Project status
 
-The state of gen_engine on `main` as of 2026-12-01, written for whoever continues the work. Sources: the code, the test suite run on this commit, the CI history, the pipeline smoke results in `packages/pipeline/smoke-results/`, the live endpoints, and notes from the lead. Where a statement is the lead's observation and not re-checked here, it says so.
+The state of gen_engine on `main` as of 2026-12-02, written for whoever continues the work. Sources: the code, the test suite run on this commit, the CI history, the pipeline smoke results in `packages/pipeline/smoke-results/`, the live endpoints, and notes from the lead. Where a statement is the lead's observation and not re-checked here, it says so.
 
 ## Owner decisions that still stand
 
 - Polish the 2D game (side view and top-down) first, then add 3D. Open worlds are 3D by default with a 2D fallback.
 - One art family: painted storybook. Variety comes from palettes, hue rotation and render treatments, not from different styles.
 - Game text must be explicit and actionable. A player must be able to read the goal, the next step and where it is at any time ("start at home, go to X, collect Y", never mood in place of an instruction).
-- Mature themes (violence, guns, crime, police, drugs, gore, strong language) are written plainly once the creator confirms they are 18 or older; only creators confirm. Four limits always hold: no sexual content, nothing that sexualises minors, no targeting of real people, no real-world harm instructions. The providers' own safety systems still apply and nothing is built to get around them. (Being built on the `openworld` branch.)
+- Mature themes (violence, guns, crime, police, drugs, gore, strong language) are written plainly once the creator confirms they are 18 or older; only creators confirm. Four limits always hold: no sexual content, nothing that sexualises minors, no targeting of real people, no real-world harm instructions. The providers' own safety systems still apply and nothing is built to get around them.
 - Games are original: structure and mechanics of well-known genres, never the names, characters, maps, missions or look of an existing game.
 - AWS deploys run through GitHub Actions with repository secrets; nothing is deployed from a laptop or a build session.
-- Budgets: about $120 for the first art library (about $31 spent, `library/ledger.jsonl`); about $150 for the text and open-world round (model smoke runs and new art).
+- Open worlds emulate the structure of well-known sandbox games (a seamless world, missions from givers, a final goal) in two families: a city sandbox and a survival sandbox.
+- Budgets: about $120 for the art library (about $41 spent, `library/ledger.jsonl`); about $150 for the text and open-world round (model smoke runs and new art).
 
 ## What works end to end
 
@@ -22,14 +23,62 @@ The state of gen_engine on `main` as of 2026-12-01, written for whoever continue
 - **The simulation.** Every enabled vocabulary id is implemented, including all 20 enemy archetypes and 18 boss patterns, each with telegraphs enforced in code. Balance was re-measured against the real enemy and boss behaviours.
 - **World generation.** All nine layouts generate, with a geometry checker and stress script.
 - **The runtime.** PixiJS 2D renderer, a three.js diorama renderer for top-view games (chosen when `spec.meta.render` is `"3d"`), HUD and menus in six themes, keyboard, gamepad and touch input, synthesised sound and music.
-- **The art library.** 1,875 assets covering 30 biomes, 133 enemies, 32 bosses and 93 characters, served from the CDN.
-- **Tests and types.** `pnpm test`: 1,251 tests in 66 files pass (about 8 minutes). `pnpm typecheck` passes for every package.
+- **Open worlds.** A prompt that asks for one gets a game with `spec.open`: five districts in one seamless 256-tile world with roads, points of interest, building interiors, missions offered by givers and a finale. City sandbox: vehicles to drive and steal, traffic and pedestrians, police with a five-rank wanted level, factions, guns with ammo, money and shops. Survival sandbox: gathering, crafting at stations, building, tool tiers that open sealed districts, day and night. Rendered in 3D with an orbit camera (2D top-down fallback), with a minimap and route, a map screen, mission cards, wanted meter, weapon wheel, inventory, crafting and a build bar, and one browser save per game. Details and what is proven are in "Open worlds" below.
+- **The 18+ confirmation.** Intake lists the mature themes in a prompt; the creator can tick "I am 18 or older and want these themes written plainly"; a confirmed game is written plainly and reviewed once more against the four limits, an unconfirmed one is toned down; the play page shows a content notice and the gallery a Mature tag. Walked end to end in the web app with the fixture pipeline.
+- **Skills for the generating agents.** Sixteen in `skills/`: seven on writing game text and nine on open worlds (layout, mission design, mission chains, sandbox systems, survival loop, vehicles and traversal, onboarding, side activities, mature themes), loaded into the stage prompts and, through `.claude/skills`, available to coding agents.
+- **The art library.** 2,271 assets: the 1,875 of the first library (30 biomes, 133 enemies, 32 bosses, 93 characters) plus 396 for open worlds (vehicles and mounts as directional sets, modern characters, guns, tools, materials, block and street textures, three city biomes, set pieces for points of interest), served from the CDN.
+- **Tests and types.** `pnpm test`: about 2,090 tests in 128 files pass (six minutes in CI; one suite, the open-world acceptance run, is skipped unless `GEN_OPEN_ACCEPTANCE=1`). `pnpm typecheck` passes for every package. The web app's production build passes.
+
+## Open worlds: what is proven and what is not
+
+Design and contracts: [OPENWORLD.md](OPENWORLD.md) (its Status table records what each work package delivered and measured). This section is the short version for whoever continues.
+
+### Proven
+
+- **Both reference games are won by the bot.** `open_saltmarrow` (city) and `open_sundered_vale` (survival): every story mission and the finale, chained, on seeds 1 to 5, with the boss fights auto-balanced (`GEN_OPEN_ACCEPTANCE=1`, see CLAUDE.md). Both are in `FIXTURES`, so every package's fixture tests cover them.
+- **The first ten minutes were played beat by beat in the real 3D player** on both (`packages/runtime/scripts/open-shell.mjs --beats`): title, walking to the giver, the offer card, accepting, the route, stealing the van, the pursuit and losing it, the map; chopping, crafting, the build ghost, torches, dusk, night, sleeping. A model-generated city and forest were played the same way for the first beats.
+- **The web flow** (create, 18+ checkbox, progress, play page, content notice, the 3D player with its HUD) works in the Next.js app with the fixture pipeline (`PIPELINE=fake`, answer "A big open world").
+- **Renderer cost** at low quality in headless Chromium: city 62 draw calls, 25k triangles, 36 MB of textures; vale 52 calls, 41k triangles, 18 MB.
+
+### Generated open worlds (the weak part; measure after every change)
+
+Real-model runs with Claude (`packages/pipeline/smoke-results/open-a` to `open-f`), on 2026-12-01 and 02:
+
+| Run | Prompts | Shipped as a proven open world | Notes |
+|---|---|---|---|
+| A | 3 | 0 | All three "passed" only by being cut to two districts and one quest with no playtests: the regional ladder was applied to open worlds. Led to the open-world ladder. |
+| B | 3 | 0 | All three failed honestly with five districts kept: bot routing across rivers and through interiors, an unobtainable mission item, a block with no placing item. |
+| C | 5 | 3 | Both crime cities and the haunted forest: five districts, every kept story mission and the finale won by the bot. Fantasy kingdom and frozen island failed on routes through gated districts; build stages were dropped. |
+| D | 7 | 3 of the 5 that reached the open pipeline | Haunted forest (134 s, $1.18), crime city (186 s, $1.56), gang-war city (169 s, $0.52). Frozen island and desert border town failed on authoring defects no step repaired. Two prompts got no intake answer under the smoke's concurrency and were made as regional games (fixed: intake now reads "open world" from the prompt itself). |
+| E | 7 | 4 | One prompt at a time. Crime city (138 s, $1.37), gang-war city (156 s, $1.38), frozen island (105 s, $0.56, passed first time with all seven story missions), desert border town (156 s, $0.60, through the sure path with all six story missions). Failed: haunted forest (wood needed an axe that needed wood), fantasy kingdom (the bot could not reach the final fight's far entrance) and pirate archipelago (the player's boats stood on dry land in front of the home's door). |
+| F | 8 open-world prompts, 1 regional | 6 | Crime city (162 s, $1.53), haunted forest (124 s), gang-war city (144 s), frozen island (145 s), desert border town (129 s, four of six story missions kept) and pirate archipelago (154 s, only one story mission kept beside the finale). Failed: fantasy kingdom and a taxi-driver city, both on an item count the game could not meet (a collect of three seals when two are given; a door asking for pages handed out later). Both pass on replay with the count repair added after this run. The content review ran on all three mature games (about 3 s each). Routing: "roam a whole city as a taxi driver" was read as an open world; "a rowing adventure across foggy islands" stayed a regional game and passed. |
+
+So the share of open-world prompts that end with a proven open world rose from three in five (runs C and D) to four in seven (E) to six in eight (F), in 105 to 190 seconds for $0.50 to $1.60. Every stored result of runs C to F passes when replayed through the current ladder, so each run's failures were new kinds, not the old ones again; expect the next run to find one or two more. What a passing game keeps varies: most keep every story mission or all but one, a few are cut hard (the archipelago kept one). The rest end in "We couldn't make that game playable this time" after two to three minutes. A game never ships unproven: an open world passes only when the bot won every story mission it keeps and the finale on the final spec.
+
+What makes them fail, in the order found:
+
+- **Bot limits read as game defects.** Most failures so far were the bot (long detours, hidden foes, unnamed build blocks, doors, guns), fixed one by one. It still does not sail boats, and escape stages at three stars or more and chases are fragile; the ladder drops those stages.
+- **Authoring defects with no code repair.** Each run finds a new kind: a recipe input nothing gives, a gather target no block drops, a fail condition on the wrong character, a gate nothing opens, wood that needs an axe that needs wood, an item count the game cannot meet. Compile now repairs the ones seen (`packages/pipeline/src/compile/open/`), and the sure path strips what a remaining static error points at, so the next one should cost content, not the game.
+- **Time.** Verification of an open world takes 25 to 50 seconds per full run and the ladder needs several; runs that reach verification late leave it no room. The content review and the visual check are the first things skipped.
+
+The ladder (`packages/pipeline/src/stages/open-ladder.ts`, described in [PIPELINE.md](PIPELINE.md)): another world seed, open the way through gates, soften or simplify the failing stage, drop a stage, cut a side mission, cut a story mission from the middle of the chain, then the sure path (every district, the first mission and the finale, the way opened, whatever a blocking static error points at stripped, unproven missions between cut), and last "the finale comes home" (when only the bot's way to the final fight is unproven: its giver becomes the first mission's giver, the fight's entrance moves to the start district, and the finale is played from home). `scripts/replay.ts --ladder` replays stored results through it without model calls; use it before spending on a smoke run.
+
+### Known weak spots
+
+- **City balance.** The tower boss is tuned for melee; with guns the auto-balance multipliers land at 0.45 to 0.69 for health, and each measurement is one fight.
+- **One star brings officers on foot, not a cruiser** (the reference game's one-star rank has no vehicle). A mission's steal target is marked as watched by reading the mission's text for the law's name; an explicit marker written by compile would be more reliable.
+- **What the player sees is wider than the spawn rings on some screens.** Measured: 27 tiles on foot at 16:9, 31 on a phone held sideways; 68 and 76 driving. `OPEN_FAIR.view` is 28 and 66. Widening it means moving the ambient and pursuit rings with it; a first attempt broke `view.test.ts` and `life.test.ts` in `packages/sim/src/open/core/` (an ambient spawn at the edge of a safe circle, a deferred spawn at 67 tiles) and was backed out.
+- **Visuals that still look weak** (from the polish pass): flat lit bands on downtown towers, ragged window light on some facade art, piers as tall boxes, a see-through tree while it is chopped, a fade through black with pop-in when leaving a building, plain cubes for placed beds, large padlock beacons up close.
+- **Generated content only:** a "haunted forest" can come out as a sunny meadow by day (biome and palette choice); a boss tower can wear an ordinary brick facade.
+- **Phones.** Only the survival game held sideways was played with touch; portrait and the city at phone size were not. Real GPU frame cost on phones is unmeasured, as for the rest of the engine.
+- **Saves** are per browser; there are no accounts.
+- **Dialogue falls back to one template line per character** when the narrative call fails; the call is now cut at 50 seconds so its retry fits, but the fallback itself is plain.
 
 ## Weak, broken or unverified
 
-### Generation reliability (fixed and merged on 2026-12-01; keep measuring)
+### Regional games: generation reliability (fixed and merged on 2026-12-01; keep measuring)
 
-Before: with full verification on, most real generations ended in "We couldn't make that game playable this time": 3 of 13 Claude smoke runs ended with a game (`smoke-results/text-before`, `text-after`, `text-check`), 1 of 6 on the six prompts re-run below.
+This is about games without `spec.open` (side view and regional top view). Before: with full verification on, most real generations ended in "We couldn't make that game playable this time": 3 of 13 Claude smoke runs ended with a game (`smoke-results/text-before`, `text-after`, `text-check`), 1 of 6 on the six prompts re-run below.
 
 After, on ten varied prompts with Claude (`smoke-results/reliability-c`, 2026-12-01): **10 of 10 verified games**, none ended in that error; median 123 s (63 to 155 s) from intake to bundle and median $0.36 ($0.34 to $1.00). Eight kept every authored region; two were reduced to their spine (start region and final boss region). Paths: 2 passed first time, 4 after code repairs (seeds, counts, softer bosses), 2 after light simplification (optional content cut, gates opened), 2 after the spine step. Runs A and B on the way (`reliability-a`, `reliability-b`) were 8 of 10 and 9 of 10; their failures (a top-model brief that timed out, twice; a hovering boss a stomp-only player could not hurt) led to the mid-model brief fallback and the weapon fix. Across the three runs the playability error occurred once (run A).
 
@@ -44,6 +93,8 @@ Root causes found, by layer:
 
 Worst-case time: the ladder may run up to 60 seconds past the 170-second deadline (`LADDER_GRACE_MS` in `packages/pipeline/src/stages/repair.ts`) before it jumps to the sure path, so a bad run can take close to four minutes against the three-minute target; the ten measured runs took 63 to 155 seconds. One judgement call to revisit: a timed-out `inject.quest_stage` replay is a warning, not a failure, when the bot won the full playthrough.
 
+Re-checked on the open-world branch before the merge (`smoke-results/regional-check`, the same ten prompts): 9 of 10, median 118 s and $0.39. The one failure was a prompt that did not ask for an open world ("a rowing adventure across foggy islands") being guessed into the open-world pipeline; intake now makes an open world the default only when the prompt asks for one. Two games were again reduced by the ladder (the metroidvania to a single region, the mountain climb to its spine).
+
 Still weak: side hubs and climbs and top dungeons with combat rooms still fail on some seeds and are rescued by the ladder (two of ten games lost middle regions); cost is above $0.70 when model repair rounds run (metroidvania $1.00, fox courier $0.82); the visual check is often skipped as "behind schedule" after a long ladder.
 
 ### Measured weak spots
@@ -55,7 +106,7 @@ Still weak: side hubs and climbs and top dungeons with combat rooms still fail o
 ### Observed by the lead, not re-checked here
 
 - **Level shape.** Side-view layouts still keep most of the action near ground level; `side_vertical` and `side_hub` layouts are only fair.
-- **The 3D diorama is not reachable from the pipeline.** `compile()` always writes `render: "2d"`; only hand-written specs use the 3D renderer. The open-world work makes 3D the default for open worlds; regional top-view games still need a way to choose it.
+- **The 3D diorama is not reachable from the pipeline.** For regional games `compile()` always writes `render: "2d"`; only hand-written specs use the diorama renderer. Open worlds are 3D by default; regional top-view games still need a way to choose it.
 - **Treatments.** `neon` is disabled because edge glow on painted art stays noisy; it needs art made for it.
 - **Art consistency.** Some boss `hurt` poses and a few enemy facings in the library are inconsistent with the rest of their sheet.
 - **Occlusion in top view.** Tall tree canopies can hide the player in dense scenes.
@@ -71,19 +122,13 @@ Still weak: side hubs and climbs and top dungeons with combat rooms still fail o
 - **No portrait art.** Dialogue uses character sprites.
 - **Playwright is not a repo dependency.** The runtime's headless scripts rely on a global install found through `NODE_PATH`.
 
-## In progress
-
-| Branch | What | Where to read |
-|---|---|---|
-| `openworld` | Seamless open worlds with missions and a final goal in two families (city sandbox with vehicles, police and a wanted level; survival sandbox with gathering, crafting and building), 3D by default, open-world skills for the generating agents, the 18+ creator confirmation | `docs/OPENWORLD.md` and `docs/OPENWORLD-ASSETS.md` on that branch: the design, the contracts, fourteen work packages and their status table |
-
 ## Next steps, in priority order
 
-1. **Keep measuring reliability** with the `pipeline-smoke` workflow after any change to the pipeline, the generators or the bots; make side hubs, side climbs and top combat rooms pass more often on their own, so fewer games need the spine step.
-2. **Land the open-world work** package by package (order and file ownership are in `docs/OPENWORLD.md`), then run city and survival prompts through the real pipeline and the live site.
-3. **Let regional top-view games choose 3D** (an onboarding answer and compile support), once the open-world renderer work has settled the 3D code.
-4. **Operational safety before wider sharing:** an unpublish button, an alarm on failed jobs and on daily spend, and a decision on the access code. Consider moving intake out of the 30 s API request.
-5. **Level quality:** more vertical structure in side-view layouts, better `side_vertical` and `side_hub`.
-6. **Real-device checks:** listen to the audio, measure frame time on a mid-range phone, fix what the visual check flags most often.
-7. **Text polish:** clearer guide steps for drops and rule triggers; extend the naming heuristics in `packages/spec/src/words.ts` when a generated name reads wrong.
-8. **Library touch-ups** within budget: redo inconsistent boss hurt poses and enemy facings (`--redo`), portrait art if dialogue needs it.
+1. **Open-world generation reliability**, the weakest part of the product. After any change to the open-world pipeline, compile, bot or ladder: replay the stored runs (`replay.ts --ladder` on `smoke-results/open-c` and `open-d`), run the acceptance test, then a real-model smoke run of five to seven open-world prompts. Aim for nine in ten as for regional games. The cheapest wins left: teach the bot boats; make escapes at three stars and chases pass without being simplified; give verification of open worlds more of the time budget by starting playtests as soon as the skeleton compiles; store the spec of a failed job in production so failures can be replayed.
+2. **Keep measuring regional reliability** with the `pipeline-smoke` workflow after any change to the pipeline, the generators or the bots; make side hubs, side climbs and top combat rooms pass more often on their own.
+3. **Play a generated open world on real devices**: a desktop with a GPU, a mid-range phone in both orientations. Judge the city's driving feel, the wanted system's pressure and the survival loop's pace by hand; nobody has yet played one with a real controller for more than the scripted first ten minutes.
+4. **City balance and police**: tune the tower boss for guns, give the one-star rank a cruiser, have compile mark watched steal targets.
+5. **Widen the spawn rings to what phones show** (`OPEN_FAIR.view`, see the weak spots above), with the two tests re-examined.
+6. **Operational safety before wider sharing:** an unpublish button, an alarm on failed jobs and on daily spend, and a decision on the access code (`CreateAccessCode`). Open worlds cost up to $1.60 each against a $20 daily cap; `OPEN_WORLDS=0` switches them off (docs/OPERATIONS.md). Consider moving intake out of the 30 s API request.
+7. **Let regional top-view games choose 3D** (an onboarding answer and compile support).
+8. **Level quality** in side view (more vertical structure, better `side_vertical` and `side_hub`), **text polish** (guide steps for drops and rule triggers; naming heuristics in `packages/spec/src/words.ts`), and **library touch-ups** within budget (inconsistent boss hurt poses, portrait art, a spooky forest set, tower facades).

@@ -1,0 +1,119 @@
+{
+ "job": "veh_delivery_van",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_delivery_van",
+   "kind": "vehicle",
+   "name": "Delivery Van",
+   "tags": [
+    "delivery",
+    "van",
+    "vehicle",
+    "heavy",
+    "modern",
+    "city",
+    "white",
+    "grey",
+    "tall",
+    "boxy",
+    "sliding",
+    "directional"
+   ],
+   "desc": "Vehicle: tall boxy white delivery van with a sliding side door and a plain grey stripe. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_delivery_van.webp",
+   "w": 1768,
+   "h": 326,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 326,
+      "px": 108,
+      "py": 326
+     },
+     {
+      "x": 217,
+      "y": 4,
+      "w": 279,
+      "h": 322,
+      "px": 140,
+      "py": 322
+     },
+     {
+      "x": 498,
+      "y": 95,
+      "w": 376,
+      "h": 231,
+      "px": 188,
+      "py": 231
+     },
+     {
+      "x": 876,
+      "y": 28,
+      "w": 296,
+      "h": 298,
+      "px": 148,
+      "py": 298
+     },
+     {
+      "x": 1174,
+      "y": 24,
+      "w": 208,
+      "h": 302,
+      "px": 104,
+      "py": 302
+     }
+    ],
+    "top": [
+     {
+      "x": 1384,
+      "y": 106,
+      "w": 384,
+      "h": 220,
+      "px": 192,
+      "py": 110
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 326,
+      "px": 108,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.518,
+   "colors": [
+    "#ead4bb",
+    "#cab5a5",
+    "#483b35",
+    "#291b15",
+    "#a89589"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_delivery_van#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:28:33.928Z"
+}

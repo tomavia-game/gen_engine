@@ -1,0 +1,121 @@
+{
+ "job": "veh_grey_horse",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_grey_horse",
+   "kind": "vehicle",
+   "name": "Grey Horse",
+   "tags": [
+    "grey",
+    "horse",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "rural",
+    "animal",
+    "red",
+    "white",
+    "dapple",
+    "riding",
+    "mane",
+    "directional"
+   ],
+   "desc": "Mount: dapple grey riding horse with a white mane, a red saddle blanket and a saddle, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_grey_horse.webp",
+   "w": 1464,
+   "h": 373,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 48,
+      "w": 126,
+      "h": 325,
+      "px": 63,
+      "py": 325
+     },
+     {
+      "x": 128,
+      "y": 57,
+      "w": 228,
+      "h": 316,
+      "px": 114,
+      "py": 316
+     },
+     {
+      "x": 358,
+      "y": 93,
+      "w": 362,
+      "h": 280,
+      "px": 181,
+      "py": 280
+     },
+     {
+      "x": 722,
+      "y": 0,
+      "w": 220,
+      "h": 373,
+      "px": 110,
+      "py": 373
+     },
+     {
+      "x": 944,
+      "y": 1,
+      "w": 134,
+      "h": 372,
+      "px": 67,
+      "py": 372
+     }
+    ],
+    "top": [
+     {
+      "x": 1080,
+      "y": 239,
+      "w": 384,
+      "h": 134,
+      "px": 192,
+      "py": 67
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 48,
+      "w": 126,
+      "h": 325,
+      "px": 63,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.788,
+   "colors": [
+    "#d7bba5",
+    "#b99a86",
+    "#47271a",
+    "#985538",
+    "#78635a"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy",
+    "horse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_grey_horse#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:31:36.151Z"
+}

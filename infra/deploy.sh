@@ -8,7 +8,7 @@
 #                ALLOWED_ORIGIN, CREATE_ACCESS_CODE, MAX_JOBS_PER_IP_PER_DAY,
 #                DAILY_SPEND_CAP_USD, MAX_PROMPT_CHARS, MODEL_SMALL, MODEL_MID,
 #                MODEL_TOP, MODEL_IMAGE, MODEL_IMAGE_FAST, MAX_IMAGES_PER_GAME,
-#                MAX_USD_PER_GAME, PIPELINE_MODE, TRUST_FORWARDED_FOR
+#                MAX_USD_PER_GAME, PIPELINE_MODE, TRUST_FORWARDED_FOR, OPEN_WORLDS
 # Parameters left unset keep their current stack value (or the template default).
 set -euo pipefail
 
@@ -115,6 +115,7 @@ add_param MaxImagesPerGame MAX_IMAGES_PER_GAME
 add_param MaxUsdPerGame MAX_USD_PER_GAME
 add_param PipelineMode PIPELINE_MODE
 add_param TrustForwardedFor TRUST_FORWARDED_FOR
+add_param OpenWorlds OPEN_WORLDS
 
 echo "Deploying stack $STACK_NAME in $AWS_REGION"
 STEP="cloudformation deploy"

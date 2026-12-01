@@ -175,4 +175,6 @@ export interface GameData {
   /** Opening lessons waiting their turn, and when the last hint showed (play seconds). */
   hintQ?: string[];
   hintT?: number;
+  /** Open-world systems' saved data by system id (open/systems.ts). Absent in other games. */
+  ow?: Record<string, unknown>;
 }

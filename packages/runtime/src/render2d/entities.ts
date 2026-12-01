@@ -9,6 +9,7 @@ import { Container, Graphics, Sprite, type Texture } from "pixi.js";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
+import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt, weaponArt } from "../assets/placeholders";
 import { makeCanvas, poolCanvas } from "../assets/procedural";
 import type { AssetLibrary, Visual, VisualFrame } from "../assets/library";
@@ -230,6 +231,8 @@ export class EntityLayer {
     this.playerId = playerId;
     for (const g of this.gfx.values()) g.seen = false;
     for (const e of entities) {
+      // Open world: vehicles are drawn by render2d/open/vehicles.ts.
+      if (e.kind === "vehicle") continue;
       let g = this.gfx.get(e.id);
       if (!g) {
         g = new EntityGfx(e.id, this.env);
@@ -258,7 +261,8 @@ export class EntityLayer {
       const v = this.view;
       const m = e.kind === "boss" ? 12 : 6;
       const vis = e.x > v.x0 - m && e.x < v.x1 + m && e.y > v.y0 - m && e.y < v.y1 + m;
-      g.root.visible = vis;
+      // The player in a vehicle is drawn as the vehicle.
+      g.root.visible = vis && !(e.kind === "player" && e.flags & Flag.Driving);
       if (g.bar) g.bar.c.visible = vis && g.bar.c.visible;
       if (g.marker) g.marker.visible = vis && g.marker.visible;
       if (vis || e.telegraphs.length) this.draw(g, e, alpha, dt);
@@ -301,6 +305,8 @@ export class EntityLayer {
         return lib.visual(`boss:${e.ref}`, `ph:boss:${e.ref}`, () => creatureArt("boss", e.ref, { accent, tint, flying }));
       case "npc":
         return lib.visual(`npc:${e.ref}`, `ph:npc:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint }));
+      case "ped":
+        return lib.visual(`ped:${e.ref}`, `ph:ped:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint }));
       case "pickup":
         return lib.visual(`item:${e.ref}`, `ph:item:${e.ref}`, () => itemArt(e.ref, accent));
       case "object": {
@@ -671,7 +677,7 @@ export class EntityLayer {
   }
 
   private drawMarker(g: EntityGfx, e: EntityView, x: number, y: number, hTiles: number): void {
-    const on = (e.flags & Flag.Interactable) !== 0;
+    const on = interactBubble(e, this.env.spec);
     if (!on) {
       if (g.marker) g.marker.visible = false;
       return;

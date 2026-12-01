@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Asset } from "@gen/spec";
-import { BIOMES, DECOR_CATEGORIES, ENEMY_ARCHETYPES, ITEM_KINDS, OBJECT_TYPES } from "@gen/spec";
+import { BIOMES, DECOR_CATEGORIES, ENEMY_ARCHETYPES, ITEM_KINDS, OBJECT_TYPES, available } from "@gen/spec";
 import { packAtlas } from "./atlas";
 import { measureColors } from "./color";
 import { contactSheet } from "./contact";
@@ -14,6 +14,7 @@ import { checkSeams, makeTileable, repairAxis, seamScore } from "./seams";
 import { sliceSheet } from "./slice";
 import { allJobs, categoriesCovered } from "./taxonomy/jobs";
 import { usageCost } from "./client";
+import { processDirs } from "./runner";
 
 const spike = (f: string) => new Uint8Array(readFileSync(join(__dirname, "../../../library/_spike", f)));
 
@@ -80,6 +81,42 @@ describe("atlas", () => {
     expect(frames.idle![0].h).toBe(320);
     for (const list of Object.values(frames)) for (const f of list!) expect(f.py).toBe(f.h);
     expect(scale).toBeLessThan(1);
+  });
+});
+
+describe("directional sheets", () => {
+  const job = allJobs().find((j) => j.type === "dirs")!;
+  /** A 3 x 2 sheet with one opaque block per cell; `h` gives each block's height. */
+  const sheet = (h: number[], skip = -1) => {
+    const W = 600, H = 400, img = blank(W, H);
+    h.forEach((bh, i) => {
+      if (i === skip) return;
+      const cx = (i % 3) * 200 + 100, by = Math.floor(i / 3) * 200 + 180;
+      for (let y = by - bh; y < by; y++) for (let x = cx - 60; x < cx + 60; x++) img.data.set([120, 60, 40, 255], (y * W + x) * 4);
+    });
+    return img;
+  };
+
+  it("slices five angled views and a top view at one scale", async () => {
+    const { outputs, hard } = await processDirs(sheet([120, 110, 80, 110, 120, 70]), job, 0);
+    expect(hard).toEqual([]);
+    const a = outputs[0]!.asset;
+    expect(a.kind).toBe("vehicle");
+    expect(a.dirs).toBe(5);
+    expect(a.frames.dir).toHaveLength(5);
+    expect(a.frames.top).toHaveLength(1);
+    expect(a.frames.idle![0]).toEqual(a.frames.dir![0]);
+    for (const f of a.frames.dir!) expect([f.px, f.py]).toEqual([Math.round(f.w / 2), f.h]);
+    const top = a.frames.top![0]!;
+    expect([top.px, top.py]).toEqual([Math.round(top.w / 2), Math.round(top.h / 2)]);
+    // One common scale: the drawn heights keep their ratios.
+    expect(a.frames.dir![2]!.h / a.frames.dir![0]!.h).toBeCloseTo(80 / 120, 1);
+    expect(validateManifest(buildManifest([a]))).toEqual([]);
+  });
+
+  it("rejects an empty cell and views of very different heights", async () => {
+    expect((await processDirs(sheet([120, 110, 80, 110, 120, 70], 4), job, 0)).hard.length).toBeGreaterThan(0);
+    expect((await processDirs(sheet([120, 60, 80, 110, 120, 70]), job, 0)).hard.some((p) => p.includes("heights"))).toBe(true);
   });
 });
 
@@ -168,13 +205,14 @@ describe("taxonomy", () => {
 
   it("covers the vocabulary", () => {
     const cats = categoriesCovered();
-    for (const b of Object.keys(BIOMES)) expect(cats[b], b).toEqual(Object.keys(DECOR_CATEGORIES));
+    // Enabled vocabulary only: open-world ids need their art (docs/OPENWORLD-ASSETS.md) before they are enabled.
+    for (const b of available(BIOMES)) expect(cats[b], b).toEqual(Object.keys(DECOR_CATEGORIES));
     const roles = new Set(entries.filter((e) => e.kind === "enemy").flatMap((e) => e.roles));
-    for (const a of Object.keys(ENEMY_ARCHETYPES)) expect(roles.has(a), a).toBe(true);
+    for (const a of available(ENEMY_ARCHETYPES)) expect(roles.has(a), a).toBe(true);
     const itemRoles = new Set(entries.filter((e) => e.kind === "item").flatMap((e) => e.roles));
-    for (const k of Object.keys(ITEM_KINDS)) expect(itemRoles.has(k), k).toBe(true);
+    for (const k of available(ITEM_KINDS)) expect(itemRoles.has(k), k).toBe(true);
     const objRoles = new Set(entries.flatMap((e) => (e.roles.includes("object") ? e.roles : [])));
-    for (const o of Object.keys(OBJECT_TYPES)) expect(objRoles.has(o), o).toBe(true);
+    for (const o of available(OBJECT_TYPES)) expect(objRoles.has(o), o).toBe(true);
     expect(entries.filter((e) => e.kind === "enemy").length).toBeGreaterThanOrEqual(130);
     expect(entries.filter((e) => e.kind === "boss").length).toBeGreaterThanOrEqual(30);
     expect(entries.filter((e) => e.kind === "item").length).toBeGreaterThanOrEqual(220);

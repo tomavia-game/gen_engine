@@ -145,6 +145,40 @@ describe("FAIR floors", () => {
     }
   });
 
+  it("a boss's damage multiplier (auto-balance) also scales the minions it summons", () => {
+    const dmgOf = (mul: number) => {
+      const probe = bossFight("top", one("summon", { power: 5, minion: "minion" }));
+      const key = `${probe.boss.ref}.damage`;
+      const { g, boss } = bossFight("top", one("summon", { power: 5, minion: "minion" }), mul === 1 ? {} : { balance: { [key]: mul } });
+      for (let i = 0; i < 1500; i++) {
+        run(g, 1);
+        const m = (g.state.entities as Entity[]).find((e) => e.kind === "enemy" && e.alive && e.ai.boss === boss.id);
+        if (m) return m.dmg;
+      }
+      return -1;
+    };
+    const full = dmgOf(1);
+    expect(full).toBeGreaterThan(1);
+    expect(dmgOf(0.5)).toBe(Math.max(1, Math.round(full * 0.5)));
+  });
+
+  it("a save loaded under other balance multipliers gives the boss that game's health, keeping its fraction", () => {
+    const a = bossFight("top", one("summon", { power: 2, minion: "minion" }));
+    for (let i = 0; i < 200 && !a.g.state.boss; i++) run(a.g, 1);
+    a.boss.hp = Math.round(a.boss.maxHp * 0.8);
+    const full = a.boss.maxHp;
+    const saved = a.g.save();
+    const b = bossFight("top", one("summon", { power: 2, minion: "minion" }), { balance: { [`${a.boss.ref}.hp`]: 0.5 } });
+    b.g.load(saved);
+    const boss = (b.g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
+    expect(boss.maxHp).toBe(Math.round(full * 0.5));
+    expect(boss.hp).toBe(Math.round(full * 0.8 * 0.5));
+    // The same multipliers change nothing.
+    const c = bossFight("top", one("summon", { power: 2, minion: "minion" }));
+    c.g.load(saved);
+    expect((c.g.state.entities as Entity[]).find((e) => e.kind === "boss")!.maxHp).toBe(full);
+  });
+
   it("summon never exceeds FAIR.maxMinions", () => {
     for (const view of views) {
       const { g, boss } = bossFight(view, one("summon", { power: 5, minion: "minion" }));
@@ -178,6 +212,35 @@ describe("shield_phase", () => {
       run(g, 20);
       expect(boss.boss!.shield).toBeFalsy();
       expect(hit(g, boss)).toBe(true);
+    });
+
+    it(`${view}: pylons never stand inside a wall, and the player can shoot every one`, () => {
+      const { g, boss } = bossFight(view, one("shield_phase"));
+      const a = boss.boss!.arena ?? { x: 0, y: 0, w: g.area.w, h: g.area.h };
+      // Pillars (2 x 2) over every spot of the pylon ring, so the plain ring would bury them.
+      for (let k = 0; k < 3; k++) {
+        let x: number;
+        let y: number;
+        if (view === "side") {
+          x = a.x + (a.w * (k + 1)) / 3;
+          y = a.y + a.h - 2;
+        } else {
+          const ang = (k / 2) * Math.PI * 2 + Math.PI / 4;
+          const r = Math.min(a.w, a.h) * 0.35;
+          x = a.x + a.w / 2 + Math.cos(ang) * r;
+          y = a.y + a.h / 2 + Math.sin(ang) * r;
+        }
+        for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [-1, -1], [1, -1], [-1, 1]]) g.grid.set(Math.floor(x) + dx!, Math.floor(y) + dy!, 1);
+      }
+      for (let i = 0; i < 400 && !boss.boss!.shield; i++) run(g, 1);
+      expect(boss.boss!.shield).toBeTruthy();
+      const pylons = (g.state.entities as Entity[]).filter((e) => e.kind === "object" && e.variant === "pylon" && e.alive);
+      expect(pylons.length).toBeGreaterThanOrEqual(2);
+      for (const p of pylons) {
+        const cy = view === "side" ? p.y - 0.5 : p.y;
+        expect(g.grid.at(Math.floor(p.x), Math.floor(cy)), `pylon at ${p.x},${p.y}`).not.toBe(1);
+        if (view === "top") expect(g.grid.los(g.player.x, g.player.y, p.x, p.y, 1 | 2 | 4), `pylon at ${p.x},${p.y} in sight`).toBe(true);
+      }
     });
 
     it(`${view}: a fight reset (player died) drops the shield and its pylons`, () => {
