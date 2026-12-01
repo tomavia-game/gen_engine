@@ -273,6 +273,16 @@ describe("open-world compile fills what the design says code owns", () => {
     for (const n of res.spec.npcs) for (const x of n.shop) if (x.item === "racer_title") expect(x.price).toBe(ECONOMY.price[1]);
   });
 
+  it("a choice stage no dialogue offers becomes a talk with the giver", () => {
+    const a = city();
+    const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
+    m3.stages.push({ ...m3.stages[m3.stages.length - 1]!, text: "Choose who gets the ledger", type: "choice", ref: "chose_police", to: "", n: 1 });
+    const { spec, repairs } = compile(a);
+    const st = spec.quests.find((q) => q.id === "m3_runner")!.stages.at(-1)!;
+    expect(st.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
+    expect(repairs.some((r) => /no dialogue offers the choice chose_police/.test(r))).toBe(true);
+  });
+
   it("a gate nothing opens gets its opener from the mission before the first that needs the way, or goes", () => {
     const a = city();
     const m5 = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;

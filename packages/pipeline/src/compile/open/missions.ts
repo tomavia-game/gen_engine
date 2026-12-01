@@ -321,6 +321,26 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
   }
 }
 
+/**
+ * A mission's choice stage waits on a flag a dialogue choice sets; when no dialogue offers that choice the
+ * stage could never finish (`quest.choice_flag_unset`). Compile makes it a talk with the mission's giver (the
+ * person the choice is put to), which the static phase's code fix also does but only when time allows.
+ */
+export function settleChoices(s: Pick<GameSpec, "quests" | "npcs" | "dialogues">, fix: (m: string) => void): void {
+  const offered = new Set<string>();
+  for (const d of s.dialogues) for (const n of d.nodes) for (const c of n.choices) for (const a of c.do) if (a.do === "set_flag") offered.add(a.ref);
+  for (const q of s.quests) {
+    if (!q.mission) continue;
+    for (const st of q.stages) {
+      if (st.objective.type !== "choice" || offered.has(st.objective.ref)) continue;
+      const npc = q.mission.giver || q.stages.map((x) => x.objective).find((o) => (o.type === "talk" || o.type === "escort") && s.npcs.some((n) => n.id === o.ref))?.ref || "";
+      if (!npc) continue;
+      fix(`mission ${q.id}: no dialogue offers the choice ${st.objective.ref}; the stage is a talk with ${npc}`);
+      st.objective = { type: "talk", ref: npc, to: "", n: 1 };
+    }
+  }
+}
+
 /** Object types whose use sets their flag in the sim (objects/index.ts in @gen/sim). */
 const FLAG_OBJECTS = new Set(["switch", "pressure_plate", "altar", "torch", "campfire"]);
 
