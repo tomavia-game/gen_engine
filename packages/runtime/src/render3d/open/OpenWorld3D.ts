@@ -656,7 +656,7 @@ export class OpenWorld3D {
       }
     this.glows.end();
     this.build.update(dt, state.open?.build ?? null);
-    this.fronts.update(dt, fx, fy, this.radius, l.night);
+    this.fronts.update(dt, fx, fy, this.radius, l.night, this.cam.cam.position);
     this.sky.update(this.cam.cam.position);
     this.stats.texBytes = this.layers.bytes;
   }

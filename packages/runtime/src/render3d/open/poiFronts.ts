@@ -67,6 +67,9 @@ export function planFronts(area: Area, biomeOf: (p: Poi) => string): FrontPlan[]
 interface Built {
   mesh: THREE.Mesh;
   mat: THREE.MeshLambertMaterial;
+  plan: FrontPlan;
+  /** 1 while the camera is behind the front's wall (only then can it stand between camera and player). */
+  back: { value: number };
 }
 
 export class PoiFronts {
@@ -82,8 +85,14 @@ export class PoiFronts {
   }
 
   /** Build fronts near the focus once their art has loaded; light them by night. */
-  update(dt: number, fx: number, fy: number, radius: number, night: number): void {
-    for (const b of this.built.values()) b.mat.emissiveIntensity = 0.12 + 0.5 * night;
+  update(dt: number, fx: number, fy: number, radius: number, night: number, cam?: THREE.Vector3): void {
+    for (const b of this.built.values()) {
+      b.mat.emissiveIntensity = 0.12 + 0.5 * night;
+      // Seen from its face the front is behind the player at its door and stays whole; seen from behind
+      // (across the building) it opens with the see-through hole.
+      // A player standing behind the front's plane (a front on a corner) is hidden by it too.
+      if (cam) b.back.value = (cam.x - b.plan.cx) * b.plan.nx + (cam.z - b.plan.cy) * b.plan.ny < 0 || (fx - b.plan.cx) * b.plan.nx + (fy - b.plan.cy) * b.plan.ny < 0.2 ? 1 : 0;
+    }
     this.wait -= dt;
     if (this.wait > 0) return;
     this.wait = 0.4;
@@ -114,11 +123,12 @@ export class PoiFronts {
     // A storefront between the camera and the player at its door opens up like the buildings do,
     // so the player (and the giver standing there) never vanish behind it.
     const shared = this.shared;
+    const back = { value: 0 };
     if (shared) {
       mat.onBeforeCompile = (sh) => {
-        Object.assign(sh.uniforms, { uSeeThru: shared.uSeeThru });
+        Object.assign(sh.uniforms, { uSeeThru: shared.uSeeThru, uBack: back });
         sh.vertexShader = "varying float vViewDepth;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvViewDepth = -mvPosition.z;");
-        sh.fragmentShader = `varying float vViewDepth;\n${SEE_THRU_GLSL}\n` + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nseeThru(vViewDepth);");
+        sh.fragmentShader = `varying float vViewDepth;\nuniform float uBack;\n${SEE_THRU_GLSL}\n` + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (uBack > 0.5) seeThru(vViewDepth);");
       };
       mat.customProgramCacheKey = () => "poi-front-seethru";
     }
@@ -130,7 +140,7 @@ export class PoiFronts {
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
     this.group.add(mesh);
-    this.built.set(p.poi.id, { mesh, mat });
+    this.built.set(p.poi.id, { mesh, mat, plan: p, back });
   }
 
   get count(): number {
