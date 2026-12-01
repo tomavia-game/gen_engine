@@ -130,16 +130,54 @@ export interface EntityView {
   light: number;
 }
 
+/** Where the player should go for an objective. */
+export interface ObjectiveTarget {
+  /**
+   * Area the point is in. This is always the player's current area: when the real
+   * target is elsewhere, the point is the exit to take and `label` says where it leads.
+   */
+  area: string;
+  x: number;
+  y: number;
+  /** Live entity to follow when the target moves (an NPC, an enemy, a boss). */
+  entity?: number;
+  /** What is there, in a few plain words: "Pell", "the Reading Room lantern", "the way to Icefall Ascent". */
+  label: string;
+}
+
 export interface QuestView {
   id: string;
   title: string;
   state: "inactive" | "active" | "done";
   /** Zero-based current stage. */
   stage: number;
+  /** The stage's short title as written in the spec. */
   text: string;
   progress: number;
   goal: number;
   main: boolean;
+  /**
+   * Engine-written instruction for the current stage: what to do, to what, how many
+   * and where, in plain words ("Bring 3 Lost Pages to Pell in the Drowned Stacks").
+   * Composed in code from the objective and the world, so it is always explicit and
+   * always true. This, not `text`, is what the tracker shows.
+   */
+  instruction: string;
+  /** Where to go for the current stage, or null when there is no single place. */
+  target: ObjectiveTarget | null;
+}
+
+/**
+ * The single next thing to do on the main path. Unlike a quest's instruction, the
+ * guide works back through whatever is in the way: if the stage needs a place behind
+ * a locked gate, the guide says to get the key and where it is.
+ */
+export interface GuideView {
+  /** Plain imperative sentence: "Open the chest in Glimmerdeep Caverns to get the Glacier Key." */
+  instruction: string;
+  /** Why this is the next step when it is not the quest stage itself: "The gate to Beacon Crown needs the Glacier Key." Empty otherwise. */
+  reason: string;
+  target: ObjectiveTarget | null;
 }
 
 export interface DialogueView {
@@ -209,6 +247,8 @@ export interface SimState {
   stats: SimStats;
   /** Seconds left when the game has a time limit, else -1. */
   timeLeft: number;
+  /** What to do next, or null on the title and intro screens and after the game ends. */
+  guide: GuideView | null;
 }
 
 /* ------------------------------------------------------------------ events */
@@ -231,6 +271,11 @@ export type SimEvent =
   | { t: "quest"; quest: string; state: "started" | "advanced" | "done"; text: string }
   | { t: "toast"; text: string }
   | { t: "banner"; text: string; sub: string }
+  /**
+   * A tutorial hint. `text` is written by the engine and may contain control tokens in
+   * braces ({move}, {jump}, {attack}, {secondary}, {special}, {dash}, {interact}, {item})
+   * that the HUD replaces with the right key, button or touch control for the device in use.
+   */
   | { t: "hint"; about: string; text: string }
   | { t: "dialogue"; state: "open" | "node" | "close"; id: string }
   | { t: "boss"; ref: string; state: "intro" | "phase" | "defeated"; phase: number; bark: string }

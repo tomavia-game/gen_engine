@@ -510,6 +510,12 @@ export const GameSpec = z.object({
     text: Text(240),
   }),
   text: z.object({
+    /**
+     * The player's goal in one plain sentence, shown on the title screen, at the start
+     * of play and in the pause menu: "Climb the mountain, defeat the ice giant Gorvald
+     * and relight the Great Beacon." States what to achieve, never mood.
+     */
+    goal: Text(200).default(""),
     /** Opening lines shown before play starts. */
     intro: z.array(Text(200)).max(4).default([]),
     /** Flavoured tutorial hints keyed by what they teach: "move", "jump", "attack", "dash", "interact", or an ability id. */

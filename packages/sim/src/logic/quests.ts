@@ -216,12 +216,14 @@ export function syncQuestViews(g: Game): void {
     const goal = st ? goalOf(g, st.objective) : 1;
     let v: QuestView | undefined = views[i];
     if (!v) {
-      v = { id: q.id, title: qd.title, state: q.state, stage: q.stage, text: "", progress: 0, goal: 1, main: qd.main };
+      v = { id: q.id, title: qd.title, state: q.state, stage: q.stage, text: "", progress: 0, goal: 1, main: qd.main, instruction: "", target: null };
       views[i] = v;
     }
     v.state = q.state;
     v.stage = q.stage;
     v.text = st?.text ?? "";
+    // Placeholder until the instruction composer lands: the tracker must never be empty.
+    v.instruction = st?.text ?? "";
     v.progress = q.progress;
     v.goal = goal;
   }

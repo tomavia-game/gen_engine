@@ -128,6 +128,7 @@ export function baseState(spec: GameSpec): SimState {
     timeScale: 1,
     stats: { ticks: 60 * 754, deaths: 3, kills: 87, damageDealt: 4321, damageTaken: 655, itemsCollected: 24, secretsFound: 2 },
     timeLeft: -1,
+    guide: null,
   };
 }
 

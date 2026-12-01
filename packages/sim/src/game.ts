@@ -121,6 +121,7 @@ export class Game implements Sim {
       timeScale: 1,
       stats: { ticks: 0, deaths: 0, kills: 0, damageDealt: 0, damageTaken: 0, itemsCollected: 0, secretsFound: 0 },
       timeLeft: spec.lose.timeLimit > 0 ? spec.lose.timeLimit : -1,
+      guide: null,
     };
     const slot = (): WeaponSlot => ({ id: "", kind: "none", cd: 0, cdMax: 1, buf: 0, combo: 0, comboT: 0, charge: 0, charging: false, out: 0, pulseT: 0, orbs: [] });
     return {
