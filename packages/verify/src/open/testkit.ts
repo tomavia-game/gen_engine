@@ -1,12 +1,4 @@
-/**
- * Test helpers for the open-world checks.
- *
- * The open fixtures use vocabulary that starts disabled until S1 to S5 ship it
- * (top_open, hotwire, safehouse...). With it disabled, the view pass removes some of
- * it and reports vocab.disabled, which says nothing about V1's own checks. Tests call
- * `enableOpenVocab()` in beforeAll and the returned function in afterAll to see the
- * fixtures as they will be once the systems are enabled.
- */
+/** Test helpers for the open-world checks. */
 import * as spec from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
@@ -15,7 +7,11 @@ export type OpenFixtureName = "open_saltmarrow" | "open_sundered_vale";
 
 export const openFixture = (name: OpenFixtureName): GameSpec => structuredClone(OPEN_FIXTURES[name]!);
 
-/** Remove `enabled: false` from every vocabulary entry; returns a function that puts it back. */
+/**
+ * Remove `enabled: false` from every vocabulary entry; returns a function that puts it back.
+ * Every open-world id is enabled now, so this changes nothing the open fixtures use; it is
+ * kept for scripts and tests written before that (the fixtures tests no longer call it).
+ */
 export function enableOpenVocab(): () => void {
   const touched: { enabled?: boolean }[] = [];
   for (const table of Object.values(spec)) {

@@ -1,11 +1,11 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { ARSENAL } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { runStatic, staticCheck } from "../static";
 import { buildModel } from "../solver/model";
 import { search } from "../solver/search";
 import { describeIssues, errors } from "../testkit";
-import { enableOpenVocab, openFixture, type OpenFixtureName } from "./testkit";
+import { openFixture, type OpenFixtureName } from "./testkit";
 import { missionPlan, supplyEstimate, type OpenNotes } from "./index";
 
 /** Warnings the open fixtures produce (the city fixture's bat is sold at the armory since S3). */
@@ -15,10 +15,7 @@ const KNOWN_WARNINGS: Record<OpenFixtureName, string[]> = {
 };
 const NAMES = Object.keys(KNOWN_WARNINGS) as OpenFixtureName[];
 
-describe("open fixtures with the open vocabulary enabled", () => {
-  let restore: () => void;
-  beforeAll(() => { restore = enableOpenVocab(); });
-  afterAll(() => restore());
+describe("open fixtures as they ship (every open-world id they use is enabled)", () => {
 
   for (const name of NAMES) {
     it(`${name} has no errors, needs no fixes and has only its known warnings`, () => {
@@ -104,18 +101,5 @@ describe("open fixtures with the open vocabulary enabled", () => {
     // Demand follows recipes down to raw materials: the anvil (4 ingots), iron pick (2), Sunkey (2) and 8 smelted ingots.
     expect(rows.find((r) => r.item === "iron_ore")!.demand).toBeGreaterThanOrEqual(16);
     expect(supplyEstimate(openFixture("open_saltmarrow"))).toEqual([]);
-  });
-});
-
-describe("open fixtures as the contracts ship them (open vocabulary disabled)", () => {
-  it("the survival fixture's only errors are the disabled vocabulary", () => {
-    const { issues } = staticCheck(OPEN_FIXTURES.open_sundered_vale!);
-    expect(errors(issues).filter((i) => i.code !== "vocab.disabled"), describeIssues(issues)).toEqual([]);
-  });
-
-  it("the city fixture is stuck only because hotwire is disabled, and says so", () => {
-    const { issues } = staticCheck(OPEN_FIXTURES.open_saltmarrow!);
-    const steal = issues.find((i) => i.code === "open.stage_invalid" && i.path === "quests[0].stages[0].objective.ref");
-    expect(steal?.message).toMatch(/hotwire/);
   });
 });

@@ -132,7 +132,7 @@ export function checkOpenWorld(spec: GameSpec, world: BuiltWorld): OpenCheckRepo
   // 1. Gates closed: the unlocked districts are complete.
   const r0 = flood(area, start, closed, openCells);
   const unlocked = unlockedDistricts(spec);
-  for (const s of area.spawns) if (relevant(s) && unlocked.has(districtAt(area, s.x, s.y)) && !touch(area, r0, s.x, s.y)) add("unreachable", `gates closed: ${where(s)}`);
+  for (const s of area.spawns) if (relevant(s) && unlocked.has(districtAt(area, s.x, s.y)) && !touch(area, r0, s.x, s.y, wet(s) ? 2 : 1)) add("unreachable", `gates closed: ${where(s)}`);
   for (const p of o.pois) if (unlocked.has(p.district) && p.door && !touch(area, r0, p.door.x, p.door.y)) add("unreachable", `gates closed: poi ${p.id} door`);
 
   // 2. Open the gates the player reaches, one by one.

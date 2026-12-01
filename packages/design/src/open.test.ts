@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ABILITIES, LAYOUTS, OBJECTIVES, TREATMENTS, VEHICLE_KINDS, available } from "@gen/spec";
-import { DISABLED_ELSEWHERE, describeOpen, isOpenVocab, openAvailable, openFamilyFor, vocabFor } from "./open";
+import { ABILITIES, ITEM_KINDS, LAYOUTS, OBJECTIVES, TREATMENTS, VEHICLE_KINDS, available } from "@gen/spec";
+import { DISABLED_ELSEWHERE, describeOpen, isOpenVocab, openAvailable, openFamilyFor, regionalAvailable, vocabFor } from "./open";
 import { VOCAB_TABLES } from "./vocab_check";
 
 describe("open-world vocabulary", () => {
@@ -21,7 +21,11 @@ describe("open-world vocabulary", () => {
     expect(openAvailable(ABILITIES, "top")).toContain("hotwire");
     expect(openAvailable(TREATMENTS)).not.toContain("neon");
     expect(openAvailable(VEHICLE_KINDS, "top")).toContain("car");
-    expect(vocabFor(OBJECTIVES, "top", false)).toEqual(available(OBJECTIVES, "top"));
+    // Other games see the enabled vocabulary without the open-world ids.
+    expect(vocabFor(OBJECTIVES, "top", false)).toEqual(available(OBJECTIVES, "top").filter((id) => !isOpenVocab(OBJECTIVES, id)));
+    expect(vocabFor(OBJECTIVES, "top", false)).not.toContain("steal");
+    expect(regionalAvailable(ITEM_KINDS)).not.toContain("tool");
+    expect(regionalAvailable(ITEM_KINDS)).toContain("key");
     expect(describeOpen(OBJECTIVES, "top")).toContain("- steal:");
   });
 

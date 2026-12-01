@@ -38,7 +38,11 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 | `open/limits.ts` | `contentLimitHits(text)` and the `text.limit` pass (every game) |
 | `open/model.ts`, `open/refs.ts`, `open/presence.ts` | The open part of the solver model, reference sites, enemies and sources the older checks count |
 
-Solver assumptions are documented at the top of `open/model.ts`. The open fixtures use vocabulary that is still `enabled: false`; tests switch it on with `enableOpenVocab()` (`open/testkit.ts`).
+Solver assumptions are documented at the top of `open/model.ts`.
+
+`open/integration.test.ts` takes both reference games end to end on the real engine: static verification with no errors, warnings or fixes; world generation and `checkOpenWorldAll` on seeds 1 to 5; every mission stage described and located on the generated world; a car can drive into every garage; 10,000 ticks of scripted play (walking the guide's route, fighting, taking a mission, driving, weapon keys, day and night) with nothing in the sim's log.
+
+`scripts/perf-open.ts` measures the sim's tick cost on the generated reference worlds (standing, walking, driving, day and night, wanted and not; CPU time after a warm-up): `node --import tsx packages/verify/scripts/perf-open.ts [fixture] [--ticks N]`, `CASE=wanted` to pick cases, `--cpu-prof` to profile.
 
 ## Open-world playtests (V2)
 

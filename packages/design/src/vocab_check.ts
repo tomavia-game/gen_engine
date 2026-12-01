@@ -40,7 +40,7 @@ export const VOCAB_TABLES: Readonly<Record<string, Readonly<Record<string, Vocab
   musicMoods: MUSIC_MOODS,
   sfxKits: SFX_KITS,
   emotes: Object.fromEntries(EMOTES.map((e) => [e, { desc: e }])),
-  // Open-world tables: every id starts disabled (see open.ts).
+  // Open-world tables: used only by open worlds (see open.ts).
   vehicleKinds: VEHICLE_KINDS,
   factionKinds: FACTION_KINDS,
   poiKinds: POI_KINDS,
@@ -51,9 +51,12 @@ export const VOCAB_TABLES: Readonly<Record<string, Readonly<Record<string, Vocab
 };
 
 const usable = (e: VocabEntry, view?: View) => e.enabled !== false && (!view || !e.views || e.views.includes(view));
-/** Usable, or (for open-world design data) open-world vocabulary valid in the view. */
+/**
+ * Usable in the game kind: open-world design data may use open-world vocabulary
+ * valid in the view (enabled or not); other design data may not use it at all.
+ */
 const usableIn = (t: Readonly<Record<string, VocabEntry>>, id: string, view: View | undefined, open: boolean) =>
-  usable(t[id]!, view) || (open && isOpenVocab(t, id) && (!view || !t[id]!.views || t[id]!.views!.includes(view)));
+  open ? usable(t[id]!, view) || (isOpenVocab(t, id) && (!view || !t[id]!.views || t[id]!.views!.includes(view))) : usable(t[id]!, view) && !isOpenVocab(t, id);
 
 /** Tables that define this id (enabled entries only). */
 export function tablesWith(id: string): string[] {

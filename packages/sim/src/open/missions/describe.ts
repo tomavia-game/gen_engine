@@ -38,7 +38,7 @@ const soFar = (have: number, goal: number) => (goal > 1 && have > 0 ? ` (${Math.
 /** "at Pier Four in Harbor Row" for a point near a landmark, else "in Harbor Row". */
 function placeOf(p: Planner, pt: Point, landmark = ""): string {
   const c = p.c;
-  if (landmark) return `at ${landmarkName(p.k, landmark)} ${c.where(pt.area, pt)}`;
+  if (landmark) return atPlace(landmarkName(p.k, landmark), c.where(pt.area, pt));
   const a = p.g.world.areas[pt.area];
   let best = "";
   let bd = 14 * 14;
@@ -46,7 +46,28 @@ function placeOf(p: Planner, pt: Point, landmark = ""): string {
     const d = (poi.x - pt.x) ** 2 + (poi.y - pt.y) ** 2;
     if (d < bd) (bd = d), (best = poi.id);
   }
-  return best ? `at ${landmarkName(p.k, best)} ${c.where(pt.area, pt)}` : c.where(pt.area, pt);
+  return best ? atPlace(landmarkName(p.k, best), c.where(pt.area, pt)) : c.where(pt.area, pt);
+}
+
+/** "at Relay Yard in the Cinder Yards", but not "at Sorting Shed in Sorting Shed ..." when the place is the building's inside. */
+function atPlace(name: string, where: string): string {
+  return where.toLowerCase().startsWith(`in ${name.toLowerCase()}`) ? where : `at ${name} ${where}`;
+}
+
+/**
+ * The name several objects share: "Lamp Sorter" for "Lamp Sorter A" and "Lamp Sorter B";
+ * their common leading words, or the first name when they share none.
+ */
+export function sharedName(names: string[]): string {
+  if (names.length < 2) return names[0] ?? "";
+  const words = names.map((n) => n.trim().split(/\s+/));
+  const out: string[] = [];
+  for (let i = 0; i < words[0]!.length; i++) {
+    const w = words[0]![i]!;
+    if (!words.every((x) => x[i]?.toLowerCase() === w.toLowerCase())) break;
+    out.push(w);
+  }
+  return out.length ? out.join(" ") : names[0]!;
 }
 
 function landmarkSpot(p: Planner, id: string): Spot | null {
@@ -183,7 +204,8 @@ function destroy(p: Planner, o: Objective, q: QuestData | null): Plan | null {
     const pl = p.c.nearest(list);
     if (pl) best = p.spot(pl, definite(k.objectName(pl)));
   }
-  const one = vehicles.length && !objs.length ? thingName(g.spec, vehicles[0]!) : g.spec.objects.find((x) => objs.includes(x.id))?.name ?? o.ref.replace(/_/g, " ");
+  const objNames = g.spec.objects.filter((x) => objs.includes(x.id)).map((x) => x.name);
+  const one = vehicles.length && !objs.length ? thingName(g.spec, vehicles[0]!) : sharedName(objNames) || o.ref.replace(/_/g, " ");
   const verb = objs.length ? "Smash" : "Wreck";
   const what = n > 1 ? `${n} ${plural(one)}` : definite(one);
   const objDef = g.spec.objects.find((x) => objs.includes(x.id));

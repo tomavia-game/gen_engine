@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { ECONOMY, parseSpec, type GameSpec } from "@gen/spec";
+import { ECONOMY, parseSpec, type Block, type GameSpec } from "@gen/spec";
+import { IdTable } from "./ids";
+import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
 import { decompile } from "./decompile";
 import { collectRefs, refExists } from "./refs";
@@ -108,6 +110,28 @@ describe("open-world compile fills what the design says code owns", () => {
     }
     expect(spec.open!.wanted.faction).toBe("harbor_watch");
     expect(spec.open!.startVehicle).toBe("scooter");
+  });
+
+  it("a recipe whose output names a block makes that block's placing item, not a similar material", () => {
+    // From a real run: the model wrote the block id "wood_wall" as the output; by name it is nearest the material "wood".
+    const item = new IdTable("item");
+    for (const [id, name] of [["wood", "Wood"], ["wooden_wall", "Wooden Wall"]]) item.add(id, name);
+    const block = new IdTable("block");
+    block.add("wood_wall", "Wood Wall");
+    const ctx = { t: { item, block } } as unknown as Parameters<typeof recipeOutput>[0];
+    const blocks = [{ id: "wood_wall", item: "wooden_wall" }] as Block[];
+    expect(recipeOutput(ctx, blocks, "wood_wall")).toBe("wooden_wall");
+    expect(recipeOutput(ctx, blocks, "Wood")).toBe("wood");
+    expect(recipeOutput(ctx, blocks, "wooden wall")).toBe("wooden_wall");
+  });
+
+  it("a recipe named for a block nothing makes, written with a material as its output, makes the block's item", () => {
+    // From a real run: "make_wood_wall" made "wood", so the shelter mission could not be built.
+    const a = survival();
+    a.open!.crafting!.recipes.find((x) => x.item === "plank_wall_item")!.item = "oak_log";
+    const { spec, repairs } = compile(a);
+    expect(spec.recipes!.filter((x) => x.item === "plank_wall_item")).toHaveLength(1);
+    expect(repairs.some((r) => /plank_wall: made oak_log, but it is named for the plank_wall block/.test(r)), repairs.join("\n")).toBe(true);
   });
 
   it("closes the survival ladder: stations, tool items with recipes, seals and abundance", () => {

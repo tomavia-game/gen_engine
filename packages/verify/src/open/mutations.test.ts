@@ -3,12 +3,12 @@
  * right code fires at the path the repair stage edits, with a message that says what
  * to change. Runs with the open vocabulary enabled (see testkit.ts).
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { Region, type GameSpec, type Issue } from "@gen/spec";
 import { CODES } from "../codes";
 import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
-import { enableOpenVocab, openFixture, type OpenFixtureName } from "./testkit";
+import { openFixture, type OpenFixtureName } from "./testkit";
 
 interface Case {
   name: string;
@@ -312,9 +312,6 @@ const solverCases: Case[] = [
 ];
 
 describe("open-world mutations", () => {
-  let restore: () => void;
-  beforeAll(() => { restore = enableOpenVocab(); });
-  afterAll(() => restore());
 
   for (const c of [...cases, ...solverCases]) {
     it(c.name, () => {

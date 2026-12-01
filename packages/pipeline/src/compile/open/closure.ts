@@ -15,6 +15,13 @@ import { clamp, int, num, slug } from "../../util/text";
 import { list, type OpenCtx } from "./context";
 import { toolKindOf, toolName } from "./tables";
 
+/**
+ * Most items an open-world shop stocks: an armory sells three guns, their ammo
+ * and a melee weapon (the city reference game's armory), so it is larger than
+ * a regional shop's six.
+ */
+export const SHOP_MAX_OPEN = 8;
+
 /** A shop price written as a tier (open worlds) in the currency; larger numbers snap to the nearest tier's price. */
 export function tierPrice(raw: unknown): number {
   const p = Math.round(num(raw, 2));
@@ -102,7 +109,7 @@ export function closeSandbox(oc: OpenCtx, ctx: Ctx, s: Spec, fix: (m: string) =>
     for (const sh of [...n.shop]) {
       const it = itemById.get(sh.item);
       const w = it?.kind === "weapon" ? s.weapons.find((x) => x.id === it.ref) : undefined;
-      if (w?.ammo && !n.shop.some((x) => x.item === w.ammo) && n.shop.length < 6) {
+      if (w?.ammo && !n.shop.some((x) => x.item === w.ammo) && n.shop.length < SHOP_MAX_OPEN) {
         n.shop.push({ item: w.ammo, price: ECONOMY.price[1]! });
         fix(`npc ${n.id}: sells ${w.id}, so also sells its ammo ${w.ammo}`);
       }

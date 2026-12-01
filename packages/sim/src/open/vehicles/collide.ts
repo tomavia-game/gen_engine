@@ -266,6 +266,26 @@ function walkerContact(g: Game, v: Entity, w: Entity): void {
 
 /* ----------------------------------------------------------------- shots */
 
+/**
+ * Hostile shots at a driving player hit the vehicle they are in, not the player: the
+ * vehicle's box is the target and the damage is the vehicle's (a long enough chase wrecks
+ * it, and the burning wreck still lets the player out). Telegraphs and the projectile speed
+ * cap belong to the shooter and are untouched. Bombs fall through to the core (they burst
+ * on their own).
+ */
+export function shotAtDriver(g: Game, s: Entity, p: NonNullable<Entity["proj"]>): boolean {
+  if (p.kind === "bomb") return false;
+  const v = g.get(vdata(g).drive);
+  if (!v || !v.alive || v.gone) return false;
+  if (p.hits.includes(v.id)) return true;
+  const half = Math.max(v.w, v.h) / 2;
+  if (Math.abs(v.x - s.x) > half + p.r || Math.abs(v.y - s.y) > half + p.r) return true;
+  p.hits.push(v.id);
+  damageVehicle(g, v, p.dmg, p.owner);
+  if (p.kind !== "orbit") g.remove(s);
+  return true;
+}
+
 /** Player shots hit vehicles (not the one the player is in) and pedestrians. */
 export function shotsHitVehicles(g: Game): void {
   const list = g.d.state.entities as Entity[];

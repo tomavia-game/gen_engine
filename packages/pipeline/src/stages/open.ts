@@ -26,12 +26,13 @@ import { idPlan } from "./design";
 import { timed, type Run } from "./context";
 
 /**
- * Open worlds are generated once the engine can play them (W1 enables the
- * top_open layout), or before that when PIPELINE_OPEN_WORLD=1 (development,
- * smoke runs). Until then an open-world request becomes a regional top-view
- * adventure, so nothing ships that the player cannot run.
+ * Open worlds are generated when the engine can play them (the top_open layout
+ * is enabled, which it is), or when PIPELINE_OPEN_WORLD=1 forces them on.
+ * PIPELINE_OPEN_WORLD=0 switches them off (an operational kill switch): an
+ * open-world request then becomes a regional top-view adventure.
  */
 export function openWorldsEnabled(env: Record<string, string | undefined>): boolean {
+  if (env.PIPELINE_OPEN_WORLD === "0") return false;
   return env.PIPELINE_OPEN_WORLD === "1" || (available(LAYOUTS, "top") as string[]).includes("top_open");
 }
 

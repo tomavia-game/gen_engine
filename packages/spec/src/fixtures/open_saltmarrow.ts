@@ -116,7 +116,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       look: { tags: "wiry arms dealer in a leather vest behind a counter of guns" },
       bible: { personality: "Cheerful salesman with no questions asked.", voice: "Fast patter, every gun is 'a beauty'.", wants: "Repeat customers who stay alive." },
       dialogue: "dix_talk",
-      shop: [{ item: "pistol_item", price: 60 }, { item: "pistol_ammo", price: 20 }, { item: "shotgun_item", price: 150 }, { item: "shells", price: 20 }, { item: "smg_item", price: 400 }, { item: "smg_ammo", price: 20 }, { item: "bat_item", price: 25 }],
+      shop: [{ item: "pistol_item", price: 60 }, { item: "pistol_ammo", price: 20 }, { item: "shotgun_item", price: 150 }, { item: "shells", price: 20 }, { item: "smg_item", price: 400 }, { item: "smg_ammo", price: 20 }, { item: "bat_item", price: 20 }],
       region: "old_quarter",
       at: "dix_armory",
     },

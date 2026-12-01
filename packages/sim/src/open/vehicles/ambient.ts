@@ -11,7 +11,7 @@
 import { AMBIENT, districtAt, type DistrictInfo, type GameSpec, type Vehicle } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
-import { isPinned, onScreen, ringPoint, room, spawnOk } from "../core";
+import { isPinned, onScreen, reach, ringPoint, room, spawnOk } from "../core";
 import { joinTraffic } from "./ai";
 import { vdata } from "./data";
 import { boxBlocked } from "./drive";
@@ -33,7 +33,7 @@ export function tickAmbientLife(g: Game): void {
   if (--d.ambT > 0) return;
   d.ambT = AMBIENT.every;
   const p = g.player;
-  const D2 = AMBIENT.despawn * AMBIENT.despawn;
+  const D2 = reach(g, AMBIENT.despawn) ** 2;
   let cars = 0;
   let peds = 0;
   for (const e of g.d.state.entities as Entity[]) {
@@ -117,7 +117,7 @@ export function roadSpawnPoint(
 function spawnCar(g: Game): boolean {
   const water = g.rand() < 0.25;
   const kinds: EdgeKind[] = water ? ["water"] : ["street", "avenue"];
-  const sp = roadSpawnPoint(g, AMBIENT.ringMin, AMBIENT.ringMax, kinds, 2);
+  const sp = roadSpawnPoint(g, reach(g, AMBIENT.ringMin), reach(g, AMBIENT.ringMax), kinds, 2);
   if (!sp) return false;
   const dist = district(g, sp.x, sp.y);
   if (!dist || dist.traffic <= 0) return false;
@@ -146,7 +146,7 @@ function spawnCar(g: Game): boolean {
 function spawnPedestrian(g: Game): boolean {
   const net = roadNet(g);
   if (!net) return false;
-  const pt = ringPoint(g, AMBIENT.ringMin, AMBIENT.ringMax);
+  const pt = ringPoint(g, reach(g, AMBIENT.ringMin), reach(g, AMBIENT.ringMax));
   const ep = nearestEdge(net, pt.x, pt.y, 10, ["street", "avenue", "path"]);
   if (!ep) return false;
   const e = ep.edge;

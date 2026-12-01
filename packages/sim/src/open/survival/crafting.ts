@@ -78,8 +78,12 @@ export interface RecipeStatus {
   why: string;
 }
 
-/** What crafting a recipe needs right now, and what is missing. */
-export function recipeStatus(g: Game, id: string, near?: Set<string>): RecipeStatus | null {
+/**
+ * What crafting a recipe needs right now, and what is missing. `explain` false skips the
+ * plain reason (`why` stays ""): the per-tick recipe views do not show it, and composing
+ * it (names, plurals, the nearest station) is most of the cost.
+ */
+export function recipeStatus(g: Game, id: string, near?: Set<string>, explain = true): RecipeStatus | null {
   const r = findRecipe(g, id);
   if (!r) return null;
   const inv = g.d.state.player.inventory;
@@ -91,7 +95,8 @@ export function recipeStatus(g: Game, id: string, near?: Set<string>): RecipeSta
   const known = recipeKnown(g, r);
   const isNear = !r.station || (near ?? stationsNear(g)).has(r.station);
   let why = "";
-  if (!known) why = `You have not learned to make ${plural(itemName(g, r.item))} yet.`;
+  if (!explain) why = "";
+  else if (!known) why = `You have not learned to make ${plural(itemName(g, r.item))} yet.`;
   else if (missing.length) why = `You need ${listOf(missing.map((m) => `${m.n} more ${m.n === 1 ? itemName(g, m.item) : plural(itemName(g, m.item))}`))}.`;
   else if (!isNear) why = stationWhy(g, r.station);
   return { id: r.id, item: r.item, n: r.n, known, can: known && !missing.length && isNear, missing, station: r.station, near: isNear, why };
@@ -144,7 +149,7 @@ export function recipeViews(g: Game, out: RecipeView[]): RecipeView[] {
   let n = 0;
   for (const r of g.spec.recipes ?? []) {
     if (!recipeKnown(g, r)) continue;
-    const st = recipeStatus(g, r.id, near)!;
+    const st = recipeStatus(g, r.id, near, false)!;
     const v = (out[n++] ??= { id: "", item: "", n: 0, can: false, station: "", near: false });
     v.id = r.id;
     v.item = r.item;
@@ -160,5 +165,5 @@ export function recipeViews(g: Game, out: RecipeView[]): RecipeView[] {
 /** The first known recipe the player could craft right now, for the crafting hint. */
 export function anyCraftable(g: Game): Recipe | undefined {
   const near = stationsNear(g, scache(g).near);
-  return (g.spec.recipes ?? []).find((r) => recipeKnown(g, r) && recipeStatus(g, r.id, near)!.can);
+  return (g.spec.recipes ?? []).find((r) => recipeKnown(g, r) && recipeStatus(g, r.id, near, false)!.can);
 }
