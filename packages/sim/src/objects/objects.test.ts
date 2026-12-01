@@ -390,7 +390,8 @@ describe("gates", () => {
   it("each gate kind opens on its condition", () => {
     const x = topWith([]);
     const open = (kind: string, ref: string, n = 1) => gateOpen(x, { kind, ref, n });
-    expect(Object.keys(GATE_IMPLS).length).toBe(7);
+    // The seven core gates plus the open-world tool (S4) and vehicle (S2) gates.
+    expect(Object.keys(GATE_IMPLS).length).toBe(9);
     expect(open("key", "cellar_key")).toBe(false);
     giveItem(x, "cellar_key", 1);
     expect(open("key", "cellar_key")).toBe(true);

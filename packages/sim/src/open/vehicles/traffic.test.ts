@@ -74,11 +74,11 @@ describe("ambient traffic", () => {
 
   it("stops behind a parked car instead of hitting it, honks, then goes round it", () => {
     const g = vehicleGame(cityVehicleSpec());
-    const parked = spawnVehicle(g, "courier_van", 90, ROAD_Y + 1, { dir: 0, owned: true })!;
-    const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1, { dir: 0, crew: ["ped:office_worker"] })!;
+    const parked = spawnVehicle(g, "courier_van", 86, ROAD_Y + 1, { dir: 0, owned: true })!;
+    const v = spawnVehicle(g, "sedan", 70, ROAD_Y + 1, { dir: 0, crew: ["ped:office_worker"] })!;
     joinTraffic(g, v);
-    g.player.x = 75;
-    g.player.y = ROAD_Y - 3;
+    g.player.x = 80;
+    g.player.y = ROAD_Y - 4;
     const ev: SimEvent[] = [];
     let minGap = Infinity;
     hold(g, 12, 0, 0, 0, () => {

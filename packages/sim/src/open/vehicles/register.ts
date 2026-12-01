@@ -10,13 +10,21 @@ import { ABILITY_IMPLS } from "../../player/abilities";
 import { VEHICLE_KIND_IMPLS } from "../impls";
 import { registerOpenSystem } from "../systems";
 import { registerSpawnKind } from "../core";
+import { freeBox } from "./api";
+import { boxBlocked } from "./drive";
 import { makeVehicle } from "./entity";
+import { vehicleStats } from "./stats";
 import { VEHICLE_KINDS_IMPL } from "./kinds";
 import { VEHICLE_ABILITIES, VEHICLE_ACTIONS, VEHICLE_CONDS, VEHICLE_GATES, VEHICLE_ITEMS, VEHICLE_TRIGGERS } from "./logic";
 import { vehicleSystem } from "./system";
 
 registerOpenSystem(vehicleSystem);
-registerSpawnKind("vehicle", (g, sp) => makeVehicle(g, sp.ref, sp.x, sp.y, { dir: sp.props?.dir ?? 0, owned: !!sp.props?.owned }));
+registerSpawnKind("vehicle", (g, sp) => {
+  // A collider that touches something it cannot sit on (a boat moored by a pier) moves to the nearest free spot.
+  const st = vehicleStats(g.spec, sp.ref);
+  const at = st && boxBlocked(g, st, sp.x, sp.y) ? freeBox(g, g.area, st, sp.x, sp.y, 4) : null;
+  return makeVehicle(g, sp.ref, at?.x ?? sp.x, at?.y ?? sp.y, { dir: sp.props?.dir ?? 0, owned: !!sp.props?.owned });
+});
 Object.assign(VEHICLE_KIND_IMPLS, VEHICLE_KINDS_IMPL);
 Object.assign(TRIGGER_IMPLS, VEHICLE_TRIGGERS);
 Object.assign(COND_IMPLS, VEHICLE_CONDS);

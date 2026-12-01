@@ -48,9 +48,6 @@ export const vehicleSystem: OpenSystem = {
     const d = vdata(g);
     migrateVehicles(d);
     const p = g.player;
-    // A fresh area's spatial hash is empty until the first tick rebuilds it, and its empty
-    // lists are not terminated: index what is live now so placing vehicles can query it.
-    g.spatial.rebuild(g.d.state.entities as Entity[]);
     // An area change (a door taken while driving) leaves the vehicle behind: the player is on foot.
     if (!fromSave || !playerVehicle(g)) {
       if (d.drive || p.flags & Flag.Driving) exitVehicle(g, true);
@@ -74,6 +71,18 @@ export const vehicleSystem: OpenSystem = {
   prePlayer(g) {
     if (!g.area.open) return false;
     return playerVehicleTick(g);
+  },
+
+  /** Vehicles and pedestrians stay live out to the ambient despawn ring (pinned and driven ones anywhere). */
+  active(g, e) {
+    if (e.kind !== "vehicle" && e.kind !== "ped") return false;
+    if (e.ai.owPin || e.ai.drv === "player" || (e.ai.wreckT ?? -1) >= 0) return true;
+    // AI drivers with somewhere to go (pursuers, routes, flight) drive whatever the distance.
+    const m = e.ai.c?.m;
+    if (e.ai.drv === "ai" && m && m !== "park" && m !== "traffic") return true;
+    const p = g.player;
+    const R = AMBIENT.despawn;
+    return (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= R * R;
   },
 
   entity(g, e) {
