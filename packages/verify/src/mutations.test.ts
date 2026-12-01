@@ -708,7 +708,9 @@ describe("mutation suite", () => {
     // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
     // World-stage codes are exercised in dynamic/world.test.ts.
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
-      ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance."))]);
+      ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
+      // Open-world codes and the content limits are exercised by open/mutations.test.ts on the open fixtures.
+      ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k === "text.limit")]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
     const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));

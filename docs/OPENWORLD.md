@@ -529,8 +529,9 @@ phase 1 W1 ─┬─ S1 ─┬─ S2 ─┬─ S3 ─┐                       A
 |---|---|
 | Contracts and fixtures | done on `openworld-arch` |
 | S1 | core done on `openworld-s1` (`packages/sim/src/open/core`): streaming with a hard cap, districts, clock and sleep, ambient enemies, map and markers, respawn and death cost, save points, injection. Tested on a hand-built world (`openTestWorld`); to re-check on W1's worlds. `safehouse` and `bed` implemented but disabled until their art exists. Hooks for S2 to S5 in `packages/sim/ARCHITECTURE.md`, "Open-world core" |
+| V1 | done on `openworld-v1`: `open.*` codes and `text.limit`, open reference sites, solver (tools, mining, crafting, missions, money, rep, vehicles), mission plan for V2 (`missionPlan`), supply estimate (`supplyEstimate`); both fixtures pass statically with the open vocabulary enabled. See `packages/verify/README.md` |
 | M1 | done on `openworld-m1`: intake detection and refusals, the prompt hook and `mature-themes` skill, the content review, job confirmation and record fields, the checkbox, content notice and gallery tag. Image refusals fall back to the library (no softer retry; see docs/PIPELINE.md "Mature content"). Spec: `MatureInfo.confirmedAt` |
-| W1, S2, S3, S4, S5, V1, V2, R1, R2, U1, P1, A1 | not started |
+| W1, S2, S3, S4, S5, V2, R1, R2, U1, P1, A1 | not started |
 
 ## Risks and what to cut
 
