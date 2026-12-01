@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-01T10:33:45.999Z",
+ "generatedAt": "2026-12-01T10:37:21.000Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -108926,6 +108926,1169 @@
    "tile": "xy"
   },
   {
+   "id": "tex_blk_ashstone",
+   "kind": "texture",
+   "name": "Ashstone Block",
+   "tags": [
+    "ashstone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "seal",
+    "rock",
+    "obsidian",
+    "red",
+    "black",
+    "glassy",
+    "volcanic",
+    "faint"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: black glassy volcanic ashstone with faint red glints.",
+   "biomes": [],
+   "file": "texture/tex_blk_ashstone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 357,
+   "hueShare": 0.098,
+   "colors": [
+    "#292427",
+    "#564748",
+    "#562a28",
+    "#0c0c0d",
+    "#786566"
+   ],
+   "roles": [
+    "block",
+    "seal",
+    "rock",
+    "ashstone",
+    "obsidian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_ashstone#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_brick",
+   "kind": "texture",
+   "name": "Brick Block",
+   "tags": [
+    "brick",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "red",
+    "pale",
+    "clay",
+    "bricks",
+    "running",
+    "bond"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: red clay bricks in a running bond with pale mortar.",
+   "biomes": [],
+   "file": "texture/tex_blk_brick.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 1,
+   "colors": [
+    "#d6593a",
+    "#cb9578",
+    "#eab995",
+    "#a84735",
+    "#e67955"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "brick"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_brick#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_clay",
+   "kind": "texture",
+   "name": "Clay Block",
+   "tags": [
+    "clay",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "soil",
+    "orange",
+    "brown",
+    "smooth",
+    "faint"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: smooth orange-brown clay with faint cracks.",
+   "biomes": [],
+   "file": "texture/tex_blk_clay.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 1,
+   "colors": [
+    "#db7433",
+    "#b85b27",
+    "#e69657",
+    "#8c4823",
+    "#fbb571"
+   ],
+   "roles": [
+    "block",
+    "soil",
+    "clay"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_clay#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_coal_ore",
+   "kind": "texture",
+   "name": "Coal Ore Block",
+   "tags": [
+    "coal",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "stone",
+    "black",
+    "grey",
+    "lumps"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone with black coal lumps.",
+   "biomes": [],
+   "file": "texture/tex_blk_coal_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#6a6765",
+    "#88827c",
+    "#484747",
+    "#a39c94",
+    "#2a2a2a"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "coal",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_coal_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_cobblestone",
+   "kind": "texture",
+   "name": "Cobblestone Block",
+   "tags": [
+    "cobblestone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "stone",
+    "grey",
+    "rounded",
+    "cobblestones",
+    "set",
+    "mortar"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: rounded grey cobblestones set in mortar.",
+   "biomes": [],
+   "file": "texture/tex_blk_cobblestone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.069,
+   "colors": [
+    "#8a8685",
+    "#a9a29c",
+    "#6a6867",
+    "#c4bcb3",
+    "#4c4a49"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "cobblestone",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_cobblestone#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_copper_ore",
+   "kind": "texture",
+   "name": "Copper Ore Block",
+   "tags": [
+    "copper",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "stone",
+    "orange",
+    "green",
+    "grey"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone with green and orange copper flecks.",
+   "biomes": [],
+   "file": "texture/tex_blk_copper_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.133,
+   "colors": [
+    "#787569",
+    "#999487",
+    "#5b5b55",
+    "#b9b4a6",
+    "#a67a57"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "copper",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_copper_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_crystal_ore",
+   "kind": "texture",
+   "name": "Crystal Ore Block",
+   "tags": [
+    "crystal",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "gem",
+    "blue",
+    "grey",
+    "pale",
+    "stone",
+    "clusters"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone with clusters of pale blue crystals.",
+   "biomes": [],
+   "file": "texture/tex_blk_crystal_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 212,
+   "hueShare": 0.091,
+   "colors": [
+    "#969699",
+    "#787b84",
+    "#b7b6b5",
+    "#575b67",
+    "#88a7c6"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "crystal",
+    "gem"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_crystal_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_dirt",
+   "kind": "texture",
+   "name": "Dirt Block",
+   "tags": [
+    "dirt",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "soil",
+    "brown",
+    "loose",
+    "tiny",
+    "pebbles"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: loose brown dirt with tiny pebbles.",
+   "biomes": [],
+   "file": "texture/tex_blk_dirt.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#885835",
+    "#aa7347",
+    "#643e25",
+    "#c89667",
+    "#8c7463"
+   ],
+   "roles": [
+    "block",
+    "soil",
+    "dirt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_dirt#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_glass",
+   "kind": "texture",
+   "name": "Glass Block",
+   "tags": [
+    "glass",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "window",
+    "green",
+    "blue",
+    "white",
+    "pale",
+    "panes"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: pale blue-green glass panes in thin frames with soft white glints.",
+   "biomes": [],
+   "file": "texture/tex_blk_glass.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 166,
+   "hueShare": 0.795,
+   "colors": [
+    "#88c5b8",
+    "#b5dac8",
+    "#678778",
+    "#89a798",
+    "#f5f5e9"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "glass",
+    "window"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_glass#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_gold_ore",
+   "kind": "texture",
+   "name": "Gold Ore Block",
+   "tags": [
+    "gold",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "stone",
+    "grey",
+    "shiny",
+    "nuggets"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone with shiny gold nuggets.",
+   "biomes": [],
+   "file": "texture/tex_blk_gold_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.493,
+   "colors": [
+    "#867769",
+    "#a59888",
+    "#675c54",
+    "#a78858",
+    "#c5b8a7"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "gold",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_gold_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_iron_ore",
+   "kind": "texture",
+   "name": "Iron Ore Block",
+   "tags": [
+    "iron",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "stone",
+    "red",
+    "grey",
+    "dark",
+    "rust"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: dark grey stone with rust-red iron veins.",
+   "biomes": [],
+   "file": "texture/tex_blk_iron_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.54,
+   "colors": [
+    "#564a45",
+    "#76645b",
+    "#362d2a",
+    "#844b37",
+    "#968378"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "iron",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_iron_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_iron_plate",
+   "kind": "texture",
+   "name": "Iron Plate Block",
+   "tags": [
+    "iron",
+    "plate",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "metal",
+    "grey",
+    "riveted",
+    "plates"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: riveted grey iron plates.",
+   "biomes": [],
+   "file": "texture/tex_blk_iron_plate.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.003,
+   "colors": [
+    "#76787a",
+    "#969695",
+    "#575858",
+    "#38393b",
+    "#b8b7b6"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "iron",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_iron_plate#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_log_bark",
+   "kind": "texture",
+   "name": "Log Bark Block",
+   "tags": [
+    "log",
+    "bark",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "wood",
+    "brown",
+    "rough",
+    "tree",
+    "deep"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: rough brown tree bark with deep grooves.",
+   "biomes": [],
+   "file": "texture/tex_blk_log_bark.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#875737",
+    "#5a3923",
+    "#a9724c",
+    "#c38c64",
+    "#341e11"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "wood",
+    "log",
+    "bark"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_log_bark#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_mossy_stone",
+   "kind": "texture",
+   "name": "Mossy Stone Block",
+   "tags": [
+    "mossy",
+    "stone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "rock",
+    "moss",
+    "green",
+    "grey",
+    "covered",
+    "soft"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone covered in soft green moss.",
+   "biomes": [],
+   "file": "texture/tex_blk_mossy_stone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 66,
+   "hueShare": 0.639,
+   "colors": [
+    "#898777",
+    "#676848",
+    "#899548",
+    "#a9a594",
+    "#484b37"
+   ],
+   "roles": [
+    "block",
+    "rock",
+    "stone",
+    "moss"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_mossy_stone#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_planks",
+   "kind": "texture",
+   "name": "Planks Block",
+   "tags": [
+    "planks",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "wood",
+    "wooden",
+    "laid",
+    "side"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: wooden planks laid side by side with nail heads.",
+   "biomes": [],
+   "file": "texture/tex_blk_planks.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.996,
+   "colors": [
+    "#b97547",
+    "#885639",
+    "#d89457",
+    "#593829",
+    "#847c76"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "wood",
+    "planks"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_planks#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_root_seal_stone",
+   "kind": "texture",
+   "name": "Root Seal Stone Block",
+   "tags": [
+    "root",
+    "seal",
+    "stone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "rock",
+    "roots",
+    "ancient",
+    "grey",
+    "carved",
+    "blocks",
+    "laced"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey carved stone blocks laced with thick old roots.",
+   "biomes": [],
+   "file": "texture/tex_blk_root_seal_stone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 44,
+   "hueShare": 0.909,
+   "colors": [
+    "#776847",
+    "#958769",
+    "#564b35",
+    "#b5a688",
+    "#94893a"
+   ],
+   "roles": [
+    "block",
+    "seal",
+    "rock",
+    "roots",
+    "ancient"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_root_seal_stone#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_sand",
+   "kind": "texture",
+   "name": "Sand Block",
+   "tags": [
+    "sand",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "soil",
+    "gold",
+    "pale",
+    "fine",
+    "golden",
+    "soft"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: fine pale golden sand with soft ripples.",
+   "biomes": [],
+   "file": "texture/tex_blk_sand.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 38,
+   "hueShare": 1,
+   "colors": [
+    "#f6c877",
+    "#daa75a",
+    "#fde3a7",
+    "#b98949",
+    "#c6ac84"
+   ],
+   "roles": [
+    "block",
+    "soil",
+    "sand"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_sand#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_snow",
+   "kind": "texture",
+   "name": "Snow Block",
+   "tags": [
+    "snow",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "soil",
+    "blue",
+    "white",
+    "packed",
+    "soft"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: packed white snow with soft blue shadows.",
+   "biomes": [],
+   "file": "texture/tex_blk_snow.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 215,
+   "hueShare": 0.024,
+   "colors": [
+    "#e8ebf2",
+    "#b8cbe7",
+    "#93afd8"
+   ],
+   "roles": [
+    "block",
+    "soil",
+    "snow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_snow#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_stone",
+   "kind": "texture",
+   "name": "Stone Block",
+   "tags": [
+    "stone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "rock",
+    "grey",
+    "solid",
+    "fine",
+    "cracks"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: solid grey stone with fine cracks.",
+   "biomes": [],
+   "file": "texture/tex_blk_stone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#878585",
+    "#69686a",
+    "#a19d9a",
+    "#4a494c",
+    "#c3bdb6"
+   ],
+   "roles": [
+    "block",
+    "rock",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_stone#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_blk_sunstone_ore",
+   "kind": "texture",
+   "name": "Sunstone Ore Block",
+   "tags": [
+    "sunstone",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "glowing",
+    "basalt",
+    "orange",
+    "black",
+    "crystal"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: black basalt with glowing orange crystal veins.",
+   "biomes": [],
+   "file": "texture/tex_blk_sunstone_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 15,
+   "hueShare": 0.669,
+   "colors": [
+    "#463937",
+    "#67534a",
+    "#874628",
+    "#b75726",
+    "#241e1d"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "block",
+    "ore",
+    "sunstone",
+    "glowing",
+    "basalt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_sunstone_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  },
+  {
    "id": "tex_candyland_floor",
    "kind": "texture",
    "name": "Candyland Floor",
@@ -109645,6 +110808,67 @@
    "tile": "xy"
   },
   {
+   "id": "tex_city_facade",
+   "kind": "texture",
+   "name": "City Facade",
+   "tags": [
+    "city",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "red",
+    "white",
+    "brick",
+    "townhouse",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for city: a red brick townhouse wall: one storey with two tall white-framed windows and a stone ledge along the bottom.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.745,
+   "colors": [
+    "#c77559",
+    "#dbcab5",
+    "#c8a688",
+    "#677677",
+    "#996955"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "city_tex_facade#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
    "id": "tex_city_floor",
    "kind": "texture",
    "name": "City Floor",
@@ -109765,6 +110989,63 @@
    "tile": "xy"
   },
   {
+   "id": "tex_city_marking",
+   "kind": "texture",
+   "name": "City Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "city",
+    "white",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for city roads, tiles along the road: a single row of evenly spaced short worn white painted dashes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_marking.webp",
+   "w": 1024,
+   "h": 22,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 22,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.389,
+   "colors": [
+    "#ece5d8",
+    "#452c17",
+    "#b3aa9b",
+    "#634b35",
+    "#cbc4b7"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_marking#0",
+    "batch": "ow_textures"
+   },
+   "tile": "x"
+  },
+  {
    "id": "tex_city_path",
    "kind": "texture",
    "name": "City Path",
@@ -109819,6 +111100,175 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "city_tex_path#0",
     "batch": "biome:city"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_city_road",
+   "kind": "texture",
+   "name": "City Road",
+   "tags": [
+    "city",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "cobblestone",
+    "rounded",
+    "top view"
+   ],
+   "desc": "Seamless road texture for city: grey cobblestone street of small rounded stones.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 58,
+   "hueShare": 0.012,
+   "colors": [
+    "#888888",
+    "#696967",
+    "#a6a6a5",
+    "#4a4a49",
+    "#c7c6c4"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "city_tex_road#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_city_roof",
+   "kind": "texture",
+   "name": "City Roof",
+   "tags": [
+    "city",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "red",
+    "clay",
+    "tiles",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for city: red clay roof tiles in neat rows.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 1,
+   "colors": [
+    "#d95534",
+    "#a73c27",
+    "#68281b",
+    "#f37746",
+    "#3d1c15"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "city_tex_roof#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_city_sidewalk",
+   "kind": "texture",
+   "name": "City Sidewalk",
+   "tags": [
+    "city",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "pale",
+    "square",
+    "flagstone",
+    "pavement",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for city: pale square flagstone pavement.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.752,
+   "colors": [
+    "#d8c6a7",
+    "#b8ab96",
+    "#988868",
+    "#b4a869",
+    "#7a7748"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "city_tex_sidewalk#0",
+    "batch": "ow_textures"
    },
    "tile": "xy"
   },
@@ -110608,6 +112058,295 @@
    "tile": "xy"
   },
   {
+   "id": "tex_downtown_facade",
+   "kind": "texture",
+   "name": "Downtown Facade",
+   "tags": [
+    "downtown",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "blue",
+    "pale",
+    "modern",
+    "office",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for downtown: a modern office building wall: one storey of two tall blue-tinted glass windows between pale concrete columns, with a thin concrete ledge along the bottom.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 201,
+   "hueShare": 0.562,
+   "colors": [
+    "#cbc3b9",
+    "#6b93ab",
+    "#969999",
+    "#697a87",
+    "#96b3bc"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_facade#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_downtown_marking",
+   "kind": "texture",
+   "name": "Downtown Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "downtown",
+    "white",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for downtown roads, tiles along the road: a single row of evenly spaced short white painted road dashes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_marking.webp",
+   "w": 1024,
+   "h": 19,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 19,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.41,
+   "colors": [
+    "#f9f5ea",
+    "#c8c5bb",
+    "#543c28",
+    "#695748",
+    "#b5a89a"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_marking#0",
+    "batch": "ow_textures"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "tex_downtown_road",
+   "kind": "texture",
+   "name": "Downtown Road",
+   "tags": [
+    "downtown",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "dark",
+    "smooth",
+    "asphalt",
+    "top view"
+   ],
+   "desc": "Seamless road texture for downtown: smooth dark grey asphalt with a fine grain and faint tyre wear.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0,
+   "colors": [
+    "#48484a",
+    "#686664",
+    "#88827c",
+    "#2d2e31",
+    "#a39c94"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_road#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_downtown_roof",
+   "kind": "texture",
+   "name": "Downtown Roof",
+   "tags": [
+    "downtown",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "flat",
+    "gravel",
+    "rooftop",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for downtown: a flat grey gravel rooftop with fine pebbles.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.001,
+   "colors": [
+    "#787778",
+    "#999695",
+    "#58575a",
+    "#b7b2ac",
+    "#3c3d43"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_roof#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_downtown_sidewalk",
+   "kind": "texture",
+   "name": "Downtown Sidewalk",
+   "tags": [
+    "downtown",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "light",
+    "square",
+    "concrete",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for downtown: light grey square concrete paving slabs with thin joints.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 54,
+   "hueShare": 0.03,
+   "colors": [
+    "#c4bcb5",
+    "#a9a39b",
+    "#8a8478",
+    "#e3dbd4",
+    "#6c6964"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_sidewalk#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
    "id": "tex_dungeon_floor",
    "kind": "texture",
    "name": "Dungeon Floor",
@@ -110838,6 +112577,412 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "dungeon_tex_wall#1",
     "batch": "biome:dungeon"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_facade_brick_apartments",
+   "kind": "texture",
+   "name": "Brick Apartments Facade",
+   "tags": [
+    "brick",
+    "apartments",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "downtown",
+    "city",
+    "wall",
+    "building",
+    "residential",
+    "brown",
+    "apartment",
+    "front view"
+   ],
+   "desc": "Seamless facade texture: a brown brick apartment wall: one storey with two windows with small balconies and a stone ledge along the bottom.",
+   "biomes": [
+    "downtown",
+    "city"
+   ],
+   "file": "texture/tex_facade_brick_apartments.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.9,
+   "colors": [
+    "#a76649",
+    "#c89975",
+    "#784b37",
+    "#686b74",
+    "#47392b"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "apartments",
+    "brick",
+    "residential"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_brick_apartments#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_facade_glass_office",
+   "kind": "texture",
+   "name": "Glass Office Facade",
+   "tags": [
+    "glass",
+    "office",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "downtown",
+    "wall",
+    "building",
+    "modern",
+    "teal",
+    "tower",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for downtown: a glass office tower wall: one storey of wide teal glass panels in thin steel frames with a steel ledge along the bottom.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_facade_glass_office.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 177,
+   "hueShare": 0.961,
+   "colors": [
+    "#55aca7",
+    "#76c3b9",
+    "#37898b",
+    "#94a9ac",
+    "#286b74"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "office",
+    "glass",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_glass_office#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_facade_shop_fronts",
+   "kind": "texture",
+   "name": "Shop Fronts Facade",
+   "tags": [
+    "shop",
+    "fronts",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "city",
+    "downtown",
+    "wall",
+    "building",
+    "shops",
+    "awning",
+    "commercial",
+    "row",
+    "display"
+   ],
+   "desc": "Seamless facade texture: a row of two small shop fronts: big display windows under striped awnings, no lettering, a step along the bottom.",
+   "biomes": [
+    "city",
+    "downtown"
+   ],
+   "file": "texture/tex_facade_shop_fronts.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.659,
+   "colors": [
+    "#877868",
+    "#c6a88a",
+    "#dbc4a5",
+    "#b77968",
+    "#8a9497"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "shops",
+    "awning",
+    "commercial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_shop_fronts#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_facade_stucco_house",
+   "kind": "texture",
+   "name": "Stucco House Facade",
+   "tags": [
+    "stucco",
+    "house",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "suburbs",
+    "beach",
+    "desert",
+    "wall",
+    "building",
+    "residential",
+    "warm",
+    "cream",
+    "front view"
+   ],
+   "desc": "Seamless facade texture: a warm cream stucco house wall: one storey with two arched windows with terracotta sills and a plinth along the bottom.",
+   "biomes": [
+    "suburbs",
+    "beach",
+    "desert"
+   ],
+   "file": "texture/tex_facade_stucco_house.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.922,
+   "colors": [
+    "#eaca99",
+    "#d7a977",
+    "#b98758",
+    "#868978",
+    "#aaa575"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "stucco",
+    "house",
+    "residential"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_stucco_house#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_facade_timber_frame",
+   "kind": "texture",
+   "name": "Timber Frame Facade",
+   "tags": [
+    "timber",
+    "frame",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "village",
+    "castle",
+    "farm",
+    "wall",
+    "building",
+    "fantasy",
+    "medieval",
+    "dark",
+    "framed"
+   ],
+   "desc": "Seamless facade texture: a timber-framed cottage wall: dark wooden beams over cream plaster, one storey with two small leaded windows.",
+   "biomes": [
+    "village",
+    "castle",
+    "farm"
+   ],
+   "file": "texture/tex_facade_timber_frame.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.712,
+   "colors": [
+    "#786659",
+    "#c9baa4",
+    "#a99985",
+    "#878577",
+    "#544e4b"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "timber",
+    "fantasy",
+    "medieval"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_timber_frame#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_facade_warehouse_metal",
+   "kind": "texture",
+   "name": "Warehouse Metal Facade",
+   "tags": [
+    "warehouse",
+    "metal",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "harbor",
+    "factory",
+    "wall",
+    "building",
+    "industrial",
+    "green",
+    "grey",
+    "corrugated",
+    "front view"
+   ],
+   "desc": "Seamless facade texture: a grey-green corrugated metal warehouse wall: one storey with a high strip of small windows and a concrete plinth along the bottom.",
+   "biomes": [
+    "harbor",
+    "factory"
+   ],
+   "file": "texture/tex_facade_warehouse_metal.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 46,
+   "hueShare": 0.031,
+   "colors": [
+    "#858a79",
+    "#5b6458",
+    "#a6a796",
+    "#363b35",
+    "#c4bba7"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "warehouse",
+    "industrial",
+    "metal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_warehouse_metal#0",
+    "batch": "ow_textures"
    },
    "tile": "xy"
   },
@@ -111564,6 +113709,294 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "forest_tex_wall#0",
     "batch": "biome:forest"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_harbor_facade",
+   "kind": "texture",
+   "name": "Harbor Facade",
+   "tags": [
+    "harbor",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "red",
+    "rusty",
+    "corrugated",
+    "metal",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for harbor: a rusty red corrugated metal warehouse wall: one storey with one small square window and a steel ledge along the bottom.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 0.929,
+   "colors": [
+    "#a83928",
+    "#c9543a",
+    "#575758",
+    "#975747",
+    "#793627"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_facade#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_harbor_marking",
+   "kind": "texture",
+   "name": "Harbor Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "harbor",
+    "yellow",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for harbor roads, tiles along the road: a single row of evenly spaced short faded yellow painted road dashes.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_marking.webp",
+   "w": 1024,
+   "h": 17,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 17,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.998,
+   "colors": [
+    "#56391a",
+    "#c8a64b",
+    "#e5c668",
+    "#76572a",
+    "#aa8a45"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "harbor_marking#0",
+    "batch": "ow_textures"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "tex_harbor_road",
+   "kind": "texture",
+   "name": "Harbor Road",
+   "tags": [
+    "harbor",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "dark",
+    "patched",
+    "asphalt",
+    "faint",
+    "top view"
+   ],
+   "desc": "Seamless road texture for harbor: patched dark asphalt with faint oil stains.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.003,
+   "colors": [
+    "#484648",
+    "#696563",
+    "#2a2a2b",
+    "#8b827b",
+    "#a69c92"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_road#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_harbor_roof",
+   "kind": "texture",
+   "name": "Harbor Roof",
+   "tags": [
+    "harbor",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "corrugated",
+    "metal",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for harbor: grey corrugated metal roof sheets in rows.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.011,
+   "colors": [
+    "#85878a",
+    "#a5a7a9",
+    "#65686b",
+    "#46494a",
+    "#c5c5c4"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_roof#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_harbor_sidewalk",
+   "kind": "texture",
+   "name": "Harbor Sidewalk",
+   "tags": [
+    "harbor",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "weathered",
+    "concrete",
+    "quay",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for harbor: weathered grey concrete quay slabs with rusty iron edges.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.371,
+   "colors": [
+    "#a69989",
+    "#867969",
+    "#c5b7a5",
+    "#675748",
+    "#966946"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_sidewalk#0",
+    "batch": "ow_textures"
    },
    "tile": "xy"
   },
@@ -113013,6 +115446,286 @@
    "tile": "xy"
   },
   {
+   "id": "tex_road_cobbled_lane",
+   "kind": "texture",
+   "name": "Cobbled Lane",
+   "tags": [
+    "cobbled",
+    "lane",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "village",
+    "castle",
+    "ruins",
+    "temple",
+    "haunted",
+    "cobbles",
+    "natural",
+    "fantasy",
+    "grey"
+   ],
+   "desc": "Seamless road texture: a lane of uneven grey and brown cobbles.",
+   "biomes": [
+    "village",
+    "castle",
+    "ruins",
+    "temple",
+    "haunted"
+   ],
+   "file": "texture/tex_road_cobbled_lane.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.687,
+   "colors": [
+    "#877969",
+    "#a79886",
+    "#685a47",
+    "#c5b7a6",
+    "#83783c"
+   ],
+   "roles": [
+    "road",
+    "terrain",
+    "cobbles",
+    "natural",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_road_cobbled_lane#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_road_dirt_road",
+   "kind": "texture",
+   "name": "Dirt Road",
+   "tags": [
+    "dirt",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "forest",
+    "meadow",
+    "farm",
+    "autumn woods",
+    "jungle",
+    "swamp",
+    "village",
+    "desert",
+    "beach",
+    "natural"
+   ],
+   "desc": "Seamless road texture: a packed brown dirt road with two faint wheel ruts and small pebbles.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "farm",
+    "autumn_woods",
+    "jungle",
+    "swamp",
+    "village",
+    "desert",
+    "beach"
+   ],
+   "file": "texture/tex_road_dirt_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.997,
+   "colors": [
+    "#996639",
+    "#bb824b",
+    "#764d2b",
+    "#d6a876",
+    "#e6c299"
+   ],
+   "roles": [
+    "road",
+    "terrain",
+    "dirt",
+    "natural",
+    "rural"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_road_dirt_road#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_road_gravel_track",
+   "kind": "texture",
+   "name": "Gravel Track",
+   "tags": [
+    "gravel",
+    "track",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "mountain",
+    "snow",
+    "cave",
+    "volcano",
+    "crystal cave",
+    "desert",
+    "natural",
+    "rocky",
+    "grey"
+   ],
+   "desc": "Seamless road texture: a grey gravel track of small loose stones.",
+   "biomes": [
+    "mountain",
+    "snow",
+    "cave",
+    "volcano",
+    "crystal_cave",
+    "desert"
+   ],
+   "file": "texture/tex_road_gravel_track.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0,
+   "colors": [
+    "#7a7675",
+    "#9a9695",
+    "#5a5758",
+    "#b8b2ac",
+    "#38383a"
+   ],
+   "roles": [
+    "road",
+    "terrain",
+    "gravel",
+    "natural",
+    "rocky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_road_gravel_track#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_road_plank_boardwalk",
+   "kind": "texture",
+   "name": "Plank Boardwalk",
+   "tags": [
+    "plank",
+    "boardwalk",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "swamp",
+    "beach",
+    "harbor",
+    "underwater",
+    "planks",
+    "wood",
+    "weathered",
+    "wooden",
+    "top view"
+   ],
+   "desc": "Seamless road texture: weathered wooden boardwalk planks laid crosswise.",
+   "biomes": [
+    "swamp",
+    "beach",
+    "harbor",
+    "underwater"
+   ],
+   "file": "texture/tex_road_plank_boardwalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.999,
+   "colors": [
+    "#a67b55",
+    "#c69767",
+    "#483825",
+    "#755a3b",
+    "#e5b67a"
+   ],
+   "roles": [
+    "road",
+    "terrain",
+    "planks",
+    "boardwalk",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_road_plank_boardwalk#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
    "id": "tex_ruins_floor",
    "kind": "texture",
    "name": "Ruins Floor",
@@ -114225,6 +116938,294 @@
     "model": "gpt-image-2.6-flare",
     "sheet": "space_station_tex_wall#0",
     "batch": "biome:space_station"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_suburbs_facade",
+   "kind": "texture",
+   "name": "Suburbs Facade",
+   "tags": [
+    "suburbs",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "blue",
+    "white",
+    "pastel",
+    "wooden",
+    "clapboard",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for suburbs: a pastel blue wooden clapboard house wall: one storey with two white-framed windows and a white trim board along the bottom.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 204,
+   "hueShare": 0.72,
+   "colors": [
+    "#99bad2",
+    "#d9d9d7",
+    "#789598",
+    "#587589",
+    "#f4f2eb"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_facade#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_suburbs_marking",
+   "kind": "texture",
+   "name": "Suburbs Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "suburbs",
+    "yellow",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for suburbs roads, tiles along the road: a single row of evenly spaced short yellow painted road dashes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_marking.webp",
+   "w": 1024,
+   "h": 18,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 18,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 1,
+   "colors": [
+    "#f2bc17",
+    "#5a350c",
+    "#ca9718",
+    "#85560d",
+    "#a77714"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_marking#0",
+    "batch": "ow_textures"
+   },
+   "tile": "x"
+  },
+  {
+   "id": "tex_suburbs_road",
+   "kind": "texture",
+   "name": "Suburbs Road",
+   "tags": [
+    "suburbs",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "slightly",
+    "worn",
+    "mid",
+    "top view"
+   ],
+   "desc": "Seamless road texture for suburbs: slightly worn mid grey asphalt with tiny cracks.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.001,
+   "colors": [
+    "#686868",
+    "#898683",
+    "#4a4a4a",
+    "#aaa29b",
+    "#c5bcb3"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_road#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_suburbs_roof",
+   "kind": "texture",
+   "name": "Suburbs Roof",
+   "tags": [
+    "suburbs",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "brown",
+    "shingles",
+    "neat",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for suburbs: brown roof shingles in neat overlapping rows.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 1,
+   "colors": [
+    "#995735",
+    "#683a24",
+    "#ba7348",
+    "#3d2215",
+    "#d79565"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_roof#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  },
+  {
+   "id": "tex_suburbs_sidewalk",
+   "kind": "texture",
+   "name": "Suburbs Sidewalk",
+   "tags": [
+    "suburbs",
+    "sidewalk",
+    "texture",
+    "seamless",
+    "street",
+    "pale",
+    "concrete",
+    "slabs",
+    "top view"
+   ],
+   "desc": "Seamless sidewalk texture for suburbs: pale concrete sidewalk slabs with grass-lined joints.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_sidewalk.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 65,
+   "hueShare": 0.175,
+   "colors": [
+    "#c9b9a7",
+    "#e5d7c4",
+    "#a89a88",
+    "#98a757",
+    "#788747"
+   ],
+   "roles": [
+    "sidewalk",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_sidewalk#0",
+    "batch": "ow_textures"
    },
    "tile": "xy"
   },
