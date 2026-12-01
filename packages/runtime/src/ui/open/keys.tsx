@@ -1,63 +1,70 @@
 /**
- * Keys and pad buttons for the open-world menus (map, items and crafting, build mode,
- * weapon wheel), and the glyphs that name them.
+ * Controls of the open-world menus, as the HUD shows and uses them. The input layer
+ * (`src/input/openBindings.ts`) owns the bindings and turns the map, crafting, bag
+ * and build keys into UI commands itself; the HUD only names them, through
+ * `controlLabel` with the input's binding profile.
  *
- * The input layer (R2, `src/input`) owns game bindings and is adding these; until it
- * does, the HUD listens for them itself, the same way it listens for H and the left
- * stick click for "What now?". When R2's bindings send the same `menu` commands, drop
- * the listener here and read the labels from `input/bindings.ts`.
+ * One thing the input layer leaves to the HUD: holding Next (V, or RB on a pad)
+ * opens the weapon wheel. A tap still cycles weapons in the sim; a hold opens the
+ * wheel, which freezes the world while the player picks.
  */
 import { useEffect, useRef, type ReactElement } from "react";
 import { useHud } from "../context";
+import { controlLabel, type OpenAction as InputAction } from "../../input/openBindings";
+import { Pad } from "../../input/bindings";
 
 export type OpenAction = "map" | "bag" | "build" | "wheel";
 
-export const OPEN_KEYS: Record<OpenAction, readonly string[]> = {
-  map: ["KeyM"],
-  bag: ["KeyC", "KeyI"],
-  build: ["KeyB"],
-  wheel: ["KeyV"],
-};
+/** The input layer's action for each HUD control. */
+export const INPUT_ACTION: Record<OpenAction, InputAction> = { map: "map", bag: "craft", build: "build", wheel: "wheel" };
 
-const KEY_LABEL: Record<OpenAction, string> = { map: "M", bag: "C", build: "B", wheel: "V" };
-
-/** Standard-mapping index of the right stick click: free in both views, so it opens the map. */
-export const MAP_PAD_BUTTON = 11;
+/** How long Next must be held before the wheel opens, in ms. */
+export const WHEEL_HOLD_MS = 300;
+const WHEEL_KEYS: ReadonlySet<string> = new Set(["KeyV"]);
 
 const isTextEntry = (el: Element | null) =>
   !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || (el as HTMLElement).isContentEditable);
 
-/** Calls `on(action)` for the open-world keys while `active`. */
-export function useOpenKeys(on: (a: OpenAction) => void, active: boolean): void {
-  const ref = useRef(on);
-  ref.current = on;
+/** Calls `open()` when Next has been held long enough, while `active`. */
+export function useWheelHold(open: () => void, active: boolean): void {
+  const ref = useRef(open);
+  ref.current = open;
   useEffect(() => {
     if (!active || typeof window === "undefined") return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || isTextEntry(document.activeElement)) return;
-      for (const a of Object.keys(OPEN_KEYS) as OpenAction[]) {
-        if (OPEN_KEYS[a].includes(e.code)) {
-          e.preventDefault();
-          e.stopPropagation();
-          ref.current(a);
-          return;
-        }
-      }
-    };
-    window.addEventListener("keydown", onKey, true);
+    let since = 0;
+    let fired = false;
     let raf = 0;
-    let was = false;
+    let keyDown = false;
+    const onDown = (e: KeyboardEvent) => {
+      if (!WHEEL_KEYS.has(e.code) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTextEntry(document.activeElement)) return;
+      keyDown = true;
+    };
+    const onUp = (e: KeyboardEvent) => {
+      if (WHEEL_KEYS.has(e.code)) keyDown = false;
+    };
     const pads = typeof navigator !== "undefined" && typeof navigator.getGamepads === "function";
     const poll = () => {
       raf = requestAnimationFrame(poll);
-      let down = false;
-      for (const p of navigator.getGamepads()) if (p?.connected && p.buttons[MAP_PAD_BUTTON]?.pressed) down = true;
-      if (down && !was) ref.current("map");
-      was = down;
+      let held = keyDown;
+      if (pads) for (const p of navigator.getGamepads()) if (p?.connected && p.buttons[Pad.RB]?.pressed) held = true;
+      const now = performance.now();
+      if (!held) {
+        since = 0;
+        fired = false;
+        return;
+      }
+      if (!since) since = now;
+      if (!fired && now - since >= WHEEL_HOLD_MS) {
+        fired = true;
+        ref.current();
+      }
     };
-    if (pads) raf = requestAnimationFrame(poll);
+    window.addEventListener("keydown", onDown, true);
+    window.addEventListener("keyup", onUp, true);
+    raf = requestAnimationFrame(poll);
     return () => {
-      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("keydown", onDown, true);
+      window.removeEventListener("keyup", onUp, true);
       cancelAnimationFrame(raf);
     };
   }, [active]);
@@ -65,18 +72,16 @@ export function useOpenKeys(on: (a: OpenAction) => void, active: boolean): void 
 
 /** The control for an open-world action on the device in use; nothing on touch (the button is the control). */
 export function OpenKey({ action }: { action: OpenAction }): ReactElement | null {
-  const { kind } = useHud();
+  const { kind, view, game } = useHud();
   if (kind === "touch") return null;
-  if (kind === "gamepad") {
-    return action === "map" ? <span className="gx-glyph"><span className="gx-padpill">RS</span></span> : null;
-  }
-  return <span className="gx-glyph"><span className="gx-key">{KEY_LABEL[action]}</span></span>;
+  const label = controlLabel(INPUT_ACTION[action], kind, view, game?.profile ?? "open")[0];
+  if (!label) return null;
+  return <span className="gx-glyph"><span className={kind === "gamepad" ? "gx-padpill" : "gx-key"}>{label}</span></span>;
 }
 
-/** Plain words for the control, for sentences: "press M", "click the map button". */
-export function openKeyWord(action: OpenAction, kind: string): string {
-  if (kind === "keyboard") return `press ${KEY_LABEL[action]}`;
-  if (kind === "gamepad" && action === "map") return "click the right stick";
-  const names: Record<OpenAction, string> = { map: "Map", bag: "Items", build: "Build", wheel: "Weapons" };
-  return `tap ${names[action]}`;
+/** Plain words for the control, for sentences: "press M", "press Back", "tap Map". */
+export function openKeyWord(action: OpenAction, kind: string, view: "side" | "top" = "top"): string {
+  const k = kind === "gamepad" ? "gamepad" : kind === "touch" ? "touch" : "keyboard";
+  const label = controlLabel(INPUT_ACTION[action], k, view, "open")[0] ?? action;
+  return k === "touch" ? `tap ${label}` : `press ${label}`;
 }

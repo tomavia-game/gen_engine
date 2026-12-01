@@ -261,6 +261,17 @@ const OPEN_CSS = css`
 .gx-ow-tbtn{min-height:3em!important;padding:.45em 1em!important;width:100%}
 .gx-ow-titlenote{font-size:.95em;font-weight:600;line-height:1.35;padding:.45em .8em;border-radius:.5em;background:rgba(0,0,0,.5);text-shadow:none}
 
+.gx-ow-tbtn-next .gx-icon{transform:rotate(-90deg)}
+.gx-ow-tbtn-prev .gx-icon{transform:rotate(90deg)}
+/* On touch the layout's own Done button leaves build mode. */
+.gx-ow[data-kind="touch"] .gx-ow-leave{display:none}
+.gx-ow-taplayer{position:absolute;left:50%;right:0;top:22cqh;bottom:0;pointer-events:auto;touch-action:none}
+.gx-ow-controls{max-height:62cqh;overflow:auto}
+.gx-ow-cgroup{display:flex;flex-direction:column;margin-top:.35em}
+.gx-ow-ctitle{display:flex;align-items:center;gap:.5em;font-size:.74em;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--gx-ink-dim);margin:.2em 0}
+.gx-ow-cgroup.is-now .gx-ow-ctitle{color:var(--gx-accent)}
+.gx-ow-ctitle small{padding:0 .5em;border-radius:99px;background:var(--gx-accent);color:var(--gx-accent-ink);letter-spacing:.06em}
+.gx-ow-tchip{color:inherit;background:var(--gx-accent-soft)}
 /* touch: the minimap goes top-left (thumbs cover the bottom corners), gauges beside it */
 .gx-ow[data-kind="touch"] .gx-ow-cluster{bottom:auto;top:calc(var(--gx-et) + 2.4em);width:auto;max-width:44cqw}
 .gx-ow[data-kind="touch"] .gx-ow-mini{width:8em;height:8em}

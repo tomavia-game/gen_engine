@@ -35,7 +35,7 @@ import { PauseMenu, loadVolume } from "./screens/Pause";
 import { Icon } from "./icons";
 import { HelpPanel } from "./screens/Help";
 import { HELP_KEYS, HELP_PAD_BUTTON } from "./HelpGlyph";
-import { OpenScreen, OpenTitle, handleOpenEvents } from "./open";
+import { OpenScreen, OpenTitle, OpenTouch, handleOpenEvents } from "./open";
 
 export { TouchControls } from "./TouchControls";
 export { Notices } from "./notices";
@@ -262,7 +262,7 @@ export function Hud(props: HudProps): ReactElement {
     case "transition":
       screen = (
         <>
-          {kind === "touch" && !paused && state.mode === "playing" ? <TouchControls /> : null}
+          {kind === "touch" && !paused && state.mode === "playing" ? (state.open ? <OpenTouch /> : <TouchControls />) : null}
           <PlayHud onPause={onPauseToggle} />
         </>
       );

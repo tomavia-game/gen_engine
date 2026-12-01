@@ -16,12 +16,13 @@ import { UI_ATTR } from "../../input/dom";
 import { Minimap, type RouteInfo } from "./Minimap";
 import { OwIcon, OwItemIcon } from "./icons";
 import { mapView } from "./geo";
-import { OpenKey, openKeyWord, useOpenKeys, type OpenAction } from "./keys";
+import { OpenKey, openKeyWord, useWheelHold, type OpenAction } from "./keys";
 import { KIND_LABEL, TIMER_LOW, activeMission, lawName, moneyText, raceText, stepText, timerText } from "./missions";
 import { PHASE_LABEL, clockText, lastMoney, nightWarning, speedFill, wantedAdvice } from "./status";
 import { injectOpenStyles } from "./styles";
 import { ItemIcon } from "../play/Status";
 import { WeaponIcon, useMenuActions } from "./common";
+import { touchLayout } from "../../input/touch";
 
 const uiAttr = { [UI_ATTR]: "" };
 
@@ -91,10 +92,32 @@ function MoneyChip(): ReactElement | null {
   );
 }
 
+const TOP_ICON: Record<string, Parameters<typeof OwIcon>[0]["name"]> = { map: "map", craft: "hammer", build: "block" };
+
 function MenuButtons(): ReactElement {
-  const { spec, kind } = useHud();
+  const { spec, kind, state, game } = useHud();
   const act = useMenuActions();
-  const hasBag = !!(spec.recipes?.length || spec.blocks?.length);
+  // On touch the input layer's layout decides the top-row buttons and what they do.
+  if (kind === "touch" && game) {
+    const top = touchLayout(state, spec).top;
+    return (
+      <div className="gx-ow-mbtns">
+        {top.map((c) => (
+          <button key={c.id} type="button" className="gx-btn gx-ow-mbtn" {...uiAttr} aria-label={c.label}
+            onClick={() => c.intent && game.touch.intent(c.intent)}>
+            <OwIcon name={c.id === "craft" && c.label === "Bag" ? "bag" : TOP_ICON[c.id] ?? "plus"} />
+            <span className="gx-ow-mbtn-t">{c.label}</span>
+          </button>
+        ))}
+        {spec.open?.arsenal && state.open?.arsenal && state.open.arsenal.weapons.length > 1 ? (
+          <button type="button" className="gx-btn gx-ow-mbtn" {...uiAttr} aria-label="Weapons" onClick={() => act("wheel")}>
+            <OwIcon name="wheel" /><span className="gx-ow-mbtn-t">Weapons</span>
+          </button>
+        ) : null}
+      </div>
+    );
+  }
+  const hasBag = !!spec.recipes?.length;
   const btn = (a: OpenAction, icon: Parameters<typeof OwIcon>[0]["name"], label: string) => (
     <button type="button" className="gx-btn gx-ow-mbtn" {...uiAttr} aria-label={label} title={label} onClick={() => act(a)}>
       <OwIcon name={icon} />
@@ -195,7 +218,7 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
 
 /** One active mission, or the next thing to do when none is active. */
 function MissionPanel(): ReactElement | null {
-  const { state, kind } = useHud();
+  const { state, kind, view } = useHud();
   const q = activeMission(state) ?? state.quests.find((x) => x.state === "active" && x.main) ?? null;
   if (q) return <div className="gx-ow-panel" data-gx-avoid=""><MissionCard q={q} /></div>;
   const step = nextStep(state);
@@ -207,7 +230,7 @@ function MissionPanel(): ReactElement | null {
         <div className="gx-quest-text gx-ow-instr">{step?.instruction || "Find a job: mission markers are on the map."}</div>
         {step?.reason ? <div className="gx-next-why">{step.reason}</div> : null}
         {hasMarkers ? (
-          <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind)}.</div>
+          <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind, view)}.</div>
         ) : null}
       </div>
     </div>
@@ -305,7 +328,8 @@ export function OpenHud({ quiet }: { quiet: boolean }): ReactElement | null {
   const { state, kind } = useHud();
   const act = useMenuActions();
   useInsertionEffect(() => injectOpenStyles(), []);
-  useOpenKeys(act, !quiet && state.mode === "playing");
+  // Holding Next opens the weapon wheel; the input layer handles the other menu keys.
+  useWheelHold(() => act("wheel"), !quiet && state.mode === "playing" && !!state.open?.arsenal && !state.open.build);
   if (!state.open) return null;
   return (
     <div className="gx-ow" data-kind={kind}>

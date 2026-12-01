@@ -9,12 +9,14 @@
  */
 import type { View } from "@gen/spec";
 import type { InputKind } from "../contracts";
-import { bindingLabel } from "../input/bindings";
+import { controlLabel, OPEN_CONTROL_TOKENS, type BindingProfile, type OpenAction } from "../input/openBindings";
 
 export const CONTROL_TOKENS = ["move", "jump", "attack", "secondary", "special", "dash", "interact", "item"] as const;
-export type ControlToken = (typeof CONTROL_TOKENS)[number];
+/** A classic token, or with the open profile one of the input layer's open-world tokens ({reload}, {map}, {build}...). */
+export type ControlToken = (typeof CONTROL_TOKENS)[number] | OpenAction;
 
 const KNOWN = new Set<string>(CONTROL_TOKENS);
+const KNOWN_OPEN = new Set<string>([...CONTROL_TOKENS, ...OPEN_CONTROL_TOKENS]);
 
 export type TextPart = { text: string } | { token: ControlToken };
 
@@ -26,7 +28,8 @@ function plainWord(raw: string): string {
 }
 
 /** Split text into literal runs and known control tokens. Unknown tokens become their words; stray braces are dropped. */
-export function parseTokens(text: string): TextPart[] {
+export function parseTokens(text: string, profile: BindingProfile = "classic"): TextPart[] {
+  const known = profile === "open" ? KNOWN_OPEN : KNOWN;
   const out: TextPart[] = [];
   const pushText = (s: string) => {
     const clean = s.replace(/[{}]/g, "");
@@ -39,7 +42,7 @@ export function parseTokens(text: string): TextPart[] {
   for (const m of text.matchAll(TOKEN_RE)) {
     pushText(text.slice(at, m.index));
     const name = m[1]!.toLowerCase();
-    if (KNOWN.has(name)) out.push({ token: name as ControlToken });
+    if (known.has(name)) out.push({ token: name as ControlToken });
     else pushText(plainWord(m[1]!));
     at = m.index! + m[0].length;
   }
@@ -47,8 +50,8 @@ export function parseTokens(text: string): TextPart[] {
   return out;
 }
 
-export function hasTokens(text: string): boolean {
-  return parseTokens(text).some((p) => "token" in p);
+export function hasTokens(text: string, profile: BindingProfile = "classic"): boolean {
+  return parseTokens(text, profile).some((p) => "token" in p);
 }
 
 /**
@@ -56,18 +59,18 @@ export function hasTokens(text: string): boolean {
  * `touchLabel` names the on-screen button for an action (the touch controls label
  * buttons after the weapon or ability behind them); it defaults to the action name.
  */
-export function controlWord(token: ControlToken, kind: InputKind, view: View, touchLabel?: (t: ControlToken) => string): string {
+export function controlWord(token: ControlToken, kind: InputKind, view: View, touchLabel?: (t: ControlToken) => string, profile: BindingProfile = "classic"): string {
   if (kind === "touch") {
-    if (token === "move") return "the left stick";
+    if (token === "move" || token === "steer") return "the left stick";
     const label = touchLabel?.(token) ?? token.charAt(0).toUpperCase() + token.slice(1);
     return `the ${label} button`;
   }
-  return bindingLabel(token, kind, view)[0] ?? token;
+  return controlLabel(token, kind, view, profile)[0] ?? token;
 }
 
 /** Text with every token replaced by plain words for the device. */
-export function plainText(text: string, kind: InputKind, view: View, touchLabel?: (t: ControlToken) => string): string {
-  return parseTokens(text)
-    .map((p) => ("text" in p ? p.text : controlWord(p.token, kind, view, touchLabel)))
+export function plainText(text: string, kind: InputKind, view: View, touchLabel?: (t: ControlToken) => string, profile: BindingProfile = "classic"): string {
+  return parseTokens(text, profile)
+    .map((p) => ("text" in p ? p.text : controlWord(p.token, kind, view, touchLabel, profile)))
     .join("");
 }

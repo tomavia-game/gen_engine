@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type R
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph, GlyphFor, ACTION_ICON, type GlyphAction } from "../Glyph";
+import { OpenControls } from "../open/Controls";
 import { Icon, type IconName } from "../icons";
 import { actionName } from "../labels";
 import { ObjectivesSummary } from "./Summary";
@@ -92,6 +93,8 @@ const ORDER: Action[] = ["jump", "attack", "secondary", "special", "dash", "inte
 
 export function ControlsReference(): ReactElement {
   const { kind, view, relevant, spec, state, game } = useHud();
+  // Open worlds list their controls by situation (on foot, driving, building, menus).
+  if (spec.open) return <OpenControls />;
   const twin = !!game?.twinStick || (view === "top" && spec.player.aim === "twin_stick");
   const actions = ORDER.filter((a) => (relevant & ACTION_BUTTON[a as Exclude<Action, "pause">]) !== 0);
   const rows: { action: GlyphAction; name: string }[] = [

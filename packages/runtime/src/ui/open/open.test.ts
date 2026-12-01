@@ -17,6 +17,17 @@ import { OpenHud } from "./OpenHud";
 import { FailedCard, OfferCard } from "./MissionCards";
 import { PlayHud } from "../play/PlayHud";
 import { agoText } from "./Title";
+import { parseTokens, plainText } from "../tokens";
+
+describe("open-world control tokens", () => {
+  it("draws the input layer's open-world tokens only in open-world games", () => {
+    expect(parseTokens("Press {map}.", "open")).toEqual([{ text: "Press " }, { token: "map" }, { text: "." }]);
+    expect(parseTokens("Press {map}.")).toEqual([{ text: "Press map." }]);
+    expect(plainText("{reload} reloads, {map} opens the map, {build} builds.", "keyboard", "top", undefined, "open")).toBe("R reloads, M opens the map, B builds.");
+    expect(plainText("{map}", "gamepad", "top", undefined, "open")).toBe("Back");
+    expect(plainText("{brake}", "touch", "top", (t) => (t === "brake" ? "Brake" : t), "open")).toBe("the Brake button");
+  });
+});
 
 const city = OPEN_FIXTURES.open_saltmarrow!;
 const vale = OPEN_FIXTURES.open_sundered_vale!;
