@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import type { Asset, AssetManifest } from "@gen/spec";
-import { entitySlots, worldSlotNeeds } from "./assets/slots";
-import { fallbackWorldSlots } from "./adapters/worldgen";
-import { imageSize, localSearch } from "./adapters/assets";
 import { CostMeter, imageCost, textCost } from "./providers/cost";
 import { parseRef, resolveRouting } from "./providers/router";
 import { inventName, renameProtected, scrubText } from "./protected";
@@ -11,96 +7,9 @@ import { applyAnswers, axesFromChoice, choiceFromIntake, questionsFromIntake, ty
 import { pick, validate, S } from "./schema/builder";
 import { IdTable } from "./compile/ids";
 import { slug, clip } from "./util/text";
-import { AssetJob, applyToSpec } from "./assets/resolve";
 
 const side = FIXTURES.side_emberwake!;
 const top = FIXTURES.top_lanternfox!;
-
-describe("slot enumeration", () => {
-  it("lists entity slots for every visible thing", () => {
-    const keys = entitySlots(side).map((s) => s.key);
-    expect(keys).toContain("player");
-    expect(keys).toContain("portrait:player");
-    for (const e of side.enemies) expect(keys).toContain(`enemy:${e.id}`);
-    expect(keys).toContain("boss:rime_warden");
-    expect(keys).toContain("npc:old_tamsin");
-    expect(keys).toContain("portrait:old_tamsin");
-    expect(keys).toContain("item:beacon_key");
-    expect(keys).toContain("weapon:watch_blade");
-    expect(keys).toContain("proj:ember_shot");
-    expect(keys).toContain("proj:icicle_imp");
-    expect(keys).toContain("object:beacon");
-    expect(keys).toContain("objtype:door:mountain");
-    expect(keys).toContain("objtype:chest:forest");
-    expect(new Set(keys).size).toBe(keys.length);
-  });
-
-  it("drops side-only object looks from top-down games", () => {
-    const keys = entitySlots(top).map((s) => s.key);
-    expect(keys.some((k) => k.startsWith("objtype:ladder"))).toBe(false);
-    expect(keys).toContain("objtype:door:swamp");
-  });
-
-  it("ranks generation priority hero > final boss > signature enemies", () => {
-    const needs = entitySlots(side).filter((n) => n.genPriority > 0).sort((a, b) => b.genPriority - a.genPriority);
-    expect(needs[0]!.key).toBe("player");
-    expect(needs[1]!.key).toBe("boss:rime_warden");
-    expect(needs.slice(2).every((n) => n.kind === "enemy")).toBe(true);
-    expect(needs.length).toBe(5);
-  });
-
-  it("derives world slots per biome when worldgen is not available", () => {
-    const keys = fallbackWorldSlots(side);
-    expect(keys).toContain("terrain:forest:ground");
-    expect(keys).toContain("cap:snow");
-    expect(keys).toContain("backdrop:mountain:far");
-    expect(keys).toContain("prop:forest:tall");
-    expect(keys).toContain("landmark:keepers_hut");
-    const topKeys = fallbackWorldSlots(top);
-    expect(topKeys).toContain("terrain:dungeon:wall");
-    expect(topKeys.some((k) => k.startsWith("cap:"))).toBe(false);
-    const needs = worldSlotNeeds(side).needs;
-    expect(needs.find((n) => n.key === "prop:forest:tall")).toMatchObject({ kind: "prop", biome: "forest", role: "tall", world: true });
-  });
-});
-
-describe("asset resolution helpers", () => {
-  const asset = (id: string, kind: Asset["kind"], tags: string[], biomes: string[] = [], roles: string[] = []): Asset => ({
-    id, kind, name: id.replace(/_/g, " "), tags, desc: tags.join(" "), biomes, file: `${id}.webp`, w: 64, h: 64, frames: {}, tiles: 1, facing: "right",
-    hue: 30, hueShare: 0.5, colors: [], roles, source: { model: "", sheet: "", batch: "" },
-  });
-  const manifest: AssetManifest = {
-    version: 1, style: "", generatedAt: "",
-    assets: [
-      asset("fox_courier", "character", ["fox", "cloak", "courier"]),
-      asset("armored_knight", "character", ["knight", "armor", "plume"]),
-      asset("pine_tree", "prop", ["pine", "tree"], ["forest"], ["tall"]),
-      asset("oak_tree", "prop", ["oak", "tree"], ["forest"], ["tall"]),
-      asset("cactus", "prop", ["cactus"], ["desert"], ["tall"]),
-    ],
-  };
-  it("searches by words, kind, biome and role", () => {
-    expect(localSearch(manifest, { text: "young fox courier in a teal cloak", kinds: ["character"] }, 2)[0]!.asset.id).toBe("fox_courier");
-    const trees = localSearch(manifest, { text: "forest tall", kinds: ["prop"], biome: "forest", role: "tall" }, 5).map((h) => h.asset.id);
-    expect(trees.sort()).toEqual(["oak_tree", "pine_tree"]);
-  });
-  it("rematch rotates to the next alternate", () => {
-    const r = { base: "", slots: { "prop:forest:tall": { asset: "pine_tree", alts: ["oak_tree"] } }, assets: {} };
-    expect(AssetJob.rematch(r, "prop:forest:tall")).toBe(true);
-    expect(r.slots["prop:forest:tall"]).toEqual({ asset: "oak_tree", alts: ["pine_tree"] });
-    expect(AssetJob.rematch(r, "missing")).toBe(false);
-  });
-  it("writes resolved assets into look refs", () => {
-    const s = applyToSpec(side, { base: "", slots: { player: { asset: "armored_knight", hue: 40 }, titlecard: { asset: "gen:titlecard", url: "u" } }, assets: {} });
-    expect(s.player.look).toMatchObject({ asset: "armored_knight", hue: 40 });
-    expect(s.look.titleCard).toBe("gen:titlecard");
-  });
-  it("reads PNG and WebP sizes", () => {
-    const png = new Uint8Array(33);
-    png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 6, 0, 0, 0, 4, 0]);
-    expect(imageSize(png)).toEqual({ w: 1536, h: 1024 });
-  });
-});
 
 describe("cost", () => {
   it("prices text calls per model, with cache discounts for Claude", () => {

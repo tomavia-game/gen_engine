@@ -1,10 +1,10 @@
 /**
  * The asset stage.
  *
- * - World slots (terrain, caps, props, backdrops, landmarks, generic object
- *   looks) resolve by biome and role with several alternates. No model call.
- * - Entity slots are shortlisted locally; then the small model picks the best
- *   candidate for every slot in one call and chooses a hue rotation.
+ * - Every slot first gets an offline pick (./offline.ts): world slots by biome
+ *   and role with alternates, entities by look tags and suitability roles.
+ * - The small model then chooses among each entity slot's shortlist in one
+ *   call and sets hue rotations; the offline picks stand if it fails or time is short.
  * - Custom sprites are generated last, only where the library match is poor,
  *   for the hero, then bosses, then signature enemies, within the image cap.
  * - The title card is generated separately, starting right after the brief.
@@ -13,18 +13,16 @@
  * overlaps the fill stages; finish() resolves the final spec, reusing work.
  */
 import type { Asset, AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
-import { processSprite, searchLibrary, type LibraryHit } from "../adapters/assets";
 import { assetMatchSchema, type AssetMatchOut, type BriefOut } from "../authoring/schemas";
 import { ASSET_MATCH_SYSTEM } from "../prompts/stages";
 import { clamp, slug } from "../util/text";
 import { timed, type Run } from "../stages/context";
-import { entitySlots, worldSlotNeeds, type SlotNeed } from "./slots";
+import { entitySlots, type SlotNeed } from "./slots";
+import { allNeeds, referencedAssets, resolveNeeds, type Candidate } from "./offline";
 
 export const STYLE_BIBLE =
   "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.";
 
-/** Below this the library match is "poor" when the model gave no rating. */
-const POOR_SCORE = 0.34;
 const EMPTY_MANIFEST: AssetManifest = { version: 1, style: "", generatedAt: "", assets: [] };
 
 type Slot = ResolvedAssets["slots"][string];
@@ -32,13 +30,13 @@ type Slot = ResolvedAssets["slots"][string];
 interface Pick {
   slot: Slot;
   fit: "good" | "ok" | "poor" | "none";
+  candidates: Candidate[];
 }
 
 export class AssetJob {
   private manifest: AssetManifest = EMPTY_MANIFEST;
   private manifestLoaded?: Promise<void>;
   private picks = new Map<string, Pick>();
-  private candidates = new Map<string, LibraryHit[]>();
   private generated = new Map<string, { slot: Slot; asset: Asset }>();
   private early?: Promise<void>;
   titleCard?: Promise<string | undefined>;
@@ -103,46 +101,58 @@ export class AssetJob {
     })().catch((err) => this.run.log(`[assets] early pass failed: ${String((err as Error).message).slice(0, 200)}`));
   }
 
+  /**
+   * Offline picks for every entity slot, then one small-model call that
+   * chooses among each slot's shortlist and sets hue shifts. When the call
+   * fails or time is short the offline picks stand.
+   */
   private async matchEntities(spec: GameSpec): Promise<void> {
-    const needs = entitySlots(spec).filter((n) => !n.world && !this.picks.has(n.key));
-    for (const n of needs) {
-      let hits = searchLibrary(this.manifest, { text: n.text, kinds: [n.kind], biome: n.biome }, 5);
-      if (!hits.length && n.biome) hits = searchLibrary(this.manifest, { text: n.text, kinds: [n.kind] }, 5);
-      this.candidates.set(n.key, hits);
+    const needs = entitySlots(spec).filter((n) => !this.picks.has(n.key));
+    const offline = resolveNeeds(this.manifest, needs);
+    for (const [k, p] of offline) this.picks.set(k, { slot: p.slot, fit: p.slot.asset ? (p.poor ? "poor" : "ok") : "none", candidates: p.candidates });
+    const ask = needs.filter((n) => !n.world && !n.sameAs && (this.picks.get(n.key)?.candidates.length ?? 0) > 1);
+    if (!ask.length || !this.run.deadline.has(35_000)) {
+      if (ask.length) this.run.notes.push("asset matching used offline search only: behind schedule");
+      return;
     }
-    const withCands = needs.filter((n) => (this.candidates.get(n.key) ?? []).length);
     let modelPicks: AssetMatchOut["picks"] = [];
-    if (withCands.length && this.run.deadline.has(30_000)) {
-      try {
-        const palettes = [...new Set(spec.regions.map((r) => r.palette))].join(", ");
-        const user = [
-          `Game: ${spec.meta.title} (${spec.meta.tone}). Region palettes: ${palettes}.`,
-          "Slots and candidates (id | name | description | dominant hue | search score):",
-          ...withCands.map((n) => [`## ${n.key}: ${n.text}`, ...this.candidates.get(n.key)!.map((h) => `- ${h.asset.id} | ${h.asset.name} | ${h.asset.desc} | hue ${h.asset.hue} | ${h.score.toFixed(2)}`)].join("\n")),
-        ].join("\n");
-        const out = await timed(this.run, "asset_match", () =>
-          this.run.models.json<AssetMatchOut>({
-            role: "small", label: "asset_match", system: ASSET_MATCH_SYSTEM, user, schema: assetMatchSchema().json, schemaName: "asset_match",
-            effort: "low", maxTokens: 6000, timeoutMs: this.run.deadline.callTimeout(30_000),
-          }),
-        );
-        modelPicks = out.picks ?? [];
-      } catch (err) {
-        this.run.log(`[asset_match] failed, using top search hits: ${String((err as Error).message).slice(0, 160)}`);
-      }
+    try {
+      const palettes = [...new Set(spec.regions.map((r) => r.palette))].join(", ");
+      const user = [
+        `Game: ${spec.meta.title} (${spec.meta.tone}). Region palettes: ${palettes}.`,
+        "Slots (what is needed; preferred roles) and candidates (id | name | roles | description | dominant hue):",
+        ...ask.map((n) => [
+          `## ${n.key}: ${n.text}${n.prefer.length ? ` (suits: ${n.prefer.join(", ")})` : ""}`,
+          ...this.picks.get(n.key)!.candidates.slice(0, 6).map((c) => `- ${c.asset.id} | ${c.asset.name} | ${c.asset.roles.join(",")} | ${c.asset.desc} | hue ${c.asset.hue}`),
+        ].join("\n")),
+      ].join("\n");
+      const out = await timed(this.run, "asset_match", () =>
+        this.run.models.json<AssetMatchOut>({
+          role: "small", label: "asset_match", system: ASSET_MATCH_SYSTEM, user, schema: assetMatchSchema().json, schemaName: "asset_match",
+          effort: "low", maxTokens: 8000, timeoutMs: this.run.deadline.callTimeout(30_000),
+        }),
+      );
+      modelPicks = out.picks ?? [];
+    } catch (err) {
+      this.run.log(`[asset_match] failed, keeping offline picks: ${String((err as Error).message).slice(0, 160)}`);
+      this.run.notes.push("asset matching model failed; offline search picks used");
+      return;
     }
-    for (const n of needs) {
-      const hits = this.candidates.get(n.key) ?? [];
+    for (const n of ask) {
+      const cur = this.picks.get(n.key)!;
       const mp = modelPicks.find((p) => p.slot === n.key);
-      const chosen = (mp && hits.find((h) => h.asset.id === mp.asset)) || (mp && mp.asset === "" ? undefined : hits[0]);
+      if (!mp) continue;
+      const chosen = cur.candidates.find((c) => c.asset.id === mp.asset);
       if (!chosen) {
-        this.picks.set(n.key, { slot: { asset: "" }, fit: "none" });
+        if (mp.asset === "" || mp.fit === "poor") cur.fit = "poor";
         continue;
       }
-      const fit = mp && mp.asset ? (mp.fit as Pick["fit"]) : chosen.score >= POOR_SCORE ? "ok" : "poor";
-      const hue = mp ? clamp(Math.round(mp.hue || 0), -180, 180) : 0;
-      this.picks.set(n.key, { slot: { asset: chosen.asset.id, alts: hits.filter((h) => h !== chosen).slice(0, 3).map((h) => h.asset.id), ...(hue ? { hue } : {}) }, fit });
+      const hue = clamp(Math.round(mp.hue || 0), -180, 180);
+      const alts = cur.candidates.filter((c) => c !== chosen).slice(0, 3).map((c) => c.asset.id);
+      this.picks.set(n.key, { slot: { asset: chosen.asset.id, ...(alts.length ? { alts } : {}), ...(hue ? { hue } : {}) }, fit: mp.fit as Pick["fit"], candidates: cur.candidates });
     }
+    // Portraits follow their character.
+    for (const n of needs) if (n.sameAs && this.picks.get(n.sameAs)) this.picks.set(n.key, { ...this.picks.get(n.sameAs)!, slot: { asset: this.picks.get(n.sameAs)!.slot.asset, ...(this.picks.get(n.sameAs)!.slot.hue ? { hue: this.picks.get(n.sameAs)!.slot.hue } : {}) } });
   }
 
   private async generateSprites(spec: GameSpec): Promise<void> {
@@ -174,7 +184,9 @@ export class AssetJob {
         this.run.models.image({ label: `sprite:${n.key}`, fast: n.kind === "enemy", prompt, size: "1024x1024", quality: "medium", transparent: true, format: "png", timeoutMs: this.run.deadline.callTimeout(70_000, 20_000) }),
       );
       const id = `gen:${n.key}`;
-      const processed = await processSprite(img.bytes, { kind: n.kind, id, name: n.text.slice(0, 60), tags: n.text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).slice(0, 12) });
+      // Loaded on demand: sprite processing needs sharp, which searching never does.
+      const { processSprite } = await import("@gen/assets/process");
+      const processed = await processSprite(img.bytes, { kind: n.kind, id, name: n.text.slice(0, 60), tags: n.text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).slice(0, 12), roles: n.prefer });
       const ext = processed.file[0] === 0x89 ? "png" : "webp";
       const url = await this.run.host.putAsset(this.run.gameId, `${slug(n.key)}.${ext}`, processed.file, ext === "png" ? "image/png" : "image/webp");
       const asset = { ...processed.asset, id, file: url };
@@ -185,48 +197,34 @@ export class AssetJob {
   }
 
   /** Resolve every slot of the final spec. Waits for the early pass and the title card. */
-  async finish(spec: GameSpec): Promise<{ resolved: ResolvedAssets; spec: GameSpec; worldSource: string }> {
+  async finish(spec: GameSpec): Promise<{ resolved: ResolvedAssets; spec: GameSpec; worldError?: string }> {
     await this.loadLibrary();
     await this.early;
-    await this.matchEntities(spec); // only slots new since the preview
+    const { needs, worldError } = allNeeds(spec);
+    // Slots new since the preview (and every world slot) resolve offline.
+    const fresh = resolveNeeds(this.manifest, needs.filter((n) => !this.picks.has(n.key)));
+    for (const [k, p] of fresh) this.picks.set(k, { slot: p.slot, fit: p.poor ? "poor" : "ok", candidates: p.candidates });
     const titleUrl = await this.titleCard;
     const slots: ResolvedAssets["slots"] = {};
-    const used = new Map<string, Asset>();
-    const byId = new Map(this.manifest.assets.map((a) => [a.id, a]));
-    const note = (s: Slot) => {
-      for (const id of [s.asset, ...(s.alts ?? [])]) {
-        const a = byId.get(id);
-        if (a) used.set(id, a);
-      }
-    };
-    for (const n of entitySlots(spec)) {
-      const g = this.generated.get(n.key);
+    const extra: Asset[] = [];
+    for (const n of needs) {
+      const g = this.generated.get(n.key) ?? (n.sameAs ? this.generated.get(n.sameAs) : undefined);
       if (g) {
         slots[n.key] = g.slot;
-        used.set(g.asset.id, g.asset);
+        extra.push(g.asset);
         continue;
       }
       const p = this.picks.get(n.key);
-      if (p?.slot.asset) {
-        slots[n.key] = p.slot;
-        note(p.slot);
-      } else if (n.world) {
-        const s = resolveWorld(this.manifest, n);
-        if (s) (slots[n.key] = s), note(s);
-      }
-    }
-    const world = worldSlotNeeds(spec);
-    for (const n of world.needs) {
-      const s = resolveWorld(this.manifest, n);
-      if (s) (slots[n.key] = s), note(s);
+      if (p?.slot.asset) slots[n.key] = p.slot;
     }
     const tc = this.generated.get("titlecard");
     if (tc && titleUrl) {
       slots.titlecard = tc.slot;
-      used.set(tc.asset.id, tc.asset);
+      extra.push(tc.asset);
     }
-    const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: Object.fromEntries(used) };
-    return { resolved, spec: applyToSpec(spec, resolved), worldSource: world.source };
+    const resolved: ResolvedAssets = { base: this.run.host.cdnBase, slots, assets: referencedAssets(this.manifest, slots, extra) };
+    if (worldError) this.run.notes.push(`world slots unavailable: buildWorld failed (${worldError})`);
+    return { resolved, spec: applyToSpec(spec, resolved), ...(worldError ? { worldError } : {}) };
   }
 
   /** Visual-check fix: use the next alternate for a slot. */
@@ -237,13 +235,6 @@ export class AssetJob {
     resolved.slots[key] = { ...s, asset: next!, alts: [...rest, s.asset] };
     return true;
   }
-}
-
-function resolveWorld(manifest: AssetManifest, n: SlotNeed): Slot | undefined {
-  let hits = searchLibrary(manifest, { text: n.text, kinds: [n.kind], biome: n.biome, role: n.role }, 6);
-  if (!hits.length && n.role) hits = searchLibrary(manifest, { text: n.text, kinds: [n.kind], biome: n.biome }, 6);
-  if (!hits.length) return undefined;
-  return { asset: hits[0]!.asset.id, alts: hits.slice(1).map((h) => h.asset.id) };
 }
 
 function titleAsset(url: string): Asset {
