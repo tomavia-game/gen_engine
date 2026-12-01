@@ -166,10 +166,11 @@ export class Ctx {
     const from = this.k.regionName(a.regionId);
     if (this.g.side) {
       const v = ny < -0.4 ? "top" : ny > 0.4 ? "bottom" : "";
-      const h = nx < -0.4 ? "west" : nx > 0.4 ? "east" : "";
-      if (v && h) return `Take the ${h} exit at the ${v} of ${proper(from)}.`;
+      // A side view has no compass on screen: say left and right, which the player can see.
+      const h = nx < -0.4 ? "left" : nx > 0.4 ? "right" : "";
+      if (v && h) return `Take the exit at the ${v} ${h} of ${proper(from)}.`;
       if (v) return `Take the exit at the ${v} of ${proper(from)}.`;
-      return `Take the ${h || (nx < 0 ? "west" : "east")} exit ${fromPlace(from)}.`;
+      return `Take the exit at the ${h || (nx < 0 ? "left" : "right")} end of ${proper(from)}.`;
     }
     // Snap to the four main directions unless the exit really sits in a corner.
     let dx = nx;

@@ -47,22 +47,32 @@ const shot = async (name) => {
 };
 
 await page.goto(`http://localhost:5182/player.html?game=${game}${bundle ? `&bundle=${bundle}` : ""}`);
-await page.waitForTimeout(3500);
+// Software rendering runs the game well below real time, so wait on what is on
+// screen rather than on the clock.
+await page.waitForSelector(".gx-prompt", { timeout: 120000 });
+await page.waitForTimeout(1500);
 await shot("1_title");
 await page.keyboard.press("Enter");
-await page.waitForTimeout(1500);
-await shot("2_briefing");
+if (await page.waitForSelector(".gx-intro", { timeout: 15000 }).catch(() => null)) {
+  await page.waitForTimeout(600);
+  await shot("2_intro");
+  // The story intro can be several cards; skip it to reach the goal briefing.
+  await page.keyboard.press("Escape");
+}
+await page.waitForSelector(".gx-brief", { timeout: 30000 }).catch(() => console.log("no goal briefing appeared"));
+await page.waitForTimeout(400);
+await shot("3_briefing");
 console.log("after start:", JSON.stringify(await read(), null, 1));
 await page.keyboard.press("Enter");
 await page.waitForTimeout(800);
 await page.keyboard.down("ArrowRight");
-await page.waitForTimeout(2500);
+await page.waitForTimeout(6000);
 await page.keyboard.up("ArrowRight");
-await shot("3_play");
+await shot("4_play");
 console.log("after moving:", JSON.stringify(await read(), null, 1));
 await page.keyboard.press("KeyH");
 await page.waitForTimeout(700);
-await shot("4_whatnow");
+await shot("5_whatnow");
 await page.keyboard.press("Escape");
 console.log("visible text:", (await page.evaluate(() => document.body.innerText)).replace(/\n+/g, " | ").slice(0, 900));
 if (errors.length) console.log("errors:", errors.slice(0, 5));
