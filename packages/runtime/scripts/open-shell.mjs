@@ -159,7 +159,7 @@ try {
   }
   // On a phone the input switches to touch with the first touch on the game.
   if (touch) await page.touchscreen.tap(W / 2, H * 0.45);
-  await page.focus("[data-gen-player]");
+  await page.focus("[data-gen-player]", { timeout: 300000 });
   console.log("playing:", JSON.stringify(await S()));
   await shot("start");
   if (only === "start") throw new Error("probe done");
@@ -227,7 +227,8 @@ try {
       return !!b;
     }, item);
     const h = { page, ctl, S, shot, raw, inject, waitTicks, down, up, steer: (t, target) => steer(t, target), aimAt, selectBuild, report, city };
-    await playBeats(h);
+    // --after-play: only what follows the play (night, barriers, the interior), for a quick look.
+    if (!process.argv.includes("--after-play")) await playBeats(h);
     // Night where the player stands, then (city) in the towers of the centre.
     await inject({ hour: city ? 21.5 : 22.5 });
     await waitTicks(20);

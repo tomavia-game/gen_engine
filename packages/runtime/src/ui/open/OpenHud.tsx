@@ -146,7 +146,10 @@ function Cluster(): ReactElement {
       <Wanted />
       <div className="gx-ow-mini" role="img" aria-label={`Minimap${district ? `, ${district}` : ""}${route ? `. Route to ${route.label}, ${formatDistance(route.dist)}` : ""}`}>
         {world ? <Minimap onRoute={setRoute} /> : null}
-        {district || inside ? <div className="gx-ow-place">{inside ? `Inside ${inside}` : district}</div> : null}
+        {district || inside ? (() => {
+          const place = inside ? `Inside ${inside}` : district;
+          return <div className={`gx-ow-place${place.length > 18 ? " is-long" : ""}`}>{place}</div>;
+        })() : null}
       </div>
       {route ? (
         <div className={`gx-ow-route${route.own ? " is-own" : ""}`}>

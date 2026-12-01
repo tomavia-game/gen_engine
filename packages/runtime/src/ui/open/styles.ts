@@ -53,6 +53,8 @@ const OPEN_CSS = css`
 .gx-ow-place{position:absolute;left:50%;bottom:-.55em;transform:translateX(-50%);white-space:nowrap;max-width:15em;overflow:hidden;text-overflow:ellipsis;
   padding:.1em .6em;border-radius:99px;font-size:.72em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
   background:rgba(10,12,20,.86);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+/* Long generated names ("Inside Lamp Row Safehouse") wrap onto two lines rather than lose their end. */
+.gx-ow-place.is-long{white-space:normal;text-align:center;width:max-content;line-height:1.15;border-radius:.7em;letter-spacing:.04em}
 .gx-ow-route{display:flex;align-items:center;gap:.35em;max-width:100%;margin-top:.6em;padding:.15em .55em;border-radius:99px;font-size:.8em;font-weight:700;
   background:rgba(10,12,20,.78);color:#fff;box-shadow:0 0 0 1.5px rgba(255,210,63,.75)}
 .gx-ow-route .gx-icon{color:#ffd23f}
