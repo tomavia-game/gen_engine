@@ -162,6 +162,23 @@ describe("FAIR floors", () => {
     expect(dmgOf(0.5)).toBe(Math.max(1, Math.round(full * 0.5)));
   });
 
+  it("a save loaded under other balance multipliers gives the boss that game's health, keeping its fraction", () => {
+    const a = bossFight("top", one("summon", { power: 2, minion: "minion" }));
+    for (let i = 0; i < 200 && !a.g.state.boss; i++) run(a.g, 1);
+    a.boss.hp = Math.round(a.boss.maxHp * 0.8);
+    const full = a.boss.maxHp;
+    const saved = a.g.save();
+    const b = bossFight("top", one("summon", { power: 2, minion: "minion" }), { balance: { [`${a.boss.ref}.hp`]: 0.5 } });
+    b.g.load(saved);
+    const boss = (b.g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
+    expect(boss.maxHp).toBe(Math.round(full * 0.5));
+    expect(boss.hp).toBe(Math.round(full * 0.8 * 0.5));
+    // The same multipliers change nothing.
+    const c = bossFight("top", one("summon", { power: 2, minion: "minion" }));
+    c.g.load(saved);
+    expect((c.g.state.entities as Entity[]).find((e) => e.kind === "boss")!.maxHp).toBe(full);
+  });
+
   it("summon never exceeds FAIR.maxMinions", () => {
     for (const view of views) {
       const { g, boss } = bossFight(view, one("summon", { power: 5, minion: "minion" }));

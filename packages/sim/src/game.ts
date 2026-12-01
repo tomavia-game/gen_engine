@@ -22,7 +22,7 @@ import { updateZone } from "./combat/zones";
 import { tickStatus } from "./combat/elements";
 import { contactDamage } from "./combat/damage";
 import { updateEnemy } from "./ai/kernel";
-import { updateBoss } from "./boss/machine";
+import { rebalanceBosses, updateBoss } from "./boss/machine";
 import { updateObject, updatePlatform } from "./objects";
 import { updateRooms, updateCamera } from "./rooms";
 import { logicTick, signal as logicSignal, type Trigger } from "./logic";
@@ -456,6 +456,7 @@ export class Game implements Sim {
     for (const e of liveList) this.byId.set(e.id, e);
     this.player = liveList.find((e) => e.kind === "player")!;
     loadArea(this, data.state.areaId, "", null, false, true);
+    rebalanceBosses(this);
     this.recalcPlayer(false);
     this.events = [];
     this.syncViews();
