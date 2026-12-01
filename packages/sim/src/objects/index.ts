@@ -120,7 +120,8 @@ function doorShouldOpen(g: Game, e: Entity): boolean {
   if (o.forced === "open") return true;
   if (o.forced === "close") return false;
   if (o.unlocked) return true;
-  if (!o.gate) return !!o.opened;
+  // A gateless door that belongs to a room only closes while that room is sealed.
+  if (!o.gate) return !!o.opened || !!o.sealRoom;
   return gateOpen(g, o.gate, e);
 }
 
@@ -184,7 +185,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         g.emit({ t: "toast", text: gateNeed(g, o.gate) });
       } else if (!playerNear(g, e, 1.5)) o.told = false;
     },
-    canUse: (g, e) => !e.obj!.open && !e.obj!.gate && !e.obj!.sealed && e.obj!.forced !== "close",
+    canUse: (g, e) => !e.obj!.open && !e.obj!.gate && !e.obj!.sealed && !e.obj!.sealRoom && e.obj!.forced !== "close",
     use(g, e) {
       persist(g, e, "opened", true);
       g.signal("interact", e.ref, 0);
@@ -731,6 +732,7 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
     toArea: props.toArea ?? "", toAnchor: props.toAnchor ?? "", path: props.path ? props.path.map((p) => ({ x: p.x, y: p.y })) : null,
     period: props.period ?? 0, dir: props.dir, offset: (sp.x * 0.37 + sp.y * 0.11) % 3, secret: false,
     travel: type === "crusher" ? props.h ?? 0 : 0,
+    sealRoom: type === "door" ? sp.room ?? "" : "",
   };
   if (type === "chest" && g.area.rooms.find((r) => r.id === sp.room)?.beat === "secret") e.obj.secret = true;
   if (props.dir !== undefined) e.dir = props.dir;

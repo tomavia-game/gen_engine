@@ -38,7 +38,13 @@ function enterRoom(g: Game, room: Room): void {
       if (e) e.room = room.id;
     }
   }
-  if (room.seal && !g.d.sealed.includes(room.id) && hostilesIn(g, room.id) > 0) seal(g, room, true);
+  if ((room.seal || hasRoomDoor(g, room.id)) && !g.d.sealed.includes(room.id) && hostilesIn(g, room.id) > 0) seal(g, room, true);
+}
+
+/** World convention: a door spawned with `room` set (and no gate) seals while that room has live enemies. */
+function hasRoomDoor(g: Game, roomId: string): boolean {
+  for (const e of g.d.state.entities as Entity[]) if (e.kind === "object" && e.obj?.type === "door" && e.obj.sealRoom === roomId) return true;
+  return false;
 }
 
 function seal(g: Game, room: Room, on: boolean): void {
@@ -47,6 +53,10 @@ function seal(g: Game, room: Room, on: boolean): void {
   const r = room.rect;
   for (const e of g.d.state.entities as Entity[]) {
     if (e.kind !== "object" || e.obj?.type !== "door") continue;
+    if (e.obj.sealRoom) {
+      if (e.obj.sealRoom === room.id) setDoorSealed(g, e, on);
+      continue;
+    }
     if (e.x >= r.x - 1.5 && e.x <= r.x + r.w + 1.5 && e.y >= r.y - 1.5 && e.y <= r.y + r.h + 1.5) setDoorSealed(g, e, on);
   }
   const s = g.d.state;
