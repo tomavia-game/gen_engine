@@ -158,6 +158,8 @@ async function runOne(job: Job, outDir: string) {
       result.text = debug.text;
       result.cost = output.cost;
       result.spec = s;
+      // The authoring sections (before the ladder changed anything), for scripts/replay.ts.
+      result.sections = debug.sections;
       result.slots = { resolved: Object.keys(output.bundle.assets.slots).length, generated: Object.values(output.bundle.assets.slots).filter((x) => x.url).length };
       if (job.example) {
         const dir = path.resolve(here, "../examples", job.example);
@@ -174,8 +176,9 @@ async function runOne(job: Job, outDir: string) {
     result.ok = false;
     result.error = String((err as Error)?.stack ?? err).slice(0, 3000);
     // A game that failed verification still has text worth reading.
-    const detail = (err as { detail?: { spec?: unknown; notes?: string[]; text?: unknown; ladder?: unknown; issues?: string[] } }).detail;
+    const detail = (err as { detail?: { spec?: unknown; notes?: string[]; text?: unknown; ladder?: unknown; issues?: string[]; sections?: unknown } }).detail;
     if (detail?.spec) result.spec = detail.spec;
+    if (detail?.sections) result.sections = detail.sections;
     if (detail?.ladder) result.failure = { ladder: detail.ladder, issues: detail.issues };
     if (detail?.notes) result.notes = detail.notes;
     if (detail?.text) result.text = detail.text;

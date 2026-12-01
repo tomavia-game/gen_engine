@@ -48,8 +48,9 @@ const noModels = {
   routing: () => ({ notes: [] }),
 } as unknown as Models;
 
-async function ladder(spec: GameSpec) {
-  const d = decompile(spec);
+async function ladder(spec: GameSpec, sections?: Record<string, unknown>) {
+  // The authored sections when the result stored them (smoke results since open-world run B); else the spec decompiled.
+  const d = (sections ?? decompile(spec)) as ReturnType<typeof decompile>;
   const notes: string[] = [];
   const run = {
     host: {} as Run["host"], models: noModels, meter: new CostMeter(), clock: realClock, deadline: new Deadline(realClock, budget),
@@ -82,7 +83,7 @@ for (const f of files) {
   const spec: GameSpec = parseSpec(raw);
   console.log(`\n### ${path.basename(f)} (${spec.meta.view}, ${spec.regions.map((r) => r.layout).join(" ")}, seed ${spec.meta.seed}, stored ok ${j.ok})`);
   if (ladderMode) {
-    summary.push({ file: path.basename(f), ...(await ladder(spec)) });
+    summary.push({ file: path.basename(f), ...(await ladder(spec, j.sections ?? (j.brief && j.skeleton ? j : undefined))) });
     continue;
   }
   for (const seed of seeds.length ? seeds : [spec.meta.seed]) {
