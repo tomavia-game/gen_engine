@@ -105,6 +105,14 @@ export const CODES = {
   "text.duplicate_name": { severity: "warn", desc: "Two entries of one table share a display name." },
   "text.protected_name": { severity: "error", desc: "Text contains a protected name of an existing work." },
   "text.hint_about": { severity: "warn", desc: "A hint is about something the game does not have." },
+  "text.goal_missing": { severity: "warn", desc: "The game has no goal sentence." },
+  "text.goal_vague": { severity: "warn", desc: "The goal sentence does not name what the win condition requires." },
+  "text.quest_giver_vague": { severity: "warn", desc: "A conversation gives a quest step without naming its target and place." },
+  "text.shop_vague": { severity: "warn", desc: "A shopkeeper never names anything they sell." },
+  "text.filler_line": { severity: "warn", desc: "A spoken line is only an interjection or a tic, trails off, stammers, or repeats." },
+  "text.no_verb": { severity: "warn", desc: "A quest title or tracker line is not an instruction naming its target." },
+  "text.region_intro": { severity: "warn", desc: "A region banner does not start with the region's name." },
+  "text.wordy": { severity: "warn", desc: "Text read during play is over its soft length limit." },
 
   /* playtests (dynamic) */
   /* item counts: spec-level and in the built world */

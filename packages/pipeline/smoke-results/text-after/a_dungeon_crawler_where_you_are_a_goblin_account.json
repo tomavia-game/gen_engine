@@ -1,0 +1,2073 @@
+{
+ "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T09:42:14.365Z",
+ "intake": {
+  "ok": true,
+  "summary": "A goblin accountant descends through a dragon's hoard vaults, locking doors and collecting keys while auditing treasure and dodging traps and guardians.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your goblin deal with the dragon's guards?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Stab and throw things",
+      "hint": "A short stabbing attack plus coins or ledgers you can throw at guards."
+     },
+     {
+      "id": "close",
+      "label": "Stab and dodge only",
+      "hint": "Quick close attacks and dodging; no throwing."
+     },
+     {
+      "id": "ranged",
+      "label": "Throw from a distance",
+      "hint": "Keep your distance and throw ledgers and coins at guards."
+     },
+     {
+      "id": "none",
+      "label": "Sneak past, no fighting",
+      "hint": "Avoid guards by hiding and solving door puzzles."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     }
+    ],
+    "default": "gear"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7603,
+   "tokensOut": 854,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "dungeon_crawler",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "dungeon_crawler",
+   "combat": "mixed",
+   "structure": "town_and_dungeons",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "playful",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:298:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:213:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:210:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Hoard Audit",
+   "tagline": "Stab guards, flick coins and count every chest to audit a dragon's hoard and catch the thief.",
+   "synopsis": "You are Nib, a tiny goblin accountant hired to check a dragon's gold. Stab guards with your Quill Stab, flick Gold Coins, and open chests to find the Tally Stamps you need. Beat the biting chests, then unmask Skimwick, the steward who has been stealing the gold.",
+   "seed": 143776,
+   "view": "top",
+   "render": "2d",
+   "tone": "Dry, witty and playful, with a greedy sparkle; paperwork meets peril.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Stab guards, crack pots for coins and hunt Tally Stamps in hidden nooks; each floor's keys open the next room of the hoard.",
+   "fantasy": "You are Nib, a tiny goblin accountant brave enough to tell a dragon her books do not balance.",
+   "twist": "The hoard fights its own audit: treasure chests are biting mimics, and your stamp count opens the vault.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_melee_thrust",
+     "text": "Nib stabs guards with the Quill Stab, a short thrust attack.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_thrust",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "Nib can flick Gold Coins at guards from range.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_ambusher",
+     "text": "Mimic Chests hide among the treasure and bite when you get close.",
+     "check": "uses_archetype",
+     "ref": "ambusher",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Tally Stamps are a counted collectible that opens the Dragon's Hoard.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_4",
+     "text": "Penny's Stall in Ledgerton sells gear and supplies for Gold Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_chest_warden",
+     "text": "Skimwick is fought in three phases on Gold Mountain.",
+     "check": "boss_min_phases",
+     "ref": "chest_warden",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "You choose to give the Lost Ledger to Vexmira or sell it to Penny.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "playful",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nib",
+   "look": {
+    "tags": "small green goblin, round spectacles, brown waistcoat, ink-stained cuffs, quill pen in hand, coin pouch on belt"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "light"
+   ],
+   "primary": "quill_stab",
+   "secondary": "coin_flick",
+   "special": "ledger_lob",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "quill_stab",
+    "name": "Quill Stab",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long sharp black quill pen with white feather, ink drip tip"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "coin_flick",
+    "name": "Coin Flick",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small spinning gold coin, bright yellow glint"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 1,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "ledger_lob",
+    "name": "Ledger Lob",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "thick red leather ledger book with brass corners, fizzing fuse"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "copper_guard",
+    "name": "Copper Guard",
+    "archetype": "chaser",
+    "look": {
+     "tags": "small orange kobold, dented copper pot helmet, tiny spear, scruffy tail"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mimic_chest",
+    "name": "Mimic Chest",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "wooden treasure chest, brass bands, long pink tongue, sharp white teeth"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "tally_stamp",
+      "chance": 0.35
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.8
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "coin_spitter",
+    "name": "Coin Spitter",
+    "archetype": "shooter",
+    "look": {
+     "tags": "fat golden toad, warty gold skin, bulging cheeks full of coins"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gem_beetle",
+    "name": "Gem Beetle",
+    "archetype": "shielded",
+    "look": {
+     "tags": "round beetle, purple and cyan crystal shell on back, six stubby legs"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.6
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "purse_nest",
+    "name": "Purse Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "bulging brown money bag, tied rope neck, coins spilling, small eyes peeking"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "copper_guard",
+    "drops": [
+     {
+      "item": "tea_biscuit",
+      "chance": 0.5
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.8
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bailiff_ogre",
+    "name": "Bailiff Ogre",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge grey-green ogre, black bailiff coat, giant stamped summons scroll club"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.9
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "chest_warden",
+    "name": "Chest Warden",
+    "title": "Lid of the Coin Halls",
+    "look": {
+     "tags": "giant wooden mimic chest, iron bands, huge toothy mouth, gold spilling, stubby legs",
+     "scale": 1.7
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "copper_guard"
+       }
+      ],
+      "bark": "Watch my red glow. I charge in a straight line, so step sideways!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Now I am angry and fast. Dash away from my shadow when I leap!"
+     }
+    ],
+    "intro": "Nib, this chest is off limits. My lid snaps shut on auditors. Step aside when I charge, then stab my open mouth!",
+    "defeat": "My lid is open. The Coin Magnet is yours now, and coins will fly to you.",
+    "drops": [
+     {
+      "item": "coin_magnet",
+      "chance": 1
+     },
+     {
+      "item": "tally_stamp",
+      "chance": 1
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_tallow",
+    "name": "Old Tallow",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly green goblin, white mutton chops, half-moon glasses, grey cardigan, cane, stack of ledgers under arm"
+    },
+    "bible": {
+     "personality": "Gruff, fussy retired auditor. Proud of his old career and quietly ashamed that he missed the theft.",
+     "voice": "Short, dry sentences. Mutters about sloppy handwriting. Calls the player 'junior'.",
+     "wants": "To see the dragon's books balance and make up for the theft he missed."
+    },
+    "dialogue": "old_tallow_talk",
+    "shop": [],
+    "region": "gem_vaults",
+    "at": ""
+   },
+   {
+    "id": "penny",
+    "name": "Penny",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "plump goblin woman, bright orange apron, coin necklace, market stall with jars and shiny trinkets"
+    },
+    "bible": {
+     "personality": "Cheerful haggler who loves shiny things and never asks where they came from.",
+     "voice": "Quick and chatty. Always names the price first. Calls the player 'dearie'.",
+     "wants": "Shiny things, and a good deal on every sale."
+    },
+    "dialogue": "penny_talk",
+    "shop": [
+     {
+      "item": "tea_biscuit",
+      "price": 15
+     },
+     {
+      "item": "ledger_lob",
+      "price": 40
+     },
+     {
+      "item": "sharp_nib_pin",
+      "price": 30
+     },
+     {
+      "item": "thick_waistcoat",
+      "price": 35
+     },
+     {
+      "item": "lucky_penny",
+      "price": 45
+     }
+    ],
+    "region": "gem_vaults",
+    "at": ""
+   },
+   {
+    "id": "vexmira",
+    "name": "Vexmira",
+    "role": "quest giver",
+    "look": {
+     "tags": "large red dragon, gold-flecked scales, tiny spectacles on snout, coiled on a heap of coins"
+    },
+    "bible": {
+     "personality": "Proud and dramatic, but secretly worried her gold is missing.",
+     "voice": "Grand and formal, then quickly blunt when she worries. Calls the player 'little counter'.",
+     "wants": "Proof that every coin of her hoard is accounted for, and the thief named."
+    },
+    "dialogue": "vexmira_talk",
+    "shop": [],
+    "region": "gem_vaults",
+    "at": ""
+   },
+   {
+    "id": "skimwick",
+    "name": "Skimwick",
+    "role": "villain",
+    "look": {
+     "tags": "thin goblin steward, black coat with gold buttons, white gloves, slicked hair, thin smile, overstuffed coin purse"
+    },
+    "bible": {
+     "personality": "Polite, smooth and nervous. He has skimmed gold for years and hides it behind courtesy.",
+     "voice": "Overly polite, full sentences. Says 'if I may' before threats. Calls the player 'dear auditor'.",
+     "wants": "To stop the audit and keep the gold he stole."
+    },
+    "dialogue": "skimwick_talk",
+    "shop": [],
+    "region": "gem_vaults",
+    "at": "skimwicks_desk"
+   }
+  ],
+  "items": [
+   {
+    "id": "gold_coin",
+    "name": "Gold Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small round gold coin, shiny rim, stamped dragon head"
+    },
+    "desc": "Currency. Spend it at Penny's Stall in Ledgerton on gear and Ledger Lob. Flick them at enemies.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "tally_stamp",
+    "name": "Tally Stamp",
+    "kind": "collectible",
+    "look": {
+     "tags": "wooden ink stamp, red ink pad, brass handle, tally marks on the base"
+    },
+    "desc": "Collect 6 to open the Dragon's Hoard. Find them in hidden nooks and in Mimic Chests.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "copper_key",
+    "name": "Copper Key",
+    "kind": "key",
+    "look": {
+     "tags": "small copper key, round bow, green patina, paper tag"
+    },
+    "desc": "Opens the locked Copper Door in the Coin Halls.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "gem_key",
+    "name": "Gem Key",
+    "kind": "key",
+    "look": {
+     "tags": "silver key with a cut blue gem in the bow, glinting"
+    },
+    "desc": "Opens the locked Gem Door in the Gem Vaults.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "coin_magnet",
+    "name": "Coin Magnet",
+    "kind": "ability",
+    "look": {
+     "tags": "red horseshoe magnet with gold coins stuck to it"
+    },
+    "desc": "Gives you the magnet. Gold Coins fly to you. Won from the Chest Warden.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "iron_clipboard",
+    "name": "Iron Clipboard",
+    "kind": "ability",
+    "look": {
+     "tags": "iron clipboard shield, steel clip, dented corners, paper sheets"
+    },
+    "desc": "Gives you shield block. Raise it to reflect gold shots back at Skimwick. Found in the Gem Vaults.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "lost_ledger",
+    "name": "Lost Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick brown ledger, cracked leather cover, loose pages, gold corners"
+    },
+    "desc": "Proof of theft. Give it to Vexmira or sell it to Penny for a damage upgrade.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tea_biscuit",
+    "name": "Tea Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round tan biscuit, sugar dusting, small bite missing"
+    },
+    "desc": "Heals you. Buy it from Penny in Ledgerton.",
+    "ref": "",
+    "n": 35
+   },
+   {
+    "id": "ledger_lob",
+    "name": "Ledger Lob",
+    "kind": "weapon",
+    "look": {
+     "tags": "thick bound ledger with a lit fuse, brown cover, red ribbon"
+    },
+    "desc": "Throw a bomb that breaks pylons and hits hard. Buy it from Penny in Ledgerton.",
+    "ref": "ledger_lob",
+    "n": 0
+   },
+   {
+    "id": "sharp_nib_pin",
+    "name": "Sharp Nib",
+    "kind": "upgrade",
+    "look": {
+     "tags": "gold pen nib on a small cushion, sharp tip"
+    },
+    "desc": "Upgrade. Makes your Quill Stab hit harder. Buy it from Penny.",
+    "ref": "sharp_nib",
+    "n": 0
+   },
+   {
+    "id": "thick_waistcoat",
+    "name": "Thick Waistcoat",
+    "kind": "upgrade",
+    "look": {
+     "tags": "folded padded brown waistcoat, brass buttons"
+    },
+    "desc": "Upgrade. Gives you more protection from hits. Buy it from Penny.",
+    "ref": "padded_waistcoat",
+    "n": 0
+   },
+   {
+    "id": "lucky_penny",
+    "name": "Lucky Penny",
+    "kind": "upgrade",
+    "look": {
+     "tags": "bent copper penny on a green string, glowing faintly"
+    },
+    "desc": "Upgrade. Gives you a better chance at extra coins. Buy it from Penny.",
+    "ref": "lucky_penny_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sharp_nib",
+    "name": "Sharp Nib",
+    "desc": "You deal more damage with every attack.",
+    "stat": "damage",
+    "amount": 20,
+    "maxStacks": 3
+   },
+   {
+    "id": "padded_waistcoat",
+    "name": "Padded Waistcoat",
+    "desc": "You take less damage from hits.",
+    "stat": "armor",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "lucky_penny_up",
+    "name": "Lucky Penny",
+    "desc": "Enemies and pots drop better loot.",
+    "stat": "luck",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "extra_hearts",
+    "name": "Extra Heart",
+    "desc": "You gain more maximum health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "hoard_gate_door",
+    "type": "door",
+    "name": "Hoard Gate",
+    "look": {
+     "tags": "huge round gold vault door, brass rivets, dragon claw handle, red wax seal"
+    },
+    "region": "gem_vaults",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ledgerton_sign",
+    "type": "sign",
+    "name": "Ledgerton Sign",
+    "look": {
+     "tags": "wooden signpost, hand-painted arrows, ink stains"
+    },
+    "region": "gem_vaults",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "North: Coin Halls, start your audit there. Hoard Gate needs 6 Tally Stamps.",
+    "hidden": false
+   },
+   {
+    "id": "copper_door_lock",
+    "type": "door",
+    "name": "Copper Door",
+    "look": {
+     "tags": "thick oak door, copper plating, green verdigris, round keyhole"
+    },
+    "region": "gem_vaults",
+    "at": "gem_door",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "copper_key_chest",
+    "type": "chest",
+    "name": "Copper Key Chest",
+    "look": {
+     "tags": "small wooden chest, copper bands, dusty lid, gold lock"
+    },
+    "region": "gem_vaults",
+    "at": "",
+    "item": "copper_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "warden_door",
+    "type": "door",
+    "name": "Warden's Door",
+    "look": {
+     "tags": "heavy stone door, carved coin pattern, iron studs"
+    },
+    "region": "gem_vaults",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "coin_halls_checkpoint",
+    "type": "checkpoint",
+    "name": "Counting Desk",
+    "look": {
+     "tags": "little desk with candle, open ledger, brass bell"
+    },
+    "region": "gem_vaults",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gem_key_chest",
+    "type": "chest",
+    "name": "Gem Key Chest",
+    "look": {
+     "tags": "small crystal-crusted chest, silver clasp, pink glow"
+    },
+    "region": "gem_vaults",
+    "at": "",
+    "item": "gem_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gem_door_lock",
+    "type": "door",
+    "name": "Gem Door",
+    "look": {
+     "tags": "crystal-studded stone door, pink and cyan gems, silver keyhole"
+    },
+    "region": "gem_vaults",
+    "at": "gem_door",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ledger_chest",
+    "type": "chest",
+    "name": "Ledger Shelf Chest",
+    "look": {
+     "tags": "dark wood chest, crystal dust, torn paper tag"
+    },
+    "region": "gem_vaults",
+    "at": "ledger_shelf",
+    "item": "lost_ledger",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hoard_pylon",
+    "type": "pylon",
+    "name": "Gold Pylon",
+    "look": {
+     "tags": "glowing golden pillar, coin stack base, orange crystal top"
+    },
+    "region": "gem_vaults",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "perch_checkpoint",
+    "type": "checkpoint",
+    "name": "Vexmira's Perch Rest",
+    "look": {
+     "tags": "flat rock ledge, warm embers, cushion of gold coins"
+    },
+    "region": "gem_vaults",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "gem_vaults",
+    "name": "Gem Vaults",
+    "biome": "crystal_cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "vexmira"
+     },
+     {
+      "beat": "shop",
+      "ref": "penny"
+     },
+     {
+      "beat": "npc",
+      "ref": "old_tallow"
+     },
+     {
+      "beat": "npc",
+      "ref": "skimwick"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "gem_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "gem_door_lock"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ledger_shelf"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_ledger"
+     },
+     {
+      "beat": "treasure",
+      "ref": "iron_clipboard"
+     },
+     {
+      "beat": "teach",
+      "ref": "shield_block"
+     },
+     {
+      "beat": "secret",
+      "ref": "tally_stamp"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "skimwicks_desk"
+     },
+     {
+      "beat": "boss",
+      "ref": "chest_warden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "copper_guard",
+      "weight": 2
+     },
+     {
+      "enemy": "coin_spitter",
+      "weight": 2
+     },
+     {
+      "enemy": "gem_beetle",
+      "weight": 3
+     },
+     {
+      "enemy": "purse_nest",
+      "weight": 1.5
+     },
+     {
+      "enemy": "mimic_chest",
+      "weight": 1
+     },
+     {
+      "enemy": "bailiff_ogre",
+      "weight": 1
+     }
+    ],
+    "boss": "chest_warden",
+    "landmarks": [
+     {
+      "id": "gem_door",
+      "name": "Gem Door",
+      "tags": "arched door set with pink and cyan gems, crystal frame, glowing keyhole"
+     },
+     {
+      "id": "ledger_shelf",
+      "name": "Ledger Shelf",
+      "tags": "dusty wooden shelf of leather ledgers wedged between large magenta crystals"
+     },
+     {
+      "id": "skimwicks_desk",
+      "name": "Skimwick's Desk",
+      "tags": "neat tidy desk with gold inkwell, stacks of coins, tiny brass scales, cave wall behind"
+     }
+    ],
+    "connections": [],
+    "intro": "Gem Vaults: Use your light here. Purse Nests and Gem Beetles lurk in the dark."
+   }
+  ],
+  "start": "gem_vaults",
+  "quests": [
+   {
+    "id": "audit_hoard",
+    "title": "Audit the Dragon's Hoard",
+    "desc": "Vexmira wants proof that all her gold is still there.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Tallow at Tallow's Office",
+      "objective": {
+       "type": "talk",
+       "ref": "old_tallow",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Chest Warden in the Coin Halls",
+      "objective": {
+       "type": "defeat",
+       "ref": "chest_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got the Coin Magnet. Go to the Gem Vaults."
+       }
+      ]
+     },
+     {
+      "text": "Find the Lost Ledger in the Gem Vaults",
+      "objective": {
+       "type": "collect",
+       "ref": "lost_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find 6 Tally Stamps for the Hoard Gate",
+      "objective": {
+       "type": "collect",
+       "ref": "tally_stamp",
+       "to": "",
+       "n": 6
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You have 6 Tally Stamps. Take the stairs to the Dragon's Hoard."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The books balance, and Vexmira pays you double."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_tallow_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "audit_hoard",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tallow",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_tallow",
+      "text": "Defeat the Chest Warden in the Coin Halls, junior. It guards the Coin Magnet. Take the door past Penny's Stall.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tallow",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "audit_hoard",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "old_tallow",
+      "text": "Stab guards, crack pots for coins, and watch chests. Some bite. Sloppy work gets you eaten.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_tallow",
+      "text": "Still the same job, junior: defeat the Chest Warden in the Coin Halls. Find the Copper Key for the Copper Door.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "old_tallow",
+      "text": "The audit is done, junior. I missed that theft once. You did not.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "penny_talk",
+    "starts": [
+     {
+      "node": "ledger_sell",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "lost_ledger",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_penny",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "penny",
+      "text": "Dearie, pay in Gold Coins! Tea Biscuit heals you. Ledger Lob is a new weapon you throw. Sharp Nib, Thick Waistcoat and Lucky Penny make you stronger.",
+      "emote": "happy",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_penny",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "penny",
+      "text": "I also buy anything shiny. No questions asked!",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "penny",
+      "text": "Coins first, dearie! Biscuit heals, Ledger Lob is thrown, and Sharp Nib, Waistcoat and Lucky Penny make you stronger. Next, head to the Coin Halls.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger_sell",
+      "who": "penny",
+      "text": "Dearie, is that the Lost Ledger? I will trade you a Sharp Nib damage upgrade for it. Vexmira would want it for the audit, though.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Sell the Lost Ledger (you get a Sharp Nib damage upgrade)",
+        "next": "sold",
+        "if": [],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "lost_ledger",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "sharp_nib",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_sold",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the Lost Ledger (give it to Vexmira instead)",
+        "next": "kept",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "sold",
+      "who": "penny",
+      "text": "Pleasure, dearie! Your Sharp Nib hits harder now. Skimwick will keep his shield phase, so take care.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "kept",
+      "who": "penny",
+      "text": "Fine, dearie. Take the Lost Ledger to Vexmira in the Dragon's Hoard.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "vexmira_talk",
+    "starts": [
+     {
+      "node": "ledger",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "lost_ledger",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_vexmira",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "vexmira",
+      "text": "Little counter, Skimwick waits here in the Dragon's Hoard. Be ready. Prove my gold is all here.",
+      "emote": "worried",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_vexmira",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "vexmira",
+      "text": "Mimic Chests hide in my hoard. They bite when you step close. Stab them while they are open.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "vexmira",
+      "text": "Skimwick waits at Gold Mountain, little counter. Stab Mimic Chests when their lids open. Then finish the audit.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ledger",
+      "who": "vexmira",
+      "text": "You hold the Lost Ledger, little counter. Give it to me and Skimwick loses his shield phase. Or keep it to sell to Penny.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Lost Ledger to Vexmira (Skimwick skips his shield phase)",
+        "next": "given",
+        "if": [],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "lost_ledger",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_given",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the Lost Ledger (sell it to Penny later)",
+        "next": "keep",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "given",
+      "who": "vexmira",
+      "text": "Skimwick's handwriting. I knew it. Go to Gold Mountain and finish him, little counter.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "keep",
+      "who": "vexmira",
+      "text": "Then decide quickly, little counter. Skimwick waits at Gold Mountain.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "skimwick_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_skimwick",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "skimwick",
+      "text": "Head on to the Dragon's Hoard next, dear auditor. If I may, Mimic Chests there bite. Stab them when open.",
+      "emote": "smug",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_skimwick",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "skimwick",
+      "text": "You need 6 Tally Stamps to enter. If I may, the audit is quite unnecessary.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "skimwick",
+      "text": "Head on to the Dragon's Hoard, dear auditor. Bring 6 Tally Stamps. If I may, do not stand near chests.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "warden_beaten_toast",
+    "on": "boss_defeated",
+    "ref": "chest_warden",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "magnet",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Coin Magnet. The way to the Gem Vaults is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "mimic_stamp_drop",
+    "on": "enemy_defeated",
+    "ref": "mimic_chest",
+    "n": 0,
+    "if": [
+     {
+      "test": "chance",
+      "ref": "",
+      "op": "is",
+      "n": 60
+     }
+    ],
+    "do": [
+     {
+      "do": "spawn_item",
+      "ref": "tally_stamp",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Mimic Chest dropped a Tally Stamp. Collect 6 to enter the Dragon's Hoard."
+     }
+    ],
+    "once": false
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "gold_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "audit_hoard",
+   "n": 0,
+   "text": "You defeated Skimwick in Dragon's Hoard and balanced the books. Vexmira pays you double."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The hoard's guards or Skimwick beat you. Raise your Iron Clipboard to block gold shots, then try again."
+  },
+  "text": {
+   "goal": "Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.",
+   "intro": [
+    "The dragon's gold is short, and the thief must be caught. Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.",
+    "Start in Ledgerton. Talk to Old Tallow at Tallow's Office.",
+    "Vexmira will not pay until every coin is counted, junior."
+   ],
+   "hints": []
+  }
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.",
+     "firstStep": "Talk to Old Tallow at Tallow's Office.",
+     "where": "Tallow's Office",
+     "confusing": "Old Tallow says to defeat the Chest Warden in the Coin Halls, but the quest log's step 1 is to talk to him first, and the title says to stab guards, flick coins and count chests; it is unclear how the Coin Magnet relates to the goal."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 121.5,
+ "calls": [
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.9,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Connection error."
+  },
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 7603,
+   "tokensOut": 854,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.7,
+   "stop": "end_turn",
+   "tokensIn": 18268,
+   "tokensOut": 3929,
+   "cachedIn": 14879,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0981
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 18147,
+   "tokensOut": 527,
+   "cachedIn": 12194,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0397
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 11806,
+   "tokensOut": 1379,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0217
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 22372,
+   "tokensOut": 1643,
+   "cachedIn": 15503,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0332
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.3,
+   "stop": "end_turn",
+   "tokensIn": 21657,
+   "tokensOut": 2134,
+   "cachedIn": 14751,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0381
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.3,
+   "stop": "end_turn",
+   "tokensIn": 21335,
+   "tokensOut": 2003,
+   "cachedIn": 14456,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0367
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.7,
+   "stop": "end_turn",
+   "tokensIn": 22849,
+   "tokensOut": 2364,
+   "cachedIn": 15957,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.0405
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 20578,
+   "tokensOut": 733,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0213
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 14813,
+   "tokensOut": 1150,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.6,
+   "stop": "end_turn",
+   "tokensIn": 15809,
+   "tokensOut": 1687,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0309
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.6,
+   "stop": "end_turn",
+   "tokensIn": 13477,
+   "tokensOut": 3254,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0029
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.3,
+   "stop": "end_turn",
+   "tokensIn": 904,
+   "tokensOut": 175,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.3,
+   "stop": "end_turn",
+   "tokensIn": 22923,
+   "tokensOut": 3098,
+   "cachedIn": 14776,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0488
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 22553,
+   "tokensOut": 1095,
+   "cachedIn": 13843,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0298
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15,
+   "stop": "end_turn",
+   "tokensIn": 23755,
+   "tokensOut": 2921,
+   "cachedIn": 0,
+   "cacheWrite": 14930,
+   "images": 0,
+   "usd": 0.0842
+  }
+ ],
+ "byModel": {
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 36797,
+   "tokensOut": 5433,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0049,
+   "images": 0
+  },
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36415,
+   "tokensOut": 4456,
+   "cachedIn": 27073,
+   "cacheWrite": 5910,
+   "usd": 0.1378,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 205637,
+   "tokensOut": 19057,
+   "cachedIn": 121139,
+   "cacheWrite": 26750,
+   "usd": 0.3852,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed after last resort (progress.softlock, playtest.timeout, inject.quest_stage)"
+ ],
+ "usd": 0.5278,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 7359,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 7359,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 48032,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 48032,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 53086,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 66758,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 66758,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 66758,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 84392,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 84392,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 85768,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 85791,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 103133,
+   "stage": "repair",
+   "status": "running",
+   "pct": 86,
+   "note": "Fixing 1 problems (round 2)"
+  },
+  {
+   "t": 118231,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 118703,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 119176,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 119423,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 119746,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 120157,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}

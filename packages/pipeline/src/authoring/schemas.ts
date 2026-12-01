@@ -54,7 +54,7 @@ export type IntakeOut = Infer<ReturnType<typeof intakeSchema>>;
 export const briefSchema = (view: View) =>
   S.obj({
     title: S.str("Evocative, original, 1-4 words. No subtitle colon."),
-    tagline: S.str("One line, under 90 characters."),
+    tagline: S.str("One line, under 90 characters, that says what the player does (not only the mood)."),
     tone: S.str(),
     minutes: S.int("Intended length of one playthrough in minutes (5-40)."),
     difficulty: S.en(["relaxed", "standard", "tough"]),
@@ -212,13 +212,13 @@ export const skeletonSchema = (view: View) =>
       boss: S.str("boss id fought here, or \"\""),
       landmarks: S.arr(S.obj({ id: S.str(), name: S.str(), tags: S.str("what it looks like") })),
       connections: S.arr(S.obj({ to: S.str("region id"), gate: gate() })),
-      intro: S.str("Banner on first entry, under 60 chars."),
+      intro: S.str("One plain line about what is here (an enemy, a person, an item, the boss), under 60 chars, without the region name, or \"\"."),
     })),
     start: S.str("region id"),
     quests: S.arr(S.obj({
-      id: S.str(), title: S.str(), desc: S.str(), main: S.bool(), auto: S.bool(),
+      id: S.str(), title: S.str("Imperative naming the overall task, under 40 chars: \"Relight the Great Beacon\"."), desc: S.str("One plain sentence on why."), main: S.bool(), auto: S.bool(),
       stages: S.arr(S.obj({
-        text: S.str("tracker text, under 70 chars"),
+        text: S.str("Tracker line: a verb, the target's exact name and its place, under 60 chars: \"Find the Brass Key in the Old Well\"."),
         objective: S.obj({ type: S.en(available(OBJECTIVES)), ref: S.str(), to: S.str(), n: S.int() }),
         then: S.arr(action()),
       })),
@@ -266,7 +266,7 @@ export const narrativeSchema = () =>
       nodes: S.arr(S.obj({
         id: S.str(),
         who: S.str("npc id, \"player\" or \"narrator\""),
-        text: S.str("Under 200 chars. In the character's voice."),
+        text: S.str("Under 200 chars. Information first (what to do, where, what it needs, what you get), then at most one short clause of the character's voice."),
         emote: S.en(EMOTES),
         next: S.str("node id or \"end\" (ignored when choices exist)"),
         choices: S.arr(S.obj({ text: S.str(), next: S.str(), if: S.arr(cond()), do: S.arr(action()) })),
@@ -287,7 +287,7 @@ export const encountersSchema = () =>
       drops: S.arr(S.obj({ item: S.str(), chance: S.num() })),
       phases: S.arr(S.obj({
         untilHpPct: S.int("phase lasts until health falls to this percent; strictly decreasing; last phase 0"),
-        bark: S.str("under 100 chars"),
+        bark: S.str("under 100 chars; at least one line per boss says how to avoid an attack"),
         attacks: S.arr(S.obj({
           pattern: S.en(available(BOSS_PATTERNS)), power: S.int("tier"), speed: S.int("tier"),
           element: S.en(available(ELEMENTS)), minion: S.str("enemy id for summon/shield_phase, else \"\""),
@@ -318,13 +318,13 @@ export type EncountersOut = Infer<ReturnType<typeof encountersSchema>>;
 
 export const tablesSchema = () =>
   S.obj({
-    tagline: S.str("Under 100 chars."),
-    synopsis: S.str("Two or three sentences for the title screen, under 380 chars."),
-    intro: S.arr(S.str(), "2-4 opening lines shown before play, each under 160 chars."),
-    hints: S.arr(S.obj({ about: S.str("move, jump, attack, dash, interact, or an ability id"), text: S.str("flavoured, under 100 chars") })),
-    items: S.arr(S.obj({ id: S.str(), desc: S.str("under 110 chars") })),
-    winText: S.str("Closing line on victory, under 200 chars."),
-    loseText: S.str("Line on defeat, under 200 chars."),
+    goal: S.str("The player's goal in one plain sentence naming what winning requires, under 150 chars: \"Defeat Gorvald on Frost Peak and relight the Great Beacon.\""),
+    tagline: S.str("Under 100 chars; says what the player does."),
+    synopsis: S.str("Two or three sentences for the title screen, under 380 chars: who you are, what you must do, how."),
+    intro: S.arr(S.str(), "2-4 opening lines, each under 150 chars: the goal, then the first step with target and place, then at most one line of setting."),
+    items: S.arr(S.obj({ id: S.str(), desc: S.str("What it does in play and where it matters, then optional flavour; under 110 chars") })),
+    winText: S.str("What the player achieved, by name, under 200 chars."),
+    loseText: S.str("What happened and one useful tip for the next try, under 200 chars."),
     look: S.obj({
       treatment: S.en(available(TREATMENTS)),
       uiTheme: S.en(available(UI_THEMES)),

@@ -84,9 +84,9 @@ export const BOSS_CARDS: readonly PatternCard[] = [
     principle:
       "An intro line, a bark per phase and a defeat line are enough to give a boss motive and change. If each line shifts the mood (confident, then rattled, then desperate or sorrowful) the fight tells a story the player remembers.",
     apply:
-      "Write the boss title as an epithet that hints at its wound or role. Intro: one line in the boss's voice, addressed to the hero. Phase barks: phase 1 confident, phase 2 cracking, phase 3 raw. Defeat: a line that changes how the player sees the boss. Add a `boss_defeated` rule with `slow_time` (n 1.5), a `set_weather` or `set_lighting` change, and a `banner` or `toast` so the world reacts.",
+      "Write the boss title as an epithet that hints at its role. Intro: one line in the boss's voice, addressed to the hero. Phase barks: phase 1 confident, phase 2 cracking, phase 3 raw, and at least one bark that tells the player how to avoid an attack in plain words ('My hammer shakes the ground. Jump when I raise it!'). Defeat: a line that says what changed. Add a `boss_defeated` rule with `slow_time` (n 1.5), a `set_weather` or `set_lighting` change, and a `banner` or `toast` so the world reacts.",
     avoid:
-      "Barks that are generic threats ('You will die!') and a defeat line that says nothing new.",
+      "Barks that are generic threats ('You will die!') or riddles, and a defeat line that says nothing new.",
   }),
   card({
     id: "miniboss_preview",

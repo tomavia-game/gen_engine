@@ -140,23 +140,23 @@ export const FEEL_CARDS: readonly PatternCard[] = [
     principle:
       "The best first levels are built so the safe thing to try is also the lesson: the first enemy walks slowly toward you, the first gap is over solid ground, the first locked door has its key in sight. Players feel clever instead of instructed.",
     apply:
-      "Start region one at difficulty 1 or 2 with `intro` then `teach` (ref the first ability or leave empty) before any danger. The first enemy should be a `walker` or `hopper` at toughness 1, speed 1 to 2, aggression 1, with weight 3 or more in the mix; add the second archetype only after a `rest`. Put a `treasure` early so the player learns chests are good. Keep text hints to 'move', 'attack' and one about the signature ability, each one sentence in the hero's world voice.",
+      "Start region one at difficulty 1 or 2 with `intro` then `teach` (ref the first ability or leave empty) before any danger. The first enemy should be a `walker` or `hopper` at toughness 1, speed 1 to 2, aggression 1, with weight 3 or more in the mix; add the second archetype only after a `rest`. Put a `treasure` early so the player learns chests are good. The engine shows the control hints; keep other text out of the way until the player has moved and attacked.",
     avoid:
       "An intro wall of four hint popups before the player has moved, or a first region whose first enemy is a `shooter` or `charger`.",
   }),
   card({
     id: "hints_in_the_world_voice",
-    title: "Hints written as part of the world",
+    title: "Signs and advice that say exactly what to do",
     learnedFrom: ["Hollow Knight", "Tunic", "Shovel Knight"],
     genres: ["action_platformer", "top_down_adventure", "story_adventure", "metroidvania_lite", "cozy_exploration", "dungeon_crawler"],
     tags: ["onboarding", "writing", "dialogue"],
     view: "any",
     principle:
-      "A hint that sounds like a character or a weathered sign keeps the fiction intact while still teaching. Players accept advice from the world far more readily than from a tutorial box.",
+      "Players accept advice from a character or a sign readily, as long as it is specific: which enemy, what it does, what to do about it, where to go. A sign or a line of advice that names the thing and the action teaches and keeps the world alive at once.",
     apply:
-      "Write the hints list in the game's voice: 'Swing your lantern at anything that rustles' rather than 'Press attack'. Put one `sign` object before a mechanic's first test with a terse in-world warning. Let an NPC's advice node teach the hardest enemy ('The boars charge in straight lines. Be somewhere else.') and set a flag that a rule can use. Use a `hint` action on `enter_region` only for genuinely new controls. Give every granted ability a matching hint keyed by its id.",
+      "Put one `sign` object before a mechanic's first test with a plain direction or rule ('Spikes ahead. Dash over them.'). Let an NPC's advice node teach the hardest enemy by name and say what to do ('Bone Boars charge in straight lines. Step aside, then hit them.') and set a flag that a rule can use. Use a `hint` action on `enter_region` only for a genuinely new mechanic, saying what it does. The engine writes the control hints.",
     avoid:
-      "Hints that name buttons or describe UI, and more than one hint on screen in the first thirty seconds.",
+      "Advice so vague or poetic it teaches nothing ('the dark has teeth'), text that names buttons, and more than one hint on screen in the first thirty seconds.",
   }),
   card({
     id: "sawtooth_difficulty",
@@ -224,7 +224,7 @@ export const FEEL_CARDS: readonly PatternCard[] = [
     principle:
       "Players decide whether a game is fun almost immediately. The best openings put the core verb in the player's hands within seconds and give an early small win: an enemy beaten, a chest opened, a satisfying jump.",
     apply:
-      "Keep the intro text to two or three short lines. The start region's beats should reach the core verb by beat two or three: `intro`, `teach` or a first easy fight, then a `treasure`. For combat games set the first region at difficulty 1 to 2 with a single easy archetype at weight 3. For story games, place the first `npc` beat immediately after `intro` and make their first line a hook. A `game_start` rule can show a `banner` with the region name or a goal.",
+      "Keep the intro text to two or three short lines. The start region's beats should reach the core verb by beat two or three: `intro`, `teach` or a first easy fight, then a `treasure`. For combat games set the first region at difficulty 1 to 2 with a single easy archetype at weight 3. For story games, place the first `npc` beat immediately after `intro` and make their first line the first instruction, with the target and place named. A `game_start` rule can show a `banner` with the region name or a goal.",
     avoid:
       "Opening with a long NPC conversation, a shop, or a maze before the player has done the main thing the game is about.",
   }),

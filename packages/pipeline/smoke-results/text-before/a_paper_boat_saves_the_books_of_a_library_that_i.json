@@ -1,0 +1,2043 @@
+{
+ "prompt": "a paper boat saves the books of a library that is slowly flooding",
+ "images": false,
+ "env": {
+  "PIPELINE_TEXT_PASS": "measure"
+ },
+ "startedAt": "2026-12-01T09:30:44.312Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small paper boat navigates a flooding library, rescuing books from rising water.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "tone",
+    "text": "How should the library feel as the water climbs?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and gently sad",
+      "hint": "Soft lamplight and quiet music while you save the stories."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet and mysterious",
+      "hint": "Foggy reading rooms and hidden corners full of secrets."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful with a hopeful end",
+      "hint": "A melancholy journey that ends with the books safely shelved."
+     }
+    ],
+    "default": "cozy"
+   },
+   {
+    "id": "view",
+    "text": "Should we watch the boat from the side as it sails through flooded rooms, or from above as it drifts across the library floor?",
+    "options": [
+     {
+      "id": "side",
+      "label": "Side view, sailing through rooms",
+      "hint": "Water rises across shelves and the boat weaves between floating obstacles."
+     },
+     {
+      "id": "top",
+      "label": "Top view, drifting across floors",
+      "hint": "The flood spreads over the library floor and you steer through every corner."
+     }
+    ],
+    "default": "side"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7495,
+   "tokensOut": 721,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "collection",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:298:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:213:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:210:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Paper Ark",
+   "tagline": "The water is rising. The stories need a captain small enough to carry them.",
+   "synopsis": "Fold, a paper boat folded from a librarian's last letter, sails the flooding halls of a beloved library. Rescue lost books, open each wing, and reach the Great Dome before the rot takes the stories for good.",
+   "seed": 143776,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm and gently sad, lamplit and quiet, with a rising hush of urgency as the",
+   "minutes": 12,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Sail flooded rooms, hop between shelves and drifting debris, scoop up lost books, and deliver enough to open the next wing before the water wins.",
+   "fantasy": "You are a brave little paper boat, the last rescuer of a beloved library's stories.",
+   "twist": "The flood is your road: the higher it rises, the farther you sail, but the faster the library drowns.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "Fold starts able to swim so flooded rooms are sailable paths.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Rescued books are a counted collectible that opens each new wing.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "Four distinct stages from reading room to great dome.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "Fold has no weapon; dodging and hopping replace fighting.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_mother_mildew",
+     "text": "Mother Mildew is a two-phase finale in the Great Dome.",
+     "check": "boss_min_phases",
+     "ref": "mother_mildew",
+     "n": 2
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Quill offers a choice between Wren's letter and the picture shelf.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "The Atlas Stair is a vertical climb above rising water.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "serene",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Fold",
+   "look": {
+    "tags": "small cream paper boat, faded handwriting on hull, tiny folded sail, ink-blue trim, soft lamplight glow"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "auto",
+   "abilities": [
+    "swim"
+   ],
+   "primary": "no_weapon",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_weapon",
+    "name": "No Weapon",
+    "kind": "none",
+    "look": {
+     "tags": "no weapon, bare cream paper hull"
+    },
+    "damage": 1,
+    "speed": 1,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "inkblot",
+    "name": "Inkblot",
+    "archetype": "walker",
+    "look": {
+     "tags": "slow puddle of black spilled ink with two pale eyes, glossy blue-black blob"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "bookplate",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "page_moth",
+    "name": "Page Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "dusty grey moth with torn parchment wings, small and fuzzy, drifting"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "bookplate",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gutter_drip",
+    "name": "Gutter Drip",
+    "archetype": "turret",
+    "look": {
+     "tags": "rusty copper pipe leaking heavy water drops, green patina, mounted on stone wall"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "silverfish",
+    "name": "Silverfish",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny silvery wriggling insects, shiny scales, flocking in a glittering stream"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "bookplate",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shelf_rat",
+    "name": "Shelf Rat",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "damp brown rat with scruffy fur and pink tail, hiding behind soggy book spines"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dry_biscuit",
+      "chance": 0.3
+     },
+     {
+      "item": "bookplate",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "paperweight",
+    "name": "Paperweight",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge round glass paperweight, teal swirl inside, heavy brass base, slow"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dry_biscuit",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "mother_mildew",
+    "name": "Mother Mildew",
+    "title": "Rot of the Long Shelf",
+    "look": {
+     "tags": "looming grey-green mold mass, fuzzy spores, drooping tendrils, pale glowing eyes",
+     "scale": 1.8
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "inkblot"
+       }
+      ],
+      "bark": "Every page rots in the end."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The flood is mine! Drown!"
+     }
+    ],
+    "intro": "Grey rot creeps across the dome. Little paper boat, you will drown with the rest of them.",
+    "defeat": "Light... so much light. I only wanted... somewhere quiet to grow.",
+    "drops": [
+     {
+      "item": "bookplate",
+      "chance": 1
+     },
+     {
+      "item": "dry_biscuit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "wren_halloway",
+    "name": "Wren Halloway",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly librarian, round spectacles, grey bun, moss-green cardigan, ink-stained fingers, holding a paper sheet"
+    },
+    "bible": {
+     "personality": "Gentle, dry-humoured and quietly brave. Cannot swim and hides her grief behind practical advice.",
+     "voice": "Soft, unhurried sentences with small jokes. Trails off when sad. Calls the player 'little captain'.",
+     "wants": "To see the stories saved, and for Fold to know the letter it was folded from was a goodbye."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": "wrens_desk"
+   },
+   {
+    "id": "barnaby",
+    "name": "Barnaby",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "plump pale-pink bookworm, tiny round glasses, knitted brown vest, perched on a stack of books with a small stall"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty and food-obsessed. Mourns his favourite atlas and tries to hide it.",
+     "voice": "Warm and bubbly, rambles about snacks, sighs mid-sentence. Calls the player 'crumb'.",
+     "wants": "To find his lost atlas pages and to see the library's map used again."
+    },
+    "dialogue": "barnaby_talk",
+    "shop": [
+     {
+      "item": "dry_biscuit",
+      "price": 3
+     },
+     {
+      "item": "spine_glue",
+      "price": 8
+     }
+    ],
+    "region": "reading_room",
+    "at": ""
+   },
+   {
+    "id": "quill",
+    "name": "Quill",
+    "role": "quest giver",
+    "look": {
+     "tags": "slim red silk bookmark ribbon with a gold tassel, fluttering, anxious posture, small beaded eyes"
+    },
+    "bible": {
+     "personality": "Nervous, earnest and ashamed. Blames herself for the first leak but is fiercely loyal.",
+     "voice": "Quick, hesitant, apologises often with stammers. Calls the player 'Captain Fold'.",
+     "wants": "Forgiveness for the first leak, and to see the vaults made safe."
+    },
+    "dialogue": "quill_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": ""
+   }
+  ],
+  "items": [
+   {
+    "id": "rescued_book",
+    "name": "Rescued Book",
+    "kind": "collectible",
+    "look": {
+     "tags": "small rescued hardcover book, damp cloth cover in mixed jewel colours, gold title lettering"
+    },
+    "desc": "A waterlogged story pulled from the flood. Enough of these open the next wing.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "gust_page",
+    "name": "Gust Page",
+    "kind": "ability",
+    "look": {
+     "tags": "curling pale page with swirling wind lines drawn in blue ink, glowing faintly"
+    },
+    "desc": "A folded breath of wind. It lets you leap once more in midair.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "kite_paper",
+    "name": "Kite Paper",
+    "kind": "ability",
+    "look": {
+     "tags": "diamond of bright yellow kite paper with a thin string tail, folded crisply"
+    },
+    "desc": "A wide sail fold that catches the air and lets you glide over gaps.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "lamp_wick",
+    "name": "Lamp Wick",
+    "kind": "ability",
+    "look": {
+     "tags": "short twist of cotton wick with a tiny warm orange flame, brass holder"
+    },
+    "desc": "A tiny flame that lights the dark vaults and reveals what hides there.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "wax_seal",
+    "name": "Wax Seal",
+    "kind": "key",
+    "look": {
+     "tags": "round crimson wax seal stamped with an open book, on a short ribbon"
+    },
+    "desc": "A red seal that opens the sealed door to the Great Dome.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "bookplate",
+    "name": "Bookplate",
+    "kind": "currency",
+    "look": {
+     "tags": "small brass bookplate with ornate engraved border, shiny"
+    },
+    "desc": "A brass plate, worth a dry comfort at the bookworm's stall.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "dry_biscuit",
+    "name": "Dry Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round golden biscuit with crumbs, wrapped in a scrap of cloth"
+    },
+    "desc": "A crisp biscuit that restores one soggy heart to Fold.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "spine_glue",
+    "name": "Spine Glue",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small amber glue pot with a brush, label of cream paper"
+    },
+    "desc": "Stiff glue from a loyal bookworm. It permanently strengthens your hull.",
+    "ref": "glue_hp",
+    "n": 0
+   },
+   {
+    "id": "wrens_letter",
+    "name": "Wren's Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream letter with faded blue handwriting, tied with thin string"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "glue_hp",
+    "name": "Spine Glue",
+    "desc": "A sturdier spine. One more soggy heart of health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 2
+   },
+   {
+    "id": "swift_sail",
+    "name": "Swift Sail",
+    "desc": "A tighter fold catches more wind and sails faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "long_reach",
+    "name": "Long Reach",
+    "desc": "Books and plates drift toward you from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "gust_chest",
+    "type": "chest",
+    "name": "Gust Page Chest",
+    "look": {
+     "tags": "small oak chest with brass corners, floating on a stack of wet books, soft lamp glow"
+    },
+    "region": "reading_room",
+    "at": "the_floating_armchair",
+    "item": "gust_page",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reading_checkpoint",
+    "type": "checkpoint",
+    "name": "Desk Lamp",
+    "look": {
+     "tags": "brass desk lamp with green glass shade, warm yellow light, on a dry wooden desk"
+    },
+    "region": "reading_room",
+    "at": "wrens_desk",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stair_door",
+    "type": "door",
+    "name": "Stair Gate",
+    "look": {
+     "tags": "tall arched oak door with iron bands, swollen with damp, carved book emblem"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "kite_chest",
+    "type": "chest",
+    "name": "Kite Paper Chest",
+    "look": {
+     "tags": "stone chest with carved globe lid, mossy edges, pale blue glow"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "kite_paper",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "archive_door",
+    "type": "door",
+    "name": "Archive Hatch",
+    "look": {
+     "tags": "round iron hatch with rivets and rust streaks, wet stone frame, bookplate stamp"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "wick_chest",
+    "type": "chest",
+    "name": "Lamp Wick Chest",
+    "look": {
+     "tags": "dark wooden chest with candle wax drips, tiny ember glow inside, cobwebs"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "lamp_wick",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "seal_chest",
+    "type": "chest",
+    "name": "Wax Seal Chest",
+    "look": {
+     "tags": "hidden coffin-shaped lockbox, crimson wax seal on lid, dusty bone-white trim"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "wax_seal",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "dome_door",
+    "type": "door",
+    "name": "Dome Door",
+    "look": {
+     "tags": "huge sealed temple door, golden sun carving, crimson wax seal in the centre"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lamp_one",
+    "type": "torch",
+    "name": "First Reading Lamp",
+    "look": {
+     "tags": "tall brass reading lamp, unlit, green glass shade"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "",
+    "flag": "lamp_one_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lamp_two",
+    "type": "torch",
+    "name": "Second Reading Lamp",
+    "look": {
+     "tags": "tall brass reading lamp, unlit, amber glass shade"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "",
+    "flag": "lamp_two_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "reading_room",
+    "name": "Reading Room",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "library_candle",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "quill"
+     },
+     {
+      "beat": "shop",
+      "ref": "barnaby"
+     },
+     {
+      "beat": "npc",
+      "ref": "wren_halloway"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_floating_armchair"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "rescued_book"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "rescued_book"
+     },
+     {
+      "beat": "treasure",
+      "ref": "gust_page"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "rescued_book"
+     },
+     {
+      "beat": "treasure",
+      "ref": "rescued_book"
+     },
+     {
+      "beat": "treasure",
+      "ref": "rescued_book"
+     },
+     {
+      "beat": "boss",
+      "ref": "mother_mildew"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "inkblot",
+      "weight": 3
+     },
+     {
+      "enemy": "page_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "gutter_drip",
+      "weight": 1
+     },
+     {
+      "enemy": "silverfish",
+      "weight": 1
+     },
+     {
+      "enemy": "shelf_rat",
+      "weight": 1
+     },
+     {
+      "enemy": "paperweight",
+      "weight": 1
+     }
+    ],
+    "boss": "mother_mildew",
+    "landmarks": [
+     {
+      "id": "wrens_desk",
+      "name": "Wren's Desk",
+      "tags": "old oak writing desk with a green lamp, scattered letters, ink pots, folded paper scraps"
+     },
+     {
+      "id": "the_floating_armchair",
+      "name": "The Floating Armchair",
+      "tags": "red velvet armchair drifting on dark water, brass studs, a stack of books on its cushion"
+     }
+    ],
+    "connections": [],
+    "intro": "Reading Room: The first leak spreads. Fold sets sail."
+   }
+  ],
+  "start": "reading_room",
+  "quests": [
+   {
+    "id": "paper_ark",
+    "title": "Paper Ark",
+    "desc": "Save the library's stories before the flood takes them.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Speak with Wren at her desk",
+      "objective": {
+       "type": "talk",
+       "ref": "wren_halloway",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Rescue 2 books from the Reading Room",
+      "objective": {
+       "type": "collect",
+       "ref": "rescued_book",
+       "to": "",
+       "n": 2
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Wax Seal in the Sunken Archive",
+      "objective": {
+       "type": "collect",
+       "ref": "wax_seal",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The water is rising faster."
+       }
+      ]
+     },
+     {
+      "text": "Light the reading lamps",
+      "objective": {
+       "type": "activate",
+       "ref": "lamp_one",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Outlast Mother Mildew",
+      "objective": {
+       "type": "survive",
+       "ref": "",
+       "to": "",
+       "n": 60
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Mother Mildew",
+      "objective": {
+       "type": "defeat",
+       "ref": "mother_mildew",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Sunlight floods the dome and the stories are safe."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "paper_ark",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_wren",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "wren_halloway",
+      "text": "There you are, little captain. Still damp from the folding. Sorry about that... I did the best I could with a letter.",
+      "emote": "happy",
+      "next": "f2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_wren",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "f2",
+      "who": "wren_halloway",
+      "text": "The water is rising, and I can't swim. A joke, really, for a librarian. Bring the stories up out of it. As many as you can carry.",
+      "emote": "worried",
+      "next": "f3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "f3",
+      "who": "wren_halloway",
+      "text": "Hop the armchairs. Mind the moths. And when the wind finds you... let it lift you.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "wren_halloway",
+      "text": "Books first, little captain. Captains second. Well... both, if you can manage it.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "wren_halloway",
+      "text": "Sunlight on the shelves. I'd almost forgotten. That letter you're made of... it was a goodbye, you know. It turned into something better.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "barnaby_talk",
+    "starts": [
+     {
+      "node": "after_atlas",
+      "if": []
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_barnaby",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "barnaby",
+      "text": "Well, hello, crumb! Biscuits for bookplates, fair trade. Oh, the oat ones... Sorry. Drifting. Mind the drips on the way up.",
+      "emote": "happy",
+      "next": "f2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_barnaby",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "f2",
+      "who": "barnaby",
+      "text": "I did have an atlas once. Best thing I ever nibbled around. It held the whole library's map. Never mind that, though.",
+      "emote": "sad",
+      "next": "menu",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "menu",
+      "who": "barnaby",
+      "text": "So, what'll it be, crumb?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Tell me about the atlas.",
+        "next": "atlas",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Just looking.",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "atlas",
+      "who": "barnaby",
+      "text": "Bring me a rescued book and I'll tell you where its pages might have drifted. It'd cheer me up. Almost as much as a biscuit.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "barnaby",
+      "text": "Back already, crumb? Biscuits are dry, glue is sticky, and I'm sighing only a little.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_atlas",
+      "who": "barnaby",
+      "text": "A book to hold again, crumb. The map will find its way home now. Have a biscuit. No, really, on me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "dry_biscuit",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "quill_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "quill_choice_made",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "quill",
+      "text": "Ca-Captain Fold! I'm so sorry, it was me. I left the first window open and the leak... It was me.",
+      "emote": "worried",
+      "next": "f2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "f2",
+      "who": "quill",
+      "text": "Please, take one thing from me. It's all I have left. Wren's goodbye letter, or the children's picture shelf. I can't keep both safe.",
+      "emote": "sad",
+      "next": "pick",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pick",
+      "who": "quill",
+      "text": "Which one, Captain?",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "The letter.",
+        "next": "letter",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "quill_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "wrens_letter",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "glue_hp",
+          "n": 0,
+          "at": "",
+          "text": "Spine Glue holds you together."
+         }
+        ]
+       },
+       {
+        "text": "The picture shelf.",
+        "next": "shelf",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_shelf",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "quill_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "letter",
+      "who": "quill",
+      "text": "Th-then take the letter, and the glue. You're stronger already. Thank you for not being angry.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shelf",
+      "who": "quill",
+      "text": "The children's shelf! There's a little nook behind it, and it's safe. Oh, thank you, Captain Fold.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "quill",
+      "text": "Go on, Captain. The dome is waiting. I... I believe in you. Truly. S-sorry, I'll stop.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "rising_water",
+    "on": "timer",
+    "ref": "",
+    "n": 90,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The water rises. New shelves float into reach, and the library sinks faster."
+     },
+     {
+      "do": "set_weather",
+      "ref": "storm",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 10,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "mildew_enrage",
+    "on": "boss_phase",
+    "ref": "mother_mildew",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "storm",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Mother Mildew thrashes. Light the last lamp!"
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "chose_letter_reward",
+    "on": "flag_set",
+    "ref": "chose_letter",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "spine_glue",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Wren's goodbye warms your hull. You feel sturdier."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "chose_shelf_reveal",
+    "on": "flag_set",
+    "ref": "chose_shelf",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "rescued_book",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A nook of picture books glimmers. One joins your hold."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "bookplate",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "paper_ark",
+   "n": 0,
+   "text": "The last lamp blazes, the rot drains away, and sunlight pours through the dome onto a shelf full of saved stories."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The water closes over the reading room, but the folded letter keeps floating. Wren will be waiting to try again."
+  },
+  "text": {
+   "goal": "",
+   "intro": [
+    "The first leak has spread across the Reading Room, and the shelves are drinking.",
+    "Wren Halloway folded you from her last letter and set you afloat. She cannot swim.",
+    "Gather the lost books so each wing can open, and carry the stories to the Great Dome.",
+    "The higher the water climbs, the farther you can sail, and the faster the library drowns."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Steady now. Paper goes where the current and your stubborn heart point it."
+    },
+    {
+     "about": "jump",
+     "text": "A small hop lifts you over drifting debris. Pick your moment, the chairs bob."
+    },
+    {
+     "about": "attack",
+     "text": "You carry no blade, only a folded hull. Bump the rot and let the water do the rest."
+    },
+    {
+     "about": "interact",
+     "text": "Press near a book or a lamp to take it up gently. Wren would want it handled with care."
+    },
+    {
+     "about": "swim",
+     "text": "Water is your road now. Sail through the flood instead of fearing it."
+    },
+    {
+     "about": "double_jump",
+     "text": "Gust Page breathes a little wind under you. One more hop, and the stair is yours."
+    },
+    {
+     "about": "glide",
+     "text": "Kite Paper opens into a wide sail. Hold to float across the open stairwell."
+    },
+    {
+     "about": "light",
+     "text": "Lamp Wick sparks a tiny flame. Dark vaults give up their hidden books to its glow."
+    }
+   ]
+  }
+ },
+ "notes": [
+  "comprehension: first FAIL (goal no, first step ok, place ok)",
+  "text checks: 12 problems before (measure only)"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[0].stages[4].text",
+   "text.no_verb quests[1].title",
+   "text.quest_giver_vague dialogues[0]",
+   "text.filler_line dialogues[0].nodes[0].text",
+   "text.filler_line dialogues[0].nodes[2].text",
+   "text.filler_line dialogues[0].nodes[3].text",
+   "text.filler_line dialogues[0].nodes[4].text",
+   "text.filler_line dialogues[1].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[5].text"
+  ],
+  "issuesAfter": [
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[0].stages[4].text",
+   "text.no_verb quests[1].title",
+   "text.quest_giver_vague dialogues[0]",
+   "text.filler_line dialogues[0].nodes[0].text",
+   "text.filler_line dialogues[0].nodes[2].text",
+   "text.filler_line dialogues[0].nodes[3].text",
+   "text.filler_line dialogues[0].nodes[4].text",
+   "text.filler_line dialogues[1].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[5].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": false,
+    "goal": false,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Gather the lost books so each wing can open, and carry the stories to the Great Dome.",
+     "firstStep": "Speak with Wren at her desk",
+     "where": "Wren's desk",
+     "confusing": "The quest log says to open the Stair Gate by rescuing 3 books, but the opening lines say each wing opens by gathering lost books; it is unclear how the Stair Gate relates to the Great Dome, and Wren's advice to let the wind lift you is not explained."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 120,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 7495,
+   "tokensOut": 721,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 41.4,
+   "stop": "end_turn",
+   "tokensIn": 16241,
+   "tokensOut": 3774,
+   "cachedIn": 12320,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0972
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 15777,
+   "tokensOut": 465,
+   "cachedIn": 9595,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0395
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 8046,
+   "tokensOut": 809,
+   "cachedIn": 5023,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0146
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.8,
+   "stop": "end_turn",
+   "tokensIn": 6918,
+   "tokensOut": 1126,
+   "cachedIn": 3902,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.4,
+   "stop": "end_turn",
+   "tokensIn": 19039,
+   "tokensOut": 1144,
+   "cachedIn": 12178,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0281
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.4,
+   "stop": "end_turn",
+   "tokensIn": 17979,
+   "tokensOut": 1551,
+   "cachedIn": 11108,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0321
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.4,
+   "stop": "end_turn",
+   "tokensIn": 18278,
+   "tokensOut": 1849,
+   "cachedIn": 11380,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0352
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19.4,
+   "stop": "end_turn",
+   "tokensIn": 19437,
+   "tokensOut": 2119,
+   "cachedIn": 12553,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.038
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.2,
+   "stop": "end_turn",
+   "tokensIn": 9394,
+   "tokensOut": 918,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 16309,
+   "tokensOut": 750,
+   "cachedIn": 10954,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0193
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.3,
+   "stop": "end_turn",
+   "tokensIn": 10458,
+   "tokensOut": 2139,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0323
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.8,
+   "stop": "end_turn",
+   "tokensIn": 866,
+   "tokensOut": 158,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "end_turn",
+   "tokensIn": 14566,
+   "tokensOut": 127,
+   "cachedIn": 0,
+   "cacheWrite": 8876,
+   "images": 0,
+   "usd": 0.0348
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7,
+   "stop": "end_turn",
+   "tokensIn": 16547,
+   "tokensOut": 1049,
+   "cachedIn": 0,
+   "cacheWrite": 10091,
+   "images": 0,
+   "usd": 0.0486
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 14570,
+   "tokensOut": 387,
+   "cachedIn": 8876,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0161
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 16588,
+   "tokensOut": 797,
+   "cachedIn": 10091,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.022
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.9,
+   "stop": "end_turn",
+   "tokensIn": 14570,
+   "tokensOut": 127,
+   "cachedIn": 8876,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0135
+  },
+  {
+   "label": "repair_encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.2,
+   "stop": "end_turn",
+   "tokensIn": 15420,
+   "tokensOut": 879,
+   "cachedIn": 0,
+   "cacheWrite": 9222,
+   "images": 0,
+   "usd": 0.0442
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.6,
+   "stop": "end_turn",
+   "tokensIn": 17467,
+   "tokensOut": 968,
+   "cachedIn": 9847,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0259
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.5,
+   "stop": "end_turn",
+   "tokensIn": 16797,
+   "tokensOut": 1443,
+   "cachedIn": 10091,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0289
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 24673,
+   "tokensOut": 2923,
+   "cachedIn": 11967,
+   "cacheWrite": 0,
+   "usd": 0.0028,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 32018,
+   "tokensOut": 4239,
+   "cachedIn": 21915,
+   "cacheWrite": 7046,
+   "usd": 0.1367,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 15,
+   "tokensIn": 236071,
+   "tokensOut": 16138,
+   "cachedIn": 116218,
+   "cacheWrite": 42281,
+   "usd": 0.4336,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: fail",
+  "verification: failed after last resort (player.cannot_damage, win.unreachable, quest.stage_unreachable, playtest.softlock, inject.boss_phase, inject.boss_phase, inject.quest_stage)"
+ ],
+ "usd": 0.5733,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3973,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3973,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 45403,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 45403,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 50056,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 64833,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 64833,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 64833,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 79136,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 79136,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 80932,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 80972,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 88039,
+   "stage": "repair",
+   "status": "running",
+   "pct": 86,
+   "note": "Fixing 3 problems (round 2)"
+  },
+  {
+   "t": 93090,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 95370,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts, bosses)"
+  },
+  {
+   "t": 96967,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, bosses)"
+  },
+  {
+   "t": 98397,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 99843,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 101364,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 113347,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}

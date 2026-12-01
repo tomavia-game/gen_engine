@@ -11,7 +11,8 @@
  * that prompt (otherwise images are off); "[example] <dir name>: <prompt>"
  * also turns images on and writes the bundle and its generated assets to
  * examples/<dir name>/. A line "@env KEY=VALUE" sets an env
- * override for the prompts after it (e.g. "@env MODEL_TOP=anthropic:claude-opus-5-5").
+ * override for the prompts after it (e.g. "@env MODEL_TOP=anthropic:claude-opus-5-5"),
+ * and "@out <name>" writes the results of the prompts after it to <results dir>/<name>/
  *
  * Every prompt also emits a GitHub annotation (notice or error) with its
  * headline numbers, so a run can be read from the check-run annotations.
@@ -36,15 +37,22 @@ interface Job {
   /** Run intake only (genre and axis inference checks). */
   intakeOnly?: boolean;
   env: Record<string, string>;
+  /** Sub-folder of the results dir ("@out <name>" line), so before-and-after batches do not overwrite each other. */
+  out?: string;
 }
 
 function parseRequest(text: string): Job[] {
   const jobs: Job[] = [];
   let env: Record<string, string> = {};
+  let out: string | undefined;
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     // "@probe [model]" is handled by the workflow's schema-probe step.
     if (!line || line.startsWith("#") || line.startsWith("@probe")) continue;
+    if (line.startsWith("@out ")) {
+      out = line.slice(5).trim().replace(/[^a-z0-9_-]/gi, "") || undefined;
+      continue;
+    }
     if (line.startsWith("@env ")) {
       const [k, ...v] = line.slice(5).split("=");
       env = { ...env, [k!.trim()]: v.join("=").trim() };
@@ -52,15 +60,15 @@ function parseRequest(text: string): Job[] {
     }
     const ex = /^\[example\]\s*([a-z0-9_]+):\s*(.+)$/.exec(line);
     if (ex) {
-      jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env } });
+      jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env }, out });
       continue;
     }
     if (line.startsWith("[intake]")) {
-      jobs.push({ prompt: line.slice(8).trim(), images: false, intakeOnly: true, env: { ...env } });
+      jobs.push({ prompt: line.slice(8).trim(), images: false, intakeOnly: true, env: { ...env }, out });
       continue;
     }
     const images = line.startsWith("[images]");
-    jobs.push({ prompt: images ? line.slice(8).trim() : line, images, env: { ...env } });
+    jobs.push({ prompt: images ? line.slice(8).trim() : line, images, env: { ...env }, out });
   }
   return jobs;
 }
@@ -138,6 +146,7 @@ async function runOne(job: Job, outDir: string) {
         checklist: r.checklist,
       };
       result.notes = debug.notes;
+      result.text = debug.text;
       result.cost = output.cost;
       result.spec = s;
       result.slots = { resolved: Object.keys(output.bundle.assets.slots).length, generated: Object.values(output.bundle.assets.slots).filter((x) => x.url).length };
@@ -155,6 +164,11 @@ async function runOne(job: Job, outDir: string) {
   } catch (err) {
     result.ok = false;
     result.error = String((err as Error)?.stack ?? err).slice(0, 3000);
+    // A game that failed verification still has text worth reading.
+    const detail = (err as { detail?: { spec?: unknown; notes?: string[]; text?: unknown } }).detail;
+    if (detail?.spec) result.spec = detail.spec;
+    if (detail?.notes) result.notes = detail.notes;
+    if (detail?.text) result.text = detail.text;
   }
   result.seconds = round((Date.now() - t0) / 1000, 1);
   const calls = [...intakeMeter.calls, ...meter.calls];
@@ -167,15 +181,19 @@ async function runOne(job: Job, outDir: string) {
   result.meterNotes = [...intakeMeter.notes, ...meter.notes];
   result.usd = round(meter.usd + intakeMeter.usd);
   result.progress = progress;
-  const file = path.join(outDir, `${job.intakeOnly ? "intake_" : ""}${slug(job.prompt).slice(0, 48)}.json`);
+  const dir = job.out ? path.join(outDir, job.out) : outDir;
+  await mkdir(dir, { recursive: true });
+  const file = path.join(dir, `${job.intakeOnly ? "intake_" : ""}${slug(job.prompt).slice(0, 48)}.json`);
   await writeFile(file, JSON.stringify(result, null, 1) + "\n");
   const head = result.headline as Record<string, unknown> | undefined;
   const ax = result.axes as { genre?: string; combat?: string } | undefined;
-  const line = job.intakeOnly
+  const tx = result.text as { comprehension?: { label: string; pass: boolean }[]; issuesBefore?: string[]; issuesAfter?: string[] } | undefined;
+  const comp = tx?.comprehension?.length ? `, comprehension ${tx.comprehension.map((c) => `${c.label} ${c.pass ? "pass" : "FAIL"}`).join(" > ")}, text issues ${tx.issuesBefore?.length ?? 0} > ${tx.issuesAfter?.length ?? 0}` : "";
+  const line = (job.intakeOnly
     ? `${job.prompt.slice(0, 60)}: intake genre ${ax?.genre}, combat ${ax?.combat}, questions ${(result.intake as { questions?: { id: string }[] })?.questions?.map((q) => q.id).join("/")}`
     : result.ok
     ? `${job.prompt.slice(0, 60)}: ${result.seconds}s, $${result.usd}, ${head?.regions} regions, ${head?.quests} quests, ${head?.dialogueNodes} nodes, checklist ${head?.checklist}, path ${(result.repair as { ladder: { path: string; fullRuns: number; seeds: number[] } }).ladder.path} (${(result.repair as { ladder: { fullRuns: number } }).ladder.fullRuns} full runs, ${(result.repair as { ladder: { seeds: number[] } }).ladder.seeds.length} seeds), verify ok ${(result.verify as { ok: boolean }).ok}, playtests ${(result.verify as { playtests: number }).playtests}`
-    : `${job.prompt.slice(0, 60)}: FAILED after ${result.seconds}s: ${String(result.error).split("\n")[0]}`;
+    : `${job.prompt.slice(0, 60)}: FAILED after ${result.seconds}s: ${String(result.error).split("\n")[0]}`) + comp;
   console.log(`::${result.ok ? "notice" : "error"} title=smoke::${line.replace(/\n/g, " ")}`);
   return result;
 }
@@ -193,11 +211,11 @@ async function main() {
     Array.from({ length: limit }, async () => {
       for (let j = queue.shift(); j; j = queue.shift()) {
         const r = await runOne(j, outDir);
-        summary.push({ prompt: r.prompt, ok: r.ok, seconds: r.seconds, usd: r.usd, axes: r.axes, timings: r.timings, headline: r.headline, error: r.error ? String(r.error).split("\n")[0] : undefined });
+        summary.push({ prompt: r.prompt, ok: r.ok, seconds: r.seconds, usd: r.usd, axes: r.axes, timings: r.timings, headline: r.headline, comprehension: (r.text as { comprehension?: unknown } | undefined)?.comprehension, error: r.error ? String(r.error).split("\n")[0] : undefined });
       }
     }),
   );
-  await writeFile(path.join(outDir, "_summary.json"), JSON.stringify({ at: new Date().toISOString(), runs: summary }, null, 1) + "\n");
+  await writeFile(path.join(jobs[0]?.out ? path.join(outDir, jobs[0].out) : outDir, "_summary.json"), JSON.stringify({ at: new Date().toISOString(), runs: summary }, null, 1) + "\n");
 }
 
 main().catch((err) => {

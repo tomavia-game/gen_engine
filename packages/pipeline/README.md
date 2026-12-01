@@ -16,7 +16,9 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | Folder | Holds |
 |---|---|
 | `src/stages/` | intake, design (brief, skeleton), fill (encounters, tables, narrative, rules), repair, visual check |
-| `src/prompts/` | System prompts per stage, vocabulary rendering |
+| `src/prompts/` | System prompts per stage, vocabulary rendering, which skills each stage loads (`skills.ts`) |
+| `src/skills/` | The bundled writing skills (`bundle.gen.ts`, generated from `skills/<name>/SKILL.md` at the repo root) and the loader |
+| `src/text/` | The text pass: comprehension check, text repair, stable text keys, templates, writer briefings |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |
 | `src/compile/` | `compile`, `decompile`, defaults, id and reference repair, lock-and-key solver, pruning |
 | `src/assets/` | Offline resolver, model matching, title card and custom sprites |
@@ -32,6 +34,8 @@ pnpm --filter @gen/pipeline typecheck
 pnpm vitest run packages/pipeline            # offline: fake models on a virtual clock
 pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images   # one real generation, output in out/<slug>/
 pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
+pnpm --filter @gen/pipeline skills                # regenerate src/skills/bundle.gen.ts after editing skills/*/SKILL.md
+pnpm --filter @gen/pipeline exec tsx scripts/text-dump.ts smoke-results/<run>   # every game's text as a readable file
 ```
 
 Stages, routing, environment variables, deadline, cost and measured numbers: [docs/PIPELINE.md](../../docs/PIPELINE.md).
@@ -43,3 +47,5 @@ Stages, routing, environment variables, deadline, cost and measured numbers: [do
 - Keep every authoring schema under about 60 nodes, or strict decoding rejects it and the call falls back to instructed JSON.
 - Never put numbers for balance in prompts or schemas; models write tiers.
 - `packages/pipeline/out/` is local output and is git-ignored.
+- Skills are bundled, not read at run time: after editing a `SKILL.md`, run `pnpm --filter @gen/pipeline skills` or `skills.test.ts` fails.
+- Player-facing text follows the skills in `skills/`; the text pass checks it and rewrites what fails. Do not add prompt guidance that asks for sparse, lyrical or mysterious prose.

@@ -18,6 +18,7 @@ gen_engine turns a prompt into a playable browser game. Models write a compact g
 | `apps/web` | Next.js app on Vercel | spec, runtime, server |
 | `infra/` | CloudFormation stack, deploy script, deploy request file, outputs | |
 | `library/` | Generated art, `manifest.json`, `ledger.jsonl` | |
+| `skills/` | Agent skills (`<name>/SKILL.md`): the writing rules for game text, loaded by pipeline stages and, through `.claude/skills`, by coding agents | |
 
 Boundaries that matter:
 

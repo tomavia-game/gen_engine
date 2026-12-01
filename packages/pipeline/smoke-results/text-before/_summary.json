@@ -1,0 +1,261 @@
+{
+ "at": "2026-12-01T09:34:20.966Z",
+ "runs": [
+  {
+   "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+   "ok": false,
+   "seconds": 98.1,
+   "usd": 0.7386,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": false,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Deliver all three letters from the satchel before the marsh swallows the last light.",
+      "firstStep": "Speak with Hollis at the post office.",
+      "where": "The post office",
+      "confusing": "The third letter's address is withheld until you reach it, and the quest log only lists two steps (speak with Hollis, deliver Maud's letter), so the path for the third letter is not shown."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "ok": false,
+   "seconds": 108.8,
+   "usd": 0.7972,
+   "axes": {
+    "genre": "metroidvania_lite",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "metroidvania_lite",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": false,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Wind the drowned city's heart, the Stilled Clock, by returning its keys; there are two keys, one in the Gearworks and one down in the deep.",
+      "firstStep": "Speak with Orla by the Stilled Clock (quest log step 1), then climb the Gearworks and find the first winding key (step 2).",
+      "where": "The Gearworks",
+      "confusing": "Each key you return relights the city but wakes the sleeping guardians, and the screens do not say what the guardians are or what waking them means for you."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+   "ok": true,
+   "seconds": 75.5,
+   "usd": 0.3355,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "mixed",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 32.9,
+    "brief_extras": 5.2,
+    "tables": 5.8,
+    "encounters": 6,
+    "skeleton_fighters": 9.3,
+    "skeleton_people": 10.5,
+    "skeleton_regions": 11,
+    "skeleton_logic": 12.8,
+    "skeleton": 12.8,
+    "asset_match": 4.1,
+    "rules": 6,
+    "narrative": 15,
+    "comprehension": 1.2,
+    "verify_static": 0.1,
+    "verify_full": 8.5
+   },
+   "headline": {
+    "title": "Last Ember Up",
+    "view": "side",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 2,
+    "dialogueNodes": 16,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": true,
+     "step": true,
+     "place": false,
+     "answer": {
+      "goal": "Climb the frozen mountain, light every brazier you pass, and wake the Great Beacon at the summit.",
+      "firstStep": "Speak with Old Tallow",
+      "where": "unknown",
+      "confusing": "Old Tallow says to light the brazier by the lane and then try the old well, but the quest log's step 2 says to kindle the hamlet brazier, and the screens do not say whether the lane brazier and the hamlet brazier are the same place. Also, Old Tallow's remark about something useful sleeping in the well is unexplained."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a paper boat saves the books of a library that is slowly flooding",
+   "ok": false,
+   "seconds": 120,
+   "usd": 0.5733,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "none",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "none",
+     "structure": "stages",
+     "progression": "collection",
+     "narrative": "some",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": false,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Gather the lost books so each wing can open, and carry the stories to the Great Dome.",
+      "firstStep": "Speak with Wren at her desk",
+      "where": "Wren's desk",
+      "confusing": "The quest log says to open the Stair Gate by rescuing 3 books, but the opening lines say each wing opens by gathering lost books; it is unclear how the Stair Gate relates to the Great Dome, and Wren's advice to let the wind lift you is not explained."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+   "ok": false,
+   "seconds": 93.6,
+   "usd": 0.4617,
+   "axes": {
+    "genre": "dungeon_crawler",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "dungeon_crawler",
+     "combat": "mixed",
+     "structure": "town_and_dungeons",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": false,
+     "step": false,
+     "place": false,
+     "answer": {
+      "goal": "Find 4 Forged Coins and open the Galleries to balance the books",
+      "firstStep": "Take the audit contract",
+      "where": "unknown",
+      "confusing": "Old Ledra says four forged coins open the Galleries, but it is unclear where the audit contract is taken or where the forged coins are hidden, and the quest log does not name a location."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+   "ok": false,
+   "seconds": 96.6,
+   "usd": 0.4139,
+   "axes": {
+    "genre": "top_down_adventure",
+    "view": "top",
+    "combat": "close",
+    "choice": {
+     "view": "top",
+     "genre": "top_down_adventure",
+     "combat": "close",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": false,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Row through the fog, wake the dark islands, and light the last lighthouse.",
+      "firstStep": "Take Ilse's letter at the cottage",
+      "where": "the cottage",
+      "confusing": "Ilse calls you 'little gull' and you call her 'Gran', and the letter is for 'the keeper' with no keeper named; also 'Pell' is mentioned to help with the oars but never appears on screen."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  }
+ ]
+}

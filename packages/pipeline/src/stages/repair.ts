@@ -19,6 +19,8 @@ import { compile } from "../compile/compile";
 import { pruneDangling } from "../compile/prune";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
+import { applyTextFixes } from "../text/keys";
+import { enforcePlainText } from "../text/templates";
 import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
@@ -32,10 +34,17 @@ export interface Built {
   renamed: number;
 }
 
-export function build(run: Pick<Run, "seed" | "axes">, s: Sections): Built {
+/**
+ * Compile the sections, apply the stored text rewrites, rewrite from templates
+ * whatever text still fails the plain-text checks (unless measuring, or
+ * enforce is false), and rename protected names.
+ */
+export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textMode">>, s: Sections, opts: { enforce?: boolean } = {}): Built {
   const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables });
-  const r = renameProtected(spec);
-  return { spec: r.spec, repairs, renamed: r.renamed.length };
+  applyTextFixes(spec, s.textFixes);
+  const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
+  const r = renameProtected(parseSpec(spec));
+  return { spec: r.spec, repairs: [...repairs, ...textRewrites.map((t) => `text template: ${t}`)], renamed: r.renamed.length };
 }
 
 const CHECK_TARGETS: Record<string, Target[]> = {
@@ -286,7 +295,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     if (!verdict(v.report).pass && v.report.playtests.length) {
       ladder.path = "failed";
       run.meter.note(`verification: failed after last resort (${blocking(v.report).map((i) => i.code).join(", ")})`);
-      throw new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");
+      const e = new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");
+      e.detail = { spec: v.spec };
+      throw e;
     }
   }
   await run.progress("repair", "done", 93, { note: "Playtested" });

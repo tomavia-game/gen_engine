@@ -1,0 +1,74 @@
+---
+name: writing-directive-dialogue
+description: Use when writing what characters say in a game, including quest-givers, shopkeepers, bystanders, repeat visits, dialogue choices and boss lines. Every conversation must tell the player something they can act on.
+---
+
+# Writing directive dialogue
+
+## Principle
+
+A conversation exists to tell the player something they can act on: what to do, where it is, what it needs, and what they get. Order every conversation as: **the ask, the place, the reward or reason**, then at most one short line of character. If the player closes the conversation after the first line, they should already know where to go.
+
+## Hard rules for every speaker
+
+1. **The first line carries the information.** Greetings, sighs and catchphrases go after it or not at all.
+2. **Use exact names.** Say "Find my Brass Key in the Old Well", not "find what I lost down there".
+3. **Every line is a full sentence that says something.** No line is only "Oh!", "Hm...", "Bargain, bargain!" or a name. No ellipses, no stammering, no "where was I?".
+4. **Short.** One or two sentences per line, under about 140 characters. Three to six lines per conversation.
+5. **Character comes last.** One short clause or line of personality after the information: "I'd go myself, but my back says no."
+
+## Quest-givers
+
+- Say the ask with the target and the place: "Bring the Ember to the Beacon at the top of Frost Peak."
+- Say what is in the way and how to pass it, when there is something: "The Ice Gate is locked. The Frost Key is in the Cold Caves."
+- Say the reason or the reward: "When the Beacon burns, the town is safe." / "I'll give you my Grapple Hook."
+- When their conversation completes a stage, they say the **next** step, with its target and place.
+
+## Shopkeepers
+
+- Say what is sold, by name, and what each thing does in play: "I sell Health Potions and the Iron Boots. Potions heal you. The Boots let you walk on spikes."
+- Mention the currency by name if there is one: "Pay in Sea Glass."
+
+## Bystanders
+
+Give each one useful fact, at least one of:
+- A direction: "The Mill is east of the bridge."
+- A warning about a specific enemy or boss attack and how to beat it: "Bone Hounds charge in straight lines. Step aside, then hit them from behind."
+- Where a key, item or ability is: "The Dash Boots are in the chest above the waterfall."
+
+## Repeat visits
+
+When the player talks to someone again, restate the current step in one line: "The Brass Key is still in the Old Well, east of town." Use entry points conditioned on quest state so the line matches progress. After the quest is done, say what comes next or point to the next place.
+
+## Choices
+
+Each choice text says what it does: "Give her the Pearl (she opens the gate)", "Keep the Pearl (sell it later)", "Fight the Warden now". Never two choices that read the same or hide their result.
+
+## Bosses
+
+A boss's intro, phase barks and defeat line may be flavour, but at least one line per fight hints the pattern: what the attack looks like and how to avoid it. "My hammer shakes the ground. Jump when I raise it!" A defeat line says what changed: "The Ice Gate opens. The Beacon is yours."
+
+## Checklist
+
+- [ ] Does the first line say what to do or what is useful?
+- [ ] Are the target and the place named with the game's names?
+- [ ] Does a shopkeeper name at least one item and what it does?
+- [ ] Does a repeat visit restate the current step?
+- [ ] Does each choice say its consequence?
+- [ ] Does the boss say one thing about how to beat its attacks?
+- [ ] No line that is only an interjection, a tic, an ellipsis or a riddle?
+
+## Before and after
+
+- Before (quest-giver): "Oh, little spark, you came! The beacon went dark and the tall knights all said... ah, where was I? Will you carry the ember up?"
+  After: "Little spark, carry the Ember up Frost Peak and light the Beacon at the top. The Ice Gate on the way needs the Frost Key from the Cold Caves. Hurry, the town is freezing!"
+- Before (shopkeeper, five lines): "Bargain, bargain!" (repeated five times)
+  After: "Bargain! I sell Health Potions and the Dash Boots. A potion heals you. The Boots let you dash through Thorn Walls. Pay in Acorns."
+- Before (bystander): "Strange days. Strange nights."
+  After: "The Bog Lurkers hide under the water and bite when you stand still. Keep moving across Reed Hollow."
+- Before (repeat visit): "You again? The wind remembers you."
+  After: "The Frost Key is still in the Cold Caves, past the frozen river."
+- Before (choice): "Maybe." / "Perhaps not."
+  After: "Free the Owl (it guides you to the Grove)" / "Leave the Owl (keep the Cage Key)"
+- Before (boss bark): "The dark drinks the light!"
+  After: "My shadows crawl along the floor. Jump over them, if you can!"

@@ -1,0 +1,123 @@
+Prompt: a small ember spirit carries fire up a frozen mountain to relight the great beacon
+Verified: yes
+Comprehension first: FAIL; answered goal="Climb the frozen mountain, light every brazier you pass, and wake the Great Beacon at the summit.", first step="Speak with Old Tallow", where="unknown", confusing="Old Tallow says to light the brazier by the lane and then try the old well, but the quest log's step 2 says to kindle the hamlet brazier, and the screens do not say whether the lane brazier and the hamlet brazier are the same place. Also, Old Tallow's remark about something useful sleeping in the well is unexplained."
+Text issues: 12 before, 12 after
+
+# Last Ember Up
+Tagline: A tiny flame, a frozen mountain, and a beacon waiting to burn again.
+Synopsis: Kindle, the last spark of the old beacon, climbs a frozen mountain to relight the Great Beacon. Kindle lights dead braziers along the way, thawing the ice and marking safe ground, until the Hoarfrost Warden stands between the cold and the summit.
+Goal: (none)
+
+## Intro
+- The old beacon has gone dark, and only one ember still burns.
+- Climb the frozen mountain, light every brazier you pass, and wake the Great Beacon at the summit.
+- Mind the cold, little spark. Warmth is the only thing that pushes it back.
+
+## Quests
+* Last Ember Up (main) (starts by itself): Carry the last spark up the frozen mountain and relight the Great Beacon.
+    1. Speak with Old Tallow    [talk old_tallow]
+    2. Kindle the hamlet brazier    [activate hamlet_torch_one]
+    3. Reach Windlash Ridge    [reach windlash_ridge]
+    4. Claim the Warden Seal    [collect warden_seal]
+    5. Defeat the Hoarfrost Warden    [defeat hoarfrost_warden]
+    6. Relight the Great Beacon    [activate great_beacon_altar]
+* Hearts of Warmth (starts by itself): Find five hidden Ember Hearts for Kindle.
+    1. Find five Ember Hearts    [collect ember_heart x5]
+
+## Regions
+* Banner: Frostfoot Hamlet: one spark left to burn.
+* Banner: Glimmer Hollow: let your glow lead the climb.
+* Banner: Windlash Ridge: the wind wants you gone.
+* Banner: Beacon Crown: the Long Cold ends here.
+
+## Conversations
+### Old Tallow (mentor, Frostfoot Hamlet)
+  entry [quest last_ember_up done] -> after
+  entry [flag met_tallow is] -> repeat
+  entry [default] -> first
+  first: Old Tallow: Mm... little spark. You're awake. Good. The beacon's gone dark, and I... well. Only you still burn.
+  first2: Old Tallow: Light the brazier by the lane. Warmth pushes frost back. Then try the old well... something useful sleeps there. Like I did. *cough*
+  first3: Kindle: Leave it to me! I'm small, but I'm stubborn.
+  repeat: Old Tallow: Mind the cold, little spark. Brazier first, then the well... then up, up, all the way up. *yawn* Sorry. Sorry.
+  after: Old Tallow: You lit it. After I... little spark, I fell asleep, you know. That night. Thank you for not saying it.
+  after2: Kindle: You kept the lantern warm for me. That counts.
+### Pip (shopkeeper, Glimmer Hollow) sells: Warm Cocoa 5, Hearth Charm 15
+  entry [flag met_pip is] -> repeat
+  entry [default] -> first
+  first: Pip: Well, well! A walking match! Hot stuff, mind the dark. And the Warden up top. Nasty keeper, that one.
+  first2: Pip: Shards for cocoa. Shards for charms. Fair prices. Mostly. Spring comes back, I build a nest. Deal?
+  repeat: Pip: Back again, hot stuff? Cocoa's warm. Charm's fierce. Shards talk, I listen. Chirp chirp.
+### Wren (quest giver, Windlash Ridge)
+  entry [flag chose_share_spark is] -> after_share
+  entry [flag chose_keep_spark is] -> after_keep
+  entry [default] -> first
+  first: Wren: Ember! Oh, b-bless your glow. I've been a sculpture here since... what month is it? Joke. Mostly.
+  first2: Wren: The Warden up top... he tended that beacon once. Kept it like a child. Then the long cold took him. Break it, ember. Free him.
+  ask: Wren: One more thing. My bones are ice. Spare a bit of your spark? I'd not blame you for saying no.
+      > "Take my warmth, Wren." {set_flag chose_share_spark, grant_upgrade warm_heart, toast}
+      > "Sorry. I need every spark." {set_flag chose_keep_spark, toast}
+  share: Wren: Ahh. Like a hearth in my ribs. Take this heart's worth back, ember. Go on, g-go.
+  keep: Wren: Fair. Fair! A small flame should be greedy. I'll shiver prettily. Go on.
+  after_share: Wren: Still toasty, ember. Tell the Warden... tell him Wren says wake up.
+  after_keep: Wren: Still frozen. Still joking. Pip sells a charm, I hear. Use it well, ember.
+
+## Items
+- Spark Shard (currency): A glittering bit of warm light. Pip trades these for cocoa and upgrades.
+- Dash Cinder (ability): A cinder that snaps you forward in a streak of flame. Opens the cave crossing.
+- Updraft Coal (ability): A coal that lifts you once more mid-air. Opens the high ridge.
+- Warden Seal (key): A cold iron seal that opens the ice gate to the summit.
+- Ember Heart (collectible): A hidden heart of fire. Find five to earn an extra heart of health.
+- Warm Cocoa (heal): A steaming cup from Pip's stall. Restores health when you need it most.
+- Hearth Charm (upgrade): A little charm that burns hotter. Permanently boosts your flame's damage.
+- Heart Boon (upgrade): (no description)
+
+## Upgrades
+- Hearth Flame: Your fire burns fiercer. More damage.
+- Warm Heart: One more heart of warmth.
+
+## Bosses
+* Hoarfrost Warden, Keeper of the Long Cold
+    intro: Warmth is a lie, little spark. Sleep, as I did.
+    phase 1 (sweep_melee, fan, charge): Come closer. Frost keeps all things.
+    phase 2 (slam, rain, summon, dash_combo): Stand, then. Let me test your flame.
+    phase 3 (enrage, ring, spikes): The cold fights back! Burn out, ember!
+    defeat: The cold... lets go. Light it, Kindle. Light it for us both.
+
+## Toasts, banners and hints from rules and quests
+- [rule interact hamlet_torch_one] toast: The brazier flares. Ice melts, and this spot is now a warm checkpoint.
+- [rule interact ridge_torch] toast: Warmth rolls over the ridge. The ice gate cracks open.
+- [rule enter_region beacon_crown] banner: Beacon Crown
+- [rule boss_phase hoarfrost_warden] toast: The cold fights back. Keep burning!
+- [rule flag_set chose_share_spark] toast: You share your spark. Wren warms, and your heart burns stronger.
+- [last_ember_up rewards] banner: The beacon burns again
+
+## Hints
+- move: Step left or right. Even a thumb-sized ember can wander the frost.
+- jump: Hop up to ledges. Kindle is light, so the ledge will not mind.
+- attack: Flick your flame at frost foes. Two flicks melt a Snow Shambler into steam.
+- interact: Press near an unlit torch to kindle it and warm the stones around it.
+- wall_jump: Press against a wall and jump to climb. The stone is cold, but it holds.
+- light: Your glow pushes back the dark. Stay lit to see the cave ahead.
+- dash: Dash through charging foes. The old well sang for you once; it will again.
+- double_jump: Leap a second time in mid-air. The Updraft Coal lets you ride the wind.
+
+## Endings
+Win: The Great Beacon roars alight and the storm breaks open. Kindle drifts into the sunrise, smallest of sparks and brightest of all.
+Lose: The cold settles over the last ember. Old Tallow's lantern flickers once, then waits for another spark to climb.
+
+## What the comprehension tester saw
+Title screen: "Last Ember Up" - A tiny flame, a frozen mountain, and a beacon waiting to burn again.
+
+Opening lines:
+- The old beacon has gone dark, and only one ember still burns.
+- Climb the frozen mountain, light every brazier you pass, and wake the Great Beacon at the summit.
+- Mind the cold, little spark. Warmth is the only thing that pushes it back.
+
+Quest log: "Last Ember Up"
+- step 1: Speak with Old Tallow
+- step 2: Kindle the hamlet brazier
+
+Your first conversation (with Old Tallow):
+Old Tallow: Mm... little spark. You're awake. Good. The beacon's gone dark, and I... well. Only you still burn.
+Old Tallow: Light the brazier by the lane. Warmth pushes frost back. Then try the old well... something useful sleeps there. Like I did. *cough*
+You: Leave it to me! I'm small, but I'm stubborn.

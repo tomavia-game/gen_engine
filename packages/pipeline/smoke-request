@@ -1,11 +1,3 @@
-# Smoke run 9: full verification (playtests, injection, balance) with the repair ladder, ten varied prompts.
-a boss rush against the four seasons
-a metroidvania-lite in a sunken clockwork city
-a survivor arena where you are a lighthouse beam fighting sea phantoms
-a dungeon crawler where you are a goblin accountant auditing a dragon's hoard
-a story adventure about a fox courier delivering the last letters through a haunted marsh
-a peaceful game about tending a moonlit garden with no fighting
-a hard precision platformer about a paper bird escaping a burning library
-a twin-stick shooter where a tiny robot defends a greenhouse from bugs
-a roguelite where a candle wizard descends a melting wax tower
-a heist where a raccoon sneaks into a mansion to steal back a stolen pie
+# Text run C (check): one prompt after fixing the goal template (final boss, no "the Lamp at the Lamp").
+@out text-check
+a small ember spirit carries fire up a frozen mountain to relight the great beacon

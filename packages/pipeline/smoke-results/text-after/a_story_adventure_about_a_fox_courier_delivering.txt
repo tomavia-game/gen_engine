@@ -1,0 +1,126 @@
+Prompt: a story adventure about a fox courier delivering the last letters through a haunted marsh
+Verified: no (failed verification; text shown anyway)
+Comprehension first: PASS; answered goal="Defeat The Postwarden in Drowned Chapel and deliver the Last Letter.", first step="Talk to Mara at the Post Office in Willowmere.", where="Post Office", confusing="Mara's line says to bring the Letter for Hal to "First Ghost Lamp at First Ghost Lamp in Fogmoor Marsh," which is garbled and conflicts with quest log step 2, which says to bring it to Hal at the Ferry Dock."
+Text issues: 0 before, 0 after
+
+# The Last Post
+Tagline: Carry letters through a haunted marsh and deliver them to the ghosts who wait there.
+Synopsis: You are Wren, a small fox courier who has never left a letter undelivered. Cross fog-soaked marsh paths, dash over creaking bridges and dodge Reed Lurkers while you deliver letters to waiting ghosts. Each delivery lights a Ghost Lamp, and you must defeat The Postwarden in the Drowned Chapel to end the fog.
+Goal: Defeat The Postwarden in Drowned Chapel and deliver the Last Letter.
+
+## Intro
+- The Last Post is your route: deliver the letters to the ghosts of the marsh and defeat The Postwarden in Drowned Chapel.
+- Start in Willowmere. Talk to Mara at Post Office.
+- The ghosts have waited years for news, and the fog will not lift until the letters are delivered.
+
+## Quests
+* Deliver the Last Letters (main) (starts by itself): The marsh ghosts wait for their mail, and the Postwarden hoards the rest.
+    1. Talk to Mara at the Post Office in Willowmere    [talk mara]
+    2. Bring the Letter for Hal to Hal at the Ferry Dock    [deliver letter_for_hal -> ghost_lamp_one]
+    3. Find the Oilskin Coat from Hal at the Ferry Dock    [collect oilskin_coat]
+    4. Bring the Letter for Ivy to Ivy at the Old Well    [deliver letter_for_ivy -> ghost_lamp_two]
+    5. Collect 3 Ghost Seals and open the Drowned Chapel    [collect ghost_seal x3]
+    6. Defeat The Postwarden in the Drowned Chapel    [defeat the_postwarden]
+
+## Regions
+* Banner: Willowmere: Mara waits at the Post Office with your last letters.
+    sign: East: Fogmoor Marsh. Deliver the Letter for Hal at the Ferry Dock.
+* Banner: Fogmoor Marsh: Bog Hoppers and Reed Lurkers guard the path to Hal.
+    sign: Dash across the Creaking Bridge. North: Ferry Dock. Reed Lurkers hide in the reeds.
+* Banner: Reedwick: Ivy and Granny Moss wait here. Watch for Will Wisps.
+* Banner: Drowned Chapel: The Postwarden guards every unsent letter.
+
+## Conversations
+### Mara (Old postmistress who gives you the letters and the main, Willowmere)
+  entry [quest last_post done] -> mara_done
+  entry [flag mara_met is] -> mara_repeat
+  entry [default] -> mara_first
+  mara_first: Mara: Bring the Letter for Hal to First Ghost Lamp at First Ghost Lamp in Fogmoor Marsh. Go through the Marsh Gate. Hal is waiting, little courier.
+      {give_item letter_for_hal, give_item letter_for_ivy, give_item letter_for_granny_moss, give_item last_letter, advance_quest last_post}
+  mara_first2: Mara: You also carry my sealed Last Letter. Keep it safe. Decide who reads it when the time comes.
+  mara_repeat: Mara: Bring the Letter for Hal to First Ghost Lamp in Fogmoor Marsh. Then follow the lamps on. Do not lose my Last Letter.
+  mara_done: Mara: The fog is lifting. Every letter got home, little courier. You did well.
+### Tobb (Jumpy badger peddler who sells Marsh Tea and the Stamp Disc, Willowmere) sells: Marsh Tea 3, Stamp Disc 8
+  entry [flag tobb_met is] -> tobb_repeat
+  entry [default] -> tobb_first
+  tobb_first: Tobb: Friend, I sell Marsh Tea and the Stamp Disc. Tea heals you. The Stamp Disc is a new weapon you throw, and it flies back.
+  tobb_warn: Tobb: Reed Lurkers hide in tall reeds and lunge when you pass. Walk wide around the reeds, friend. I am staying here.
+  tobb_repeat: Tobb: Friend, Marsh Tea heals you and the Stamp Disc is a throwing weapon. Watch the reeds for Reed Lurkers. Take the Letter for Hal to Fogmoor Marsh.
+### Hal (Drowned ferryman ghost who gets the first letter and gives, Fogmoor Marsh)
+  entry [flag lamp_one_lit is] -> hal_after
+  entry [default] -> hal_first
+  hal_first: Hal: Young one, bring the Letter for Hal to First Ghost Lamp by the Ferry Dock. I have waited a long time to hear it.
+  hal_after: Hal: Thank you, young one. Head on to Reedwick next. Take the Oilskin Coat to swim. Will Wisps swoop there, so hit them as they dive.
+### Ivy (Ghost girl who gets a letter and warns you about the, Reedwick)
+  entry [flag lamp_two_lit is & flag last_letter_given is] -> ivy_after_chosen
+  entry [flag lamp_two_lit is] -> ivy_after
+  entry [default] -> ivy_first
+  ivy_first: Ivy: Head on to Drowned Chapel next. You need the Ghost Seal to get through. Bring my letter to Ghost Lamp Two, Fox, then I can read it.
+  ivy_warn: Ivy: The Postwarden hoards every unsent letter there. Mailbag Shades throw parcels, so run from the glowing spot. Easy, right?
+  ivy_after: Ivy: Thanks, Fox. Take the Ghost Seals to the Drowned Chapel door. Dodge the glowing spots from Mailbag Shades.
+  ivy_choice: Ivy: You still carry Mara's Last Letter. Who gets it? The Postwarden slows down if you give it to him. Mara gets it if you keep it.
+      > "Give it to the Postwarden (his last phase is slower)" {take_item last_letter, set_flag last_letter_given, set_flag letter_to_postwarden}
+      > "Take it back to Mara (she reads it at the end)" {set_flag last_letter_given, set_flag letter_to_mara}
+  ivy_gave: Ivy: The Postwarden gets the Last Letter. Take it to him at the Bell Altar in the Drowned Chapel.
+  ivy_kept: Ivy: You keep the Last Letter for Mara. Beat the Postwarden in the Drowned Chapel, then go home.
+  ivy_after_chosen: Ivy: Take the Ghost Seals to the Drowned Chapel door. Dodge the glowing spots from Mailbag Shades.
+### Granny Moss (Side errand ghost who gets a letter and gives the Heart, Reedwick)
+  entry [flag lamp_three_lit is] -> granny_after
+  entry [default] -> granny_first
+  granny_first: Granny Moss: Dear, bring my letter to Ghost Lamp Three in Reedwick. Head on to Drowned Chapel after. You need the Ghost Seal to get through.
+  granny_after: Granny Moss: Thank you, dear. Take this Heart Locket. It adds to your health. Mailbag Shades throw parcels where the ground glows, so step away. Stay warm.
+      {give_item heart_locket, grant_upgrade locket_hp}
+
+## Items
+- Letter for Hal (quest): Deliver to Hal at First Ghost Lamp in Fogmoor Marsh. Lights the first lamp. Written in a shaky hand.
+- Letter for Ivy (quest): Deliver to Ivy at her Ghost Lamp by the Old Well in Reedwick. The seal is still warm.
+- Letter for Granny Moss (quest): Deliver to Granny Moss at her Cottage in Reedwick. It is from her grandchildren.
+- Last Letter (quest): Addressed to the Postwarden. Give it to him or bring it back to Mara to decide the ending.
+- Ghost Seal (key): Earned for each delivery. Bring 3 Ghost Seals to open the Drowned Chapel door.
+- Old Lantern (ability): Lets you see in dark places. Light up the Drowned Chapel to find your way.
+- Oilskin Coat (ability): Lets you swim across deep marsh water. Needed to reach Reedwick.
+- Heart Locket (upgrade): Raises your maximum health. A keepsake from Granny Moss.
+- Marsh Tea (heal): Restores health. Buy it from Tobb in Willowmere. It is hot and tastes of peat.
+- Stamp Disc (weapon): Throw to hit enemies from range; it flies back to you. Buy it from Tobb in Willowmere.
+- Lamp Coin (currency): Currency found in the marsh. Spend it at Tobb's Cart in Willowmere.
+
+## Upgrades
+- Heart Locket: Adds 2 hearts of health.
+
+## Bosses
+* The Postwarden, Keeper of Unsent Mail
+    intro: I am the Postwarden. No letter leaves this Chapel. My letters fly in a fan, so step sideways to dodge them.
+    phase 1 (fan, summon, aimed_burst): Walk to the side of my fan of letters to avoid it. Then hit me.
+    phase 2 (ring, leap, rain): Wax seals ring out. Slip through the gaps. Run from the shadow when I leap.
+    phase 3 (wall, teleport_strike, enrage): My wall of letters has one gap. Find the gap and walk through it.
+    defeat: The Postwarden falls. The unsent letters fly free, the fog lifts, and the lamps light your way home.
+
+## Toasts, banners and hints from rules and quests
+- [rule interact ghost_lamp_one] toast: Ghost Lamp lit. You got a Ghost Seal.
+- [rule interact ghost_lamp_two] toast: Ghost Lamp lit. You got a Ghost Seal.
+- [rule interact ghost_lamp_three] toast: Ghost Lamp lit. You got a Ghost Seal.
+- [rule boss_phase the_postwarden] banner: The Postwarden holds your letter and slows down.
+- [rule boss_defeated the_postwarden] toast: The fog lifts. Follow the lamps home.
+- [last_post stage 1] toast: Mara gave you the letters.
+
+## Endings
+Win: You defeated The Postwarden in Drowned Chapel and delivered the Last Letter. The fog lifts and the Ghost Lamps light the way home.
+Lose: The Postwarden beat you before the letters were delivered. Stay out of his wax seal ring by dashing, and try again.
+
+## What the comprehension tester saw
+Title screen: "The Last Post" - Carry letters through a haunted marsh and deliver them to the ghosts who wait there.
+
+Goal shown on the title screen: Defeat The Postwarden in Drowned Chapel and deliver the Last Letter.
+
+Opening lines:
+- The Last Post is your route: deliver the letters to the ghosts of the marsh and defeat The Postwarden in Drowned Chapel.
+- Start in Willowmere. Talk to Mara at Post Office.
+- The ghosts have waited years for news, and the fog will not lift until the letters are delivered.
+
+Quest log: "Deliver the Last Letters"
+- step 1: Talk to Mara at the Post Office in Willowmere
+- step 2: Bring the Letter for Hal to Hal at the Ferry Dock
+
+Your first conversation (with Mara):
+Mara: Bring the Letter for Hal to First Ghost Lamp at First Ghost Lamp in Fogmoor Marsh. Go through the Marsh Gate. Hal is waiting, little courier.
+Mara: You also carry my sealed Last Letter. Keep it safe. Decide who reads it when the time comes.

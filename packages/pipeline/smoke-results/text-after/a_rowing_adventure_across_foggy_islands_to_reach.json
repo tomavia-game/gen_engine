@@ -1,0 +1,2556 @@
+{
+ "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T09:42:15.264Z",
+ "intake": {
+  "ok": true,
+  "summary": "Row a small boat across a foggy sea of islands to reach the last lighthouse.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "Will your boat fight anything out on the fog-covered water?",
+    "options": [
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "You dodge rocks and currents and solve the islands instead."
+     },
+     {
+      "id": "mixed",
+      "label": "Fend off sea creatures",
+      "hint": "You can push back against creatures that drift out of the fog."
+     },
+     {
+      "id": "ranged",
+      "label": "Fire a flare or lantern",
+      "hint": "You shoot light at things lurking in the mist."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the islanders tell?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just a few lines",
+      "hint": "A short intro, then straight to rowing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few islanders and a reason to reach the light."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Many islanders, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "progression",
+    "text": "How does your rower get better on the trip?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "Find new boat parts",
+      "hint": "Sails, oars and hooks unlock paths through blocked waters."
+     },
+     {
+      "id": "collection",
+      "label": "Collect lost lantern pieces",
+      "hint": "Hidden lanterns open the way to the lighthouse."
+     },
+     {
+      "id": "story",
+      "label": "Help islanders along the way",
+      "hint": "People you help give you the tools to move on."
+     }
+    ],
+    "default": "abilities"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7597,
+   "tokensOut": 750,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Last Lighthouse",
+  "view": "top",
+  "regions": 4,
+  "enemies": 5,
+  "bosses": 2,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 13,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 37.2,
+  "brief_extras": 5.4,
+  "skeleton_fighters": 8.7,
+  "encounters": 9.1,
+  "skeleton_people": 10.8,
+  "skeleton_regions": 11.3,
+  "skeleton_logic": 16.5,
+  "skeleton": 16.5,
+  "tables": 4.3,
+  "asset_match": 4.5,
+  "rules": 4.6,
+  "narrative": 12.4,
+  "comprehension": 1.2,
+  "verify_static": 0,
+  "verify_full": 12
+ },
+ "pipelineSeconds": 79.5,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 4,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "simplify:fog_shallows: region fog_shallows: top_overworld, 1 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "simplify:drowned_pier,fog_shallows,last_lighthouse: region fog_shallows: top_overworld, 0 optional beats dropped, soft gates opened; region drowned_pier: top_dungeon, 0 optional beats dropped, soft gates opened; region last_lighthouse: top_dungeon, 1 optional beats dropped, soft gates opened",
+    "seed+1: world seed 1234 -> 9153"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "flag.unused",
+    "inject.gate_leaks",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.softlock",
+    "playtest.timeout"
+   ]
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[2].nodes[1].choices[1].do[0]",
+   "flag.unused objects[9].flag",
+   "flag.unused objects[13].flag",
+   "item.unobtainable items[8]",
+   "balance.boss_window bosses[0]",
+   "balance.boss_window bosses[1]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_uses_weapon_kind_boomerang",
+    "pass": true,
+    "note": "1 boomerang weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_fog_mother",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "5 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "15/15 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Crab King in Fog Shallows, then defeat Fog Mother in Last Lighthouse to relight the Last Lighthouse.",
+     "firstStep": "Talk to Old Bram at Bram's Dock.",
+     "where": "Bram's Dock",
+     "confusing": "The opening lines say to relight the lighthouse by defeating the Fog Mother at the top, but Old Bram says to give the Letter for Odile to her at the Last Lighthouse, and it is not shown how Odile relates to defeating the Fog Mother."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3574,
+  "tokensIn": 197178,
+  "tokensOut": 18449,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after code repair (4 full runs, seeds 9153)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Last Lighthouse",
+   "tagline": "Row through foggy islands, beat sea creatures, and light the way to the Last Lighthouse.",
+   "synopsis": "You are Rowan, a young ferry rower whose boat lost its oars in the fog. Row between islands, swat sea creatures with your Oar Swing, and find the Boat Hook and Boat Lantern to open new waters. Use your light to steer through the dark and defeat the Fog Mother.",
+   "seed": 9153,
+   "view": "top",
+   "render": "2d",
+   "tone": "Quiet, foggy and mysterious, with a hopeful pull toward a distant light.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Row between islands, swat sea creatures with your oar, and find boat parts that open new waters.",
+   "fantasy": "You are a lone rower who braves the fog to bring the light back home.",
+   "twist": "The fog is real darkness, and your Boat Lantern is what lets you see and steer through it.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "You earn the swim ability from the Spare Oars to row across water.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "You earn the light ability from the Boat Lantern to see through dark fog.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_boomerang",
+     "text": "The Boat Hook is a boomerang weapon you find and use.",
+     "check": "uses_weapon_kind",
+     "ref": "boomerang",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_fog_mother",
+     "text": "The Fog Mother fights in at least three phases.",
+     "check": "boss_min_phases",
+     "ref": "fog_mother",
+     "n": 3
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The world has at least four regions from Gull Rock to the Last Lighthouse.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Pell runs a shop that sells Fish Pie for Sea Glass.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "You choose to give Wren the Fog Pearl or keep it.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "serene",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rowan",
+   "look": {
+    "tags": "small rower in a yellow oilskin coat and knit cap, grey scarf, holding a wooden oar",
+    "asset": "chr_fox_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "oar_swing",
+   "secondary": "",
+   "special": "",
+   "items": [
+    {
+     "item": "letter_for_odile",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "oar_swing",
+    "name": "Oar Swing",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "wide wooden oar swinging in an arc, pale driftwood blade, white spray",
+     "asset": "wpn_wooden_sword"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "boat_hook",
+    "name": "Boat Hook",
+    "kind": "boomerang",
+    "look": {
+     "tags": "iron boat hook on a short rope, rusty curved metal, wooden shaft",
+     "asset": "wpn_crossbow"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "fog_crab",
+    "name": "Fog Crab",
+    "archetype": "hopper",
+    "look": {
+     "tags": "grey crab with pale claws and stalk eyes, mossy shell, wet sand splashes",
+     "asset": "enm_crab_soldier",
+     "hue": -40
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mist_eel",
+    "name": "Mist Eel",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "long pale blue eel with glowing eyes, slick skin, rises from foggy water",
+     "asset": "enm_glow_worm",
+     "hue": 150
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "barnacle_guard",
+    "name": "Barnacle Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "large crab with a thick barnacle-covered shell on its back, dark green and white, heavy claws",
+     "asset": "enm_rock_crab",
+     "hue": -20
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "tide_spitter",
+    "name": "Tide Spitter",
+    "archetype": "shooter",
+    "look": {
+     "tags": "round yellow-green puffer fish with spines, floating, spits blue water balls",
+     "asset": "enm_angler_fish"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fog_wisp",
+    "name": "Fog Wisp",
+    "archetype": "teleporter",
+    "look": {
+     "tags": "grey ghostly wisp with a hollow face, trailing mist tail, faint cold glow",
+     "asset": "enm_ghost_flicker"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 4,
+    "aggression": 4,
+    "element": "arcane",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_pie",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "crab_king",
+    "name": "Crab King",
+    "title": "Lord of the Sandbar",
+    "look": {
+     "tags": "huge red-brown crab with a crown of shells, giant claws, barnacled back",
+     "scale": 1.6,
+     "asset": "bos_kraken",
+     "hue": 10
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "I charge in a straight line. Step to the side when I stop to aim!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "fog_crab"
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My slam shakes the sand. Dash over the rings when I rise!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Enough! My claws are faster now, so keep moving!"
+     }
+    ],
+    "intro": "I am the Crab King. My claws guard this sandbar. Turn back, rower!",
+    "defeat": "The Crab King falls. You take the Boat Hook. Throw it and it flies back to you.",
+    "drops": [
+     {
+      "item": "boat_hook",
+      "chance": 1
+     },
+     {
+      "item": "sea_glass",
+      "chance": 1
+     }
+    ]
+   },
+   {
+    "id": "fog_mother",
+    "name": "Fog Mother",
+    "title": "Keeper of the Grey Fog",
+    "look": {
+     "tags": "giant grey fog serpent with glowing white eyes, coiled body of mist and scales, round mirrors",
+     "scale": 2,
+     "asset": "bos_sand_wyrm",
+     "hue": -120
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "fog_wisp"
+       }
+      ],
+      "bark": "My fog shots come in a fan. Slip between them or dash through a gap!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": "fog_wisp"
+       },
+       {
+        "pattern": "spiral",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "My mirrors shield me. Break every mirror pylon with your Boat Hook!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 3,
+        "speed": 3,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The fog closes in! Stay near your Lantern light and watch for my wall."
+     }
+    ],
+    "intro": "I am the Fog Mother. The Great Lamp stays dark. Smash my mirrors if you can.",
+    "defeat": "The Fog Mother fades. The Great Lamp burns again and the fog lifts.",
+    "drops": [
+     {
+      "item": "fog_pearl",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_bram",
+    "name": "Old Bram",
+    "role": "mentor",
+    "look": {
+     "tags": "old dockmaster, white beard, blue peacoat, brass spyglass, weathered grey cap",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Gruff and practical. Hides that he once kept the Last Lighthouse with Odile.",
+     "voice": "Short, blunt sentences. Calls the player 'lad' or 'Rowan'. Never wastes words.",
+     "wants": "Wants Odile to get his Letter and to see the Lighthouse lit again."
+    },
+    "dialogue": "old_bram_talk",
+    "shop": [],
+    "region": "gull_rock",
+    "at": "brams_dock"
+   },
+   {
+    "id": "pell",
+    "name": "Pell",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round cheerful trader, orange apron, straw hat, market stall with crates of fish pies",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Cheerful and chatty. Worried about Mist Eels near the water.",
+     "voice": "Bright and quick. Says 'friend' and 'my dear rower'. Names prices out loud.",
+     "wants": "Wants Sea Glass for her collection and wants rowers to come home safe."
+    },
+    "dialogue": "pell_talk",
+    "shop": [
+     {
+      "item": "fish_pie",
+      "price": 3
+     }
+    ],
+    "region": "gull_rock",
+    "at": "pells_stall"
+   },
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "quest giver",
+    "look": {
+     "tags": "stranded fisher woman, green rain hood, patched net over shoulder, freckles, small wrecked skiff",
+     "asset": "npc_fisherman"
+    },
+    "bible": {
+     "personality": "Kind and stubborn. Stuck on her wreck, determined to help.",
+     "voice": "Warm, plain talk. Calls the player 'Rowan'. Asks directly for what she needs.",
+     "wants": "Wants a Fog Pearl to fix her skiff so she can row ahead and help you."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "fog_shallows",
+    "at": "wrens_wreck"
+   },
+   {
+    "id": "odile",
+    "name": "Odile",
+    "role": "mystery",
+    "look": {
+     "tags": "tall lighthouse keeper, long grey coat, silver braid, glowing brass lamp, tired eyes",
+     "asset": "npc_scientist"
+    },
+    "bible": {
+     "personality": "Calm and watchful. Trapped by the fog for years and still hopeful.",
+     "voice": "Quiet, clear sentences. Calls the player 'young rower'. Gives directions first.",
+     "wants": "Wants to hear from Bram and to see the Great Lamp burn again."
+    },
+    "dialogue": "odile_talk",
+    "shop": [],
+    "region": "last_lighthouse",
+    "at": "keepers_dock"
+   }
+  ],
+  "items": [
+   {
+    "id": "spare_oars",
+    "name": "Spare Oars",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of wooden oars with blue painted tips",
+     "asset": "itm_swim_flippers"
+    },
+    "desc": "Lets you swim so you can row across water to new islands. Found in the chest at Gull Rock.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "boat_hook",
+    "name": "Boat Hook",
+    "kind": "weapon",
+    "look": {
+     "tags": "long wooden pole with an iron hook at the end",
+     "asset": "itm_long_sword"
+    },
+    "desc": "Throw to hit enemies from afar; it flies out and returns. Opens Drowned Pier after the Crab King.",
+    "ref": "boat_hook",
+    "n": 0
+   },
+   {
+    "id": "boat_lantern",
+    "name": "Boat Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass boat lantern with warm yellow glow",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Lets you light the dark so you can see and steer through fog. Needed for the Last Lighthouse.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "pier_key",
+    "name": "Pier Key",
+    "kind": "key",
+    "look": {
+     "tags": "rusty iron key with a barnacle-crusted loop",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the locked gate inside Drowned Pier.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sea_glass",
+    "name": "Sea Glass",
+    "kind": "currency",
+    "look": {
+     "tags": "small frosted teal glass shard, smooth edges",
+     "asset": "itm_blue_gem",
+     "hue": -30
+    },
+    "desc": "Spend it at Pell's Stall in Gull Rock to buy Fish Pie.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "fish_pie",
+    "name": "Fish Pie",
+    "kind": "consumable",
+    "look": {
+     "tags": "golden pie with a fish tail poking out",
+     "asset": "itm_pie"
+    },
+    "desc": "Heals you when eaten. Buy it from Pell for Sea Glass.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "fog_pearl",
+    "name": "Fog Pearl",
+    "kind": "upgrade",
+    "look": {
+     "tags": "round pearl glowing pale grey-blue",
+     "asset": "itm_soul_orb"
+    },
+    "desc": "Raises your max health by one heart. Wren wants it to fix her skiff.",
+    "ref": "max_hp_pearl",
+    "n": 0
+   },
+   {
+    "id": "letter_for_odile",
+    "name": "Letter for Odile",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream letter sealed with blue wax",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Bram's letter. Bring it to Odile at Keeper's Dock in the Last Lighthouse.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sea_snack",
+    "name": "Sea Snack",
+    "kind": "heal",
+    "look": {
+     "tags": "small dried fish wrapped in paper",
+     "asset": "itm_fish_skewer"
+    },
+    "desc": "Heals you a little when eaten.",
+    "ref": "",
+    "n": 25
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "max_hp_pearl",
+    "name": "Fog Pearl Heart",
+    "desc": "Gives you one more heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "bram_dock_sign",
+    "type": "sign",
+    "name": "Dock Sign",
+    "look": {
+     "tags": "weathered wooden signpost with a painted arrow, grey rope, salt stains",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "gull_rock",
+    "at": "brams_dock",
+    "item": "",
+    "flag": "",
+    "text": "Talk to Old Bram at Bram's Dock. He has Spare Oars for you.",
+    "hidden": false
+   },
+   {
+    "id": "gull_checkpoint",
+    "type": "checkpoint",
+    "name": "Gull Rock Lantern",
+    "look": {
+     "tags": "small iron lantern on a post, warm yellow glow, damp wood",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "gull_rock",
+    "at": "pells_stall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "oars_chest",
+    "type": "chest",
+    "name": "Oar Chest",
+    "look": {
+     "tags": "small wooden sea chest with brass corners, rope handles, a pair of oars strapped on top",
+     "asset": "obj_chest_wood"
+    },
+    "region": "gull_rock",
+    "at": "brams_dock",
+    "item": "spare_oars",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shallows_sign",
+    "type": "sign",
+    "name": "Shallows Sign",
+    "look": {
+     "tags": "driftwood plank sign on a pole, white paint, sand piled at the base",
+     "asset": "prop_beach_beach_sign"
+    },
+    "region": "fog_shallows",
+    "at": "wrens_wreck",
+    "item": "",
+    "flag": "",
+    "text": "East: Crab King's Sandbar. Beat the Crab King to win the Boat Hook.",
+    "hidden": false
+   },
+   {
+    "id": "sandbar_chest",
+    "type": "chest",
+    "name": "Sea Glass Chest",
+    "look": {
+     "tags": "barnacle-covered chest half buried in sand, green sea glass shining on the lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "fog_shallows",
+    "at": "crab_kings_sandbar",
+    "item": "sea_glass",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hook_altar",
+    "type": "chest",
+    "name": "Hook Chest",
+    "look": {
+     "tags": "grey driftwood chest bound with chain, a curved iron boat hook resting on top",
+     "asset": "obj_chest_wood"
+    },
+    "region": "fog_shallows",
+    "at": "crab_kings_sandbar",
+    "gate": {
+     "kind": "boss",
+     "ref": "crab_king",
+     "n": 1
+    },
+    "item": "boat_hook",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pier_key_chest",
+    "type": "chest",
+    "name": "Pier Key Chest",
+    "look": {
+     "tags": "rotting dock chest with green slime, rusty lock, a small brass key inside",
+     "asset": "obj_chest_wood"
+    },
+    "region": "drowned_pier",
+    "at": "",
+    "item": "pier_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pier_gate_door",
+    "type": "door",
+    "name": "Pier Gate",
+    "look": {
+     "tags": "heavy dark wooden gate with iron bands, barnacles, large keyhole",
+     "asset": "obj_door_wood"
+    },
+    "region": "drowned_pier",
+    "at": "pier_gate",
+    "gate": {
+     "kind": "key",
+     "ref": "pier_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Lantern Chest",
+    "look": {
+     "tags": "mossy sea chest in a small shed, glowing amber lantern with brass frame inside",
+     "asset": "obj_chest_wood"
+    },
+    "region": "drowned_pier",
+    "at": "lantern_shed",
+    "item": "boat_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pier_torch",
+    "type": "torch",
+    "name": "Pier Torch",
+    "look": {
+     "tags": "iron brazier on a wet post, unlit, dark charred wood",
+     "asset": "obj_torch_wood"
+    },
+    "region": "drowned_pier",
+    "at": "lantern_shed",
+    "item": "",
+    "flag": "pier_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "keepers_campfire",
+    "type": "campfire",
+    "name": "Keeper's Fire",
+    "look": {
+     "tags": "small driftwood campfire on a stone dock, orange flame, grey smoke",
+     "asset": "obj_campfire_wood"
+    },
+    "region": "last_lighthouse",
+    "at": "keepers_dock",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lighthouse_checkpoint",
+    "type": "checkpoint",
+    "name": "Keeper's Lamp",
+    "look": {
+     "tags": "small brass lamp on a stone post, soft gold light, ruined wall behind",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "last_lighthouse",
+    "at": "keepers_dock",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mirror_pylon",
+    "type": "pylon",
+    "name": "Fog Mirror",
+    "look": {
+     "tags": "tall oval mirror in a cracked stone frame, pale grey glass, swirling fog",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "last_lighthouse",
+    "at": "great_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "great_lamp_altar",
+    "type": "altar",
+    "name": "Great Lamp",
+    "look": {
+     "tags": "huge unlit brass lamp on a stone pedestal, cracked glass, cold metal",
+     "asset": "obj_altar_wood"
+    },
+    "region": "last_lighthouse",
+    "at": "great_lamp",
+    "gate": {
+     "kind": "boss",
+     "ref": "fog_mother",
+     "n": 1
+    },
+    "item": "",
+    "flag": "lamp_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "gull_rock",
+    "name": "Gull Rock",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_bram"
+     },
+     {
+      "beat": "landmark",
+      "ref": "brams_dock"
+     },
+     {
+      "beat": "shop",
+      "ref": "pell"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "brams_dock",
+      "name": "Bram's Dock",
+      "tags": "wooden dock with a moored rowboat, hanging lanterns, coiled rope, grey mist"
+     },
+     {
+      "id": "pells_stall",
+      "name": "Pell's Stall",
+      "tags": "small striped-awning market stall, baskets of fish pies, glass jars of sea glass"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fog_shallows"
+     }
+    ],
+    "intro": "Gull Rock: Talk to Old Bram at Bram's Dock to get the Spare Oars."
+   },
+   {
+    "id": "fog_shallows",
+    "name": "Fog Shallows",
+    "biome": "beach",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wrens_wreck"
+     },
+     {
+      "beat": "secret",
+      "ref": "fog_pearl"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "crab_kings_sandbar"
+     },
+     {
+      "beat": "boss",
+      "ref": "crab_king"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_crab",
+      "weight": 4
+     },
+     {
+      "enemy": "mist_eel",
+      "weight": 2
+     }
+    ],
+    "boss": "crab_king",
+    "landmarks": [
+     {
+      "id": "wrens_wreck",
+      "name": "Wren's Wreck",
+      "tags": "broken fishing boat half buried in sand, torn sail, glowing lantern on the mast"
+     },
+     {
+      "id": "crab_kings_sandbar",
+      "name": "Crab King's Sandbar",
+      "tags": "wide pale sandbar ringed with giant crab shells, driftwood spikes, shallow water"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gull_rock"
+     },
+     {
+      "to": "drowned_pier"
+     }
+    ],
+    "intro": "Fog Shallows"
+   },
+   {
+    "id": "drowned_pier",
+    "name": "Drowned Pier",
+    "biome": "swamp",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "toxic_swamp",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "pier_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "pier_gate_door"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lantern_shed"
+     },
+     {
+      "beat": "treasure",
+      "ref": "boat_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_crab",
+      "weight": 2
+     },
+     {
+      "enemy": "barnacle_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "tide_spitter",
+      "weight": 3
+     },
+     {
+      "enemy": "mist_eel",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "lantern_shed",
+      "name": "Lantern Shed",
+      "tags": "leaning wooden shed on stilts, rusty hooks, one glowing lamp, green slime on planks"
+     },
+     {
+      "id": "pier_gate",
+      "name": "Pier Gate",
+      "tags": "rotting iron gate across a sunken dock, chains, barnacles, heavy padlock"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fog_shallows"
+     },
+     {
+      "to": "last_lighthouse"
+     }
+    ],
+    "intro": "Drowned Pier"
+   },
+   {
+    "id": "last_lighthouse",
+    "name": "Last Lighthouse",
+    "biome": "ruins",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "starfield",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "keepers_dock"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "odile"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_lamp"
+     },
+     {
+      "beat": "boss",
+      "ref": "fog_mother"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_wisp",
+      "weight": 4
+     },
+     {
+      "enemy": "tide_spitter",
+      "weight": 2
+     },
+     {
+      "enemy": "barnacle_guard",
+      "weight": 2
+     },
+     {
+      "enemy": "mist_eel",
+      "weight": 1.5
+     }
+    ],
+    "boss": "fog_mother",
+    "landmarks": [
+     {
+      "id": "keepers_dock",
+      "name": "Keeper's Dock",
+      "tags": "small stone dock at the tower base, mooring posts, a single warm lantern, mossy steps"
+     },
+     {
+      "id": "great_lamp",
+      "name": "Great Lamp",
+      "tags": "huge unlit brass lamp with glass lens at the tower top, cracked mirrors, grey fog coils"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_pier"
+     }
+    ],
+    "intro": "Last Lighthouse"
+   }
+  ],
+  "start": "gull_rock",
+  "quests": [
+   {
+    "id": "relight_last_lighthouse",
+    "title": "Relight the Last Lighthouse",
+    "desc": "The Last Lighthouse is dark and the fog is growing, so you must bring the light back.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Bram at Bram's Dock",
+      "objective": {
+       "type": "talk",
+       "ref": "old_bram",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_odile",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "hint",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Open the Oar Chest at Bram's Dock to get the Spare Oars."
+       }
+      ]
+     },
+     {
+      "text": "Reach Fog Shallows",
+      "objective": {
+       "type": "reach",
+       "ref": "fog_shallows",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Crab King at Crab King's Sandbar",
+      "objective": {
+       "type": "defeat",
+       "ref": "crab_king",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Open the Hook Chest to get the Boat Hook."
+       }
+      ]
+     },
+     {
+      "text": "Find the Boat Lantern in Drowned Pier",
+      "objective": {
+       "type": "collect",
+       "ref": "boat_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Last Lighthouse",
+      "objective": {
+       "type": "reach",
+       "ref": "last_lighthouse",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Letter to Odile at Keeper's Dock",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_odile",
+       "to": "odile",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Fog Mother at the Great Lamp",
+      "objective": {
+       "type": "defeat",
+       "ref": "fog_mother",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Lamp burns. The fog lifts and Rowan rows home."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "wren_pearl_choice",
+    "title": "Help Wren Row Ahead",
+    "desc": "Wren is stranded and wants your Fog Pearl to fix her boat.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Decide about the Fog Pearl with Wren at Wren's Wreck",
+      "objective": {
+       "type": "choice",
+       "ref": "wren_fire",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Wren rows off. Your choice is made."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_bram_talk",
+    "starts": [
+     {
+      "node": "bram_after",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "swim",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "bram_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "bram_first",
+      "who": "old_bram",
+      "text": "Rowan, take the Spare Oars from the chest at Bram's Dock. Then row to Fog Shallows. Also take this Letter for Odile. Give it to her at the Last Lighthouse.",
+      "emote": "neutral",
+      "next": "bram_first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_odile",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "bram_first2",
+      "who": "old_bram",
+      "text": "Odile keeps the Last Lighthouse. Don't lose the letter, lad.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "relight_last_lighthouse",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "bram_after",
+      "who": "old_bram",
+      "text": "Your step now: row to Fog Shallows with the Spare Oars. Keep the Letter for Odile safe, lad.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pell_talk",
+    "starts": [
+     {
+      "node": "pell_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pell_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pell_first",
+      "who": "pell",
+      "text": "Welcome, friend! I sell Fish Pie for 3 Sea Glass. Eat one to heal when you are hurt. Watch for Mist Eels near the water.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pell_repeat",
+      "who": "pell",
+      "text": "Fish Pie is still 3 Sea Glass, my dear rower. It heals you. Your next step is Fog Shallows. Row safe!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Buy a Fish Pie (3 Sea Glass)",
+        "next": "end",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "sea_glass",
+          "op": "ge",
+          "n": 3
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "sea_glass",
+          "n": 3,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "fish_pie",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Leave the shop",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "wren_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "wren_pearl_choice",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "wren_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wren_first",
+      "who": "wren",
+      "text": "Rowan, head on to Drowned Pier next. You need the Boat Hook to get through. Barnacle Guards there block the front, so hit them from behind.",
+      "emote": "neutral",
+      "next": "wren_ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_ask",
+      "who": "wren",
+      "text": "Can you give me your Fog Pearl? I will fix my skiff and light a rest point at Keeper's Dock.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give Wren the Fog Pearl (she lights a rest point at Keeper's Dock)",
+        "next": "wren_thanks",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "fog_pearl",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "fog_pearl",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_give_pearl",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "wren_fire",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the Pearl (you get one more heart)",
+        "next": "wren_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_pearl",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "wren_fire",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "max_hp_pearl",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "wren_thanks",
+      "who": "wren",
+      "text": "Thank you, Rowan. I will wait at Keeper's Dock with a fire.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_keep",
+      "who": "wren",
+      "text": "Fair enough, Rowan. Keep it and stay strong.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_after",
+      "who": "wren",
+      "text": "Your next step is Drowned Pier. You need the Boat Hook. Hit Barnacle Guards from behind.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "odile_talk",
+    "starts": [
+     {
+      "node": "odile_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_odile",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "odile_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "odile_first",
+      "who": "odile",
+      "text": "Young rower, the Fog Mother waits here in Last Lighthouse. Be ready. Climb to the Great Lamp and smash her mirrors.",
+      "emote": "neutral",
+      "next": "odile_letter",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_odile",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "odile_letter",
+      "who": "odile",
+      "text": "Is that a letter from Bram? Thank you. I will read it. Now go up.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "take_item",
+        "ref": "letter_for_odile",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "odile_repeat",
+      "who": "odile",
+      "text": "Climb to the Great Lamp, young rower. Smash the Fog Mother's mirrors and light the lamp.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "hook_gained",
+    "on": "item_collected",
+    "ref": "boat_hook",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Boat Hook. Drowned Pier is now open."
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lantern_gained",
+    "on": "item_collected",
+    "ref": "boat_lantern",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "light",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Light. Go to the Last Lighthouse."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "wren_gift_reward",
+    "on": "flag_set",
+    "ref": "chose_give_pearl",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "fog_pearl",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Wren lit a rest point at Keeper's Dock."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "mother_shield",
+    "on": "boss_phase",
+    "ref": "fog_mother",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Break the mirror Pylons to hurt the Fog Mother."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "mother_enrage",
+    "on": "boss_phase",
+    "ref": "fog_mother",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Fog Mother is enraged. Keep moving."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "sea_glass",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_last_lighthouse",
+   "n": 0,
+   "text": "You defeated the Fog Mother and relit the Great Lamp in the Last Lighthouse. The fog lifts over the sea."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The fog wore you down before the Fog Mother fell. Keep your Boat Lantern lit and dodge her wall attacks, then try again."
+  },
+  "text": {
+   "goal": "Defeat Crab King in Fog Shallows, then defeat Fog Mother in Last Lighthouse to relight the Last Lighthouse.",
+   "intro": [
+    "The Last Lighthouse has gone dark. Relight it by defeating the Fog Mother at the top.",
+    "Start in Gull Rock. Talk to Old Bram at Bram's Dock.",
+    "Without the light, ships cannot find the way home."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 136,
+  "generated": 0
+ },
+ "seconds": 83.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 7597,
+   "tokensOut": 750,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 37.2,
+   "stop": "end_turn",
+   "tokensIn": 18462,
+   "tokensOut": 3888,
+   "cachedIn": 14879,
+   "cacheWrite": 3160,
+   "images": 0,
+   "usd": 0.0982
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 18097,
+   "tokensOut": 506,
+   "cachedIn": 12194,
+   "cacheWrite": 3160,
+   "images": 0,
+   "usd": 0.0393
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 22195,
+   "tokensOut": 1331,
+   "cachedIn": 15503,
+   "cacheWrite": 3160,
+   "images": 0,
+   "usd": 0.0298
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.1,
+   "stop": "end_turn",
+   "tokensIn": 11435,
+   "tokensOut": 1486,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.022
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "end_turn",
+   "tokensIn": 21158,
+   "tokensOut": 1442,
+   "cachedIn": 14456,
+   "cacheWrite": 3160,
+   "images": 0,
+   "usd": 0.0308
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 21480,
+   "tokensOut": 1871,
+   "cachedIn": 14751,
+   "cacheWrite": 3160,
+   "images": 0,
+   "usd": 0.0352
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.5,
+   "stop": "end_turn",
+   "tokensIn": 22672,
+   "tokensOut": 2799,
+   "cachedIn": 15957,
+   "cacheWrite": 3160,
+   "images": 0,
+   "usd": 0.0446
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 14195,
+   "tokensOut": 955,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 11341,
+   "tokensOut": 1125,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0016
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 20049,
+   "tokensOut": 694,
+   "cachedIn": 14302,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0199
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.4,
+   "stop": "end_turn",
+   "tokensIn": 15213,
+   "tokensOut": 2165,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0345
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.2,
+   "stop": "end_turn",
+   "tokensIn": 881,
+   "tokensOut": 187,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 34014,
+   "tokensOut": 3017,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0035,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36559,
+   "tokensOut": 4394,
+   "cachedIn": 27073,
+   "cacheWrite": 6320,
+   "usd": 0.1375,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 134202,
+   "tokensOut": 11788,
+   "cachedIn": 92520,
+   "cacheWrite": 12640,
+   "usd": 0.2168,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after code repair (4 full runs, seeds 9153)"
+ ],
+ "usd": 0.3578,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3922,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3922,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41082,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41083,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 46530,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 57576,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 57576,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 57576,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 70047,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 70047,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 71314,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 71356,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 74054,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 76766,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 79255,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 83418,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 83461,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 83461,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 83462,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
