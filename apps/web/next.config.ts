@@ -40,7 +40,14 @@ const trimSlash = (s: string | undefined) => (s ? s.replace(/\/+$/, "") : "");
 
 const outputs = readInfraOutputs();
 const mock = process.env.NEXT_PUBLIC_MOCK_API === "1";
-const apiOrigin = mock ? "" : trimSlash(process.env.API_ORIGIN || pickUrl(outputs, /api/i));
+// `next dev` serves the API in process unless API_ORIGIN is set explicitly, so local work never
+// writes to the deployed backend just because infra/outputs.json is checked in. API_ORIGIN=local
+// forces in-process serving for a production build as well.
+const isDev = process.env.NODE_ENV === "development";
+const explicitOrigin = process.env.API_ORIGIN === "local" ? "" : process.env.API_ORIGIN;
+const apiOrigin = mock || process.env.API_ORIGIN === "local"
+  ? ""
+  : trimSlash(explicitOrigin || (isDev ? undefined : pickUrl(outputs, /api/i)));
 const cdnBase = trimSlash(process.env.NEXT_PUBLIC_CDN_BASE || pickUrl(outputs, /cdn|cloudfront|distribution/i));
 
 const nextConfig: NextConfig = {
