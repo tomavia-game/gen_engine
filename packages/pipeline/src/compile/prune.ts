@@ -4,7 +4,7 @@
  * blanked, by the rule for its position, until nothing dangles.
  */
 import type { GameSpec } from "@gen/spec";
-import { collectRefs, refExists } from "../checks/refs";
+import { collectRefs, refExists } from "./refs";
 
 type Any = Record<string, unknown> & unknown[];
 

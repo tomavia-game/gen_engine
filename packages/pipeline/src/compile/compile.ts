@@ -264,13 +264,33 @@ export function compile(a: Authoring): CompileResult {
       const s = slug(x, "");
       return stateIds.includes(s) ? s : "";
     };
-    const step = (x: Rec) => ({ do: x.do as Behavior["states"][number]["enter"][number]["do"], n: num(x.n, 0), ref: slug(x.ref, "") === x.ref ? str(x.ref) : slug(x.ref, ""), text: clip(x.text, 120) });
+    type Step = Behavior["states"][number]["enter"][number];
+    // Step refs by kind: spawn_minion -> enemy (empty = host's minion), give_item -> item (required), flags -> slug.
+    const step = (x: Rec): Step | null => {
+      const kind = x.do as Step["do"];
+      let ref = "";
+      if (kind === "spawn_minion") ref = t.enemy.resolve(x.ref);
+      else if (kind === "give_item") {
+        ref = t.item.resolve(x.ref);
+        if (!ref) return null;
+      } else if (kind === "set_flag" || kind === "clear_flag") {
+        ref = slug(x.ref, "");
+        if (!ref) return null;
+        if (kind === "set_flag") ctx.flagsSet.add(ref);
+      }
+      return { do: kind, n: num(x.n, 0), ref, text: clip(x.text, 120) };
+    };
+    const steps = (xs: unknown) => list(xs).filter((x) => typeof x.do === "string").map(step).filter((x): x is Step => !!x).slice(0, 6);
+    type Tr = Behavior["states"][number]["transitions"][number];
     const states = rawStates.map((s, j) => ({
       id: stateIds[j]!,
-      enter: list(s.enter).filter((x) => typeof x.do === "string").map(step).slice(0, 6),
-      tick: list(s.tick).filter((x) => typeof x.do === "string").map(step).slice(0, 6),
+      enter: steps(s.enter),
+      tick: steps(s.tick),
       every: clamp(num(s.every, 1) || 1, 0.1, 30),
-      transitions: list(s.transitions).map((tr) => ({ to: resolveState(tr.to), when: tr.when as Behavior["states"][number]["transitions"][number]["when"], n: num(tr.n, 0), ref: str(tr.ref) })).filter((tr) => tr.to && typeof tr.when === "string").slice(0, 6),
+      transitions: list(s.transitions)
+        .map((tr): Tr => ({ to: resolveState(tr.to), when: tr.when as Tr["when"], n: num(tr.n, 0), ref: tr.when === "flag_set" || tr.when === "flag_clear" ? slug(tr.ref, "") : str(tr.ref) }))
+        .filter((tr) => tr.to && typeof tr.when === "string" && (!(tr.when === "flag_set" || tr.when === "flag_clear") || tr.ref))
+        .slice(0, 6),
     }));
     if (!enemy || !states.length) return;
     behaviors.push({ id, states });
@@ -383,6 +403,16 @@ export function compile(a: Authoring): CompileResult {
       item: t.item.resolve(x.item), flag, text, hidden: bool(x.hidden),
     });
   });
+
+  // key_door beats name a door of their own region (or none: the generator places a generic one).
+  for (const r of regions) {
+    for (const b of r.beats) {
+      if (b.beat !== "key_door") continue;
+      const named = objects.find((x) => x.id === b.ref);
+      if (named?.type === "door" && named.region === r.id) continue;
+      b.ref = objects.find((x) => x.type === "door" && x.region === r.id && x.gate)?.id ?? objects.find((x) => x.type === "door" && x.region === r.id)?.id ?? "";
+    }
+  }
 
   /* ---------------------------------------------------------------- quests */
 
@@ -514,6 +544,9 @@ export function compile(a: Authoring): CompileResult {
       fix(`region ${r.id}: boss beat without a boss became a miniboss`);
     }
     for (const b of r.beats) if (b.beat === "boss") b.ref = r.boss;
+    // One boss arena per region: keep the last boss beat (the climax).
+    const lastBossAt = r.beats.map((b) => b.beat).lastIndexOf("boss");
+    r.beats = r.beats.filter((b, i) => b.beat !== "boss" || i === lastBossAt);
   }
 
   // NPCs appear in their region's beats.
@@ -562,8 +595,14 @@ export function compile(a: Authoring): CompileResult {
     if (target) target.enemies.push({ enemy: e.id, weight: 1 });
   }
 
-  // Waves beats need wave settings.
+  // Waves beats need wave settings, and enemies to fill them.
   for (const r of regions) {
+    if (!r.enemies.length) {
+      if (r.waves || r.beats.some((b) => b.beat === "waves")) fix(`region ${r.id}: waves without any enemies; removed`);
+      r.beats = r.beats.filter((b) => b.beat !== "waves");
+      delete r.waves;
+      continue;
+    }
     if (r.beats.some((b) => b.beat === "waves") && !r.waves) {
       r.waves = { count: a.axes.length === "long" ? 10 : a.axes.length === "standard" ? 7 : 5, seconds: 30 };
     }
@@ -669,6 +708,30 @@ export function compile(a: Authoring): CompileResult {
       } else dropGate(lock, regions, objects, fix);
     } else {
       dropGate(lock, regions, objects, fix);
+    }
+  }
+
+  /* ------------------------------------------------------ gate semantics */
+
+  // Key gates need key items; a gate on any other kind of item means "holds it" (items gate, not consumed).
+  // Clear gates need a player who can deal damage.
+  const canDamage = [player.primary, player.secondary, player.special].some((w) => {
+    const k = weapons.find((x) => x.id === w)?.kind;
+    return !!k && k !== "none" && k !== "heal_pulse";
+  });
+  const gates = [...regions.flatMap((r) => r.connections), ...objects].filter((x) => x.gate);
+  for (const g of gates) {
+    const gate = g.gate!;
+    if (gate.kind === "key" && itemById.get(gate.ref)?.kind !== "key") {
+      gate.kind = "items";
+      gate.n = 1;
+    }
+    if (gate.kind === "clear" && !canDamage) {
+      delete g.gate;
+      fix("a clear gate in a game where the player cannot fight was removed");
+    } else if (gate.kind === "flag" && !ctx.flagsSet.has(gate.ref)) {
+      delete g.gate;
+      fix(`a gate on flag ${gate.ref}, which nothing sets, was removed`);
     }
   }
 
@@ -982,7 +1045,7 @@ function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> 
       if (!ref) return manual();
       break;
     case "boss_min_phases":
-      ref = ctx.t.boss.resolve(c.ref) || bosses[bosses.length - 1]?.id || "";
+      ref = bosses.find((b) => b.id === ctx.t.boss.resolve(c.ref))?.id || bosses[bosses.length - 1]?.id || "";
       if (!ref) return manual();
       n = clamp(n || 2, 1, 4);
       break;

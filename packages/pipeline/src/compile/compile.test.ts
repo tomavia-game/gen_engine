@@ -3,8 +3,9 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { compile, type Authoring } from "./compile";
 import { decompile } from "./decompile";
-import { staticIssues } from "../checks/static";
-import { collectRefs, refExists } from "../checks/refs";
+import { staticCheck } from "@gen/verify";
+import { degrade } from "../stages/repair";
+import { collectRefs, refExists } from "./refs";
 import { arbitrary } from "../schema/builder";
 import { briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { rng } from "../util/text";
@@ -26,7 +27,7 @@ describe("compile round trip", () => {
       expect(out.dialogues.map((d) => d.id)).toEqual(spec.dialogues.map((d) => d.id));
       expect(out.bosses[0]!.phases.length).toBe(spec.bosses[0]!.phases.length);
       expect(out.win).toEqual(spec.win);
-      const errors = staticIssues(out).issues.filter((i) => i.severity === "error");
+      const errors = staticCheck(out).issues.filter((i) => i.severity === "error" && !i.fixed);
       expect(errors, JSON.stringify(errors, null, 1)).toEqual([]);
       // Well-formed input needs no structural repairs beyond cosmetic ones.
       expect(repairs.filter((r) => /dropped|unreachable|could never/.test(r))).toEqual([]);
@@ -76,7 +77,7 @@ describe("compile repairs", () => {
     expect(repairs.some((r) => r.includes("beacon_key"))).toBe(true);
     const stair = spec.regions.find((r) => r.id === "frozen_stair")!;
     expect(stair.beats.some((b) => b.beat === "treasure" && b.ref === "beacon_key")).toBe(true);
-    expect(staticIssues(spec).issues.filter((i) => i.code === "lock.unopenable")).toEqual([]);
+    expect(staticCheck(spec).issues.filter((i) => i.code === "progress.gate_unsatisfiable")).toEqual([]);
   });
 
   it("creates an ability item when an ability gate has no source", () => {
@@ -207,8 +208,16 @@ describe("compile property: any in-schema authoring output yields a valid spec",
         expect(() => parseSpec(spec)).not.toThrow();
         const dangling = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
         expect(dangling, `seed ${seed} (${view})`).toEqual([]);
-        const hard = staticIssues(spec).issues.filter((i) => ["ref.missing", "view.layout", "view.beat", "view.ability", "view.object", "region.unreachable", "lock.unopenable", "boss.phase_order", "boss.no_arena", "waves.missing"].includes(i.code));
+        // Structural soundness compile guarantees, as judged by @gen/verify (design-level issues are the repair loop's job).
+        const checked = staticCheck(spec);
+        const hard = checked.issues.filter((i) => !i.fixed && ["ref.missing", "ref.wrong_kind", "view.layout", "region.disconnected", "region.no_beats", "region.boss_beat_orphan", "region.multiple_boss_beats", "region.waves_missing", "boss.phase_order"].includes(i.code));
         expect(hard, `seed ${seed} (${view})`).toEqual([]);
+        // Deeper progression dead ends are the repair loop's job; degrade() must always clear unopenable gates.
+        if (checked.issues.some((i) => i.code === "progress.gate_unsatisfiable")) {
+          const report = { ok: false, issues: checked.issues, playtests: [], balance: {}, checklist: [], ms: 0 };
+          const d = degrade(checked.spec, report).spec;
+          expect(staticCheck(d).issues.filter((i) => i.code === "progress.gate_unsatisfiable"), `degrade, seed ${seed} (${view})`).toEqual([]);
+        }
       }
     });
   }

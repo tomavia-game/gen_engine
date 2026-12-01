@@ -9,7 +9,7 @@ import type { GameSpec } from "@gen/spec";
 import { encountersSchema, narrativeSchema, tablesSchema, type BriefOut, type EncountersOut, type NarrativeOut, type TablesOut } from "../authoring/schemas";
 import { encountersSystem, encountersUser, narrativeSystem, narrativeUser, tablesSystem, tablesUser } from "../prompts/stages";
 import { digest, timed, type Run } from "./context";
-import { realVerifyAvailable } from "../adapters/verify";
+import { playtestsAvailable } from "../adapters/verify";
 
 export interface Fill {
   narrative: NarrativeOut | null;
@@ -29,10 +29,10 @@ async function optional<T>(run: Run, label: string, fn: () => Promise<T>): Promi
 
 /**
  * Whatever time is left after keeping enough for verify and asset resolution:
- * about 20 s with real playtests, 10 s for the static-only fallback.
+ * about 20 s once playtests are registered in @gen/verify, 10 s for static checks only.
  */
 const fillTimeout = (run: Run) => {
-  const reserve = realVerifyAvailable() ? 20_000 : 10_000;
+  const reserve = playtestsAvailable() ? 20_000 : 10_000;
   return Math.min(run.deadline.callTimeout(70_000), Math.max(8_000, run.deadline.remaining() - reserve));
 };
 
