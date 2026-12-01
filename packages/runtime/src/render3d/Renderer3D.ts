@@ -367,7 +367,10 @@ export class Renderer3D implements Renderer {
     this.lighting.begin(dt);
     this.telegraphs.begin(dt);
     this.blobs.begin();
-    if (open) open.prepare(state, events, alpha, dt);
+    if (open) {
+      open.prepare(state, events, alpha, dt);
+      this.entities.setDarkness(open.day.night * 0.8);
+    }
     this.shared.uTime.value = this.time;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(open ? open.filterEntities(state.entities, playerId) : state.entities, state.tick, alpha, animDt, playerId);
 

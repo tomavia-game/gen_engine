@@ -61,7 +61,7 @@ async function shoot(list) {
     banner: { js: "globalThis.process ??= { env: {} };" },
     logLevel: "warning",
   });
-  const server = await serve(5186);
+  const server = await serve(Number(arg("port", "5186")));
   const browser = await chromium.launch({
     args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
   });
