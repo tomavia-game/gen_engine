@@ -27,7 +27,7 @@ import type { OpenSections } from "../authoring/open";
 import { openContext, registerOpen, type OpenCtx } from "./open/context";
 import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, openItemFields } from "./open/tables";
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
-import { closeMissions, missionMeta, missionQuests, openStageText, stageExtras } from "./open/missions";
+import { closeMissions, missionMeta, missionQuests, openStageText, settleMissionItems, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { fixSeals, raiseSupply } from "./open/seals";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
@@ -709,6 +709,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
     // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
     fixSeals(regions, start, items, quests, fix);
+    // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
+    settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix);
     return { vehicles, factions, peds, blocks, recipes, open };
   }
 

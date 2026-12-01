@@ -5,7 +5,7 @@
  * route objectives with a time_out fail, the begin actions objectives need,
  * and the fail conditions escorts and chases need.
  */
-import { MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage } from "@gen/spec";
+import { ECONOMY, MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage } from "@gen/spec";
 import { BEGIN_ACTIONS } from "../../authoring/open";
 import { normActions, type Ctx } from "../logic";
 import { bool, int, slug, str } from "../../util/text";
@@ -200,6 +200,20 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         fix(`mission ${q.id}: the race gives ${fastest.id} at the start line`);
       }
       if (ob.type === "destroy" && ob.ref) ensureTargets(ob, ctx, w, q.id, fix);
+      // A timer on a destroy stage is fair only when its targets stand together: targets at several places of one
+      // district are gathered at the first one's place; targets in different districts lose the timer.
+      if (ob.type === "destroy" && st.timer) {
+        const targets = w.spec.objects.filter((x) => x.id === ob.ref || x.id.startsWith(`${ob.ref}_`));
+        const first = targets[0];
+        if (first && targets.some((x) => x.region !== first.region)) {
+          delete st.timer;
+          st.fail = (st.fail ?? []).filter((f) => f.kind !== "time_out");
+          fix(`mission ${q.id}: destroy ${ob.ref} targets stand in several districts; the stage has no timer`);
+        } else if (first && targets.some((x) => x.at !== first.at)) {
+          for (const x of targets) x.at = first.at;
+          fix(`mission ${q.id}: timed destroy ${ob.ref} targets gathered at ${first.at || first.region}`);
+        }
+      }
       // Places outside the open districts (a dungeon or arena region) have no roads, no block
       // layer and no traffic: route, build and escort objectives must end in the open world.
       const lmRegion = (id: string) => w.spec.regions.find((r) => r.landmarks.some((l) => l.id === id));
@@ -243,6 +257,66 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
       const fails = st.fail ?? [];
       if (ob.type === "escort" && !fails.some((f) => f.kind === "npc_dies")) st.fail = [...fails, { kind: "npc_dies" as const, ref: ob.ref, n: 0 }].slice(0, 3);
       if (ob.type === "chase" && !fails.some((f) => f.kind === "target_escapes")) st.fail = [...(st.fail ?? []), { kind: "target_escapes" as const, ref: ob.ref, n: 0 }].slice(0, 3);
+    }
+  }
+}
+
+type SourceSpec = Pick<GameSpec, "player" | "npcs" | "quests" | "objects" | "enemies" | "bosses" | "regions"> & { recipes?: GameSpec["recipes"]; blocks?: GameSpec["blocks"] };
+
+/** Where each item comes from: "shop" when only shops sell it, "other" for any other source. */
+function itemSources(s: SourceSpec): Map<string, Set<"shop" | "other">> {
+  const out = new Map<string, Set<"shop" | "other">>();
+  const add = (item: string, k: "shop" | "other") => item && (out.get(item) ?? out.set(item, new Set()).get(item)!).add(k);
+  for (const i of s.player.items) add(i.item, "other");
+  for (const n of s.npcs) for (const x of n.shop) add(x.item, "shop");
+  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") add(a.ref, "other");
+  for (const o of s.objects) if (o.item) add(o.item, "other");
+  for (const e of [...s.enemies, ...s.bosses]) for (const d of (e as { drops?: { item: string }[] }).drops ?? []) add(d.item, "other");
+  for (const r of s.recipes ?? []) add(r.item, "other");
+  for (const b of s.blocks ?? []) for (const d of b.drops) add(d.item, "other");
+  return out;
+}
+
+/**
+ * The items the main chain must have (V1's `quest.item_unobtainable` and `open.unaffordable`), settled in
+ * code: an item a collect or deliver stage of a story mission needs that nothing gives is put down at the
+ * stage's place (collect) or at the giver's (deliver) when the stage begins; one that only shops sell, which a
+ * story mission or a gate on its way needs, costs the lowest price tier, so story rewards can pay for it.
+ */
+export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string) => void): void {
+  const src = itemSources(s);
+  const placeOf = (q: Quest, to: string): string => {
+    if (to && s.regions.some((r) => r.landmarks.some((l) => l.id === to))) return to;
+    const giver = s.npcs.find((n) => n.id === q.mission?.giver);
+    return giver?.at || q.mission?.at || home;
+  };
+  for (const q of s.quests) {
+    if (!q.mission || (q.mission.kind !== "story" && q.mission.kind !== "finale")) continue;
+    for (const st of q.stages) {
+      const ob = st.objective;
+      if ((ob.type !== "collect" && ob.type !== "deliver") || !ob.ref || src.has(ob.ref)) continue;
+      const earlier = q.stages.slice(0, q.stages.indexOf(st)).some((x) => x.objective.type === "collect" && x.objective.ref === ob.ref);
+      if (earlier) continue;
+      if ((st.begin ?? []).length >= 2) continue;
+      const at = placeOf(q, ob.type === "collect" ? ob.to : "");
+      st.begin = [...(st.begin ?? []), { do: "spawn_item", ref: ob.ref, n: Math.max(1, ob.n), at, text: "" }];
+      src.set(ob.ref, new Set(["other"]));
+      fix(`mission ${q.id}: nothing gave ${ob.ref}; the stage puts it down at ${at}`);
+    }
+  }
+  const critical = new Set<string>();
+  for (const q of s.quests) {
+    if (!q.mission || (q.mission.kind !== "story" && q.mission.kind !== "finale")) continue;
+    for (const st of q.stages) if (st.objective.type === "collect" || st.objective.type === "deliver") critical.add(st.objective.ref);
+  }
+  for (const g of [...s.regions.flatMap((r) => r.connections.map((c) => c.gate)), ...s.objects.map((o) => o.gate)]) if (g && (g.kind === "key" || g.kind === "items")) critical.add(g.ref);
+  for (const item of critical) {
+    const k = src.get(item);
+    if (!k || k.has("other")) continue;
+    for (const n of s.npcs) for (const x of n.shop) {
+      if (x.item !== item || x.price <= ECONOMY.price[1]!) continue;
+      x.price = ECONOMY.price[1]!;
+      fix(`npc ${n.id}: ${item} is needed by the story and only shops sell it; it costs the lowest price tier`);
     }
   }
 }

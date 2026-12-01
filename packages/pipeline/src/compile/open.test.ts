@@ -254,6 +254,41 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(repairs.some((r) => /added 2 more/.test(r))).toBe(true);
   });
 
+  it("what the main chain must have can be had: put down what nothing gives, price low what only shops sell", () => {
+    // A deliver stage for an item nothing gives: it is put down at the giver's place when the stage begins.
+    const a = city();
+    const m3 = a.open!.missions!.missions.find((m) => m.id === "m3_runner")!;
+    m3.stages = m3.stages.filter((st) => st.type !== "collect");
+    for (const st of m3.stages) st.then = [];
+    let res = compile(a);
+    const deliver = res.spec.quests.find((q) => q.id === "m3_runner")!.stages.find((st) => st.objective.type === "deliver")!;
+    expect(deliver.begin?.some((b) => b.do === "spawn_item" && b.ref === "ledger")).toBe(true);
+    expect(res.repairs.some((r) => /nothing gave ledger/.test(r))).toBe(true);
+    // A key only a shop sells, which a gate needs: the lowest price tier.
+    const b = city();
+    b.skeleton!.npcs!.find((n) => n.id === "dix_halloran")!.shop!.push({ item: "racer_title", price: 4 });
+    const conn = b.skeleton!.regions!.find((r) => r.id === "glass_mile")!.connections!.find((c) => c.to === "nightjar_tower")!;
+    conn.gate = { kind: "key", ref: "racer_title", n: 1 };
+    res = compile(b);
+    for (const n of res.spec.npcs) for (const x of n.shop) if (x.item === "racer_title") expect(x.price).toBe(ECONOMY.price[1]);
+  });
+
+  it("a timed destroy stage keeps its timer only with its targets together", () => {
+    // Spread over one district: gathered at the first one's place, timer kept.
+    const a = city();
+    a.skeleton!.objects!.find((o) => o.id === "relay_box_b")!.at = "cinder_gate";
+    let { spec } = compile(a);
+    expect(spec.objects.filter((o) => o.id.startsWith("relay_box_")).map((o) => o.at)).toEqual(["relay_yard", "relay_yard", "relay_yard"]);
+    expect(spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!.timer).toBe(2);
+    // In two districts: the stage loses its timer.
+    const b = city();
+    Object.assign(b.skeleton!.objects!.find((o) => o.id === "relay_box_c")!, { region: "harbor_row", at: "pier_four" });
+    spec = compile(b).spec;
+    const st = spec.quests.find((q) => q.id === "m5_relays")!.stages[0]!;
+    expect(st.timer).toBeUndefined();
+    expect((st.fail ?? []).some((f) => f.kind === "time_out")).toBe(false);
+  });
+
   it("route, build and escort objectives end in the open districts", () => {
     const c = city();
     const fin = c.open!.missions!.missions.find((m) => m.kind === "finale")!;
