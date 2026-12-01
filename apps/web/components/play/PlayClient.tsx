@@ -135,7 +135,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
 
       {!bundle || stageEmpty || showNotice ? (
         <div className={styles.curtain} data-state={loadError ? "error" : showNotice ? "notice" : bundle ? "empty" : "loading"}>
-          <p className={styles.curtainKicker}>{game.view === "side" ? "A side-scrolling adventure" : "A top-down adventure"}</p>
+          <p className={styles.curtainKicker}>{game.open ? "An open-world adventure" : game.view === "side" ? "A side-scrolling adventure" : "A top-down adventure"}</p>
           <h1 className={styles.curtainTitle}>{game.title}</h1>
           <p className={styles.curtainTagline}>{game.tagline}</p>
           {showNotice && !loadError ? (

@@ -10,7 +10,7 @@ export function GameCard({ game, now, priority = false }: { game: GameRecord; no
       <div className={styles.frame}>
         {/* eslint-disable-next-line @next/next/no-img-element -- CDN thumbnails of any type, sized by CSS */}
         <img src={game.thumbUrl} alt="" className={styles.thumb} loading={priority ? "eager" : "lazy"} decoding="async" />
-        <span className={styles.badge}>{viewLabel(game.view)}</span>
+        <span className={styles.badge}>{viewLabel(game.view, game.open)}</span>
         {game.mature ? (
           <span className={styles.mature} title={contentNotice(game)}>
             Mature
