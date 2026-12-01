@@ -62,7 +62,7 @@ The build machine has 15 GB of memory and has been killed once by running too mu
 - `pnpm typecheck` runs with `--workspace-concurrency=2`. Do not run it in parallel with the test suite.
 - Run at most one headless browser at a time (`packages/runtime` scripts `shots`, `player-check`, the `dev-ui` flows). They use Playwright, which is not a repo dependency: it resolves from the machine's global `NODE_PATH`.
 - Start long commands one at a time and wait for them to finish.
-- When several agents work at once, wrap every test, typecheck and headless-browser command in the machine-wide gate: `scripts/heavy.sh pnpm vitest run packages/sim`, `scripts/heavy.sh pnpm --filter @gen/sim typecheck`, `scripts/heavy.sh --browser node packages/runtime/scripts/shots.mjs`. At most two test commands, two type checks and two browsers run at a time across every worktree; the rest wait.
+- When several agents work at once, wrap every test, typecheck and headless-browser command in the machine-wide gate: `scripts/heavy.sh pnpm vitest run packages/sim`, `scripts/heavy.sh pnpm --filter @gen/sim typecheck`, `scripts/heavy.sh --browser node packages/runtime/scripts/shots.mjs`. Three separate pools: at most three test commands, two type checks and two browsers run at a time across every worktree; the rest wait. A scripted browser run under software WebGL can take most of an hour, which is why browsers do not share the test pool.
 
 ## Branches and worktrees
 
