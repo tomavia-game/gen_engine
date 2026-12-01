@@ -17,7 +17,7 @@ import type { GlowBatch } from "./glows";
 import type { OpenHeights } from "./heights";
 
 /** Height of the beacon above the ground, tiles: above two-storey roofs, below the towers. */
-const BEACON_H = 6.5;
+const BEACON_H = 4.2;
 
 function lockCanvas(): HTMLCanvasElement {
   const c = document.createElement("canvas");
@@ -112,7 +112,7 @@ export class Gates3 {
     this.leafTex = new THREE.CanvasTexture(leafCanvas());
     this.leafTex.colorSpace = THREE.SRGBColorSpace;
     this.leafMat = new THREE.MeshLambertMaterial({ map: this.leafTex });
-    this.beaconMat = new THREE.SpriteMaterial({ map: this.lockTex, transparent: true, depthWrite: false, fog: false });
+    this.beaconMat = new THREE.SpriteMaterial({ map: this.lockTex, transparent: true, depthTest: false, depthWrite: false, fog: false });
     for (const p of this.plans) {
       const cx = p.x + p.w / 2, cy = p.y + p.h / 2;
       const z = heights.at(cx, cy);

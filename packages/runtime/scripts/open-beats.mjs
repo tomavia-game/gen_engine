@@ -214,7 +214,12 @@ async function cityBeats(h) {
   const giver = s.guide?.t;
   if (giver) {
     s = await walkTo(h, giver, 2400, 2.2);
-    if (Math.hypot(giver.x - s.x, giver.y - s.y) > 3) await h.inject({ pos: { x: giver.x, y: giver.y + 1.5 } });
+    // Walking straight can lead through another door (the safehouse at the start): come back out first.
+    if (s.area !== giver.area || Math.hypot(giver.x - s.x, giver.y - s.y) > 3) {
+      if (s.area !== giver.area) await h.shot("wrong_door");
+      await h.inject({ area: giver.area, pos: { x: giver.x, y: giver.y + 1.5 } });
+      await h.waitTicks(20);
+    }
     await h.shot("giver");
     record(h, "giver", true, s.guide?.text);
   } else record(h, "giver", false, "no guide target at the start");
