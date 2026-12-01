@@ -951,7 +951,21 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
   if (!starts.length || starts[starts.length - 1]!.if.length) starts.push({ node: starts.find((s) => !s.if.length)?.node ?? ids[0]!, if: [] });
   // Entries after the first unconditional one can never be chosen.
   const firstOpen = starts.findIndex((s) => !s.if.length);
-  return { id, starts: starts.slice(0, firstOpen + 1).slice(0, 6), nodes };
+  const kept = starts.slice(0, firstOpen + 1).slice(0, 5);
+  // A first-meeting node nothing starts at: open with it until the player has heard it once.
+  const reach = new Set(kept.map((s) => s.node));
+  for (const q = [...reach]; q.length; ) {
+    const n = nodes.find((x) => x.id === q.shift());
+    for (const nx of [n?.next, ...(n?.choices.map((c) => c.next) ?? [])]) if (nx && nx !== "end" && !reach.has(nx)) (reach.add(nx), q.push(nx));
+  }
+  if (!reach.has(nodes[0]!.id)) {
+    const flag = slug(`met_${id}`);
+    kept.splice(kept.length - 1, 0, { node: nodes[0]!.id, if: [{ test: "flag", ref: flag, op: "not", n: 0 }] });
+    nodes[0]!.do.push({ do: "set_flag", ref: flag, n: 0, at: "", text: "" });
+    ctx.flagsSet.add(flag);
+    ctx.repairs.push(`dialogue ${id}: first-meeting node ${nodes[0]!.id} was unreachable; it now opens the first conversation`);
+  }
+  return { id, starts: kept, nodes };
 }
 
 function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> | null {

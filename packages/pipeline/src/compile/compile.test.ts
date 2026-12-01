@@ -149,6 +149,16 @@ describe("compile repairs", () => {
     expect(spec.rules.find((r) => r.id === "pick")!.if[0]!.op).toBe("not");
   });
 
+  it("opens with an unreachable first-meeting node until it has been heard", () => {
+    const a = base();
+    const d = a.narrative!.dialogues![0]!;
+    d.starts = [{ node: "again", if: [] }];
+    const { spec } = compile(a);
+    const out = spec.dialogues[0]!;
+    expect(out.starts).toEqual([{ node: "hello", if: [{ test: "flag", ref: "met_tamsin_talk", op: "not", n: 0 }] }, { node: "again", if: [] }]);
+    expect(out.nodes[0]!.do).toContainEqual({ do: "set_flag", ref: "met_tamsin_talk", n: 0, at: "", text: "" });
+  });
+
   it("survives missing fill sections", () => {
     const a = base();
     a.narrative = null;
