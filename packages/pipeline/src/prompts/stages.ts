@@ -84,10 +84,11 @@ export function intakeUser(prompt: string): string {
 
 /* ------------------------------------------------------------------- brief */
 
-export function briefSystem(view: View): string {
+/** `open`: an open-world game (docs/OPENWORLD.md). Every other game gets exactly the prompt it had. */
+export function briefSystem(view: View, open = false): string {
   return `${HOUSE}
 
-${vocabText(view)}
+${vocabText(view, ["all"], open)}
 
 # Your job: the design brief
 You are the creative director. Write the design brief that every later stage builds from. Think like a designer shipping a small, excellent game:
@@ -106,9 +107,96 @@ You are the creative director. Write the design brief that every later stage bui
 - Title card: a striking painted scene, no text.
 Match the request's scope and tone exactly. If the request is odd or small, make that the heart of the game rather than turning it into a generic adventure.
 Make it mechanically engaging: every region has something to dodge, fight, solve or master (enemies, hazards, puzzles, timing), the game builds to a climax (a boss, or a set-piece challenge where the genre has no boss), and at least one mechanic grows with the player (an ability, a weapon, an upgrade, a harder use of a known trick). When the axes say no fighting, keep it playful rather than empty: puzzles, light hazards, timing and secrets, not only walking and talking.
-Be concise: every text field is one sentence of at most 20 words; lists stay at the sizes given. Names are short, distinct and easy to say; later stages turn every name you give into an id and players read them in instructions ("Find the Brass Key in the Old Well"), so name things plainly.
+Be concise: every text field is one sentence of at most 20 words; lists stay at the sizes given. Names are short, distinct and easy to say; later stages turn every name you give into an id and players read them in instructions ("Find the Brass Key in the Old Well"), so name things plainly.${open ? `\n${OPEN_BRIEF}` : ""}
 
-${stageSkills("brief")}`;
+${stageSkills("brief", open)}`;
+}
+
+/* ------------------------------------------------------------ open worlds */
+
+const OPEN_BRIEF = `
+# This game is an open world
+One seamless world of districts with missions from givers on the map and a final goal (see the design skills below).
+- Regions: 4-6 districts with layout top_open, in the order the story opens them, plus 1-2 special regions (top_dungeon, top_arena or top_interior) for the finale. The first region is the start district with the home landmark.
+- Landmarks: 2-4 per district, each a place the player can be sent to by name; one in the start district is home (a safehouse in a city, the home clearing in survival).
+- Cast: one main giver who offers most missions, one or two more givers, a shopkeeper; every giver stands at a landmark.
+- Beats: the story missions in order (5-6 and a finale), each opening a district, a weapon, a tool or a faction's goodwill.
+- Progression: name what each story mission opens, and which gate (flag, tool tier, key) seals each district.
+- Items: the currency, the key items, the guns or tools that missions give.
+- City worlds have vehicles, a law faction, gangs, guns and money; survival worlds have tool tiers, stations and dangerous nights; any theme may use the core with mounts or boats.`;
+
+export function briefOpenSystem(): string {
+  return `${HOUSE}
+
+${vocabText("top", ["open"], true)}
+
+# Your job: the open world's settings
+The brief is written. Decide the world settings the rest of the studio builds from, using only the brief's names for regions and landmarks:
+- family, size, home landmark (in the start region), the final goal in one plain sentence, the clock (day length tier, start hour, night danger 0-5), the wanted level (law faction name, highest stars, heat tier) or "" for none, arsenal, the starting vehicle, death cost tier, map mode.
+- The plan other designers share: the vehicles (name and kind), factions (name and kind) and, for survival, the natural materials of the ladder (name and block kind). Plain, original names that fit the theme.
+- Every top_open region's district settings (style, density, traffic, pedestrians, water, safe, turf faction name).
+- Every landmark's point-of-interest kind and whether it has an interior.
+Tiers and small counts only. Never write amounts of money or seconds.
+
+${stageSkills("brief_open", true)}`;
+}
+
+export function briefOpenUser(prompt: string, axes: Axes, family: string, briefJson: string): string {
+  return [
+    `Player's request:\n"""${prompt.slice(0, 1200)}"""`,
+    `Design axes:\n${axesText(axes)}\nOpen-world family: ${family}.`,
+    `Design brief:\n${briefJson}`,
+    `Write the open world's settings.`,
+  ].join("\n\n");
+}
+
+/** The id plan of an open world's shared names, from the brief-open section, for the open-world parts. */
+export function openPlanText(plan: string): string {
+  return plan ? `Open-world id plan (use these ids exactly):\n${plan}` : "";
+}
+
+const OPEN_PART_JOB: Record<"sandbox" | "crafting" | "missions", string> = {
+  sandbox: `# Your job: the sandbox systems
+Write the city's or land's systems from the brief and the open-world plan:
+- vehicles: every planned vehicle with kind, look tags (colour, body, one detail, no brand names), speed, handling and toughness tiers, how common in traffic (0-5), price tier (0 not for sale), siren for the law's vehicles, and the region ids where it appears ([] for anywhere).
+- factions: every planned faction with kind and starting attitude; members are enemy ids (weakest first); the law has one rank per wanted star (an enemy id and, from two stars, a siren vehicle id); gangs hold turf region ids and name rivals; allies are npc ids who belong to it.
+- peds: 2-4 pedestrian looks for busy districts (city only).
+- guns: every weapon that should use ammo, its ammo item (id or a new name) and magazine tier. Melee weapons never use ammo.`,
+  crafting: `# Your job: the survival ladder
+Write the blocks, recipes, tools and materials from the brief and the open-world plan:
+- blocks: natural blocks (tree, plant, rock, ore by tier) with the item each drops, where they grow (region ids) and abundance; seal blocks for every tool gate (tool pick, tier of the gate); placeable blocks the player crafts (walls, stations, a bed with object bed, a torch that gives light).
+- recipes: output item, count, 1-4 inputs, the station block id ("" for anywhere), known from the start or not.
+- tools: three tiers of pick (and optionally axe) with plain names.
+- materials: every item a block drops or a recipe uses that is not a tool or a placeable block.
+Every recipe input must come from a block the previous tool tier can mine, or from another recipe; every station a recipe names must itself be craftable.`,
+  missions: `# Your job: the missions
+Write every mission of the game from the brief and the ids that exist:
+- 5-6 story missions in order, then one finale; 2-3 activities and at most 2 side missions. Each has a giver (npc id) or a place (landmark id), the mission ids it requires, a money reward tier, reputation changes, and 2-4 stages.
+- Each stage: one objective (type, ref, to, n), a tracker line, an optional timer tier on route objectives, at most one fail condition, at most one begin action (spawn the vehicle to steal or chase, give the race car, raise the wanted level, spawn the item to pick up), and rare completion actions.
+- Rewards: give_item the next gun or tool, set_flag that opens the next sealed district, unlock_recipe, add_rep.
+Reference only ids that exist (listed below). Missions are the game's quests: do not write other quests.`,
+};
+
+export function openPartSystem(part: "sandbox" | "crafting" | "missions"): string {
+  return `${HOUSE}
+
+${vocabText("top", ["logic", "open"], true)}
+
+${OPEN_PART_JOB[part]}
+
+${stageSkills(part, true)}`;
+}
+
+export function openPartUser(prompt: string, axes: Axes, family: string, briefJson: string, plans: string, part: "sandbox" | "crafting" | "missions"): string {
+  return [
+    `Player's request:\n"""${prompt.slice(0, 800)}"""`,
+    `Design axes:\n${axesText(axes)}\nOpen-world family: ${family}.`,
+    `Design brief (follow it):\n${briefJson}`,
+    plans,
+    part === "missions"
+      ? "Write the missions. Other designers write the vehicles, factions and the survival ladder at the same time from the same plan: use the planned ids exactly."
+      : `Write the ${part === "sandbox" ? "sandbox systems" : "survival ladder"}. Other designers write the missions at the same time from the same plan: use the planned ids exactly.`,
+  ].filter(Boolean).join("\n\n");
 }
 
 export function briefExtrasUser(prompt: string, axes: Axes, preferences: string[], briefJson: string): string {
@@ -126,10 +214,11 @@ export function briefUser(prompt: string, axes: Axes, preferences: string[]): st
 
 /* ---------------------------------------------------------------- skeleton */
 
-export function skeletonSystem(view: View): string {
+/** `open`: an open-world game, whose regions are districts and whose quests are written as missions. */
+export function skeletonSystem(view: View, open = false): string {
   return `${HOUSE}
 
-${vocabText(view)}
+${vocabText(view, ["all"], open)}
 
 # Your job: the spec skeleton
 You are the lead designer turning the brief into the game's structure. Produce every entity, region and quest. Later stages add rules, dialogue lines, boss phases, enemy mixes, item descriptions and the goal and intro text, so do not write those here unless asked to.
@@ -153,12 +242,20 @@ Contract (the engine relies on it):
 - Win: kind quest with the main quest id (most games), boss with the final boss id, flag with a flag a rule or dialogue sets, or survive with n seconds. Lose: respawn unless the game is a run-based roguelite.
 - Look tags everywhere something is visible: concrete, visual, under 140 characters (species or form, silhouette, colours, materials, held items). They are used to find and paint art, so be specific and consistent with the world's palette. No names of existing characters.
 - Region intro: one plain line about what is in the region (an enemy to watch for, a person to find, an item, the boss), without the region's name (code puts the name first), or "".
-Keep names short and memorable. Keep every reference consistent with the ids you define.
+Keep names short and memorable. Keep every reference consistent with the ids you define.${open ? `\n${OPEN_SKELETON}` : ""}
 
-${stageSkills("skeleton")}`;
+${stageSkills("skeleton", open)}`;
 }
 
 export type SkeletonPart = "fighters" | "people" | "regions" | "logic";
+
+const OPEN_SKELETON = `
+# This game is an open world
+- Regions: every outdoor region is a district (layout top_open) of one seamless world; give each 2-4 landmarks with ids. The finale is a separate region (top_dungeon, top_arena or top_interior) connected from a district. Seal one district per act behind a gate the story opens (a flag a mission sets, a tool tier, a key). Districts need no pacing beats beyond intro, npc, shop and landmark beats.
+- Missions are written by another designer: do not write quests. Win: kind quest with the finale mission (or boss with the final boss). Lose: respawn.
+- Objects: the safehouse or bed at home, a garage, breakable targets that missions destroy (ids sharing a prefix), doors of sealed places.
+- Shop prices are tiers 1-5 (1 cheap ammo or food, 3 a good gun, 4 a fast car).
+- Items: the currency, guns and their ammo, tools by tier, key items, quest items. Ammo items name the weapon id they load in ref.`;
 
 const PARALLEL = "Other designers write the other parts of the skeleton at the same time from the same brief and id plan, so use the planned ids exactly for every planned entity, both when you define it and when you reference it.";
 const PART_TEXT: Record<SkeletonPart, string> = {
@@ -172,22 +269,24 @@ export function rulesUser(briefJson: string, digest: string): string {
   return `Design brief:\n${briefJson}\n\nThe game so far (reference only these ids):\n${digest}\n\nWrite only the rules: 3-5 that make the world react (the twist's mechanics, banners on entering key regions, music or lighting changes, boss phase moments, and the consequence of the brief's choice). Dialogue is being written at the same time; it sets flags named "chose_<option>" for the brief's choice, so react to those names for the choice's consequence. Flags you test must be set somewhere: by dialogue choices, quest actions, switches or your own rules.`;
 }
 
-export function skeletonUser(prompt: string, axes: Axes, briefJson: string, idPlan: string, part: SkeletonPart): string {
+const OPEN_LOGIC_TEXT = `Write this part of the skeleton: objects, win and lose. ${PARALLEL} Missions are written separately: win is the finale mission or the final boss. Objects stand in planned regions at planned landmarks.`;
+
+export function skeletonUser(prompt: string, axes: Axes, briefJson: string, idPlan: string, part: SkeletonPart, open = false): string {
   return [
     `Player's request:\n"""${prompt.slice(0, 800)}"""`,
     `Design axes:\n${axesText(axes)}`,
     `Design brief (follow it; you may refine details for playability):\n${briefJson}`,
     `Id plan (shared by every part of the skeleton):\n${idPlan}`,
-    PART_TEXT[part],
+    open && part === "logic" ? OPEN_LOGIC_TEXT : PART_TEXT[part],
   ].join("\n\n");
 }
 
 /* --------------------------------------------------------------- narrative */
 
-export function narrativeSystem(view: View): string {
+export function narrativeSystem(view: View, open = false): string {
   return `${HOUSE}
 
-${vocabText(view, ["logic"])}
+${vocabText(view, ["logic"], open)}
 
 # Your job: dialogue
 You are the narrative designer. Write one dialogue graph per NPC. Every conversation exists to tell the player something they can act on; the character's voice (from their bible) colours one short clause after the information.
@@ -198,7 +297,7 @@ You are the narrative designer. Write one dialogue graph per NPC. Every conversa
 - When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off. Each choice's text says its consequence. Name choice flags "chose_<option>" (a rules designer reacts to those names).
 - Keep it short: 3-6 nodes per NPC, up to 8 for the main quest giver. Never mention game mechanics by button names.
 
-${stageSkills("narrative")}`;
+${open ? `In this open world, missions are offered by their givers on the map, not by dialogue: a giver's first line says the mission's job, where and what the player gets; never start_quest a mission.\n\n` : ""}${stageSkills("narrative", open)}`;
 }
 
 export function narrativeUser(briefJson: string, skeletonDigest: string, briefing = ""): string {
@@ -207,10 +306,10 @@ export function narrativeUser(briefJson: string, skeletonDigest: string, briefin
 
 /* -------------------------------------------------------------- encounters */
 
-export function encountersSystem(view: View): string {
+export function encountersSystem(view: View, open = false): string {
   return `${HOUSE}
 
-${vocabText(view, ["enemies"])}
+${vocabText(view, ["enemies"], open)}
 
 # Your job: encounters
 You are the combat designer.
@@ -219,7 +318,7 @@ You are the combat designer.
 - Waves: for regions with a waves beat, waveCount and waveSeconds (e.g. 6 waves of 30 seconds); otherwise 0.
 - Behaviors: leave empty unless one signature enemy needs something no archetype covers; then at most one small state machine.
 
-${stageSkills("encounters")}`;
+${open ? `In this open world, district enemy mixes spawn around the player: set when to day, night or any (night creatures at night only; the start district stays calm), and give gang turf districts the gang's members.\n\n` : ""}${stageSkills("encounters", open)}`;
 }
 
 export function encountersUser(briefJson: string, idPlan: string): string {
@@ -228,10 +327,10 @@ export function encountersUser(briefJson: string, idPlan: string): string {
 
 /* ------------------------------------------------------------------ tables */
 
-export function tablesSystem(view: View): string {
+export function tablesSystem(view: View, open = false): string {
   return `${HOUSE}
 
-${vocabText(view, ["look"])}
+${vocabText(view, ["look"], open)}
 
 # Your job: text and look tables
 You are the writer and art director for the finishing touches. The text must let a new player answer, after a few seconds of reading: what is my goal, what do I do first, and where.
@@ -244,7 +343,7 @@ You are the writer and art director for the finishing touches. The text must let
 - Look: treatment (painted fits most games), UI theme, sound kit, health display, and music moods for title, exploration, combat and boss.
 - A palette per region id that fits its biome, lighting and the emotional arc (warm and safe early, colder or stranger toward the finale, a release at the end).
 
-${stageSkills("tables")}`;
+${stageSkills("tables", open)}`;
 }
 
 export function tablesUser(briefJson: string, plan: string, facts = ""): string {
@@ -253,15 +352,15 @@ export function tablesUser(briefJson: string, plan: string, facts = ""): string 
 
 /* ------------------------------------------------------------------ repair */
 
-export function repairSystem(view: View): string {
+export function repairSystem(view: View, open = false): string {
   return `${HOUSE}
 
-${vocabText(view)}
+${vocabText(view, ["all"], open)}
 
 # Your job: repair
 Verification found problems in the game. You receive the current authoring sections that contain them and the issue list. Return replacements for exactly those sections, keeping everything that works and changing only what the issues require. Keep ids stable unless an issue is about an id. Any player-facing text you write or change follows the skills below.
 
-${stageSkills("repair")}`;
+${stageSkills("repair", open)}`;
 }
 
 export function repairUser(briefJson: string, sectionsJson: string, issues: string, digest: string): string {

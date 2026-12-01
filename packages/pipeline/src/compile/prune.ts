@@ -44,11 +44,16 @@ export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
       const p = u.path;
       const t = tokens(p);
       let m: RegExpMatchArray | null;
-      if ((m = p.match(/^(.*\.(?:do|then|rewards))\[(\d+)\]\.(?:ref|at)$/))) {
+      if ((m = p.match(/^(.*\.(?:do|then|rewards|begin))\[(\d+)\]\.(?:ref|at)$/))) {
         if (p.endsWith(".at")) setAt(spec, t, "");
         else removeAt(spec, tokens(m[1]!), Number(m[2]));
       } else if ((m = p.match(/^(.*\.if)\[(\d+)\]\.ref$/))) {
         removeAt(spec, tokens(m[1]!), Number(m[2]));
+      } else if ((m = p.match(/^(.*\.(?:fail|requires|rep|ranks|inputs))\[(\d+)\]\.(?:ref|faction|enemy|item)$/)) || (m = p.match(/^(.*\.(?:members|vehicles|turf|rivals|regions))\[(\d+)\]$/))) {
+        // Open-world lists: a stage's fail conditions, a mission's requirements and reputation, law ranks, recipe inputs, id lists.
+        removeAt(spec, tokens(m[1]!), Number(m[2]));
+      } else if ((m = p.match(/^recipes\[(\d+)\]\.item$/))) {
+        removeAt(spec, ["recipes"], Number(m[1]));
       } else if ((m = p.match(/^rules\[(\d+)\]\.ref$/))) {
         removeAt(spec, ["rules"], Number(m[1]));
       } else if ((m = p.match(/^quests\[(\d+)\]\.stages\[(\d+)\]\.objective\.(?:ref|to)$/))) {
@@ -71,7 +76,8 @@ export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
         setAt(spec, t, spec.regions[0]!.id);
       } else if ((m = p.match(/^items\[(\d+)\]\.ref$/))) {
         const it = spec.items[Number(m[1])]!;
-        it.kind = "collectible";
+        // Ammo without its weapon loads every weapon that uses it; other kinds lose their meaning.
+        if (it.kind !== "ammo") it.kind = "collectible";
         it.ref = "";
       } else if (p === "win.ref") {
         spec.win = { ...spec.win, kind: "survive", ref: "", n: 300 };
@@ -84,6 +90,7 @@ export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
     // Containers emptied by removals.
     spec.rules = spec.rules.filter((r) => r.do.length > 0);
     spec.quests = spec.quests.filter((q) => q.stages.length > 0);
+    if (spec.recipes) spec.recipes = spec.recipes.filter((r) => r.inputs.length > 0);
     for (const r of spec.regions) if (r.boss && !r.beats.some((b) => b.beat === "boss")) r.boss = "";
   }
 }

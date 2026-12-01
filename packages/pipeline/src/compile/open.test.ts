@@ -1,0 +1,264 @@
+import { describe, expect, it } from "vitest";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { ECONOMY, parseSpec, type GameSpec } from "@gen/spec";
+import { compile, type Authoring } from "./compile";
+import { decompile } from "./decompile";
+import { collectRefs, refExists } from "./refs";
+import { arbitrary, schemaSize } from "../schema/builder";
+import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema } from "../authoring/open";
+import { briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
+import { rng } from "../util/text";
+import { firstLook, renderFirstLook, truthOf } from "../text/comprehension";
+import { stepPhrase } from "../text/templates";
+
+const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
+const fromFixture = (spec: GameSpec): Authoring => {
+  const d = decompile(spec);
+  return { seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, open: d.open };
+};
+/** Stages as authored, without the time_out compile adds to every timed stage (docs/OPENWORLD.md). */
+const stagesOf = (q: GameSpec["quests"][number]) =>
+  q.stages.map((s) => ({ objective: s.objective, begin: s.begin, timer: s.timer, fail: (s.fail ?? []).filter((f) => f.kind !== "time_out" || !s.timer), then: s.then }));
+
+describe("open-world round trip", () => {
+  for (const [name, spec] of Object.entries(OPEN_FIXTURES)) {
+    it(`${name}: decompile -> compile keeps the open world`, () => {
+      const { spec: out, repairs } = compile(fromFixture(spec));
+      expect(out.open).toEqual(spec.open);
+      expect(out.meta.render).toBe("3d");
+      expect(out.lose.death).toBe("respawn");
+      for (const k of ["vehicles", "factions", "peds", "blocks", "recipes"] as const) expect(out[k], k).toEqual(spec[k]);
+      expect(out.regions.map((r) => [r.id, r.layout, r.district, r.landmarks, r.enemies])).toEqual(spec.regions.map((r) => [r.id, r.layout, r.district, r.landmarks, r.enemies]));
+      expect(out.items.map((i) => [i.id, i.kind, i.ref, i.n])).toEqual(spec.items.map((i) => [i.id, i.kind, i.ref, i.n]));
+      expect(out.weapons.map((w) => [w.id, w.kind, w.ammo, w.mag])).toEqual(spec.weapons.map((w) => [w.id, w.kind, w.ammo, w.mag]));
+      expect(out.enemies.map((e) => e.faction)).toEqual(spec.enemies.map((e) => e.faction));
+      expect(out.npcs.map((n) => [n.id, n.faction, n.shop])).toEqual(spec.npcs.map((n) => [n.id, n.faction, n.shop]));
+      expect(out.quests.map((q) => q.id)).toEqual(spec.quests.map((q) => q.id));
+      for (const q of spec.quests) {
+        const got = out.quests.find((x) => x.id === q.id)!;
+        expect(got.mission, q.id).toEqual(q.mission);
+        expect([got.main, got.auto], q.id).toEqual([q.main, q.auto]);
+        expect(stagesOf(got), q.id).toEqual(stagesOf(q));
+        expect(got.rewards, q.id).toEqual(q.rewards);
+      }
+      expect(out.win).toEqual(spec.win);
+      expect(out.rules).toEqual(spec.rules);
+      expect(out.objects).toEqual(spec.objects);
+      // Well-formed input needs no structural repairs.
+      expect(repairs.filter((r) => /dropped|unreachable|could never|open world:|tool gate|became the finale|cycle|filled/.test(r))).toEqual([]);
+    });
+  }
+
+  it("keeps every regional game exactly as before (no open block, 2D)", () => {
+    for (const spec of Object.values(FIXTURES)) {
+      const d = decompile(spec);
+      expect(d.open).toBeUndefined();
+      const out = compile({ seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables }).spec;
+      expect(out.open).toBeUndefined();
+      expect(out.vehicles).toBeUndefined();
+      expect(out.meta.render).toBe("2d");
+    }
+  });
+});
+
+describe("open-world compile fills what the design says code owns", () => {
+  const city = () => fromFixture(OPEN_FIXTURES.open_saltmarrow!);
+  const survival = () => fromFixture(OPEN_FIXTURES.open_sundered_vale!);
+
+  it("chains story missions, keeps one finale and wins by it", () => {
+    const a = city();
+    for (const m of a.open!.missions!.missions) m.requires = [];
+    const fin = a.open!.missions!.missions.find((m) => m.kind === "finale")!;
+    fin.kind = "story";
+    const { spec } = compile(a);
+    const story = spec.quests.filter((q) => q.mission?.kind === "story");
+    for (let i = 1; i < story.length; i++) expect(story[i]!.mission!.requires.map((g) => g.ref)).toEqual([story[i - 1]!.id]);
+    const finales = spec.quests.filter((q) => q.mission?.kind === "finale");
+    expect(finales).toHaveLength(1);
+    expect(spec.win).toMatchObject({ kind: "quest", ref: finales[0]!.id });
+    for (const q of spec.quests.filter((x) => x.mission?.kind === "activity")) expect(q.mission!.requires.map((g) => g.ref)).toEqual([story[0]!.id]);
+  });
+
+  it("keeps timers only on route objectives, with a time_out fail, and adds the begin actions objectives need", () => {
+    const a = survival();
+    a.open!.missions!.missions[0]!.stages[0]!.timer = 3; // gather: no timer
+    const c = city();
+    const steal = c.open!.missions!.missions[0]!.stages[0]!;
+    steal.begin = { do: "", ref: "", n: 0, at: "", text: "" };
+    steal.timer = 2;
+    const s = compile(a).spec;
+    expect(s.quests[0]!.stages[0]!.timer).toBeUndefined();
+    const cs = compile(c).spec;
+    const st = cs.quests[0]!.stages[0]!;
+    expect(st.timer).toBe(2);
+    expect(st.fail!.some((f) => f.kind === "time_out")).toBe(true);
+    expect(st.begin!.some((b) => b.do === "spawn_vehicle" && b.ref === "courier_van")).toBe(true);
+  });
+
+  it("creates the home landmark, district settings and points of interest when the settings stage failed", () => {
+    const a = city();
+    a.open = { ...a.open!, briefOpen: null };
+    const { spec } = compile(a);
+    expect(spec.open!.home).toBeTruthy();
+    const start = spec.regions.find((r) => r.id === spec.start)!;
+    expect(start.landmarks.find((l) => l.id === spec.open!.home)!.poi).toBe("safehouse");
+    for (const r of spec.regions.filter((x) => x.layout === "top_open")) {
+      expect(r.district, r.id).toBeDefined();
+      for (const l of r.landmarks) expect(l.poi, l.id).toBeDefined();
+    }
+    expect(spec.open!.wanted.faction).toBe("harbor_watch");
+    expect(spec.open!.startVehicle).toBe("scooter");
+  });
+
+  it("closes the survival ladder: stations, tool items with recipes, seals and abundance", () => {
+    const a = survival();
+    const cr = a.open!.crafting!;
+    cr.recipes = cr.recipes.filter((r) => r.item !== "iron_pick" && r.item !== "furnace_item");
+    cr.blocks = cr.blocks.filter((b) => b.kind !== "seal");
+    cr.blocks.find((b) => b.id === "iron_rock")!.abundance = 0;
+    const { spec, repairs } = compile(a);
+    const blocks = spec.blocks!;
+    expect(blocks.some((b) => b.kind === "seal" && b.tool === "pick" && b.tier === 2)).toBe(true);
+    expect(blocks.some((b) => b.kind === "seal" && b.tool === "pick" && b.tier === 3)).toBe(true);
+    expect(spec.recipes!.some((r) => r.item === "iron_pick")).toBe(true);
+    expect(spec.recipes!.some((r) => r.item === "furnace_item")).toBe(true);
+    expect(blocks.find((b) => b.id === "iron_rock")!.abundance).toBeGreaterThanOrEqual(2);
+    // The tool gates stay: the ladder is solvable in code.
+    expect(spec.regions.find((r) => r.id === "stonebarrow")!.connections.filter((c) => c.gate?.kind === "tool")).toHaveLength(2);
+    expect(repairs.some((r) => /gate removed/.test(r))).toBe(false);
+  });
+
+  it("writes shop prices as tiers and sells ammo with every gun", () => {
+    const a = city();
+    const dix = a.skeleton!.npcs!.find((n) => n.id === "dix_halloran")!;
+    dix.shop = [{ item: "shotgun_item", price: 3 }];
+    const { spec } = compile(a);
+    const shop = spec.npcs.find((n) => n.id === "dix_halloran")!.shop;
+    expect(shop[0]).toEqual({ item: "shotgun_item", price: ECONOMY.price[3] });
+    expect(shop.some((s) => s.item === "shells")).toBe(true);
+  });
+
+  it("fills law ranks from members by toughness", () => {
+    const a = city();
+    a.open!.sandbox!.factions.find((f) => f.kind === "law")!.ranks = [];
+    const law = compile(a).spec.factions!.find((f) => f.kind === "law")!;
+    expect(law.ranks.map((r) => r.stars)).toEqual([1, 2, 3, 4, 5]);
+    expect(law.ranks[0]!.enemy).toBe("watch_officer");
+    expect(law.ranks[4]!.vehicle).toBeTruthy();
+  });
+
+  it("reads objectives that name a block: chopping a tree gathers its drop, breaking a seal enters the district", () => {
+    const a = survival();
+    const ms = a.open!.missions!.missions;
+    Object.assign(ms[0]!.stages[0]!, { type: "destroy", ref: "oak_tree", n: 3 });
+    a.open!.crafting!.blocks.find((b) => b.id === "delve_seal")!.regions = ["deepdelve"];
+    Object.assign(ms[3]!.stages[0]!, { type: "destroy", ref: "Ironroot Seal", n: 1 });
+    const { spec } = compile(a);
+    expect(spec.quests[0]!.stages[0]!.objective).toEqual({ type: "gather", ref: "oak_log", to: "", n: 3 });
+    expect(spec.quests[3]!.stages[0]!.objective).toEqual({ type: "reach", ref: "deepdelve", to: "", n: 1 });
+    expect(spec.objects.some((o) => o.id.startsWith("oak_tree"))).toBe(false);
+  });
+
+  it("gathers what blocks drop: a loose name never turns into a tool", () => {
+    const a = survival();
+    Object.assign(a.open!.missions!.missions[3]!.stages[1]!, { type: "gather", ref: "iron", n: 6 });
+    const { spec } = compile(a);
+    expect(spec.quests[3]!.stages[1]!.objective).toEqual({ type: "gather", ref: "iron_ore", to: "", n: 6 });
+  });
+
+  it("repairs world-shape issues in code: seal kinds, rep gates at home, one crossing per seal", () => {
+    const a = city();
+    const regs = a.skeleton!.regions!;
+    const old = regs.find((r) => r.id === "old_quarter")!;
+    old.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "rep", ref: "brass_gulls", n: 30 };
+    regs.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!.gate = { kind: "items", ref: "chits", n: 5 };
+    // A second gated way into the Cinder Yards, from the Glass Mile.
+    regs.find((r) => r.id === "glass_mile")!.connections.push({ to: "cinder_yards", gate: { kind: "flag", ref: "bridge_down", n: 0 } });
+    const { spec, repairs } = compile(a);
+    const conn = (from: string, to: string) => spec.regions.find((r) => r.id === from)!.connections.find((c) => c.to === to);
+    expect(conn("old_quarter", "palm_heights")!.gate).toBeUndefined();
+    expect(conn("harbor_row", "cinder_yards")!.gate!.kind).toBe("quest");
+    expect(conn("glass_mile", "cinder_yards")).toBeUndefined();
+    expect(repairs.some((r) => /sealed from several/.test(r))).toBe(true);
+  });
+
+  it("creates destroy targets a mission names when the objects part did not write them", () => {
+    const a = city();
+    a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
+    const { spec } = compile(a);
+    expect(spec.objects.filter((o) => o.id.startsWith("relay_box_"))).toHaveLength(3);
+  });
+});
+
+describe("open-world text", () => {
+  it("starts the comprehension check at the first mission's marker and giver", () => {
+    const spec = OPEN_FIXTURES.open_saltmarrow!;
+    const t = truthOf(spec);
+    expect(t.firstStep).toBe("Talk to Rook at Rook's Garage");
+    const look = firstLook(spec);
+    expect(look.quest).toBeNull();
+    expect(look.marker).toContain("Wheels of Your Own");
+    expect(renderFirstLook(look)).toContain("Guide line");
+  });
+
+  it("describes every new objective with its target and place", () => {
+    for (const spec of Object.values(OPEN_FIXTURES)) {
+      for (const q of spec.quests) for (const st of q.stages) expect(stepPhrase(spec, st.objective), `${q.id} ${st.objective.type}`).not.toBe("Press on");
+    }
+    const city = OPEN_FIXTURES.open_saltmarrow!;
+    expect(stepPhrase(city, city.quests[0]!.stages[0]!.objective)).toBe("Steal the Courier Van and drive it to Rook's Garage in the Old Quarter");
+    const vale = OPEN_FIXTURES.open_sundered_vale!;
+    expect(stepPhrase(vale, vale.quests[0]!.stages[0]!.objective)).toBe("Gather 3 Oak Logs in Greenhollow");
+  });
+});
+
+describe("open-world authoring", () => {
+  it("every new section stays under the strict-decoding node limit", () => {
+    for (const [n, s] of [["briefOpen", briefOpenSchema()], ["sandbox", sandboxSchema()], ["crafting", craftingSchema()], ["missions", missionsSchema()]] as const) {
+      expect(schemaSize(s.json), n).toBeLessThanOrEqual(50);
+    }
+  });
+
+  it("compiles any in-schema open-world authoring into a valid spec without dangling references", () => {
+    const pool = [
+      ...Object.values(OPEN_FIXTURES).flatMap((s) => [...s.regions.map((r) => r.id), ...s.items.map((i) => i.id), ...(s.vehicles ?? []).map((v) => v.id), ...(s.blocks ?? []).map((b) => b.id), ...s.npcs.map((n) => n.id), ...s.quests.map((q) => q.id), ...s.regions.flatMap((r) => r.landmarks.map((l) => l.id))]),
+      "pick", "axe", "the old docks", "", "x",
+    ];
+    for (let seed = 1; seed <= 16; seed++) {
+      const r = rng(seed * 7919);
+      const family = (["city", "survival", "both", "core"] as const)[seed % 4]!;
+      const base = decompile(seed % 2 ? OPEN_FIXTURES.open_saltmarrow! : OPEN_FIXTURES.open_sundered_vale!);
+      const a: Authoring = {
+        seed,
+        axes: base.axes,
+        brief: arbitrary(briefSchema("top", true).json, r, pool) as Authoring["brief"],
+        skeleton: arbitrary(skeletonSchema("top", true).json, r, pool) as Authoring["skeleton"],
+        narrative: arbitrary(narrativeSchema().json, r, pool) as Authoring["narrative"],
+        encounters: arbitrary(encountersSchema(true).json, r, pool) as Authoring["encounters"],
+        tables: arbitrary(tablesSchema().json, r, pool) as Authoring["tables"],
+        open: {
+          family,
+          briefOpen: seed % 5 === 0 ? null : (arbitrary(briefOpenSchema().json, r, pool) as never),
+          sandbox: arbitrary(sandboxSchema().json, r, pool) as never,
+          crafting: arbitrary(craftingSchema().json, r, pool) as never,
+          missions: seed % 7 === 0 ? null : (arbitrary(missionsSchema().json, r, pool) as never),
+        },
+      };
+      let spec: GameSpec;
+      try {
+        spec = compile(clone(a)).spec;
+      } catch (e) {
+        throw new Error(`seed ${seed} (${family}): ${(e as Error).message.slice(0, 2000)}`);
+      }
+      expect(() => parseSpec(spec)).not.toThrow();
+      expect(spec.open?.family).toBe(family);
+      expect(spec.regions.find((x) => x.id === spec.start)!.layout).toBe("top_open");
+      const dangling = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
+      expect(dangling, `seed ${seed} (${family})`).toEqual([]);
+      expect(spec.quests.filter((q) => q.mission?.kind === "finale").length, `seed ${seed}`).toBeLessThanOrEqual(1);
+      for (const q of spec.quests) for (const st of q.stages) {
+        if (st.timer) expect(["race", "drive", "reach", "deliver", "steal", "escort", "chase", "destroy"], `seed ${seed} ${q.id}`).toContain(st.objective.type);
+      }
+    }
+  });
+});

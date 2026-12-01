@@ -7,8 +7,9 @@
  * for region plans, against the layout's view).
  */
 import type {
-  AbilityId, AimMode, BeatId, BossMovement, BossPattern, EnemyArchetype, LayoutId, LightingId, MusicMood,
-  ObjectiveType, UpgradeStat, WeaponKind, WeatherId,
+  AbilityId, AimMode, BeatId, BlockKind, BossMovement, BossPattern, DistrictStyle, EnemyArchetype, FactionKind, LayoutId,
+  LightingId, MissionKind, MusicMood, ObjectiveType, OpenFamily, PoiKind, ToolKind, UpgradeStat, VehicleKind, WeaponKind,
+  WeatherId,
 } from "@gen/spec";
 import { GENRES, type GenreId } from "./genre_ids";
 
@@ -28,6 +29,31 @@ export interface EnemyMix {
   /** Archetypes, highest weight first. */
   archetypes: EnemyArchetype[];
   why: string;
+}
+
+/**
+ * The open-world part of a recipe (docs/OPENWORLD.md). Present only on the
+ * open-world genres; its ids may be open-world vocabulary that is not enabled
+ * yet (validated with `open` in vocab_check).
+ */
+export interface OpenRecipe {
+  family: OpenFamily;
+  /** District count and how to lay them out. */
+  districts: string;
+  styles: DistrictStyle[];
+  /** Point-of-interest kinds a world of this family usually has. */
+  pois: PoiKind[];
+  vehicles: VehicleKind[];
+  factions: FactionKind[];
+  /** Block kinds and tool kinds of the survival ladder (survival and both). */
+  blocks: BlockKind[];
+  tools: ToolKind[];
+  /** Story missions in order: kind, then what it asks and what it opens. */
+  missions: { kind: MissionKind; shape: string }[];
+  /** Side activities worth offering. */
+  activities: string[];
+  /** Day and night, wanted level and money in one or two sentences. */
+  systems: string;
 }
 
 export interface GenreRecipe {
@@ -87,6 +113,8 @@ export interface GenreRecipe {
   tags: string[];
   /** Pattern cards that matter most for this genre. */
   cards: string[];
+  /** Open-world genres only. */
+  open?: OpenRecipe;
 }
 
 export const GENRE_RECIPES: readonly GenreRecipe[] = [
@@ -847,6 +875,265 @@ export const GENRE_RECIPES: readonly GenreRecipe[] = [
     tags: ["collectibles", "exploration", "secrets", "movement"],
     cards: ["collectible_sets", "breadcrumb_trails", "collect_n_to_open", "bounce_chains", "secrets_reward_curiosity", "glide_and_wide_skies"],
   },
+
+  /* ---------------------------------------------------------- city sandbox */
+  {
+    id: "city_sandbox",
+    name: "City sandbox",
+    view: "top",
+    summary:
+      "One seamless city of four to six districts to walk, drive and fight through. Givers on the map offer five or six story missions that each open something new, ending in a finale; between them the city is a toy box of traffic, a wanted level with a clear way out, rival gangs, guns, money and repeatable activities.",
+    player: {
+      start: ["sprint", "hotwire"],
+      earned: [],
+      weapons: ["melee_swing", "ranged_shot", "ranged_auto", "thrown_bomb"],
+      aim: "twin_stick",
+      hp: 3,
+      speed: 3,
+      note: "Fists or a club as the melee fallback, a sidearm from the first story mission, heavier guns bought at an armory. hotwire from the start so traffic is a resource.",
+    },
+    regions: {
+      count: [5, 7],
+      note: "Four to six top_open districts joined into one city, plus one or two special regions (an interior or a tower) for the finale. The start district holds the safehouse and the first giver; one district is sealed until a story mission opens it.",
+      plan: [
+        { role: "home district (old streets, safehouse, first giver)", layout: "top_open", size: "M", difficulty: 2, beats: ["intro", "npc", "shop", "landmark", "npc"] },
+        { role: "waterfront (a gang's turf, a race start)", layout: "top_open", size: "M", difficulty: 3, beats: ["landmark", "npc", "landmark"] },
+        { role: "downtown (the law's station, the rival gang)", layout: "top_open", size: "L", difficulty: 4, beats: ["landmark", "landmark", "landmark"] },
+        { role: "quiet suburbs (a witness, a side job)", layout: "top_open", size: "M", difficulty: 3, beats: ["npc", "landmark"] },
+        { role: "sealed industrial district (opened by a story mission)", layout: "top_open", size: "M", difficulty: 6, beats: ["landmark", "landmark"] },
+        { role: "the finale building", layout: "top_dungeon", size: "S", difficulty: 8, beats: ["intro", "combat_room", "rest", "combat_room", "boss"] },
+      ],
+    },
+    enemyMixes: [
+      { name: "law ranks", archetypes: ["chaser", "shooter", "shielded", "sniper"], why: "One rank per wanted star: foot officers, then gunners, riot shields and marksmen. Each is an ordinary archetype with its tells." },
+      { name: "street gang", archetypes: ["chaser", "charger", "shooter"], why: "Neutral until provoked: brawlers, a bruiser with a telegraphed rush and a gunner." },
+      { name: "finale guards", archetypes: ["shielded", "shooter", "guard"], why: "Hold posts in the finale building so the boss floor is earned." },
+    ],
+    boss: {
+      movement: ["patrol", "stalk"],
+      phases: [["aimed_burst", "summon", "sweep_melee"], ["fan", "dash_combo", "shield_phase"], ["laser_sweep", "aimed_burst", "enrage"]],
+      note: "The rival gang's leader at the top of their building. Summons and shields use the gang's own members, so the fight pays off the city's factions.",
+    },
+    progression: {
+      abilityItems: false, xp: false, shop: true, currency: true,
+      upgrades: ["max_hp", "armor"],
+      note: "Money is the progression: story rewards and activities pay for guns, ammo and a faster car. Story missions give the first gun and open districts.",
+    },
+    quests: {
+      objectives: ["steal", "escape", "chase", "escort", "destroy", "race", "drive", "deliver", "defeat", "reach", "talk"],
+      shapes: [
+        "Story: steal a vehicle and bring it home; pick up cargo, escape the law, deliver; chase a runner; escort a witness; destroy targets under a timer; the finale boss.",
+        "Activities: a race, timed deliveries, a turf fight, each repeatable for money.",
+      ],
+    },
+    minutes: [30, 45],
+    difficulty: "standard",
+    death: "respawn",
+    health: "bar",
+    music: { title: "tense", explore: "mechanical", combat: "frantic", boss: "epic" },
+    lighting: ["dusk", "night", "day"],
+    weather: ["rain", "none", "fog"],
+    pitfalls: [
+      "Missions that all use the same objective type.",
+      "A first mission far from home, or one that teaches driving, the wanted level and guns at once.",
+      "A wanted level with no visible way to lose it.",
+      "Gangs that are hostile everywhere, so the city has no safe streets.",
+    ],
+    tags: ["open_world", "missions", "vehicles", "wanted", "factions", "economy"],
+    cards: ["first_mission_next_door", "story_mission_opens_a_place", "heat_with_a_way_out", "vehicles_match_distance", "rival_gangs_as_a_choice", "activities_pay_into_purchases", "finale_uses_every_system"],
+    open: {
+      family: "city",
+      districts: "Four to six districts in contrasting styles; the home district in the middle of the map; one district sealed by a flag gate that a story mission sets.",
+      styles: ["oldtown", "harbor", "downtown", "residential", "industrial", "park"],
+      pois: ["safehouse", "garage", "armory", "hangout", "station", "clinic", "race_start", "tower", "dock"],
+      vehicles: ["bike", "car", "fast_car", "heavy", "boat"],
+      factions: ["law", "gang", "gang"],
+      blocks: [],
+      tools: [],
+      missions: [
+        { kind: "story", shape: "Next door to home: steal a parked vehicle and bring it to the giver (teaches driving and one wanted star). Reward: the first gun." },
+        { kind: "story", shape: "Pick up cargo, escape a two-star pursuit, deliver it. Reward: a gang's goodwill." },
+        { kind: "story", shape: "Chase a fleeing car and wreck it before it reaches its landmark, then bring back what it carried." },
+        { kind: "story", shape: "A quiet one: escort a witness on foot to a safe landmark. Reward: the flag that opens the sealed district." },
+        { kind: "story", shape: "Destroy targets in the sealed district under a timer, then escape. Reward: the flag that opens the finale building." },
+        { kind: "finale", shape: "Enter the finale building and defeat the boss." },
+      ],
+      activities: ["A race from a race start through checkpoints (timer).", "Timed deliveries across two districts.", "A turf fight against the rival gang's members."],
+      systems: "Wanted level up to five stars answered by the law's ranks; money from missions and activities buys guns and a fast car; a dusk start and a day-night clock; death costs a little money.",
+    },
+  },
+
+  /* ------------------------------------------------------ survival sandbox */
+  {
+    id: "survival_sandbox",
+    name: "Survival sandbox",
+    view: "top",
+    summary:
+      "A wild valley to gather, craft and build in. Wood, then stone, then iron: each tool tier is a key that breaks the seal on the next district. Home is a clearing with a bed and stations; nights send creatures that light keeps away. Five or six missions from a guide walk the ladder to a crafted key and a final boss.",
+    player: {
+      start: ["dash"],
+      earned: [],
+      weapons: ["melee_swing", "ranged_shot"],
+      aim: "facing",
+      hp: 3,
+      speed: 3,
+      note: "Fists that also chop and mine; a crafted sword later. Tools are items of kind tool, used automatically on blocks.",
+    },
+    regions: {
+      count: [5, 7],
+      note: "Four to six top_open districts: a safe home meadow, a gentle side district, highlands with rock and coal, then districts sealed by seal blocks that only the next tool tier breaks; a boss arena behind a crafted key.",
+      plan: [
+        { role: "home meadow (the guide, trees, plants)", layout: "top_open", size: "M", difficulty: 1, beats: ["intro", "npc", "landmark"] },
+        { role: "side wilds (fibre, berries, night creatures)", layout: "top_open", size: "S", difficulty: 2, beats: ["landmark"] },
+        { role: "highlands (rock and coal, the first seal)", layout: "top_open", size: "M", difficulty: 3, beats: ["landmark", "landmark"] },
+        { role: "sealed deep district (iron)", layout: "top_open", size: "S", difficulty: 4, beats: ["npc"] },
+        { role: "sealed far district (the rare ore, the lair door)", layout: "top_open", size: "M", difficulty: 6, beats: ["landmark"] },
+        { role: "boss arena behind the crafted key", layout: "top_arena", size: "S", difficulty: 8, beats: ["intro", "boss"] },
+      ],
+    },
+    enemyMixes: [
+      { name: "night creatures", archetypes: ["chaser", "flyer"], why: "Weak, many, only at night and kept away by light: pressure with an answer." },
+      { name: "wild guardians", archetypes: ["charger", "ambusher"], why: "Day threats near the ores that matter, so mining has risk." },
+      { name: "far district", archetypes: ["chaser", "lobber", "guard"], why: "Tougher mixes in the last district before the boss." },
+    ],
+    boss: {
+      movement: ["stalk"],
+      phases: [["slam", "sweep_melee", "summon"], ["rain", "charge", "ring"], ["spikes", "leap", "enrage"]],
+      note: "The thing that took the valley's light. Summons the night creatures the player has been fighting.",
+    },
+    progression: {
+      abilityItems: false, xp: false, shop: false, currency: false,
+      upgrades: ["max_hp"],
+      note: "Tools are the progression: three tiers of pick and axe, each crafted from what the tier below can mine. A side mission unlocks an optional weapon recipe.",
+    },
+    quests: {
+      objectives: ["gather", "craft", "build", "reach", "defeat", "talk", "collect"],
+      shapes: [
+        "Story: gather wood, craft planks and a workbench, place it, make a wooden pick; build a shelter and a bed; mine stone, make a stone pick and a furnace; break the seal, smelt iron, make an anvil and an iron pick; mine the rare ore and craft the key; open the lair and defeat the boss.",
+        "Side: place torches around home for an optional recipe.",
+      ],
+    },
+    minutes: [35, 45],
+    difficulty: "standard",
+    death: "respawn",
+    health: "hearts",
+    music: { title: "serene", explore: "serene", combat: "tense", boss: "epic" },
+    lighting: ["day", "dusk", "dark"],
+    weather: ["petals", "fog", "embers", "none"],
+    pitfalls: [
+      "Recipe counts that turn a tier into an hour of gathering.",
+      "A tool tier with nothing new to mine.",
+      "Nights so dangerous the player cannot leave home before having a bed.",
+      "A station that a recipe needs but nothing crafts.",
+    ],
+    tags: ["open_world", "missions", "crafting", "survival", "base", "night"],
+    cards: ["first_mission_next_door", "tool_tier_is_the_key", "home_is_the_anchor", "night_pressure_light_answer", "story_mission_opens_a_place", "finale_uses_every_system"],
+    open: {
+      family: "survival",
+      districts: "Four to six districts: home in the start district, a gentle side district, then one district per tool tier, each sealed by a seal block of that tier; a boss arena behind a key gate.",
+      styles: ["wilds", "highlands", "shore", "wasteland", "farmland"],
+      pois: ["home", "landmark", "ruin", "cave", "camp", "tower", "lair"],
+      vehicles: [],
+      factions: [],
+      blocks: ["tree", "plant", "rock", "ore", "built", "station", "light", "seal"],
+      tools: ["hand", "axe", "pick"],
+      missions: [
+        { kind: "story", shape: "At home: gather logs, craft planks and a workbench, place it, craft the first pick." },
+        { kind: "story", shape: "Before the first night: place walls and a bed at home." },
+        { kind: "story", shape: "Gather stone with the first pick, craft the second pick and a furnace." },
+        { kind: "story", shape: "Break the first seal, gather the metal ore, smelt it, craft an anvil and the third pick." },
+        { kind: "story", shape: "Break the second seal, gather the rare ore, craft the key." },
+        { kind: "finale", shape: "Open the lair with the key and defeat the boss." },
+      ],
+      activities: ["Place torches around home for an optional weapon recipe."],
+      systems: "A short day and dangerous nights (nights tier 2 or 3) with night-only creatures; a bed skips the night and saves; no money and no law.",
+    },
+  },
+
+  /* -------------------------------------------------------- open adventure */
+  {
+    id: "open_adventure",
+    name: "Open adventure",
+    view: "top",
+    summary:
+      "The open-world core with any theme: a seamless land of districts and named places, givers with missions on the map, a mount or a boat for distance, day and night, and a final goal. A fantasy kingdom on horseback, a pirate archipelago, a colony with hover-bikes.",
+    player: {
+      start: ["sprint"],
+      earned: [],
+      weapons: ["melee_swing", "ranged_shot", "boomerang"],
+      aim: "facing",
+      hp: 3,
+      speed: 3,
+      note: "A melee primary and a ranged secondary found on a story mission. A mount or boat as the starting vehicle when the world is large.",
+    },
+    regions: {
+      count: [5, 7],
+      note: "Four to six top_open districts with strong identities (a town, farmland, a forest, highlands, a shore), one sealed by a quest or boss gate, and a special region for the finale (a dungeon or arena).",
+      plan: [
+        { role: "home town (giver, shop, inn)", layout: "top_open", size: "M", difficulty: 2, beats: ["intro", "npc", "shop", "landmark"] },
+        { role: "farmland or meadow (a second giver)", layout: "top_open", size: "M", difficulty: 3, beats: ["npc", "landmark"] },
+        { role: "wild forest or shore (camps, ruins)", layout: "top_open", size: "M", difficulty: 4, beats: ["landmark", "landmark"] },
+        { role: "sealed highlands (opened by a story mission)", layout: "top_open", size: "M", difficulty: 6, beats: ["landmark", "landmark"] },
+        { role: "finale dungeon", layout: "top_dungeon", size: "S", difficulty: 8, beats: ["intro", "combat_room", "key_door", "rest", "boss"] },
+      ],
+    },
+    enemyMixes: [
+      { name: "roads", archetypes: ["chaser", "shooter"], why: "Raiders on the roads between towns, in groups." },
+      { name: "wilds", archetypes: ["charger", "flyer", "ambusher"], why: "Creatures of the wild districts, more at night." },
+      { name: "finale", archetypes: ["guard", "brute", "lobber"], why: "Hold the finale dungeon." },
+    ],
+    boss: {
+      movement: ["stalk", "hover"],
+      phases: [["charge", "fan", "sweep_melee"], ["leap", "rain", "summon"]],
+      note: "The threat the whole land has been talking about, fought in the finale region.",
+    },
+    progression: {
+      abilityItems: true, xp: false, shop: true, currency: true,
+      upgrades: ["max_hp", "damage"],
+      note: "Story missions give a weapon, an ability item or a mount and open a district; activities pay money for gear.",
+    },
+    quests: {
+      objectives: ["talk", "reach", "escort", "deliver", "defeat", "collect", "race", "drive", "destroy"],
+      shapes: [
+        "Story: meet the giver next door; deliver or escort to the next town; clear a camp; ride to a far landmark; open the sealed district; the finale.",
+        "Activities: a mounted race, a delivery round, clearing a raider camp.",
+      ],
+    },
+    minutes: [30, 45],
+    difficulty: "standard",
+    death: "respawn",
+    health: "hearts",
+    music: { title: "adventurous", explore: "adventurous", combat: "tense", boss: "epic" },
+    lighting: ["day", "dusk", "night"],
+    weather: ["none", "leaves", "rain", "fog"],
+    pitfalls: [
+      "An empty world: districts with nothing named in them.",
+      "Long rides with nothing on the way.",
+      "Missions that never leave the start district.",
+    ],
+    tags: ["open_world", "missions", "vehicles", "exploration", "economy"],
+    cards: ["first_mission_next_door", "story_mission_opens_a_place", "districts_with_identity", "vehicles_match_distance", "activities_pay_into_purchases", "finale_uses_every_system"],
+    open: {
+      family: "core",
+      districts: "Four to six districts in contrasting styles and biomes; the home town in the start district; one district sealed by a quest or boss gate per act.",
+      styles: ["village", "farmland", "wilds", "highlands", "shore", "oldtown"],
+      pois: ["safehouse", "shop", "hangout", "camp", "ruin", "tower", "dock", "lair", "landmark"],
+      vehicles: ["mount", "boat", "cart", "hover"],
+      factions: ["raiders", "guild"],
+      blocks: [],
+      tools: [],
+      missions: [
+        { kind: "story", shape: "Next door: talk to the giver and fetch something from a landmark in the home district." },
+        { kind: "story", shape: "Ride the starting mount to the next town and deliver a message." },
+        { kind: "story", shape: "Clear a raider camp in the wilds. Reward: a weapon." },
+        { kind: "story", shape: "A quiet one: escort a traveller to a landmark. Reward: the gate to the sealed district opens." },
+        { kind: "story", shape: "In the sealed district: find the way into the finale region." },
+        { kind: "finale", shape: "Defeat the boss in the finale region." },
+      ],
+      activities: ["A mounted race.", "A delivery round between towns.", "Clear a raider camp again for money."],
+      systems: "Day and night with mild nights; money from missions buys gear; no wanted level unless the theme has a law.",
+    },
+  },
 ];
 
 const BY_ID = new Map<string, GenreRecipe>(GENRE_RECIPES.map((r) => [r.id, r]));
@@ -877,8 +1164,23 @@ export function recipeForPrompt(r: GenreRecipe, view: "side" | "top"): string {
     `Quests: ${r.quests.shapes.join(" ")}`,
     `Length ${r.minutes[0]}-${r.minutes[1]} min, ${r.difficulty}, ${r.death}, health ${r.health}. Music: title ${r.music.title}, explore ${r.music.explore}, combat ${r.music.combat}, boss ${r.music.boss}.`,
     `Pitfalls: ${r.pitfalls.join(" ")}`,
+    ...(r.open ? openRecipeLines(r.open) : []),
   ];
   return lines.join("\n");
+}
+
+function openRecipeLines(o: OpenRecipe): string[] {
+  return [
+    `Open world (${o.family}): ${o.districts}`,
+    `District styles: ${o.styles.join(", ")}. Points of interest: ${o.pois.join(", ")}.`,
+    o.vehicles.length ? `Vehicles: ${o.vehicles.join(", ")}.` : "",
+    o.factions.length ? `Factions: ${o.factions.join(", ")}.` : "",
+    o.blocks.length ? `Blocks: ${o.blocks.join(", ")}; tools: ${o.tools.join(", ")}.` : "",
+    `Missions in order:`,
+    ...o.missions.map((m, i) => `${i + 1}. ${m.kind}: ${m.shape}`),
+    `Activities: ${o.activities.join(" ")}`,
+    `Systems: ${o.systems}`,
+  ].filter(Boolean);
 }
 
 // Keep the genre list and the recipes in lockstep.

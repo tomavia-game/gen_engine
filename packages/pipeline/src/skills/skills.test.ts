@@ -4,7 +4,7 @@ import { findProtectedNames } from "@gen/design";
 import { BUNDLE_FILE, readSkillsDir } from "./files";
 import { allSkills, getSkill, skillsBlock } from "./index";
 import { parseSkill, renderBundle } from "./source";
-import { PROMPT_STAGES, STAGE_SKILLS, stageSkills } from "../prompts/skills";
+import { OPEN_STAGE_SKILLS, PROMPT_STAGES, STAGE_SKILLS, stageSkills } from "../prompts/skills";
 
 describe("skills bundle", () => {
   it("matches skills/*/SKILL.md (run `pnpm --filter @gen/pipeline skills` after editing a skill)", () => {
@@ -21,6 +21,25 @@ describe("skills bundle", () => {
       expect(s.body).toMatch(/## Checklist/);
       expect((s.body.match(/^\s*After/gm) ?? []).length).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it("has the open-world design skills, each loaded by at least one stage of an open world", () => {
+    const open = ["openworld-layout", "mission-design", "mission-chains", "sandbox-systems", "survival-loop", "traversal-vehicles", "openworld-onboarding", "side-activities"];
+    const loaded = new Set(PROMPT_STAGES.flatMap((st) => [...STAGE_SKILLS[st], ...OPEN_STAGE_SKILLS[st]]));
+    for (const n of open) {
+      const s = getSkill(n);
+      expect(s.description.length, n).toBeGreaterThan(80);
+      expect(s.body, n).toMatch(/## What it decides/);
+      expect(s.body, n).toMatch(/## Hard rules/);
+      expect(s.body, n).toMatch(/## Checklist/);
+      expect((s.body.match(/^\s*After/gm) ?? []).length, n).toBeGreaterThanOrEqual(3);
+      expect(loaded.has(n), `${n} is loaded by no stage`).toBe(true);
+    }
+    // Ordinary games' prompts are unchanged; open worlds add a design block.
+    expect(stageSkills("brief", true).startsWith(stageSkills("brief"))).toBe(true);
+    expect(stageSkills("brief", true)).toContain('<skill name="openworld-layout">');
+    expect(stageSkills("brief")).not.toContain("openworld-layout");
+    expect(stageSkills("missions", true)).toContain('<skill name="mission-design">');
   });
 
   it("names no existing game, character or franchise", () => {
