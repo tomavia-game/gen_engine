@@ -1,4 +1,4 @@
-# Open-world run B: the same three prompts as run A, with the open-world ladder (failing missions
+# Open-world run B (run from the integration branch): the same three prompts as run A, with the open-world ladder (failing missions
 # are simplified or cut, districts and the story chain stay), real per-mission playtests deciding
 # the verdict, and the generated-world bot fixes (doors, interiors, seals, chases).
 @out open-b

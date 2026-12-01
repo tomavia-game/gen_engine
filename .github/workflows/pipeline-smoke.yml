@@ -6,7 +6,7 @@ name: pipeline-smoke
 # and push to start a run.
 on:
   push:
-    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, openworld-g1]
+    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld]
     paths:
       - packages/pipeline/smoke-request
   workflow_dispatch:
