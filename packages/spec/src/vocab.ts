@@ -175,9 +175,9 @@ export const BIOMES = v({
   library: { desc: "Bookshelves, desks, candles, ladders, scrolls." },
   farm: { desc: "Fields, barns, hay, crops, scarecrows." },
   // Open world art (docs/OPENWORLD-ASSETS.md). Enabled by A1 when the library has their sets.
-  downtown: { desc: "Modern city centre: towers, glass shopfronts, traffic lights, billboards.", enabled: false },
-  suburbs: { desc: "Modern residential streets: houses with yards, fences, mailboxes, parked cars.", enabled: false },
-  harbor: { desc: "Docks and industrial waterfront: cranes, containers, warehouses, piers.", enabled: false },
+  downtown: { desc: "Modern city centre: towers, glass shopfronts, traffic lights, billboards." },
+  suburbs: { desc: "Modern residential streets: houses with yards, fences, mailboxes, parked cars." },
+  harbor: { desc: "Docks and industrial waterfront: cranes, containers, warehouses, piers." },
 });
 export type BiomeId = keyof typeof BIOMES;
 
