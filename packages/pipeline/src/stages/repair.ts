@@ -26,6 +26,7 @@ import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
+import { openStep, openVerdict, stuckOnWorld } from "./open-ladder";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -241,7 +242,14 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   let spec = v.spec;
 
   /* ------------------------------------------------ full verification */
-  if (!run.deadline.has(FULL_VERIFY_MS)) {
+  // Open worlds always play: their story-mission playtests are the product's promise, so their time is reserved.
+  if (!spec.open && !run.deadline.has(FULL_VERIFY_MS)) {
+    if (blockingErrors(v.report).some((i) => i.code !== "checklist.fail")) {
+      ladder.path = "failed";
+      const e = new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");
+      e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, issues: blocking(v.report).map((i) => `${i.code} ${i.path}: ${i.message}`) };
+      throw e;
+    }
     ladder.path = "unplayed";
     run.notes.push("playtests skipped for time: verified with static checks only");
     run.meter.note("verification: static only (no time to play)");
@@ -249,6 +257,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   }
   await run.progress("verify", "running", 86, { note: "Playing the game" });
   v = await verifyFull(run, spec, ladder, "first");
+  if (spec.open) return openLadder(run, v, sections, rounds, degraded, built, ladder, authored);
   if (!v.report.playtests.length) run.notes.push("no playtest stage ran in @gen/verify; static checks decided");
   const applied: Fix[] = [];
   const failingRegions = new Map<string, number>();
@@ -361,7 +370,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS) break;
     }
     spec = v.spec;
-    if (!verdict(v.report).pass && v.report.playtests.length) {
+    // Never shipped with a blocking error, whether or not anything was played.
+    if (!verdict(v.report).pass) {
       ladder.path = "failed";
       run.meter.note(`verification: failed after the whole ladder (${blocking(v.report).map((i) => i.code).join(", ")})`);
       const e = new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");
@@ -374,6 +384,65 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   run.meter.note(`verification: ${ladder.path === "first" ? "passed full verification first time" : `passed after ${ladder.path.replace("_", " ")} repair`} (${ladder.fullRuns} full runs${ladder.seeds.length ? `, seeds ${ladder.seeds.join("/")}` : ""}${ladder.steps.length ? `, ladder ${ladder.steps.join(" > ")}` : ""})`);
   return finishResult(run, v, sections, rounds, degraded, built, ladder, authored);
 }
+
+/**
+ * The open-world ladder (stages/open-ladder.ts): act on the missions that failed, never
+ * on the districts or the story chain as a whole. Passes only when every story mission
+ * and the finale were won by the bot on the final spec; otherwise the job fails.
+ */
+async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyReport }, sections: Sections, rounds: number, degraded: string[], built: Built, ladder: Ladder, authored: GameSpec): Promise<RepairResult> {
+  let v = first;
+  const tried = new Map<string, number>();
+  let seeds = 0;
+  for (let attempt = 0; attempt < 10 && !openVerdict(v.spec, v.report).pass; attempt++) {
+    if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS) break;
+    let next = v.spec;
+    const changes: string[] = [];
+    let step = "";
+    // Static errors a step left behind (or the first build had): remove what they point at.
+    if (blocking(v.report).some((i) => !i.code.startsWith("playtest.") && i.code !== "checklist.fail")) {
+      const c = await cleanStatic(run, next);
+      if (c.removed.length) (next = c.spec), changes.push(...c.removed), (step = "clean");
+    }
+    if (!changes.length && stuckOnWorld(v.report) && seeds < 1) {
+      next = seedFix(++seeds).apply(next).spec;
+      ladder.seeds.push(next.meta.seed);
+      changes.push(`another world seed (${next.meta.seed})`);
+      step = "seed";
+    }
+    if (!changes.length) {
+      const st = openStep(next, v.report, tried);
+      if (st.kind === "none") break;
+      next = st.spec;
+      changes.push(...st.changes);
+      step = st.kind;
+    }
+    ladder.steps.push(step);
+    if (step !== "seed") ladder.cut.push(...changes);
+    ladder.fixes.push(`${step}: ${changes.join("; ")}`);
+    ladder.path = "simplified";
+    await run.progress("repair", "running", 90, { note: step === "seed" ? "Trying another world" : "Simplifying a mission the playtest could not finish" });
+    v = await verifyFull(run, next, ladder, step);
+  }
+  const ov = openVerdict(v.spec, v.report);
+  if (!ov.pass) {
+    ladder.path = "failed";
+    const why = ov.unproven.length ? `missions not finished by the playtest: ${ov.unproven.join(", ")}` : "blocking errors";
+    run.meter.note(`verification: open world failed after the ladder (${why}; ${blocking(v.report).map((i) => i.code).join(", ")})`);
+    const e = new PipelineError("We couldn't make that game playable this time. Please try again, or try a slightly different idea.");
+    e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, issues: [...ov.unproven.map((q) => `unproven mission ${q}`), ...blocking(v.report).map((i) => `${i.code} ${i.path}: ${i.message}`)] };
+    throw e;
+  }
+  if (ladder.cut.length) run.notes.push(`changed to make every mission playable: ${ladder.cut.join("; ")}`);
+  const skipped = v.report.issues.find((i) => i.code === "playtest.open_static_only");
+  if (skipped) run.notes.push(`checked statically only (not played for lack of time): ${skipped.message.replace(/^Not played for lack of time \(checked statically only\): /, "")}`);
+  run.notes.push(`playtested: ${requiredCount(v.spec)} story missions and the finale won by the bot`);
+  await run.progress("repair", "done", 93, { note: "Playtested" });
+  run.meter.note(`verification: open world ${ladder.path === "first" ? "passed first time" : "passed after mission repairs"} (${ladder.fullRuns} full runs${ladder.steps.length ? `, steps ${ladder.steps.join(" > ")}` : ""})`);
+  return finishResult(run, v, sections, rounds, degraded, built, ladder, authored);
+}
+
+const requiredCount = (spec: GameSpec) => spec.quests.filter((q) => q.mission?.kind === "story").length;
 
 /** How far past the deadline the simplification ladder may run before giving up. */
 export const LADDER_GRACE_MS = 60_000;
@@ -422,7 +491,7 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   for (const i of report.issues) if (i.severity === "error" && i.code === "checklist.fail") i.severity = "warn";
   // A stage replay that timed out in a game the bot won in full is a warning (see verdict).
   if (report.playtests.some((p) => p.outcome === "won")) for (const i of report.issues) if (i.severity === "error" && i.code === "inject.quest_stage") i.severity = "warn";
-  report.ok = verdict(report).pass;
+  report.ok = v.spec.open ? openVerdict(v.spec, report).pass : verdict(report).pass;
   for (const r of built.repairs) report.issues.push({ code: "compile.repair", severity: "info", path: "", message: r, fixed: true });
   for (const r of degraded) report.issues.push({ code: "degraded", severity: "warn", path: "", message: r, fixed: true });
   for (const f of ladder.fixes) report.issues.push({ code: "repair.code", severity: "info", path: "", message: f, fixed: true });

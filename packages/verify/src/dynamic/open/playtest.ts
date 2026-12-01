@@ -246,7 +246,8 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
         }
       }
     }
-    if (ladder && !out.ladder) {
+    // A ladder with no mission run (nothing on the plan) is not a ladder result: the missions say why.
+    if (ladder && !out.ladder && ladder.last) {
       const last = ladder.last;
       const done = ladder.reached.length === tiers.length;
       const seconds = done ? Math.max(...Object.values(ladder.at)) : (last ? Object.values(ladder.at).reduce((a, b) => Math.max(a, b), 0) : 0);
