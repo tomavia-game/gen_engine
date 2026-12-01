@@ -578,6 +578,16 @@ export class OpenBot {
       }
       if (st.tick >= c.until || c.boarded) this.clearing = null;
     }
+    // A sealed room (a closed door in a dungeon) with no foe in sight but one lying hidden (an ambusher under the
+    // water): walk up to it so it shows itself and the room can be cleared, as a person who searched would.
+    if (!this.area().open && st.entities.some((e) => e.kind === "object" && e.variant === "door" && e.anim === "closed")) {
+      const me = this.me();
+      const near = (e: EntityView) => e.kind === "enemy" && e.hp > 0 && (e.flags & Flag.Hostile) !== 0 && Math.hypot(e.x - me.x, e.y - me.y) < 16;
+      const hidden = st.entities.filter((e) => near(e) && (e.flags & Flag.Hidden) !== 0).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0];
+      if (hidden && !st.entities.some((e) => near(e) && !(e.flags & Flag.Hidden)) && Math.hypot(hidden.x - me.x, hidden.y - me.y) > 1.5) {
+        return this.travel(hidden.x, hidden.y, 1.5, `draw out a hidden ${hidden.ref} sealing the room`, true);
+      }
+    }
     if (g.kind === "craft") return this.doCraft(g);
     if (g.kind === "chase" && g.area === st.areaId) return this.chaser.step(g.entity, g.why);
     // Not in the goal's area: the next exit of the route there.
