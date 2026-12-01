@@ -160,7 +160,8 @@ export function regionFix(ids: string[]): Fix {
       const changes: string[] = [];
       for (const r of s.regions) {
         if (!ids.includes(r.id)) continue;
-        if (r.layout === "side_hub") r.layout = "side_linear";
+        // Hubs and climbs are the side layouts that fail most often; a stage is the reliable form.
+        if (r.layout === "side_hub" || r.layout === "side_vertical") r.layout = "side_linear";
         const before = r.beats.length;
         r.beats = r.beats.filter((b) => !OPTIONAL_BEATS.has(b.beat) || !!b.ref);
         for (const c of r.connections) if (c.gate && c.gate.kind !== "key" && c.gate.kind !== "boss") delete c.gate;
