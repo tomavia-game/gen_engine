@@ -1,0 +1,9 @@
+The Turning Furrow — One field, four seasons, and a seed that needs them all.
+top | 5 regions | 4 enemies | 4 bosses | 2 npcs | 1 quests | 11 dialogue nodes | 5 rules
+verify ok=true errors=0 warns=0 repairRounds=0 compileRepairs=0
+checklist 7/7
+time 126.7s (pipeline 121.4s) | cost $0.5598 | images 4
+timings brief=60.8s tables=6.2s brief_extras=11.8s skeleton_regions=23.1s titlecard=26.6s encounters=29.4s skeleton_logic=32.5s skeleton_cast=33.7s skeleton=33.7s sprites=68.2s narrative=26.8s verify=0.0s
+routing gpt-6-luna / gpt-6.2-sol / gpt-6.2-astra
+note verified with static checks only (@gen/verify not available)
+note visual check skipped: no screenshots

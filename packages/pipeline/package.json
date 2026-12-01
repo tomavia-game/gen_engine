@@ -10,7 +10,8 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "gen": "NODE_USE_ENV_PROXY=1 tsx scripts/gen.ts"
   },
   "dependencies": {
     "@gen/spec": "workspace:*",

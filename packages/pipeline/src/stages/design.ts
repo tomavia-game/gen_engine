@@ -1,0 +1,103 @@
+/**
+ * Stages 2 and 3: design brief (top model) and spec skeleton (mid model).
+ *
+ * The skeleton is written by two parallel calls (cast; world and logic) that
+ * share one cached system prompt and follow an id plan derived in code from
+ * the brief's names, which roughly halves the stage's latency. compile()
+ * reconciles any reference that still differs (aliases and nearest match).
+ */
+import { selectCards, genreRecipe } from "../adapters/design";
+import { BRIEF_EXTRA_KEYS, SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
+import { briefExtrasUser, briefSystem, briefUser, cardsText, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
+import { pick } from "../schema/builder";
+import { slug, uniqueSlug } from "../util/text";
+import { timed, type Run } from "./context";
+
+export function designContext(run: Run): string {
+  const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
+  const cards = selectCards({ view: run.axes.view, genres, tags: run.axes.tags }, 6);
+  return cardsText(cards, genreRecipe(run.axes.genre), run.axes.genre);
+}
+
+/** The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras. */
+export async function stageBrief(run: Run): Promise<BriefOut> {
+  const full = briefSchema(run.axes.view).json;
+  const coreKeys = Object.keys(full.properties ?? {}).filter((k) => !(BRIEF_EXTRA_KEYS as readonly string[]).includes(k));
+  const core = await timed(run, "brief", () =>
+    run.models.json<BriefOut>({
+      role: "top", label: "brief", system: briefSystem(run.axes.view), context: designContext(run),
+      user: briefUser(run.prompt, run.axes, run.preferences), schema: pick(full, coreKeys), schemaName: "brief",
+      effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(80_000),
+    }),
+  );
+  return { ...core, checklist: [], designNotes: [], titleCard: "" };
+}
+
+/** Second top-model call, run alongside the skeleton. Failure leaves the extras empty (compile copes). */
+export async function stageBriefExtras(run: Run, brief: BriefOut): Promise<Pick<BriefOut, "checklist" | "designNotes" | "titleCard">> {
+  try {
+    const out = await timed(run, "brief_extras", () =>
+      run.models.json<Pick<BriefOut, "checklist" | "designNotes" | "titleCard">>({
+        role: "top", label: "brief_extras", system: briefSystem(run.axes.view), context: designContext(run),
+        user: briefExtrasUser(run.prompt, run.axes, run.preferences, JSON.stringify(brief)),
+        schema: pick(briefSchema(run.axes.view).json, [...BRIEF_EXTRA_KEYS]), schemaName: "brief_extras",
+        effort: "low", maxTokens: 8000, timeoutMs: run.deadline.callTimeout(60_000),
+      }),
+    );
+    return { checklist: out.checklist ?? [], designNotes: out.designNotes ?? [], titleCard: out.titleCard ?? "" };
+  } catch (err) {
+    run.log(`[brief_extras] failed: ${String((err as Error).message).slice(0, 200)}`);
+    run.notes.push("brief extras failed; no checklist or design notes");
+    return { checklist: [], designNotes: [], titleCard: "" };
+  }
+}
+
+/** Ids for every named entity in the brief, one line per entity. */
+export function idPlan(brief: BriefOut): string {
+  const lines: string[] = [];
+  const section = (title: string, xs: { name: string; extra: string }[]) => {
+    const used = new Set<string>();
+    if (!xs.length) return;
+    lines.push(`${title}:`);
+    for (const x of xs) lines.push(`- ${uniqueSlug(slug(x.name), used)} = "${x.name}"${x.extra ? ` (${x.extra})` : ""}`);
+  };
+  section("regions (in play order)", (brief.regions ?? []).map((r) => ({ name: r.name, extra: `${r.biome}, ${r.layout}` })));
+  section("landmarks", (brief.regions ?? []).flatMap((r) => (r.landmarks ?? []).map((l) => ({ name: l, extra: `in ${r.name}` }))));
+  section("npcs", (brief.cast ?? []).map((c) => ({ name: c.name, extra: c.role })));
+  section("weapons", (brief.weapons ?? []).map((w) => ({ name: w.name, extra: `${w.kind}, ${w.role}` })));
+  section("enemies", (brief.enemies ?? []).map((e) => ({ name: e.name, extra: e.archetype })));
+  section("bosses", (brief.bosses ?? []).map((b) => ({ name: b.name, extra: b.region })));
+  section("items", (brief.items ?? []).map((i) => ({ name: i.name, extra: i.kind })));
+  return lines.join("\n");
+}
+
+async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart): Promise<Partial<SkeletonOut>> {
+  const keys: readonly string[] = SKELETON_PARTS[which];
+  return timed(run, `skeleton_${which}`, () =>
+    run.models.json<Partial<SkeletonOut>>({
+      role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view), context: designContext(run),
+      user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which),
+      schema: pick(skeletonSchema(run.axes.view).json, [...keys]), schemaName: `skeleton_${which}`,
+      effort: "low", maxTokens: 24000, timeoutMs: Math.min(run.deadline.callTimeout(100_000), Math.max(30_000, run.deadline.remaining() - 35_000)),
+    }),
+  );
+}
+
+export async function stageSkeleton(run: Run, brief: BriefOut): Promise<SkeletonOut> {
+  const plan = idPlan(brief);
+  const t0 = run.clock.now();
+  const parts = ["cast", "regions", "logic"] as const;
+  const settled = await Promise.allSettled(parts.map((p) => part(run, brief, plan, p)));
+  run.timings.skeleton = run.clock.now() - t0;
+  if (settled.every((r) => r.status === "rejected")) throw (settled[0] as PromiseRejectedResult).reason;
+  // A missing part still compiles: code derives regions and cast from the brief, and a default win.
+  const out: Partial<SkeletonOut> = {};
+  settled.forEach((r, i) => {
+    if (r.status === "fulfilled") Object.assign(out, r.value);
+    else {
+      run.log(`[skeleton_${parts[i]}] failed: ${String((r.reason as Error)?.message).slice(0, 200)}`);
+      run.notes.push(`skeleton ${parts[i]} part failed; built from the brief and code defaults`);
+    }
+  });
+  return out as SkeletonOut;
+}

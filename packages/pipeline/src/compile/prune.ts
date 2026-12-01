@@ -1,0 +1,89 @@
+/**
+ * Last line of defence in compile(): any reference that still dangles (an
+ * entity was dropped after others had already resolved to it) is removed or
+ * blanked, by the rule for its position, until nothing dangles.
+ */
+import type { GameSpec } from "@gen/spec";
+import { collectRefs, refExists } from "../checks/refs";
+
+type Any = Record<string, unknown> & unknown[];
+
+function get(root: unknown, tokens: (string | number)[]): unknown {
+  let cur = root as Any;
+  for (const t of tokens) cur = (cur as unknown as Record<string | number, Any>)?.[t] as Any;
+  return cur;
+}
+
+function tokens(path: string): (string | number)[] {
+  return path.split(/\.|\[|\]/).filter(Boolean).map((t) => (/^\d+$/.test(t) ? Number(t) : t));
+}
+
+/** Remove element `idx` from the array at `arrTokens`. */
+function removeAt(spec: unknown, arrTokens: (string | number)[], idx: number) {
+  const a = get(spec, arrTokens);
+  if (Array.isArray(a)) a.splice(idx, 1);
+}
+
+function setAt(spec: unknown, t: (string | number)[], value: unknown) {
+  const parent = get(spec, t.slice(0, -1)) as Record<string | number, unknown> | undefined;
+  if (parent && typeof parent === "object") parent[t[t.length - 1]!] = value;
+}
+
+function deleteAt(spec: unknown, t: (string | number)[]) {
+  const parent = get(spec, t.slice(0, -1)) as Record<string | number, unknown> | undefined;
+  if (parent && typeof parent === "object") delete parent[t[t.length - 1]!];
+}
+
+export function pruneDangling(spec: GameSpec, log: (m: string) => void): void {
+  for (let iter = 0; iter < 8; iter++) {
+    const bad = collectRefs(spec).filter((u) => !refExists(spec, u.table, u.ref));
+    if (!bad.length) break;
+    // Deepest and highest-index paths first, so earlier removals do not shift later paths.
+    bad.sort((a, b) => b.path.localeCompare(a.path, undefined, { numeric: true }));
+    for (const u of bad) {
+      const p = u.path;
+      const t = tokens(p);
+      let m: RegExpMatchArray | null;
+      if ((m = p.match(/^(.*\.(?:do|then|rewards))\[(\d+)\]\.(?:ref|at)$/))) {
+        if (p.endsWith(".at")) setAt(spec, t, "");
+        else removeAt(spec, tokens(m[1]!), Number(m[2]));
+      } else if ((m = p.match(/^(.*\.if)\[(\d+)\]\.ref$/))) {
+        removeAt(spec, tokens(m[1]!), Number(m[2]));
+      } else if ((m = p.match(/^rules\[(\d+)\]\.ref$/))) {
+        removeAt(spec, ["rules"], Number(m[1]));
+      } else if ((m = p.match(/^quests\[(\d+)\]\.stages\[(\d+)\]\.objective\.(?:ref|to)$/))) {
+        removeAt(spec, ["quests", Number(m[1]), "stages"], Number(m[2]));
+      } else if ((m = p.match(/^regions\[(\d+)\]\.beats\[(\d+)\]\.ref$/))) {
+        const beat = spec.regions[Number(m[1])]!.beats[Number(m[2])]!;
+        if (beat.beat === "npc" || beat.beat === "landmark") removeAt(spec, ["regions", Number(m[1]), "beats"], Number(m[2]));
+        else beat.ref = "";
+      } else if ((m = p.match(/^(regions\[\d+\]\.(?:enemies|connections))\[(\d+)\]\.(?:enemy|to)$/)) || (m = p.match(/^(.*\.(?:shop|drops|items))\[(\d+)\]\.item$/)) || (m = p.match(/^(player\.abilities|progression\.draft)\[(\d+)\]$/))) {
+        removeAt(spec, tokens(m[1]!), Number(m[2]));
+      } else if ((m = p.match(/^(.*\.attacks)\[(\d+)\]\.minion$/))) {
+        const atk = get(spec, tokens(m[1]!)) as unknown[];
+        if (atk.length > 1) removeAt(spec, tokens(m[1]!), Number(m[2]));
+        else setAt(spec, t, "");
+      } else if (/\.gate\.ref$/.test(p)) {
+        deleteAt(spec, t.slice(0, -1));
+      } else if ((m = p.match(/^objects\[(\d+)\]\.text$/))) {
+        removeAt(spec, ["objects"], Number(m[1]));
+      } else if (/^(npcs|objects)\[\d+\]\.region$/.test(p) || p === "start") {
+        setAt(spec, t, spec.regions[0]!.id);
+      } else if ((m = p.match(/^items\[(\d+)\]\.ref$/))) {
+        const it = spec.items[Number(m[1])]!;
+        it.kind = "collectible";
+        it.ref = "";
+      } else if (p === "win.ref") {
+        spec.win = { ...spec.win, kind: "survive", ref: "", n: 300 };
+      } else {
+        // Optional single references: npc.dialogue, npc.at, enemy.minion, enemy.behavior, quest.next, region.boss, player weapons, currency.
+        setAt(spec, t, "");
+      }
+      log(`removed dangling ${u.table} reference "${u.ref}" at ${p}`);
+    }
+    // Containers emptied by removals.
+    spec.rules = spec.rules.filter((r) => r.do.length > 0);
+    spec.quests = spec.quests.filter((q) => q.stages.length > 0);
+    for (const r of spec.regions) if (r.boss && !r.beats.some((b) => b.beat === "boss")) r.boss = "";
+  }
+}

@@ -1,0 +1,1551 @@
+{
+  "spec": {
+    "version": 1,
+    "meta": {
+      "title": "Dear Downstairs",
+      "tagline": "A letter addressed to a kettle song, a curtain pocket, and the neighbours who remember.",
+      "synopsis": "Tupp runs a tiny post office where nobody needs a perfect address. Follow kitchen clues, listen at doorsteps, and bring replies home—one remembered habit at a time.",
+      "seed": 1717,
+      "view": "top",
+      "render": "2d",
+      "tone": "Warm as a coat pocket, with drying envelopes strung above the stove.",
+      "minutes": 25,
+      "difficulty": "relaxed"
+    },
+    "brief": {
+      "loop": "Read a clue at the counter, follow signs, chat at doorsteps, then bring a reply home for the next round.",
+      "fantasy": "You run a one-mole post office where knowing the neighbours counts for more than legible handwriting.",
+      "twist": "People address letters to things they remember about one another, so every address is a little story to recognise.",
+      "checklist": [
+        {
+          "id": "c_uses_layout_top_town",
+          "text": "Return to Tupp’s post office in Button Burrow between rounds.",
+          "check": "uses_layout",
+          "ref": "top_town",
+          "n": 0
+        },
+        {
+          "id": "c_has_objective_talk",
+          "text": "Ask neighbours who whistled at the kettle and who sewed pockets into curtains.",
+          "check": "has_objective",
+          "ref": "talk",
+          "n": 1
+        },
+        {
+          "id": "c_has_objective_deliver",
+          "text": "Match each memory to its recipient and carry their reply home to Fen.",
+          "check": "has_objective",
+          "ref": "deliver",
+          "n": 1
+        },
+        {
+          "id": "c_manual_3",
+          "text": "Finish both rounds without a fight.",
+          "check": "manual",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "id": "c_has_shop_4",
+          "text": "Spend brass buttons on Fen’s kettle stamps once Pipkin’s verse comes home.",
+          "check": "has_shop",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "id": "c_has_ability_light",
+          "text": "Use the Thimble Lamp to find the way down the dark sorting stairs.",
+          "check": "has_ability",
+          "ref": "light",
+          "n": 0
+        },
+        {
+          "id": "c_has_choice_6",
+          "text": "Choose whether the posting pocket hangs behind the hatch or beside Fen’s tea stool.",
+          "check": "has_choice",
+          "ref": "",
+          "n": 0
+        }
+      ]
+    },
+    "look": {
+      "treatment": "painted",
+      "uiTheme": "cozy",
+      "sfxKit": "soft",
+      "health": "hearts",
+      "music": {
+        "title": "cozy",
+        "explore": "serene",
+        "combat": "cozy",
+        "boss": "triumphant"
+      },
+      "titleCard": "gen:titlecard"
+    },
+    "player": {
+      "name": "Tupp",
+      "look": {
+        "tags": "Round soot-brown mole, butter-yellow waistcoat, ink-blue satchel, cream envelope between broad pink paws",
+        "asset": "gen:player"
+      },
+      "hp": 3,
+      "speed": 3,
+      "jump": 3,
+      "aim": "facing",
+      "abilities": [],
+      "primary": "",
+      "secondary": "",
+      "special": "",
+      "items": []
+    },
+    "weapons": [],
+    "enemies": [],
+    "bosses": [],
+    "npcs": [
+      {
+        "id": "fen",
+        "name": "Fen",
+        "role": "Mentor and stamp seller",
+        "look": {
+          "tags": "Silver-grey vole, plum cardigan, half-moon spectacles, brass button tin and a blue stamp tray"
+        },
+        "bible": {
+          "personality": "Dry, patient, and better at remembering how someone takes their tea than what they're called.",
+          "voice": "Short, practical phrases with an occasional hummed note. Calls Tupp 'postie'.",
+          "wants": "Bring her old lodgers back for tea without making anyone feel obliged to come. Pipkin's reply reminds her which note she always got wrong; she adds the Kettle Stamp to the counter after that first"
+        },
+        "dialogue": "fen_counter",
+        "shop": [
+          {
+            "item": "kettle_stamp",
+            "price": 1
+          }
+        ],
+        "region": "button_burrow",
+        "at": "penny_hatch"
+      },
+      {
+        "id": "pipkin",
+        "name": "Pipkin",
+        "role": "First recipient",
+        "look": {
+          "tags": "Small russet shrew, pointed nose, green checked apron, copper kettle and a folded shopping slip"
+        },
+        "bible": {
+          "personality": "Fussy about tunes, generous with tea, and quietly delighted someone remembers his whistling.",
+          "voice": "Taps out a beat before speaking. Corrects himself mid-sentence and calls Tupp 'Mr. Post'.",
+          "wants": "Write down the missing verse before he forgets it, including the wrong note Fen made her own."
+        },
+        "dialogue": "pipkin_doorstep",
+        "shop": [],
+        "region": "taproot_walk",
+        "at": "humming_hob"
+      },
+      {
+        "id": "darnel",
+        "name": "Darnel",
+        "role": "Second recipient",
+        "look": {
+          "tags": "Honey-brown dormouse, round ears, moss-green sleeve garters, a sewing basket beside a cream pocketed curtain"
+        },
+        "bible": {
+          "personality": "Careful with other people's secrets, untidy with his own papers, and lonelier than he lets on.",
+          "voice": "Speaks softly with thoughtful pauses. Calls Tupp by name once he puts down his needle.",
+          "wants": "Send Fen the old curtain-pocket pattern so neighbours can leave notes again, whether they want a quiet corner or a seat beside the kettle."
+        },
+        "dialogue": "darnel_curtain",
+        "shop": [],
+        "region": "undersort",
+        "at": "curtain_desk"
+      }
+    ],
+    "items": [
+      {
+        "id": "kettle_letter",
+        "name": "Kettle Letter",
+        "kind": "quest",
+        "look": {
+          "tags": "Cream envelope, blue-ink address in one long line, faint tea ring at the corner"
+        },
+        "desc": "Fen's nameless letter: find the neighbour who whistled while the kettle boiled.",
+        "ref": "",
+        "n": 0
+      },
+      {
+        "id": "tune_slip",
+        "name": "Tune Slip",
+        "kind": "quest",
+        "look": {
+          "tags": "Folded shopping slip, crooked musical notes pencilled between a loaf and a lemon"
+        },
+        "desc": "Pipkin's crookedly notated verse, ready to carry back to Fen.",
+        "ref": "",
+        "n": 0
+      },
+      {
+        "id": "hem_letter",
+        "name": "Hem Letter",
+        "kind": "quest",
+        "look": {
+          "tags": "Pale lilac envelope tied with green sewing thread, tiny pocket sketched beside the address"
+        },
+        "desc": "A note for the one who stitched pockets into the curtains.",
+        "ref": "",
+        "n": 0
+      },
+      {
+        "id": "thimble_lamp",
+        "name": "Thimble Lamp",
+        "kind": "ability",
+        "look": {
+          "tags": "Inverted brass thimble lantern, pinholes of amber light, blue wire handle"
+        },
+        "desc": "A snug little light for reading signs in the sorting rooms.",
+        "ref": "light",
+        "n": 0
+      },
+      {
+        "id": "drawer_key",
+        "name": "Drawer Key",
+        "kind": "key",
+        "look": {
+          "tags": "Short iron key with a square tooth and a faded plum ribbon"
+        },
+        "desc": "A brass key for the old dispatch drawer, found beyond the parcel scales.",
+        "ref": "",
+        "n": 0
+      },
+      {
+        "id": "pocket_pattern",
+        "name": "Pocket Pattern",
+        "kind": "quest",
+        "look": {
+          "tags": "Folded ochre tracing paper, dotted stitch lines, a swatch of checked curtain cloth pinned to one corner"
+        },
+        "desc": "Darnel's reply, folded around the pattern for a curtain full of pockets.",
+        "ref": "",
+        "n": 0
+      },
+      {
+        "id": "brass_button",
+        "name": "Brass Button",
+        "kind": "currency",
+        "look": {
+          "tags": "Small four-hole brass coat button with a worn rim and a scrap of red thread"
+        },
+        "desc": "A bright keepsake Fen accepts for souvenir stamps.",
+        "ref": "",
+        "n": 1
+      },
+      {
+        "id": "kettle_stamp",
+        "name": "Kettle Stamp",
+        "kind": "collectible",
+        "look": {
+          "tags": "Scalloped cream postage stamp, copper kettle with a curl of steam shaped like a musical note"
+        },
+        "desc": "A small stamp to remember the first letter that found its way home.",
+        "ref": "",
+        "n": 0
+      }
+    ],
+    "upgrades": [],
+    "objects": [
+      {
+        "id": "stairs_notice",
+        "type": "sign",
+        "name": "Sorting Stairs Notice",
+        "look": {
+          "tags": "Cream card pinned to a dark oak rail with a brass tack"
+        },
+        "region": "button_burrow",
+        "at": "sorting_stairs",
+        "item": "",
+        "flag": "",
+        "text": "Undersort. Bring a lamp. The steps have worn their edges off.",
+        "hidden": false
+      },
+      {
+        "id": "tune_sign",
+        "type": "sign",
+        "name": "Humming Hob Sign",
+        "look": {
+          "tags": "Soot-smudged slate with crooked chalk notes and a shrew-sized pawprint"
+        },
+        "region": "taproot_walk",
+        "at": "humming_hob",
+        "item": "",
+        "flag": "",
+        "text": "Pipkin's kettle tune: two notes up, one down. Fen always put the last one up.",
+        "hidden": false
+      },
+      {
+        "id": "scales_notice",
+        "type": "sign",
+        "name": "Sorting Instructions",
+        "look": {
+          "tags": "Ivory shelf label with a blue mailbox sketch and thumb-worn corners"
+        },
+        "region": "undersort",
+        "at": "parcel_scales",
+        "item": "",
+        "flag": "",
+        "text": "Stand on the scales to hear the catch click. Push the blue mailbox on to leave both paws free.",
+        "hidden": false
+      },
+      {
+        "id": "sorting_mailbox",
+        "type": "push_block",
+        "name": "Blue Mailbox",
+        "look": {
+          "tags": "Low ink-blue tin mailbox with a cream slot and scuffed wooden runners"
+        },
+        "region": "undersort",
+        "at": "parcel_scales",
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": false
+      },
+      {
+        "id": "weighing_plate",
+        "type": "pressure_plate",
+        "name": "Parcel Scale",
+        "look": {
+          "tags": "Square brass floor plate stamped with an envelope and outlined in blue"
+        },
+        "region": "undersort",
+        "at": "parcel_scales",
+        "item": "",
+        "flag": "scales_weighted",
+        "text": "",
+        "hidden": false
+      },
+      {
+        "id": "key_tin",
+        "type": "chest",
+        "name": "Spare Key Tin",
+        "look": {
+          "tags": "Round biscuit tin with a butter-yellow lid and a sprung brass catch"
+        },
+        "region": "undersort",
+        "at": "parcel_scales",
+        "gate": {
+          "kind": "flag",
+          "ref": "scales_weighted",
+          "n": 1
+        },
+        "item": "drawer_key",
+        "flag": "",
+        "text": "",
+        "hidden": false
+      },
+      {
+        "id": "dispatch_lock",
+        "type": "door",
+        "name": "Dispatch Drawer",
+        "look": {
+          "tags": "Wide oak dispatch panel with a drawer pull and a brass keyhole"
+        },
+        "region": "undersort",
+        "at": "dispatch_drawer",
+        "gate": {
+          "kind": "key",
+          "ref": "drawer_key",
+          "n": 1
+        },
+        "item": "",
+        "flag": "",
+        "text": "",
+        "hidden": false
+      },
+      {
+        "id": "curtain_shortcut",
+        "type": "portal",
+        "name": "Hatch Passage",
+        "look": {
+          "tags": "Low brick arch behind a plum curtain with bulging patch pockets"
+        },
+        "region": "undersort",
+        "at": "curtain_desk",
+        "gate": {
+          "kind": "flag",
+          "ref": "pattern_folded",
+          "n": 1
+        },
+        "item": "",
+        "flag": "",
+        "text": "button_burrow",
+        "hidden": false
+      },
+      {
+        "id": "quiet_pocket",
+        "type": "sign",
+        "name": "Private Posting Pocket",
+        "look": {
+          "tags": "Plum cloth pocket tucked behind the hatch, with a single cream stitch"
+        },
+        "region": "button_burrow",
+        "at": "penny_hatch",
+        "item": "",
+        "flag": "",
+        "text": "Leave it folded. You don't have to tell me who it's for.",
+        "hidden": true
+      },
+      {
+        "id": "tea_pocket",
+        "type": "sign",
+        "name": "Tea Stool Posting Pocket",
+        "look": {
+          "tags": "Butter-yellow cloth pocket beside a low stool and a spare blue teacup"
+        },
+        "region": "button_burrow",
+        "at": "tea_alcove",
+        "item": "",
+        "flag": "",
+        "text": "Leave a letter. Stay for a cup, if you like.",
+        "hidden": true
+      }
+    ],
+    "regions": [
+      {
+        "id": "button_burrow",
+        "name": "Button Burrow",
+        "biome": "village",
+        "layout": "top_town",
+        "size": "S",
+        "difficulty": 1,
+        "palette": "golden_hour",
+        "lighting": "interior",
+        "weather": "none",
+        "beats": [
+          {
+            "beat": "intro",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "penny_hatch"
+          },
+          {
+            "beat": "npc",
+            "ref": "fen"
+          },
+          {
+            "beat": "landmark",
+            "ref": "sorting_stairs"
+          },
+          {
+            "beat": "exit",
+            "ref": ""
+          },
+          {
+            "beat": "shop",
+            "ref": "fen"
+          },
+          {
+            "beat": "treasure",
+            "ref": "thimble_lamp"
+          },
+          {
+            "beat": "teach",
+            "ref": "light"
+          },
+          {
+            "beat": "exit",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "tea_alcove"
+          },
+          {
+            "beat": "rest",
+            "ref": ""
+          },
+          {
+            "beat": "choice",
+            "ref": ""
+          }
+        ],
+        "enemies": [],
+        "boss": "",
+        "landmarks": [
+          {
+            "id": "penny_hatch",
+            "name": "Penny Hatch",
+            "tags": "Low oak counter, brass letter slot, blue stamp tray, cream envelopes pegged above a stove."
+          },
+          {
+            "id": "sorting_stairs",
+            "name": "Sorting Stairs",
+            "tags": "Worn clay steps vanish into blackness beneath a cork sign; the top landing has room to try a lamp."
+          },
+          {
+            "id": "tea_alcove",
+            "name": "Tea Alcove",
+            "tags": "Round nook with a squat copper kettle, two mismatched cups and Fen's button-cushioned stool."
+          }
+        ],
+        "connections": [
+          {
+            "to": "taproot_walk"
+          },
+          {
+            "to": "undersort",
+            "gate": {
+              "kind": "ability",
+              "ref": "light",
+              "n": 1
+            }
+          }
+        ],
+        "intro": "First post. The kettle's already on."
+      },
+      {
+        "id": "taproot_walk",
+        "name": "Taproot Walk",
+        "biome": "cave",
+        "layout": "top_overworld",
+        "size": "M",
+        "difficulty": 2,
+        "palette": "deep_cave",
+        "lighting": "interior",
+        "weather": "none",
+        "beats": [
+          {
+            "beat": "intro",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "root_cellars"
+          },
+          {
+            "beat": "landmark",
+            "ref": "humming_hob"
+          },
+          {
+            "beat": "npc",
+            "ref": "pipkin"
+          },
+          {
+            "beat": "rest",
+            "ref": ""
+          },
+          {
+            "beat": "exit",
+            "ref": ""
+          }
+        ],
+        "enemies": [],
+        "boss": "",
+        "landmarks": [
+          {
+            "id": "humming_hob",
+            "name": "Humming Hob",
+            "tags": "Warm iron trivet beneath a dented kettle; crooked musical notes painted on a cream tile."
+          },
+          {
+            "id": "root_cellars",
+            "name": "Root Cellars",
+            "tags": "Round painted doors tucked between thick roots, with chalk signs and boot scrapers at each sill."
+          }
+        ],
+        "connections": [
+          {
+            "to": "button_burrow"
+          }
+        ],
+        "intro": "Someone down here knows the tune."
+      },
+      {
+        "id": "undersort",
+        "name": "Undersort",
+        "biome": "library",
+        "layout": "top_dungeon",
+        "size": "M",
+        "difficulty": 3,
+        "palette": "library_candle",
+        "lighting": "dark",
+        "weather": "dust",
+        "beats": [
+          {
+            "beat": "intro",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "parcel_scales"
+          },
+          {
+            "beat": "puzzle",
+            "ref": ""
+          },
+          {
+            "beat": "puzzle",
+            "ref": ""
+          },
+          {
+            "beat": "treasure",
+            "ref": "drawer_key"
+          },
+          {
+            "beat": "rest",
+            "ref": ""
+          },
+          {
+            "beat": "landmark",
+            "ref": "dispatch_drawer"
+          },
+          {
+            "beat": "key_door",
+            "ref": "dispatch_lock"
+          },
+          {
+            "beat": "landmark",
+            "ref": "curtain_desk"
+          },
+          {
+            "beat": "npc",
+            "ref": "darnel"
+          },
+          {
+            "beat": "exit",
+            "ref": ""
+          }
+        ],
+        "enemies": [],
+        "boss": "",
+        "landmarks": [
+          {
+            "id": "parcel_scales",
+            "name": "Parcel Scales",
+            "tags": "Brass balance pans, squat wooden mailboxes and floor plates marked to match inked shelf signs."
+          },
+          {
+            "id": "dispatch_drawer",
+            "name": "Dispatch Drawer",
+            "tags": "Wide oak drawer with a brass keyhole; pulled open, it exposes a low passage back to the stairs."
+          },
+          {
+            "id": "curtain_desk",
+            "name": "Curtain Desk",
+            "tags": "Small ink-stained desk under a plum curtain, its stitched pockets bulging with folded notes."
+          }
+        ],
+        "connections": [
+          {
+            "to": "button_burrow"
+          }
+        ],
+        "intro": "Even the shelves have something to say."
+      }
+    ],
+    "start": "button_burrow",
+    "quests": [
+      {
+        "id": "dear_downstairs",
+        "title": "Dear Downstairs",
+        "desc": "Two envelopes have memories where the names should be. Find who they're for and bring their replies home.",
+        "main": true,
+        "auto": true,
+        "stages": [
+          {
+            "text": "Ask Fen about the envelope at the hatch.",
+            "objective": {
+              "type": "talk",
+              "ref": "fen",
+              "to": "",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "give_item",
+                "ref": "kettle_letter",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "hint",
+                "ref": "",
+                "n": 0,
+                "at": "",
+                "text": "To whoever used to whistle while the kettle boiled. Start at the Humming Hob."
+              }
+            ]
+          },
+          {
+            "text": "Find the whistler and deliver the Kettle Letter.",
+            "objective": {
+              "type": "deliver",
+              "ref": "kettle_letter",
+              "to": "pipkin",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "give_item",
+                "ref": "tune_slip",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "set_flag",
+                "ref": "kettle_answered",
+                "n": 0,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "text": "Bring Pipkin's missing verse home to Fen.",
+            "objective": {
+              "type": "deliver",
+              "ref": "tune_slip",
+              "to": "fen",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "give_item",
+                "ref": "brass_button",
+                "n": 2,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "give_item",
+                "ref": "thimble_lamp",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "grant_ability",
+                "ref": "light",
+                "n": 0,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "give_item",
+                "ref": "hem_letter",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "set_flag",
+                "ref": "verse_home",
+                "n": 0,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "hint",
+                "ref": "",
+                "n": 0,
+                "at": "",
+                "text": "Try your lamp on the Sorting Stairs. The next letter is for whoever stitched pockets into curtains."
+              }
+            ]
+          },
+          {
+            "text": "Use the parcel scales to fetch the Drawer Key.",
+            "objective": {
+              "type": "collect",
+              "ref": "drawer_key",
+              "to": "",
+              "n": 1
+            },
+            "then": []
+          },
+          {
+            "text": "Unlock the dispatch drawer and deliver the Hem Letter.",
+            "objective": {
+              "type": "deliver",
+              "ref": "hem_letter",
+              "to": "darnel",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "give_item",
+                "ref": "pocket_pattern",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "set_flag",
+                "ref": "pattern_folded",
+                "n": 0,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "hint",
+                "ref": "",
+                "n": 0,
+                "at": "",
+                "text": "The passage behind the curtain goes straight back to the Burrow."
+              }
+            ]
+          },
+          {
+            "text": "Bring Darnel's pocket pattern to Fen.",
+            "objective": {
+              "type": "deliver",
+              "ref": "pocket_pattern",
+              "to": "fen",
+              "n": 1
+            },
+            "then": [
+              {
+                "do": "set_flag",
+                "ref": "pattern_home",
+                "n": 0,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "text": "Join Fen at the tea alcove.",
+            "objective": {
+              "type": "reach",
+              "ref": "tea_alcove",
+              "to": "",
+              "n": 1
+            },
+            "then": []
+          }
+        ],
+        "rewards": [],
+        "next": ""
+      }
+    ],
+    "dialogues": [
+      {
+        "id": "fen_counter",
+        "starts": [
+          {
+            "node": "quiet",
+            "if": [
+              {
+                "test": "flag",
+                "ref": "choose_privacy",
+                "op": "is",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "company",
+            "if": [
+              {
+                "test": "flag",
+                "ref": "choose_company",
+                "op": "is",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "placement",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "pocket_pattern",
+                "op": "ge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "node": "placement",
+            "if": [
+              {
+                "test": "quest",
+                "ref": "dear_downstairs",
+                "op": "done",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "verse",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "tune_slip",
+                "op": "ge",
+                "n": 1
+              },
+              {
+                "test": "flag",
+                "ref": "verse_home",
+                "op": "not",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "downstairs",
+            "if": [
+              {
+                "test": "flag",
+                "ref": "verse_home",
+                "op": "is",
+                "n": 0
+              }
+            ]
+          }
+        ],
+        "nodes": [
+          {
+            "id": "letter",
+            "who": "fen",
+            "text": "Here, postie. ‘To whoever used to whistle while the kettle boiled.’ No name. I remember the tune better than I remember the lodger.",
+            "emote": "neutral",
+            "next": "roots",
+            "choices": [],
+            "do": [
+              {
+                "do": "give_item",
+                "ref": "kettle_letter",
+                "n": 1,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "id": "roots",
+            "who": "fen",
+            "text": "Try the root cellars. There's a tune scratched by the Humming Hob. Whoever knows what comes after it gets the letter.",
+            "emote": "thinking",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "verse",
+            "who": "fen",
+            "text": "Mm, hm—oh. So THAT'S where I went flat. Two buttons for you, postie. Kettle stamps are in the tray now, if you fancy one.",
+            "emote": "happy",
+            "next": "lamp",
+            "choices": [],
+            "do": [
+              {
+                "do": "give_item",
+                "ref": "brass_button",
+                "n": 2,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "set_flag",
+                "ref": "verse_home",
+                "n": 0,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "id": "lamp",
+            "who": "fen",
+            "text": "One more. ‘To whoever stitched pockets into curtains.’ Take my thimble lamp. The sorting stairs are dark even at noon.",
+            "emote": "neutral",
+            "next": "end",
+            "choices": [],
+            "do": [
+              {
+                "do": "give_item",
+                "ref": "hem_letter",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "give_item",
+                "ref": "thimble_lamp",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "grant_ability",
+                "ref": "light",
+                "n": 0,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "id": "downstairs",
+            "who": "fen",
+            "text": "Lamp first, postie. Read the notice by the parcel scales. We used to keep the dispatch key there, where nobody would think to tidy it.",
+            "emote": "neutral",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "placement",
+            "who": "fen",
+            "text": "He marked the fold with a tea ring. That's Darnel. Where shall we hang the new pocket, postie? A shy neighbour ought to have somewhere to start.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [
+              {
+                "text": "Behind the hatch, for a quiet drop.",
+                "next": "quiet",
+                "if": [],
+                "do": [
+                  {
+                    "do": "set_flag",
+                    "ref": "choose_privacy",
+                    "n": 0,
+                    "at": "",
+                    "text": ""
+                  }
+                ]
+              },
+              {
+                "text": "Beside your tea stool, for a bit of company.",
+                "next": "company",
+                "if": [],
+                "do": [
+                  {
+                    "do": "set_flag",
+                    "ref": "choose_company",
+                    "n": 0,
+                    "at": "",
+                    "text": ""
+                  }
+                ]
+              }
+            ],
+            "do": []
+          },
+          {
+            "id": "quiet",
+            "who": "fen",
+            "text": "Behind the hatch it is. I'll look away when the cloth rustles. Come to the tea alcove, postie. Your cup's warming.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "company",
+            "who": "fen",
+            "text": "Beside the stool it is. I'll set out a second cup. Nobody has to say a word to use it. Come to the tea alcove, postie.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": []
+          }
+        ]
+      },
+      {
+        "id": "pipkin_doorstep",
+        "starts": [
+          {
+            "node": "after",
+            "if": [
+              {
+                "test": "flag",
+                "ref": "verse_home",
+                "op": "is",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "reply_wait",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "tune_slip",
+                "op": "ge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "node": "recognise",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "kettle_letter",
+                "op": "ge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "node": "memory",
+            "if": []
+          }
+        ],
+        "nodes": [
+          {
+            "id": "memory",
+            "who": "pipkin",
+            "text": "Tap, tap. Looking for the whistler, Mr. Post? I used to mind Fen's kettle. You could hear the last note clear down by the root cellars.",
+            "emote": "thinking",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "recognise",
+            "who": "pipkin",
+            "text": "Tap, tap. Whee, whee, whoo. No—whee, whee, WHEE, if you're Fen. She went up where I went down. Fancy her remembering that kettle.",
+            "emote": "surprised",
+            "next": "slip",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "slip",
+            "who": "pipkin",
+            "text": "There. Missing verse on the back of my shopping list. I wrote her note in too, Mr. Post. Wouldn't sound like our kitchen without it.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": [
+              {
+                "do": "give_item",
+                "ref": "tune_slip",
+                "n": 1,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "id": "reply_wait",
+            "who": "pipkin",
+            "text": "Mind the slip, Mr. Post. The tune's on the back. If Fen reads the front, she'll think I've asked her for six onions.",
+            "emote": "worried",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "after",
+            "who": "pipkin",
+            "text": "Did she go up on the last note? Of course she did. I'll bring the big teapot.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": []
+          }
+        ]
+      },
+      {
+        "id": "darnel_curtain",
+        "starts": [
+          {
+            "node": "quiet_after",
+            "if": [
+              {
+                "test": "flag",
+                "ref": "choose_privacy",
+                "op": "is",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "company_after",
+            "if": [
+              {
+                "test": "flag",
+                "ref": "choose_company",
+                "op": "is",
+                "n": 0
+              }
+            ]
+          },
+          {
+            "node": "return_pattern",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "pocket_pattern",
+                "op": "ge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "node": "recognise_hem",
+            "if": [
+              {
+                "test": "has_item",
+                "ref": "hem_letter",
+                "op": "ge",
+                "n": 1
+              }
+            ]
+          },
+          {
+            "node": "memory",
+            "if": []
+          }
+        ],
+        "nodes": [
+          {
+            "id": "memory",
+            "who": "darnel",
+            "text": "Feel along the hem. That lump is a folded hello. I stitched the pockets low enough for the smallest lodger to reach.",
+            "emote": "neutral",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "recognise_hem",
+            "who": "darnel",
+            "text": "Oh. Fen remembered the pockets. I made them so you could ask someone to tea without having to knock. Let me put this needle down, Tupp.",
+            "emote": "surprised",
+            "next": "pattern",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "pattern",
+            "who": "darnel",
+            "text": "Take her the pattern. The tea ring marks the fold. I'll unhook the curtain passage for you. No sense carrying a reply the long way round.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": [
+              {
+                "do": "give_item",
+                "ref": "pocket_pattern",
+                "n": 1,
+                "at": "",
+                "text": ""
+              },
+              {
+                "do": "open",
+                "ref": "curtain_shortcut",
+                "n": 0,
+                "at": "",
+                "text": ""
+              }
+            ]
+          },
+          {
+            "id": "return_pattern",
+            "who": "darnel",
+            "text": "Straight back to Fen through the curtain passage, Tupp. I think I'll come up later. When the kettle's on.",
+            "emote": "thinking",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "quiet_after",
+            "who": "darnel",
+            "text": "Behind the hatch? Good. My first note can just say ‘Tea?’ I won't have to practise saying it aloud.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": []
+          },
+          {
+            "id": "company_after",
+            "who": "darnel",
+            "text": "By the stool? I'll bring my mending. It's easier to sit with someone if your hands have a little work.",
+            "emote": "happy",
+            "next": "end",
+            "choices": [],
+            "do": []
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "id": "lamplit_shelves",
+        "on": "enter_region",
+        "ref": "undersort",
+        "n": 0,
+        "if": [],
+        "do": [
+          {
+            "do": "hint",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "Your lamp lights the shelf labels. Follow them to the parcel scales."
+          }
+        ],
+        "once": true
+      },
+      {
+        "id": "stamp_stock_notice",
+        "on": "flag_set",
+        "ref": "verse_home",
+        "n": 0,
+        "if": [],
+        "do": [
+          {
+            "do": "toast",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "Fen has put Kettle Stamps out for sale. She's still humming the last note wrong."
+          }
+        ],
+        "once": true
+      },
+      {
+        "id": "hang_quiet_pocket",
+        "on": "flag_set",
+        "ref": "choose_privacy",
+        "n": 0,
+        "if": [
+          {
+            "test": "flag",
+            "ref": "pattern_home",
+            "op": "is",
+            "n": 0
+          },
+          {
+            "test": "flag",
+            "ref": "choose_company",
+            "op": "not",
+            "n": 0
+          }
+        ],
+        "do": [
+          {
+            "do": "reveal",
+            "ref": "quiet_pocket",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "toast",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "Fen hangs the new pocket behind the hatch, where no one has to watch."
+          }
+        ],
+        "once": true
+      },
+      {
+        "id": "hang_tea_pocket",
+        "on": "flag_set",
+        "ref": "choose_company",
+        "n": 0,
+        "if": [
+          {
+            "test": "flag",
+            "ref": "pattern_home",
+            "op": "is",
+            "n": 0
+          },
+          {
+            "test": "flag",
+            "ref": "choose_privacy",
+            "op": "not",
+            "n": 0
+          }
+        ],
+        "do": [
+          {
+            "do": "reveal",
+            "ref": "tea_pocket",
+            "n": 0,
+            "at": "",
+            "text": ""
+          },
+          {
+            "do": "toast",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "Fen hangs the new pocket by her stool and sets out another cup."
+          }
+        ],
+        "once": true
+      },
+      {
+        "id": "counter_keepsake",
+        "on": "quest_done",
+        "ref": "dear_downstairs",
+        "n": 0,
+        "if": [],
+        "do": [
+          {
+            "do": "spawn_item",
+            "ref": "kettle_stamp",
+            "n": 1,
+            "at": "penny_hatch",
+            "text": ""
+          },
+          {
+            "do": "banner",
+            "ref": "",
+            "n": 0,
+            "at": "",
+            "text": "Two replies home. The kettle's on."
+          }
+        ],
+        "once": true
+      }
+    ],
+    "behaviors": [],
+    "progression": {
+      "currency": "brass_button",
+      "xp": false,
+      "draft": []
+    },
+    "win": {
+      "kind": "quest",
+      "ref": "dear_downstairs",
+      "n": 0,
+      "text": "The hatch is ready for another letter. This time, someone already knows where to leave it."
+    },
+    "lose": {
+      "death": "respawn",
+      "timeLimit": 0,
+      "text": "The post can wait a moment. Take a breath, then follow the next little clue."
+    },
+    "text": {
+      "intro": [
+        "Fen slides a letter beneath the hatch. There’s no name, only a memory of whistling by a boiling kettle.",
+        "Take it through Button Burrow. Someone out there will know the tune.",
+        "Listen closely, bring every reply home, and leave room for the next shy neighbour."
+      ],
+      "hints": [
+        {
+          "about": "move",
+          "text": "Take the little paths slowly. A useful sign may be tucked beside a doorstep."
+        },
+        {
+          "about": "interact",
+          "text": "At a doorstep, stop and listen. A remembered habit can be a better address than a name."
+        },
+        {
+          "about": "light",
+          "text": "Wear the Thimble Lamp downstairs. Its glow makes the shelf signs easier to read."
+        }
+      ]
+    }
+  },
+  "assets": {
+    "base": "file:///home/user/gen_engine/.claude/worktrees/agent-aba07d8b21cfee596/library",
+    "slots": {
+      "player": {
+        "asset": "gen:player",
+        "url": "assets/player.webp"
+      },
+      "titlecard": {
+        "asset": "gen:titlecard",
+        "url": "assets/titlecard.webp"
+      }
+    },
+    "assets": {
+      "gen:player": {
+        "id": "gen:player",
+        "kind": "character",
+        "name": "Round soot-brown mole, butter-yellow waistcoat, ink-blue sat",
+        "tags": [
+          "round",
+          "soot",
+          "brown",
+          "mole",
+          "butter",
+          "yellow",
+          "waistcoat",
+          "ink",
+          "blue",
+          "satchel",
+          "cream",
+          "envelope"
+        ],
+        "desc": "Round soot-brown mole, butter-yellow waistcoat, ink-blue sat",
+        "biomes": [],
+        "file": "assets/player.webp",
+        "w": 1024,
+        "h": 1024,
+        "frames": {
+          "idle": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 1024,
+              "h": 1024,
+              "px": 512,
+              "py": 1024
+            }
+          ]
+        },
+        "tiles": 1.6,
+        "facing": "right",
+        "hue": 0,
+        "hueShare": 0,
+        "colors": [],
+        "roles": [],
+        "source": {
+          "model": "generated",
+          "sheet": "",
+          "batch": ""
+        }
+      },
+      "gen:titlecard": {
+        "id": "gen:titlecard",
+        "kind": "titlecard",
+        "name": "Title card",
+        "tags": [
+          "titlecard"
+        ],
+        "desc": "Generated title card",
+        "biomes": [],
+        "file": "assets/titlecard.webp",
+        "w": 1536,
+        "h": 1024,
+        "frames": {
+          "idle": [
+            {
+              "x": 0,
+              "y": 0,
+              "w": 1536,
+              "h": 1024,
+              "px": 768,
+              "py": 512
+            }
+          ]
+        },
+        "tiles": 0,
+        "facing": "none",
+        "hue": 0,
+        "hueShare": 0,
+        "colors": [],
+        "roles": [],
+        "source": {
+          "model": "generated",
+          "sheet": "",
+          "batch": ""
+        }
+      }
+    }
+  },
+  "balance": {}
+}

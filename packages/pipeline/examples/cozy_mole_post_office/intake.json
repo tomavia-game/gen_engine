@@ -1,0 +1,176 @@
+{
+  "ok": true,
+  "summary": "A cosy underground adventure about a mole running a tiny post office, sorting letters and making thoughtful deliveries through burrow-town.",
+  "questions": [
+    {
+      "id": "journey_shape",
+      "text": "How should the post office connect to the burrows?",
+      "options": [
+        {
+          "id": "burrow_hub",
+          "label": "Burrow-town hub",
+          "hint": "Return to the post office between short delivery routes."
+        },
+        {
+          "id": "one_long_route",
+          "label": "One winding journey",
+          "hint": "Follow a connected route as the town’s story unfolds."
+        },
+        {
+          "id": "open_tunnels",
+          "label": "Open tunnel network",
+          "hint": "Choose your own path through a freely explored burrow-town."
+        }
+      ],
+      "default": "burrow_hub"
+    },
+    {
+      "id": "mail_focus",
+      "text": "What should make each delivery feel special?",
+      "options": [
+        {
+          "id": "personal_stories",
+          "label": "Personal stories",
+          "hint": "Letters and conversations gradually reveal neighbours’ lives."
+        },
+        {
+          "id": "little_puzzles",
+          "label": "Little route puzzles",
+          "hint": "Finding the right way and timing adds gentle problem-solving."
+        },
+        {
+          "id": "quiet_exploration",
+          "label": "Quiet discoveries",
+          "hint": "Secret nooks and small surprises reward curious wandering."
+        }
+      ],
+      "default": "personal_stories"
+    }
+  ],
+  "state": {
+    "v": 1,
+    "axes": {
+      "view": "top",
+      "genre": "adventure",
+      "secondaryGenre": "cozy",
+      "combat": "none",
+      "structure": "hub",
+      "progression": "story",
+      "narrative": "light",
+      "tone": "cosy, gentle, and quietly whimsical",
+      "length": "medium",
+      "difficulty": "relaxed",
+      "tags": [
+        "mail_delivery",
+        "underground",
+        "cozy",
+        "exploration",
+        "town_hub",
+        "story"
+      ],
+      "references": []
+    },
+    "summary": "A cosy underground adventure about a mole running a tiny post office, sorting letters and making thoughtful deliveries through burrow-town.",
+    "questions": [
+      {
+        "id": "journey_shape",
+        "text": "How should the post office connect to the burrows?",
+        "options": [
+          {
+            "id": "burrow_hub",
+            "label": "Burrow-town hub",
+            "hint": "Return to the post office between short delivery routes."
+          },
+          {
+            "id": "one_long_route",
+            "label": "One winding journey",
+            "hint": "Follow a connected route as the town’s story unfolds."
+          },
+          {
+            "id": "open_tunnels",
+            "label": "Open tunnel network",
+            "hint": "Choose your own path through a freely explored burrow-town."
+          }
+        ],
+        "default": "burrow_hub"
+      },
+      {
+        "id": "mail_focus",
+        "text": "What should make each delivery feel special?",
+        "options": [
+          {
+            "id": "personal_stories",
+            "label": "Personal stories",
+            "hint": "Letters and conversations gradually reveal neighbours’ lives."
+          },
+          {
+            "id": "little_puzzles",
+            "label": "Little route puzzles",
+            "hint": "Finding the right way and timing adds gentle problem-solving."
+          },
+          {
+            "id": "quiet_exploration",
+            "label": "Quiet discoveries",
+            "hint": "Secret nooks and small surprises reward curious wandering."
+          }
+        ],
+        "default": "personal_stories"
+      }
+    ],
+    "effects": [
+      {
+        "question": "journey_shape",
+        "option": "burrow_hub",
+        "label": "Burrow-town hub",
+        "axis": "structure",
+        "value": "hub"
+      },
+      {
+        "question": "journey_shape",
+        "option": "one_long_route",
+        "label": "One winding journey",
+        "axis": "structure",
+        "value": "linear"
+      },
+      {
+        "question": "journey_shape",
+        "option": "open_tunnels",
+        "label": "Open tunnel network",
+        "axis": "structure",
+        "value": "open"
+      },
+      {
+        "question": "mail_focus",
+        "option": "personal_stories",
+        "label": "Personal stories",
+        "axis": "narrative",
+        "value": "light"
+      },
+      {
+        "question": "mail_focus",
+        "option": "little_puzzles",
+        "label": "Little route puzzles",
+        "axis": "none",
+        "value": ""
+      },
+      {
+        "question": "mail_focus",
+        "option": "quiet_exploration",
+        "label": "Quiet discoveries",
+        "axis": "none",
+        "value": ""
+      }
+    ]
+  },
+  "cost": {
+    "usd": 0.0004,
+    "tokensIn": 1438,
+    "tokensOut": 512,
+    "images": 0,
+    "notes": [
+      "No ANTHROPIC_API_KEY: small role ran on openai:gpt-6-luna instead of anthropic:claude-haiku-5-5.",
+      "No ANTHROPIC_API_KEY: mid role ran on openai:gpt-6.2-sol instead of anthropic:claude-sonnet-5-5.",
+      "No ANTHROPIC_API_KEY: top role ran on openai:gpt-6.2-astra instead of anthropic:claude-opus-5-5."
+    ]
+  }
+}

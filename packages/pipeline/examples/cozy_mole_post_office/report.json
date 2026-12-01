@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "issues": [
+    {
+      "code": "dialogue.unreachable_node",
+      "severity": "warn",
+      "path": "dialogues[0].nodes[0]",
+      "message": "Node letter of fen_counter can never be reached."
+    },
+    {
+      "code": "dialogue.unreachable_node",
+      "severity": "warn",
+      "path": "dialogues[0].nodes[1]",
+      "message": "Node roots of fen_counter can never be reached."
+    },
+    {
+      "code": "pipeline.note",
+      "severity": "info",
+      "path": "",
+      "message": "verified with static checks only (@gen/verify not available)"
+    },
+    {
+      "code": "pipeline.note",
+      "severity": "info",
+      "path": "",
+      "message": "visual check skipped: no screenshots"
+    }
+  ],
+  "playtests": [],
+  "balance": {},
+  "checklist": [
+    {
+      "id": "c_uses_layout_top_town",
+      "pass": true,
+      "note": "layout top_town"
+    },
+    {
+      "id": "c_has_objective_talk",
+      "pass": true,
+      "note": "1 talk objectives"
+    },
+    {
+      "id": "c_has_objective_deliver",
+      "pass": true,
+      "note": "4 deliver objectives"
+    },
+    {
+      "id": "c_manual_3",
+      "pass": true,
+      "note": "not machine-checked"
+    },
+    {
+      "id": "c_has_shop_4",
+      "pass": true,
+      "note": "shop"
+    },
+    {
+      "id": "c_has_ability_light",
+      "pass": true,
+      "note": "light is obtainable"
+    },
+    {
+      "id": "c_has_choice_6",
+      "pass": true,
+      "note": "1 choices with consequences"
+    }
+  ],
+  "ms": 3
+}

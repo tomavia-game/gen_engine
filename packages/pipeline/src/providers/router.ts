@@ -1,0 +1,148 @@
+import { validate } from "../schema/builder";
+import type { Clock } from "../util/clock";
+import { RefusalError, retryOnce, SchemaRejectedError } from "../util/retry";
+import { AnthropicProvider } from "./anthropic";
+import type { CostMeter } from "./cost";
+import { OpenAIProvider } from "./openai";
+import {
+  refString,
+  type ImageRequest,
+  type ImageResult,
+  type JsonRequest,
+  type ModelRef,
+  type Models,
+  type Moderation,
+  type Role,
+  type Usage,
+  type VisionRequest,
+} from "./types";
+
+export const DEFAULT_MODELS: Record<Role, string> = {
+  small: "anthropic:claude-haiku-5-5",
+  mid: "anthropic:claude-sonnet-5-5",
+  top: "anthropic:claude-opus-5-5",
+};
+
+/** OpenAI stand-ins per tier, used for development and whenever no Claude key is configured. */
+export const OPENAI_FALLBACK: Record<Role, string> = {
+  small: "openai:gpt-6-luna",
+  mid: "openai:gpt-6.2-sol",
+  top: "openai:gpt-6.2-astra",
+};
+
+export const DEFAULT_IMAGE = "gpt-image-2.6-sunburst";
+export const DEFAULT_IMAGE_FAST = "gpt-image-2.6-flare";
+
+export function parseRef(s: string): ModelRef {
+  const i = s.indexOf(":");
+  if (i < 0) return { provider: s.startsWith("claude") ? "anthropic" : "openai", model: s };
+  const p = s.slice(0, i).toLowerCase();
+  return { provider: p === "anthropic" || p === "claude" ? "anthropic" : "openai", model: s.slice(i + 1) };
+}
+
+/**
+ * Resolve the model for each role from env. Anthropic roles fall back to the
+ * OpenAI model of the same tier when no Claude credential is present.
+ */
+export function resolveRouting(env: Record<string, string | undefined>): { roles: Record<Role, ModelRef>; notes: string[] } {
+  const hasClaude = !!(env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN);
+  const notes: string[] = [];
+  const roles = {} as Record<Role, ModelRef>;
+  for (const role of ["small", "mid", "top"] as Role[]) {
+    const key = `MODEL_${role.toUpperCase()}`;
+    let ref = parseRef(env[key] || DEFAULT_MODELS[role]);
+    if (ref.provider === "anthropic" && !hasClaude) {
+      const fb = parseRef(OPENAI_FALLBACK[role]);
+      notes.push(`No ANTHROPIC_API_KEY: ${role} role ran on ${refString(fb)} instead of ${refString(ref)}.`);
+      ref = fb;
+    }
+    roles[role] = ref;
+  }
+  return { roles, notes };
+}
+
+export interface RouterOptions {
+  env: Record<string, string | undefined>;
+  meter: CostMeter;
+  clock: Clock;
+  /** Gate for the single retry: false when the deadline cannot afford it. */
+  canRetry?: () => boolean;
+  log?: (line: string) => void;
+}
+
+export function createModels(opts: RouterOptions): Models {
+  const { env, meter, clock } = opts;
+  const { roles, notes } = resolveRouting(env);
+  for (const n of notes) meter.note(n);
+  const image = env.MODEL_IMAGE || DEFAULT_IMAGE;
+  const imageFast = env.MODEL_IMAGE_FAST || DEFAULT_IMAGE_FAST;
+  let openai: OpenAIProvider | undefined;
+  let anthropic: AnthropicProvider | undefined;
+  const oa = () => (openai ??= new OpenAIProvider(env.OPENAI_API_KEY));
+  const an = () => (anthropic ??= new AnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_AUTH_TOKEN));
+  /** Schemas a provider rejected once; later calls go straight to instructed JSON. */
+  const instructedOnly = new Set<string>();
+  const log = opts.log ?? (() => {});
+
+  async function callOnce(ref: ModelRef, req: JsonRequest, instructed: boolean, images?: VisionRequest["images"]) {
+    const t0 = clock.now();
+    try {
+      const r =
+        ref.provider === "anthropic"
+          ? await an().json(ref.model, req, { instructed, images })
+          : { ...(await oa().json(ref.model, req, { instructed, images })), model: ref.model };
+      meter.record({ label: req.label, model: `${ref.provider}:${r.model}`, kind: images ? "vision" : "text", usage: r.usage, ms: clock.now() - t0, ok: true }, req.role);
+      return r.value;
+    } catch (err) {
+      const usage = (err as { usage?: Usage }).usage ?? { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 };
+      meter.record({ label: req.label, model: refString(ref), kind: images ? "vision" : "text", usage, ms: clock.now() - t0, ok: false, note: String((err as Error).message).slice(0, 200) }, req.role);
+      throw err;
+    }
+  }
+
+  async function structured<T>(req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
+    const ref = roles[req.role];
+    const key = `${refString(ref)}|${req.schemaName}`;
+    if (!instructedOnly.has(key)) {
+      try {
+        return (await retryOnce(() => callOnce(ref, req, false, images), clock, { canRetry: opts.canRetry })) as T;
+      } catch (err) {
+        if (!(err instanceof SchemaRejectedError)) throw err;
+        log(`[models] ${req.label}: strict schema rejected by ${refString(ref)}, using instructed JSON`);
+        instructedOnly.add(key);
+      }
+    }
+    // Instructed JSON: validate, and retry once with the problems listed.
+    const first = await retryOnce(() => callOnce(ref, req, true, images), clock, { canRetry: opts.canRetry });
+    const problems = validate(first, req.schema);
+    if (!problems.length) return first as T;
+    const again = await callOnce(ref, { ...req, user: `${req.user}\n\nYour previous reply had these problems; fix them:\n- ${problems.join("\n- ")}` }, true, images);
+    return again as T;
+  }
+
+  return {
+    json: <T>(req: JsonRequest) => structured<T>(req),
+    vision: <T>(req: VisionRequest) => structured<T>(req, req.images),
+    async moderate(text: string): Promise<Moderation> {
+      const t0 = clock.now();
+      const r = await retryOnce(() => oa().moderate(text), clock, { canRetry: opts.canRetry });
+      meter.record({ label: "moderation", model: "omni-moderation-latest", kind: "moderation", usage: { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: clock.now() - t0, ok: true });
+      return r;
+    },
+    async image(req: ImageRequest): Promise<ImageResult> {
+      const model = req.fast ? imageFast : image;
+      const t0 = clock.now();
+      try {
+        const r = await retryOnce(() => oa().image(model, req), clock, { canRetry: opts.canRetry });
+        meter.record({ label: req.label, model, kind: "image", usage: r.usage, ms: clock.now() - t0, ok: true });
+        return r.result;
+      } catch (err) {
+        meter.record({ label: req.label, model, kind: "image", usage: { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: clock.now() - t0, ok: false, note: String((err as Error).message).slice(0, 200) });
+        throw err;
+      }
+    },
+    routing: () => ({ ...roles, image, imageFast, notes }),
+  };
+}
+
+export { RefusalError };

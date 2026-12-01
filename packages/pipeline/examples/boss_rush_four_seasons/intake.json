@@ -1,0 +1,241 @@
+{
+  "ok": true,
+  "summary": "A focused boss rush where each season becomes a distinct foe with its own battle rhythm and hazards.",
+  "questions": [
+    {
+      "id": "combat_style",
+      "text": "How should fights feel moment to moment?",
+      "options": [
+        {
+          "id": "balanced_duel",
+          "label": "Balanced duels",
+          "hint": "Mix close attacks with clear ranged options."
+        },
+        {
+          "id": "close_and_personal",
+          "label": "Close and personal",
+          "hint": "Focus on dodges, openings, and melee strikes."
+        },
+        {
+          "id": "keep_your_distance",
+          "label": "Keep your distance",
+          "hint": "Read patterns and attack from range."
+        }
+      ],
+      "default": "balanced_duel"
+    },
+    {
+      "id": "seasonal_twist",
+      "text": "What should make each season feel most distinct?",
+      "options": [
+        {
+          "id": "changing_arenas",
+          "label": "Changing arenas",
+          "hint": "Seasonal terrain reshapes safe paths and hazards."
+        },
+        {
+          "id": "elemental_patterns",
+          "label": "Elemental patterns",
+          "hint": "Each foe builds fights around a signature element."
+        },
+        {
+          "id": "mood_and_myth",
+          "label": "Mood and myth",
+          "hint": "Brief stories give each season a different character."
+        }
+      ],
+      "default": "changing_arenas"
+    },
+    {
+      "id": "rush_shape",
+      "text": "How would you like the rush to unfold?",
+      "options": [
+        {
+          "id": "straight_through",
+          "label": "Straight through",
+          "hint": "A brisk sequence of four escalating duels."
+        },
+        {
+          "id": "breather_hub",
+          "label": "Breather hub",
+          "hint": "Pause between bosses to recover and prepare."
+        },
+        {
+          "id": "final_gauntlet",
+          "label": "Final gauntlet",
+          "hint": "Face the seasons in a compact, relentless arena run."
+        }
+      ],
+      "default": "straight_through"
+    }
+  ],
+  "state": {
+    "v": 1,
+    "axes": {
+      "view": "top",
+      "genre": "boss_rush",
+      "secondaryGenre": "action_rpg",
+      "combat": "mixed",
+      "structure": "arena",
+      "progression": "upgrades_xp",
+      "narrative": "light",
+      "tone": "mythic and vivid with changing moods",
+      "length": "medium",
+      "difficulty": "standard",
+      "tags": [
+        "boss_rush",
+        "seasonal_hazards",
+        "arena",
+        "pattern_reading",
+        "phase_changes",
+        "upgrades"
+      ],
+      "references": []
+    },
+    "summary": "A focused boss rush where each season becomes a distinct foe with its own battle rhythm and hazards.",
+    "questions": [
+      {
+        "id": "combat_style",
+        "text": "How should fights feel moment to moment?",
+        "options": [
+          {
+            "id": "balanced_duel",
+            "label": "Balanced duels",
+            "hint": "Mix close attacks with clear ranged options."
+          },
+          {
+            "id": "close_and_personal",
+            "label": "Close and personal",
+            "hint": "Focus on dodges, openings, and melee strikes."
+          },
+          {
+            "id": "keep_your_distance",
+            "label": "Keep your distance",
+            "hint": "Read patterns and attack from range."
+          }
+        ],
+        "default": "balanced_duel"
+      },
+      {
+        "id": "seasonal_twist",
+        "text": "What should make each season feel most distinct?",
+        "options": [
+          {
+            "id": "changing_arenas",
+            "label": "Changing arenas",
+            "hint": "Seasonal terrain reshapes safe paths and hazards."
+          },
+          {
+            "id": "elemental_patterns",
+            "label": "Elemental patterns",
+            "hint": "Each foe builds fights around a signature element."
+          },
+          {
+            "id": "mood_and_myth",
+            "label": "Mood and myth",
+            "hint": "Brief stories give each season a different character."
+          }
+        ],
+        "default": "changing_arenas"
+      },
+      {
+        "id": "rush_shape",
+        "text": "How would you like the rush to unfold?",
+        "options": [
+          {
+            "id": "straight_through",
+            "label": "Straight through",
+            "hint": "A brisk sequence of four escalating duels."
+          },
+          {
+            "id": "breather_hub",
+            "label": "Breather hub",
+            "hint": "Pause between bosses to recover and prepare."
+          },
+          {
+            "id": "final_gauntlet",
+            "label": "Final gauntlet",
+            "hint": "Face the seasons in a compact, relentless arena run."
+          }
+        ],
+        "default": "straight_through"
+      }
+    ],
+    "effects": [
+      {
+        "question": "combat_style",
+        "option": "balanced_duel",
+        "label": "Balanced duels",
+        "axis": "combat",
+        "value": "mixed"
+      },
+      {
+        "question": "combat_style",
+        "option": "close_and_personal",
+        "label": "Close and personal",
+        "axis": "combat",
+        "value": "melee"
+      },
+      {
+        "question": "combat_style",
+        "option": "keep_your_distance",
+        "label": "Keep your distance",
+        "axis": "combat",
+        "value": "ranged"
+      },
+      {
+        "question": "seasonal_twist",
+        "option": "changing_arenas",
+        "label": "Changing arenas",
+        "axis": "none",
+        "value": ""
+      },
+      {
+        "question": "seasonal_twist",
+        "option": "elemental_patterns",
+        "label": "Elemental patterns",
+        "axis": "none",
+        "value": ""
+      },
+      {
+        "question": "seasonal_twist",
+        "option": "mood_and_myth",
+        "label": "Mood and myth",
+        "axis": "none",
+        "value": ""
+      },
+      {
+        "question": "rush_shape",
+        "option": "straight_through",
+        "label": "Straight through",
+        "axis": "structure",
+        "value": "linear"
+      },
+      {
+        "question": "rush_shape",
+        "option": "breather_hub",
+        "label": "Breather hub",
+        "axis": "structure",
+        "value": "hub"
+      },
+      {
+        "question": "rush_shape",
+        "option": "final_gauntlet",
+        "label": "Final gauntlet",
+        "axis": "structure",
+        "value": "run_based"
+      }
+    ]
+  },
+  "cost": {
+    "usd": 0.0004,
+    "tokensIn": 1431,
+    "tokensOut": 576,
+    "images": 0,
+    "notes": [
+      "No ANTHROPIC_API_KEY: small role ran on openai:gpt-6-luna instead of anthropic:claude-haiku-5-5.",
+      "No ANTHROPIC_API_KEY: mid role ran on openai:gpt-6.2-sol instead of anthropic:claude-sonnet-5-5.",
+      "No ANTHROPIC_API_KEY: top role ran on openai:gpt-6.2-astra instead of anthropic:claude-opus-5-5."
+    ]
+  }
+}

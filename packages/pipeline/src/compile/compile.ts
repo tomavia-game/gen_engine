@@ -1,0 +1,1039 @@
+/**
+ * compile(): authoring sections -> canonical GameSpec.
+ *
+ * Pure and deterministic. Anything a model gets slightly wrong is repaired
+ * here in code: defaults are applied, tiers and ranges clamped, ids slugged
+ * and de-duplicated, dangling references remapped to the nearest valid id or
+ * dropped, vocabulary invalid for the view remapped, lock-and-key ordering
+ * guaranteed, and the result validated with parseSpec. Every non-trivial
+ * repair is logged in `repairs` so the report can say what code fixed.
+ *
+ * Input may be partial (a fill stage that failed is null) or slightly off
+ * schema (instructed-JSON fallbacks): every field is read defensively.
+ */
+import {
+  ABILITIES, BEATS, BOSS_MOVEMENT, BOSS_PATTERNS, ELEMENTS, EMOTES, ITEM_KINDS, LIGHTING, MUSIC_MOODS, SFX_KITS, TREATMENTS,
+  UI_THEMES, UPGRADE_STATS, WEAPON_KINDS, WEATHER, ENEMY_ARCHETYPES, LAYOUTS, OBJECTIVES, available, parseSpec,
+  type Behavior, type Boss, type BossAttack, type ChecklistItem, type Dialogue, type DialogueNode, type Enemy, type GameSpec,
+  type Item, type Npc, type Quest, type Region, type Rule, type Upgrade, type View, type Weapon, type WorldObject, type Look,
+} from "@gen/spec";
+import { PALETTE_IDS } from "@gen/design";
+import type { Axes } from "../authoring/axes";
+import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
+import { CHECK_KINDS } from "../authoring/schemas";
+import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
+import { defaultLook, defaultPhases, paletteFor } from "./defaults";
+import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
+import { pruneDangling } from "./prune";
+import { regionOrder, solve } from "./solver";
+import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, isIn, layoutFor, objectTypeFor, vocab } from "./view";
+
+export interface Authoring {
+  seed: number;
+  axes: Axes;
+  brief: Partial<BriefOut> | null;
+  skeleton: Partial<SkeletonOut> | null;
+  narrative?: Partial<NarrativeOut> | null;
+  encounters?: Partial<EncountersOut> | null;
+  tables?: Partial<TablesOut> | null;
+}
+
+export interface CompileResult {
+  spec: GameSpec;
+  repairs: string[];
+}
+
+type Rec = Record<string, unknown>;
+const o = (x: unknown): Rec => (x && typeof x === "object" && !Array.isArray(x) ? (x as Rec) : {});
+const list = (x: unknown): Rec[] => arr(x).map(o);
+
+const RANGED = new Set(["ranged_shot", "ranged_charge", "thrown_bomb", "boomerang", "auto_shot"]);
+const COMBAT_BEATS = new Set(["gauntlet", "combat_room", "ambush", "waves", "miniboss"]);
+const MAX_BEATS = 16;
+
+export function compile(a: Authoring): CompileResult {
+  const view: View = a.axes.view === "top" ? "top" : "side";
+  const ctx: Ctx = { view, t: newTables(), repairs: [], flagsSet: new Set() };
+  const { t } = ctx;
+  const fix = (msg: string) => ctx.repairs.push(msg);
+  const brief = o(a.brief);
+  const sk = o(a.skeleton);
+  const narr = o(a.narrative);
+  const enc = o(a.encounters);
+  const tab = o(a.tables);
+  const combatOn = a.axes.combat !== "none";
+
+  /* --------------------------------------------------- 1. register all ids */
+
+  let rawRegions = list(sk.regions).slice(0, 8);
+  if (!rawRegions.length) {
+    rawRegions = list(brief.regions).slice(0, 8).map((r, i) => ({
+      ...r, id: r.name, beats: [], difficulty: r.difficulty || 2 + i * 2,
+      landmarks: arr(r.landmarks).map((l) => ({ id: str(l), name: str(l), tags: str(l) })),
+      // Linear chain in play order; lock-and-key repairs come later.
+      connections: i + 1 < arr(brief.regions).length ? [{ to: list(brief.regions)[i + 1]!.name }] : [],
+    }));
+    if (!rawRegions.length) rawRegions = [{ id: "start", name: "The First Steps", biome: "meadow" }];
+    fix("skeleton had no regions; regions were derived from the brief");
+  }
+  const regionIds = rawRegions.map((r, i) => t.region.add(r.id, r.name, `region_${i + 1}`));
+  const landmarksOf = new Map<string, string[]>();
+  const rawLandmarks = new Map<string, Rec[]>();
+  rawRegions.forEach((r, i) => {
+    const ls = list(r.landmarks).slice(0, 8);
+    rawLandmarks.set(regionIds[i]!, ls);
+    landmarksOf.set(regionIds[i]!, ls.map((l, j) => t.landmark.add(l.id, l.name, `${regionIds[i]}_landmark_${j + 1}`)));
+  });
+  const rawWeapons = orBrief(list(sk.weapons), list(brief.weapons), (w) => ({ id: w.name, name: w.name, kind: w.kind, lookTags: w.name, damage: 3, speed: 3, range: 3 })).slice(0, 8);
+  const weaponIds = rawWeapons.map((w, i) => t.weapon.add(w.id, w.name, `weapon_${i + 1}`));
+  const rawEnemies = orBrief(list(sk.enemies), list(brief.enemies), (e, i) => ({ id: e.name, name: e.name, archetype: e.archetype, lookTags: e.concept || e.name, toughness: 1 + Math.min(3, i), speed: 3, power: 2 })).slice(0, 16);
+  const enemyIds = rawEnemies.map((e, i) => t.enemy.add(e.id, e.name, `enemy_${i + 1}`));
+  const rawBosses = orBrief(list(sk.bosses), list(brief.bosses), (b) => ({ id: b.name, name: b.name, title: b.title, lookTags: b.concept || b.name, toughness: 3 })).slice(0, 8);
+  const bossIds = rawBosses.map((b, i) => t.boss.add(b.id, b.name, `boss_${i + 1}`));
+  const rawNpcs = orBrief(list(sk.npcs), list(brief.cast), (c) => ({ id: c.name, name: c.name, role: c.role, lookTags: c.name, personality: c.concept, region: c.region })).slice(0, 12);
+  const npcIds = rawNpcs.map((n, i) => t.npc.add(n.id, n.name, `npc_${i + 1}`));
+  const rawItems = orBrief(list(sk.items), list(brief.items), (x) => ({ id: x.name, name: x.name, kind: x.kind, lookTags: x.name, ref: x.kind === "ability" ? x.purpose : "" })).slice(0, 30);
+  const itemIds = rawItems.map((x, i) => t.item.add(x.id, x.name, `item_${i + 1}`));
+  const rawUpgrades = list(sk.upgrades).slice(0, 16);
+  const upgradeIds = rawUpgrades.map((u, i) => t.upgrade.add(u.id, u.name, `upgrade_${i + 1}`));
+  const rawObjects = list(sk.objects).slice(0, 30);
+  const objectIds = rawObjects.map((x, i) => t.object.add(x.id, x.name, `object_${i + 1}`));
+  const rawQuests = list(sk.quests).slice(0, 10);
+  const questIds = rawQuests.map((q, i) => t.quest.add(q.id, q.title, `quest_${i + 1}`));
+  const rawDialogues = list(narr.dialogues).slice(0, 16);
+  const dialogueIds = rawDialogues.map((d, i) => t.dialogue.add(d.id, d.npc ? `${str(d.npc)} talk` : "", `dialogue_${i + 1}`));
+  const rawBehaviors = list(enc.behaviors).slice(0, 4);
+  const behaviorIds = rawBehaviors.map((b, i) => t.behavior.add(b.id, "", `behavior_${i + 1}`));
+
+  const start = t.region.resolve(sk.start) || regionIds[0]!;
+
+  /* --------------------------------------------------------------- 2. items */
+
+  const items: Item[] = rawItems.map((x, i) => {
+    const id = itemIds[i]!;
+    let kind = vocab(ITEM_KINDS, x.kind, "collectible");
+    let ref = "";
+    if (kind === "ability") {
+      ref = resolveRef("ability", x.ref, ctx) || resolveRef("ability", x.name, ctx);
+      if (!ref) (kind = "collectible"), fix(`item ${id}: ability "${str(x.ref)}" not usable in ${view} view; made collectible`);
+    } else if (kind === "weapon") {
+      ref = t.weapon.resolve(x.ref) || t.weapon.resolve(x.name);
+      if (!ref) (kind = "collectible"), fix(`item ${id}: weapon ref "${str(x.ref)}" missing; made collectible`);
+    } else if (kind === "upgrade") {
+      ref = t.upgrade.resolve(x.ref) || t.upgrade.resolve(x.name);
+      if (!ref) (kind = "collectible"), fix(`item ${id}: upgrade ref "${str(x.ref)}" missing; made collectible`);
+    }
+    let n = num(x.n, 0);
+    if (kind === "heal" || kind === "consumable") n = clamp(n > 0 ? (n <= 1 ? n * 100 : n) : kind === "heal" ? 25 : 50, 5, 100);
+    else if (kind === "currency") n = clamp(n || 1, 1, 100);
+    else n = 0;
+    return {
+      id, name: clip(x.name || titleCase(id), 40), kind, ref, n,
+      look: { tags: clip(x.lookTags || x.name || id, 160) },
+      desc: "",
+    };
+  });
+  const itemById = new Map(items.map((i) => [i.id, i]));
+  const addItem = (base: string, name: string, kind: Item["kind"], ref: string, tags: string): string => {
+    const id = t.item.add(base, name);
+    const it: Item = { id, name: clip(name, 40), kind, ref, n: 0, look: { tags: clip(tags, 160) }, desc: "" };
+    items.push(it);
+    itemById.set(id, it);
+    return id;
+  };
+
+  /* --------------------------------------------------------------- weapons */
+
+  const weapons: Weapon[] = rawWeapons.map((w, i) => {
+    const kind = vocab(WEAPON_KINDS, w.kind, "melee_swing");
+    const melee = kind.startsWith("melee");
+    const count = melee ? int(w.count, 1, 1, 3) : int(w.count, 1, 1, 7);
+    return {
+      id: weaponIds[i]!, name: clip(w.name || titleCase(weaponIds[i]!), 40), kind,
+      look: { tags: clip(w.lookTags || w.name || kind, 160) },
+      damage: tier(w.damage), speed: tier(w.speed), range: tier(w.range), knockback: tier(w.knockback, 2),
+      element: elementFor(w.element), count,
+      spread: RANGED.has(kind) && count > 1 ? clamp(num(w.spread, 30) || 30, 0, 360) : clamp(num(w.spread, 0), 0, 360),
+      pierce: int(w.pierce, 0, 0, 5), bounce: int(w.bounce, 0, 0, 3), homing: bool(w.homing), arc: bool(w.arc),
+    };
+  });
+
+  /* ----------------------------------------------------------------- player */
+
+  const rp = o(sk.player);
+  const bp = o(brief.player);
+  const startAbilities = uniq(arr(rp.abilities).map((x) => abilityFor(view, x)).filter(Boolean)) as GameSpec["player"]["abilities"];
+  let primary = t.weapon.resolve(rp.primary);
+  if (!primary && combatOn) {
+    if (!weapons.length) {
+      const kind = a.axes.combat === "ranged" || a.axes.combat === "bullet_heavy" || a.axes.genre === "twin_stick_shooter" || a.axes.genre === "survivor" ? (a.axes.genre === "survivor" ? "auto_shot" : "ranged_shot") : "melee_swing";
+      const id = t.weapon.add("trusty_weapon", "Trusty Weapon");
+      weapons.push({ id, name: kind === "melee_swing" ? "Trusty Blade" : "Trusty Shot", kind, look: { tags: kind === "melee_swing" ? "short sword" : "glowing bolt" }, damage: 3, speed: 3, range: 3, knockback: 2, element: "none", count: kind === "melee_swing" ? 2 : 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false });
+      fix("no weapons authored for a combat game; added a default weapon");
+    }
+    primary = weapons[0]!.id;
+  }
+  const secondary = t.weapon.resolve(rp.secondary);
+  const special = t.weapon.resolve(rp.special);
+  const player: GameSpec["player"] = {
+    name: clip(rp.name || bp.name || "Hero", 40),
+    look: { tags: clip(rp.lookTags || bp.lookTags || "small brave adventurer", 160) },
+    hp: tier(rp.hp), speed: tier(rp.speed), jump: view === "side" ? tier(rp.jump) : 3,
+    aim: aimFor(view, rp.aim) as GameSpec["player"]["aim"],
+    abilities: startAbilities,
+    primary, secondary: secondary !== primary ? secondary : "", special: special !== primary && special !== secondary ? special : "",
+    items: list(rp.startItems).map((s) => ({ item: t.item.resolve(s.item), n: int(s.n, 1, 1, 99) })).filter((s) => s.item).slice(0, 6),
+  };
+
+  /* --------------------------------------------------------------- upgrades */
+
+  const upgrades: Upgrade[] = rawUpgrades.map((u, i) => {
+    const stat = vocab(UPGRADE_STATS, u.stat, "damage");
+    const flat = stat === "projectile_count" || stat === "pierce";
+    return {
+      id: upgradeIds[i]!, name: clip(u.name || titleCase(stat), 40), desc: clip(u.desc || `Improves ${stat.replace(/_/g, " ")}.`, 120), stat,
+      amount: flat ? clamp(Math.round(num(u.amount, 1)) || 1, 1, 3) : clamp(num(u.amount, 15) || 15, 1, 100),
+      maxStacks: int(u.maxStacks, 5, 1, 10),
+    };
+  });
+
+  /* ---------------------------------------------------------------- enemies */
+
+  const enemies: Enemy[] = rawEnemies.map((e, i) => ({
+    id: enemyIds[i]!, name: clip(e.name || titleCase(enemyIds[i]!), 40), archetype: archetypeFor(view, e.archetype),
+    look: { tags: clip(e.lookTags || e.name || "creature", 160) },
+    toughness: tier(e.toughness, 2), speed: tier(e.speed), power: tier(e.power, 2), aggression: tier(e.aggression),
+    element: elementFor(e.element), flying: bool(e.flying),
+    minion: t.enemy.resolve(e.minion),
+    drops: list(e.drops).map((d) => ({ item: t.item.resolve(d.item), chance: clamp(num(d.chance, 0.3) > 1 ? num(d.chance, 30) / 100 : num(d.chance, 0.3), 0, 1) })).filter((d) => d.item && d.chance > 0).slice(0, 3),
+    behavior: "",
+  }));
+  if (enemies.length) {
+    const weakest = [...enemies].sort((x, y) => x.toughness - y.toughness)[0]!;
+    for (const e of enemies) {
+      if (e.archetype === "flyer" || e.archetype === "swarm") e.flying = e.archetype === "flyer" ? true : e.flying;
+      if (e.archetype === "spawner" || e.archetype === "splitter") {
+        if (!e.minion || e.minion === e.id) {
+          const other = enemies.find((x) => x.id !== e.id && (x.archetype === "swarm" || x.toughness <= 2)) ?? enemies.find((x) => x.id !== e.id);
+          if (other) e.minion = other.id;
+          else (e.archetype = "chaser"), (e.minion = "");
+          fix(`enemy ${e.id}: ${e.archetype} needed a minion; set to "${e.minion || "none"}"`);
+        }
+      } else e.minion = e.minion === e.id ? "" : e.minion;
+    }
+    void weakest;
+  }
+  const weakestEnemy = () => [...enemies].filter((e) => e.archetype !== "spawner").sort((x, y) => x.toughness - y.toughness)[0]?.id ?? "";
+
+  /* ----------------------------------------------------------------- bosses */
+
+  const encBosses = list(enc.bosses);
+  const briefBosses = list(brief.bosses);
+  const bosses: Boss[] = rawBosses.map((b, i) => {
+    const id = bossIds[i]!;
+    const e = encBosses.find((x) => t.boss.resolve(x.boss) === id) ?? {};
+    const toughness = tier(b.toughness, 3);
+    let phases = normPhases(list(e.phases), ctx, enemies.length ? weakestEnemy() : "");
+    if (!phases.length) {
+      phases = defaultPhases(id, toughness, weakestEnemy());
+      fix(`boss ${id}: no phase design arrived; used default telegraphed phases`);
+    }
+    const bb = briefBosses.find((x) => slug(x.name) === slug(b.name)) ?? {};
+    return {
+      id, name: clip(b.name || titleCase(id), 40), title: clip(b.title || bb.title || "", 60),
+      look: { tags: clip(b.lookTags || b.name || "towering monster", 160), scale: clamp(num(b.scale, 1.2) || 1.2, 0.8, 2.5) },
+      toughness, movement: vocab(BOSS_MOVEMENT, b.movement, "stalk"), flying: bool(b.flying), phases,
+      intro: clip(e.intro, 160), defeat: clip(e.defeat, 160),
+      drops: list(e.drops).map((d) => ({ item: t.item.resolve(d.item), chance: clamp(num(d.chance, 1) > 1 ? num(d.chance, 100) / 100 : num(d.chance, 1), 0, 1) })).filter((d) => d.item).slice(0, 3),
+    };
+  });
+
+  /* -------------------------------------------------------------- behaviors */
+
+  const behaviors: Behavior[] = [];
+  rawBehaviors.forEach((b, i) => {
+    const id = behaviorIds[i]!;
+    const enemy = t.enemy.resolve(b.enemy);
+    const rawStates = list(b.states).slice(0, 8);
+    const stateIds: string[] = [];
+    for (const s of rawStates) {
+      stateIds.push(uniqueSlug(slug(s.id, `state_${stateIds.length + 1}`), new Set(stateIds)));
+    }
+    const resolveState = (x: unknown) => {
+      const s = slug(x, "");
+      return stateIds.includes(s) ? s : "";
+    };
+    const step = (x: Rec) => ({ do: x.do as Behavior["states"][number]["enter"][number]["do"], n: num(x.n, 0), ref: slug(x.ref, "") === x.ref ? str(x.ref) : slug(x.ref, ""), text: clip(x.text, 120) });
+    const states = rawStates.map((s, j) => ({
+      id: stateIds[j]!,
+      enter: list(s.enter).filter((x) => typeof x.do === "string").map(step).slice(0, 6),
+      tick: list(s.tick).filter((x) => typeof x.do === "string").map(step).slice(0, 6),
+      every: clamp(num(s.every, 1) || 1, 0.1, 30),
+      transitions: list(s.transitions).map((tr) => ({ to: resolveState(tr.to), when: tr.when as Behavior["states"][number]["transitions"][number]["when"], n: num(tr.n, 0), ref: str(tr.ref) })).filter((tr) => tr.to && typeof tr.when === "string").slice(0, 6),
+    }));
+    if (!enemy || !states.length) return;
+    behaviors.push({ id, states });
+    const en = enemies.find((x) => x.id === enemy);
+    if (en) en.behavior = id;
+  });
+
+  /* ---------------------------------------------------------------- regions */
+
+  const encRegions = list(enc.regions);
+  const tabRegions = list(tab.regions);
+  const n = rawRegions.length;
+  const regions: Region[] = rawRegions.map((r, i) => {
+    const id = regionIds[i]!;
+    const biome = biomeFor(r.biome);
+    const layout = layoutFor(view, r.layout, view === "side" ? (i === n - 1 && n > 1 ? "side_arena" : "side_linear") : "top_overworld") as Region["layout"];
+    const lighting = vocab(LIGHTING, r.lighting, "day");
+    const er = encRegions.find((x) => t.region.resolve(x.region) === id) ?? {};
+    const tr = tabRegions.find((x) => t.region.resolve(x.region) === id) ?? {};
+    const palette = PALETTE_IDS.includes(str(tr.palette)) ? str(tr.palette) : paletteFor(biome, lighting);
+    const mix = list(er.enemies).map((m) => ({ enemy: t.enemy.resolve(m.enemy), weight: clamp(num(m.weight, 1) || 1, 0.1, 10) })).filter((m) => m.enemy);
+    const landmarkIds = landmarksOf.get(id)!;
+    const landmarks = rawLandmarks.get(id)!.map((l, j) => ({ id: landmarkIds[j]!, name: clip(l.name || titleCase(landmarkIds[j]!), 40), tags: clip(l.tags || l.name || "landmark", 120) }));
+    return {
+      id, name: clip(r.name || titleCase(id), 40), biome, layout, size: (["S", "M", "L"].includes(str(r.size)) ? r.size : "M") as Region["size"],
+      difficulty: int(r.difficulty, Math.round(1 + (8 * i) / Math.max(1, n - 1)), 1, 10), palette, lighting,
+      weather: vocab(WEATHER, r.weather, "none"),
+      beats: [],
+      enemies: dedupeBy(mix, (m) => m.enemy).slice(0, 6),
+      boss: t.boss.resolve(r.boss),
+      landmarks,
+      connections: [],
+      ...(int(er.waveCount, 0, 0, 30) > 0 ? { waves: { count: int(er.waveCount, 5, 1, 30), seconds: int(er.waveSeconds, 30, 5, 120) } } : {}),
+      intro: clip(r.intro || r.name || "", 80),
+    };
+  });
+  const regionById = new Map(regions.map((r) => [r.id, r]));
+
+  // Beats need every table, so they are built after regions exist.
+  rawRegions.forEach((r, i) => {
+    const region = regions[i]!;
+    region.beats = normBeats(list(r.beats), region, ctx, landmarksOf.get(region.id)!);
+  });
+
+  // Connections: resolved, de-duplicated, no self loops.
+  rawRegions.forEach((r, i) => {
+    const region = regions[i]!;
+    const conns: Region["connections"] = [];
+    for (const c of list(r.connections)) {
+      const to = t.region.resolve(c.to);
+      if (!to || to === region.id || conns.some((x) => x.to === to)) continue;
+      const gate = normGate(c.gate, ctx);
+      conns.push(gate ? { to, gate } : { to });
+    }
+    region.connections = conns.slice(0, 6);
+  });
+  // Every region reachable from start (ignoring gates): link orphans from the previous region in list order.
+  for (let guard = 0; guard < regions.length; guard++) {
+    const order = regionOrder({ regions, start });
+    const orphan = regions.find((r) => !order.includes(r.id));
+    if (!orphan) break;
+    const idx = regions.indexOf(orphan);
+    const prev = [...regions.slice(0, idx)].reverse().find((r) => order.includes(r.id)) ?? regionById.get(start)!;
+    prev.connections.push({ to: orphan.id });
+    fix(`region ${orphan.id} was unreachable; connected it from ${prev.id}`);
+  }
+  // Way back: top-down worlds and side hubs get return paths so backtracking is possible.
+  for (const r of regions) {
+    for (const c of r.connections) {
+      const dest = regionById.get(c.to)!;
+      const wantsBack = view === "top" || r.layout === "side_hub" || dest.layout === "side_hub";
+      if (wantsBack && !dest.connections.some((x) => x.to === r.id) && dest.connections.length < 6) dest.connections.push({ to: r.id });
+    }
+  }
+
+  /* ------------------------------------------------------------------- npcs */
+
+  const castOf = (name: string) => list(brief.cast).find((c) => slug(c.name) === slug(name));
+  const npcs: Npc[] = rawNpcs.map((x, i) => {
+    const id = npcIds[i]!;
+    const region = t.region.resolve(x.region) || t.region.resolve(castOf(str(x.name))?.region) || start;
+    return {
+      id, name: clip(x.name || titleCase(id), 40), role: clip(x.role || "villager", 60),
+      look: { tags: clip(x.lookTags || x.name || "friendly villager", 160) },
+      bible: { personality: clip(x.personality || "Kind and a little guarded.", 200), voice: clip(x.voice || "Plain, warm, short sentences.", 200), wants: clip(x.wants || "To see the journey succeed.", 200) },
+      dialogue: "",
+      shop: list(x.shop).map((s) => ({ item: t.item.resolve(s.item), price: int(s.price, 10, 0, 9999) })).filter((s) => s.item).slice(0, 6),
+      region,
+      at: t.landmark.resolve(x.at, landmarksOf.get(region)),
+    };
+  });
+
+  /* ---------------------------------------------------------------- objects */
+
+  const objects: WorldObject[] = [];
+  rawObjects.forEach((x, i) => {
+    const type = objectTypeFor(view, x.type);
+    if (!type) return fix(`object ${objectIds[i]}: type "${str(x.type)}" not usable in ${view} view; dropped`);
+    const region = t.region.resolve(x.region) || start;
+    const gate = normGate(x.gate, ctx);
+    const flag = x.flag ? slug(x.flag) : "";
+    if (flag && ["switch", "pressure_plate", "torch", "altar"].includes(type)) ctx.flagsSet.add(flag);
+    let text = clip(x.text, 240);
+    if (type === "portal") text = t.region.resolve(x.text) || regions.find((r) => r.id !== region)?.id || "";
+    objects.push({
+      id: objectIds[i]!, type: type as WorldObject["type"], name: clip(x.name, 40),
+      ...(x.lookTags ? { look: { tags: clip(x.lookTags, 160) } } : {}),
+      region, at: t.landmark.resolve(x.at, landmarksOf.get(region)),
+      ...(gate ? { gate } : {}),
+      item: t.item.resolve(x.item), flag, text, hidden: bool(x.hidden),
+    });
+  });
+
+  /* ---------------------------------------------------------------- quests */
+
+  const winText = clip(tab.winText || "", 240);
+  const quests: Quest[] = [];
+  rawQuests.forEach((q, i) => {
+    const stages = list(q.stages)
+      .map((s) => {
+        const objective = normObjective(s.objective, ctx);
+        if (!objective) return null;
+        return { text: clip(s.text || defaultStageText(objective, ctx), 80), objective, then: normActions(s.then, ctx, 6, { winText }) };
+      })
+      .filter((s): s is NonNullable<typeof s> => !!s)
+      .slice(0, 8);
+    if (!stages.length) return fix(`quest ${questIds[i]}: no stage had a valid objective; dropped`);
+    quests.push({
+      id: questIds[i]!, title: clip(q.title || titleCase(questIds[i]!), 50), desc: clip(q.desc, 200), main: bool(q.main), auto: bool(q.auto),
+      stages, rewards: normActions(q.rewards, ctx, 6, { winText }), next: t.quest.resolve(q.next),
+    });
+  });
+  for (const q of quests) if (q.next === q.id || !quests.some((x) => x.id === q.next)) q.next = "";
+
+  /* -------------------------------------------------------------- dialogues */
+
+  const dialogues: Dialogue[] = [];
+  rawDialogues.forEach((d, i) => {
+    const dlg = normDialogue(d, dialogueIds[i]!, ctx, winText);
+    if (!dlg) return fix(`dialogue ${dialogueIds[i]}: no usable nodes; dropped`);
+    const owner = t.npc.resolve(d.npc) || t.npc.resolve(dlg.nodes.find((x) => t.npc.has(x.who))?.who);
+    dialogues.push(dlg);
+    const npc = npcs.find((x) => x.id === owner && !x.dialogue);
+    if (npc) npc.dialogue = dlg.id;
+  });
+  for (const npc of npcs) {
+    if (npc.dialogue) continue;
+    const id = t.dialogue.add(`${npc.id}_talk`);
+    dialogues.push({ id, starts: [{ node: "hello", if: [] }], nodes: [{ id: "hello", who: npc.id, text: clip(`${npc.bible.wants}`, 280) || "Safe travels.", emote: "neutral", next: "end", choices: [], do: [] }] });
+    npc.dialogue = id;
+    fix(`npc ${npc.id}: no dialogue arrived; added a one-line greeting`);
+  }
+
+  /* ------------------------------------------------------------------ rules */
+
+  const rules: Rule[] = [];
+  const ruleIds = new Set<string>();
+  for (const r of list(sk.rules).slice(0, 24)) {
+    const trig = normTrigger(r.on, r.ref, r.n, ctx);
+    if (!trig) continue;
+    const doActs = normActions(r.do, ctx, 6, { winText });
+    if (!doActs.length) continue;
+    const id = uniqueSlug(slug(r.id, `rule_${rules.length + 1}`), ruleIds);
+    const conds = normConds(r.if, ctx);
+    // A rule that sets flag F while requiring F to be set can never fire: that is a once-guard written backwards.
+    for (const c of conds) {
+      if (c.test === "flag" && c.op === "is" && !(trig.on === "flag_set" && trig.ref === c.ref) && doActs.some((x) => x.do === "set_flag" && x.ref === c.ref)) {
+        c.op = "not";
+        fix(`rule ${id}: guard on flag ${c.ref} was inverted; it now fires only while the flag is unset`);
+      }
+    }
+    rules.push({ id, on: trig.on as Rule["on"], ref: trig.ref, n: trig.n, if: conds, do: doActs, once: trig.on === "timer" ? false : r.once === undefined ? true : bool(r.once, true) });
+  }
+
+  /* ------------------------------------------------------------ progression */
+
+  const rprog = o(sk.progression);
+  let currency = t.item.resolve(rprog.currency);
+  if (!currency) currency = items.find((x) => x.kind === "currency")?.id ?? "";
+  if (currency) {
+    const it = itemById.get(currency)!;
+    if (it.kind !== "currency") (it.kind = "currency"), (it.ref = ""), (it.n = it.n || 1);
+  }
+  const hasShop = npcs.some((x) => x.shop.length);
+  if (hasShop && !currency) {
+    currency = addItem("coin", "Coin", "currency", "", "small shiny gold coin");
+    itemById.get(currency)!.n = 1;
+    fix("a shop exists but no currency did; added coins");
+  }
+  if (currency && !enemies.some((e) => e.drops.some((d) => d.item === currency)) && enemies.length) {
+    for (const e of enemies.slice(0, 3)) if (e.drops.length < 3) e.drops.push({ item: currency, chance: 0.5 });
+    fix(`currency ${currency} had no source; common enemies now drop it`);
+  }
+  let xp = bool(rprog.xp) || a.axes.progression === "upgrades_xp" || a.axes.genre === "survivor";
+  let draft = uniq(arr(rprog.draft).map((x) => t.upgrade.resolve(x)).filter(Boolean));
+  if (xp && !draft.length) draft = upgrades.map((u) => u.id);
+  if (xp && draft.length < 3) {
+    for (const [stat, name, desc] of [["damage", "Sharper Edge", "Deal more damage."], ["move_speed", "Fleet Foot", "Move faster."], ["max_hp", "Hardy Heart", "More maximum health."], ["attack_speed", "Quick Hands", "Attack more often."]] as const) {
+      if (draft.length >= 4) break;
+      if (upgrades.some((u) => u.stat === stat)) continue;
+      const id = t.upgrade.add(stat, name);
+      upgrades.push({ id, name, desc, stat, amount: 15, maxStacks: 5 });
+      draft.push(id);
+    }
+    fix("xp progression needs at least three upgrades to draft; added defaults");
+  }
+  if (!xp) draft = [];
+  xp = xp && draft.length > 0;
+
+  /* -------------------------------------------- 3. structural guarantees */
+
+  // Bosses: placed in exactly one region each; boss regions carry a boss beat.
+  const placed = new Set(regions.map((r) => r.boss).filter(Boolean));
+  for (const b of bosses) {
+    if (placed.has(b.id)) continue;
+    const bb = briefBosses.find((x) => slug(x.name) === slug(b.name));
+    const wanted = t.region.resolve(bb?.region);
+    const host = (wanted && !regionById.get(wanted)!.boss ? regionById.get(wanted) : undefined) ?? [...regions].reverse().find((r) => !r.boss);
+    if (host) {
+      host.boss = b.id;
+      placed.add(b.id);
+      fix(`boss ${b.id} had no arena; placed in ${host.id}`);
+    }
+  }
+  for (let i = bosses.length - 1; i >= 0; i--) {
+    if (!placed.has(bosses[i]!.id)) {
+      fix(`boss ${bosses[i]!.id} could not be placed (more bosses than regions); dropped`);
+      bosses.splice(i, 1);
+    }
+  }
+  const bossIdsLive = new Set(bosses.map((b) => b.id));
+  for (const r of regions) {
+    if (r.boss && !bossIdsLive.has(r.boss)) r.boss = "";
+    const hasBeat = r.beats.some((b) => b.beat === "boss");
+    if (r.boss && !hasBeat) {
+      const exitAt = r.beats.findIndex((b) => b.beat === "exit");
+      r.beats.splice(exitAt >= 0 ? exitAt : r.beats.length, 0, { beat: "boss", ref: r.boss });
+    }
+    if (!r.boss && hasBeat) {
+      r.beats = r.beats.map((b): Region["beats"][number] => (b.beat === "boss" ? { beat: enemies.length ? "miniboss" : "rest", ref: "" } : b));
+      fix(`region ${r.id}: boss beat without a boss became a miniboss`);
+    }
+    for (const b of r.beats) if (b.beat === "boss") b.ref = r.boss;
+  }
+
+  // NPCs appear in their region's beats.
+  for (const npc of npcs) {
+    const r = regionById.get(npc.region)!;
+    if (r.beats.some((b) => (b.beat === "npc" || b.beat === "shop") && b.ref === npc.id)) continue;
+    const at = Math.min(r.beats.findIndex((b) => b.beat === "intro") + 1, r.beats.length);
+    r.beats.splice(at, 0, { beat: npc.shop.length ? "shop" : "npc", ref: npc.id });
+  }
+  // Shop beats name a shopkeeper in this region, or fall back to a plain NPC beat.
+  for (const r of regions) {
+    for (const b of r.beats) {
+      if (b.beat !== "shop") continue;
+      const keeper = npcs.find((x) => x.id === b.ref && x.shop.length) ?? npcs.find((x) => x.region === r.id && x.shop.length);
+      if (keeper) b.ref = keeper.id;
+      else b.beat = b.ref ? "npc" : "rest";
+    }
+  }
+
+  // Enemy mixes: regions with combat beats get enemies; town layouts get none.
+  const order = regionOrder({ regions, start });
+  const briefEnemies = list(brief.enemies);
+  for (const r of regions) {
+    if (r.layout === "top_town") {
+      r.enemies = [];
+      continue;
+    }
+    const needs = r.beats.some((b) => COMBAT_BEATS.has(b.beat)) || r.layout.endsWith("arena") || r.layout === "top_chambers" || r.layout === "top_dungeon";
+    if (!needs || r.enemies.length || !enemies.length) continue;
+    const named = briefEnemies.filter((e) => t.region.resolve(e.region) === r.id).map((e) => t.enemy.resolve(e.name)).filter(Boolean);
+    const target = clamp(Math.round(r.difficulty / 2), 1, 5);
+    const byTier = [...enemies].sort((x, y) => Math.abs(x.toughness - target) - Math.abs(y.toughness - target)).map((e) => e.id);
+    const pick = uniq([...named, ...byTier]).slice(0, 3);
+    r.enemies = pick.map((id, j) => ({ enemy: id, weight: j === 0 ? 3 : 1.5 }));
+    fix(`region ${r.id}: no enemy mix arrived; chose ${pick.join(", ")} by tier`);
+  }
+  // Every enemy appears somewhere (or is a minion / spawned by a rule), else it is dead weight.
+  const usedEnemy = new Set<string>();
+  for (const r of regions) for (const m of r.enemies) usedEnemy.add(m.enemy);
+  for (const e of enemies) if (e.minion) usedEnemy.add(e.minion);
+  for (const b of bosses) for (const p of b.phases) for (const at of p.attacks) if (at.minion) usedEnemy.add(at.minion);
+  for (const r of rules) for (const ac of r.do) if (ac.do === "spawn_enemy") usedEnemy.add(ac.ref);
+  for (const e of enemies) {
+    if (usedEnemy.has(e.id)) continue;
+    const target = order.map((id) => regionById.get(id)!).find((r) => r.layout !== "top_town" && r.enemies.length < 6 && Math.abs(r.difficulty / 2 - e.toughness) <= 1.5) ?? order.map((id) => regionById.get(id)!).find((r) => r.layout !== "top_town" && r.enemies.length < 6);
+    if (target) target.enemies.push({ enemy: e.id, weight: 1 });
+  }
+
+  // Waves beats need wave settings.
+  for (const r of regions) {
+    if (r.beats.some((b) => b.beat === "waves") && !r.waves) {
+      r.waves = { count: a.axes.length === "long" ? 10 : a.axes.length === "medium" ? 7 : 5, seconds: 30 };
+    }
+    if (r.waves && !r.beats.some((b) => b.beat === "waves")) {
+      const at = r.beats.findIndex((b) => b.beat === "boss" || b.beat === "exit");
+      r.beats.splice(at >= 0 ? at : r.beats.length, 0, { beat: "waves", ref: "" });
+    }
+  }
+
+  /* --------------------------------------------------------- win and lose */
+
+  const rwin = o(sk.win);
+  let winKind = (["quest", "boss", "flag", "survive"].includes(str(rwin.kind)) ? rwin.kind : "quest") as GameSpec["win"]["kind"];
+  let winRef = "";
+  let winN = 0;
+  const lastBoss = () => [...order].reverse().map((id) => regionById.get(id)!.boss).find(Boolean) ?? "";
+  if (winKind === "quest") {
+    winRef = t.quest.resolve(rwin.ref);
+    const mainQ = quests.find((q) => q.id === winRef) ?? quests.find((q) => q.main);
+    if (mainQ) winRef = mainQ.id;
+    else if (bosses.length) (winKind = "boss"), (winRef = lastBoss()), fix("win: no main quest; won by defeating the final boss");
+    else {
+      const last = regionById.get(order[order.length - 1]!)!;
+      const id = t.quest.add("journey", "The Journey");
+      quests.unshift({ id, title: "The Journey", desc: "", main: true, auto: true, stages: [{ text: clip(`Reach ${last.name}`, 80), objective: { type: "reach", ref: last.id, to: "", n: 1 }, then: [] }], rewards: [], next: "" });
+      winRef = id;
+      fix("win: no quest or boss; added a main quest to reach the last region");
+    }
+  }
+  if (winKind === "boss") {
+    winRef = t.boss.resolve(rwin.ref) || winRef || lastBoss();
+    if (!winRef || !bossIdsLive.has(winRef)) {
+      winKind = "survive";
+      fix("win: boss missing; switched to survival");
+    }
+  }
+  if (winKind === "flag") {
+    winRef = slug(rwin.ref, "");
+    if (!winRef || !ctx.flagsSet.has(winRef)) {
+      const mainQ = quests.find((q) => q.main);
+      if (mainQ) (winKind = "quest"), (winRef = mainQ.id);
+      else if (bosses.length) (winKind = "boss"), (winRef = lastBoss());
+      else winKind = "survive";
+      fix(`win: flag "${str(rwin.ref)}" is never set; switched to ${winKind}`);
+    }
+  }
+  if (winKind === "survive") {
+    winRef = "";
+    winN = clamp(num(rwin.n, 0) || (a.axes.length === "long" ? 600 : a.axes.length === "medium" ? 420 : 300), 30, 3600);
+  }
+  const mainQuest = winKind === "quest" ? quests.find((q) => q.id === winRef) : undefined;
+  if (mainQuest) {
+    mainQuest.main = true;
+    // The final boss must stand between the player and the win: if the main quest never asks for it, it does now.
+    const finalBoss = lastBoss();
+    const chain = [mainQuest, ...quests.filter((q) => q.main && q !== mainQuest)];
+    if (finalBoss && !chain.some((q) => q.stages.some((st) => st.objective.type === "defeat" && st.objective.ref === finalBoss))) {
+      const b = bosses.find((x) => x.id === finalBoss)!;
+      const stage = { text: clip(`Defeat ${b.name}`, 80), objective: { type: "defeat" as const, ref: finalBoss, to: "", n: 1 }, then: [] };
+      if (mainQuest.stages.length >= 8) mainQuest.stages[7] = stage;
+      else mainQuest.stages.push(stage);
+      fix(`main quest ${mainQuest.id} never asked for the final boss ${finalBoss}; added a stage`);
+    }
+  }
+
+  // Quests must be startable: auto, chained, or started by an action somewhere.
+  const started = new Set<string>();
+  const scanStarts = (acts: { do: string; ref: string }[]) => acts.forEach((x) => x.do === "start_quest" && started.add(x.ref));
+  for (const q of quests) (q.next && started.add(q.next), scanStarts(q.rewards), q.stages.forEach((s) => scanStarts(s.then)));
+  for (const d of dialogues) for (const nd of d.nodes) (scanStarts(nd.do), nd.choices.forEach((c) => scanStarts(c.do)));
+  for (const r of rules) scanStarts(r.do);
+  for (const q of quests) {
+    if (!q.auto && !started.has(q.id)) {
+      q.auto = true;
+      fix(`quest ${q.id} was never started; made it start automatically`);
+    }
+  }
+
+  /* ----------------------------------------------------- lock and key */
+
+  const draftSpec = (): GameSpec =>
+    ({ regions, start, player, items, objects, npcs, dialogues, quests, rules, bosses, enemies } as unknown as GameSpec);
+  const laterAbilities = arr(bp.laterAbilities).map((x) => abilityFor(view, x)).filter(Boolean);
+  for (let pass = 0; pass < 12; pass++) {
+    const s = solve(draftSpec());
+    const lock = s.locked[0] ?? s.lockedObjects.map((x) => ({ from: x.region, to: x.id, gate: x.gate }))[0];
+    if (!lock) break;
+    const src = regionById.get(lock.from)!;
+    const g = lock.gate;
+    const place = (item: string) => {
+      const at = src.beats.findIndex((b) => b.beat === "key_door" || b.beat === "exit" || b.beat === "boss");
+      src.beats.splice(at >= 0 ? at : src.beats.length, 0, { beat: "treasure", ref: item });
+      fix(`lock and key: ${lock.from} -> ${lock.to} needs ${g.kind} "${g.ref}"; placed it as treasure in ${lock.from}`);
+    };
+    if (g.kind === "key" || g.kind === "items") {
+      place(g.ref);
+    } else if (g.kind === "ability") {
+      const relic = items.find((x) => x.kind === "ability" && x.ref === g.ref);
+      if (relic) place(relic.id);
+      else if (laterAbilities.includes(g.ref) || pass < 6) {
+        const name = `${ABILITY_ITEM_NAMES[g.ref] ?? titleCase(g.ref)}`;
+        place(addItem(`${g.ref}_relic`, name, "ability", g.ref, `${name.toLowerCase()}, glowing relic`));
+      } else dropGate(lock, regions, objects, fix);
+    } else {
+      dropGate(lock, regions, objects, fix);
+    }
+  }
+
+  /* -------------------------------------------------- 4. beats final pass */
+
+  // Ability items are taught right after they are found.
+  for (const r of regions) {
+    for (let i = 0; i < r.beats.length; i++) {
+      const b = r.beats[i]!;
+      const it = b.beat === "treasure" ? itemById.get(b.ref) : undefined;
+      if (it?.kind !== "ability") continue;
+      const prevTeach = r.beats.findIndex((x, j) => j < i && x.beat === "teach" && x.ref === it.ref);
+      if (prevTeach >= 0) (r.beats.splice(prevTeach, 1), i--);
+      if (!r.beats.some((x, j) => j > i && x.beat === "teach" && x.ref === it.ref)) r.beats.splice(i + 1, 0, { beat: "teach", ref: it.ref });
+    }
+  }
+
+  for (const r of regions) {
+    if (!r.beats.length || r.beats[0]!.beat !== "intro") r.beats.unshift({ beat: "intro", ref: "" });
+    if (r.connections.some((c) => order.indexOf(c.to) > order.indexOf(r.id)) && !r.beats.some((b) => b.beat === "exit")) r.beats.push({ beat: "exit", ref: "" });
+    if (r.beats.length > MAX_BEATS) r.beats = trimBeats(r.beats);
+  }
+
+  /* --------------------------------------------------------- checklist */
+
+  const checklist: ChecklistItem[] = [];
+  const usedCheck = new Set<string>();
+  for (const c of list(brief.checklist).slice(0, 16)) {
+    const item = normCheck(c, ctx, bosses);
+    if (!item) continue;
+    const id = uniqueSlug(slug(`c_${item.check}_${item.ref || item.n || checklist.length}`), usedCheck);
+    checklist.push({ ...item, id });
+  }
+
+  /* --------------------------------------------------------------- text */
+
+  for (const d of list(tab.items)) {
+    const it = itemById.get(t.item.resolve(d.id));
+    if (it && !it.desc) it.desc = clip(d.desc, 140);
+  }
+  const look: Look = normLook(o(tab.look), a.axes);
+  const title = clip(brief.title || "Untitled Adventure", 60);
+  const spec = {
+    version: 1,
+    meta: {
+      title,
+      tagline: clip(tab.tagline || brief.tagline || "", 120),
+      synopsis: clip(tab.synopsis || [brief.fantasy, brief.loop].filter(Boolean).join(" ") || title, 400),
+      seed: Math.max(0, Math.floor(num(a.seed, 1))),
+      view,
+      render: "2d",
+      tone: clip(brief.tone || a.axes.tone, 80),
+      minutes: clamp(num(brief.minutes, 0) || (a.axes.length === "long" ? 25 : a.axes.length === "medium" ? 15 : 8), 2, 60),
+      difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"],
+    },
+    brief: {
+      loop: clip(brief.loop || "Explore, fight and grow stronger.", 300),
+      fantasy: clip(brief.fantasy || "", 200),
+      twist: clip(brief.twist || "", 200),
+      checklist,
+    },
+    look,
+    player,
+    weapons,
+    enemies,
+    bosses,
+    npcs,
+    items,
+    upgrades,
+    objects,
+    regions,
+    start,
+    quests,
+    dialogues,
+    rules,
+    behaviors,
+    progression: { currency, xp, draft },
+    win: { kind: winKind, ref: winRef, n: winN, text: winText || clip(`${title}: complete.`, 240) },
+    lose: { death: o(sk.lose).death === "permadeath" ? "permadeath" : "respawn", timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
+    text: {
+      intro: arr(tab.intro).map((x) => clip(x, 200)).filter(Boolean).slice(0, 4),
+      hints: list(tab.hints).map((h) => ({ about: slug(h.about, "move"), text: clip(h.text, 120) })).filter((h) => h.text).slice(0, 8),
+    },
+  };
+  pruneDangling(spec as unknown as GameSpec, fix);
+  return { spec: parseSpec(spec), repairs: ctx.repairs };
+}
+
+/* =================================================================== helpers */
+
+const ABILITY_ITEM_NAMES: Record<string, string> = {
+  double_jump: "Feather Charm", dash: "Dash Boots", wall_jump: "Climbing Claws", glide: "Glider Cloak",
+  ground_pound: "Anvil Ring", stomp: "Heavy Boots", sprint: "Swift Sandals", swim: "Tide Charm",
+  shield_block: "Old Shield", magnet: "Lodestone", light: "Lantern",
+};
+
+function dropGate(lock: { from: string; to: string; gate: { kind: string; ref: string } }, regions: Region[], objects: WorldObject[], fix: (m: string) => void) {
+  const r = regions.find((x) => x.id === lock.from);
+  const c = r?.connections.find((x) => x.to === lock.to);
+  if (c) delete c.gate;
+  const ob = objects.find((x) => x.id === lock.to);
+  if (ob) delete ob.gate;
+  fix(`lock and key: ${lock.from} -> ${lock.to} could never open (${lock.gate.kind} "${lock.gate.ref}"); gate removed`);
+}
+
+/** Skeleton table, or one derived from the brief when the skeleton part that writes it failed. */
+function orBrief(fromSkeleton: Rec[], fromBrief: Rec[], map: (x: Rec, i: number) => Rec): Rec[] {
+  return fromSkeleton.length ? fromSkeleton : fromBrief.map(map);
+}
+
+function dedupeBy<T>(xs: T[], key: (x: T) => string): T[] {
+  const seen = new Set<string>();
+  return xs.filter((x) => (seen.has(key(x)) ? false : (seen.add(key(x)), true)));
+}
+
+function defaultStageText(o: { type: string; ref: string }, ctx: Ctx): string {
+  const nm = (kind: "region" | "npc" | "item" | "boss" | "enemy" | "object" | "landmark") => ctx.t[kind].name(o.ref) || titleCase(o.ref);
+  switch (o.type) {
+    case "reach": return `Reach ${ctx.t.region.has(o.ref) ? nm("region") : nm("landmark")}`;
+    case "talk": return `Talk to ${nm("npc")}`;
+    case "collect": return `Find ${nm("item")}`;
+    case "deliver": return `Deliver ${nm("item")}`;
+    case "defeat": return `Defeat ${ctx.t.boss.has(o.ref) ? nm("boss") : nm("enemy")}`;
+    case "activate": return `Use ${nm("object")}`;
+    case "clear": return `Clear ${nm("region")}`;
+    case "survive": return "Survive";
+    default: return "Press on";
+  }
+}
+
+function normBeats(raw: Rec[], region: Region, ctx: Ctx, landmarkIds: string[]): Region["beats"] {
+  const { t } = ctx;
+  const out: Region["beats"] = [];
+  for (const b of raw) {
+    const beat = beatFor(ctx.view, b.beat);
+    if (!beat) continue;
+    let ref = "";
+    switch (beat) {
+      case "teach":
+        ref = resolveRef("ability", b.ref, ctx);
+        break;
+      case "npc":
+      case "shop":
+        ref = t.npc.resolve(b.ref);
+        if (beat === "npc" && !ref) continue;
+        break;
+      case "landmark":
+        ref = t.landmark.resolve(b.ref, landmarkIds);
+        if (!ref && b.ref) {
+          ref = t.landmark.add(b.ref, titleCase(slug(b.ref)));
+          landmarkIds.push(ref);
+          region.landmarks.push({ id: ref, name: clip(titleCase(slug(b.ref)), 40), tags: clip(str(b.ref).replace(/_/g, " "), 120) });
+        }
+        if (!ref) continue;
+        break;
+      case "treasure":
+      case "secret":
+        ref = t.item.resolve(b.ref);
+        break;
+      case "key_door":
+        ref = t.object.resolve(b.ref);
+        break;
+      case "miniboss":
+        ref = t.enemy.resolve(b.ref);
+        break;
+      case "boss":
+        ref = t.boss.resolve(b.ref);
+        if (ref && !region.boss) region.boss = ref;
+        break;
+    }
+    out.push({ beat: beat as Region["beats"][number]["beat"], ref });
+  }
+  if (!out.length) {
+    const defaults: string[] =
+      region.layout === "top_town" ? ["intro", "rest", "exit"]
+      : region.layout.endsWith("arena") ? ["intro", "waves"]
+      : ctx.view === "side" ? ["intro", "platforming", "gauntlet", "rest", "hazards", "treasure", "exit"]
+      : ["intro", "combat_room", "puzzle", "rest", "treasure", "combat_room", "exit"];
+    for (const beat of defaults) out.push({ beat: beat as Region["beats"][number]["beat"], ref: "" });
+    ctx.repairs.push(`region ${region.id}: no usable beats; used defaults for ${region.layout}`);
+  }
+  return out;
+}
+
+/** Keep structural beats; drop surplus generic ones from the end until within the limit. */
+function trimBeats(beats: Region["beats"]): Region["beats"] {
+  const keep = new Set(["intro", "boss", "key_door", "npc", "shop", "exit", "teach", "landmark", "waves"]);
+  const out = [...beats];
+  for (let i = out.length - 1; i >= 0 && out.length > MAX_BEATS; i--) {
+    const b = out[i]!;
+    if (!keep.has(b.beat) && !(b.beat === "treasure" && b.ref)) out.splice(i, 1);
+  }
+  return out.slice(0, MAX_BEATS);
+}
+
+function normPhases(raw: Rec[], ctx: Ctx, fallbackMinion: string): Boss["phases"] {
+  const phases = raw
+    .map((p) => {
+      const attacks: BossAttack[] = [];
+      for (const at of list(p.attacks).slice(0, 8)) {
+        const pattern = vocab(BOSS_PATTERNS, at.pattern, "fan");
+        if (!isIn(BOSS_PATTERNS, str(at.pattern))) continue;
+        let minion = "";
+        if (pattern === "summon" || pattern === "shield_phase") {
+          minion = ctx.t.enemy.resolve(at.minion) || fallbackMinion;
+          if (!minion) continue;
+        }
+        attacks.push({ pattern, power: tier(at.power), speed: tier(at.speed), element: elementFor(at.element), minion });
+        if (attacks.length >= 6) break;
+      }
+      return { untilHpPct: num(p.untilHpPct, 0), attacks, bark: clip(p.bark, 120) };
+    })
+    .filter((p) => p.attacks.length)
+    .slice(0, 4);
+  if (!phases.length) return [];
+  phases.sort((x, y) => y.untilHpPct - x.untilHpPct);
+  const k = phases.length;
+  let prev = 100;
+  phases.forEach((p, i) => {
+    if (i === k - 1) return void (p.untilHpPct = 0);
+    // Leave room below for the remaining phases to stay strictly decreasing.
+    const minV = k - 1 - i;
+    let v = Math.round(p.untilHpPct > 0 && p.untilHpPct < 1 ? p.untilHpPct * 100 : p.untilHpPct);
+    if (!(v < prev && v >= minV && v <= 99)) v = Math.round(100 - (100 / k) * (i + 1));
+    if (!(v < prev && v >= minV)) v = Math.max(minV, Math.floor((prev * (k - 1 - i)) / (k - i)));
+    p.untilHpPct = v;
+    prev = v;
+  });
+  // A phase that repeats the previous one's patterns learns one new, telegraphed move, so every phase change is felt.
+  const ESCALATE: BossAttack["pattern"][] = ["leap", "ring", "dash_combo", "rain", "spikes", "aimed_burst", "slam", "fan"];
+  for (let i = 1; i < phases.length; i++) {
+    const prev = new Set(phases[i - 1]!.attacks.map((x) => x.pattern));
+    const cur = phases[i]!.attacks;
+    if (cur.every((x) => prev.has(x.pattern)) && cur.length < 6) {
+      const used = new Set(phases.flatMap((p) => p.attacks.map((x) => x.pattern)));
+      const pattern = ESCALATE.find((x) => !used.has(x)) ?? ESCALATE.find((x) => !prev.has(x))!;
+      cur.push({ pattern, power: Math.min(5, 2 + i), speed: Math.min(5, 2 + i), element: "none", minion: "" });
+      ctx.repairs.push(`boss phase ${i + 1} repeated the previous phase; added ${pattern}`);
+    }
+  }
+  // Every phase keeps at least one real attack (enrage alone cannot hurt anyone).
+  for (const p of phases) if (p.attacks.every((x) => x.pattern === "enrage" || x.pattern === "shield_phase")) p.attacks.push({ pattern: "fan", power: 2, speed: 2, element: "none", minion: "" });
+  return phases;
+}
+
+function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue | null {
+  const rawNodes = list(d.nodes).slice(0, 40);
+  const ids: string[] = [];
+  const alias = new Map<string, string>();
+  for (const nd of rawNodes) {
+    const nid = uniqueSlug(slug(nd.id, `n${ids.length + 1}`), new Set([...ids, "end"]));
+    ids.push(nid);
+    if (!alias.has(str(nd.id))) alias.set(str(nd.id), nid);
+    if (!alias.has(slug(nd.id, ""))) alias.set(slug(nd.id, ""), nid);
+  }
+  if (!ids.length) return null;
+  const target = (x: unknown): string => {
+    const s = str(x).trim();
+    if (!s || slug(s, "") === "end") return "end";
+    return alias.get(s) ?? alias.get(slug(s, "")) ?? "end";
+  };
+  const owner = ctx.t.npc.resolve(d.npc);
+  const nodes: DialogueNode[] = rawNodes.map((nd, i) => {
+    const whoRaw = str(nd.who).toLowerCase();
+    const who = whoRaw === "player" || whoRaw === "narrator" ? whoRaw : ctx.t.npc.resolve(nd.who) || owner || "narrator";
+    const choices = list(nd.choices)
+      .map((c) => ({ text: clip(c.text, 80), next: target(c.next), if: normConds(c.if, ctx), do: normActions(c.do, ctx, 6, { winText }) }))
+      .filter((c) => c.text)
+      .slice(0, 4);
+    // Choices hidden by conditions must leave at least one always-available option.
+    if (choices.length && choices.every((c) => c.if.length)) choices[0]!.if = [];
+    return {
+      id: ids[i]!, who, text: clip(nd.text || "...", 280), emote: (EMOTES as readonly string[]).includes(str(nd.emote)) ? (nd.emote as DialogueNode["emote"]) : "neutral",
+      next: choices.length ? "end" : target(nd.next === ids[i] ? "end" : nd.next), choices, do: normActions(nd.do, ctx, 6, { winText }),
+    };
+  });
+  for (const nd of nodes) for (const c of nd.choices) if (c.do.length === 0 && c.next === nd.id) c.next = "end";
+  const starts = list(d.starts)
+    .map((s) => ({ node: alias.get(str(s.node)) ?? alias.get(slug(s.node, "")) ?? "", if: normConds(s.if, ctx) }))
+    .filter((s) => s.node);
+  if (!starts.length || starts[starts.length - 1]!.if.length) starts.push({ node: starts.find((s) => !s.if.length)?.node ?? ids[0]!, if: [] });
+  // Entries after the first unconditional one can never be chosen.
+  const firstOpen = starts.findIndex((s) => !s.if.length);
+  const kept = starts.slice(0, firstOpen + 1).slice(0, 5);
+  // A first-meeting node nothing starts at: open with it until the player has heard it once.
+  const reach = new Set(kept.map((s) => s.node));
+  for (const q = [...reach]; q.length; ) {
+    const n = nodes.find((x) => x.id === q.shift());
+    for (const nx of [n?.next, ...(n?.choices.map((c) => c.next) ?? [])]) if (nx && nx !== "end" && !reach.has(nx)) (reach.add(nx), q.push(nx));
+  }
+  if (!reach.has(nodes[0]!.id)) {
+    const flag = slug(`met_${id}`);
+    kept.splice(kept.length - 1, 0, { node: nodes[0]!.id, if: [{ test: "flag", ref: flag, op: "not", n: 0 }] });
+    nodes[0]!.do.push({ do: "set_flag", ref: flag, n: 0, at: "", text: "" });
+    ctx.flagsSet.add(flag);
+    ctx.repairs.push(`dialogue ${id}: first-meeting node ${nodes[0]!.id} was unreachable; it now opens the first conversation`);
+  }
+  return { id, starts: kept, nodes };
+}
+
+function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> | null {
+  const check = (CHECK_KINDS as readonly string[]).includes(str(c.check)) ? (c.check as ChecklistItem["check"]) : "manual";
+  const text = clip(c.text, 160);
+  if (!text) return null;
+  let ref = "";
+  let n = Math.max(0, Math.round(num(c.n, 0)));
+  const manual = () => ({ text, check: "manual" as const, ref: "", n: 0 });
+  switch (check) {
+    case "has_ability":
+      ref = resolveRef("ability", c.ref, ctx);
+      if (!ref) return manual();
+      break;
+    case "boss_min_phases":
+      ref = ctx.t.boss.resolve(c.ref) || bosses[bosses.length - 1]?.id || "";
+      if (!ref) return manual();
+      n = clamp(n || 2, 1, 4);
+      break;
+    case "has_objective":
+      ref = vocab(OBJECTIVES, c.ref, "talk");
+      n = Math.max(1, n);
+      break;
+    case "uses_archetype":
+      ref = vocab(ENEMY_ARCHETYPES, c.ref, "chaser");
+      if (ref !== slug(c.ref, "")) return manual();
+      break;
+    case "uses_layout":
+      ref = layoutFor(ctx.view, c.ref, "");
+      if (!ref || !isIn(LAYOUTS, ref, ctx.view)) return manual();
+      break;
+    case "uses_weapon_kind":
+      ref = vocab(WEAPON_KINDS, c.ref, "melee_swing");
+      if (ref !== slug(c.ref, "")) return manual();
+      break;
+    case "has_item_kind":
+      ref = vocab(ITEM_KINDS, c.ref, "key");
+      if (ref !== slug(c.ref, "")) return manual();
+      break;
+    case "min_regions":
+    case "min_enemies":
+    case "min_npcs":
+    case "min_quests":
+    case "min_dialogue_nodes":
+      n = Math.max(1, n);
+      break;
+    default:
+      break;
+  }
+  return { text, check, ref, n };
+}
+
+function normLook(x: Rec, axes: Axes): Look {
+  const d = defaultLook(axes.tone, axes.genre);
+  const m = o(x.music);
+  return {
+    treatment: vocab(TREATMENTS, x.treatment, d.treatment),
+    uiTheme: vocab(UI_THEMES, x.uiTheme, d.uiTheme),
+    sfxKit: vocab(SFX_KITS, x.sfxKit, d.sfxKit),
+    health: x.health === "bar" || x.health === "hearts" ? x.health : d.health,
+    music: {
+      title: vocab(MUSIC_MOODS, m.title, d.music.title),
+      explore: vocab(MUSIC_MOODS, m.explore, d.music.explore),
+      combat: vocab(MUSIC_MOODS, m.combat, d.music.combat),
+      boss: vocab(MUSIC_MOODS, m.boss, d.music.boss),
+    },
+  };
+}
+
+// Re-exported for tests.
+export { hash as _hash, ABILITIES as _ABILITIES, BEATS as _BEATS, ELEMENTS as _ELEMENTS };

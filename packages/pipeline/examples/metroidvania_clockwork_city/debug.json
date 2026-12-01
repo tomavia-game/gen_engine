@@ -1,0 +1,1880 @@
+{
+  "timings": {
+    "brief": 56847,
+    "tables": 4559,
+    "brief_extras": 13723,
+    "encounters": 17522,
+    "skeleton_regions": 26415,
+    "titlecard": 27577,
+    "skeleton_logic": 27895,
+    "skeleton_cast": 29201,
+    "skeleton": 29201,
+    "sprites": 49584,
+    "narrative": 28165,
+    "verify": 3
+  },
+  "notes": [
+    "verified with static checks only (@gen/verify not available)",
+    "visual check skipped: no screenshots"
+  ],
+  "sections": {
+    "brief": {
+      "title": "The Borrowed Tide",
+      "tagline": "Someone stopped the clock between the last ferry and the first bell.",
+      "tone": "Painted blue streets lie under glassy water; amber clock faces still light the upstairs rooms.",
+      "minutes": 30,
+      "difficulty": "standard",
+      "fantasy": "You're the ferry clock's apprentice, winding the sea up and down until people can visit each other again.",
+      "loop": "Read a waterline, turn a wheel, and follow the exposed street until a familiar window becomes a way home.",
+      "twist": "Each street has two addresses: a doorstep at ebb and an upstairs landing at flood.",
+      "twistMechanics": "Paired switches set opposite tide flags; rules open matching doors onto dry patrol routes or sheltered water passages requiring swim.",
+      "player": {
+        "name": "Fen",
+        "concept": "A ferry apprentice small enough to climb inside the clock that once printed every passenger's ticket.",
+        "lookTags": "Small river vole, indigo oilskins, saffron scarf, brass winding key held across both paws.",
+        "startAbilities": [],
+        "laterAbilities": [
+          "swim",
+          "dash"
+        ]
+      },
+      "weapons": [
+        {
+          "name": "Winding Key",
+          "kind": "melee_swing",
+          "role": "primary"
+        }
+      ],
+      "items": [
+        {
+          "name": "Cork Coat",
+          "kind": "ability",
+          "purpose": "Grants swim through flooded windows."
+        },
+        {
+          "name": "Spring Heels",
+          "kind": "ability",
+          "purpose": "Grant dash across gaps and through volleys."
+        },
+        {
+          "name": "Punch Key",
+          "kind": "key",
+          "purpose": "Unlocks the ferry clock's inspection hatch."
+        },
+        {
+          "name": "Return Stub",
+          "kind": "quest",
+          "purpose": "Lets Otta read her sister's destination."
+        },
+        {
+          "name": "Fare Tiles",
+          "kind": "collectible",
+          "purpose": "Preserve old stop names in backtracking nooks."
+        }
+      ],
+      "cast": [
+        {
+          "name": "Otta",
+          "role": "mentor",
+          "concept": "The ticket clerk keeps a lamp for her sister, whose last fare she never entered.",
+          "region": "Fare Square"
+        },
+        {
+          "name": "Pell",
+          "role": "key keeper",
+          "concept": "A retired punchmaker wants visitors upstairs; he quietly moved the stop sign to his kitchen window.",
+          "region": "Window Row"
+        }
+      ],
+      "regions": [
+        {
+          "name": "Fare Square",
+          "biome": "city",
+          "layout": "side_hub",
+          "difficulty": 1,
+          "purpose": "Drain the kiosk for the coat, then flood its empty stairwell and swim out through the ticket window.",
+          "gateIn": "",
+          "landmarks": [
+            "Ticket Window",
+            "Twin Wheels",
+            "Broken Gangway"
+          ]
+        },
+        {
+          "name": "Bobbin Works",
+          "biome": "factory",
+          "layout": "side_hub",
+          "difficulty": 4,
+          "purpose": "Alternate dry service walks and submerged bobbin cases before facing the machine that still winds the ferries.",
+          "gateIn": "swim",
+          "landmarks": [
+            "Thread Bath",
+            "Winding Drum"
+          ]
+        },
+        {
+          "name": "Window Row",
+          "biome": "village",
+          "layout": "side_hub",
+          "difficulty": 2,
+          "purpose": "Rest beside Pell's stove and swim the attic shortcut back to Otta with a remarkably legible ticket.",
+          "gateIn": "dash across Broken Gangway",
+          "landmarks": [
+            "Kitchen Stop",
+            "Attic Cut"
+          ]
+        },
+        {
+          "name": "Minute House",
+          "biome": "ruins",
+          "layout": "side_hub",
+          "difficulty": 6,
+          "purpose": "Trace the clock's inspection loop and choose which waterline to fight from inside its luminous dial.",
+          "gateIn": "Punch Key",
+          "landmarks": [
+            "Inspection Hatch",
+            "Glass Dial"
+          ]
+        }
+      ],
+      "enemies": [
+        {
+          "name": "Fare Crab",
+          "archetype": "walker",
+          "concept": "A brass ticket punch walks the dry curb, leaving the upper passage entirely alone.",
+          "region": "Fare Square"
+        },
+        {
+          "name": "Spool Finch",
+          "archetype": "turret",
+          "concept": "A bolted tin bird ticks twice before firing along the service walk.",
+          "region": "Bobbin Works"
+        },
+        {
+          "name": "Thimble Flea",
+          "archetype": "hopper",
+          "concept": "A loose silver thimble hops after visitors beneath Pell's floorboards, well away from his stove.",
+          "region": "Window Row"
+        },
+        {
+          "name": "Dial Moth",
+          "archetype": "flyer",
+          "concept": "A paper timetable folds its wings and swoops when you linger on the inspection ladder.",
+          "region": "Minute House"
+        }
+      ],
+      "bosses": [
+        {
+          "name": "Takeup",
+          "title": "Keeper of Slack",
+          "concept": "A runaway spool guards the Spring Heels; swim beneath its charge and surface beside its stalled axle.",
+          "phases": [
+            "charge along the winding deck.",
+            "slam breaks the rhythm between charges."
+          ],
+          "region": "Bobbin Works"
+        },
+        {
+          "name": "Last Minute",
+          "title": "The Unpunched Hour",
+          "concept": "A jammed clock hand keeps stamping yesterday; opposing wheels offer a flooded bypass or a dry dash toward its hub.",
+          "phases": [
+            "sweep_melee leaves the hub exposed afterward.",
+            "wall crosses the dry approach before sweep_melee."
+          ],
+          "region": "Minute House"
+        }
+      ],
+      "progression": "Swim opens the works; dash home across a practice gap, then cross Broken Gangway for Pell's key.",
+      "beats": [
+        "A coat hangs behind the kiosk glass, just below the painted high-water mark.",
+        "A tile inside the works lists a stop nobody remembers.",
+        "Behind the drum, spring heels wait in a pair of apprentice-sized footprints.",
+        "Otta turns the recovered stub over: on the back, a drawing of Pell's stove.",
+        "The freed hand advances; two lamps across the square blink one minute apart."
+      ],
+      "choice": "Otta asks where to announce the first stop; her answer opens either the kiosk cellar or Pell's china cupboard.",
+      "checklist": [
+        {
+          "text": "Link four districts with return routes, including the attic shortcut from Pell’s stove to Fare Square.",
+          "check": "min_regions",
+          "ref": "",
+          "n": 4
+        },
+        {
+          "text": "Turn the Twin Wheels to trade crab-patrolled doorsteps at ebb for sheltered upstairs windows at flood.",
+          "check": "manual",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "text": "Drain the kiosk for the Cork Coat, then flood the stairwell and swim through the ticket window.",
+          "check": "has_ability",
+          "ref": "swim",
+          "n": 0
+        },
+        {
+          "text": "Beat Takeup for the Spring Heels, practice the dash, then cross the Broken Gangway to Window Row.",
+          "check": "has_ability",
+          "ref": "dash",
+          "n": 0
+        },
+        {
+          "text": "Hide Fare Tiles in revisited nooks so forgotten stop names surface one at a time.",
+          "check": "has_item_kind",
+          "ref": "collectible",
+          "n": 0
+        },
+        {
+          "text": "Let Otta’s first-stop announcement open either the kiosk cellar or Pell’s china cupboard.",
+          "check": "has_choice",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "text": "Use Pell’s Punch Key to reach Last Minute, whose two phases allow a flooded bypass or a dry dash.",
+          "check": "boss_min_phases",
+          "ref": "Last Minute",
+          "n": 2
+        }
+      ],
+      "designNotes": [
+        "At ebb, take the doorstep; at flood, try the window.",
+        "Otta still keeps a lamp beside the ticket punch.",
+        "One fare tile names a stop nobody remembers."
+      ],
+      "titleCard": "Fen, a saffron-scarfed vole, leans into a brass tide wheel as amber clocklight ripples up the painted blue ticket window."
+    },
+    "skeleton": {
+      "player": {
+        "name": "Fen",
+        "lookTags": "Small river vole in indigo oilskins and a saffron scarf, holding a brass winding key across both paws",
+        "hp": 3,
+        "speed": 3,
+        "jump": 3,
+        "aim": "facing",
+        "abilities": [],
+        "primary": "winding_key",
+        "secondary": "",
+        "special": "",
+        "startItems": []
+      },
+      "weapons": [
+        {
+          "id": "winding_key",
+          "name": "Winding Key",
+          "kind": "melee_swing",
+          "damage": 3,
+          "speed": 4,
+          "range": 2,
+          "knockback": 2,
+          "element": "none",
+          "count": 1,
+          "spread": 0,
+          "pierce": 0,
+          "bounce": 0,
+          "homing": false,
+          "arc": false,
+          "lookTags": "Oversized brass clock key with an oval grip, sea-green patina, and a polished striking edge"
+        }
+      ],
+      "enemies": [
+        {
+          "id": "fare_crab",
+          "name": "Fare Crab",
+          "archetype": "walker",
+          "lookTags": "Low brass ticket punch on four stubby crab legs, with a faded blue fare plate",
+          "toughness": 1,
+          "speed": 2,
+          "power": 1,
+          "aggression": 1,
+          "element": "none",
+          "flying": false,
+          "minion": "",
+          "drops": []
+        },
+        {
+          "id": "spool_finch",
+          "name": "Spool Finch",
+          "archetype": "turret",
+          "lookTags": "Tin finch bolted to a rust-red bracket, with a narrow brass beak and two amber lamps",
+          "toughness": 2,
+          "speed": 1,
+          "power": 2,
+          "aggression": 2,
+          "element": "none",
+          "flying": false,
+          "minion": "",
+          "drops": []
+        },
+        {
+          "id": "thimble_flea",
+          "name": "Thimble Flea",
+          "archetype": "hopper",
+          "lookTags": "Dented silver thimble atop two curled spring legs, trailing a scrap of blue thread",
+          "toughness": 2,
+          "speed": 3,
+          "power": 2,
+          "aggression": 3,
+          "element": "none",
+          "flying": false,
+          "minion": "",
+          "drops": []
+        },
+        {
+          "id": "dial_moth",
+          "name": "Dial Moth",
+          "archetype": "flyer",
+          "lookTags": "Cream paper timetable folded into pointed wings around a slim brass pin",
+          "toughness": 3,
+          "speed": 3,
+          "power": 3,
+          "aggression": 3,
+          "element": "none",
+          "flying": true,
+          "minion": "",
+          "drops": []
+        }
+      ],
+      "bosses": [
+        {
+          "id": "takeup",
+          "name": "Takeup",
+          "title": "Keeper of Slack",
+          "lookTags": "Broad iron spool wrapped in indigo ferry rope, with chipped brass rims and a bright exposed axle",
+          "toughness": 3,
+          "movement": "patrol",
+          "flying": false,
+          "scale": 1.4
+        },
+        {
+          "id": "last_minute",
+          "name": "Last Minute",
+          "title": "The Unpunched Hour",
+          "lookTags": "Long black clock hand with a ticket-stamp tip, pinned to an amber hub on a cracked glass dial",
+          "toughness": 4,
+          "movement": "stationary",
+          "flying": false,
+          "scale": 1.8
+        }
+      ],
+      "npcs": [
+        {
+          "id": "otta",
+          "name": "Otta",
+          "role": "Mentor and ticket clerk",
+          "lookTags": "Older water shrew in a slate-blue clerk's vest, with wire spectacles and a small amber lamp",
+          "personality": "Practical and patient. Keeps her sister's fare line blank rather than guessing where she went.",
+          "voice": "Clipped instructions with a pause before anything personal. Calls Fen apprentice.",
+          "wants": "Read her sister's destination on the recovered stub, then decide where to announce the first stop with Fen.",
+          "region": "fare_square",
+          "at": "ticket_window",
+          "shop": []
+        },
+        {
+          "id": "pell",
+          "name": "Pell",
+          "role": "Retired punchmaker and key keeper",
+          "lookTags": "Round dormouse in a rust-red cardigan and brass finger guards, cradling a chipped blue cup",
+          "personality": "Dryly funny and quietly lonely. Moved the stop sign to his kitchen window rather than ask anyone to visit.",
+          "voice": "Short, sideways remarks. Calls Fen visitor before he learns their name.",
+          "wants": "Have someone come upstairs for a visit. He is ready to hand over the inspection key when Fen calls.",
+          "region": "window_row",
+          "at": "kitchen_stop",
+          "shop": []
+        }
+      ],
+      "items": [
+        {
+          "id": "cork_coat",
+          "name": "Cork Coat",
+          "kind": "ability",
+          "lookTags": "Blue canvas coat with pale cork floats stitched along the ribs and a brass frog clasp",
+          "ref": "swim",
+          "n": 0
+        },
+        {
+          "id": "spring_heels",
+          "name": "Spring Heels",
+          "kind": "ability",
+          "lookTags": "Pair of apprentice-sized brass heel caps with exposed blue steel springs",
+          "ref": "dash",
+          "n": 0
+        },
+        {
+          "id": "punch_key",
+          "name": "Punch Key",
+          "kind": "key",
+          "lookTags": "Flat brass hatch key shaped like a ticket, with three round holes and a square tooth",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "id": "return_stub",
+          "name": "Return Stub",
+          "kind": "quest",
+          "lookTags": "Water-creased cream ferry ticket with crisp blue lettering and a tiny stove drawn on the back",
+          "ref": "",
+          "n": 0
+        },
+        {
+          "id": "fare_tiles",
+          "name": "Fare Tiles",
+          "kind": "collectible",
+          "lookTags": "Palm-sized blue enamel station tiles with ivory stop names and chipped corners",
+          "ref": "",
+          "n": 0
+        }
+      ],
+      "upgrades": [],
+      "objects": [
+        {
+          "id": "ebb_wheel",
+          "type": "switch",
+          "name": "Ebb Wheel",
+          "lookTags": "Green brass wheel with a downward arrow and a chipped blue grip.",
+          "region": "fare_square",
+          "at": "twin_wheels",
+          "gate": {
+            "kind": "none",
+            "ref": "",
+            "n": 0
+          },
+          "item": "",
+          "flag": "tide_ebb",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "flood_wheel",
+          "type": "switch",
+          "name": "Flood Wheel",
+          "lookTags": "Blue enamel wheel with an upward arrow and a polished brass grip.",
+          "region": "fare_square",
+          "at": "twin_wheels",
+          "gate": {
+            "kind": "none",
+            "ref": "",
+            "n": 0
+          },
+          "item": "",
+          "flag": "tide_flood",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "coat_case",
+          "type": "chest",
+          "name": "Kiosk Case",
+          "lookTags": "Low glass cabinet with a painted high-water stripe and a cork coat inside.",
+          "region": "fare_square",
+          "at": "ticket_window",
+          "gate": {
+            "kind": "flag",
+            "ref": "tide_ebb",
+            "n": 1
+          },
+          "item": "cork_coat",
+          "flag": "",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "ticket_sluice",
+          "type": "door",
+          "name": "Ticket Sluice",
+          "lookTags": "Round brass ticket window with a sliding blue shutter and a submerged sill.",
+          "region": "fare_square",
+          "at": "ticket_window",
+          "gate": {
+            "kind": "flag",
+            "ref": "tide_flood",
+            "n": 1
+          },
+          "item": "",
+          "flag": "",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "service_shutter",
+          "type": "door",
+          "name": "Service Shutter",
+          "lookTags": "Riveted iron shutter above a dry curb marked with white ferry arrows.",
+          "region": "bobbin_works",
+          "at": "thread_bath",
+          "gate": {
+            "kind": "flag",
+            "ref": "tide_ebb",
+            "n": 1
+          },
+          "item": "",
+          "flag": "",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "heel_case",
+          "type": "chest",
+          "name": "Heel Case",
+          "lookTags": "Shallow brass drawer with two small footprints stamped into its lid.",
+          "region": "bobbin_works",
+          "at": "winding_drum",
+          "gate": {
+            "kind": "boss",
+            "ref": "takeup",
+            "n": 1
+          },
+          "item": "spring_heels",
+          "flag": "",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "stove_bench",
+          "type": "checkpoint",
+          "name": "Stove Bench",
+          "lookTags": "Low oak bench beside an amber stove, with a folded blue cushion.",
+          "region": "window_row",
+          "at": "kitchen_stop",
+          "gate": {
+            "kind": "none",
+            "ref": "",
+            "n": 0
+          },
+          "item": "",
+          "flag": "",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "attic_stub",
+          "type": "pickup",
+          "name": "Return Stub",
+          "lookTags": "Cream ticket with one clipped corner and a pencil sketch of a stove on the back.",
+          "region": "window_row",
+          "at": "attic_cut",
+          "gate": {
+            "kind": "none",
+            "ref": "",
+            "n": 0
+          },
+          "item": "return_stub",
+          "flag": "",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "inspection_lock",
+          "type": "door",
+          "name": "Inspection Hatch",
+          "lookTags": "Circular bronze hatch with a ticket-shaped keyhole in its latch.",
+          "region": "minute_house",
+          "at": "inspection_hatch",
+          "gate": {
+            "kind": "key",
+            "ref": "punch_key",
+            "n": 1
+          },
+          "item": "",
+          "flag": "",
+          "text": "",
+          "hidden": false
+        },
+        {
+          "id": "first_stop_tile",
+          "type": "pickup",
+          "name": "First Stop Tile",
+          "lookTags": "Palm-sized blue ceramic fare tile with an amber window painted on it.",
+          "region": "fare_square",
+          "at": "ticket_window",
+          "gate": {
+            "kind": "none",
+            "ref": "",
+            "n": 0
+          },
+          "item": "fare_tiles",
+          "flag": "",
+          "text": "",
+          "hidden": true
+        }
+      ],
+      "regions": [
+        {
+          "id": "fare_square",
+          "name": "Fare Square",
+          "biome": "city",
+          "layout": "side_hub",
+          "size": "M",
+          "difficulty": 1,
+          "lighting": "night",
+          "weather": "none",
+          "beats": [
+            {
+              "beat": "intro",
+              "ref": ""
+            },
+            {
+              "beat": "npc",
+              "ref": "otta"
+            },
+            {
+              "beat": "landmark",
+              "ref": "broken_gangway"
+            },
+            {
+              "beat": "landmark",
+              "ref": "twin_wheels"
+            },
+            {
+              "beat": "puzzle",
+              "ref": ""
+            },
+            {
+              "beat": "treasure",
+              "ref": "cork_coat"
+            },
+            {
+              "beat": "teach",
+              "ref": "swim"
+            },
+            {
+              "beat": "landmark",
+              "ref": "ticket_window"
+            },
+            {
+              "beat": "platforming",
+              "ref": ""
+            },
+            {
+              "beat": "rest",
+              "ref": ""
+            },
+            {
+              "beat": "secret",
+              "ref": "fare_tiles"
+            },
+            {
+              "beat": "exit",
+              "ref": ""
+            }
+          ],
+          "boss": "",
+          "landmarks": [
+            {
+              "id": "ticket_window",
+              "name": "Ticket Window",
+              "tags": "Blue kiosk with a brass sill, a shallow practice pool below, and a submerged arch behind the ticket grille."
+            },
+            {
+              "id": "twin_wheels",
+              "name": "Twin Wheels",
+              "tags": "Two brass wheels beside a lamp, one marked with a blue upstairs window, the other with a white doorstep."
+            },
+            {
+              "id": "broken_gangway",
+              "name": "Broken Gangway",
+              "tags": "Two slatted ferry ramps face across a broad gap; a kitchen lamp burns on the far landing."
+            }
+          ],
+          "connections": [
+            {
+              "to": "bobbin_works",
+              "gate": {
+                "kind": "ability",
+                "ref": "swim",
+                "n": 1
+              }
+            },
+            {
+              "to": "window_row",
+              "gate": {
+                "kind": "ability",
+                "ref": "dash",
+                "n": 1
+              }
+            },
+            {
+              "to": "minute_house",
+              "gate": {
+                "kind": "key",
+                "ref": "punch_key",
+                "n": 1
+              }
+            }
+          ],
+          "intro": "Otta has left the ticket lamp on."
+        },
+        {
+          "id": "bobbin_works",
+          "name": "Bobbin Works",
+          "biome": "factory",
+          "layout": "side_hub",
+          "size": "M",
+          "difficulty": 4,
+          "lighting": "interior",
+          "weather": "bubbles",
+          "beats": [
+            {
+              "beat": "intro",
+              "ref": ""
+            },
+            {
+              "beat": "landmark",
+              "ref": "thread_bath"
+            },
+            {
+              "beat": "puzzle",
+              "ref": ""
+            },
+            {
+              "beat": "platforming",
+              "ref": ""
+            },
+            {
+              "beat": "gauntlet",
+              "ref": ""
+            },
+            {
+              "beat": "rest",
+              "ref": ""
+            },
+            {
+              "beat": "secret",
+              "ref": "fare_tiles"
+            },
+            {
+              "beat": "treasure",
+              "ref": "spring_heels"
+            },
+            {
+              "beat": "teach",
+              "ref": "dash"
+            },
+            {
+              "beat": "exit",
+              "ref": ""
+            },
+            {
+              "beat": "landmark",
+              "ref": "winding_drum"
+            },
+            {
+              "beat": "boss",
+              "ref": "takeup"
+            }
+          ],
+          "boss": "takeup",
+          "landmarks": [
+            {
+              "id": "thread_bath",
+              "name": "Thread Bath",
+              "tags": "Glass bobbin cases under blue water, with a dry service walk and paired brass wheels above."
+            },
+            {
+              "id": "winding_drum",
+              "name": "Winding Drum",
+              "tags": "Copper spool above a sunken trough; a grated rear alcove holds a chest in two tiny oily footprints."
+            }
+          ],
+          "connections": [
+            {
+              "to": "fare_square",
+              "gate": {
+                "kind": "none",
+                "ref": "",
+                "n": 0
+              }
+            }
+          ],
+          "intro": "The ferry rope is still winding."
+        },
+        {
+          "id": "window_row",
+          "name": "Window Row",
+          "biome": "village",
+          "layout": "side_hub",
+          "size": "S",
+          "difficulty": 2,
+          "lighting": "interior",
+          "weather": "none",
+          "beats": [
+            {
+              "beat": "intro",
+              "ref": ""
+            },
+            {
+              "beat": "platforming",
+              "ref": ""
+            },
+            {
+              "beat": "rest",
+              "ref": ""
+            },
+            {
+              "beat": "landmark",
+              "ref": "kitchen_stop"
+            },
+            {
+              "beat": "npc",
+              "ref": "pell"
+            },
+            {
+              "beat": "treasure",
+              "ref": "punch_key"
+            },
+            {
+              "beat": "landmark",
+              "ref": "attic_cut"
+            },
+            {
+              "beat": "treasure",
+              "ref": "return_stub"
+            },
+            {
+              "beat": "secret",
+              "ref": "fare_tiles"
+            },
+            {
+              "beat": "exit",
+              "ref": ""
+            }
+          ],
+          "boss": "",
+          "landmarks": [
+            {
+              "id": "kitchen_stop",
+              "name": "Kitchen Stop",
+              "tags": "A blue enamel ferry sign hooks over a kitchen sill; a squat iron stove warms two mismatched chairs."
+            },
+            {
+              "id": "attic_cut",
+              "name": "Attic Cut",
+              "tags": "A blue flood passage between roof beams ends at a round window facing Otta's lamp."
+            }
+          ],
+          "connections": [
+            {
+              "to": "fare_square",
+              "gate": {
+                "kind": "ability",
+                "ref": "swim",
+                "n": 1
+              }
+            }
+          ],
+          "intro": "The stop sign is in Pell's kitchen."
+        },
+        {
+          "id": "minute_house",
+          "name": "Minute House",
+          "biome": "ruins",
+          "layout": "side_hub",
+          "size": "M",
+          "difficulty": 6,
+          "lighting": "eerie",
+          "weather": "none",
+          "beats": [
+            {
+              "beat": "intro",
+              "ref": ""
+            },
+            {
+              "beat": "landmark",
+              "ref": "inspection_hatch"
+            },
+            {
+              "beat": "vertical",
+              "ref": ""
+            },
+            {
+              "beat": "puzzle",
+              "ref": ""
+            },
+            {
+              "beat": "platforming",
+              "ref": ""
+            },
+            {
+              "beat": "rest",
+              "ref": ""
+            },
+            {
+              "beat": "landmark",
+              "ref": "glass_dial"
+            },
+            {
+              "beat": "boss",
+              "ref": "last_minute"
+            }
+          ],
+          "boss": "last_minute",
+          "landmarks": [
+            {
+              "id": "inspection_hatch",
+              "name": "Inspection Hatch",
+              "tags": "A brass hatch with a ticket-shaped keyway; amber ladder rungs rise from the drowned stone porch."
+            },
+            {
+              "id": "glass_dial",
+              "name": "Glass Dial",
+              "tags": "Amber numerals rim a cracked dial; twin wheels flank a dry catwalk and a blue channel beneath the hub."
+            }
+          ],
+          "connections": [
+            {
+              "to": "fare_square",
+              "gate": {
+                "kind": "none",
+                "ref": "",
+                "n": 0
+              }
+            }
+          ],
+          "intro": "One hand is still stamping yesterday."
+        }
+      ],
+      "start": "fare_square",
+      "quests": [
+        {
+          "id": "borrowed_tide",
+          "title": "The Borrowed Tide",
+          "desc": "Put the ferry clock back in motion so the city can call at its old stops.",
+          "main": true,
+          "auto": true,
+          "stages": [
+            {
+              "text": "Turn the Ebb Wheel to drain the kiosk.",
+              "objective": {
+                "type": "activate",
+                "ref": "ebb_wheel",
+                "to": "",
+                "n": 1
+              },
+              "then": []
+            },
+            {
+              "text": "Take the Cork Coat from the kiosk case.",
+              "objective": {
+                "type": "collect",
+                "ref": "cork_coat",
+                "to": "",
+                "n": 1
+              },
+              "then": []
+            },
+            {
+              "text": "Turn the Flood Wheel and swim out the ticket window.",
+              "objective": {
+                "type": "activate",
+                "ref": "flood_wheel",
+                "to": "",
+                "n": 1
+              },
+              "then": []
+            },
+            {
+              "text": "Get past Takeup and take the Spring Heels.",
+              "objective": {
+                "type": "collect",
+                "ref": "spring_heels",
+                "to": "",
+                "n": 1
+              },
+              "then": []
+            },
+            {
+              "text": "Dash across Broken Gangway and speak to Pell.",
+              "objective": {
+                "type": "talk",
+                "ref": "pell",
+                "to": "",
+                "n": 1
+              },
+              "then": [
+                {
+                  "do": "give_item",
+                  "ref": "punch_key",
+                  "n": 1,
+                  "at": "",
+                  "text": ""
+                }
+              ]
+            },
+            {
+              "text": "Bring the attic's Return Stub back to Otta.",
+              "objective": {
+                "type": "deliver",
+                "ref": "return_stub",
+                "to": "otta",
+                "n": 1
+              },
+              "then": [
+                {
+                  "do": "set_flag",
+                  "ref": "stub_read",
+                  "n": 0,
+                  "at": "",
+                  "text": ""
+                },
+                {
+                  "do": "toast",
+                  "ref": "",
+                  "n": 0,
+                  "at": "",
+                  "text": "Otta turns the stub over. Her sister drew Pell's stove."
+                }
+              ]
+            },
+            {
+              "text": "Unlock the inspection hatch and free the clock hand.",
+              "objective": {
+                "type": "defeat",
+                "ref": "last_minute",
+                "to": "",
+                "n": 1
+              },
+              "then": []
+            }
+          ],
+          "rewards": [
+            {
+              "do": "win",
+              "ref": "",
+              "n": 0,
+              "at": "",
+              "text": "The hand moves. Across Fare Square, two lamps blink one minute apart."
+            }
+          ],
+          "next": ""
+        }
+      ],
+      "rules": [
+        {
+          "id": "set_ebb_routes",
+          "on": "interact",
+          "ref": "ebb_wheel",
+          "n": 0,
+          "if": [],
+          "do": [
+            {
+              "do": "clear_flag",
+              "ref": "tide_flood",
+              "n": 0,
+              "at": "",
+              "text": ""
+            },
+            {
+              "do": "set_flag",
+              "ref": "tide_ebb",
+              "n": 0,
+              "at": "",
+              "text": ""
+            },
+            {
+              "do": "close",
+              "ref": "ticket_sluice",
+              "n": 0,
+              "at": "",
+              "text": ""
+            },
+            {
+              "do": "open",
+              "ref": "service_shutter",
+              "n": 0,
+              "at": "",
+              "text": ""
+            },
+            {
+              "do": "toast",
+              "ref": "",
+              "n": 0,
+              "at": "",
+              "text": "Ebb. The kiosk floor and service curb are dry."
+            }
+          ],
+          "once": false
+        },
+        {
+          "id": "set_flood_routes",
+          "on": "interact",
+          "ref": "flood_wheel",
+          "n": 0,
+          "if": [],
+          "do": [
+            {
+              "do": "clear_flag",
+              "ref": "tide_ebb",
+              "n": 0,
+              "at": "",
+              "text": ""
+            },
+            {
+              "do": "set_flag",
+              "ref": "tide_flood",
+              "n": 0,
+              "at": "",
+              "text": ""
+            },
+            {
+              "do": "close",
+              "ref": "service_shutter",
+              "n": 0,
+              "at": "",
+              "text": ""
+            },
+            {
+              "do": "open",
+              "ref": "ticket_sluice",
+              "n": 0,
+              "at": "",
+              "text": ""
+            },
+            {
+              "do": "toast",
+              "ref": "",
+              "n": 0,
+              "at": "",
+              "text": "Flood. The upper ticket window is open."
+            }
+          ],
+          "once": false
+        },
+        {
+          "id": "coat_lesson",
+          "on": "item_collected",
+          "ref": "cork_coat",
+          "n": 0,
+          "if": [],
+          "do": [
+            {
+              "do": "hint",
+              "ref": "",
+              "n": 0,
+              "at": "",
+              "text": "Turn the Flood Wheel. Swim up the empty stairwell to the round window."
+            }
+          ],
+          "once": true
+        },
+        {
+          "id": "heels_lesson",
+          "on": "item_collected",
+          "ref": "spring_heels",
+          "n": 0,
+          "if": [],
+          "do": [
+            {
+              "do": "hint",
+              "ref": "",
+              "n": 0,
+              "at": "",
+              "text": "Jump and dash across the short gap on the way out. The heels also carry you through a volley."
+            }
+          ],
+          "once": true
+        }
+      ],
+      "progression": {
+        "currency": "",
+        "xp": false,
+        "draft": []
+      },
+      "win": {
+        "kind": "quest",
+        "ref": "borrowed_tide",
+        "n": 0
+      },
+      "lose": {
+        "death": "respawn",
+        "timeLimit": 0
+      }
+    },
+    "narrative": {
+      "dialogues": [
+        {
+          "id": "otta_dialogue",
+          "npc": "otta",
+          "starts": [
+            {
+              "node": "two_lamps",
+              "if": [
+                {
+                  "test": "quest",
+                  "ref": "borrowed_tide",
+                  "op": "done",
+                  "n": 0
+                }
+              ]
+            },
+            {
+              "node": "read_stub",
+              "if": [
+                {
+                  "test": "has_item",
+                  "ref": "return_stub",
+                  "op": "ge",
+                  "n": 1
+                }
+              ]
+            },
+            {
+              "node": "upstairs",
+              "if": [
+                {
+                  "test": "has_ability",
+                  "ref": "dash",
+                  "op": "is",
+                  "n": 0
+                }
+              ]
+            },
+            {
+              "node": "wet_address",
+              "if": [
+                {
+                  "test": "has_ability",
+                  "ref": "swim",
+                  "op": "is",
+                  "n": 0
+                }
+              ]
+            },
+            {
+              "node": "dry_address",
+              "if": []
+            }
+          ],
+          "nodes": [
+            {
+              "id": "dry_address",
+              "who": "otta",
+              "text": "Ebb wheel, apprentice. Take the doorstep and mind the crab. The cork coat's behind the glass. Leave that lamp lit. It's my sister's.",
+              "emote": "neutral",
+              "next": "end",
+              "choices": [],
+              "do": []
+            },
+            {
+              "id": "wet_address",
+              "who": "otta",
+              "text": "Coat fits. Now turn the flood wheel. Let the stairs fill, then swim out the ticket window. Same address, one floor up.",
+              "emote": "neutral",
+              "next": "end",
+              "choices": [],
+              "do": []
+            },
+            {
+              "id": "upstairs",
+              "who": "otta",
+              "text": "Try those heels on the little gap before you cross Broken Gangway. Look for a stop sign in a kitchen window. Pell's never liked waiting in the cold.",
+              "emote": "thinking",
+              "next": "end",
+              "choices": [],
+              "do": []
+            },
+            {
+              "id": "read_stub",
+              "who": "otta",
+              "text": "That's her fare. I left the line blank. Look, on the back: Pell's stove. She even drew the kettle. Where shall I call the first stop?",
+              "emote": "surprised",
+              "next": "end",
+              "choices": [
+                {
+                  "text": "Call Fare Square.",
+                  "next": "cellar_call",
+                  "if": [],
+                  "do": [
+                    {
+                      "do": "reveal",
+                      "ref": "first_stop_tile",
+                      "n": 0,
+                      "at": "",
+                      "text": ""
+                    }
+                  ]
+                },
+                {
+                  "text": "Call Pell's Kitchen.",
+                  "next": "kitchen_call",
+                  "if": [],
+                  "do": [
+                    {
+                      "do": "spawn_item",
+                      "ref": "fare_tiles",
+                      "n": 1,
+                      "at": "kitchen_stop",
+                      "text": ""
+                    }
+                  ]
+                }
+              ],
+              "do": []
+            },
+            {
+              "id": "cellar_call",
+              "who": "otta",
+              "text": "Fare Square. I'll unbolt the kiosk cellar; there's an old stop tile down there. Then take Pell's key to the inspection hatch. I'll keep the lamp on.",
+              "emote": "happy",
+              "next": "end",
+              "choices": [],
+              "do": []
+            },
+            {
+              "id": "kitchen_call",
+              "who": "otta",
+              "text": "Pell's Kitchen. That'll give him a reason to open the china cupboard. He keeps an old stop tile with the good cups. Now, apprentice: the inspection hatch.",
+              "emote": "happy",
+              "next": "end",
+              "choices": [],
+              "do": []
+            },
+            {
+              "id": "two_lamps",
+              "who": "otta",
+              "text": "There. The hand moved. Pell's lamp blinked a whole minute after ours. Put the kettle on, apprentice. We've time now.",
+              "emote": "happy",
+              "next": "end",
+              "choices": [],
+              "do": []
+            }
+          ]
+        },
+        {
+          "id": "pell_dialogue",
+          "npc": "pell",
+          "starts": [
+            {
+              "node": "bell_again",
+              "if": [
+                {
+                  "test": "quest",
+                  "ref": "borrowed_tide",
+                  "op": "done",
+                  "n": 0
+                }
+              ]
+            },
+            {
+              "node": "attic_way",
+              "if": [
+                {
+                  "test": "has_item",
+                  "ref": "punch_key",
+                  "op": "ge",
+                  "n": 1
+                }
+              ]
+            },
+            {
+              "node": "visitor",
+              "if": []
+            }
+          ],
+          "nodes": [
+            {
+              "id": "visitor",
+              "who": "pell",
+              "text": "Visitor. Good. I moved the stop sign up here to keep the paint dry. That's my story. Sit by the stove a minute.",
+              "emote": "smug",
+              "next": "key_gift",
+              "choices": [],
+              "do": [
+                {
+                  "do": "set_checkpoint",
+                  "ref": "",
+                  "n": 0,
+                  "at": "stove_bench",
+                  "text": ""
+                }
+              ]
+            },
+            {
+              "id": "key_gift",
+              "who": "pell",
+              "text": "Fen, is it? Here. Punch Key. Opens the clock's inspection hatch. I was saving it for someone who'd come upstairs without being asked.",
+              "emote": "happy",
+              "next": "attic_way",
+              "choices": [],
+              "do": [
+                {
+                  "do": "give_item",
+                  "ref": "punch_key",
+                  "n": 1,
+                  "at": "",
+                  "text": ""
+                }
+              ]
+            },
+            {
+              "id": "attic_way",
+              "who": "pell",
+              "text": "The attic cut swims straight back to Otta's. There's a stub tucked above the waterline. Take it to her. I kept the kettle off it.",
+              "emote": "neutral",
+              "next": "end",
+              "choices": [],
+              "do": []
+            },
+            {
+              "id": "bell_again",
+              "who": "pell",
+              "text": "Heard the bell. Put out two cups. Might put out a third, if the timetable keeps showing off.",
+              "emote": "happy",
+              "next": "end",
+              "choices": [],
+              "do": []
+            }
+          ]
+        }
+      ]
+    },
+    "encounters": {
+      "bosses": [
+        {
+          "boss": "takeup",
+          "intro": "Last ferry's late. I'll wind till it comes.",
+          "defeat": "Axle's cold at last. Take the heels, apprentice. Mind the gap.",
+          "drops": [
+            {
+              "item": "spring_heels",
+              "chance": 1
+            }
+          ],
+          "phases": [
+            {
+              "untilHpPct": 55,
+              "bark": "Under the deck, apprentice. I can't follow you there.",
+              "attacks": [
+                {
+                  "pattern": "charge",
+                  "power": 2,
+                  "speed": 3,
+                  "element": "none",
+                  "minion": ""
+                },
+                {
+                  "pattern": "slam",
+                  "power": 3,
+                  "speed": 1,
+                  "element": "none",
+                  "minion": ""
+                }
+              ]
+            },
+            {
+              "untilHpPct": 0,
+              "bark": "Hear that knock? That's my axle catching.",
+              "attacks": [
+                {
+                  "pattern": "charge",
+                  "power": 2,
+                  "speed": 4,
+                  "element": "none",
+                  "minion": ""
+                },
+                {
+                  "pattern": "slam",
+                  "power": 4,
+                  "speed": 2,
+                  "element": "none",
+                  "minion": ""
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "boss": "last_minute",
+          "intro": "One fare left blank. No first bell till the ledger balances.",
+          "defeat": "First bell. Light the upstairs lamps. We're taking passengers.",
+          "drops": [],
+          "phases": [
+            {
+              "untilHpPct": 65,
+              "bark": "Wait for the hand to pass. Then come to the hub.",
+              "attacks": [
+                {
+                  "pattern": "sweep_melee",
+                  "power": 3,
+                  "speed": 1,
+                  "element": "none",
+                  "minion": ""
+                },
+                {
+                  "pattern": "aimed_burst",
+                  "power": 1,
+                  "speed": 3,
+                  "element": "arcane",
+                  "minion": ""
+                }
+              ]
+            },
+            {
+              "untilHpPct": 30,
+              "bark": "Dash through the gap, or raise the water and go around.",
+              "attacks": [
+                {
+                  "pattern": "wall",
+                  "power": 2,
+                  "speed": 2,
+                  "element": "arcane",
+                  "minion": ""
+                },
+                {
+                  "pattern": "sweep_melee",
+                  "power": 4,
+                  "speed": 2,
+                  "element": "none",
+                  "minion": ""
+                },
+                {
+                  "pattern": "aimed_burst",
+                  "power": 1,
+                  "speed": 3,
+                  "element": "arcane",
+                  "minion": ""
+                }
+              ]
+            },
+            {
+              "untilHpPct": 0,
+              "bark": "I can hear the bell rope pulling.",
+              "attacks": [
+                {
+                  "pattern": "wall",
+                  "power": 2,
+                  "speed": 3,
+                  "element": "arcane",
+                  "minion": ""
+                },
+                {
+                  "pattern": "sweep_melee",
+                  "power": 4,
+                  "speed": 2,
+                  "element": "none",
+                  "minion": ""
+                },
+                {
+                  "pattern": "aimed_burst",
+                  "power": 2,
+                  "speed": 4,
+                  "element": "arcane",
+                  "minion": ""
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "regions": [
+        {
+          "region": "fare_square",
+          "enemies": [
+            {
+              "enemy": "fare_crab",
+              "weight": 5
+            },
+            {
+              "enemy": "spool_finch",
+              "weight": 0.5
+            }
+          ],
+          "waveCount": 0,
+          "waveSeconds": 0
+        },
+        {
+          "region": "bobbin_works",
+          "enemies": [
+            {
+              "enemy": "spool_finch",
+              "weight": 4
+            },
+            {
+              "enemy": "fare_crab",
+              "weight": 2
+            }
+          ],
+          "waveCount": 0,
+          "waveSeconds": 0
+        },
+        {
+          "region": "window_row",
+          "enemies": [
+            {
+              "enemy": "thimble_flea",
+              "weight": 3
+            },
+            {
+              "enemy": "fare_crab",
+              "weight": 0.5
+            }
+          ],
+          "waveCount": 0,
+          "waveSeconds": 0
+        },
+        {
+          "region": "minute_house",
+          "enemies": [
+            {
+              "enemy": "dial_moth",
+              "weight": 4
+            },
+            {
+              "enemy": "spool_finch",
+              "weight": 2
+            },
+            {
+              "enemy": "thimble_flea",
+              "weight": 1
+            }
+          ],
+          "waveCount": 0,
+          "waveSeconds": 0
+        }
+      ],
+      "behaviors": []
+    },
+    "tables": {
+      "tagline": "Someone stopped the clock between the last ferry and the first bell.",
+      "synopsis": "As the ferry clock’s apprentice, Fen must wind the tide up and down until the drowned streets connect again. Every street has two addresses: a doorstep at ebb, an upstairs landing at flood.",
+      "intro": [
+        "The streets are glassy and blue. Amber clocks still glow in the rooms above the water.",
+        "Otta’s sister is missing from the ferry ledger. The clock has stopped before her destination could be read.",
+        "Turn the Twin Wheels, follow the waterline, and bring the city’s two addresses together."
+      ],
+      "hints": [
+        {
+          "about": "move",
+          "text": "Keep your paws on the street—or take the upstairs route when the tide rises."
+        },
+        {
+          "about": "jump",
+          "text": "A little hop can reach a ledge, a step, or a gap in the gangway."
+        },
+        {
+          "about": "attack",
+          "text": "Swing the Winding Key when a brass punch blocks the curb."
+        },
+        {
+          "about": "interact",
+          "text": "Turn both wheels. Their opposite tide flags decide which paths open."
+        },
+        {
+          "about": "swim",
+          "text": "The Cork Coat keeps you afloat. Look for flooded windows and sheltered passages."
+        },
+        {
+          "about": "dash",
+          "text": "Spring Heels carry you over gaps and through volleys. Pick your moment."
+        }
+      ],
+      "items": [
+        {
+          "id": "cork_coat",
+          "desc": "A buoyant coat for swimming through flooded windows and passages."
+        },
+        {
+          "id": "spring_heels",
+          "desc": "Spring-loaded heels for clearing gaps and slipping through volleys."
+        },
+        {
+          "id": "punch_key",
+          "desc": "Pell’s punchmaker key fits the ferry clock’s inspection hatch."
+        },
+        {
+          "id": "return_stub",
+          "desc": "A remarkably legible ticket Otta can read for her sister’s destination."
+        },
+        {
+          "id": "fare_tiles",
+          "desc": "Old stop names, saved from quiet corners the tide forgot."
+        }
+      ],
+      "winText": "The hand moves. Across the square, two lamps blink one minute apart—and the first ferry bell rings.",
+      "loseText": "The tide turns without you. Catch your breath, read the waterline, and try again.",
+      "look": {
+        "treatment": "painted",
+        "uiTheme": "parchment",
+        "sfxKit": "soft",
+        "health": "hearts",
+        "music": {
+          "title": "melancholy",
+          "explore": "mysterious",
+          "combat": "tense",
+          "boss": "epic"
+        }
+      },
+      "regions": [
+        {
+          "region": "fare_square",
+          "palette": "moonlit_town"
+        },
+        {
+          "region": "bobbin_works",
+          "palette": "rust_works"
+        },
+        {
+          "region": "window_row",
+          "palette": "golden_hour"
+        },
+        {
+          "region": "minute_house",
+          "palette": "storm_teal"
+        }
+      ]
+    }
+  },
+  "routing": {
+    "small": {
+      "provider": "openai",
+      "model": "gpt-6-luna"
+    },
+    "mid": {
+      "provider": "openai",
+      "model": "gpt-6.2-sol"
+    },
+    "top": {
+      "provider": "openai",
+      "model": "gpt-6.2-astra"
+    },
+    "image": "gpt-image-2.6-sunburst",
+    "imageFast": "gpt-image-2.6-flare",
+    "notes": [
+      "No ANTHROPIC_API_KEY: small role ran on openai:gpt-6-luna instead of anthropic:claude-haiku-5-5.",
+      "No ANTHROPIC_API_KEY: mid role ran on openai:gpt-6.2-sol instead of anthropic:claude-sonnet-5-5.",
+      "No ANTHROPIC_API_KEY: top role ran on openai:gpt-6.2-astra instead of anthropic:claude-opus-5-5."
+    ]
+  },
+  "breakdown": {
+    "brief": {
+      "usd": 0.12112,
+      "ms": 56840,
+      "calls": 1,
+      "tokensIn": 7565,
+      "tokensOut": 1515,
+      "model": "openai:gpt-6.2-astra"
+    },
+    "tables": {
+      "usd": 0.0006002000000000001,
+      "ms": 4559,
+      "calls": 1,
+      "tokensIn": 3337,
+      "tokensOut": 533,
+      "model": "openai:gpt-6-luna"
+    },
+    "brief_extras": {
+      "usd": 0.074128,
+      "ms": 13723,
+      "calls": 1,
+      "tokensIn": 7451,
+      "tokensOut": 363,
+      "model": "openai:gpt-6.2-astra"
+    },
+    "encounters": {
+      "usd": 0.018144,
+      "ms": 17521,
+      "calls": 1,
+      "tokensIn": 3877,
+      "tokensOut": 1039,
+      "model": "openai:gpt-6.2-sol"
+    },
+    "skeleton_regions": {
+      "usd": 0.033218,
+      "ms": 26414,
+      "calls": 1,
+      "tokensIn": 8694,
+      "tokensOut": 1583,
+      "model": "openai:gpt-6.2-sol"
+    },
+    "titlecard": {
+      "usd": 0.034905,
+      "ms": 27564,
+      "calls": 1,
+      "tokensIn": 189,
+      "tokensOut": 1132,
+      "model": "gpt-image-2.6-sunburst"
+    },
+    "skeleton_logic": {
+      "usd": 0.036898,
+      "ms": 27895,
+      "calls": 1,
+      "tokensIn": 9579,
+      "tokensOut": 1774,
+      "model": "openai:gpt-6.2-sol"
+    },
+    "skeleton_cast": {
+      "usd": 0.03497,
+      "ms": 29199,
+      "calls": 1,
+      "tokensIn": 9615,
+      "tokensOut": 1574,
+      "model": "openai:gpt-6.2-sol"
+    },
+    "sprite:player": {
+      "usd": 0,
+      "ms": 2936,
+      "calls": 1,
+      "tokensIn": 0,
+      "tokensOut": 0,
+      "model": "gpt-image-2.6-sunburst"
+    },
+    "sprite:boss:takeup": {
+      "usd": 0.0441,
+      "ms": 21231,
+      "calls": 1,
+      "tokensIn": 126,
+      "tokensOut": 1449,
+      "model": "gpt-image-2.6-sunburst"
+    },
+    "sprite:boss:last_minute": {
+      "usd": 0.04411,
+      "ms": 25417,
+      "calls": 1,
+      "tokensIn": 128,
+      "tokensOut": 1449,
+      "model": "gpt-image-2.6-sunburst"
+    },
+    "narrative": {
+      "usd": 0.025822,
+      "ms": 28165,
+      "calls": 1,
+      "tokensIn": 5366,
+      "tokensOut": 1509,
+      "model": "openai:gpt-6.2-sol"
+    }
+  },
+  "repair": {
+    "rounds": 0,
+    "degraded": [],
+    "compileRepairs": []
+  },
+  "visual": {
+    "applied": [],
+    "skipped": "no screenshots"
+  },
+  "worldSlots": "fallback",
+  "totalMs": 114260,
+  "intakeCost": {
+    "usd": 0.0004,
+    "tokensIn": 1436,
+    "tokensOut": 579,
+    "images": 0,
+    "notes": [
+      "No ANTHROPIC_API_KEY: small role ran on openai:gpt-6-luna instead of anthropic:claude-haiku-5-5.",
+      "No ANTHROPIC_API_KEY: mid role ran on openai:gpt-6.2-sol instead of anthropic:claude-sonnet-5-5.",
+      "No ANTHROPIC_API_KEY: top role ran on openai:gpt-6.2-astra instead of anthropic:claude-opus-5-5."
+    ]
+  },
+  "cost": {
+    "usd": 0.468,
+    "tokensIn": 55484,
+    "tokensOut": 9890,
+    "images": 3,
+    "notes": [
+      "No ANTHROPIC_API_KEY: small role ran on openai:gpt-6-luna instead of anthropic:claude-haiku-5-5.",
+      "No ANTHROPIC_API_KEY: mid role ran on openai:gpt-6.2-sol instead of anthropic:claude-sonnet-5-5.",
+      "No ANTHROPIC_API_KEY: top role ran on openai:gpt-6.2-astra instead of anthropic:claude-opus-5-5."
+    ]
+  },
+  "totalMsWithIntake": 119126
+}
