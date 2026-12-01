@@ -184,9 +184,18 @@ export function freeBox(g: Game, a: Area, st: VehStats, x: number, y: number, ma
 }
 
 /** Parked at the kerb of the road nearest (x, y), facing along it; falls back to any free spot. */
-export function kerbSpot(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { x: number; y: number }[] = []): { x: number; y: number; dir: number } | null {
+export function kerbSpot(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { x: number; y: number }[] = [], far = true): { x: number; y: number; dir: number } | null {
+  const near = kerbNear(g, a, st, x, y, taken, 24, 16);
+  if (near || !far) return near;
+  // Nothing it can stand on near the point (a boat given at an inland tavern): the nearest lane of its own kind
+  // anywhere, never the point itself, where a boat on dry land would block the door and never move.
+  const ep = nearestEdge(netOf(a), x, y, Math.max(a.w, a.h), st.impl.roads);
+  return ep ? kerbNear(g, a, st, ep.x, ep.y, taken, 24, 16) : kerbNear(g, a, st, x, y, taken, 0, 48);
+}
+
+function kerbNear(g: Game, a: Area, st: VehStats, x: number, y: number, taken: { x: number; y: number }[], laneR: number, boxR: number): { x: number; y: number; dir: number } | null {
   const net = netOf(a);
-  const ep = nearestEdge(net, x, y, 24, st.impl.roads);
+  const ep = laneR > 0 ? nearestEdge(net, x, y, laneR, st.impl.roads) : null;
   if (ep) {
     const e = ep.edge;
     const kerb = Math.max(0.5, e.w / 2 - st.size / 2 - 0.1);
@@ -203,6 +212,6 @@ export function kerbSpot(g: Game, a: Area, st: VehStats, x: number, y: number, t
       }
     }
   }
-  const f = freeBox(g, a, st, x, y, 16, taken);
+  const f = freeBox(g, a, st, x, y, boxR, taken);
   return f ? { ...f, dir: 0 } : null;
 }
