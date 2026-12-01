@@ -7,12 +7,9 @@ import { describeIssues, errors } from "../testkit";
 import { enableOpenVocab, openFixture, type OpenFixtureName } from "./testkit";
 import { missionPlan, supplyEstimate, type OpenNotes } from "./index";
 
-/**
- * Warnings the open fixtures produce. bat_item is a real finding: the city fixture
- * defines a bat item that nothing gives (kept, as the fixture is pinned by spec tests).
- */
+/** Warnings the open fixtures produce (the city fixture's bat is sold at the armory since S3). */
 const KNOWN_WARNINGS: Record<OpenFixtureName, string[]> = {
-  open_saltmarrow: ["item.unobtainable items[5]"],
+  open_saltmarrow: [],
   open_sundered_vale: [],
 };
 const NAMES = Object.keys(KNOWN_WARNINGS) as OpenFixtureName[];
