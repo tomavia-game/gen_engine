@@ -84,6 +84,8 @@ async function processSheet(img: Raster, job: Job, attempt: number): Promise<Pro
 
 /** The five angled views of a directional sheet may differ in height by at most this share of the tallest. */
 export const DIR_HEIGHT_SPREAD = 0.3;
+/** The side view (cell 3) may be this much lower than the tallest view. */
+export const DIR_SIDE_SPREAD = 0.45;
 
 /**
  * A directional sheet (`dirPrompt`): six views of one vehicle in a three by two
@@ -103,9 +105,12 @@ export async function processDirs(img: Raster, job: Job, attempt: number): Promi
     const row = Math.min(1, Math.floor(((s.box.y + s.box.h / 2) / img.h) * 2));
     if (row * 3 + col !== i) hard.push(`view ${i + 1} is not in its cell`);
   });
+  // Heights against the tallest view. The side view (cell 3) of a long, low vehicle seen from
+  // above is naturally lower than its front and back views, so it gets a wider allowance.
   const hs = sprites.slice(0, 5).map((s) => s.box.h);
-  // Measured against the tallest view: a side view seen from above is naturally a little lower than the front.
-  if (Math.min(...hs) < Math.max(...hs) * (1 - DIR_HEIGHT_SPREAD)) hard.push(`view heights ${hs.join("/")} differ by more than ${DIR_HEIGHT_SPREAD * 100}%`);
+  const tallest = Math.max(...hs);
+  const off = hs.some((h, i) => h < tallest * (1 - (i === 2 ? DIR_SIDE_SPREAD : DIR_HEIGHT_SPREAD)));
+  if (off) hard.push(`view heights ${hs.join("/")} differ too much`);
   const e = job.entries[0];
   const cells = sprites.map((s) => trim(s.img, 1));
   const scale = Math.min(1, (e.maxSize ?? MAX_SIZE.vehicle) / Math.max(...cells.flatMap((c) => [c.w, c.h])));

@@ -11,6 +11,7 @@ import { BIOME_ART_A, type BiomeArt } from "./biomes";
 import { BIOME_ART_B } from "./biomes_b";
 import { BIOME_ART_C } from "./biomes_c";
 import { BIOME_ART_D } from "./biomes_d";
+import { BIOME_ART_E } from "./biomes_e";
 import { BIOME_PATCH } from "./biomes_patch";
 import { HEROES, NPCS, type CharacterDef } from "./characters";
 import { BOSSES, ENEMIES, THEME_BIOMES } from "./enemies";
@@ -19,7 +20,7 @@ import { FAMILIES, OBJECTS, type Family } from "./objects";
 import { openWorldJobs } from "./jobs_ow";
 import { colorsIn, makeTags, slug, splitEntry, title, uniqueIds, words } from "./tags";
 
-const BASE = { ...BIOME_ART_A, ...BIOME_ART_B, ...BIOME_ART_C, ...BIOME_ART_D } as Record<BiomeId, BiomeArt>;
+const BASE = { ...BIOME_ART_A, ...BIOME_ART_B, ...BIOME_ART_C, ...BIOME_ART_D, ...BIOME_ART_E } as Record<BiomeId, BiomeArt>;
 export const BIOME_ART: Record<BiomeId, BiomeArt> = Object.fromEntries(Object.entries(BASE).map(([k, v]) => [k, { ...v, ...BIOME_PATCH[k as BiomeId] }])) as Record<BiomeId, BiomeArt>;
 
 export const SLICE_BIOMES: BiomeId[] = ["forest", "cave", "village", "dungeon", "snow"];
