@@ -545,9 +545,10 @@ function buildNatural(ctx: Ctx3, add: (m: THREE.Object3D, ...d: { dispose(): voi
       const jx = x + 0.5 + (r() - 0.5) * 0.7, jy = y + 0.5 + (r() - 0.5) * 0.6;
       const roll = r();
       let cat = d >= 2 ? (roll < 0.85 ? "tall" : "rock") : roll < 0.5 ? "tall" : roll < 0.78 ? "bush" : "rock";
-      // Next to the open ground south of a mass (between the camera and the play space), keep it low.
-      const southOpen = !solid(x, y + 1) || !solid(x, y + 2);
-      if (southOpen && cat === "tall" && roll < 0.75) cat = roll < 0.45 ? "bush" : "rock";
+      // A mass south of open ground stands between the camera and the play space: keep its first rows low
+      // so canopies never cover where the player walks. North of open ground, trees stand tall behind it.
+      const openNorth = !solid(x, y - 1) || !solid(x, y - 2) ? 1 : !solid(x, y - 3) || !solid(x, y - 4) ? 0.5 : 0;
+      if (cat === "tall" && r() < openNorth) cat = roll < 0.55 ? "bush" : "rock";
       const z = H(x, y);
       if (!plant(cat, jx, jy, z * 0.9, cat === "tall" ? 0.95 + r() * 0.35 : 0.9 + r() * 0.35, d) && cat !== "bush") plant("bush", jx, jy, z, 1, d);
     }

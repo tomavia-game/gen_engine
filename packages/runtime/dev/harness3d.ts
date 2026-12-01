@@ -45,7 +45,9 @@ async function main(): Promise<void> {
   if (!createSim) throw new Error("createSim is not available");
   const sim: Sim = createSim({ spec, world, seed: Number(q.get("seed") ?? "1"), autostart: true });
   if (sim.state.areaId !== areaId) {
-    const anchor = Object.keys(area.anchors).find((k) => k.startsWith("from:")) ?? Object.keys(area.anchors)[0];
+    // A landmark anchor, not an arrival point beside an exit the scripted walk would step straight back through.
+    const keys = Object.keys(area.anchors);
+    const anchor = keys.find((k) => !/^(from|to|secret):/.test(k)) ?? keys.find((k) => k.startsWith("from:")) ?? keys[0];
     sim.inject({ area: areaId, anchor });
   }
   if (boss) {
@@ -87,8 +89,11 @@ async function main(): Promise<void> {
   }
   sim.drainEvents();
   const pre = Number(q.get("pre") ?? "50");
+  // If play carried the sim into another area, follow it.
+  if (sim.state.areaId !== areaId && world.areas[sim.state.areaId]) await r.setArea(world.areas[sim.state.areaId]!);
   for (let i = 0; i < pre; i++) {
-    if (!(boss && i > pre - 6)) step();
+    // Boss shots freeze the sim right at the telegraph and let the camera and effects settle.
+    if (!boss || i < 2) step();
     r.frame(sim.state, sim.drainEvents(), 1, 1 / 60);
   }
   if (q.get("perf")) {
