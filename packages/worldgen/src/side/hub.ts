@@ -221,8 +221,11 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     for (const c of cells) {
       const k = c.hosts.findIndex((h) => h.landmarks.includes(at));
       if (k < 0) continue;
-      if (k < c.beats.length) { leaf.beats.push(c.beats[k]!); leaf.hosts.push(c.hosts[k]!); c.beats.splice(k, 1); c.hosts.splice(k, 1); }
-      else { leaf.hosts.push(c.hosts[k]!); c.hosts.splice(k, 1); }
+      // Only the set piece moves behind the gate; NPCs and objects stay where they were, as they may open it.
+      const h = c.hosts[k]!;
+      const behind = { landmarks: h.landmarks, npcs: [] as string[], objects: [] as string[] };
+      c.hosts[k] = { landmarks: [], npcs: h.npcs, objects: h.objects };
+      leaf.hosts.push(behind);
       break;
     }
   }

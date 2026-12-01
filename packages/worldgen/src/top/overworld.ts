@@ -57,6 +57,11 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
     if (!m) { m = { beat: { beat: "landmark", ref: o.at }, index: e.before - 0.25, hosts: { ...e.hosts, landmarks: [...e.hosts.landmarks] } }; }
     else beats.splice(beats.indexOf(m), 1);
     vaults.set(m.index, { gate: gateSpec(o.gate)!, ref: o.id });
+    // Only the set piece goes behind the gate: NPCs and objects at the landmark stay out on the road side,
+    // since they may be what opens it.
+    const out = { landmarks: [] as string[], npcs: m.hosts.npcs, objects: m.hosts.objects.filter((id) => id !== o.id) };
+    m.hosts = { landmarks: m.hosts.landmarks, npcs: [], objects: [] };
+    if (out.npcs.length || out.objects.length) beats.push({ beat: { beat: "landmark", ref: "" }, index: m.index + 0.1, hosts: out });
     vaultBeats.push(m);
   }
   const main = beats.filter((x) => !(SIDE_BEATS.has(x.beat.beat) && !isKey(spec, x.beat.ref)));
