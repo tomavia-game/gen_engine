@@ -166,6 +166,22 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(spec.quests[3]!.stages[1]!.objective).toEqual({ type: "gather", ref: "iron_ore", to: "", n: 6 });
   });
 
+  it("repairs world-shape issues in code: seal kinds, rep gates at home, one crossing per seal", () => {
+    const a = city();
+    const regs = a.skeleton!.regions!;
+    const old = regs.find((r) => r.id === "old_quarter")!;
+    old.connections.find((c) => c.to === "palm_heights")!.gate = { kind: "rep", ref: "brass_gulls", n: 30 };
+    regs.find((r) => r.id === "harbor_row")!.connections.find((c) => c.to === "cinder_yards")!.gate = { kind: "items", ref: "chits", n: 5 };
+    // A second gated way into the Cinder Yards, from the Glass Mile.
+    regs.find((r) => r.id === "glass_mile")!.connections.push({ to: "cinder_yards", gate: { kind: "flag", ref: "bridge_down", n: 0 } });
+    const { spec, repairs } = compile(a);
+    const conn = (from: string, to: string) => spec.regions.find((r) => r.id === from)!.connections.find((c) => c.to === to);
+    expect(conn("old_quarter", "palm_heights")!.gate).toBeUndefined();
+    expect(conn("harbor_row", "cinder_yards")!.gate!.kind).toBe("quest");
+    expect(conn("glass_mile", "cinder_yards")).toBeUndefined();
+    expect(repairs.some((r) => /sealed from several/.test(r))).toBe(true);
+  });
+
   it("creates destroy targets a mission names when the objects part did not write them", () => {
     const a = city();
     a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
@@ -190,7 +206,7 @@ describe("open-world text", () => {
       for (const q of spec.quests) for (const st of q.stages) expect(stepPhrase(spec, st.objective), `${q.id} ${st.objective.type}`).not.toBe("Press on");
     }
     const city = OPEN_FIXTURES.open_saltmarrow!;
-    expect(stepPhrase(city, city.quests[0]!.stages[0]!.objective)).toBe("Steal the Courier Van and drive it to Rook's Garage in Old Quarter");
+    expect(stepPhrase(city, city.quests[0]!.stages[0]!.objective)).toBe("Steal the Courier Van and drive it to Rook's Garage in the Old Quarter");
     const vale = OPEN_FIXTURES.open_sundered_vale!;
     expect(stepPhrase(vale, vale.quests[0]!.stages[0]!.objective)).toBe("Gather 3 Oak Logs in Greenhollow");
   });

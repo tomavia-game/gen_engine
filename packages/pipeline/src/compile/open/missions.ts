@@ -5,7 +5,7 @@
  * route objectives with a time_out fail, the begin actions objectives need,
  * and the fail conditions escorts and chases need.
  */
-import { MISSION_FAILS, ids, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage } from "@gen/spec";
+import { MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage } from "@gen/spec";
 import { BEGIN_ACTIONS } from "../../authoring/open";
 import { normActions, type Ctx } from "../logic";
 import { bool, int, slug, str } from "../../util/text";
@@ -100,6 +100,9 @@ interface World {
   spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]> };
   home: string;
   startVehicle: string;
+  /** Survival: items natural blocks drop, and items recipes make. */
+  drops?: Set<string>;
+  crafted?: Set<string>;
 }
 
 /**
@@ -197,6 +200,11 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
         fix(`mission ${q.id}: the race gives ${fastest.id} at the start line`);
       }
       if (ob.type === "destroy" && ob.ref) ensureTargets(ob, ctx, w, q.id, fix);
+      // Gathering counts what is mined; an item no block drops but a recipe makes is crafted (V1: open.stage_invalid).
+      if (ob.type === "gather" && w.drops && !w.drops.has(ob.ref) && w.crafted?.has(ob.ref)) {
+        ob.type = "craft";
+        fix(`mission ${q.id}: gather ${ob.ref}, which no block drops, became craft`);
+      }
       const fails = st.fail ?? [];
       if (ob.type === "escort" && !fails.some((f) => f.kind === "npc_dies")) st.fail = [...fails, { kind: "npc_dies" as const, ref: ob.ref, n: 0 }].slice(0, 3);
       if (ob.type === "chase" && !fails.some((f) => f.kind === "target_escapes")) st.fail = [...(st.fail ?? []), { kind: "target_escapes" as const, ref: ob.ref, n: 0 }].slice(0, 3);
@@ -225,7 +233,7 @@ function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, quest: s
 
 /** A plain stage line for an open-world objective the model left without one. */
 export function openStageText(ob: { type: string; ref: string; to: string; n: number }, name: (kind: "region" | "npc" | "item" | "landmark" | "vehicle" | "block" | "object", id: string) => string): string {
-  const to = ob.to ? name("landmark", ob.to) : "";
+  const to = ob.to ? placeInSentence(name("landmark", ob.to)) : "";
   switch (ob.type) {
     case "escape": return "Lose the pursuit";
     case "chase": return `Catch the ${name("vehicle", ob.ref) || "target"}`;

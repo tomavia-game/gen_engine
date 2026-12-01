@@ -5,7 +5,7 @@
  * the first step, templates) so open-world games are described as precisely
  * as regional ones. The live in-game instruction is the sim's (S5).
  */
-import type { GameSpec, Objective, Quest } from "@gen/spec";
+import { inPlace, personInSentence, placeInSentence, type GameSpec, type Objective, type Quest } from "@gen/spec";
 
 type Spec = GameSpec;
 
@@ -16,9 +16,12 @@ const landmark = (spec: Spec, id: string) => {
   }
   return undefined;
 };
+/** A landmark with its district ("Pier Four in Harbor Row", "Lighthouse Point on the Breakwater"), or a region. */
 const placeName = (spec: Spec, id: string) => {
   const l = landmark(spec, id);
-  return l ? `${l.name} in ${l.region}` : spec.regions.find((r) => r.id === id)?.name ?? "";
+  if (l) return `${placeInSentence(l.name)} ${inPlace(l.region)}`;
+  const r = spec.regions.find((x) => x.id === id);
+  return r ? placeInSentence(r.name) : "";
 };
 const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
 /** "3 Oak Logs", "1 Stone"; a name already ending in s is kept. */
@@ -46,7 +49,7 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       return `Race to ${to || "the finish line"}`;
     case "escort": {
       const npc = spec.npcs.find((x) => x.id === o.ref);
-      return `Take ${npc?.name ?? "them"} to ${to || "safety"}`;
+      return `Take ${npc ? personInSentence(npc.name) : "them"} to ${to || "safety"}`;
     }
     case "steal":
       return `Steal ${the(vehicle?.name ?? "vehicle")}${to ? ` and drive it to ${to}` : ""}`;
@@ -58,8 +61,8 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
     }
     case "gather": {
       const grows = (spec.blocks ?? []).find((b) => b.drops.some((d) => d.item === o.ref) && b.regions.length);
-      const where = grows ? spec.regions.find((r) => r.id === grows.regions[0])?.name ?? "" : "";
-      return `Gather ${many(n, item?.name ?? "material")}${where ? ` in ${where}` : ""}`;
+      const region = grows ? spec.regions.find((r) => r.id === grows.regions[0]) : undefined;
+      return `Gather ${many(n, item?.name ?? "material")}${region ? ` ${inPlace(region.name)}` : ""}`;
     }
     case "craft": {
       const r = (spec.recipes ?? []).find((x) => x.item === o.ref);

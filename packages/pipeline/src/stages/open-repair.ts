@@ -52,12 +52,18 @@ const PATH_TARGETS: [RegExp, OpenTarget[]][] = [
  * Extend as codes land in @gen/verify.
  */
 export const CODE_TARGETS: [RegExp, OpenTarget[]][] = [
-  [/^(quest|mission|win)\./, [{ stage: "missions", key: "missions" }]],
-  [/^(vehicle|traffic)\./, [{ stage: "sandbox", key: "vehicles" }]],
-  [/^(faction|wanted|rep|law)\./, [{ stage: "sandbox", key: "factions" }]],
-  [/^(arsenal|ammo|economy)\./, [{ stage: "sandbox", key: "guns" }, { stage: "missions", key: "missions" }]],
-  [/^(block|recipe|craft|survival|tool|supply|station|seal)\./, [{ stage: "crafting", key: "blocks" }, { stage: "crafting", key: "recipes" }]],
-  [/^(district|poi|open|world\.open)\./, [{ stage: "briefOpen", key: "districts" }, { stage: "briefOpen", key: "places" }]],
+  // V1's open-world codes (packages/verify/src/codes.ts). Mechanical ones are also repaired in compile
+  // (compile/open/missions.ts, seals.ts): a second finale, mission cycles, timers off routes, seal kinds,
+  // rep gates at home, one crossing per seal, short supply. What reaches a model here is what code could not settle.
+  [/^open\.(settings_missing|outside_open|start_not_district|district_missing|home)$/, [...BRIEF_OPEN_SETTINGS.map((key) => ({ stage: "briefOpen" as const, key })), { stage: "briefOpen", key: "districts" }, { stage: "briefOpen", key: "places" }]],
+  // open.seal_kind, seal_leak, seal_multiple live on region connections: the regular mapping sends them to the
+  // skeleton's regions part. text.limit belongs to the content review (M1).
+  [/^open\.(mission_place|mission_cycle|finale|mission_locked|giver_unreachable|stage_invalid|timer_not_route|fail_invalid)$/, [{ stage: "missions", key: "missions" }]],
+  [/^open\.(recipe_input|station_invalid|tool_uncraftable|supply_short)$/, [{ stage: "crafting", key: "blocks" }, { stage: "crafting", key: "recipes" }, { stage: "crafting", key: "tools" }]],
+  [/^open\.unaffordable$/, [{ stage: "missions", key: "missions" }]],
+  [/^open\.wanted_ranks$/, [{ stage: "sandbox", key: "factions" }, { stage: "briefOpen", key: "law" }, { stage: "briefOpen", key: "maxStars" }]],
+  // Missions are the open world's quests.
+  [/^(quest|win)\./, [{ stage: "missions", key: "missions" }]],
 ];
 
 const SPEC_PATH = /\b((?:quests|vehicles|factions|blocks|recipes|peds|regions)\[\d+\][\w.[\]]*)/g;

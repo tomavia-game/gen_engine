@@ -29,6 +29,7 @@ import { buildBlocks, buildFactions, buildPeds, buildRecipes, buildVehicles, ope
 import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open/world";
 import { closeMissions, missionMeta, missionQuests, openStageText, stageExtras } from "./open/missions";
 import { closeSandbox, closeSurvival, tierPrice } from "./open/closure";
+import { fixSeals, raiseSupply } from "./open/seals";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
@@ -535,6 +536,14 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     rules.push({ id, on: trig.on as Rule["on"], ref: trig.ref, n: trig.n, if: conds, do: doActs, once: trig.on === "timer" ? false : r.once === undefined ? true : bool(r.once, true) });
   }
 
+  // Open worlds: a rule waiting on a flag nothing sets (a choice the dialogue never offered) can never fire.
+  if (oc) {
+    for (let i = rules.length - 1; i >= 0; i--) {
+      const r = rules[i]!;
+      if (r.on === "flag_set" && !ctx.flagsSet.has(r.ref)) (rules.splice(i, 1), fix(`rule ${r.id}: waits on flag ${r.ref}, which nothing sets; dropped`));
+    }
+  }
+
   /* ------------------------------------------------------------ progression */
 
   const rprog = o(sk.progression);
@@ -694,7 +703,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
-    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles }, home, startVehicle: open.startVehicle }, fix);
+    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles }, home, startVehicle: open.startVehicle,
+      ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
+    // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
+    fixSeals(regions, start, items, quests, fix);
     return { vehicles, factions, peds, blocks, recipes, open };
   }
 
@@ -968,6 +980,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     },
   };
   pruneDangling(spec as unknown as GameSpec, fix);
+  if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
 }
 
