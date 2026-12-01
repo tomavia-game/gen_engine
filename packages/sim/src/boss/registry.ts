@@ -7,6 +7,8 @@ import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { fan } from "./patterns/fan";
 import { charge } from "./patterns/charge";
+import { MORE_PATTERNS } from "./patterns/index";
+import { withUpkeep, wrapMoves } from "./hooks";
 
 export interface BossPatternModule {
   /**
@@ -28,7 +30,11 @@ export interface BossPatternModule {
 export const BOSS_PATTERN_IMPLS: Record<string, BossPatternModule> = {
   fan,
   charge,
+  ...MORE_PATTERNS,
 };
+// Per-tick boss upkeep (shield_phase) runs inside every pattern update and every idle movement.
+for (const k of Object.keys(BOSS_PATTERN_IMPLS)) BOSS_PATTERN_IMPLS[k] = withUpkeep(BOSS_PATTERN_IMPLS[k]!);
+wrapMoves();
 
 const warned = new Set<string>();
 

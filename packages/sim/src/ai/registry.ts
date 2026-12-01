@@ -8,6 +8,7 @@ import type { Game } from "../game";
 import { walker } from "./archetypes/walker";
 import { chaser } from "./archetypes/chaser";
 import { shooter } from "./archetypes/shooter";
+import { MORE_ARCHETYPES } from "./archetypes/index";
 
 export interface Archetype {
   /** Called once when the enemy spawns (after stats are set). Initialise e.ai fields here. */
@@ -31,6 +32,7 @@ export const ARCHETYPES: Record<string, Archetype> = {
   walker,
   chaser,
   shooter,
+  ...MORE_ARCHETYPES,
 };
 
 const warned = new Set<string>();

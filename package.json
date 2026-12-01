@@ -3,11 +3,13 @@
   "private": true,
   "type": "module",
   "packageManager": "pnpm@10.28.0",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "pnpm --filter @gen/web dev",
     "build": "pnpm --filter @gen/web build",
-    "typecheck": "pnpm -r --parallel typecheck",
+    "typecheck": "pnpm -r --workspace-concurrency=2 typecheck",
     "test": "vitest run",
     "test:watch": "vitest",
     "lambda:build": "pnpm --filter @gen/server build:lambda"

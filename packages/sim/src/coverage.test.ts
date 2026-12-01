@@ -49,9 +49,9 @@ describe("vocabulary coverage", () => {
 });
 
 /** Archetypes with a real module. The follow-up adds ids here as it builds them. */
-const ARCHETYPES_DONE = ["walker", "chaser", "shooter"];
+const ARCHETYPES_DONE = Object.keys(ENEMY_ARCHETYPES);
 /** Boss patterns with a real module. */
-const PATTERNS_DONE = ["fan", "charge"];
+const PATTERNS_DONE = Object.keys(BOSS_PATTERNS);
 
 describe("enemy archetypes", () => {
   for (const id of available(ENEMY_ARCHETYPES)) {
