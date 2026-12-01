@@ -363,11 +363,11 @@ export class Renderer3D implements Renderer {
       this.weather.set(state.weather);
     }
     const open = this.open;
-    if (open) open.prepare(state, events, alpha, dt);
-
+    // Begin the per-frame batches first: the open world's vehicles and pedestrians add shadows and lights to them.
     this.lighting.begin(dt);
     this.telegraphs.begin(dt);
     this.blobs.begin();
+    if (open) open.prepare(state, events, alpha, dt);
     this.shared.uTime.value = this.time;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(open ? open.filterEntities(state.entities, playerId) : state.entities, state.tick, alpha, animDt, playerId);
 
@@ -489,8 +489,13 @@ export class Renderer3D implements Renderer {
     return { yaw: this.open ? this.open.cam.yaw : 0 };
   }
 
-  /** Open world: turn the orbit camera (keys, mouse drag or a right stick route here). */
-  turnCamera(radians: number): void {
+  /** Open world: the held camera-turn input, -1..1 per tick (Z and X, or a right stick); see contracts.ts. */
+  turnCamera(rate: number): void {
+    this.open?.cam.setTurn(rate);
+  }
+
+  /** Open world: turn the orbit camera by an angle now (mouse drag, harnesses). */
+  turnCameraBy(radians: number): void {
     this.open?.cam.turn(radians);
   }
 

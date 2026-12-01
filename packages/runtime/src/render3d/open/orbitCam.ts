@@ -16,6 +16,8 @@ import { noise1 } from "../../assets/hash";
 /** Pitch below horizontal in degrees (docs/OPENWORLD.md "Camera"). */
 export const PITCH_FOOT = 50;
 export const PITCH_DRIVE = 40;
+/** Camera turn speed for a full key or stick deflection, radians per second (about a half turn in 1.4 s). */
+export const TURN_SPEED = 2.2;
 
 export interface DriveInfo {
   /** Vehicle heading in sim radians (0 east, pi/2 south). */
@@ -23,6 +25,9 @@ export interface DriveInfo {
   /** Tiles per second. */
   speed: number;
 }
+
+/** Height the camera keeps above the ground beneath it, tiles. */
+const CLEARANCE = 2.5;
 
 /** Shortest signed angle from a to b. */
 export const angleTo = (a: number, b: number): number => {
@@ -41,6 +46,8 @@ export class OrbitCam extends Cam3 {
   ground: (x: number, y: number) => number = () => 0;
   /** Set each frame by the renderer: the vehicle the player drives, or null on foot. */
   drive: DriveInfo | null = null;
+  /** Chooses the heading when the camera snaps on foot (start, area changes); null keeps the current yaw. */
+  pickYaw: ((x: number, y: number) => number | null) | null = null;
   private fz = 0;
   private manualT = 0;
   private driveMix = 0;
@@ -67,10 +74,20 @@ export class OrbitCam extends Cam3 {
     this.cam.updateProjectionMatrix();
   }
 
-  /** Turn the camera by radians (keys, mouse drag or a right stick). */
+  /** Held turn input, -1..1 (keys or a stick), applied at TURN_SPEED in `update`. */
+  private turnRate = 0;
+
+  /** Turn the camera by radians now (mouse drag, a harness). */
   turn(d: number): void {
+    if (!d) return;
     this.yaw += d;
     this.manualT = 2;
+  }
+
+  /** Held turn input this tick, -1 (left) .. 1 (right); 0 when released. */
+  setTurn(rate: number): void {
+    this.turnRate = Math.max(-1, Math.min(1, rate || 0));
+    if (this.turnRate) this.manualT = 2;
   }
 
   override snap(x: number, y: number, _b: Bounds, _locked: boolean): void {
@@ -79,12 +96,21 @@ export class OrbitCam extends Cam3 {
     this.fz = this.ground(x, y);
     this.aheadX = this.aheadY = 0;
     if (this.drive) this.yaw = yawFor(this.drive.heading);
+    else {
+      // A heading the player (or a harness) already chose is kept.
+      const y0 = this.manualT > 0 ? null : this.pickYaw?.(x, y);
+      if (y0 !== null && y0 !== undefined) this.yaw = y0;
+    }
     this.driveMix = this.drive ? 1 : 0;
     this.place();
   }
 
   override update(dt: number, px: number, py: number, vx: number, vy: number, _b: Bounds, _locked: boolean): void {
     this.t += dt;
+    if (this.turnRate) {
+      this.yaw += this.turnRate * TURN_SPEED * dt;
+      this.manualT = 2;
+    }
     this.manualT = Math.max(0, this.manualT - dt);
     const d = this.drive;
     this.driveMix += ((d ? 1 : 0) - this.driveMix) * (1 - Math.exp(-dt * 2.5));
@@ -124,6 +150,13 @@ export class OrbitCam extends Cam3 {
     this.place();
   }
 
+  /** Where the camera would sit for a heading and focus, without shake (three axes: x, height, sim y). */
+  eye(yaw: number, fx: number, fy: number, fz: number, dist = this.dist, pitch = this.pitch): [number, number, number] {
+    const pr = (pitch * Math.PI) / 180;
+    const back = dist * Math.cos(pr), up = dist * Math.sin(pr);
+    return [fx - Math.sin(yaw) * back, fz + up, fy + Math.cos(yaw) * back];
+  }
+
   override place(): void {
     const pr = (this.pitch * Math.PI) / 180;
     const s = this.trauma * this.trauma;
@@ -131,7 +164,10 @@ export class OrbitCam extends Cam3 {
     const back = this.dist * Math.cos(pr), up = this.dist * Math.sin(pr);
     // Camera behind the focus: yaw 0 puts it south (+z) looking north.
     const bx = -Math.sin(this.yaw) * back, bz = Math.cos(this.yaw) * back;
-    this.cam.position.set(this.fx + bx + sx, this.fz + up + sy, this.fy + bz);
+    // Never under the ground behind a rise (buildings in the way are cut away instead, cutaway.ts).
+    const cx = this.fx + bx, cz = this.fy + bz;
+    const y = Math.max(this.fz + up, this.ground(cx, cz) + CLEARANCE);
+    this.cam.position.set(cx + sx, y + sy, cz);
     this.cam.lookAt(this.fx + sx, this.fz + 0.9, this.fy);
     this.cam.rotateZ(rz);
     this.cam.updateMatrixWorld();

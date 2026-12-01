@@ -53,7 +53,16 @@ export interface RawControls {
   touchBrake: boolean;
   /** Camera turn from keys (Z, X), -1..1. */
   turnKeys: number;
+  /** Open profile: horizontal right-button mouse drag since the last call, CSS pixels (turns the 3D camera). */
+  dragTurn: number;
 }
+
+/**
+ * Right-button drag in the open profile turns the 3D camera. The right button is also
+ * Secondary (mining, the off-hand), so its press waits: moving the mouse sideways by
+ * `startPx` first makes it a drag; holding still for `holdMs` (or a click) makes it the button.
+ */
+export const DRAG_TURN = { startPx: 6, holdMs: 110 } as const;
 
 /** Most open-world intents a burst of key presses can queue. */
 const INTENT_QUEUE_MAX = 4;
@@ -113,6 +122,9 @@ export class InputCore {
   private touchBrake = false;
   private touchTapAt: Vec | null = null;
   private driving = false;
+  /** Right button held in the open profile, before it is known to be a drag or Secondary. */
+  private rmb: { x: number; drag: boolean; committed: boolean } | null = null;
+  private dragAcc = 0;
 
   constructor(opts: CoreOptions) {
     this.view = opts.view;
@@ -136,6 +148,8 @@ export class InputCore {
     this.tapped = 0;
     this.intents = [];
     this.turnKeys = [];
+    this.rmb = null;
+    this.dragAcc = 0;
   }
 
   private get keyButtons(): Readonly<Record<string, number>> {
@@ -238,6 +252,7 @@ export class InputCore {
       touchMove: this.touchMove,
       touchBrake: this.touchBrake,
       turnKeys: turn,
+      dragTurn: this.takeDrag(),
     };
   }
 
@@ -335,6 +350,8 @@ export class InputCore {
 
   /** Window lost focus or the tab was hidden: nothing can still be held. */
   releaseAll(): void {
+    this.rmb = null;
+    this.dragAcc = 0;
     this.keyBits.clear();
     this.dirKeys = [];
     this.turnKeys = [];
@@ -356,14 +373,50 @@ export class InputCore {
   /** Mouse position relative to the input target, in CSS pixels. `moved` is false for synthetic no-op moves. */
   mouseMove(x: number, y: number, now: number, moved = true): void {
     if (this.mouseIsEmulated(now)) return;
+    const prev = this.mouse;
     this.mouse = { x, y };
     if (moved) this.setKind("keyboard");
+    const r = this.rmb;
+    if (r && !r.committed) {
+      if (!r.drag && Math.abs(x - r.x) > DRAG_TURN.startPx) {
+        r.drag = true;
+        this.dragAcc += x - r.x;
+      } else if (r.drag && prev) this.dragAcc += x - prev.x;
+    }
+  }
+
+  /** The drag since the last read, pixels; zero when the game does not own the mouse. */
+  private takeDrag(): number {
+    const d = this._mode === "game" ? this.dragAcc : 0;
+    this.dragAcc = 0;
+    return d;
+  }
+
+  /** The right button was held still long enough: it is Secondary after all (dom.ts times it). */
+  commitRightButton(): void {
+    const r = this.rmb;
+    if (!r || r.drag || r.committed) return;
+    r.committed = true;
+    const bit = OPEN_MOUSE_BUTTONS[2];
+    if (bit) {
+      this.mouseBits |= bit;
+      this.tapped |= bit;
+    }
   }
 
   mouseButton(button: number, down: boolean, now: number): void {
     const bit = (this._profile === "open" ? OPEN_MOUSE_BUTTONS : MOUSE_BUTTONS)[button];
     if (!down) {
+      const r = button === 2 ? this.rmb : null;
+      // A click that was neither a drag nor held still still counts as one press.
+      if (r && !r.drag && !r.committed && bit) this.tapped |= bit;
+      if (button === 2) this.rmb = null;
       if (bit) this.mouseBits &= ~bit;
+      return;
+    }
+    if (button === 2 && this._profile === "open" && this._mode === "game" && this.mouse && !this.mouseIsEmulated(now)) {
+      this.setKind("keyboard");
+      this.rmb = { x: this.mouse.x, drag: false, committed: false };
       return;
     }
     if (this.mouseIsEmulated(now)) return;

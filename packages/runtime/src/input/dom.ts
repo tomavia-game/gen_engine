@@ -7,7 +7,7 @@
 import type { InputFrame, UiCommand, View } from "@gen/spec";
 import type { InputKind, InputSource } from "../contracts";
 import type { NavAction } from "./bindings";
-import { InputCore, type InputMode, type RawControls } from "./core";
+import { DRAG_TURN, InputCore, type InputMode, type RawControls } from "./core";
 import type { BindingProfile, DriveControl, OpenIntent } from "./openBindings";
 import type { Vec } from "./stick";
 import { readPads, type PadLike } from "./gamepad";
@@ -158,6 +158,8 @@ export function createDomInput(options: DomInputOptions): GameInput {
       const onUi = (e.target as Element | null)?.closest?.(`[${UI_ATTR}]`);
       if (!onUi) {
         core.mouseButton(e.button, true, now());
+        // Open profile: a right button held still becomes Secondary; moved sideways first, a camera drag.
+        if (e.button === 2 && core.profile === "open") win.setTimeout(() => core.commitRightButton(), DRAG_TURN.holdMs);
         if (!target.contains(doc.activeElement)) target.focus({ preventScroll: true });
       }
     } else {

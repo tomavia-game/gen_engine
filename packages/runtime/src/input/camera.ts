@@ -20,12 +20,15 @@ import type { OpenIntent } from "./openBindings";
 import type { Vec } from "./stick";
 
 export interface FrameContext {
-  renderer: Pick<Renderer, "screenToWorld" | "view" | "turnCamera"> | null;
+  renderer: Pick<Renderer, "screenToWorld" | "view" | "turnCamera" | "turnCameraBy"> | null;
   state: SimState;
   spec: GameSpec;
   /** The player's screen position for mouse aiming (as for `InputSource.read`). */
   aimFrom?: { x: number; y: number };
 }
+
+/** Camera turn per pixel of right-button drag: a drag across a 1280-pixel window turns it about 1.3 turns. */
+export const DRAG_RAD_PER_PX = 0.0065;
 
 /** The open-world parts of `GameInput`; absent on the fallback keyboard input. */
 type OpenInput = InputSource & Pick<GameInput, "setProfile" | "setDriving" | "takeIntent" | "controls" | "pointer" | "touchTarget" | "twinStick">;
@@ -104,6 +107,7 @@ export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
   if (turnable) {
     const stickTurn = !game.twinStick && Math.abs(c.padAim.x) > Math.abs(c.padAim.y) * 0.5 ? c.padAim.x : 0;
     renderer!.turnCamera!(c.turnKeys || stickTurn);
+    if (c.dragTurn) renderer!.turnCameraBy?.(c.dragTurn * DRAG_RAD_PER_PX);
     if (!game.twinStick) {
       frame.aimX = 0;
       frame.aimY = 0;

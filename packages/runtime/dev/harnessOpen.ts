@@ -64,7 +64,7 @@ async function main(): Promise<void> {
     state = () => mock.state;
     drain = () => mock.drainEvents();
   }
-  if (q.has("yaw")) r.turnCamera((num("yaw", 0) * Math.PI) / 180);
+  if (q.has("yaw")) r.turnCameraBy((num("yaw", 0) * Math.PI) / 180);
   // The pre-roll below never yields, so let the open world's art load first (as it would during play).
   if (r.open) await Promise.race([r.open.artReady, new Promise((res) => setTimeout(res, 20000))]);
 
@@ -132,8 +132,8 @@ async function main(): Promise<void> {
   requestAnimationFrame(loop);
   // Z and X turn the camera in the harness (the game's input layer routes its own bindings).
   window.addEventListener("keydown", (e) => {
-    if (e.key === "z") r.turnCamera(-0.15);
-    if (e.key === "x") r.turnCamera(0.15);
+    if (e.key === "z") r.turnCameraBy(-0.15);
+    if (e.key === "x") r.turnCameraBy(0.15);
   });
 }
 
