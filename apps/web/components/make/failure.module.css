@@ -1,0 +1,54 @@
+.sheet {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 52px) clamp(22px, 5vw, 56px);
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  animation: rise-in 0.7s var(--ease-out) both;
+}
+.blot {
+  width: 84px;
+  height: 84px;
+  color: var(--ink-700);
+  margin-bottom: 6px;
+  transform: rotate(-8deg);
+}
+.kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--seal-600);
+}
+.title {
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-variation-settings: "opsz" 96, "SOFT" 100;
+  color: var(--sepia-900);
+}
+.message {
+  font-size: 1.08rem;
+  color: var(--sepia-800);
+  max-width: 54ch;
+}
+.prompt {
+  font-family: var(--font-display);
+  font-style: italic;
+  color: var(--sepia-500);
+}
+.retryError {
+  color: var(--seal-700);
+  font-weight: 560;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+@media (max-width: 520px) {
+  .actions,
+  .actions :global(.btn) {
+    width: 100%;
+  }
+}
