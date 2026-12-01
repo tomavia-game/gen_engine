@@ -272,6 +272,9 @@ function nextAttempt(p: RunPaths, jobId: string): number {
   return all.length ? Math.max(...all) + 1 : 0;
 }
 
+/** The image provider declined the prompt (content policy), as opposed to a transient failure. */
+export const isRefusal = (e: unknown): boolean => /HTTP 400/.test(String((e as Error)?.message)) && /safety|policy|rejected/i.test(String((e as Error)?.message));
+
 /** Runs one job and writes its files and record. Returns null when every attempt failed. */
 export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opts: RunOptions = {}): Promise<JobRecord | null> {
   const log = opts.log ?? (() => {});
@@ -290,6 +293,8 @@ export async function runJob(job: Job, client: ImageClient, paths: RunPaths, opt
         if (e instanceof BudgetExceeded) throw e;
         log(`${job.id}: generation failed: ${(e as Error).message}`);
         addRejected(paths, job.id, [attempt]);
+        // A refused prompt is refused again: stop, so a person can rewrite it plainly or drop it.
+        if (isRefusal(e)) break;
         continue;
       }
       mkdirSync(dirname(rp), { recursive: true });

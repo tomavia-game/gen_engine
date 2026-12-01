@@ -14,17 +14,17 @@ export type Row = [entry: string, roles: string];
 
 /** Held guns, side view pointing right, pivot at the grip. */
 export const GUNS_A: Row[] = [
-  ["pistol: a compact black semi-automatic pistol", "gun,ranged_shot,pistol"],
-  ["revolver: a six-shot revolver with a wooden grip and a steel barrel", "gun,ranged_shot,revolver"],
-  ["machine pistol: a small boxy black machine pistol with a long magazine", "gun,ranged_auto,smg"],
-  ["shotgun: a pump shotgun with a wooden stock and a dark steel barrel", "gun,ranged_shot,ranged_spray,shotgun"],
-  ["assault rifle: a dark grey assault rifle with a curved magazine", "gun,ranged_auto,rifle"],
-  ["sniper rifle: a long bolt-action sniper rifle with a scope and a wooden stock", "gun,ranged_shot,rifle,sniper"],
+  ["pistol: a small dark grey handgun", "gun,ranged_shot,pistol"],
+  ["revolver: an old-fashioned six-shooter with a wooden handle", "gun,ranged_shot,revolver"],
+  ["machine pistol: a compact boxy handgun with a long clip", "gun,ranged_auto,smg"],
+  ["shotgun: a long-barrelled shotgun with a wooden stock", "gun,ranged_shot,ranged_spray,shotgun"],
+  ["assault rifle: a dark grey rifle with a curved clip", "gun,ranged_auto,rifle"],
+  ["sniper rifle: a long rifle with a telescope sight and a wooden stock", "gun,ranged_shot,rifle,sniper"],
 ];
 export const GUNS_B: Row[] = [
-  ["rocket launcher: a green tube rocket launcher with a grip and a sight", "gun,ranged_shot,explosive,launcher"],
-  ["flamethrower: a stubby flamethrower nozzle with a hose and a red fuel tank", "gun,ranged_spray,fire"],
-  ["taser: a chunky yellow and black stun gun", "gun,ranged_shot,electric,police"],
+  ["rocket launcher: a green shoulder tube with a handle and a sight", "gun,ranged_shot,explosive,launcher"],
+  ["flamethrower: a stubby nozzle wand with a hose and a red tank", "gun,ranged_spray,fire"],
+  ["taser: a chunky yellow and black stun device", "gun,ranged_shot,electric,police"],
 ];
 /** Held melee weapons of the street, upright with the grip at the bottom. */
 export const STREET_MELEE: Row[] = [
@@ -37,15 +37,15 @@ export const STREET_MELEE: Row[] = [
 
 /** Inventory icons of the twelve weapons above. */
 export const GUN_ICONS: Row[] = [
-  ["pistol icon: a compact black pistol", "weapon,gun,ranged_shot,pistol"],
+  ["pistol icon: a small dark grey handgun", "weapon,gun,ranged_shot,pistol"],
   ["revolver icon: a revolver with a wooden grip", "weapon,gun,ranged_shot,revolver"],
-  ["machine pistol icon: a small boxy machine pistol", "weapon,gun,ranged_auto,smg"],
-  ["shotgun icon: a pump shotgun with a wooden stock", "weapon,gun,ranged_shot,shotgun"],
-  ["assault rifle icon: a dark grey assault rifle", "weapon,gun,ranged_auto,rifle"],
+  ["machine pistol icon: a compact boxy handgun", "weapon,gun,ranged_auto,smg"],
+  ["shotgun icon: a long shotgun with a wooden stock", "weapon,gun,ranged_shot,shotgun"],
+  ["assault rifle icon: a dark grey rifle", "weapon,gun,ranged_auto,rifle"],
   ["sniper rifle icon: a long rifle with a scope", "weapon,gun,ranged_shot,sniper,rifle"],
-  ["rocket launcher icon: a green tube rocket launcher", "weapon,gun,explosive,launcher"],
+  ["rocket launcher icon: a green shoulder tube", "weapon,gun,explosive,launcher"],
   ["flamethrower icon: a flamethrower with a red fuel tank", "weapon,gun,ranged_spray,fire"],
-  ["taser icon: a yellow and black stun gun", "weapon,gun,electric"],
+  ["taser icon: a yellow and black stun device", "weapon,gun,electric"],
   ["baseball bat icon: a wooden baseball bat", "weapon,melee_swing,bat"],
   ["crowbar icon: a red crowbar", "weapon,melee_swing,crowbar"],
   ["baton icon: a black police baton", "weapon,melee_swing,baton,police"],
@@ -214,6 +214,13 @@ export const POIS: Row[] = [
   ["black spire gate: a great sealed door at the foot of a black stone spire with glowing orange cracks", "lair,gate"],
   ["workshop shed: a wooden workshop shed with an open side, tools on the wall and a workbench", "workshop"],
   ["log cabin: a cosy log cabin home with a stone chimney and a porch", "home,safehouse"],
+];
+
+/** Generic looks of the open-world object types that have no other art (roles `object` plus the type). */
+export const OW_OBJECTS: Row[] = [
+  ["safehouse door: a sturdy green front door with a brass knocker, a little glowing lamp above it and a doormat", "object,safehouse,door"],
+  ["garage bay: a wide roll-up garage door in a brick frame with a glowing wrench-shaped lamp above it", "object,garage"],
+  ["race gate: an upright ring-shaped race checkpoint gate of orange and white chequered padding on two feet", "object,race_gate,race"],
 ];
 
 /** Modern interior furniture (3 x 3): entry, decor category plus roles. */

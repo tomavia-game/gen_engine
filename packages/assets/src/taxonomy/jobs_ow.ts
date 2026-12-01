@@ -12,7 +12,7 @@ import { THEME_BIOMES } from "./enemies";
 import type { Entry, Job } from "./jobs";
 import { MODERN_BOSSES, MODERN_ENEMIES, MODERN_HEROES, MODERN_NPCS } from "./modern";
 import {
-  AMMO_MONEY, BLOCK_TEXTURES, FACADES, GUNS_A, GUNS_B, GUN_ICONS, MATERIALS, MODERN_FURNITURE, NATURAL_ROADS, OW_EFFECTS, PLANTS, POIS,
+  AMMO_MONEY, BLOCK_TEXTURES, FACADES, GUNS_A, GUN_ICONS, MATERIALS, MODERN_FURNITURE, NATURAL_ROADS, OW_EFFECTS, OW_OBJECTS, PLANTS, POIS,
   STATIONS_A, STATIONS_B, STATIONS_LIT, STREET_ICONS, STREET_MELEE, STREET_TEX, TOOL_KINDS_ART, TOOL_NOUN, TOOL_TIERS, type Row,
 } from "./openworld";
 import { colorsIn, makeTags, slug, splitEntry, title, words } from "./tags";
@@ -158,11 +158,12 @@ function iconJob(uid: Uid, id: string, rows: Row[], cols: number): Job {
   };
 }
 
-function heldJob(uid: Uid, id: string, rows: Row[], vertical: boolean, what: string): Job {
+function heldJob(uid: Uid, id: string, rows: Row[], vertical: boolean, what: string, cols = rows.length): Job {
+  const nrows = Math.ceil(rows.length / cols);
   return {
-    id, group: "ow_items", slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols: rows.length, rows: 1,
+    id, group: "ow_items", slice: false, type: "sheet", model: SUN, size: "1536x1024", quality: "medium", cols, rows: nrows,
     prompt: sheetPrompt({
-      what, cols: rows.length, rows: 1, items: rows.map((x) => splitEntry(x[0]).desc),
+      what, cols, rows: nrows, items: rows.map((x) => splitEntry(x[0]).desc),
       view: vertical
         ? "Each drawn perfectly vertical, pointing straight up, with the handle or grip at the bottom, as a held game sprite, consistent scale and style. They fill most of the image height."
         : "Each drawn horizontally in side view pointing to the right, as a held game sprite, consistent scale and style. No lettering, no logos.",
@@ -176,11 +177,12 @@ function heldJob(uid: Uid, id: string, rows: Row[], vertical: boolean, what: str
 }
 
 function itemJobsOw(uid: Uid): Job[] {
+  // Not generated: the held rocket launcher, flamethrower and taser (GUNS_B) and the gun icons; the image
+  // provider declined both sheets, also in a plainer rewording. Only the melee part of the icon sheet is made.
   const jobs: Job[] = [
-    heldJob(uid, "ow_guns_a", GUNS_A, false, "held firearms"),
-    heldJob(uid, "ow_guns_b", GUNS_B, false, "held heavy weapons"),
+    heldJob(uid, "ow_guns_a", GUNS_A, false, "storybook game weapon props"),
     heldJob(uid, "ow_melee_street", STREET_MELEE, true, "held melee weapons"),
-    iconJob(uid, "ow_icons_guns", GUN_ICONS, 4),
+    iconJob(uid, "ow_icons_melee", GUN_ICONS.filter((r) => r[1].includes("melee_swing")), 3),
     iconJob(uid, "ow_icons_ammo_money", AMMO_MONEY, 4),
     iconJob(uid, "ow_icons_street", STREET_ICONS, 4),
   ];
@@ -202,7 +204,7 @@ function itemJobsOw(uid: Uid): Job[] {
   jobs.push(iconJob(uid, "ow_icons_tools_1", toolRows.slice(0, 12), 4), iconJob(uid, "ow_icons_tools_2", toolRows.slice(12), 4));
   for (const k of ["pick", "axe"] as const) {
     const held = TOOL_TIERS.map((t): Row => [`held ${t.word} ${k}: a ${t.word} ${TOOL_NOUN[k]} ${t.desc}`, `tool,${k},tier${t.tier},${t.word},melee_swing`]);
-    jobs.push(heldJob(uid, `ow_held_${k}s`, held, true, "held tools"));
+    jobs.push(heldJob(uid, `ow_held_${k}s`, held, true, "held tools", k === "pick" ? 3 : held.length));
   }
   jobs.push(iconJob(uid, "ow_icons_materials_1", MATERIALS.slice(0, 12), 4), iconJob(uid, "ow_icons_materials_2", MATERIALS.slice(12), 4));
   return jobs;
@@ -275,6 +277,9 @@ function propJobsOw(uid: Uid): Job[] {
       roles: ["poi", "structure", "building"], tiles: () => 5, tagWords: ["poi", "structure", "building", "landmark"],
     }, "Each is a large set piece drawn complete, filling most of its half of the image, seen from the front with a slight downward tilt. No lettering, no logos."));
   }
+  jobs.push(propSheet(uid, "ow_objects", "ow_props", OW_OBJECTS, 3, 1, "1536x1024", "game objects", {
+    roles: ["modern"], tiles: (r) => (/race/.test(r[1]) ? 2.4 : 2), biomes: MODERN_BIOMES, tagWords: ["object", "interactive", "open world"],
+  }));
   jobs.push(propSheet(uid, "ow_furniture_modern", "ow_props", MODERN_FURNITURE, 3, 3, "1536x1024", "modern interior furniture", {
     roles: ["modern", "interior"], tiles: (r) => (/wall|lockers|fridge/.test(r[1]) ? 1.8 : 1.2), biomes: MODERN_BIOMES, tagWords: ["furniture", "interior", "modern"],
   }));
