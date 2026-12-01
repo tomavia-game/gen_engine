@@ -1,0 +1,2795 @@
+{
+ "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T11:56:08.774Z",
+ "intake": {
+  "ok": true,
+  "summary": "A goblin accountant descends through a dragon's hoard vaults, checking ledgers, locking doors with keys and dodging traps to count every coin.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your goblin deal with the dragon's guards in the vaults?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Stab with a ledger knife",
+      "hint": "Strike up close with a short sword-like blade and dodge attacks."
+     },
+     {
+      "id": "ranged",
+      "label": "Throw coins and quills",
+      "hint": "Keep your distance and throw things at guards."
+     },
+     {
+      "id": "mixed",
+      "label": "Knife plus thrown coins",
+      "hint": "A close attack plus a throw you can aim from a distance."
+     },
+     {
+      "id": "none",
+      "label": "Sneak past, no fights",
+      "hint": "Avoid guards, solve rooms and never fight."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the audit carry?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the audit",
+      "hint": "A line or two to set the scene, then straight to counting."
+     },
+     {
+      "id": "some",
+      "label": "A dragon who must be paid",
+      "hint": "A few characters, a goal worth caring about and an ending."
+     },
+     {
+      "id": "rich",
+      "label": "Full ledger of characters",
+      "hint": "Memorable side characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     }
+    ],
+    "default": "gear"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7603,
+   "tokensOut": 843,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "dungeon_crawler",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "dungeon_crawler",
+   "combat": "mixed",
+   "structure": "town_and_dungeons",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "playful",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Hoard Audit",
+  "view": "top",
+  "regions": 5,
+  "enemies": 6,
+  "bosses": 2,
+  "npcs": 4,
+  "quests": 1,
+  "dialogueNodes": 15,
+  "rules": 6,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 40.9,
+  "brief_extras": 5,
+  "encounters": 9,
+  "skeleton_fighters": 10.2,
+  "skeleton_people": 12.1,
+  "skeleton_logic": 13.7,
+  "skeleton_regions": 14.8,
+  "skeleton": 14.8,
+  "asset_match": 4.6,
+  "rules": 4.9,
+  "narrative": 16.8,
+  "tables": 16.8,
+  "comprehension": 2.5,
+  "verify_static": 0.1,
+  "repair_skeleton": 39.7,
+  "verify_full": 32.1
+ },
+ "pipelineSeconds": 135.4,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 8,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:gem_cellars,skim_vault: region gem_cellars: top_dungeon, 2 optional beats dropped, soft gates opened; region skim_vault: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "bosses: boss mite_queen: toughness 1, attacks one tier softer, 2 phases; boss skink: toughness 1, attacks one tier softer, 3 phases",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: lost_pages_side; 1 optional beats cut"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "balance.failed",
+    "flag.unused",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.softlock",
+    "progress.difficulty_curve",
+    "ref.npc_elsewhere"
+   ],
+   "runs": [
+    "first: 1.6s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region gem_cellars (ambush beat) at x 9.5, y 31.3 while working on \"audit_the_hoard stage 3: Defeat | inject.gate_open Holding ledger_page, the player still could not get through the items gate (ledger_page) door skim_door in skim_vault at region skim_vault a | inject.quest_stage From the situation where it begins, stage 3 of audit_the_hoard (\"Defeat the Mite Queen in Gem Cellars\") did not complete: time; the player e",
+    "seed+1+counts: 6.1s, playtests won/softlock, fail: inject.gate_open Holding ledger_page, the player still could not get through the items gate (ledger_page) door skim_door in skim_vault at region skim_vault a | inject.quest_stage From the situation where it begins, stage 5 of audit_the_hoard (\"Find 6 Ledger Pages to open the Skim Vault\") did not complete: time; the pl | inject.quest_stage From the situation where it begins, stage 6 of audit_the_hoard (\"Defeat Skink in the Skim Vault\") did not complete: time; the player ended a",
+    "simplify:gem_cellars,skim_vault+bosses: 0.8s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region gem_cellars (combat_room beat) at x 74.4, y 34.5 while working on \"audit_the_hoard stage 3:  | inject.gate_open Holding ledger_page, the player still could not get through the items gate (ledger_page) door skim_door in skim_vault at region skim_vault a | inject.quest_stage From the situation where it begins, stage 3 of audit_the_hoard (\"Defeat the Mite Queen in Gem Cellars\") did not complete: time; the player e",
+    "seed+2: 1.1s, playtests softlock, fail: playtest.softlock Playtest (seed 24991) made no progress at region gem_cellars (combat_room beat) at x 44.5, y 31.3 while working on \"audit_the_hoard stage 3: | inject.gate_open Holding ledger_page, the player still could not get through the items gate (ledger_page) door skim_door in skim_vault at region skim_vault a | inject.quest_stage From the situation where it begins, stage 3 of audit_the_hoard (\"Defeat the Mite Queen in Gem Cellars\") did not complete: time; the player e",
+    "seed+3: 6.2s, playtests won/won, fail: inject.gate_open Holding ledger_page, the player still could not get through the items gate (ledger_page) door skim_door in skim_vault at region skim_vault a | inject.quest_stage From the situation where it begins, stage 6 of audit_the_hoard (\"Defeat Skink in the Skim Vault\") did not complete: time; the player ended a",
+    "model repair: 5.9s, playtests won/won, fail: inject.gate_open Holding ledger_page, the player still could not get through the items gate (ledger_page) door skim_door in skim_vault at region skim_vault a",
+    "trim: 5.6s, playtests won/won, fail: inject.gate_open Holding ledger_page, the player still could not get through the items gate (ledger_page) door skim_door in skim_vault at region skim_vault a",
+    "trim, seed 135857: 4.7s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim"
+   ],
+   "cut": [
+    "side quests cut: lost_pages_side",
+    "1 optional beats cut"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "ref.npc_elsewhere regions[3].beats[5].ref",
+   "flag.unused dialogues[3].nodes[1].choices[0].do[0]",
+   "progress.difficulty_curve regions[3].difficulty",
+   "item.unobtainable items[9]",
+   "balance.boss_window bosses[0]",
+   "balance.boss_window bosses[1]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_has_shop_3",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_skink",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "5 regions (need 4)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "16/16 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: lost_pages_side; 1 optional beats cut",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Skink in the Skim Vault to get the stolen gold back and balance the books.",
+     "firstStep": "Talk to Auditor Mott in Coinwick.",
+     "where": "Guild Office",
+     "confusing": "Auditor Mott tells you to find the Copper Key, which is quest step 2, while step 1 is to talk to him, and the screens never say how to get from Coinwick to the Copper Halls."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.8472,
+  "tokensIn": 268586,
+  "tokensOut": 24794,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (8 full runs, seeds 9153/24991/48748/135857, ladder trim)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Hoard Audit",
+   "tagline": "Audit a dragon's vaults with your Letter Opener and Coin Toss to catch the thief.",
+   "synopsis": "You are Nib, a fussy goblin accountant from the Goblin Guild, sent to audit Goldmaw's hoard before the tax deadline. Clear the Copper Halls and Gem Cellars, then collect 6 Ledger Pages to prove who skimmed the gold. Defeat Skink in the Skim Vault to balance the books.",
+   "seed": 135857,
+   "view": "top",
+   "render": "2d",
+   "tone": "Dry office comedy in a glittering treasure vault; deadpan goblin paperwork",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Clear vault rooms with your knife and thrown coins, smash crates for gold, and find Ledger Pages that prove the theft.",
+   "fantasy": "You are Nib, a small, fussy goblin accountant whose sharp eyes and sharper letter opener frighten even dragons.",
+   "twist": "The dragon is the client, not the villain: your Ledger Pages expose Treasurer Skink, the real thief and final boss.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Nib fights with a Letter Opener knife swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "Nib throws aimable Gold Coins with Coin Toss.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Ledger Pages are a counted collectible that opens the Skim Vault.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_3",
+     "text": "Pip's Stall in Coinwick sells gear for Gold Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_skink",
+     "text": "Skink is the final boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "skink",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Goldmaw offers an honest total or cooked books choice.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has a town and linked dungeon vaults.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nib",
+   "look": {
+    "tags": "small green goblin, round spectacles, brown waistcoat, ink-stained cuffs, letter opener and coin pouch",
+    "asset": "chr_chef"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "light"
+   ],
+   "primary": "letter_opener",
+   "secondary": "coin_toss",
+   "special": "ink_bomb",
+   "items": [
+    {
+     "item": "gold_coin",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "letter_opener",
+    "name": "Letter Opener",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "slim silver letter opener with a brass handle, small bright slash arc",
+     "asset": "wpn_dagger"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "coin_toss",
+    "name": "Coin Toss",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "spinning gold coin, shiny yellow disc with a small glint",
+     "asset": "wpn_blaster"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 1,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "ink_bomb",
+    "name": "Ink Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round black glass bottle with a short fuse, blue-black ink splash",
+     "asset": "wpn_crossbow"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "coin_mite",
+    "name": "Coin Mite",
+    "archetype": "chaser",
+    "look": {
+     "tags": "tiny beetle made of copper pennies, six legs, shiny brown shell",
+     "asset": "enm_rat_thief"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "kobold_clerk",
+    "name": "Kobold Clerk",
+    "archetype": "shooter",
+    "look": {
+     "tags": "small red-brown kobold, green visor, sleeve garters, flings paper clips",
+     "asset": "enm_crossbowman"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gem_mimic",
+    "name": "Gem Mimic",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "lump of red and blue gems with a toothy mouth, glittering facets",
+     "asset": "enm_glow_worm"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mite_nest",
+    "name": "Mite Nest",
+    "archetype": "spawner",
+    "look": {
+     "tags": "mound of tarnished coins with small dark holes, gold dust around it",
+     "asset": "enm_robot_factory"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "coin_mite",
+    "drops": [
+     {
+      "item": "tea_biscuit",
+      "chance": 0.5
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.8
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "stamp_golem",
+    "name": "Stamp Golem",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge grey stone golem, rubber stamp for a fist, red APPROVED ink marks",
+     "asset": "enm_cave_troll"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.8
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bribe_imp",
+    "name": "Bribe Imp",
+    "archetype": "healer",
+    "look": {
+     "tags": "grinning purple imp, tiny horns, bag of coins, tattered black vest",
+     "asset": "enm_shadow_imp"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.7
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "mite_queen",
+    "name": "Mite Queen",
+    "title": "Mother of Small Change",
+    "look": {
+     "tags": "giant coin beetle, gold and copper shell, crown of coins, glowing amber eyes",
+     "scale": 1.6,
+     "asset": "bos_crystal_golem"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "coin_mite"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Dash sideways when I rush! Then hit me from behind."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch the shadow on the floor. Move out of it before I land!"
+     }
+    ],
+    "intro": "You count my children as pests? Small change adds up! Watch my charge: I rush in a straight line, so step aside.",
+    "defeat": "The Mite Queen drops the Gem Key. The Gem Cellars boss door is open, so take the key and go.",
+    "drops": [
+     {
+      "item": "gem_key",
+      "chance": 1
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.5
+     },
+     {
+      "item": "gold_coin",
+      "chance": 1
+     }
+    ]
+   },
+   {
+    "id": "skink",
+    "name": "Skink",
+    "title": "Keeper of the Second Ledger",
+    "look": {
+     "tags": "tall green lizard treasurer, monocle, black suit, ledger book, long tail",
+     "scale": 1.4,
+     "asset": "bos_jailer_king"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "coin_mite"
+       }
+      ],
+      "bark": "Clerks, assist! Stay out of my sweep and the audit stays fair."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "bribe_imp"
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Those are Fake Ledger pylons. Smash all of them to break my shield."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "bomb_lob",
+        "power": 2,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "No more polite talk! Dodge my dashes one at a time, and run from the bomb pools."
+     }
+    ],
+    "intro": "Nib, how lovely. Stay a moment. My tail sweeps in a wide circle, so back away when I wind up.",
+    "defeat": "Skink drops the stolen gold. The books will balance. Take the gold back to Goldmaw.",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 1
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.7
+     },
+     {
+      "item": "ledger_page",
+      "chance": 0.3
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "auditor_mott",
+    "name": "Auditor Mott",
+    "role": "mentor",
+    "look": {
+     "tags": "tall thin grey goblin, tall black hat, pinched face, grey suit, thick ledger under arm",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Stern and exact. Secretly afraid the Goblin Guild will be blamed for missing gold.",
+     "voice": "Clipped, formal sentences. Says 'Auditor Nib' and ends orders with 'Do not dawdle.'",
+     "wants": "A clean audit of Goldmaw's hoard before the tax deadline."
+    },
+    "dialogue": "mott_talk",
+    "shop": [],
+    "region": "coinwick",
+    "at": "guild_office"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round cheerful goblin, striped apron, market stall piled with gold coins, big grin, tiny scale",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Cheerful and chatty. Overcharges, then admits it.",
+     "voice": "Bouncy and quick. Calls the player 'boss' and adds 'Fair price. Mostly.' after a sale.",
+     "wants": "To sell you gear and to hear how the vaults look."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "tea_biscuit",
+      "price": 15
+     },
+     {
+      "item": "coin_magnet",
+      "price": 40
+     },
+     {
+      "item": "sturdy_waistcoat",
+      "price": 60
+     }
+    ],
+    "region": "coinwick",
+    "at": "pips_stall"
+   },
+   {
+    "id": "treasurer_skink",
+    "name": "Treasurer Skink",
+    "role": "rival",
+    "look": {
+     "tags": "slim green lizard, gold monocle, purple vest, long tail, key ring at belt, polite smile",
+     "asset": "npc_wizard_elder"
+    },
+    "bible": {
+     "personality": "Polite and smooth. Secretly steals gold and hides it in the Skim Vault.",
+     "voice": "Warm and oily. Says 'my dear Nib' and 'happy to help' too often.",
+     "wants": "To keep you away from the Ledger Pages and the Skim Vault."
+    },
+    "dialogue": "skink_talk",
+    "shop": [],
+    "region": "copper_halls",
+    "at": "counting_desk"
+   },
+   {
+    "id": "goldmaw",
+    "name": "Goldmaw",
+    "role": "quest giver",
+    "look": {
+     "tags": "huge sleepy gold dragon, curled on a gold pile, tiny round glasses on snout, red scarf",
+     "asset": "npc_scholar"
+    },
+    "bible": {
+     "personality": "Bored and sleepy. Secretly worried she is broke, and embarrassed about it.",
+     "voice": "Slow and deep. Sighs between sentences. Calls the player 'little auditor'.",
+     "wants": "To find out where her gold went and to pay the Guild."
+    },
+    "dialogue": "goldmaw_talk",
+    "shop": [],
+    "region": "goldmaws_roost",
+    "at": "dragons_couch"
+   }
+  ],
+  "items": [
+   {
+    "id": "gold_coin",
+    "name": "Gold Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small round shiny gold coin with a stamped star",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Currency. Spend it at Pip's Stall in Coinwick on gear. Break crates to find more.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "ledger_page",
+    "name": "Ledger Page",
+    "kind": "collectible",
+    "look": {
+     "tags": "single cream paper page with ink columns and a red stamp",
+     "asset": "itm_stamp"
+    },
+    "desc": "Proof of theft. Collect 6 Ledger Pages to open the Skim Vault. The Guild needs every page.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "copper_key",
+    "name": "Copper Key",
+    "kind": "key",
+    "look": {
+     "tags": "small copper key with a round loop head and green tarnish",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the Copper Strongroom door in the Copper Halls. Found in a chest there.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "gem_key",
+    "name": "Gem Key",
+    "kind": "key",
+    "look": {
+     "tags": "silver key with a cut blue gem set in the handle",
+     "asset": "itm_silver_key"
+    },
+    "desc": "Opens the Gem Cellars boss door. Found after you defeat the Mite Queen's nest guards.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "abacus_shield",
+    "name": "Abacus Shield",
+    "kind": "ability",
+    "look": {
+     "tags": "round wooden shield with a wire frame and sliding red beads",
+     "asset": "itm_shield_emblem"
+    },
+    "desc": "Lets you block with shield_block and reflect Kobold Clerk shots. Found in the Abacus Chest.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "coin_magnet",
+    "name": "Coin Magnet",
+    "kind": "ability",
+    "look": {
+     "tags": "red horseshoe magnet with gold coins stuck to the tips",
+     "asset": "itm_magnet_charm"
+    },
+    "desc": "Grants magnet, pulling nearby Gold Coins to you. Sold at Pip's Stall.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "tea_biscuit",
+    "name": "Tea Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round tan biscuit with a bite taken, on a tiny saucer",
+     "asset": "itm_bread_loaf"
+    },
+    "desc": "Heals you when you pick it up. Good to have before the Skim Vault.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "sturdy_waistcoat",
+    "name": "Sturdy Waistcoat",
+    "kind": "upgrade",
+    "look": {
+     "tags": "thick brown waistcoat with brass buttons and padded shoulders",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Raises your max health. Sold at Pip's Stall for Gold Coins.",
+    "ref": "sturdy_waistcoat_up",
+    "n": 0
+   },
+   {
+    "id": "dragon_scale_armor",
+    "name": "Dragon Scale Armor",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small gold-red dragon scale vest shining like coins",
+     "asset": "itm_experience_token"
+    },
+    "desc": "Upgrade from Goldmaw if you tell her the honest total. Raises your defence.",
+    "ref": "scale_armor_up",
+    "n": 0
+   },
+   {
+    "id": "ink_bomb_item",
+    "name": "Ink Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "round black bottle bomb with a short fuse and ink drips",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Thrown bomb that blasts enemies in an area. Buy it from Pip's Stall in Coinwick.",
+    "ref": "ink_bomb",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sturdy_waistcoat_up",
+    "name": "Sturdy Waistcoat",
+    "desc": "Raises your max health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 1
+   },
+   {
+    "id": "scale_armor_up",
+    "name": "Dragon Scale Armor",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 1
+   },
+   {
+    "id": "sharp_nib",
+    "name": "Sharp Nib",
+    "desc": "Your attacks do more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "lucky_penny",
+    "name": "Lucky Penny",
+    "desc": "Enemies and crates drop better loot.",
+    "stat": "luck",
+    "amount": 15,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "practice_crate",
+    "type": "breakable",
+    "name": "Practice Crate",
+    "look": {
+     "tags": "small wooden crate stamped with a red AUDIT mark, coins spilling out",
+     "asset": "obj_breakable_wood"
+    },
+    "region": "coinwick",
+    "at": "guild_office",
+    "item": "gold_coin",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "coinwick_sign",
+    "type": "sign",
+    "name": "Coinwick Signpost",
+    "look": {
+     "tags": "wooden signpost with brass arrow plates, gold coin painted on top",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "coinwick",
+    "at": "vault_gate",
+    "item": "",
+    "flag": "",
+    "text": "North: Vault Gate to Copper Halls. Pip's Stall sells Ink Bombs and Waistcoats.",
+    "hidden": false
+   },
+   {
+    "id": "vault_portal",
+    "type": "portal",
+    "name": "Vault Gate",
+    "look": {
+     "tags": "tall iron gate with gold bars and a dragon crest, warm glow behind it",
+     "asset": "obj_portal_wood"
+    },
+    "region": "coinwick",
+    "at": "vault_gate",
+    "item": "",
+    "flag": "",
+    "text": "copper_halls",
+    "hidden": false
+   },
+   {
+    "id": "copper_door",
+    "type": "door",
+    "name": "Strongroom Door",
+    "look": {
+     "tags": "heavy copper vault door with a round lock and green patina",
+     "asset": "obj_door_wood"
+    },
+    "region": "copper_halls",
+    "at": "copper_strongroom",
+    "gate": {
+     "kind": "key",
+     "ref": "copper_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "copper_chest",
+    "type": "chest",
+    "name": "Copper Chest",
+    "look": {
+     "tags": "small copper-banded chest with a ledger sticker on the lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "copper_halls",
+    "at": "counting_desk",
+    "item": "copper_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "page_pickup_one",
+    "type": "pickup",
+    "name": "Ledger Page",
+    "look": {
+     "tags": "loose parchment page with ink columns and a red smudge",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "copper_halls",
+    "at": "counting_desk",
+    "item": "ledger_page",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "abacus_chest",
+    "type": "chest",
+    "name": "Abacus Chest",
+    "look": {
+     "tags": "blue crystal-studded chest holding a brass abacus with glowing beads",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "gem_cellars",
+    "at": "abacus_chest",
+    "item": "abacus_shield",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gem_door",
+    "type": "door",
+    "name": "Gem Door",
+    "look": {
+     "tags": "crystal-framed stone door with a diamond-shaped keyhole",
+     "asset": "obj_door_crypt"
+    },
+    "region": "gem_cellars",
+    "at": "queens_nest",
+    "gate": {
+     "kind": "key",
+     "ref": "gem_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cellar_checkpoint",
+    "type": "checkpoint",
+    "name": "Glitter Rest",
+    "look": {
+     "tags": "small cushion with a lantern and a tea cup beside a glittering pool",
+     "asset": "obj_checkpoint_crypt"
+    },
+    "region": "gem_cellars",
+    "at": "glitter_pool",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_biscuits",
+    "type": "pickup",
+    "name": "Snack Pile Biscuit",
+    "look": {
+     "tags": "stack of golden tea biscuits on a small plate",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "goldmaws_roost",
+    "at": "snack_pile",
+    "item": "tea_biscuit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "skim_door",
+    "type": "door",
+    "name": "Skim Vault Door",
+    "look": {
+     "tags": "black iron door with a ledger-page seal and six small slots",
+     "asset": "obj_door_crypt"
+    },
+    "region": "skim_vault",
+    "at": "second_ledger_room",
+    "gate": {
+     "kind": "items",
+     "ref": "ledger_page",
+     "n": 6
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fake_ledger_pylon",
+    "type": "pylon",
+    "name": "Fake Ledger",
+    "look": {
+     "tags": "tall stack of forged ledgers glowing violet, leaning like a tower",
+     "asset": "obj_pylon_crypt"
+    },
+    "region": "skim_vault",
+    "at": "stolen_pile",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "coinwick",
+    "name": "Coinwick",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "auditor_mott"
+     },
+     {
+      "beat": "landmark",
+      "ref": "guild_office"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "shop",
+      "ref": "pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pips_stall"
+     },
+     {
+      "beat": "secret",
+      "ref": "ledger_page"
+     },
+     {
+      "beat": "landmark",
+      "ref": "vault_gate"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ledger_page"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "guild_office",
+      "name": "Guild Office",
+      "tags": "small brick office, green door, stacks of paper in the window, brass goblin guild sign"
+     },
+     {
+      "id": "pips_stall",
+      "name": "Pip's Stall",
+      "tags": "striped market stall, coin piles, hanging potion bottles, hand-painted price signs"
+     },
+     {
+      "id": "vault_gate",
+      "name": "Vault Gate",
+      "tags": "huge round golden vault door in a stone arch, gold rivets, dragon claw handle"
+     }
+    ],
+    "connections": [
+     {
+      "to": "copper_halls"
+     }
+    ],
+    "intro": "Coinwick: Talk to Auditor Mott, then shop at Pip's Stall."
+   },
+   {
+    "id": "copper_halls",
+    "name": "Copper Halls",
+    "biome": "castle",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "royal_hall",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "treasurer_skink"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "counting_desk"
+     },
+     {
+      "beat": "treasure",
+      "ref": "copper_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "copper_door"
+     },
+     {
+      "beat": "landmark",
+      "ref": "copper_strongroom"
+     },
+     {
+      "beat": "secret",
+      "ref": "ledger_page"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "coin_mite",
+      "weight": 4
+     },
+     {
+      "enemy": "kobold_clerk",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "copper_strongroom",
+      "name": "Copper Strongroom",
+      "tags": "copper-plated vault room, stacked coin crates, heavy copper door, green patina"
+     },
+     {
+      "id": "counting_desk",
+      "name": "Counting Desk",
+      "tags": "long wooden desk, brass abacus, ink pots, scattered paper clips and ledgers"
+     }
+    ],
+    "connections": [
+     {
+      "to": "coinwick"
+     },
+     {
+      "to": "gem_cellars",
+      "gate": {
+       "kind": "key",
+       "ref": "copper_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Copper Halls: Coin Mites and Kobold Clerks guard the halls."
+   },
+   {
+    "id": "gem_cellars",
+    "name": "Gem Cellars",
+    "biome": "crystal_cave",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "glitter_pool"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "abacus_shield"
+     },
+     {
+      "beat": "teach",
+      "ref": "shield_block"
+     },
+     {
+      "beat": "secret",
+      "ref": "ledger_page"
+     },
+     {
+      "beat": "treasure",
+      "ref": "gem_key"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "queens_nest"
+     },
+     {
+      "beat": "boss",
+      "ref": "mite_queen"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "gem_mimic",
+      "weight": 2
+     },
+     {
+      "enemy": "mite_nest",
+      "weight": 1.5
+     },
+     {
+      "enemy": "coin_mite",
+      "weight": 3
+     },
+     {
+      "enemy": "kobold_clerk",
+      "weight": 2
+     }
+    ],
+    "boss": "mite_queen",
+    "landmarks": [
+     {
+      "id": "abacus_chest",
+      "name": "Abacus Chest",
+      "tags": "big wooden chest with bead rows on the lid, brass corners, faint glow"
+     },
+     {
+      "id": "glitter_pool",
+      "name": "Glitter Pool",
+      "tags": "shallow pool full of sparkling gems, magenta and cyan crystal glow"
+     },
+     {
+      "id": "queens_nest",
+      "name": "Queen's Nest",
+      "tags": "huge round nest of melted pennies, big coin shell, crystal spikes around"
+     }
+    ],
+    "connections": [
+     {
+      "to": "copper_halls"
+     },
+     {
+      "to": "goldmaws_roost",
+      "gate": {
+       "kind": "boss",
+       "ref": "mite_queen",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Gem Cellars: Gem Mimics hide in the dark. Beat the Mite Queen."
+   },
+   {
+    "id": "goldmaws_roost",
+    "name": "Goldmaw's Roost",
+    "biome": "temple",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 2,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "snack_pile"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "dragons_couch"
+     },
+     {
+      "beat": "npc",
+      "ref": "goldmaw"
+     },
+     {
+      "beat": "shop",
+      "ref": "pip"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "dragons_couch",
+      "name": "Dragon's Couch",
+      "tags": "huge red velvet couch on a gold heap, giant sleepy red dragon"
+     },
+     {
+      "id": "snack_pile",
+      "name": "Snack Pile",
+      "tags": "tall heap of cakes, biscuits and teapots on a stone altar"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gem_cellars"
+     },
+     {
+      "to": "skim_vault"
+     }
+    ],
+    "intro": "Goldmaw's Roost: Talk to Goldmaw, then get ready for the Skim Vault."
+   },
+   {
+    "id": "skim_vault",
+    "name": "Skim Vault",
+    "biome": "dungeon",
+    "layout": "top_dungeon",
+    "size": "L",
+    "difficulty": 8,
+    "palette": "ember_dusk",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "tea_biscuit"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "stolen_pile"
+     },
+     {
+      "beat": "secret",
+      "ref": "ledger_page"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "second_ledger_room"
+     },
+     {
+      "beat": "boss",
+      "ref": "skink"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "stamp_golem",
+      "weight": 2
+     },
+     {
+      "enemy": "bribe_imp",
+      "weight": 1.5
+     },
+     {
+      "enemy": "kobold_clerk",
+      "weight": 2
+     },
+     {
+      "enemy": "coin_mite",
+      "weight": 2
+     }
+    ],
+    "boss": "skink",
+    "landmarks": [
+     {
+      "id": "second_ledger_room",
+      "name": "Second Ledger Room",
+      "tags": "dark brick office, fake ledgers on pedestals, green lamp, iron desk"
+     },
+     {
+      "id": "stolen_pile",
+      "name": "Stolen Pile",
+      "tags": "mountain of gold coins and goblets in brick vault, torchlit glitter"
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldmaws_roost"
+     }
+    ],
+    "intro": "Skim Vault: Stamp Golems and Bribe Imps guard Skink's stolen gold."
+   }
+  ],
+  "start": "coinwick",
+  "quests": [
+   {
+    "id": "audit_the_hoard",
+    "title": "Audit Goldmaw's Hoard",
+    "desc": "The Guild wants the tax books checked and the missing gold found.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Auditor Mott in Coinwick",
+      "objective": {
+       "type": "talk",
+       "ref": "auditor_mott",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Copper Key in Copper Halls",
+      "objective": {
+       "type": "collect",
+       "ref": "copper_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Mite Queen in Gem Cellars",
+      "objective": {
+       "type": "defeat",
+       "ref": "mite_queen",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Talk to Goldmaw in Goldmaw's Roost",
+      "objective": {
+       "type": "talk",
+       "ref": "goldmaw",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find 6 Ledger Pages to open the Skim Vault",
+      "objective": {
+       "type": "collect",
+       "ref": "ledger_page",
+       "to": "",
+       "n": 6
+      },
+      "then": [
+       {
+        "do": "open",
+        "ref": "skim_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Skim Vault is open. Go in."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Skim Vault from Goldmaw's Roost",
+      "objective": {
+       "type": "reach",
+       "ref": "skim_vault",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Skink in the Skim Vault",
+      "objective": {
+       "type": "defeat",
+       "ref": "skink",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The books balance. Audit done."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mott_talk",
+    "starts": [
+     {
+      "node": "mott_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "audit_the_hoard",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mott_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_mott",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mott_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "mott_first",
+      "who": "auditor_mott",
+      "text": "Auditor Nib, find the Copper Key in the Copper Halls. It opens the way to the Gem Cellars. Do not dawdle.",
+      "emote": "neutral",
+      "next": "mott_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_mott",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "mott_two",
+      "who": "auditor_mott",
+      "text": "Audit Goldmaw's hoard before the tax deadline. If gold is missing, the Guild gets blamed.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mott_repeat",
+      "who": "auditor_mott",
+      "text": "Auditor Nib, the Copper Key is still in the Copper Halls. Go through the Vault Gate. Do not dawdle.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mott_done",
+      "who": "auditor_mott",
+      "text": "The audit is complete, Auditor Nib. The Guild is safe. Well done.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "pip_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pip_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pip_first",
+      "who": "pip",
+      "text": "Hi boss! I sell Tea Biscuits to heal you, a Coin Magnet to pull in coins, and a Sturdy Waistcoat for more health. Pay in Gold Coins.",
+      "emote": "happy",
+      "next": "pip_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pip_two",
+      "who": "pip",
+      "text": "Smash crates to earn Gold Coins. Fair price. Mostly.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_repeat",
+      "who": "pip",
+      "text": "Boss, I still sell Tea Biscuits (heal), the Coin Magnet (pulls coins) and the Sturdy Waistcoat (more health). Smash crates for Gold Coins.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "skink_talk",
+    "starts": [
+     {
+      "node": "skink_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_skink",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "skink_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "skink_first",
+      "who": "treasurer_skink",
+      "text": "Head on to the Gem Cellars next. You need the Copper Key to get through. Happy to help, my dear Nib.",
+      "emote": "happy",
+      "next": "skink_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_skink",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "skink_two",
+      "who": "treasurer_skink",
+      "text": "Kobold Clerks throw paper clips from behind desks. Dash sideways, then rush them. No need to look for pages, my dear Nib.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "skink_repeat",
+      "who": "treasurer_skink",
+      "text": "The Copper Key opens the way to the Gem Cellars. Dash to dodge Kobold Clerk shots. Happy to help.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "goldmaw_talk",
+    "starts": [
+     {
+      "node": "gm_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "gm_choice_made",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "gm_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "gm_first",
+      "who": "goldmaw",
+      "text": "Little auditor, find 5 Ledger Pages in Coinwick and the vaults. They show where my gold went. Sigh. I am a little embarrassed.",
+      "emote": "sad",
+      "next": "gm_ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gm_ask",
+      "who": "goldmaw",
+      "text": "Now, what total will you report to me?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Tell the honest total (Goldmaw gives you Dragon Scale Armor)",
+        "next": "gm_honest",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_honest_total",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "gm_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "dragon_scale_armor",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Cook the books (get 50 Gold Coins, but Skink gets angry)",
+        "next": "gm_cook",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_cook_books",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "gm_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "gold_coin",
+          "n": 50,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "gm_honest",
+      "who": "goldmaw",
+      "text": "Thank you, little auditor. Take this Dragon Scale Armor. Now collect 6 Ledger Pages to open the Skim Vault.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gm_cook",
+      "who": "goldmaw",
+      "text": "Fine, take 50 Gold Coins. Sigh. Now collect 6 Ledger Pages to open the Skim Vault.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gm_after",
+      "who": "goldmaw",
+      "text": "Little auditor, find 5 Ledger Pages and then go through the Skim Vault door. The thief is waiting there.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "skink_shield_phase",
+    "on": "boss_phase",
+    "ref": "skink",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Skink is shielded. Smash the Fake Ledger pylons."
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "skink_enrage_phase",
+    "on": "boss_phase",
+    "ref": "skink",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Skink is enraged. Dodge his dashes and bombs."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "chose_honest_reward",
+    "on": "flag_set",
+    "ref": "chose_honest",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "dragon_scale_armor",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Goldmaw gave you Dragon Scale Armor. Go to the Skim Vault."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "chose_cook_books_reward",
+    "on": "flag_set",
+    "ref": "chose_cook_books",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "gold_coin",
+      "n": 50,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 15,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got 50 Gold Coins. Skink is angry and his guards are faster."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "skim_vault_open_hint",
+    "on": "item_collected",
+    "ref": "ledger_page",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "ledger_page",
+      "op": "ge",
+      "n": 6
+     }
+    ],
+    "do": [
+     {
+      "do": "open",
+      "ref": "skim_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You have 6 Ledger Pages. The Skim Vault door is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "goldmaw_choice_dialogue_honest",
+    "on": "dialogue_ended",
+    "ref": "goldmaw_talk",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_cook_books",
+      "op": "not",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "chose_honest",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "gold_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "audit_the_hoard",
+   "n": 0,
+   "text": "You defeated Skink in the Skim Vault and returned the stolen gold to Goldmaw. The tax is paid and the books balance."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Skink beat you in the Skim Vault. His shield blocks your hits in his second phase. Break the Fake Ledger pylons first, then attack him."
+  },
+  "text": {
+   "goal": "Defeat Skink in the Skim Vault to get the stolen gold back and balance the books.",
+   "intro": [
+    "Goldmaw's gold has gone missing. Defeat Skink in the Skim Vault to get it back.",
+    "Start in Coinwick. Talk to Auditor Mott at the Guild Office.",
+    "Without the audit, the Goblin Guild gets blamed for the loss."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 165,
+  "generated": 0
+ },
+ "seconds": 140.1,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 7603,
+   "tokensOut": 843,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.9,
+   "stop": "end_turn",
+   "tokensIn": 18270,
+   "tokensOut": 4250,
+   "cachedIn": 14879,
+   "cacheWrite": 2955,
+   "images": 0,
+   "usd": 0.1045
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 18344,
+   "tokensOut": 488,
+   "cachedIn": 0,
+   "cacheWrite": 15149,
+   "images": 0,
+   "usd": 0.0983
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9,
+   "stop": "end_turn",
+   "tokensIn": 12073,
+   "tokensOut": 1467,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.043
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.2,
+   "stop": "end_turn",
+   "tokensIn": 22635,
+   "tokensOut": 1582,
+   "cachedIn": 0,
+   "cacheWrite": 18458,
+   "images": 0,
+   "usd": 0.0703
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 21598,
+   "tokensOut": 1807,
+   "cachedIn": 0,
+   "cacheWrite": 17411,
+   "images": 0,
+   "usd": 0.07
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 23112,
+   "tokensOut": 2197,
+   "cachedIn": 0,
+   "cacheWrite": 18912,
+   "images": 0,
+   "usd": 0.0777
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.8,
+   "stop": "end_turn",
+   "tokensIn": 21920,
+   "tokensOut": 2490,
+   "cachedIn": 0,
+   "cacheWrite": 17706,
+   "images": 0,
+   "usd": 0.0776
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 12661,
+   "tokensOut": 1229,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 20787,
+   "tokensOut": 763,
+   "cachedIn": 0,
+   "cacheWrite": 14302,
+   "images": 0,
+   "usd": 0.0564
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.8,
+   "stop": "end_turn",
+   "tokensIn": 16003,
+   "tokensOut": 2190,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0585
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.8,
+   "stop": "end_turn",
+   "tokensIn": 14956,
+   "tokensOut": 2435,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0029
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.5,
+   "stop": "end_turn",
+   "tokensIn": 875,
+   "tokensOut": 432,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 20846,
+   "tokensOut": 890,
+   "cachedIn": 0,
+   "cacheWrite": 13425,
+   "images": 0,
+   "usd": 0.0573
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 11.6,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Connection error."
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 21397,
+   "tokensOut": 1377,
+   "cachedIn": 0,
+   "cacheWrite": 13994,
+   "images": 0,
+   "usd": 0.0636
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 23109,
+   "tokensOut": 1197,
+   "cachedIn": 0,
+   "cacheWrite": 13843,
+   "images": 0,
+   "usd": 0.0651
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 36095,
+   "tokensOut": 4939,
+   "cachedIn": 8164,
+   "cacheWrite": 8074,
+   "usd": 0.0055,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36614,
+   "tokensOut": 4738,
+   "cachedIn": 14879,
+   "cacheWrite": 18104,
+   "usd": 0.2028,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 203480,
+   "tokensOut": 15960,
+   "cachedIn": 0,
+   "cacheWrite": 145602,
+   "usd": 0.6395,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (8 full runs, seeds 9153/24991/48748/135857, ladder trim)"
+ ],
+ "usd": 0.8477,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4695,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4695,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 45604,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 45605,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 50576,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 60374,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 60374,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 60374,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 77208,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 77208,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 79733,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 79766,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 84522,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 86157,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 92251,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, bosses)"
+  },
+  {
+   "t": 93079,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 94151,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 100346,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 129727,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 140077,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 140129,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 140129,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 140129,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

@@ -2,6 +2,20 @@
  "ok": true,
  "issues": [
   {
+   "code": "text.no_verb",
+   "severity": "warn",
+   "path": "quests[1].title",
+   "message": "Quest title \"Old Flames\" is not an instruction.",
+   "hint": "Start with a verb and name what the quest is for, e.g. \"Relight the Great Beacon\"."
+  },
+  {
+   "code": "text.quest_giver_vague",
+   "severity": "warn",
+   "path": "dialogues[0]",
+   "message": "Old Tamsin gives the step \"Gather ember shards\" but never says \"The Pinewood\".",
+   "hint": "In Old Tamsin's first line, say the step plainly with these names: \"Ember Shard\", \"The Pinewood\"."
+  },
+  {
    "code": "verify.playtests_skipped",
    "severity": "info",
    "path": "",
@@ -32,5 +46,5 @@
    "note": "1 dialogue node with a choice (need 1)"
   }
  ],
- "ms": 22.767588000000046
+ "ms": 46.99805700000002
 }

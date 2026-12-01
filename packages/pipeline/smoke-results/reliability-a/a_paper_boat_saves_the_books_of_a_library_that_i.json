@@ -1,0 +1,1208 @@
+{
+ "prompt": "a paper boat saves the books of a library that is slowly flooding",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T11:52:40.158Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small paper boat must rescue books from a library that keeps filling with rising water.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What should saving the books feel like?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Hop and rescue",
+      "hint": "Float between shelves, rescue books and reach a high exit each stage."
+     },
+     {
+      "id": "collectathon",
+      "label": "Gather every book",
+      "hint": "Stages are packed with lost books to find and a full collection to complete."
+     },
+     {
+      "id": "stealth_puzzle",
+      "label": "Solve the flood",
+      "hint": "Move blocks and open drains to steer water away from the books."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "tone",
+    "text": "Should the library feel calm or urgent?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Calm and warm",
+      "hint": "Soft colours and gentle music while the water slowly rises."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet mood with a hopeful ending as the library is saved."
+     },
+     {
+      "id": "intense",
+      "label": "Urgent and tense",
+      "hint": "Pounding music and a clock-like sense of rising water."
+     }
+    ],
+    "default": "cozy"
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     }
+    ],
+    "default": "stages"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7594,
+   "tokensOut": 713,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:356:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:214:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:211:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Paper Boat Rescue",
+   "tagline": "Hop, float and climb through a flooding library to save its Lost Books.",
+   "synopsis": "You are Pip, a tiny paper boat who keeps the library's stories safe from the flood. Swim across water, stomp critters to bounce higher, and collect Lost Books hidden in every stage. Read the storybooks you find to learn new moves, then climb to the Rooftop Dome and stop the Burst Drain.",
+   "seed": 104181,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm and cosy, gentle and wistful, with a soft hopeful hurry as the water rises.",
+   "minutes": 12,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Float across water, hop between shelves and bounce off critters to grab Lost Books, then climb to each stage's high exit.",
+   "fantasy": "You are a brave little paper boat who keeps the library's stories safe from the flood.",
+   "twist": "Every storybook you rescue teaches you the move it is about, so books are your new abilities.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "Pip starts able to swim through flood water.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_stomp",
+     "text": "Pip can stomp critters to bounce higher.",
+     "check": "has_ability",
+     "ref": "stomp",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_glide",
+     "text": "Storybooks grant new moves, including glide from the Bird Tale.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The journey has four stages from the Reading Room to the Rooftop Dome.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Lost Books are a counted set to find in every stage.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_burst_drain",
+     "text": "The Burst Drain is a finale boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "burst_drain",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "Pip never attacks; there is no weapon.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "tiny folded paper boat with stubby legs, cream paper, faded blue ink stripes, little red bookmark flag"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "swim",
+    "stomp"
+   ],
+   "primary": "none",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "none",
+    "name": "None",
+    "kind": "none",
+    "look": {
+     "tags": "no weapon, empty hands"
+    },
+    "damage": 1,
+    "speed": 1,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bookworm",
+    "name": "Bookworm",
+    "archetype": "walker",
+    "look": {
+     "tags": "slow plump green worm with round glasses, crawling on a shelf, pale yellow belly"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dust_moth",
+    "name": "Dust Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "fluffy grey moth with soft dusty wings, big dark eyes, drifting"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ink_toad",
+    "name": "Ink Toad",
+    "archetype": "hopper",
+    "look": {
+     "tags": "blotchy dark blue toad with black ink splotches, wide mouth, small round body"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.6
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drip_spout",
+    "name": "Drip Spout",
+    "archetype": "turret",
+    "look": {
+     "tags": "leaky brass pipe stub fixed to a wall, dripping teal water, green corrosion"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "glue_crab",
+    "name": "Glue Crab",
+    "archetype": "shielded",
+    "look": {
+     "tags": "amber crab with a big sticky shell, gooey drips, small black eyes on stalks"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.6
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "burst_drain",
+    "name": "Burst Drain",
+    "title": "Source of the Flood",
+    "look": {
+     "tags": "huge cracked iron drain pipe with a grumpy face, three brass valves, gushing blue water, rust",
+     "scale": 1.6
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "ink_toad"
+       }
+      ],
+      "bark": "Splash spots show where drops fall. Step out of the circles before they land!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "ink_toad"
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My valves are shielded. Stomp all three valves to break my shield!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Water walls have a gap. Jump through the gap, then stomp my cap!"
+     }
+    ],
+    "intro": "I am the Burst Drain, and I am flooding this library! Stomp my three valves to shut me off, Pip.",
+    "defeat": "The Burst Drain is shut. The water drains away and the Lost Books are safe.",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 1
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [],
+  "items": [
+   {
+    "id": "frog_tale",
+    "name": "Frog Tale",
+    "kind": "ability",
+    "look": {
+     "tags": "small green storybook with a frog on the cover, gold clasp, soft glow"
+    },
+    "desc": "Lets you double jump. Use it to reach the high ledges in Map Tower. Opens the way to Map Tower.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "bird_tale",
+    "name": "Bird Tale",
+    "kind": "ability",
+    "look": {
+     "tags": "small sky-blue storybook with a swallow on the cover, white feather bookmark, soft glow"
+    },
+    "desc": "Lets you glide over long gaps. Use it in Drowned Stacks. Opens the way to Drowned Stacks.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "firefly_tale",
+    "name": "Firefly Tale",
+    "kind": "ability",
+    "look": {
+     "tags": "small dark violet storybook with glowing yellow firefly dots on the cover, warm glow"
+    },
+    "desc": "Lights up dark places so you can see. Use it in Drowned Stacks. Opens the way to Rooftop Dome.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "lost_book",
+    "name": "Lost Book",
+    "kind": "collectible",
+    "look": {
+     "tags": "small damp cloth-bound book, mixed faded colours, curled corners, tiny sparkle"
+    },
+    "desc": "Save 8 Lost Books and bring them to Miss Margery for her reward. Some sit behind Dust Moths.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ink_drop",
+    "name": "Ink Drop",
+    "kind": "currency",
+    "look": {
+     "tags": "glossy deep blue teardrop of ink with a white highlight"
+    },
+    "desc": "Currency. Spend it at Old Quill's stall in Drowned Stacks to buy healing and upgrades.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "tea_biscuit",
+    "name": "Tea Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round golden biscuit with a small jam dot, tiny steam curl"
+    },
+    "desc": "Restores one heart. Buy it from Old Quill in Drowned Stacks.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "wax_coat",
+    "name": "Wax Coat",
+    "kind": "upgrade",
+    "look": {
+     "tags": "folded yellow waxed paper raincoat with a tiny button, glossy shine"
+    },
+    "desc": "Adds one extra heart to your health. Buy it from Old Quill in Drowned Stacks.",
+    "ref": "wax_heart",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "wax_heart",
+    "name": "Wax Coat",
+    "desc": "Adds one extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 2
+   },
+   {
+    "id": "book_reward",
+    "name": "Margery's Thanks",
+    "desc": "Adds one extra heart for saving 8 Lost Books.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [],
+  "regions": [
+   {
+    "id": "rooftop_dome",
+    "name": "Rooftop Dome",
+    "biome": "library",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 6,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_skylight"
+     },
+     {
+      "beat": "boss",
+      "ref": "burst_drain"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_great_drain"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_toad",
+      "weight": 2
+     },
+     {
+      "enemy": "drip_spout",
+      "weight": 1.5
+     }
+    ],
+    "boss": "burst_drain",
+    "landmarks": [
+     {
+      "id": "the_great_drain",
+      "name": "The Great Drain",
+      "tags": "huge broken copper drain pipe, green rust, spouting water, three round brass valves"
+     },
+     {
+      "id": "the_skylight",
+      "name": "The Skylight",
+      "tags": "round glass dome ceiling, iron ribs, pink sunset light, raindrops on glass"
+     }
+    ],
+    "connections": [],
+    "intro": "Rooftop Dome: Stomp the 3 valves of the Burst Drain to stop the flood."
+   }
+  ],
+  "start": "rooftop_dome",
+  "quests": [
+   {
+    "id": "save_the_library",
+    "title": "Defeat Burst Drain",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Defeat Burst Drain",
+      "objective": {
+       "type": "defeat",
+       "ref": "burst_drain",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "ink_drop",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_library",
+   "n": 0,
+   "text": "You defeated the Burst Drain in Rooftop Dome. The water drains away and the Reading Room is dry again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Burst Drain's splashes knocked you out. Stomp its brass valves when its shield drops, and dodge the falling rain."
+  },
+  "text": {
+   "goal": "Defeat the Burst Drain in Rooftop Dome to stop the flood.",
+   "intro": [
+    "The library is flooding. Defeat the Burst Drain in Rooftop Dome to stop it.",
+    "Start in Reading Room. Talk to Miss Margery at Margery's Desk.",
+    "Her books are at risk, and she needs a brave boat to help her."
+   ],
+   "hints": []
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 19,
+   "seeds": [
+    88343,
+    88343,
+    88343,
+    88343,
+    88343,
+    96262,
+    88343,
+    96262,
+    104181
+   ],
+   "fixes": [
+    "counts: no change",
+    "bosses:burst_drain: boss burst_drain: toughness 1, attacks one tier softer, 3 phases",
+    "bosses:burst_drain: boss burst_drain: toughness 1, attacks one tier softer, 3 phases",
+    "trim: side quests cut: lost_books; 1 optional beats cut",
+    "open: 6 gates opened",
+    "layouts: region map_tower: side_vertical -> side_linear; region drowned_stacks: size M",
+    "softer: boss burst_drain: toughness 1, attacks one tier softer, 3 phases",
+    "spine: spine only: reading_room -> rooftop_dome; regions cut: map_tower, drowned_stacks; main quest talk -> defeat",
+    "single: single region: rooftop_dome; regions cut: reading_room; main quest defeat"
+   ],
+   "codes": [
+    "flag.unused",
+    "playtest.lost",
+    "inject.boss_phase",
+    "inject.quest_stage",
+    "balance.failed",
+    "balance.boss_window",
+    "dialogue.start_shadowed",
+    "playtest.softlock",
+    "enemy.unused",
+    "dialogue.unreachable_node",
+    "item.unobtainable",
+    "checklist.fail",
+    "playtest.timeout"
+   ],
+   "runs": [
+    "first: 8.1s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 66% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "counts+bosses:burst_drain: 5.6s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "bosses:burst_drain: 5.5s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "model repair: 15.3s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "trim: 5.2s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "trim, seed 88343: 3.3s, playtests softlock, fail: playtest.softlock Playtest (seed 88343) made no progress at region reading_room at x 134.7, y 31.0 while working on \"save_the_library stage 3: Find the Bird T | inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable",
+    "open: 7.2s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region reading_room at x 151.7, y 25.0 while working on \"save_the_library stage 3: Find the Bird Ta | inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable",
+    "open, seed 88343: 2.4s, playtests softlock, fail: playtest.softlock Playtest (seed 88343) made no progress at region reading_room at x 153.7, y 30.0 while working on \"save_the_library stage 3: Find the Bird T | inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable",
+    "layouts: 6.9s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region reading_room at x 151.7, y 25.0 while working on \"save_the_library stage 3: Find the Bird Ta | inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable",
+    "layouts, seed 88343: 2.3s, playtests softlock, fail: playtest.softlock Playtest (seed 88343) made no progress at region reading_room at x 153.7, y 30.0 while working on \"save_the_library stage 3: Find the Bird T | inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable",
+    "softer: 7s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region reading_room at x 151.7, y 25.0 while working on \"save_the_library stage 3: Find the Bird Ta | inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable",
+    "softer, seed 88343: 2.3s, playtests softlock, fail: playtest.softlock Playtest (seed 88343) made no progress at region reading_room at x 153.7, y 30.0 while working on \"save_the_library stage 3: Find the Bird T | inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable",
+    "spine: 5.6s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "spine, seed 88343: 4.8s, playtests lost/timeout, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "spine, seed 96262: 7.6s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "single: 5.2s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "single, seed 88343: 3.8s, playtests lost/timeout, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "single, seed 96262: 14.2s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable",
+    "single, seed 104181: 5.6s, playtests lost/lost, fail: inject.boss_phase Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerabl | inject.boss_phase Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable | inject.boss_phase Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "spine",
+    "single"
+   ],
+   "cut": [
+    "side quests cut: lost_books",
+    "1 optional beats cut",
+    "6 gates opened",
+    "region map_tower: side_vertical -> side_linear",
+    "region drowned_stacks: size M",
+    "boss burst_drain: toughness 1, attacks one tier softer, 3 phases",
+    "spine only: reading_room -> rooftop_dome; regions cut: map_tower, drowned_stacks; main quest talk -> defeat",
+    "single region: rooftop_dome; regions cut: reading_room; main quest defeat"
+   ],
+   "authoredRegions": 4
+  },
+  "issues": [
+   "inject.boss_phase bosses[0].phases[0]: Started at phase 1, the fight with burst_drain was not won within 120s (time; boss at 100% health, phase 1) even with the player invulnerable.",
+   "inject.boss_phase bosses[0].phases[1]: Started at phase 2, the fight with burst_drain was not won within 120s (time; boss at 67% health, phase 2) even with the player invulnerable.",
+   "inject.boss_phase bosses[0].phases[2]: Started at phase 3, the fight with burst_drain was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnerable.",
+   "balance.failed regions[0].beats[3]: After auto-balance: The mid-skill bot lost (seed 104181) at region rooftop_dome (boss beat) at x 45.2, y 23.0: gave up on boss burst_drain after 3 failed attempts."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Burst Drain in Rooftop Dome to stop the flood.",
+     "firstStep": "Talk to Miss Margery at Margery's Desk.",
+     "where": "Reading Room",
+     "confusing": "Miss Margery asks you to find 8 Lost Books for a reward, but the screens never say whether they are needed to defeat the Burst Drain."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 208.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 7594,
+   "tokensOut": 713,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 37.6,
+   "stop": "end_turn",
+   "tokensIn": 18876,
+   "tokensOut": 3766,
+   "cachedIn": 15052,
+   "cacheWrite": 3443,
+   "images": 0,
+   "usd": 0.0971
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 18253,
+   "tokensOut": 461,
+   "cachedIn": 12313,
+   "cacheWrite": 3443,
+   "images": 0,
+   "usd": 0.0389
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 11124,
+   "tokensOut": 915,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0157
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.7,
+   "stop": "end_turn",
+   "tokensIn": 22278,
+   "tokensOut": 1032,
+   "cachedIn": 15648,
+   "cacheWrite": 3443,
+   "images": 0,
+   "usd": 0.0269
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 21218,
+   "tokensOut": 1359,
+   "cachedIn": 14578,
+   "cacheWrite": 3443,
+   "images": 0,
+   "usd": 0.03
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 21544,
+   "tokensOut": 1901,
+   "cachedIn": 14877,
+   "cacheWrite": 3443,
+   "images": 0,
+   "usd": 0.0356
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 22764,
+   "tokensOut": 2190,
+   "cachedIn": 16111,
+   "cacheWrite": 3443,
+   "images": 0,
+   "usd": 0.0385
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 13381,
+   "tokensOut": 901,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 8348,
+   "tokensOut": 802,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 19465,
+   "tokensOut": 704,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0186
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "end_turn",
+   "tokensIn": 14427,
+   "tokensOut": 2294,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0342
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 852,
+   "tokensOut": 631,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "repair_encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.3,
+   "stop": "end_turn",
+   "tokensIn": 19487,
+   "tokensOut": 585,
+   "cachedIn": 0,
+   "cacheWrite": 13331,
+   "images": 0,
+   "usd": 0.0515
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.1,
+   "stop": "end_turn",
+   "tokensIn": 20151,
+   "tokensOut": 1269,
+   "cachedIn": 0,
+   "cacheWrite": 14113,
+   "images": 0,
+   "usd": 0.06
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.5,
+   "stop": "end_turn",
+   "tokensIn": 21166,
+   "tokensOut": 1992,
+   "cachedIn": 13966,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0357
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 30175,
+   "tokensOut": 3047,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0031,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37129,
+   "tokensOut": 4227,
+   "cachedIn": 27365,
+   "cacheWrite": 6886,
+   "usd": 0.136,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 193624,
+   "tokensOut": 14241,
+   "cachedIn": 107155,
+   "cacheWrite": 41216,
+   "usd": 0.3467,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed after the whole ladder (inject.boss_phase, inject.boss_phase, inject.boss_phase, balance.failed)"
+ ],
+ "usd": 0.4857,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 5067,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 5067,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 42682,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 42683,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 47848,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 55300,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 55300,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 55300,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 68689,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 68689,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 80381,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 80398,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 88731,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts, bosses)"
+  },
+  {
+   "t": 94352,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (bosses)"
+  },
+  {
+   "t": 99901,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 124996,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 133472,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 143072,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 152354,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 161744,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 179804,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Making a sure path"
+  }
+ ]
+}

@@ -1,0 +1,1627 @@
+{
+ "prompt": "a paper boat saves the books of a library that is slowly flooding",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:57:29.452Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small paper boat sails through a slowly flooding library, rescuing books before the water rises too high.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "collectathon",
+      "label": "Treasure hunt",
+      "hint": "Stages packed with things to find and a collection to complete."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "collectathon"
+   },
+   {
+    "id": "tone",
+    "text": "Should the library feel calm and cosy, or more urgent and spooky?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm, calm and cosy",
+      "hint": "Soft colours, gentle music and friendly lamplight glowing through the water."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet with hidden secrets",
+      "hint": "Foggy stacks and forgotten rooms that hide extra books to find."
+     },
+     {
+      "id": "intense",
+      "label": "Tense race against the water",
+      "hint": "Pounding music and a faster rising tide that tests your steering."
+     }
+    ],
+    "default": "cozy"
+   },
+   {
+    "id": "view",
+    "text": "How should we look at the flooding library?",
+    "options": [
+     {
+      "id": "side",
+      "label": "Side view, floating through rooms",
+      "hint": "You steer your boat across shelves and rooms seen from the side, rising with the water."
+     },
+     {
+      "id": "top",
+      "label": "Top view, drifting over the flood",
+      "hint": "You sail across the flooded floor from above, rescuing books in every direction."
+     }
+    ],
+    "default": "side"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7594,
+   "tokensOut": 726,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "collectathon",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "collectathon",
+   "combat": "none",
+   "structure": "stages",
+   "progression": "collection",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Paper Boat",
+  "view": "side",
+  "regions": 2,
+  "enemies": 5,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 6,
+  "rules": 0,
+  "checklist": "6/8"
+ },
+ "timings": {
+  "brief": 37.2,
+  "brief_extras": 5,
+  "encounters": 5.7,
+  "skeleton_fighters": 6.9,
+  "skeleton_people": 10,
+  "skeleton_regions": 10.6,
+  "skeleton_logic": 13,
+  "skeleton": 13,
+  "asset_match": 3.1,
+  "rules": 4.7,
+  "tables": 9.4,
+  "narrative": 11.3,
+  "comprehension": 2.5,
+  "verify_static": 13.7,
+  "repair_skeleton": 20.2,
+  "verify_full": 52.8
+ },
+ "pipelineSeconds": 151.1,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 16,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "bosses:old_gush: boss old_gush: toughness 1, attacks one tier softer, 2 phases",
+    "weapon: weapon no_attack: melee_swing",
+    "simplify:reading_room: region reading_room: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: wick_candle; 1 optional beats cut",
+    "open: 6 gates opened",
+    "layouts: region glass_dome: side_vertical -> side_linear",
+    "softer: boss old_gush: toughness 1, attacks one tier softer, 2 phases",
+    "bare:drowned_archive,reading_room: region reading_room: 2 beats cut; region drowned_archive: 3 beats cut",
+    "spine: spine only: reading_room -> clock_tower; regions cut: drowned_archive, glass_dome; main quest talk -> defeat"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.start_shadowed",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "inject.boss_phase",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "progress.teach_order",
+    "text.quest_giver_vague",
+    "world.count_lowered",
+    "world.count_short",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 7.1s, playtests softlock, fail: world.count_short The door drowned_archive_door_o8 in drowned_archive needs 6 × lost_book; the built world places 6 (reading_room 2, drowned_archive 2, glass_ | world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.softlock Playtest (seed 1234) made no progress at region reading_room at x 88.7, y 24.0 while working on \"save_the_books stage 3: Reach Sunken Catalo",
+    "seed+1+counts+bosses:old_gush+weapon: 4s, playtests softlock, fail: world.count_short The door drowned_archive_door_o11 in drowned_archive needs 6 × lost_book; the built world places 6 (reading_room 2, drowned_archive 2, glass | world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 9153): from region reading_room at x 160.8, y 25.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunke",
+    "simplify:reading_room: 3.1s, playtests softlock, fail: world.count_short The door drowned_archive_door_o11 in drowned_archive needs 6 × lost_book; the built world places 6 (reading_room 2, drowned_archive 2, glass | world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 9153): from region reading_room at x 36.1, y 28.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunken",
+    "seed+2: 3s, playtests softlock, fail: world.count_short The door drowned_archive_door_o12 in drowned_archive needs 6 × lost_book; the built world places 6 (reading_room 2, drowned_archive 2, glass | world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 24991): from region reading_room at x 46.0, y 27.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunke",
+    "seed+3: 2.9s, playtests softlock, fail: world.count_short The door drowned_archive_door_o9 in drowned_archive needs 6 × lost_book; the built world places 6 (reading_room 2, drowned_archive 2, glass_ | world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 48748): from region reading_room at x 38.1, y 29.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunke",
+    "trim: 2.6s, playtests softlock, fail: world.count_short The door drowned_archive_door_o9 in drowned_archive needs 6 × lost_book; the built world places 6 (reading_room 2, drowned_archive 2, glass_ | world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 48748): from region reading_room at x 38.1, y 29.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunke",
+    "trim, seed 135857: 2.8s, playtests softlock, fail: world.count_short The door drowned_archive_door_o9 in drowned_archive needs 6 × lost_book; the built world places 6 (reading_room 2, drowned_archive 2, glass_ | world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 135857): from region reading_room at x 64.8, y 26.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunk",
+    "open: 2.3s, playtests softlock, fail: world.count_short Quest save_the_books stage 6 (\"Bring 9 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 48748): from region reading_room at x 78.1, y 26.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunke | inject.quest_stage From the situation where it begins, stage 3 of save_the_books (\"Reach Sunken Catalogue in the Drowned Archive\") did not complete: cannot rea",
+    "open, seed 135857: 3s, playtests softlock, fail: world.count_short Quest save_the_books stage 6 (\"Bring 9 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.softlock Playtest (seed 135857) made no progress at region drowned_archive at x 109.1, y 27.0 while working on \"save_the_books stage 3: Reach Sunken  | inject.quest_stage From the situation where it begins, stage 3 of save_the_books (\"Reach Sunken Catalogue in the Drowned Archive\") did not complete: time; the ",
+    "layouts: 2.2s, playtests softlock, fail: world.count_short Quest save_the_books stage 6 (\"Bring 9 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 48748): from region reading_room at x 78.1, y 26.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunke | inject.quest_stage From the situation where it begins, stage 3 of save_the_books (\"Reach Sunken Catalogue in the Drowned Archive\") did not complete: cannot rea",
+    "layouts, seed 135857: 2.9s, playtests softlock, fail: world.count_short Quest save_the_books stage 6 (\"Bring 9 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.softlock Playtest (seed 135857) made no progress at region drowned_archive at x 109.1, y 27.0 while working on \"save_the_books stage 3: Reach Sunken  | inject.quest_stage From the situation where it begins, stage 3 of save_the_books (\"Reach Sunken Catalogue in the Drowned Archive\") did not complete: time; the ",
+    "softer: 2.2s, playtests softlock, fail: world.count_short Quest save_the_books stage 6 (\"Bring 9 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.unreachable Playtest (seed 48748): from region reading_room at x 78.1, y 26.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunke | inject.quest_stage From the situation where it begins, stage 3 of save_the_books (\"Reach Sunken Catalogue in the Drowned Archive\") did not complete: cannot rea",
+    "softer, seed 135857: 3.1s, playtests softlock, fail: world.count_short Quest save_the_books stage 6 (\"Bring 9 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 6 (reading_room 2 | playtest.softlock Playtest (seed 135857) made no progress at region drowned_archive at x 109.1, y 27.0 while working on \"save_the_books stage 3: Reach Sunken  | inject.quest_stage From the situation where it begins, stage 3 of save_the_books (\"Reach Sunken Catalogue in the Drowned Archive\") did not complete: time; the ",
+    "bare: 4.7s, playtests softlock, fail: world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 4 (reading_room 1 | playtest.unreachable Playtest (seed 48748): from region reading_room at x 171.9, y 29.0 the bot cannot reach the next goal of \"save_the_books stage 3: Reach Sunk | inject.quest_stage From the situation where it begins, stage 3 of save_the_books (\"Reach Sunken Catalogue in the Drowned Archive\") did not complete: time; the ",
+    "bare, seed 135857: 4.2s, playtests softlock, fail: world.count_short Quest save_the_books stage 4 (\"Bring 6 Lost Books to the Dry Shelf\") needs 3 × lost_book delivered; the built world places 4 (reading_room 1 | playtest.unreachable Playtest (seed 135857): from region glass_dome at x 166.1, y 21.0 the bot cannot reach the next goal of \"save_the_books stage 7: Defeat Old  | inject.quest_stage From the situation where it begins, stage 4 of save_the_books (\"Bring 6 Lost Books to the Dry Shelf\") did not complete: time; the player end",
+    "spine: 2.8s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: wick_candle",
+    "1 optional beats cut",
+    "6 gates opened",
+    "region glass_dome: side_vertical -> side_linear",
+    "boss old_gush: toughness 1, attacks one tier softer, 2 phases",
+    "region reading_room: 2 beats cut",
+    "region drowned_archive: 3 beats cut",
+    "spine only: reading_room -> clock_tower; regions cut: drowned_archive, glass_dome; main quest talk -> defeat"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[1].nodes[1]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[4]",
+   "checklist.fail brief.checklist[1]",
+   "checklist.fail brief.checklist[6]",
+   "text.quest_giver_vague dialogues[0]",
+   "world.shop_unaffordable npcs[1].shop[1].price"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": false,
+    "note": "2 regions (need 4)"
+   },
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_glide",
+    "pass": true,
+    "note": "glide is available"
+   },
+   {
+    "id": "c_boss_min_phases_old_gush",
+    "pass": true,
+    "note": "2 phases (need 2)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": false,
+    "note": "0 none weapon the player can uses (need 1)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "4/4 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: wick_candle; 1 optional beats cut; 6 gates opened; region glass_dome: side_vertical -> side_linear; boss old_gush: toughness 1, attacks one tier softer, 2 phases; region reading_room: 2 beats cut; region drowned_archive: 3 beats cut; spine only: reading_room -> clock_tower; regions cut: drowned_archive, glass_dome; main quest talk -> defeat",
+  "text: 14 names of removed things (Drowned Archive, Sunken Catalogue, Wick's Candle Nook, Glass Dome, Skylight Garden, Rosa's Window); 4 lines naming them rewritten",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Old Gush in the Clock Tower",
+     "firstStep": "Talk to Hazel at Hazel's Desk",
+     "where": "Reading Room",
+     "confusing": "Every Lost Book brought to the Dry Shelf raises the water, yet the goal is to stop the flood, and the title says to save 12 Lost Books while Hazel asks for only 3."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3549,
+  "tokensIn": 213099,
+  "tokensOut": 18536,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (16 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Paper Boat",
+   "tagline": "Sail a paper boat through a flooding library and save 12 Lost Books.",
+   "synopsis": "You are Pip, a small paper boat folded from the library's oldest story. Bounce, stomp and sail through flooded rooms to find Lost Books and bring 3 at a time to the Dry Shelf. Each delivery raises the water and opens higher rooms, so you can reach Old Gush in the Clock Tower.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm and cosy, gentle and wistful, with a quiet urgency as the water rises.",
+   "minutes": 15,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Hop, bounce and sail between shelves grabbing Ink Drops, find hidden Lost Books, then deliver them to raise the water and open higher rooms.",
+   "fantasy": "You are a brave little paper boat, the only one who can float to the books before they drown.",
+   "twist": "Every Lost Book you deliver makes the flood rise, and the rising water lifts you to shelves you could not reach.",
+   "checklist": [
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Lost Books are a counted collectible set to find across the stages.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has at least four regions: Reading Room, Drowned Archive, Glass Dome and Clock Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_ability_swim",
+     "text": "Pip earns swim from the Wax Coat to sail the Drowned Archive.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_glide",
+     "text": "Pip earns glide from the Paper Sail for the Glass Dome drops.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_old_gush",
+     "text": "Old Gush is a two-phase boss in the Clock Tower.",
+     "check": "boss_min_phases",
+     "ref": "old_gush",
+     "n": 2
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Barnaby's Bindery sells Gold Pages and Tea Biscuits for Ink Drops.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "Pip has no attack and only stomps and dodges.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "small folded paper boat, cream page with faded ink letters, tiny red thread mast, soft lamplight glow",
+    "asset": "chr_mouse_knight"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 4,
+   "aim": "facing",
+   "abilities": [
+    "double_jump",
+    "stomp"
+   ],
+   "primary": "no_attack",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_attack",
+    "name": "No Attack",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "no weapon, plain folded paper hull",
+     "asset": "wpn_battle_axe"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "ink_blot",
+    "name": "Ink Blot",
+    "archetype": "walker",
+    "look": {
+     "tags": "flat puddle of black ink with two white eyes, glossy blue sheen",
+     "asset": "enm_frost_mite",
+     "hue": 180
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bookworm",
+    "name": "Bookworm",
+    "archetype": "hopper",
+    "look": {
+     "tags": "plump pale green worm with round glasses, small brown book cover on its back",
+     "asset": "enm_moss_slime"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.7
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ink_eel",
+    "name": "Ink Eel",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "slim dark blue eel with glowing yellow eyes, ink-stained fins, hides in water",
+     "asset": "enm_shadow_imp"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.7
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drip_spout",
+    "name": "Drip Spout",
+    "archetype": "turret",
+    "look": {
+     "tags": "rusty copper pipe sticking from the ceiling, big water drops, green patina",
+     "asset": "enm_cannon_turret"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "paper_moth",
+    "name": "Paper Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale tan moth with torn newspaper wings, small black print marks, fuzzy body",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "ink_drop",
+      "chance": 0.7
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "old_gush",
+    "name": "Old Gush",
+    "title": "The Burst Pipe",
+    "look": {
+     "tags": "huge bent copper pipe monster, cracked joints spraying water, round red valve cap on top, teal foam",
+     "scale": 1.6,
+     "asset": "bos_frost_dragon",
+     "hue": -60
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "ink_blot"
+       }
+      ],
+      "bark": "Red marks show where drips land. Move off them before they fall!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "bomb_lob",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I shake the floor! Jump over the waves, then stomp my valve cap."
+     }
+    ],
+    "intro": "I am Old Gush, the Burst Pipe! Watch the marks on the floor. Drips fall there, so step away.",
+    "defeat": "The valve is shut and the flood drains away. The Lost Books are safe, Pip!",
+    "drops": [
+     {
+      "item": "gold_page",
+      "chance": 1
+     },
+     {
+      "item": "tea_biscuit",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "hazel",
+    "name": "Hazel",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old woman librarian, silver bun, round brass glasses, green cardigan, ink-stained fingers",
+     "asset": "npc_librarian"
+    },
+    "bible": {
+     "personality": "Kind and patient. Secretly afraid the oldest story will be lost forever.",
+     "voice": "Warm, calm, full sentences. Gives the task first, then a gentle remark. Calls the player Little Pip.",
+     "wants": "Wants all 12 Lost Books saved, above all the oldest story."
+    },
+    "dialogue": "hazel_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": "hazels_desk"
+   },
+   {
+    "id": "barnaby",
+    "name": "Barnaby",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round green beetle bookbinder, leather apron, tiny spectacles, spool of thread on his back",
+     "asset": "npc_scholar"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty and proud of his craft.",
+     "voice": "Bouncy and quick. Says what he sells and the price. Calls the player Captain.",
+     "wants": "Wants Ink Drops to buy more binding thread."
+    },
+    "dialogue": "barnaby_talk",
+    "shop": [
+     {
+      "item": "tea_biscuit",
+      "price": 5
+     },
+     {
+      "item": "gold_page",
+      "price": 15
+     }
+    ],
+    "region": "reading_room",
+    "at": "barnabys_bindery"
+   }
+  ],
+  "items": [
+   {
+    "id": "lost_book",
+    "name": "Lost Book",
+    "kind": "collectible",
+    "look": {
+     "tags": "small cloth book, faded blue cover, gold title, damp corners",
+     "asset": "itm_lost_ring",
+     "hue": -180
+    },
+    "desc": "Bring 3 to the Dry Shelf in each stage to raise the water and open the next rooms. Find all 12 to save the library.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ink_drop",
+    "name": "Ink Drop",
+    "kind": "currency",
+    "look": {
+     "tags": "glossy dark blue droplet, white shine spot",
+     "asset": "itm_soul_orb",
+     "hue": -20
+    },
+    "desc": "Spend at Barnaby's Bindery on Gold Pages and Tea Biscuits. Grab them as you sail and bounce.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "wax_coat",
+    "name": "Wax Coat",
+    "kind": "ability",
+    "look": {
+     "tags": "tiny yellow wax raincoat, shiny, folded",
+     "asset": "itm_diving_mask"
+    },
+    "desc": "",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "paper_sail",
+    "name": "Paper Sail",
+    "kind": "ability",
+    "look": {
+     "tags": "small white triangular paper sail, thin wooden stick",
+     "asset": "itm_winged_boots"
+    },
+    "desc": "",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "thread_spool",
+    "name": "Thread Spool",
+    "kind": "ability",
+    "look": {
+     "tags": "red thread spool, wooden ends, loose curl of thread",
+     "asset": "itm_magnet_charm"
+    },
+    "desc": "Makes Ink Drops fly to you, so you can collect them from a distance.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "tea_biscuit",
+    "name": "Tea Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round golden biscuit, sugar sprinkles, small bite mark",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "Restores one heart when you are hurt.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "gold_page",
+    "name": "Gold Page",
+    "kind": "upgrade",
+    "look": {
+     "tags": "gleaming gold-edged page, curled corner, tiny heart stamp",
+     "asset": "itm_stat_scroll"
+    },
+    "desc": "Bought from Barnaby for Ink Drops. Adds a heart to your health.",
+    "ref": "hearty_page",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hearty_page",
+    "name": "Hearty Page",
+    "desc": "Adds one heart of health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_fold",
+    "name": "Quick Fold",
+    "desc": "You move faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "wide_net",
+    "name": "Wide Net",
+    "desc": "Ink Drops are pulled in from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "dry_shelf_altar",
+    "type": "altar",
+    "name": "Dry Shelf",
+    "look": {
+     "tags": "tall oak shelf with a cream cloth, small brass plate, warm lamp glow",
+     "asset": "obj_altar_wood"
+    },
+    "region": "reading_room",
+    "at": "dry_shelf",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hazel_sign",
+    "type": "sign",
+    "name": "Hazel's Note",
+    "look": {
+     "tags": "small paper note pinned to a wooden desk, brown ink, curled corner",
+     "asset": "obj_sign_wood"
+    },
+    "region": "reading_room",
+    "at": "hazels_desk",
+    "item": "",
+    "flag": "",
+    "text": "Find Lost Books and bring them to the Dry Shelf.",
+    "hidden": false
+   },
+   {
+    "id": "wax_coat_chest",
+    "type": "chest",
+    "name": "Wax Coat Chest",
+    "look": {
+     "tags": "small wooden chest with yellow wax drips, brass latch, round lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "reading_room",
+    "at": "barnabys_bindery",
+    "item": "wax_coat",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_lamp_checkpoint",
+    "type": "checkpoint",
+    "name": "Tower Lamp",
+    "look": {
+     "tags": "tall brass lamp with warm amber glass, iron stand, glowing flame",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "clock_tower",
+    "at": "tower_lamp",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "reading_room",
+    "name": "Reading Room",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "hazel"
+     },
+     {
+      "beat": "shop",
+      "ref": "barnaby"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dry_shelf"
+     },
+     {
+      "beat": "treasure",
+      "ref": "wax_coat"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_book"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_blot",
+      "weight": 3
+     },
+     {
+      "enemy": "bookworm",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "dry_shelf",
+      "name": "Dry Shelf",
+      "tags": "tall oak bookshelf with a brass altar plate on the top shelf, warm lamplight, dry books"
+     },
+     {
+      "id": "hazels_desk",
+      "name": "Hazel's Desk",
+      "tags": "cluttered wooden desk, green reading lamp, folded paper pages, teacup"
+     },
+     {
+      "id": "barnabys_bindery",
+      "name": "Barnaby's Bindery",
+      "tags": "small workbench with leather scraps, glue pots, thread spools, hanging book covers"
+     }
+    ],
+    "connections": [
+     {
+      "to": "clock_tower"
+     }
+    ],
+    "intro": "Reading Room: Hazel and Barnaby wait here. Deliver books to the Dry Shelf."
+   },
+   {
+    "id": "clock_tower",
+    "name": "Clock Tower",
+    "biome": "castle",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 5,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "tower_lamp"
+     },
+     {
+      "beat": "boss",
+      "ref": "old_gush"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_blot",
+      "weight": 2
+     },
+     {
+      "enemy": "paper_moth",
+      "weight": 2
+     },
+     {
+      "enemy": "bookworm",
+      "weight": 1.5
+     }
+    ],
+    "boss": "old_gush",
+    "landmarks": [
+     {
+      "id": "tower_lamp",
+      "name": "Tower Lamp",
+      "tags": "tall brass lamp with a warm flame, glass shade, stone floor"
+     },
+     {
+      "id": "great_clock",
+      "name": "Great Clock",
+      "tags": "giant clock face of aged brass and stone with slow iron hands, rusty gears"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reading_room"
+     }
+    ],
+    "intro": "Clock Tower: Old Gush, the Burst Pipe, waits here. Stomp its valve cap."
+   }
+  ],
+  "start": "reading_room",
+  "quests": [
+   {
+    "id": "save_the_books",
+    "title": "Defeat Old Gush",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Hazel",
+      "objective": {
+       "type": "talk",
+       "ref": "hazel",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Old Gush",
+      "objective": {
+       "type": "defeat",
+       "ref": "old_gush",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "hazel_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "hazel",
+      "text": "Defeat Old Gush in the Clock Tower. Little Pip, bring 3 Lost Books to the Dry Shelf in the Reading Room. I folded you for this.",
+      "emote": "happy",
+      "next": "second",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "second",
+      "who": "hazel",
+      "text": "Stomp Ink Blots to bounce higher and reach the top shelves. I fear the oldest story will be lost, so look closely.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "hazel",
+      "text": "Little Pip, bring Lost Books to the Dry Shelf. Each one raises the water and opens a new room. Take your time.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "hazel",
+      "text": "Little Pip, the flood is stopped and the books are safe. Thank you for everything.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "barnaby_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "barnaby",
+      "text": "Captain, I sell Tea Biscuits and Gold Pages for Ink Drops. A Biscuit heals you. A Gold Page adds a heart. Fresh from the press!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "barnaby",
+      "text": "Captain, Tea Biscuits heal you and Gold Pages add a heart. Pay in Ink Drops. Grab Drops from around the library.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "ink_drop",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_books",
+   "n": 0,
+   "text": "You defeated Old Gush and shut the Burst Pipe. The flood drains away and the Lost Books are safe."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Old Gush's splashes and slams knocked you out. Dodge its attacks, then stomp its red valve cap when it stalls."
+  },
+  "text": {
+   "goal": "Defeat Old Gush in the Clock Tower.",
+   "intro": [
+    "The library is flooding. Defeat Old Gush in the Clock Tower to stop the water.",
+    "Start in Reading Room. Talk to Hazel at Hazel's Desk.",
+    "Every Lost Book you bring to the Dry Shelf raises the water and opens new rooms."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 70,
+  "generated": 0
+ },
+ "seconds": 155.1,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 7594,
+   "tokensOut": 726,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 37.2,
+   "stop": "end_turn",
+   "tokensIn": 18756,
+   "tokensOut": 3654,
+   "cachedIn": 15052,
+   "cacheWrite": 3291,
+   "images": 0,
+   "usd": 0.0942
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 18214,
+   "tokensOut": 512,
+   "cachedIn": 12313,
+   "cacheWrite": 3291,
+   "images": 0,
+   "usd": 0.0396
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 11240,
+   "tokensOut": 787,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0146
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 22243,
+   "tokensOut": 1054,
+   "cachedIn": 15648,
+   "cacheWrite": 3291,
+   "images": 0,
+   "usd": 0.0269
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 21183,
+   "tokensOut": 1437,
+   "cachedIn": 14578,
+   "cacheWrite": 3291,
+   "images": 0,
+   "usd": 0.0307
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "end_turn",
+   "tokensIn": 21509,
+   "tokensOut": 1791,
+   "cachedIn": 14877,
+   "cacheWrite": 3291,
+   "images": 0,
+   "usd": 0.0343
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 22729,
+   "tokensOut": 2243,
+   "cachedIn": 16111,
+   "cacheWrite": 3291,
+   "images": 0,
+   "usd": 0.0389
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.1,
+   "stop": "end_turn",
+   "tokensIn": 8594,
+   "tokensOut": 827,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 19651,
+   "tokensOut": 705,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0189
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 13602,
+   "tokensOut": 2307,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 14701,
+   "tokensOut": 1873,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0305
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.5,
+   "stop": "end_turn",
+   "tokensIn": 869,
+   "tokensOut": 449,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.2,
+   "stop": "end_turn",
+   "tokensIn": 19808,
+   "tokensOut": 897,
+   "cachedIn": 13544,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0229
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 30659,
+   "tokensOut": 4309,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0037,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36970,
+   "tokensOut": 4166,
+   "cachedIn": 27365,
+   "cacheWrite": 6582,
+   "usd": 0.1338,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 153064,
+   "tokensOut": 10787,
+   "cachedIn": 106733,
+   "cacheWrite": 13164,
+   "usd": 0.2177,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (16 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 0.3553,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4003,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4003,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41249,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41250,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 46243,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 54216,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 54216,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 54216,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 65606,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 65606,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 68157,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 68193,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 89936,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 97153,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts, bosses, weapon)"
+  },
+  {
+   "t": 102600,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 107203,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 111776,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 117442,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 124096,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 130606,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 136914,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 143456,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 152292,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 155091,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 155121,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 155121,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 155121,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

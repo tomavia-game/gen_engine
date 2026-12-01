@@ -5,7 +5,7 @@ Proves a game spec sound before it ships. `verify(spec, options)` runs named sta
 1. `static`: code-first fixes, then reference, view, structure, dialogue, fairness, quest, rule, text and win/lose checks, and a progression solver that proves the win is reachable without dead ends.
 2. `checklist`: the design brief's requirement checklist.
 3. `world`: builds the world for each seed and counts the real copies of every item in progression order (`src/dynamic/count.ts`) against item gates, collect and deliver stages and shop prices. A small shortfall is lowered in the spec and the world together (`world.count_lowered`), a large one is an error (`world.count_short`), and a count met only by holding a delivery back or picking one dialogue choice is a warning (`world.count_fragile`). The generator's own `checkWorld` findings are reported as `world.check`, less those a count shortfall already explains.
-4. `playtest`: a goal-directed bot plays the whole game with the real sim on a freshly built world.
+4. `playtest`: a goal-directed bot plays the whole game with the real sim on a freshly built world. In side view it jumps, wall-jumps, dashes, double-jumps, climbs ladders, swims up water columns and ground-pounds through weak floors; when no route exists it plans again with each ability the game can grant and fetches that ability first; it leaves a foe it cannot bring lower for 8 s, and clears a sealed room before a boss beyond its walls.
 5. `inject`: boss phases, gates and quest stages checked from injected situations.
 6. `balance`: measures boss fights and region damage with the mid-skill bot and derives `SimOptions.balance` multipliers.
 
@@ -31,6 +31,10 @@ pnpm --filter @gen/verify playtest side_emberwake --seed 1 --log      # one play
 pnpm --filter @gen/verify playtest path/to/spec.json --verify          # the whole verify() pipeline
 pnpm --filter @gen/verify exec tsx scripts/acceptance.ts side_emberwake 1,2,3   # full verification on several seeds
 ```
+
+## Stale names
+
+`goneNames(authored, final)` and `staleNameIssues(final, gone)` (in `src/text.ts`, code `text.stale_name`) find player-facing lines that name something the authored game had and the final game lost. They are not part of `verify()` (it sees one spec); the pipeline runs them after structural repair and rewrites what they find.
 
 ## Gotchas
 

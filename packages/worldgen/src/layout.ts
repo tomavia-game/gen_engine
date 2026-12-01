@@ -39,7 +39,13 @@ function itemAvailable(spec: GameSpec, plan: RegionPlan, id: string, i: number):
   if (plan.itemsOnEntry.has(id)) return true;
   const beats = plan.region.beats;
   for (let k = 0; k < i; k++) if (beats[k]!.beat === "treasure" && beats[k]!.ref === id) return true;
-  return spec.objects.some((o) => o.region === plan.region.id && o.item === id && o.type !== "door");
+  // A container counts only when it stands at a landmark whose beat comes before the door: one placed
+  // later (or wherever the generator finds room) may end up behind the very door it opens.
+  return spec.objects.some((o) => {
+    if (o.region !== plan.region.id || o.item !== id || o.type === "door" || !o.at) return false;
+    const k = beats.findIndex((b) => b.beat === "landmark" && b.ref === o.at);
+    return k >= 0 && k < i;
+  });
 }
 
 export function keyDoorPlan(ctx: LayoutCtx, content: Content, hosts: HostPlan, i: number, beat: BeatRef, used: Set<string>): KeyDoorPlan {

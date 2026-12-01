@@ -22,6 +22,7 @@ import { gateConsume, gateNeed, gateOpen, type GateSpec } from "../logic/gates";
 import { giveItem, takeItem } from "../logic/items";
 import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
+import { deliveryWanted, tryDeliver } from "../logic/quests";
 import { openSign, requestTransition, setCheckpoint, openCampfire } from "../modes";
 import { setFlagValue } from "../logic";
 import { outsideDoor } from "../rooms";
@@ -354,9 +355,18 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     init(_g, e) {
       setAnim(e, e.obj!.used ? "on" : "off");
     },
-    canUse: (g, e) => !e.obj!.used && gateOpen(g, e.obj!.gate, e) && (!e.obj!.item || (g.d.state.player.inventory[e.obj!.item] ?? 0) > 0),
+    // An altar takes its own item once; it also receives whatever an active
+    // quest asks to be delivered to it, as often as the delivery needs.
+    canUse: (g, e) => (!e.obj!.used && altarReady(g, e) && !deliveryWanted(g, e.ref, false)) || (gateOpen(g, e.obj!.gate, e) && deliveryWanted(g, e.ref)),
     use(g, e) {
       const o = e.obj!;
+      if (deliveryWanted(g, e.ref)) {
+        tryDeliver(g, e.ref);
+        evt(g, e, "use");
+        g.signal("interact", e.ref, 0);
+        // The altar's own use (its item, its flag) follows once nothing more is owed to it.
+        if (o.used || deliveryWanted(g, e.ref, false) || !altarReady(g, e)) return;
+      }
       gateConsume(g, o.gate);
       if (o.item) {
         takeItem(g, o.item, 1);
@@ -366,6 +376,8 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       setAnim(e, "on");
       evt(g, e, "use");
       e.light = 4;
+      // Its flag is set on use, as the static solver and compile assume.
+      if (o.flag) setFlagValue(g, o.flag, true);
       countUse(g, e);
       g.signal("interact", e.ref, 0);
     },
@@ -654,6 +666,12 @@ function igniteTorch(g: Game, e: Entity): void {
   evt(g, e, "on");
   if (e.obj!.flag) setFlagValue(g, e.obj!.flag, true);
   countUse(g, e);
+}
+
+/** The altar's own use is possible: its gate is open and the player holds the item it takes. */
+function altarReady(g: Game, e: Entity): boolean {
+  const o = e.obj!;
+  return gateOpen(g, o.gate, e) && (!o.item || (g.d.state.player.inventory[o.item] ?? 0) > 0);
 }
 
 /** Count a use toward `activate` objectives, by object id and by type. */
