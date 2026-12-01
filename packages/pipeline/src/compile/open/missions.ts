@@ -175,6 +175,16 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
     fix(`mission ${q.id}: no giver or place; offered by ${q.mission!.giver || q.mission!.at}`);
   }
 
+  // A first stage that asks to talk to the mission's own giver repeats the conversation the player just had to
+  // accept the offer: dropped when the mission has other stages and the talk carries no actions of its own.
+  for (const q of missions) {
+    const st = q.stages[0];
+    if (!st || q.stages.length < 2 || st.objective.type !== "talk" || !q.mission!.giver || st.objective.ref !== q.mission!.giver) continue;
+    if ((st.then ?? []).length || (st.begin ?? []).length) continue;
+    q.stages.shift();
+    fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
+  }
+
   // Stages: timers only on routes (with time_out), begin actions the objective needs, the fail it needs.
   const fastest = [...w.spec.vehicles].filter((v) => !v.siren).sort((a, b) => b.speed - a.speed)[0];
   const startV = w.spec.vehicles.find((v) => v.id === w.startVehicle);
