@@ -283,7 +283,9 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       applied.push(f);
     }
     await run.progress("repair", "running", 88, { note: `Adjusting the game (${fixes.map((f) => f.name.split(":")[0]).join(", ")})` });
-    spec = next;
+    const clean = await cleanStatic(run, next);
+    if (clean.removed.length) ladder.fixes.push(`clean: ${clean.removed.join("; ")}`);
+    spec = clean.spec;
     v = await verifyFull(run, spec, ladder, fixes.map((f) => f.name).join("+"));
     spec = v.spec;
     ladder.path = "code";
@@ -331,9 +333,15 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     let done = false;
     for (const step of steps) {
       if (done) break;
+      const final = step.fix.name === "spine" || step.fix.name === "single";
+      // Past the deadline, the cheaper steps are skipped: the spine is the quickest sure way to a playable game.
+      if (!final && !run.deadline.has(1)) continue;
       const r = step.fix.apply(cur);
       if (!r.changes.length) continue;
-      cur = r.spec;
+      // A step can leave static errors behind (a rule waiting for a cut boss phase or a cut choice): remove what they point at.
+      const clean = await cleanStatic(run, r.spec);
+      cur = clean.spec;
+      r.changes.push(...clean.removed);
       ladder.steps.push(step.fix.name.split(":")[0]!);
       ladder.cut.push(...r.changes);
       ladder.fixes.push(`${step.fix.name}: ${r.changes.join("; ")}`);
@@ -367,7 +375,20 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
 }
 
 /** How far past the deadline the simplification ladder may run before giving up. */
-export const LADDER_GRACE_MS = 90_000;
+export const LADDER_GRACE_MS = 60_000;
+
+/** Static degradation of a spec a repair step changed: up to three passes of `degrade` on its blocking static errors. */
+async function cleanStatic(run: Run, spec: GameSpec): Promise<{ spec: GameSpec; removed: string[] }> {
+  let v = await verifyStatic(run, spec);
+  const removed: string[] = [];
+  for (let pass = 0; pass < 3 && blockingErrors(v.report).some((i) => i.code !== "checklist.fail"); pass++) {
+    const d = degrade(v.spec, v.report);
+    if (!d.removed.length) break;
+    removed.push(...d.removed);
+    v = await verifyStatic(run, d.spec);
+  }
+  return { spec: v.spec, removed };
+}
 
 /** Softer bosses and counts the built world holds, as one ladder step. */
 const softerFix: Fix = {

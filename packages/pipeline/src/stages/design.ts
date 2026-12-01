@@ -26,7 +26,7 @@ export async function stageBrief(run: Run, role: "top" | "mid" = "top"): Promise
       role, label: role === "top" ? "brief" : "brief_mid", system: briefSystem(run.axes.view), context: designContext(run),
       user: briefUser(run.prompt, run.axes, run.preferences), schema: pick(full, coreKeys), schemaName: "brief",
       // The top model's brief usually takes 20 to 40 s; past 65 s the faster mid model takes over (see run.ts).
-      effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(role === "top" ? 65_000 : 50_000),
+      effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(role === "top" ? 65_000 : 50_000), noRetry: role === "top",
     }),
   );
   return { ...core, checklist: [], designNotes: [], titleCard: "" };
