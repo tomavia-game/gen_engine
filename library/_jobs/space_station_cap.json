@@ -1,0 +1,67 @@
+{
+ "job": "space_station_cap",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_space_station",
+   "kind": "cap",
+   "name": "Space Station Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "space station",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "blue",
+    "trim",
+    "lights"
+   ],
+   "desc": "Top-edge strip for space station terrain: a metal edge trim with small blue lights, its bottom edge straight.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "cap/space_station/cap_space_station.webp",
+   "w": 1024,
+   "h": 61,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 61,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.266,
+   "colors": [
+    "#777876",
+    "#535d65",
+    "#e5caa8",
+    "#392516",
+    "#999389"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_cap#0",
+    "batch": "biome:space_station"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:50.448Z"
+}

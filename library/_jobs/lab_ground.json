@@ -1,0 +1,532 @@
+{
+ "job": "lab_ground",
+ "group": "biome:lab",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_lab_specimen_plant",
+   "kind": "prop",
+   "name": "Specimen Plant",
+   "tags": [
+    "specimen",
+    "plant",
+    "lab",
+    "bush",
+    "science",
+    "clean",
+    "tech",
+    "white",
+    "sterile",
+    "foliage",
+    "odd",
+    "pot"
+   ],
+   "desc": "An odd plant in a white pot with tubes, a bush prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_specimen_plant.webp",
+   "w": 264,
+   "h": 334,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 334,
+      "px": 132,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.559,
+   "colors": [
+    "#f6dcc4",
+    "#d6bba5",
+    "#998678",
+    "#46290a",
+    "#575838"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_cable_coil",
+   "kind": "prop",
+   "name": "Cable Coil",
+   "tags": [
+    "cable",
+    "coil",
+    "lab",
+    "bush",
+    "science",
+    "clean",
+    "tech",
+    "orange",
+    "sterile",
+    "foliage",
+    "cables"
+   ],
+   "desc": "A coil of orange cables, a bush prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_cable_coil.webp",
+   "w": 302,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 274,
+      "px": 151,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.924,
+   "colors": [
+    "#b8461a",
+    "#f88629",
+    "#88746a",
+    "#671c0b",
+    "#883617"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_robot_arm",
+   "kind": "prop",
+   "name": "Robot Arm",
+   "tags": [
+    "robot",
+    "arm",
+    "lab",
+    "bush",
+    "science",
+    "clean",
+    "tech",
+    "white",
+    "sterile",
+    "foliage",
+    "base"
+   ],
+   "desc": "A small white robot arm on a base, a bush prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_robot_arm.webp",
+   "w": 271,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 330,
+      "px": 136,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.655,
+   "colors": [
+    "#d6bba5",
+    "#756b69",
+    "#fae3ca",
+    "#472a17",
+    "#a89589"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_equipment_case",
+   "kind": "prop",
+   "name": "Equipment Case",
+   "tags": [
+    "equipment",
+    "case",
+    "lab",
+    "rock",
+    "science",
+    "clean",
+    "tech",
+    "silver",
+    "sterile",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A silver equipment case, a rock prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_equipment_case.webp",
+   "w": 305,
+   "h": 250,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 305,
+      "h": 250,
+      "px": 153,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.218,
+   "colors": [
+    "#a99697",
+    "#d9c4ba",
+    "#766769",
+    "#3a2417",
+    "#f8e6d8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_generator",
+   "kind": "prop",
+   "name": "Generator",
+   "tags": [
+    "generator",
+    "lab",
+    "rock",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "obstacle",
+    "solid",
+    "humming"
+   ],
+   "desc": "A small humming generator, a rock prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_generator.webp",
+   "w": 318,
+   "h": 253,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 253,
+      "px": 159,
+      "py": 253
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.656,
+   "colors": [
+    "#d6baa6",
+    "#675a58",
+    "#f4d6ba",
+    "#887975",
+    "#462a18"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_cooling_unit",
+   "kind": "prop",
+   "name": "Cooling Unit",
+   "tags": [
+    "cooling",
+    "unit",
+    "lab",
+    "rock",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "obstacle",
+    "solid",
+    "boxy",
+    "vents"
+   ],
+   "desc": "A boxy cooling unit with vents, a rock prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_cooling_unit.webp",
+   "w": 303,
+   "h": 282,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 282,
+      "px": 152,
+      "py": 282
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.456,
+   "colors": [
+    "#d6bba6",
+    "#f6dcc4",
+    "#989697",
+    "#362b27",
+    "#575559"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_beakers",
+   "kind": "prop",
+   "name": "Beakers",
+   "tags": [
+    "beakers",
+    "lab",
+    "small",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "detail",
+    "ground",
+    "coloured",
+    "liquid"
+   ],
+   "desc": "Two beakers of coloured liquid, a small prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_beakers.webp",
+   "w": 308,
+   "h": 247,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 247,
+      "px": 154,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 188,
+   "hueShare": 0.331,
+   "colors": [
+    "#b7b8b9",
+    "#09859b",
+    "#e6d7cb",
+    "#9759a3",
+    "#47aab6"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_clipboard",
+   "kind": "prop",
+   "name": "Clipboard",
+   "tags": [
+    "clipboard",
+    "lab",
+    "small",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "detail",
+    "ground",
+    "pen"
+   ],
+   "desc": "A clipboard with a pen, a small prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_clipboard.webp",
+   "w": 268,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 268,
+      "h": 322,
+      "px": 134,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.75,
+   "colors": [
+    "#f7dcc3",
+    "#c6844b",
+    "#9a857a",
+    "#b7a499",
+    "#482915"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_test_tube_rack",
+   "kind": "prop",
+   "name": "Test Tube Rack",
+   "tags": [
+    "test",
+    "tube",
+    "rack",
+    "lab",
+    "small",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "detail",
+    "ground",
+    "tubes"
+   ],
+   "desc": "A rack of test tubes, a small prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_test_tube_rack.webp",
+   "w": 333,
+   "h": 235,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 333,
+      "h": 235,
+      "px": 167,
+      "py": 235
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.377,
+   "colors": [
+    "#8a7875",
+    "#baa498",
+    "#452919",
+    "#d8c6b9",
+    "#594438"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_ground#0",
+    "batch": "biome:lab"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:02.969Z"
+}

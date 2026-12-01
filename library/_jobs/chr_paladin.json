@@ -1,0 +1,118 @@
+{
+ "job": "chr_paladin",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_paladin",
+   "kind": "character",
+   "name": "Paladin",
+   "tags": [
+    "paladin",
+    "hero",
+    "player",
+    "fantasy",
+    "holy",
+    "knight",
+    "humanoid",
+    "melee",
+    "shield",
+    "gold",
+    "white",
+    "brown",
+    "tall",
+    "woman",
+    "skin"
+   ],
+   "desc": "Playable hero: a tall paladin woman with brown skin in gold and white armour with a hammer and round shield.",
+   "biomes": [],
+   "file": "character/chr_paladin.webp",
+   "w": 1681,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 233,
+      "h": 320,
+      "px": 123,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 235,
+      "y": 2,
+      "w": 239,
+      "h": 318,
+      "px": 144,
+      "py": 318
+     },
+     {
+      "x": 476,
+      "y": 2,
+      "w": 238,
+      "h": 318,
+      "px": 143,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 716,
+      "y": 40,
+      "w": 258,
+      "h": 280,
+      "px": 100,
+      "py": 280
+     }
+    ],
+    "attack": [
+     {
+      "x": 976,
+      "y": 21,
+      "w": 405,
+      "h": 299,
+      "px": 161,
+      "py": 299
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1383,
+      "y": 31,
+      "w": 298,
+      "h": 289,
+      "px": 174,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.982,
+   "colors": [
+    "#482616",
+    "#774629",
+    "#f4d5a9",
+    "#d9884a",
+    "#a87a56"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee",
+    "shield"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_paladin#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:06:08.139Z"
+}

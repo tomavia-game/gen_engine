@@ -1,0 +1,135 @@
+{
+ "job": "candyland_structures_a",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_candyland_gingerbread_house",
+   "kind": "prop",
+   "name": "Gingerbread House",
+   "tags": [
+    "gingerbread",
+    "house",
+    "candyland",
+    "structure",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "building",
+    "landmark",
+    "large",
+    "icing"
+   ],
+   "desc": "A gingerbread house with icing, a structure prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_gingerbread_house.webp",
+   "w": 621,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 621,
+      "h": 768,
+      "px": 311,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.791,
+   "colors": [
+    "#fce9c7",
+    "#c86a24",
+    "#f6c997",
+    "#672808",
+    "#a64a15"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_structures_a#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_candy_castle_tower",
+   "kind": "prop",
+   "name": "Candy Castle Tower",
+   "tags": [
+    "candy",
+    "castle",
+    "tower",
+    "candyland",
+    "structure",
+    "sweets",
+    "pastel",
+    "sugary",
+    "pink",
+    "playful",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A pink candy castle tower, a structure prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_candy_castle_tower.webp",
+   "w": 524,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 524,
+      "h": 768,
+      "px": 262,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 2,
+   "hueShare": 0.761,
+   "colors": [
+    "#fcd8b7",
+    "#faa8a7",
+    "#f86777",
+    "#672809",
+    "#e6495a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_structures_a#0",
+    "batch": "biome:candyland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:04:00.630Z"
+}

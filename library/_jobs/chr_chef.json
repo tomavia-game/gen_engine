@@ -1,0 +1,119 @@
+{
+ "job": "chr_chef",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_chef",
+   "kind": "character",
+   "name": "Chef Hero",
+   "tags": [
+    "chef",
+    "hero",
+    "player",
+    "cooking",
+    "village",
+    "funny",
+    "humanoid",
+    "melee",
+    "white",
+    "round",
+    "tall",
+    "hat",
+    "swinging",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a round chef with a tall white hat swinging a frying pan.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/chr_chef.webp",
+   "w": 1627,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 320,
+      "px": 102,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 251,
+      "y": 3,
+      "w": 243,
+      "h": 317,
+      "px": 97,
+      "py": 317
+     },
+     {
+      "x": 496,
+      "y": 4,
+      "w": 245,
+      "h": 316,
+      "px": 101,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 743,
+      "y": 29,
+      "w": 252,
+      "h": 291,
+      "px": 119,
+      "py": 291
+     }
+    ],
+    "attack": [
+     {
+      "x": 997,
+      "y": 21,
+      "w": 346,
+      "h": 299,
+      "px": 101,
+      "py": 299
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1345,
+      "y": 16,
+      "w": 282,
+      "h": 304,
+      "px": 164,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.906,
+   "colors": [
+    "#fbe4c4",
+    "#4a230a",
+    "#784428",
+    "#f9ba86",
+    "#d8b6a6"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_chef#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:07:06.998Z"
+}

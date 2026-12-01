@@ -1,0 +1,116 @@
+{
+ "job": "enm_jackal_warrior",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_jackal_warrior",
+   "kind": "enemy",
+   "name": "Jackal Warrior",
+   "tags": [
+    "jackal",
+    "warrior",
+    "enemy",
+    "desert",
+    "guard",
+    "charger",
+    "humanoid",
+    "headed",
+    "khopesh",
+    "monster"
+   ],
+   "desc": "A desert enemy, a jackal-headed warrior with a khopesh; suits the guard, charger archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_jackal_warrior.webp",
+   "w": 1367,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 210,
+      "h": 259,
+      "px": 88,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 212,
+      "y": 8,
+      "w": 215,
+      "h": 254,
+      "px": 77,
+      "py": 254
+     },
+     {
+      "x": 429,
+      "y": 9,
+      "w": 202,
+      "h": 253,
+      "px": 97,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 633,
+      "y": 0,
+      "w": 213,
+      "h": 262,
+      "px": 87,
+      "py": 262
+     }
+    ],
+    "attack": [
+     {
+      "x": 848,
+      "y": 27,
+      "w": 300,
+      "h": 235,
+      "px": 88,
+      "py": 235
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1150,
+      "y": 27,
+      "w": 217,
+      "h": 235,
+      "px": 139,
+      "py": 235
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.903,
+   "colors": [
+    "#483936",
+    "#765648",
+    "#3a2417",
+    "#d99737",
+    "#a77749"
+   ],
+   "roles": [
+    "humanoid",
+    "guard",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_jackal_warrior#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:12:01.000Z"
+}

@@ -1,0 +1,115 @@
+{
+ "job": "enm_tribal_mask",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_tribal_mask",
+   "kind": "enemy",
+   "name": "Mask Warrior",
+   "tags": [
+    "mask",
+    "warrior",
+    "enemy",
+    "jungle",
+    "guard",
+    "shielded",
+    "humanoid",
+    "wooden",
+    "spear",
+    "monster"
+   ],
+   "desc": "A jungle enemy, a warrior with a big wooden mask and a spear; suits the guard, shielded archetypes.",
+   "biomes": [
+    "jungle",
+    "ruins"
+   ],
+   "file": "enemy/enm_tribal_mask.webp",
+   "w": 1615,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 258,
+      "h": 259,
+      "px": 98,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 260,
+      "y": 5,
+      "w": 253,
+      "h": 258,
+      "px": 84,
+      "py": 258
+     },
+     {
+      "x": 515,
+      "y": 6,
+      "w": 248,
+      "h": 257,
+      "px": 79,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 765,
+      "y": 0,
+      "w": 243,
+      "h": 263,
+      "px": 125,
+      "py": 263
+     }
+    ],
+    "attack": [
+     {
+      "x": 1010,
+      "y": 16,
+      "w": 328,
+      "h": 247,
+      "px": 85,
+      "py": 247
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1340,
+      "y": 21,
+      "w": 275,
+      "h": 242,
+      "px": 153,
+      "py": 242
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.672,
+   "colors": [
+    "#381a06",
+    "#774727",
+    "#464916",
+    "#d58937",
+    "#78771c"
+   ],
+   "roles": [
+    "humanoid",
+    "guard",
+    "shielded"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_tribal_mask#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:12:25.889Z"
+}

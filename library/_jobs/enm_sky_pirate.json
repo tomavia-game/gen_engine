@@ -1,0 +1,115 @@
+{
+ "job": "enm_sky_pirate",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_sky_pirate",
+   "kind": "enemy",
+   "name": "Sky Pirate",
+   "tags": [
+    "sky",
+    "pirate",
+    "enemy",
+    "sniper",
+    "shooter",
+    "humanoid",
+    "goggles",
+    "crossbow",
+    "monster"
+   ],
+   "desc": "A sky enemy, a sky pirate with goggles and a crossbow; suits the sniper, shooter archetypes.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "enemy/enm_sky_pirate.webp",
+   "w": 1686,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 263,
+      "h": 259,
+      "px": 126,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 265,
+      "y": 4,
+      "w": 267,
+      "h": 255,
+      "px": 113,
+      "py": 255
+     },
+     {
+      "x": 534,
+      "y": 7,
+      "w": 268,
+      "h": 252,
+      "px": 126,
+      "py": 252
+     }
+    ],
+    "tell": [
+     {
+      "x": 804,
+      "y": 10,
+      "w": 281,
+      "h": 249,
+      "px": 139,
+      "py": 249
+     }
+    ],
+    "attack": [
+     {
+      "x": 1087,
+      "y": 20,
+      "w": 320,
+      "h": 239,
+      "px": 136,
+      "py": 239
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1409,
+      "y": 11,
+      "w": 277,
+      "h": 248,
+      "px": 150,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.78,
+   "colors": [
+    "#382517",
+    "#684529",
+    "#a74937",
+    "#e7c698",
+    "#56687a"
+   ],
+   "roles": [
+    "humanoid",
+    "sniper",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_sky_pirate#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:15:24.489Z"
+}

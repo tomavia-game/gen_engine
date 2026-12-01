@@ -1,0 +1,116 @@
+{
+ "job": "enm_ufo",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ufo",
+   "kind": "enemy",
+   "name": "Mini Saucer",
+   "tags": [
+    "mini",
+    "saucer",
+    "enemy",
+    "alien",
+    "flyer",
+    "lobber",
+    "flying",
+    "robot",
+    "tiny",
+    "monster"
+   ],
+   "desc": "A alien enemy, a tiny flying saucer; suits the flyer, lobber archetypes.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "enemy/enm_ufo.webp",
+   "w": 1990,
+   "h": 577,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 37,
+      "w": 329,
+      "h": 259,
+      "px": 173,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 331,
+      "y": 48,
+      "w": 468,
+      "h": 248,
+      "px": 252,
+      "py": 248
+     },
+     {
+      "x": 801,
+      "y": 11,
+      "w": 377,
+      "h": 285,
+      "px": 158,
+      "py": 285
+     }
+    ],
+    "tell": [
+     {
+      "x": 1180,
+      "y": 0,
+      "w": 408,
+      "h": 296,
+      "px": 241,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 1590,
+      "y": 16,
+      "w": 400,
+      "h": 280,
+      "px": 301,
+      "py": 280
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 298,
+      "w": 419,
+      "h": 279,
+      "px": 198,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.449,
+   "colors": [
+    "#452619",
+    "#aa7688",
+    "#86576a",
+    "#ca5844",
+    "#b5b99a"
+   ],
+   "roles": [
+    "flying",
+    "robot",
+    "flyer",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_ufo#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:13:57.193Z"
+}

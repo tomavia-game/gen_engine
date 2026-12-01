@@ -1,0 +1,120 @@
+{
+ "job": "enm_alien_eyestalk",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_alien_eyestalk",
+   "kind": "enemy",
+   "name": "Eyestalk",
+   "tags": [
+    "eyestalk",
+    "enemy",
+    "alien",
+    "turret",
+    "sniper",
+    "plant",
+    "rooted",
+    "eyeball",
+    "fires",
+    "beams",
+    "monster"
+   ],
+   "desc": "A alien enemy, a rooted plant with an eyeball that fires beams; suits the turret, sniper archetypes.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "enemy/enm_alien_eyestalk.webp",
+   "w": 1628,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 246,
+      "h": 259,
+      "px": 131,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 248,
+      "y": 11,
+      "w": 247,
+      "h": 257,
+      "px": 113,
+      "py": 257
+     },
+     {
+      "x": 497,
+      "y": 14,
+      "w": 250,
+      "h": 254,
+      "px": 148,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 749,
+      "y": 0,
+      "w": 242,
+      "h": 268,
+      "px": 116,
+      "py": 268
+     }
+    ],
+    "attack": [
+     {
+      "x": 993,
+      "y": 2,
+      "w": 350,
+      "h": 266,
+      "px": 137,
+      "py": 266
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1345,
+      "y": 8,
+      "w": 283,
+      "h": 260,
+      "px": 132,
+      "py": 260
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.617,
+   "colors": [
+    "#361a0b",
+    "#d66748",
+    "#48461b",
+    "#973a37",
+    "#888629"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "plant",
+    "turret",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_alien_eyestalk#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:13:58.917Z"
+}

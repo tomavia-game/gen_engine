@@ -1,0 +1,119 @@
+{
+ "job": "enm_dark_eye",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_dark_eye",
+   "kind": "enemy",
+   "name": "Dark Eye",
+   "tags": [
+    "dark",
+    "eye",
+    "enemy",
+    "shadow",
+    "orbiter",
+    "shooter",
+    "flying",
+    "floating",
+    "eyeball",
+    "tentacles",
+    "monster"
+   ],
+   "desc": "A shadow enemy, a floating eyeball with tentacles; suits the orbiter, shooter archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_dark_eye.webp",
+   "w": 1684,
+   "h": 270,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 269,
+      "h": 259,
+      "px": 131,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 271,
+      "y": 86,
+      "w": 331,
+      "h": 184,
+      "px": 147,
+      "py": 184
+     },
+     {
+      "x": 604,
+      "y": 68,
+      "w": 252,
+      "h": 202,
+      "px": 87,
+      "py": 202
+     }
+    ],
+    "tell": [
+     {
+      "x": 858,
+      "y": 0,
+      "w": 240,
+      "h": 270,
+      "px": 108,
+      "py": 270
+     }
+    ],
+    "attack": [
+     {
+      "x": 1100,
+      "y": 85,
+      "w": 308,
+      "h": 185,
+      "px": 210,
+      "py": 185
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1410,
+      "y": 11,
+      "w": 274,
+      "h": 259,
+      "px": 166,
+      "py": 259
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 344,
+   "hueShare": 0.573,
+   "colors": [
+    "#573749",
+    "#875766",
+    "#462827",
+    "#f4d7b8",
+    "#b5676a"
+   ],
+   "roles": [
+    "flying",
+    "orbiter",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_dark_eye#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:57.618Z"
+}

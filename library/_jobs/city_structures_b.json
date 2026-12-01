@@ -1,0 +1,131 @@
+{
+ "job": "city_structures_b",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_city_clock_tower",
+   "kind": "prop",
+   "name": "Clock Tower",
+   "tags": [
+    "clock",
+    "tower",
+    "city",
+    "structure",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A small city clock tower, a structure prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_clock_tower.webp",
+   "w": 405,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 405,
+      "h": 768,
+      "px": 203,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.874,
+   "colors": [
+    "#e9b579",
+    "#f9d8a7",
+    "#c89667",
+    "#976947",
+    "#472917"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_structures_b#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_newsstand",
+   "kind": "prop",
+   "name": "Newsstand",
+   "tags": [
+    "newsstand",
+    "city",
+    "structure",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "kiosk"
+   ],
+   "desc": "A newsstand kiosk, a structure prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_newsstand.webp",
+   "w": 681,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 681,
+      "h": 768,
+      "px": 341,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.612,
+   "colors": [
+    "#586449",
+    "#f8d6a7",
+    "#361a0a",
+    "#363729",
+    "#b87637"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_structures_b#0",
+    "batch": "biome:city"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:58:00.935Z"
+}

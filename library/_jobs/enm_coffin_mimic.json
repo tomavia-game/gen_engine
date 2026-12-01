@@ -1,0 +1,116 @@
+{
+ "job": "enm_coffin_mimic",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_coffin_mimic",
+   "kind": "enemy",
+   "name": "Coffin Mimic",
+   "tags": [
+    "coffin",
+    "mimic",
+    "enemy",
+    "undead",
+    "ambusher",
+    "construct",
+    "teeth",
+    "opens",
+    "bite",
+    "monster"
+   ],
+   "desc": "A undead enemy, a coffin with teeth that opens to bite; suits the ambusher archetype.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_coffin_mimic.webp",
+   "w": 1665,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 267,
+      "h": 259,
+      "px": 122,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 269,
+      "y": 29,
+      "w": 269,
+      "h": 258,
+      "px": 99,
+      "py": 258
+     },
+     {
+      "x": 540,
+      "y": 31,
+      "w": 269,
+      "h": 256,
+      "px": 162,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 811,
+      "y": 26,
+      "w": 272,
+      "h": 261,
+      "px": 117,
+      "py": 261
+     }
+    ],
+    "attack": [
+     {
+      "x": 1085,
+      "y": 3,
+      "w": 291,
+      "h": 284,
+      "px": 134,
+      "py": 284
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1378,
+      "y": 0,
+      "w": 287,
+      "h": 287,
+      "px": 119,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.818,
+   "colors": [
+    "#884846",
+    "#351a0c",
+    "#a86936",
+    "#582a27",
+    "#c88847"
+   ],
+   "roles": [
+    "construct",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_coffin_mimic#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:11:08.092Z"
+}

@@ -1,0 +1,71 @@
+{
+ "job": "candyland_tex_wall",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_candyland_wall",
+   "kind": "texture",
+   "name": "Candyland Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "candyland",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "pink",
+    "frosting",
+    "wafer",
+    "blocks",
+    "side view",
+    "playful"
+   ],
+   "desc": "Seamless wall texture for candyland: pink frosting and wafer blocks.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "texture/candyland/tex_candyland_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 359,
+   "hueShare": 0.89,
+   "colors": [
+    "#fb959a",
+    "#eb7679",
+    "#fdb5b8",
+    "#d76859",
+    "#f19c6b"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "candyland_tex_wall#0",
+    "batch": "biome:candyland"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:14.253Z"
+}

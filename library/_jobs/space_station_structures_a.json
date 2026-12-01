@@ -1,0 +1,134 @@
+{
+ "job": "space_station_structures_a",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_space_station_airlock_door",
+   "kind": "prop",
+   "name": "Airlock Door",
+   "tags": [
+    "airlock",
+    "door",
+    "space station",
+    "structure",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "building",
+    "landmark",
+    "large",
+    "round"
+   ],
+   "desc": "A round airlock door, a structure prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_airlock_door.webp",
+   "w": 745,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 745,
+      "h": 768,
+      "px": 373,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.817,
+   "colors": [
+    "#b79988",
+    "#d9b498",
+    "#8a7369",
+    "#68544a",
+    "#372418"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_structures_a#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_shuttle",
+   "kind": "prop",
+   "name": "Shuttle",
+   "tags": [
+    "shuttle",
+    "space station",
+    "structure",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "building",
+    "landmark",
+    "large",
+    "parked"
+   ],
+   "desc": "A small parked shuttle, a structure prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_shuttle.webp",
+   "w": 754,
+   "h": 730,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 754,
+      "h": 730,
+      "px": 377,
+      "py": 730
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.81,
+   "colors": [
+    "#f7d6b7",
+    "#352519",
+    "#866959",
+    "#57453a",
+    "#d9b499"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_structures_a#0",
+    "batch": "biome:space_station"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:21.978Z"
+}

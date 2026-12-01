@@ -1,0 +1,119 @@
+{
+ "job": "chr_jungle_explorer",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_jungle_explorer",
+   "kind": "character",
+   "name": "Jungle Explorer",
+   "tags": [
+    "jungle",
+    "explorer",
+    "hero",
+    "player",
+    "adventure",
+    "humanoid",
+    "melee",
+    "pith",
+    "helmet",
+    "khaki",
+    "clothes",
+    "machete",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: an explorer with a pith helmet, khaki clothes and a machete.",
+   "biomes": [
+    "jungle",
+    "ruins"
+   ],
+   "file": "character/chr_jungle_explorer.webp",
+   "w": 1420,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 320,
+      "px": 98,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 218,
+      "y": 3,
+      "w": 190,
+      "h": 317,
+      "px": 101,
+      "py": 317
+     },
+     {
+      "x": 410,
+      "y": 4,
+      "w": 214,
+      "h": 316,
+      "px": 102,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 626,
+      "y": 33,
+      "w": 197,
+      "h": 287,
+      "px": 90,
+      "py": 287
+     }
+    ],
+    "attack": [
+     {
+      "x": 825,
+      "y": 28,
+      "w": 323,
+      "h": 292,
+      "px": 97,
+      "py": 292
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1150,
+      "y": 22,
+      "w": 270,
+      "h": 298,
+      "px": 175,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.939,
+   "colors": [
+    "#482816",
+    "#784627",
+    "#ecc996",
+    "#b88b56",
+    "#e8ab75"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_jungle_explorer#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:06:04.805Z"
+}

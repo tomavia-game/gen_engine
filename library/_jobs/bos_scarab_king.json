@@ -1,0 +1,104 @@
+{
+ "job": "bos_scarab_king",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_scarab_king",
+   "kind": "boss",
+   "name": "Scarab King",
+   "tags": [
+    "scarab",
+    "king",
+    "boss",
+    "desert",
+    "insect",
+    "giant",
+    "charge",
+    "summon",
+    "spikes",
+    "gold",
+    "golden",
+    "beetle",
+    "monster"
+   ],
+   "desc": "A desert boss, a giant golden scarab beetle; suits charge, summon, spikes attack patterns.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "boss/bos_scarab_king.webp",
+   "w": 2036,
+   "h": 967,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 92,
+      "w": 652,
+      "h": 394,
+      "px": 299,
+      "py": 394
+     }
+    ],
+    "tell": [
+     {
+      "x": 654,
+      "y": 0,
+      "w": 585,
+      "h": 486,
+      "px": 221,
+      "py": 486
+     }
+    ],
+    "attack": [
+     {
+      "x": 1241,
+      "y": 127,
+      "w": 795,
+      "h": 359,
+      "px": 443,
+      "py": 359
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 488,
+      "w": 530,
+      "h": 479,
+      "px": 239,
+      "py": 479
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.815,
+   "colors": [
+    "#492925",
+    "#eaa648",
+    "#784945",
+    "#c67936",
+    "#f9c568"
+   ],
+   "roles": [
+    "boss",
+    "insect",
+    "giant",
+    "charge",
+    "summon",
+    "spikes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_scarab_king#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:17:11.307Z"
+}

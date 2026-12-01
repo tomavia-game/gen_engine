@@ -1,0 +1,67 @@
+{
+ "job": "sky_islands_bg_mid",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_sky_islands_mid",
+   "kind": "backdrop",
+   "name": "Sky Islands Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "puffy",
+    "cumulus",
+    "silhouette",
+    "uplifting"
+   ],
+   "desc": "Mid parallax layer for sky islands: big puffy cumulus clouds.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "backdrop/sky_islands/bg_sky_islands_mid.webp",
+   "w": 1536,
+   "h": 679,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 679,
+      "px": 768,
+      "py": 679
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 189,
+   "hueShare": 0.653,
+   "colors": [
+    "#598995",
+    "#87a9aa",
+    "#c7c9b4",
+    "#e9dec0"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_bg_mid#0",
+    "batch": "biome:sky_islands"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:52.933Z"
+}

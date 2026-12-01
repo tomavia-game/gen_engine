@@ -1,0 +1,101 @@
+{
+ "job": "bos_kraken",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_kraken",
+   "kind": "boss",
+   "name": "Kraken",
+   "tags": [
+    "kraken",
+    "boss",
+    "sea",
+    "aquatic",
+    "giant",
+    "spikes",
+    "wall",
+    "ring",
+    "red",
+    "tentacles",
+    "monster"
+   ],
+   "desc": "A sea boss, a giant red kraken with tentacles; suits spikes, wall, ring attack patterns.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "boss/bos_kraken.webp",
+   "w": 1448,
+   "h": 952,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 687,
+      "h": 485,
+      "px": 351,
+      "py": 485
+     }
+    ],
+    "tell": [
+     {
+      "x": 689,
+      "y": 4,
+      "w": 629,
+      "h": 481,
+      "px": 321,
+      "py": 481
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 498,
+      "w": 839,
+      "h": 454,
+      "px": 272,
+      "py": 454
+     }
+    ],
+    "hurt": [
+     {
+      "x": 841,
+      "y": 487,
+      "w": 607,
+      "h": 465,
+      "px": 299,
+      "py": 465
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 10,
+   "hueShare": 0.908,
+   "colors": [
+    "#c64b45",
+    "#883837",
+    "#e66856",
+    "#582926",
+    "#e7b689"
+   ],
+   "roles": [
+    "boss",
+    "aquatic",
+    "giant",
+    "spikes",
+    "wall",
+    "ring"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_kraken#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:16:22.470Z"
+}

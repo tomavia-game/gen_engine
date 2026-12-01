@@ -1,0 +1,67 @@
+{
+ "job": "sewer_bg_near",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_sewer_near",
+   "kind": "backdrop",
+   "name": "Sewer Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "valves",
+    "grates",
+    "silhouette",
+    "grimy"
+   ],
+   "desc": "Near parallax layer for sewer: pipes, valves and grates.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "backdrop/sewer/bg_sewer_near.webp",
+   "w": 1536,
+   "h": 893,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 893,
+      "px": 768,
+      "py": 893
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 163,
+   "hueShare": 0.345,
+   "colors": [
+    "#293934",
+    "#475747",
+    "#687655",
+    "#968b56",
+    "#563627"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_bg_near#0",
+    "batch": "biome:sewer"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:05.176Z"
+}

@@ -1,0 +1,67 @@
+{
+ "job": "city_cap",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_city",
+   "kind": "cap",
+   "name": "City Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "city",
+    "urban",
+    "street",
+    "town",
+    "stone",
+    "kerb",
+    "trim",
+    "bottom"
+   ],
+   "desc": "Top-edge strip for city terrain: a stone kerb trim, its bottom edge straight.",
+   "biomes": [
+    "city"
+   ],
+   "file": "cap/city/cap_city.webp",
+   "w": 1024,
+   "h": 72,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 72,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.795,
+   "colors": [
+    "#897668",
+    "#a9937a",
+    "#553516",
+    "#d8b996",
+    "#595935"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_cap#0",
+    "batch": "biome:city"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:57:53.167Z"
+}

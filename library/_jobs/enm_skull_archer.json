@@ -1,0 +1,118 @@
+{
+ "job": "enm_skull_archer",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_skull_archer",
+   "kind": "enemy",
+   "name": "Skeleton Archer",
+   "tags": [
+    "skeleton",
+    "archer",
+    "enemy",
+    "undead",
+    "shooter",
+    "sniper",
+    "humanoid",
+    "hooded",
+    "cloak",
+    "monster"
+   ],
+   "desc": "A undead enemy, a skeleton archer with a hooded cloak; suits the shooter, sniper archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_skull_archer.webp",
+   "w": 1346,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 259,
+      "px": 89,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 183,
+      "y": 4,
+      "w": 198,
+      "h": 255,
+      "px": 104,
+      "py": 255
+     },
+     {
+      "x": 383,
+      "y": 5,
+      "w": 208,
+      "h": 254,
+      "px": 112,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 593,
+      "y": 6,
+      "w": 259,
+      "h": 253,
+      "px": 114,
+      "py": 253
+     }
+    ],
+    "attack": [
+     {
+      "x": 854,
+      "y": 8,
+      "w": 246,
+      "h": 251,
+      "px": 115,
+      "py": 251
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1102,
+      "y": 4,
+      "w": 244,
+      "h": 255,
+      "px": 136,
+      "py": 255
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.676,
+   "colors": [
+    "#875567",
+    "#392319",
+    "#573638",
+    "#c88786",
+    "#875639"
+   ],
+   "roles": [
+    "undead",
+    "humanoid",
+    "shooter",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_skull_archer#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:10:25.657Z"
+}

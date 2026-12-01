@@ -1,0 +1,117 @@
+{
+ "job": "npc_mole_digger",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_mole_digger",
+   "kind": "character",
+   "name": "Mole Digger",
+   "tags": [
+    "mole",
+    "digger",
+    "npc",
+    "villager",
+    "animal",
+    "cave",
+    "shovel",
+    "miner",
+    "hat",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a mole with a shovel and miner hat.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_mole_digger.webp",
+   "w": 1558,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 247,
+      "h": 320,
+      "px": 143,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 249,
+      "y": 9,
+      "w": 244,
+      "h": 319,
+      "px": 131,
+      "py": 319
+     },
+     {
+      "x": 495,
+      "y": 10,
+      "w": 235,
+      "h": 318,
+      "px": 121,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 732,
+      "y": 19,
+      "w": 261,
+      "h": 309,
+      "px": 128,
+      "py": 309
+     }
+    ],
+    "cast": [
+     {
+      "x": 995,
+      "y": 0,
+      "w": 271,
+      "h": 328,
+      "px": 127,
+      "py": 328
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1268,
+      "y": 2,
+      "w": 290,
+      "h": 326,
+      "px": 158,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.812,
+   "colors": [
+    "#36190a",
+    "#986854",
+    "#656878",
+    "#ecb588",
+    "#593b33"
+   ],
+   "roles": [
+    "npc",
+    "animal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_mole_digger#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:20.225Z"
+}

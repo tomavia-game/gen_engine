@@ -1,0 +1,327 @@
+{
+ "job": "weapons_v_6",
+ "group": "weapons",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_frying_pan",
+   "kind": "weapon",
+   "name": "Frying Pan",
+   "tags": [
+    "frying",
+    "pan",
+    "weapon",
+    "held",
+    "vertical",
+    "equipment",
+    "melee",
+    "storybook"
+   ],
+   "desc": "Held weapon sprite: a frying pan, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_frying_pan.webp",
+   "w": 181,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 384,
+      "px": 91,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.828,
+   "colors": [
+    "#473836",
+    "#7a6663",
+    "#a75a37",
+    "#c7754a",
+    "#47230c"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_6#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_wrench",
+   "kind": "weapon",
+   "name": "Wrench",
+   "tags": [
+    "wrench",
+    "weapon",
+    "held",
+    "vertical",
+    "equipment",
+    "melee",
+    "storybook",
+    "painted"
+   ],
+   "desc": "Held weapon sprite: a big wrench, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_wrench.webp",
+   "w": 115,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 115,
+      "h": 384,
+      "px": 58,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.59,
+   "colors": [
+    "#c9b5a7",
+    "#a48c85",
+    "#472815",
+    "#6a5655",
+    "#543c37"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_6#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_longbow",
+   "kind": "weapon",
+   "name": "Longbow",
+   "tags": [
+    "longbow",
+    "weapon",
+    "held",
+    "vertical",
+    "tall",
+    "wooden",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a tall wooden longbow, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_longbow.webp",
+   "w": 62,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 62,
+      "h": 384,
+      "px": 31,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.998,
+   "colors": [
+    "#985528",
+    "#49230b",
+    "#d68a46",
+    "#e7a966",
+    "#b86b33"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_6#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_short_bow",
+   "kind": "weapon",
+   "name": "Short Bow",
+   "tags": [
+    "short",
+    "bow",
+    "weapon",
+    "held",
+    "vertical",
+    "recurve",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a short recurve bow, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_short_bow.webp",
+   "w": 104,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 104,
+      "h": 384,
+      "px": 52,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.996,
+   "colors": [
+    "#783927",
+    "#49220c",
+    "#b6593a",
+    "#d88558",
+    "#d5a374"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_6#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_crystal_bow",
+   "kind": "weapon",
+   "name": "Crystal Bow",
+   "tags": [
+    "crystal",
+    "bow",
+    "weapon",
+    "held",
+    "vertical",
+    "equipment",
+    "melee",
+    "storybook"
+   ],
+   "desc": "Held weapon sprite: a bow made of crystal, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_crystal_bow.webp",
+   "w": 89,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 89,
+      "h": 384,
+      "px": 45,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.154,
+   "colors": [
+    "#462c35",
+    "#765987",
+    "#7897c8",
+    "#97b7d7",
+    "#9984a9"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_6#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_umbrella",
+   "kind": "weapon",
+   "name": "Umbrella",
+   "tags": [
+    "umbrella",
+    "weapon",
+    "held",
+    "vertical",
+    "closed",
+    "equipment",
+    "melee",
+    "storybook"
+   ],
+   "desc": "Held weapon sprite: a closed umbrella, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_umbrella.webp",
+   "w": 85,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 85,
+      "h": 384,
+      "px": 43,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 0.99,
+   "colors": [
+    "#b85646",
+    "#582615",
+    "#87382a",
+    "#d9735c",
+    "#ea937a"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_6#0",
+    "batch": "weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:17:59.158Z"
+}

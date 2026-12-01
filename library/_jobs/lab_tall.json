@@ -1,0 +1,246 @@
+{
+ "job": "lab_tall",
+ "group": "biome:lab",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_lab_specimen_tank",
+   "kind": "prop",
+   "name": "Specimen Tank",
+   "tags": [
+    "specimen",
+    "tank",
+    "lab",
+    "tall",
+    "science",
+    "clean",
+    "tech",
+    "green",
+    "sterile",
+    "scenery",
+    "glass",
+    "bubbling"
+   ],
+   "desc": "A tall glass tank of bubbling green liquid with a small floating plant, a tall prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_specimen_tank.webp",
+   "w": 196,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 512,
+      "px": 98,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 86,
+   "hueShare": 0.424,
+   "colors": [
+    "#68a749",
+    "#97c857",
+    "#574947",
+    "#876a57",
+    "#372418"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_tall#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_server_rack",
+   "kind": "prop",
+   "name": "Server Rack",
+   "tags": [
+    "server",
+    "rack",
+    "lab",
+    "tall",
+    "science",
+    "clean",
+    "tech",
+    "dark",
+    "sterile",
+    "scenery"
+   ],
+   "desc": "A tall dark server rack with blinking lights, a tall prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_server_rack.webp",
+   "w": 181,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 512,
+      "px": 91,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.215,
+   "colors": [
+    "#554949",
+    "#2b2627",
+    "#78635a",
+    "#a88569",
+    "#d7a46a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_tall#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_tesla_coil",
+   "kind": "prop",
+   "name": "Tesla Coil",
+   "tags": [
+    "tesla",
+    "coil",
+    "lab",
+    "tall",
+    "science",
+    "clean",
+    "tech",
+    "copper",
+    "sterile",
+    "scenery"
+   ],
+   "desc": "A tall tesla coil with a copper sphere, a tall prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_tesla_coil.webp",
+   "w": 206,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 206,
+      "h": 512,
+      "px": 103,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.649,
+   "colors": [
+    "#675a56",
+    "#463a38",
+    "#382418",
+    "#d9d6ea",
+    "#fbfbfd"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_tall#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_ceiling_cables",
+   "kind": "prop",
+   "name": "Ceiling Cables",
+   "tags": [
+    "ceiling",
+    "cables",
+    "lab",
+    "hanging",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "bundled",
+    "junction"
+   ],
+   "desc": "Bundled hanging cables with a junction box, a hanging prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_ceiling_cables.webp",
+   "w": 177,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 177,
+      "h": 512,
+      "px": 89,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.674,
+   "colors": [
+    "#281b16",
+    "#383538",
+    "#967b67",
+    "#68544a",
+    "#873929"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_tall#0",
+    "batch": "biome:lab"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:59:58.289Z"
+}

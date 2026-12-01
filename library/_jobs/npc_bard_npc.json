@@ -1,0 +1,116 @@
+{
+ "job": "npc_bard_npc",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_bard_npc",
+   "kind": "character",
+   "name": "Wandering Minstrel",
+   "tags": [
+    "wandering",
+    "minstrel",
+    "npc",
+    "villager",
+    "music",
+    "village",
+    "performer",
+    "humanoid",
+    "flute",
+    "feathered",
+    "hat",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a minstrel with a flute and a feathered hat.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_bard_npc.webp",
+   "w": 1386,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 212,
+      "h": 320,
+      "px": 132,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 214,
+      "y": 11,
+      "w": 212,
+      "h": 312,
+      "px": 132,
+      "py": 312
+     },
+     {
+      "x": 428,
+      "y": 4,
+      "w": 212,
+      "h": 319,
+      "px": 132,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 642,
+      "y": 31,
+      "w": 232,
+      "h": 292,
+      "px": 131,
+      "py": 292
+     }
+    ],
+    "cast": [
+     {
+      "x": 876,
+      "y": 0,
+      "w": 249,
+      "h": 323,
+      "px": 145,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1127,
+      "y": 11,
+      "w": 259,
+      "h": 312,
+      "px": 180,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.834,
+   "colors": [
+    "#884827",
+    "#37180a",
+    "#f4d5aa",
+    "#bb5434",
+    "#f7bb88"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_bard_npc#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:59.223Z"
+}

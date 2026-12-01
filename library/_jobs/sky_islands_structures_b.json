@@ -1,0 +1,138 @@
+{
+ "job": "sky_islands_structures_b",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sky_islands_floating_cottage",
+   "kind": "prop",
+   "name": "Floating Cottage",
+   "tags": [
+    "floating",
+    "cottage",
+    "sky islands",
+    "structure",
+    "sky",
+    "clouds",
+    "airy",
+    "blue",
+    "uplifting",
+    "building",
+    "landmark",
+    "large",
+    "roofed",
+    "rock"
+   ],
+   "desc": "A small blue-roofed cottage on a rock with roots, a structure prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_floating_cottage.webp",
+   "w": 524,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 524,
+      "h": 768,
+      "px": 262,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.557,
+   "colors": [
+    "#886559",
+    "#472817",
+    "#c7b828",
+    "#f9e6c8",
+    "#e9c598"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_structures_b#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_rope_bridge_end",
+   "kind": "prop",
+   "name": "Rope Bridge End",
+   "tags": [
+    "rope",
+    "bridge",
+    "end",
+    "sky islands",
+    "structure",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "building",
+    "landmark",
+    "large",
+    "wooden",
+    "posts"
+   ],
+   "desc": "Two wooden posts with the start of a rope bridge, a structure prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_rope_bridge_end.webp",
+   "w": 768,
+   "h": 684,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 768,
+      "h": 684,
+      "px": 384,
+      "py": 684
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.77,
+   "colors": [
+    "#784629",
+    "#ca8548",
+    "#a76738",
+    "#e7a966",
+    "#482815"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_structures_b#0",
+    "batch": "biome:sky_islands"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:13.221Z"
+}

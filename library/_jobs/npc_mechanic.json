@@ -1,0 +1,117 @@
+{
+ "job": "npc_mechanic",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_mechanic",
+   "kind": "character",
+   "name": "Mechanic",
+   "tags": [
+    "mechanic",
+    "npc",
+    "villager",
+    "factory",
+    "tech",
+    "worker",
+    "humanoid",
+    "merchant",
+    "oil",
+    "stains",
+    "wrench",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a mechanic with oil stains and a wrench.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "character/npc_mechanic.webp",
+   "w": 1338,
+   "h": 333,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 187,
+      "h": 320,
+      "px": 107,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 189,
+      "y": 15,
+      "w": 198,
+      "h": 318,
+      "px": 99,
+      "py": 318
+     },
+     {
+      "x": 389,
+      "y": 15,
+      "w": 209,
+      "h": 318,
+      "px": 110,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 600,
+      "y": 38,
+      "w": 227,
+      "h": 295,
+      "px": 111,
+      "py": 295
+     }
+    ],
+    "cast": [
+     {
+      "x": 829,
+      "y": 0,
+      "w": 229,
+      "h": 333,
+      "px": 114,
+      "py": 333
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1060,
+      "y": 6,
+      "w": 278,
+      "h": 327,
+      "px": 190,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.762,
+   "colors": [
+    "#27160b",
+    "#684629",
+    "#b55a2b",
+    "#ecba87",
+    "#58656a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_mechanic#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:04.873Z"
+}

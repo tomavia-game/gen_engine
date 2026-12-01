@@ -1,0 +1,117 @@
+{
+ "job": "enm_beehive_nest",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_beehive_nest",
+   "kind": "enemy",
+   "name": "Buzzing Hive",
+   "tags": [
+    "buzzing",
+    "hive",
+    "enemy",
+    "forest",
+    "spawner",
+    "construct",
+    "hanging",
+    "beehive",
+    "nest",
+    "monster"
+   ],
+   "desc": "A forest enemy, a hanging beehive nest; suits the spawner archetype.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_beehive_nest.webp",
+   "w": 1612,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 238,
+      "h": 295,
+      "px": 93,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 240,
+      "y": 0,
+      "w": 262,
+      "h": 295,
+      "px": 104,
+      "py": 295
+     },
+     {
+      "x": 504,
+      "y": 10,
+      "w": 283,
+      "h": 285,
+      "px": 152,
+      "py": 285
+     }
+    ],
+    "tell": [
+     {
+      "x": 789,
+      "y": 19,
+      "w": 232,
+      "h": 276,
+      "px": 101,
+      "py": 276
+     }
+    ],
+    "attack": [
+     {
+      "x": 1023,
+      "y": 11,
+      "w": 309,
+      "h": 284,
+      "px": 116,
+      "py": 284
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1334,
+      "y": 19,
+      "w": 278,
+      "h": 276,
+      "px": 146,
+      "py": 276
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.89,
+   "colors": [
+    "#482408",
+    "#a75716",
+    "#e59927",
+    "#fac847",
+    "#c67a28"
+   ],
+   "roles": [
+    "construct",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_beehive_nest#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:10:10.603Z"
+}

@@ -1,0 +1,116 @@
+{
+ "job": "enm_sand_scorpion",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_sand_scorpion",
+   "kind": "enemy",
+   "name": "Sand Scorpion",
+   "tags": [
+    "sand",
+    "scorpion",
+    "enemy",
+    "desert",
+    "chaser",
+    "ambusher",
+    "insect",
+    "yellow",
+    "stinger",
+    "monster"
+   ],
+   "desc": "A desert enemy, a yellow scorpion with a big stinger; suits the chaser, ambusher archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_sand_scorpion.webp",
+   "w": 1705,
+   "h": 265,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 276,
+      "h": 259,
+      "px": 142,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 278,
+      "y": 12,
+      "w": 269,
+      "h": 253,
+      "px": 132,
+      "py": 253
+     },
+     {
+      "x": 549,
+      "y": 5,
+      "w": 275,
+      "h": 260,
+      "px": 153,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 826,
+      "y": 0,
+      "w": 284,
+      "h": 265,
+      "px": 109,
+      "py": 265
+     }
+    ],
+    "attack": [
+     {
+      "x": 1112,
+      "y": 2,
+      "w": 291,
+      "h": 263,
+      "px": 116,
+      "py": 263
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1405,
+      "y": 9,
+      "w": 300,
+      "h": 256,
+      "px": 105,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.998,
+   "colors": [
+    "#482516",
+    "#e8a838",
+    "#f4c557",
+    "#b77836",
+    "#863a27"
+   ],
+   "roles": [
+    "insect",
+    "chaser",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_sand_scorpion#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:11:59.454Z"
+}

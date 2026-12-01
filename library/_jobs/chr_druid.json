@@ -1,0 +1,123 @@
+{
+ "job": "chr_druid",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_druid",
+   "kind": "character",
+   "name": "Druid",
+   "tags": [
+    "druid",
+    "hero",
+    "player",
+    "nature",
+    "forest",
+    "magic",
+    "humanoid",
+    "caster",
+    "grey",
+    "elder",
+    "woman",
+    "hair",
+    "leafy",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: an elder druid woman with grey hair, leafy robes and an antler staff.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "character/chr_druid.webp",
+   "w": 1723,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 243,
+      "h": 320,
+      "px": 104,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 245,
+      "y": 11,
+      "w": 267,
+      "h": 309,
+      "px": 122,
+      "py": 309
+     },
+     {
+      "x": 514,
+      "y": 9,
+      "w": 255,
+      "h": 311,
+      "px": 109,
+      "py": 311
+     }
+    ],
+    "jump": [
+     {
+      "x": 771,
+      "y": 24,
+      "w": 269,
+      "h": 296,
+      "px": 126,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 1042,
+      "y": 43,
+      "w": 403,
+      "h": 277,
+      "px": 143,
+      "py": 277
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1447,
+      "y": 14,
+      "w": 276,
+      "h": 306,
+      "px": 144,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.879,
+   "colors": [
+    "#472a14",
+    "#877727",
+    "#784825",
+    "#f2bb85",
+    "#c9aa95"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_druid#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:06:58.581Z"
+}

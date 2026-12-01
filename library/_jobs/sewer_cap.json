@@ -1,0 +1,68 @@
+{
+ "job": "sewer_cap",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_sewer",
+   "kind": "cap",
+   "name": "Sewer Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "green",
+    "slimy",
+    "brick",
+    "ledge",
+    "drips"
+   ],
+   "desc": "Top-edge strip for sewer terrain: a slimy brick ledge edge with drips of green moss, its bottom edge straight.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "cap/sewer/cap_sewer.webp",
+   "w": 1024,
+   "h": 87,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 87,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.911,
+   "colors": [
+    "#b86738",
+    "#673716",
+    "#875725",
+    "#99851a",
+    "#d4854b"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_cap#0",
+    "batch": "biome:sewer"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:59:09.976Z"
+}

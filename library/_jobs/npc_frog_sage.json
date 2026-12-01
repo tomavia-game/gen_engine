@@ -1,0 +1,120 @@
+{
+ "job": "npc_frog_sage",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_frog_sage",
+   "kind": "character",
+   "name": "Frog Sage",
+   "tags": [
+    "frog",
+    "sage",
+    "npc",
+    "villager",
+    "animal",
+    "swamp",
+    "wise",
+    "elder",
+    "old",
+    "meditating",
+    "long",
+    "beard",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an old frog sage meditating with a long beard.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "character/npc_frog_sage.webp",
+   "w": 1537,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 233,
+      "h": 320,
+      "px": 136,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 235,
+      "y": 9,
+      "w": 237,
+      "h": 316,
+      "px": 118,
+      "py": 316
+     },
+     {
+      "x": 474,
+      "y": 9,
+      "w": 240,
+      "h": 316,
+      "px": 117,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 716,
+      "y": 24,
+      "w": 253,
+      "h": 301,
+      "px": 136,
+      "py": 301
+     }
+    ],
+    "cast": [
+     {
+      "x": 971,
+      "y": 0,
+      "w": 285,
+      "h": 325,
+      "px": 133,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1258,
+      "y": 3,
+      "w": 279,
+      "h": 322,
+      "px": 181,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.836,
+   "colors": [
+    "#48270c",
+    "#a79947",
+    "#b7562b",
+    "#784824",
+    "#e8c797"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_frog_sage#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:05.947Z"
+}

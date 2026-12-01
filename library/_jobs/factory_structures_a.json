@@ -1,0 +1,136 @@
+{
+ "job": "factory_structures_a",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_factory_blast_furnace",
+   "kind": "prop",
+   "name": "Blast Furnace",
+   "tags": [
+    "blast",
+    "furnace",
+    "factory",
+    "structure",
+    "industrial",
+    "machine",
+    "steam",
+    "glowing",
+    "clanking",
+    "building",
+    "landmark",
+    "large",
+    "brick",
+    "mouth"
+   ],
+   "desc": "A big brick furnace with a glowing mouth, a structure prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_blast_furnace.webp",
+   "w": 586,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 586,
+      "h": 768,
+      "px": 293,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.958,
+   "colors": [
+    "#c75738",
+    "#b88766",
+    "#973a27",
+    "#37190a",
+    "#f5d8b8"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_structures_a#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_conveyor_belt",
+   "kind": "prop",
+   "name": "Conveyor Belt",
+   "tags": [
+    "conveyor",
+    "belt",
+    "factory",
+    "structure",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "building",
+    "landmark",
+    "large",
+    "section",
+    "boxes"
+   ],
+   "desc": "A conveyor belt section with boxes, a structure prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_conveyor_belt.webp",
+   "w": 695,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 695,
+      "h": 768,
+      "px": 348,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.935,
+   "colors": [
+    "#372718",
+    "#796646",
+    "#584836",
+    "#cb833a",
+    "#b74a35"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_structures_a#0",
+    "batch": "biome:factory"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:59:09.257Z"
+}

@@ -1,0 +1,119 @@
+{
+ "job": "enm_angry_stump",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_angry_stump",
+   "kind": "enemy",
+   "name": "Angry Stump",
+   "tags": [
+    "angry",
+    "stump",
+    "enemy",
+    "forest",
+    "brute",
+    "guard",
+    "plant",
+    "walking",
+    "tree",
+    "face",
+    "monster"
+   ],
+   "desc": "A forest enemy, a walking tree stump with an angry face; suits the brute, guard archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_angry_stump.webp",
+   "w": 1869,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 281,
+      "h": 320,
+      "px": 157,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 283,
+      "y": 3,
+      "w": 306,
+      "h": 319,
+      "px": 137,
+      "py": 319
+     },
+     {
+      "x": 591,
+      "y": 5,
+      "w": 286,
+      "h": 317,
+      "px": 152,
+      "py": 317
+     }
+    ],
+    "tell": [
+     {
+      "x": 879,
+      "y": 0,
+      "w": 316,
+      "h": 322,
+      "px": 165,
+      "py": 322
+     }
+    ],
+    "attack": [
+     {
+      "x": 1197,
+      "y": 11,
+      "w": 341,
+      "h": 311,
+      "px": 119,
+      "py": 311
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1540,
+      "y": 12,
+      "w": 329,
+      "h": 310,
+      "px": 210,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.806,
+   "colors": [
+    "#c57a46",
+    "#77452a",
+    "#3a1a0c",
+    "#e8b777",
+    "#978829"
+   ],
+   "roles": [
+    "plant",
+    "brute",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_angry_stump#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:59.567Z"
+}

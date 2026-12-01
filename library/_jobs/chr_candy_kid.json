@@ -1,0 +1,118 @@
+{
+ "job": "chr_candy_kid",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_candy_kid",
+   "kind": "character",
+   "name": "Candy Kid",
+   "tags": [
+    "candy",
+    "kid",
+    "hero",
+    "player",
+    "sweet",
+    "playful",
+    "humanoid",
+    "melee",
+    "pink",
+    "pigtails",
+    "striped",
+    "outfit",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a kid with pink pigtails in a candy-striped outfit holding a giant lollipop.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "character/chr_candy_kid.webp",
+   "w": 1659,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 246,
+      "h": 320,
+      "px": 120,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 248,
+      "y": 3,
+      "w": 250,
+      "h": 317,
+      "px": 126,
+      "py": 317
+     },
+     {
+      "x": 500,
+      "y": 3,
+      "w": 245,
+      "h": 317,
+      "px": 123,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 747,
+      "y": 35,
+      "w": 263,
+      "h": 285,
+      "px": 123,
+      "py": 285
+     }
+    ],
+    "attack": [
+     {
+      "x": 1012,
+      "y": 26,
+      "w": 354,
+      "h": 294,
+      "px": 97,
+      "py": 294
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1368,
+      "y": 26,
+      "w": 291,
+      "h": 294,
+      "px": 185,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.896,
+   "colors": [
+    "#fbdab6",
+    "#f39788",
+    "#562916",
+    "#e97768",
+    "#c85648"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_candy_kid#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:06:59.041Z"
+}

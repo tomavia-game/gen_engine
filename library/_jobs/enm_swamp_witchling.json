@@ -1,0 +1,116 @@
+{
+ "job": "enm_swamp_witchling",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_swamp_witchling",
+   "kind": "enemy",
+   "name": "Bog Witchling",
+   "tags": [
+    "bog",
+    "witchling",
+    "enemy",
+    "swamp",
+    "healer",
+    "lobber",
+    "humanoid",
+    "witch",
+    "cauldron",
+    "monster"
+   ],
+   "desc": "A swamp enemy, a small swamp witch with a cauldron; suits the healer, lobber archetypes.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_swamp_witchling.webp",
+   "w": 1329,
+   "h": 269,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 201,
+      "h": 259,
+      "px": 92,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 203,
+      "y": 11,
+      "w": 207,
+      "h": 258,
+      "px": 104,
+      "py": 258
+     },
+     {
+      "x": 412,
+      "y": 11,
+      "w": 200,
+      "h": 258,
+      "px": 105,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 614,
+      "y": 0,
+      "w": 201,
+      "h": 269,
+      "px": 108,
+      "py": 269
+     }
+    ],
+    "attack": [
+     {
+      "x": 817,
+      "y": 2,
+      "w": 273,
+      "h": 267,
+      "px": 108,
+      "py": 267
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1092,
+      "y": 16,
+      "w": 237,
+      "h": 253,
+      "px": 150,
+      "py": 253
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.749,
+   "colors": [
+    "#3a2415",
+    "#674637",
+    "#88772b",
+    "#865b56",
+    "#cab665"
+   ],
+   "roles": [
+    "humanoid",
+    "healer",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_swamp_witchling#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:12:26.200Z"
+}

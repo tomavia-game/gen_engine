@@ -1,0 +1,67 @@
+{
+ "job": "sewer_platform",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_sewer",
+   "kind": "texture",
+   "name": "Sewer Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "rusty",
+    "riveted",
+    "metal",
+    "grate",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for sewer: a rusty riveted metal grate platform.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "texture/sewer/plat_sewer.webp",
+   "w": 1024,
+   "h": 114,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 114,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.989,
+   "colors": [
+    "#451b05",
+    "#673817",
+    "#786a44",
+    "#965926",
+    "#c89956"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_platform#0",
+    "batch": "biome:sewer"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:58:50.199Z"
+}

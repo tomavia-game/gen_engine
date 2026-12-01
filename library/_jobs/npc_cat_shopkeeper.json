@@ -1,0 +1,114 @@
+{
+ "job": "npc_cat_shopkeeper",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_cat_shopkeeper",
+   "kind": "character",
+   "name": "Cat Shopkeeper",
+   "tags": [
+    "cat",
+    "shopkeeper",
+    "npc",
+    "villager",
+    "animal",
+    "shop",
+    "merchant",
+    "orange",
+    "fat",
+    "apron",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a fat orange cat shopkeeper with a little apron.",
+   "biomes": [],
+   "file": "character/npc_cat_shopkeeper.webp",
+   "w": 1647,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 320,
+      "px": 152,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 247,
+      "y": 6,
+      "w": 271,
+      "h": 314,
+      "px": 151,
+      "py": 314
+     },
+     {
+      "x": 520,
+      "y": 6,
+      "w": 259,
+      "h": 314,
+      "px": 159,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 781,
+      "y": 20,
+      "w": 279,
+      "h": 300,
+      "px": 149,
+      "py": 300
+     }
+    ],
+    "cast": [
+     {
+      "x": 1062,
+      "y": 1,
+      "w": 298,
+      "h": 319,
+      "px": 152,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1362,
+      "y": 0,
+      "w": 285,
+      "h": 320,
+      "px": 201,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.962,
+   "colors": [
+    "#f8aa46",
+    "#f9d9a7",
+    "#472409",
+    "#c97728",
+    "#a95717"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_cat_shopkeeper#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:57.297Z"
+}

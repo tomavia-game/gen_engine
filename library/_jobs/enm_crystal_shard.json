@@ -1,0 +1,120 @@
+{
+ "job": "enm_crystal_shard",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_crystal_shard",
+   "kind": "enemy",
+   "name": "Shard Sprite",
+   "tags": [
+    "shard",
+    "sprite",
+    "enemy",
+    "cave",
+    "orbiter",
+    "shooter",
+    "flying",
+    "construct",
+    "floating",
+    "crystal",
+    "eyes",
+    "monster"
+   ],
+   "desc": "A cave enemy, a floating crystal shard with eyes; suits the orbiter, shooter archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_crystal_shard.webp",
+   "w": 1701,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 273,
+      "h": 259,
+      "px": 136,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 275,
+      "y": 40,
+      "w": 366,
+      "h": 224,
+      "px": 174,
+      "py": 224
+     },
+     {
+      "x": 643,
+      "y": 34,
+      "w": 266,
+      "h": 230,
+      "px": 127,
+      "py": 230
+     }
+    ],
+    "tell": [
+     {
+      "x": 911,
+      "y": 0,
+      "w": 222,
+      "h": 264,
+      "px": 89,
+      "py": 264
+     }
+    ],
+    "attack": [
+     {
+      "x": 1135,
+      "y": 29,
+      "w": 273,
+      "h": 235,
+      "px": 229,
+      "py": 235
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1410,
+      "y": 0,
+      "w": 291,
+      "h": 264,
+      "px": 151,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 325,
+   "hueShare": 0.461,
+   "colors": [
+    "#462619",
+    "#774777",
+    "#c886a7",
+    "#573649",
+    "#996598"
+   ],
+   "roles": [
+    "flying",
+    "construct",
+    "orbiter",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_crystal_shard#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:10:57.871Z"
+}

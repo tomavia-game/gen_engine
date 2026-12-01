@@ -1,0 +1,112 @@
+{
+ "job": "npc_dog_guard",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_dog_guard",
+   "kind": "character",
+   "name": "Dog Guard",
+   "tags": [
+    "dog",
+    "guard",
+    "npc",
+    "villager",
+    "animal",
+    "red",
+    "uniform",
+    "spear",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a dog guard in a red uniform with a spear.",
+   "biomes": [],
+   "file": "character/npc_dog_guard.webp",
+   "w": 1366,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 320,
+      "px": 114,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 207,
+      "y": 4,
+      "w": 207,
+      "h": 316,
+      "px": 108,
+      "py": 316
+     },
+     {
+      "x": 416,
+      "y": 3,
+      "w": 207,
+      "h": 317,
+      "px": 110,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 625,
+      "y": 13,
+      "w": 239,
+      "h": 307,
+      "px": 110,
+      "py": 307
+     }
+    ],
+    "cast": [
+     {
+      "x": 866,
+      "y": 1,
+      "w": 236,
+      "h": 319,
+      "px": 118,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1104,
+      "y": 8,
+      "w": 262,
+      "h": 312,
+      "px": 184,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.967,
+   "colors": [
+    "#361909",
+    "#c74b27",
+    "#f8d7a8",
+    "#854b25",
+    "#d4833c"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_dog_guard#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:58.136Z"
+}

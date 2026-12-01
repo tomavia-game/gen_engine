@@ -1,0 +1,117 @@
+{
+ "job": "chr_detective",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_detective",
+   "kind": "character",
+   "name": "Detective",
+   "tags": [
+    "detective",
+    "hero",
+    "player",
+    "city",
+    "mystery",
+    "noir",
+    "humanoid",
+    "long",
+    "coat",
+    "hat",
+    "magnifying",
+    "glass",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a detective in a long coat and hat with a magnifying glass.",
+   "biomes": [
+    "city"
+   ],
+   "file": "character/chr_detective.webp",
+   "w": 1414,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 320,
+      "px": 90,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 192,
+      "y": 5,
+      "w": 196,
+      "h": 315,
+      "px": 95,
+      "py": 315
+     },
+     {
+      "x": 390,
+      "y": 3,
+      "w": 189,
+      "h": 317,
+      "px": 88,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 581,
+      "y": 46,
+      "w": 227,
+      "h": 274,
+      "px": 98,
+      "py": 274
+     }
+    ],
+    "attack": [
+     {
+      "x": 810,
+      "y": 20,
+      "w": 337,
+      "h": 300,
+      "px": 111,
+      "py": 300
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1149,
+      "y": 18,
+      "w": 265,
+      "h": 302,
+      "px": 156,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.909,
+   "colors": [
+    "#46281a",
+    "#ca8547",
+    "#76452a",
+    "#faca98",
+    "#a96636"
+   ],
+   "roles": [
+    "hero",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_detective#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:07:06.389Z"
+}

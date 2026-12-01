@@ -1,0 +1,119 @@
+{
+ "job": "npc_miner",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_miner",
+   "kind": "character",
+   "name": "Miner",
+   "tags": [
+    "miner",
+    "npc",
+    "villager",
+    "cave",
+    "mine",
+    "worker",
+    "humanoid",
+    "helmet",
+    "lamp",
+    "sack",
+    "ore",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a miner with a helmet lamp and a sack of ore.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/npc_miner.webp",
+   "w": 1378,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 204,
+      "h": 320,
+      "px": 122,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 206,
+      "y": 7,
+      "w": 219,
+      "h": 318,
+      "px": 126,
+      "py": 318
+     },
+     {
+      "x": 427,
+      "y": 5,
+      "w": 218,
+      "h": 320,
+      "px": 115,
+      "py": 320
+     }
+    ],
+    "jump": [
+     {
+      "x": 647,
+      "y": 37,
+      "w": 249,
+      "h": 288,
+      "px": 120,
+      "py": 288
+     }
+    ],
+    "cast": [
+     {
+      "x": 898,
+      "y": 0,
+      "w": 243,
+      "h": 325,
+      "px": 129,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1143,
+      "y": 4,
+      "w": 235,
+      "h": 321,
+      "px": 158,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.876,
+   "colors": [
+    "#875738",
+    "#482816",
+    "#f8c499",
+    "#c99766",
+    "#a8744b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_miner#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:19.025Z"
+}

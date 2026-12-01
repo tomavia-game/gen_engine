@@ -1,0 +1,111 @@
+{
+ "job": "npc_astronaut",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_astronaut",
+   "kind": "character",
+   "name": "Astronaut",
+   "tags": [
+    "astronaut",
+    "npc",
+    "villager",
+    "space",
+    "humanoid",
+    "veteran",
+    "helmet",
+    "arm",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a veteran astronaut with a helmet under arm.",
+   "biomes": [],
+   "file": "character/npc_astronaut.webp",
+   "w": 1210,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 150,
+      "h": 320,
+      "px": 84,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 152,
+      "y": 3,
+      "w": 187,
+      "h": 318,
+      "px": 100,
+      "py": 318
+     },
+     {
+      "x": 341,
+      "y": 4,
+      "w": 197,
+      "h": 317,
+      "px": 104,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 540,
+      "y": 37,
+      "w": 201,
+      "h": 284,
+      "px": 72,
+      "py": 284
+     }
+    ],
+    "cast": [
+     {
+      "x": 743,
+      "y": 0,
+      "w": 224,
+      "h": 321,
+      "px": 96,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 969,
+      "y": 2,
+      "w": 241,
+      "h": 319,
+      "px": 144,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.931,
+   "colors": [
+    "#e8c9a7",
+    "#684837",
+    "#472717",
+    "#a98468",
+    "#c9a688"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_astronaut#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:56.171Z"
+}

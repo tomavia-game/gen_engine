@@ -1,0 +1,117 @@
+{
+ "job": "npc_healer",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_healer",
+   "kind": "character",
+   "name": "Healer",
+   "tags": [
+    "healer",
+    "npc",
+    "villager",
+    "temple",
+    "kind",
+    "humanoid",
+    "white",
+    "dark",
+    "woman",
+    "skin",
+    "robes",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a healer woman with dark skin in white robes holding a potion.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "character/npc_healer.webp",
+   "w": 1333,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 197,
+      "h": 320,
+      "px": 106,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 199,
+      "y": 14,
+      "w": 211,
+      "h": 317,
+      "px": 116,
+      "py": 317
+     },
+     {
+      "x": 412,
+      "y": 14,
+      "w": 210,
+      "h": 317,
+      "px": 116,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 624,
+      "y": 30,
+      "w": 204,
+      "h": 301,
+      "px": 104,
+      "py": 301
+     }
+    ],
+    "cast": [
+     {
+      "x": 830,
+      "y": 0,
+      "w": 238,
+      "h": 331,
+      "px": 114,
+      "py": 331
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1070,
+      "y": 5,
+      "w": 263,
+      "h": 326,
+      "px": 174,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.861,
+   "colors": [
+    "#f3dab7",
+    "#392419",
+    "#b56b3a",
+    "#663b26",
+    "#b98a65"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "healer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_healer#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:07:56.933Z"
+}

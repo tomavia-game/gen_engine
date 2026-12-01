@@ -1,0 +1,117 @@
+{
+ "job": "npc_hermit",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_hermit",
+   "kind": "character",
+   "name": "Hermit",
+   "tags": [
+    "hermit",
+    "npc",
+    "villager",
+    "mountain",
+    "wise",
+    "humanoid",
+    "elder",
+    "patched",
+    "cloak",
+    "long",
+    "staff",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a hermit with a patched cloak and a long staff.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "character/npc_hermit.webp",
+   "w": 1665,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 273,
+      "h": 320,
+      "px": 131,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 275,
+      "y": 5,
+      "w": 274,
+      "h": 318,
+      "px": 133,
+      "py": 318
+     },
+     {
+      "x": 551,
+      "y": 4,
+      "w": 272,
+      "h": 319,
+      "px": 138,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 825,
+      "y": 17,
+      "w": 270,
+      "h": 306,
+      "px": 124,
+      "py": 306
+     }
+    ],
+    "cast": [
+     {
+      "x": 1097,
+      "y": 2,
+      "w": 274,
+      "h": 321,
+      "px": 135,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1373,
+      "y": 0,
+      "w": 292,
+      "h": 323,
+      "px": 152,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.921,
+   "colors": [
+    "#371a0a",
+    "#86784b",
+    "#774728",
+    "#f2b77a",
+    "#473a26"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_hermit#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:21.492Z"
+}

@@ -1,0 +1,115 @@
+{
+ "job": "enm_vine_lurker",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_vine_lurker",
+   "kind": "enemy",
+   "name": "Vine Lurker",
+   "tags": [
+    "vine",
+    "lurker",
+    "enemy",
+    "swamp",
+    "ambusher",
+    "plant",
+    "creature",
+    "hides",
+    "leaves",
+    "monster"
+   ],
+   "desc": "A swamp enemy, a vine creature that hides in leaves; suits the ambusher archetype.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_vine_lurker.webp",
+   "w": 1953,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 41,
+      "w": 290,
+      "h": 259,
+      "px": 141,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 292,
+      "y": 44,
+      "w": 293,
+      "h": 256,
+      "px": 123,
+      "py": 256
+     },
+     {
+      "x": 587,
+      "y": 53,
+      "w": 323,
+      "h": 247,
+      "px": 162,
+      "py": 247
+     }
+    ],
+    "tell": [
+     {
+      "x": 912,
+      "y": 0,
+      "w": 295,
+      "h": 300,
+      "px": 138,
+      "py": 300
+     }
+    ],
+    "attack": [
+     {
+      "x": 1209,
+      "y": 56,
+      "w": 434,
+      "h": 244,
+      "px": 151,
+      "py": 244
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1645,
+      "y": 39,
+      "w": 308,
+      "h": 261,
+      "px": 124,
+      "py": 261
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 46,
+   "hueShare": 0.667,
+   "colors": [
+    "#393517",
+    "#686727",
+    "#88862a",
+    "#a6a638",
+    "#633e1c"
+   ],
+   "roles": [
+    "plant",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_vine_lurker#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:12:24.463Z"
+}

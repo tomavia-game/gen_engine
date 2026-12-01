@@ -1,0 +1,114 @@
+{
+ "job": "enm_alien_crawler",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_alien_crawler",
+   "kind": "enemy",
+   "name": "Crawler",
+   "tags": [
+    "crawler",
+    "enemy",
+    "alien",
+    "chaser",
+    "ambusher",
+    "insect",
+    "many",
+    "legged",
+    "monster"
+   ],
+   "desc": "A alien enemy, a many-legged alien crawler; suits the chaser, ambusher archetypes.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "enemy/enm_alien_crawler.webp",
+   "w": 1770,
+   "h": 540,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 330,
+      "h": 259,
+      "px": 149,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 332,
+      "y": 1,
+      "w": 329,
+      "h": 258,
+      "px": 131,
+      "py": 258
+     },
+     {
+      "x": 663,
+      "y": 3,
+      "w": 349,
+      "h": 256,
+      "px": 184,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 1014,
+      "y": 19,
+      "w": 346,
+      "h": 240,
+      "px": 164,
+      "py": 240
+     }
+    ],
+    "attack": [
+     {
+      "x": 1362,
+      "y": 9,
+      "w": 408,
+      "h": 250,
+      "px": 147,
+      "py": 250
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 261,
+      "w": 341,
+      "h": 279,
+      "px": 101,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 355,
+   "hueShare": 0.632,
+   "colors": [
+    "#874857",
+    "#472615",
+    "#b76866",
+    "#583945",
+    "#c69a76"
+   ],
+   "roles": [
+    "insect",
+    "chaser",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_alien_crawler#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:13:59.451Z"
+}

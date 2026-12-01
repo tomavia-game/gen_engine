@@ -1,0 +1,68 @@
+{
+ "job": "farm_tex_path",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_farm_path",
+   "kind": "texture",
+   "name": "Farm Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "dirt",
+    "track",
+    "top view",
+    "friendly"
+   ],
+   "desc": "Seamless path texture for farm: dirt farm track.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "texture/farm/tex_farm_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.978,
+   "colors": [
+    "#a8763c",
+    "#ca9554",
+    "#875b2d",
+    "#d5ac75",
+    "#aba23a"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "farm_tex_path#0",
+    "batch": "biome:farm"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:05:18.498Z"
+}

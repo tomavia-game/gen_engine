@@ -1,0 +1,116 @@
+{
+ "job": "npc_squirrel_courier",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_squirrel_courier",
+   "kind": "character",
+   "name": "Squirrel Courier",
+   "tags": [
+    "squirrel",
+    "courier",
+    "npc",
+    "villager",
+    "animal",
+    "forest",
+    "letters",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a squirrel courier with letters.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "character/npc_squirrel_courier.webp",
+   "w": 1717,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 266,
+      "h": 320,
+      "px": 178,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 268,
+      "y": 7,
+      "w": 269,
+      "h": 317,
+      "px": 174,
+      "py": 317
+     },
+     {
+      "x": 539,
+      "y": 6,
+      "w": 266,
+      "h": 318,
+      "px": 174,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 807,
+      "y": 23,
+      "w": 287,
+      "h": 301,
+      "px": 177,
+      "py": 301
+     }
+    ],
+    "cast": [
+     {
+      "x": 1096,
+      "y": 0,
+      "w": 310,
+      "h": 324,
+      "px": 171,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1408,
+      "y": 10,
+      "w": 309,
+      "h": 314,
+      "px": 215,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.811,
+   "colors": [
+    "#ca7445",
+    "#ebb787",
+    "#37170a",
+    "#894525",
+    "#666678"
+   ],
+   "roles": [
+    "npc",
+    "animal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_squirrel_courier#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:19.274Z"
+}

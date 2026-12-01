@@ -1,0 +1,117 @@
+{
+ "job": "npc_alien_envoy",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_alien_envoy",
+   "kind": "character",
+   "name": "Alien Envoy",
+   "tags": [
+    "alien",
+    "envoy",
+    "npc",
+    "villager",
+    "diplomat",
+    "strange",
+    "humanoid",
+    "tall",
+    "slender",
+    "large",
+    "eyes",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a tall slender alien envoy with large eyes and a robe.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "character/npc_alien_envoy.webp",
+   "w": 1247,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 175,
+      "h": 320,
+      "px": 102,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 177,
+      "y": 5,
+      "w": 193,
+      "h": 317,
+      "px": 105,
+      "py": 317
+     },
+     {
+      "x": 372,
+      "y": 3,
+      "w": 189,
+      "h": 319,
+      "px": 100,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 563,
+      "y": 36,
+      "w": 199,
+      "h": 286,
+      "px": 115,
+      "py": 286
+     }
+    ],
+    "cast": [
+     {
+      "x": 764,
+      "y": 0,
+      "w": 233,
+      "h": 322,
+      "px": 107,
+      "py": 322
+     }
+    ],
+    "hurt": [
+     {
+      "x": 999,
+      "y": 5,
+      "w": 248,
+      "h": 317,
+      "px": 157,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.554,
+   "colors": [
+    "#472717",
+    "#d6cca4",
+    "#daa557",
+    "#684637",
+    "#474659"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_alien_envoy#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:06.345Z"
+}

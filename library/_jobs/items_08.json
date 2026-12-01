@@ -1,0 +1,852 @@
+{
+ "job": "items_08",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_flower_bouquet",
+   "kind": "item",
+   "name": "Flower Bouquet",
+   "tags": [
+    "flower",
+    "bouquet",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "flowers",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A bouquet of flowers, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_flower_bouquet.webp",
+   "w": 180,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 0.541,
+   "colors": [
+    "#fbe7c8",
+    "#585716",
+    "#d85745",
+    "#682718",
+    "#a83629"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_shield_emblem",
+   "kind": "item",
+   "name": "Shield Emblem",
+   "tags": [
+    "shield",
+    "emblem",
+    "item",
+    "icon",
+    "ability",
+    "round",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A round emblem with a shield, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_shield_emblem.webp",
+   "w": 191,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 191,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.624,
+   "colors": [
+    "#364859",
+    "#aa7527",
+    "#4a6379",
+    "#684517",
+    "#e9b857"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_lifesteal_token",
+   "kind": "item",
+   "name": "Lifesteal Token",
+   "tags": [
+    "lifesteal",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "red",
+    "dark",
+    "drop",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A dark red token with a drop, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_lifesteal_token.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 5,
+   "hueShare": 0.996,
+   "colors": [
+    "#872a25",
+    "#591813",
+    "#d82619",
+    "#a9433a",
+    "#db6657"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_slingshot",
+   "kind": "item",
+   "name": "Slingshot",
+   "tags": [
+    "slingshot",
+    "item",
+    "icon",
+    "weapon",
+    "wooden",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A wooden slingshot, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_slingshot.webp",
+   "w": 184,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.998,
+   "colors": [
+    "#78441b",
+    "#d89a56",
+    "#492713",
+    "#b87737",
+    "#eab676"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_rubber_duck",
+   "kind": "item",
+   "name": "Rubber Duck",
+   "tags": [
+    "rubber",
+    "duck",
+    "item",
+    "icon",
+    "collectible",
+    "yellow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A yellow rubber duck, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_rubber_duck.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.981,
+   "colors": [
+    "#e79807",
+    "#fcc937",
+    "#c97803",
+    "#fcdc66",
+    "#864705"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_keycard_green",
+   "kind": "item",
+   "name": "Keycard Green",
+   "tags": [
+    "keycard",
+    "green",
+    "item",
+    "icon",
+    "key",
+    "plastic",
+    "chip",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A green plastic keycard with a chip, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_keycard_green.webp",
+   "w": 192,
+   "h": 149,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 149,
+      "px": 96,
+      "py": 75
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 108,
+   "hueShare": 0.655,
+   "colors": [
+    "#548948",
+    "#d6c89a",
+    "#353817",
+    "#466738",
+    "#75995b"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_throwing_knives",
+   "kind": "item",
+   "name": "Throwing Knives",
+   "tags": [
+    "throwing",
+    "knives",
+    "item",
+    "icon",
+    "consumable",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "Three small throwing knives, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_throwing_knives.webp",
+   "w": 192,
+   "h": 188,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 188,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.701,
+   "colors": [
+    "#776659",
+    "#d7c6b7",
+    "#392b23",
+    "#594b44",
+    "#998576"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_cake_slice",
+   "kind": "item",
+   "name": "Cake Slice",
+   "tags": [
+    "cake",
+    "slice",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "strawberry",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A slice of strawberry cake, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_cake_slice.webp",
+   "w": 187,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 187,
+      "h": 192,
+      "px": 94,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.828,
+   "colors": [
+    "#f4c6a8",
+    "#e7a888",
+    "#fcead7",
+    "#e7ab55",
+    "#d58a37"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_gear_token",
+   "kind": "item",
+   "name": "Gear Token",
+   "tags": [
+    "gear",
+    "token",
+    "item",
+    "icon",
+    "currency",
+    "brass",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A brass gear token, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_gear_token.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.996,
+   "colors": [
+    "#ba843a",
+    "#764a18",
+    "#47290b",
+    "#daa655",
+    "#996627"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_dragon_egg",
+   "kind": "item",
+   "name": "Dragon Egg",
+   "tags": [
+    "dragon",
+    "egg",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "speckled",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A speckled dragon egg, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_dragon_egg.webp",
+   "w": 165,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.283,
+   "colors": [
+    "#f8e5c8",
+    "#e7c9a8",
+    "#362a29",
+    "#a88788",
+    "#c798a6"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_grappling_hook",
+   "kind": "item",
+   "name": "Grappling Hook",
+   "tags": [
+    "grappling",
+    "hook",
+    "item",
+    "icon",
+    "ability",
+    "rope",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A grappling hook with rope, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_grappling_hook.webp",
+   "w": 192,
+   "h": 162,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 162,
+      "px": 96,
+      "py": 81
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.832,
+   "colors": [
+    "#675549",
+    "#885629",
+    "#583517",
+    "#c5894a",
+    "#b8a598"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_experience_token",
+   "kind": "item",
+   "name": "Experience Token",
+   "tags": [
+    "experience",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "gold",
+    "star",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A gold token with a star, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_experience_token.webp",
+   "w": 192,
+   "h": 190,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 190,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.996,
+   "colors": [
+    "#eaa626",
+    "#985608",
+    "#cb8515",
+    "#fac748",
+    "#773a03"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_ray_gun",
+   "kind": "item",
+   "name": "Ray Gun",
+   "tags": [
+    "ray",
+    "gun",
+    "item",
+    "icon",
+    "weapon",
+    "retro",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A retro ray gun, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_ray_gun.webp",
+   "w": 192,
+   "h": 164,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 164,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 0.624,
+   "colors": [
+    "#86261b",
+    "#47170c",
+    "#b6392a",
+    "#d7a869",
+    "#e9644b"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_medal",
+   "kind": "item",
+   "name": "Medal",
+   "tags": [
+    "medal",
+    "item",
+    "icon",
+    "collectible",
+    "gold",
+    "ribbon",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A gold medal with a ribbon, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_medal.webp",
+   "w": 132,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 192,
+      "px": 66,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.745,
+   "colors": [
+    "#e9a52a",
+    "#874907",
+    "#ba7515",
+    "#c64b35",
+    "#f9c856"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_candy_key",
+   "kind": "item",
+   "name": "Candy Key",
+   "tags": [
+    "candy",
+    "key",
+    "item",
+    "icon",
+    "striped",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A key made of striped candy, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_candy_key.webp",
+   "w": 177,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 177,
+      "h": 192,
+      "px": 89,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 0.931,
+   "colors": [
+    "#fad9b7",
+    "#e95848",
+    "#67261a",
+    "#a72a24",
+    "#b77957"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_rope_coil",
+   "kind": "item",
+   "name": "Rope Coil",
+   "tags": [
+    "rope",
+    "coil",
+    "item",
+    "icon",
+    "consumable",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A coil of rope, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_rope_coil.webp",
+   "w": 192,
+   "h": 173,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 173,
+      "px": 96,
+      "py": 87
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.999,
+   "colors": [
+    "#88552a",
+    "#c6884a",
+    "#593417",
+    "#eab677",
+    "#fad9a6"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_08#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:17:36.565Z"
+}

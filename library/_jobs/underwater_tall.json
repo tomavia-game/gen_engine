@@ -1,0 +1,247 @@
+{
+ "job": "underwater_tall",
+ "group": "biome:underwater",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_underwater_giant_kelp",
+   "kind": "prop",
+   "name": "Giant Kelp",
+   "tags": [
+    "giant",
+    "kelp",
+    "underwater",
+    "tall",
+    "ocean",
+    "sea",
+    "coral",
+    "brown",
+    "dreamy",
+    "scenery",
+    "swaying",
+    "strand"
+   ],
+   "desc": "A tall swaying strand of giant brown kelp, a tall prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_giant_kelp.webp",
+   "w": 185,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 512,
+      "px": 93,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 1,
+   "colors": [
+    "#482503",
+    "#88570b",
+    "#b7770a",
+    "#d69816",
+    "#e8b736"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_tall#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_coral_tower",
+   "kind": "prop",
+   "name": "Coral Tower",
+   "tags": [
+    "coral",
+    "tower",
+    "underwater",
+    "tall",
+    "ocean",
+    "sea",
+    "orange",
+    "dreamy",
+    "scenery",
+    "branching"
+   ],
+   "desc": "A tall branching orange coral tower, a tall prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_coral_tower.webp",
+   "w": 187,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 187,
+      "h": 512,
+      "px": 94,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.999,
+   "colors": [
+    "#a74926",
+    "#d6682a",
+    "#67260c",
+    "#f29a47",
+    "#f7b866"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_tall#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_sea_pillar",
+   "kind": "prop",
+   "name": "Sea Pillar",
+   "tags": [
+    "sea",
+    "pillar",
+    "underwater",
+    "tall",
+    "ocean",
+    "coral",
+    "dreamy",
+    "scenery",
+    "barnacle",
+    "covered",
+    "rock"
+   ],
+   "desc": "A tall barnacle-covered rock pillar, a tall prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_sea_pillar.webp",
+   "w": 192,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 512,
+      "px": 96,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 45,
+   "hueShare": 0.639,
+   "colors": [
+    "#474937",
+    "#686648",
+    "#362a16",
+    "#888768",
+    "#c8b787"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_tall#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_hanging_seaweed",
+   "kind": "prop",
+   "name": "Hanging Seaweed",
+   "tags": [
+    "hanging",
+    "seaweed",
+    "underwater",
+    "ocean",
+    "sea",
+    "coral",
+    "green",
+    "dreamy",
+    "ceiling",
+    "long"
+   ],
+   "desc": "Long hanging green seaweed, a hanging prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_hanging_seaweed.webp",
+   "w": 185,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 512,
+      "px": 93,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.911,
+   "colors": [
+    "#586719",
+    "#383707",
+    "#878719",
+    "#a8a627",
+    "#d5c539"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_tall#0",
+    "batch": "biome:underwater"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:56.270Z"
+}

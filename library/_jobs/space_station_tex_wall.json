@@ -1,0 +1,70 @@
+{
+ "job": "space_station_tex_wall",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_space_station_wall",
+   "kind": "texture",
+   "name": "Space Station Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "space station",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "grey",
+    "panels",
+    "vents",
+    "side view",
+    "lonely"
+   ],
+   "desc": "Seamless wall texture for space station: grey station wall panels with vents.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "texture/space_station/tex_space_station_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.017,
+   "colors": [
+    "#888887",
+    "#686868",
+    "#a8a7a5",
+    "#48484a",
+    "#c7c7c4"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "space_station_tex_wall#0",
+    "batch": "biome:space_station"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:16.477Z"
+}

@@ -1,0 +1,116 @@
+{
+ "job": "enm_mosquito",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_mosquito",
+   "kind": "enemy",
+   "name": "Giant Mosquito",
+   "tags": [
+    "giant",
+    "mosquito",
+    "enemy",
+    "swamp",
+    "flyer",
+    "swarm",
+    "flying",
+    "insect",
+    "monster"
+   ],
+   "desc": "A swamp enemy, a giant mosquito; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_mosquito.webp",
+   "w": 1429,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 223,
+      "px": 58,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 223,
+      "y": 62,
+      "w": 256,
+      "h": 161,
+      "px": 89,
+      "py": 161
+     },
+     {
+      "x": 481,
+      "y": 62,
+      "w": 221,
+      "h": 161,
+      "px": 67,
+      "py": 161
+     }
+    ],
+    "tell": [
+     {
+      "x": 704,
+      "y": 6,
+      "w": 188,
+      "h": 217,
+      "px": 63,
+      "py": 217
+     }
+    ],
+    "attack": [
+     {
+      "x": 894,
+      "y": 62,
+      "w": 277,
+      "h": 161,
+      "px": 129,
+      "py": 161
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1173,
+      "y": 18,
+      "w": 256,
+      "h": 205,
+      "px": 110,
+      "py": 205
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.985,
+   "colors": [
+    "#391a0a",
+    "#e7c798",
+    "#68442a",
+    "#c7a878",
+    "#b78759"
+   ],
+   "roles": [
+    "flying",
+    "insect",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_mosquito#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:12:09.034Z"
+}

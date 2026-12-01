@@ -1,0 +1,115 @@
+{
+ "job": "enm_crossbowman",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_crossbowman",
+   "kind": "enemy",
+   "name": "Crossbowman",
+   "tags": [
+    "crossbowman",
+    "enemy",
+    "castle",
+    "sniper",
+    "shooter",
+    "humanoid",
+    "tabard",
+    "monster"
+   ],
+   "desc": "A castle enemy, a crossbowman in a tabard; suits the sniper, shooter archetypes.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_crossbowman.webp",
+   "w": 1515,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 259,
+      "px": 97,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 224,
+      "y": 3,
+      "w": 216,
+      "h": 256,
+      "px": 91,
+      "py": 256
+     },
+     {
+      "x": 442,
+      "y": 9,
+      "w": 218,
+      "h": 250,
+      "px": 106,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 662,
+      "y": 2,
+      "w": 250,
+      "h": 257,
+      "px": 106,
+      "py": 257
+     }
+    ],
+    "attack": [
+     {
+      "x": 914,
+      "y": 6,
+      "w": 323,
+      "h": 253,
+      "px": 102,
+      "py": 253
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1239,
+      "y": 8,
+      "w": 276,
+      "h": 251,
+      "px": 163,
+      "py": 251
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.949,
+   "colors": [
+    "#371908",
+    "#68361a",
+    "#a83a27",
+    "#493935",
+    "#695349"
+   ],
+   "roles": [
+    "humanoid",
+    "sniper",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_crossbowman#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:15:22.594Z"
+}

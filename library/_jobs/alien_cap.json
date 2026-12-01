@@ -1,0 +1,67 @@
+{
+ "job": "alien_cap",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_alien",
+   "kind": "cap",
+   "name": "Alien Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "teal",
+    "glowing",
+    "moss",
+    "fringe"
+   ],
+   "desc": "Top-edge strip for alien terrain: teal alien moss fringe with small glowing dots, its bottom edge straight.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "cap/alien/cap_alien.webp",
+   "w": 1024,
+   "h": 73,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 73,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 174,
+   "hueShare": 0.701,
+   "colors": [
+    "#166966",
+    "#0a474a",
+    "#48a786",
+    "#452504",
+    "#76b989"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_cap#0",
+    "batch": "biome:alien"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:01:54.086Z"
+}

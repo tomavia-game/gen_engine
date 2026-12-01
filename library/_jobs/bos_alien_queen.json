@@ -1,0 +1,101 @@
+{
+ "job": "bos_alien_queen",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_alien_queen",
+   "kind": "boss",
+   "name": "Hive Queen",
+   "tags": [
+    "hive",
+    "queen",
+    "boss",
+    "alien",
+    "insect",
+    "giant",
+    "summon",
+    "spiral",
+    "leap",
+    "huge",
+    "monster"
+   ],
+   "desc": "A alien boss, a huge alien insect queen; suits summon, spiral, leap attack patterns.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "boss/bos_alien_queen.webp",
+   "w": 1383,
+   "h": 983,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 654,
+      "h": 483,
+      "px": 295,
+      "py": 483
+     }
+    ],
+    "tell": [
+     {
+      "x": 656,
+      "y": 0,
+      "w": 633,
+      "h": 485,
+      "px": 283,
+      "py": 485
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 517,
+      "w": 798,
+      "h": 466,
+      "px": 290,
+      "py": 466
+     }
+    ],
+    "hurt": [
+     {
+      "x": 800,
+      "y": 487,
+      "w": 583,
+      "h": 496,
+      "px": 271,
+      "py": 496
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 353,
+   "hueShare": 0.58,
+   "colors": [
+    "#663b46",
+    "#482729",
+    "#875658",
+    "#a76877",
+    "#e8b798"
+   ],
+   "roles": [
+    "boss",
+    "insect",
+    "giant",
+    "summon",
+    "spiral",
+    "leap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_alien_queen#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:16:18.904Z"
+}

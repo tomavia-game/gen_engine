@@ -1,0 +1,115 @@
+{
+ "job": "enm_candy_corn",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_candy_corn",
+   "kind": "enemy",
+   "name": "Candy Corn Soldier",
+   "tags": [
+    "candy",
+    "corn",
+    "soldier",
+    "enemy",
+    "sweet",
+    "walker",
+    "guard",
+    "humanoid",
+    "toothpick",
+    "sword",
+    "monster"
+   ],
+   "desc": "A sweet enemy, a candy corn soldier with a toothpick sword; suits the walker, guard archetypes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "enemy/enm_candy_corn.webp",
+   "w": 1716,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 267,
+      "h": 259,
+      "px": 122,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 269,
+      "y": 6,
+      "w": 270,
+      "h": 256,
+      "px": 120,
+      "py": 256
+     },
+     {
+      "x": 541,
+      "y": 9,
+      "w": 275,
+      "h": 253,
+      "px": 130,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 818,
+      "y": 0,
+      "w": 263,
+      "h": 262,
+      "px": 122,
+      "py": 262
+     }
+    ],
+    "attack": [
+     {
+      "x": 1083,
+      "y": 21,
+      "w": 330,
+      "h": 241,
+      "px": 111,
+      "py": 241
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1415,
+      "y": 12,
+      "w": 301,
+      "h": 250,
+      "px": 118,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.989,
+   "colors": [
+    "#f98539",
+    "#fce7c5",
+    "#683824",
+    "#e9b889",
+    "#fab938"
+   ],
+   "roles": [
+    "humanoid",
+    "walker",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_candy_corn#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:20.692Z"
+}

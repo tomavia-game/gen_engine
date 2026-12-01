@@ -1,0 +1,113 @@
+{
+ "job": "enm_alien_hive",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_alien_hive",
+   "kind": "enemy",
+   "name": "Alien Hive Pod",
+   "tags": [
+    "alien",
+    "hive",
+    "pod",
+    "enemy",
+    "spawner",
+    "construct",
+    "pulsing",
+    "egg",
+    "monster"
+   ],
+   "desc": "A alien enemy, a pulsing alien egg pod; suits the spawner archetype.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "enemy/enm_alien_hive.webp",
+   "w": 1855,
+   "h": 298,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 276,
+      "h": 295,
+      "px": 141,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 278,
+      "y": 5,
+      "w": 289,
+      "h": 293,
+      "px": 105,
+      "py": 293
+     },
+     {
+      "x": 569,
+      "y": 10,
+      "w": 279,
+      "h": 288,
+      "px": 150,
+      "py": 288
+     }
+    ],
+    "tell": [
+     {
+      "x": 850,
+      "y": 7,
+      "w": 284,
+      "h": 291,
+      "px": 150,
+      "py": 291
+     }
+    ],
+    "attack": [
+     {
+      "x": 1136,
+      "y": 7,
+      "w": 418,
+      "h": 291,
+      "px": 160,
+      "py": 291
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1556,
+      "y": 0,
+      "w": 299,
+      "h": 298,
+      "px": 107,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 4,
+   "hueShare": 0.699,
+   "colors": [
+    "#774747",
+    "#371a16",
+    "#a85659",
+    "#c6a758",
+    "#a88845"
+   ],
+   "roles": [
+    "construct",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_alien_hive#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:07.197Z"
+}

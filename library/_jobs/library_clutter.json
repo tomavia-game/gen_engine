@@ -1,0 +1,534 @@
+{
+ "job": "library_clutter",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_library_candle_holder",
+   "kind": "prop",
+   "name": "Candle Holder",
+   "tags": [
+    "candle",
+    "holder",
+    "library",
+    "light",
+    "books",
+    "study",
+    "scholarly",
+    "brass",
+    "quiet",
+    "glowing"
+   ],
+   "desc": "A brass three-candle holder, a light prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_candle_holder.webp",
+   "w": 232,
+   "h": 308,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 308,
+      "px": 116,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.994,
+   "colors": [
+    "#492509",
+    "#8a5418",
+    "#fadaa6",
+    "#b67a25",
+    "#e9b57a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd890"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_banker_lamp",
+   "kind": "prop",
+   "name": "Banker Lamp",
+   "tags": [
+    "banker",
+    "lamp",
+    "library",
+    "light",
+    "books",
+    "study",
+    "scholarly",
+    "green",
+    "quiet",
+    "glowing",
+    "bankers",
+    "desk"
+   ],
+   "desc": "A green banker's desk lamp, a light prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_banker_lamp.webp",
+   "w": 289,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 290,
+      "px": 145,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.568,
+   "colors": [
+    "#482608",
+    "#4a7527",
+    "#779739",
+    "#895518",
+    "#fce597"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd890"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_floating_book",
+   "kind": "prop",
+   "name": "Floating Book",
+   "tags": [
+    "floating",
+    "book",
+    "library",
+    "light",
+    "books",
+    "study",
+    "scholarly",
+    "glowing",
+    "quiet",
+    "open"
+   ],
+   "desc": "A floating open book glowing softly, a light prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_floating_book.webp",
+   "w": 331,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 331,
+      "h": 314,
+      "px": 166,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.887,
+   "colors": [
+    "#fbe5b6",
+    "#f4cc96",
+    "#b87a46",
+    "#d4975a",
+    "#582716"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe0a0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_book_crate",
+   "kind": "prop",
+   "name": "Book Crate",
+   "tags": [
+    "book",
+    "crate",
+    "library",
+    "container",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "breakable",
+    "wooden"
+   ],
+   "desc": "A wooden crate full of books, a container prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_book_crate.webp",
+   "w": 307,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 307,
+      "h": 289,
+      "px": 154,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.817,
+   "colors": [
+    "#c6854a",
+    "#a96736",
+    "#864b25",
+    "#48240c",
+    "#575a66"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_scroll_urn",
+   "kind": "prop",
+   "name": "Scroll Urn",
+   "tags": [
+    "scroll",
+    "urn",
+    "library",
+    "container",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "breakable",
+    "tall",
+    "rolled",
+    "scrolls"
+   ],
+   "desc": "A tall urn full of rolled scrolls, a container prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_scroll_urn.webp",
+   "w": 238,
+   "h": 348,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 238,
+      "h": 348,
+      "px": 119,
+      "py": 348
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.837,
+   "colors": [
+    "#e9b778",
+    "#d4995a",
+    "#b77b45",
+    "#f9daa7",
+    "#48250c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_document_chest",
+   "kind": "prop",
+   "name": "Document Chest",
+   "tags": [
+    "document",
+    "chest",
+    "library",
+    "container",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "breakable",
+    "overflowing",
+    "papers"
+   ],
+   "desc": "A chest overflowing with papers, a container prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_document_chest.webp",
+   "w": 331,
+   "h": 283,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 331,
+      "h": 283,
+      "px": 166,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.996,
+   "colors": [
+    "#492716",
+    "#975829",
+    "#e9b778",
+    "#f9d9a6",
+    "#c68729"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_section_sign",
+   "kind": "prop",
+   "name": "Section Sign",
+   "tags": [
+    "section",
+    "sign",
+    "library",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "marker",
+    "hanging",
+    "book"
+   ],
+   "desc": "A hanging section sign with a book icon, a sign prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_section_sign.webp",
+   "w": 319,
+   "h": 286,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 286,
+      "px": 160,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.966,
+   "colors": [
+    "#f3c88a",
+    "#994838",
+    "#48250a",
+    "#78461a",
+    "#fce3b6"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_quiet_plaque",
+   "kind": "prop",
+   "name": "Quiet Plaque",
+   "tags": [
+    "quiet",
+    "plaque",
+    "library",
+    "sign",
+    "books",
+    "study",
+    "scholarly",
+    "marker",
+    "finger",
+    "lips",
+    "icon"
+   ],
+   "desc": "A small plaque with a finger to lips icon, a sign prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_quiet_plaque.webp",
+   "w": 245,
+   "h": 233,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 233,
+      "px": 123,
+      "py": 233
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.963,
+   "colors": [
+    "#f3c789",
+    "#994738",
+    "#572715",
+    "#e4ab69",
+    "#b86349"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_paper_notes",
+   "kind": "prop",
+   "name": "Paper Notes",
+   "tags": [
+    "paper",
+    "notes",
+    "library",
+    "hanging",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "ceiling",
+    "string"
+   ],
+   "desc": "A string of hanging paper notes and ribbons, a hanging prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_paper_notes.webp",
+   "w": 379,
+   "h": 207,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 379,
+      "h": 207,
+      "px": 190,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.772,
+   "colors": [
+    "#f3c889",
+    "#47190a",
+    "#a74837",
+    "#7a547a",
+    "#663916"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_clutter#0",
+    "batch": "biome:library"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:04:24.711Z"
+}

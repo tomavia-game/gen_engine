@@ -1,0 +1,135 @@
+{
+ "job": "lab_structures_b",
+ "group": "biome:lab",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_lab_teleporter_pad",
+   "kind": "prop",
+   "name": "Teleporter Pad",
+   "tags": [
+    "teleporter",
+    "pad",
+    "lab",
+    "structure",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "building",
+    "landmark",
+    "large",
+    "round",
+    "ring"
+   ],
+   "desc": "A round teleporter pad with a ring, a structure prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_teleporter_pad.webp",
+   "w": 680,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 680,
+      "h": 768,
+      "px": 340,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.577,
+   "colors": [
+    "#988669",
+    "#573617",
+    "#c7ab86",
+    "#e6cba5",
+    "#676758"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_structures_b#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_reactor_core",
+   "kind": "prop",
+   "name": "Reactor Core",
+   "tags": [
+    "reactor",
+    "core",
+    "lab",
+    "structure",
+    "science",
+    "clean",
+    "tech",
+    "glowing",
+    "sterile",
+    "building",
+    "landmark",
+    "large",
+    "column"
+   ],
+   "desc": "A glowing reactor core column, a structure prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_reactor_core.webp",
+   "w": 510,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 510,
+      "h": 768,
+      "px": 255,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.527,
+   "colors": [
+    "#988568",
+    "#585647",
+    "#46270c",
+    "#d5b68a",
+    "#ecd3aa"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_structures_b#0",
+    "batch": "biome:lab"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:02.121Z"
+}

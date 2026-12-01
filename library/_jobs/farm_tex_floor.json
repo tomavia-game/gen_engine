@@ -1,0 +1,68 @@
+{
+ "job": "farm_tex_floor",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_farm_floor",
+   "kind": "texture",
+   "name": "Farm Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "green",
+    "grass",
+    "top view",
+    "friendly"
+   ],
+   "desc": "Seamless floor texture for farm: green farm grass.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "texture/farm/tex_farm_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 85,
+   "hueShare": 0.966,
+   "colors": [
+    "#78a635",
+    "#578a2a",
+    "#a7c646",
+    "#376b25",
+    "#d9d988"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "farm_tex_floor#0",
+    "batch": "biome:farm"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:05:01.521Z"
+}

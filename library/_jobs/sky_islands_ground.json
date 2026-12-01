@@ -1,0 +1,545 @@
+{
+ "job": "sky_islands_ground",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sky_islands_cloud_bush",
+   "kind": "prop",
+   "name": "Cloud Bush",
+   "tags": [
+    "cloud",
+    "bush",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "white",
+    "uplifting",
+    "foliage",
+    "fluffy"
+   ],
+   "desc": "A fluffy white bush shaped like a cloud, a bush prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_cloud_bush.webp",
+   "w": 306,
+   "h": 247,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 247,
+      "px": 153,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 43,
+   "hueShare": 0.124,
+   "colors": [
+    "#f7e9d8",
+    "#b7b9c8",
+    "#67783a",
+    "#65471a",
+    "#b8b846"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_blossom_bush",
+   "kind": "prop",
+   "name": "Blossom Bush",
+   "tags": [
+    "blossom",
+    "bush",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "pink",
+    "uplifting",
+    "foliage",
+    "round"
+   ],
+   "desc": "A round pink blossom bush, a bush prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_blossom_bush.webp",
+   "w": 323,
+   "h": 260,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 323,
+      "h": 260,
+      "px": 162,
+      "py": 260
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.675,
+   "colors": [
+    "#fbc6b8",
+    "#ea9798",
+    "#594718",
+    "#d77877",
+    "#776728"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_tall_grass_tuft",
+   "kind": "prop",
+   "name": "Tall Grass Tuft",
+   "tags": [
+    "tall",
+    "grass",
+    "tuft",
+    "sky islands",
+    "bush",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "green",
+    "uplifting",
+    "foliage",
+    "long"
+   ],
+   "desc": "A big tuft of long green grass bending in the wind, a bush prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_tall_grass_tuft.webp",
+   "w": 310,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 262,
+      "px": 155,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 58,
+   "hueShare": 0.847,
+   "colors": [
+    "#596628",
+    "#979938",
+    "#b7b548",
+    "#fae7c7",
+    "#58460c"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_floating_boulder",
+   "kind": "prop",
+   "name": "Floating Boulder",
+   "tags": [
+    "floating",
+    "boulder",
+    "sky islands",
+    "rock",
+    "sky",
+    "clouds",
+    "airy",
+    "uplifting",
+    "obstacle",
+    "solid",
+    "grassy",
+    "roots",
+    "underneath"
+   ],
+   "desc": "A small grassy boulder with roots underneath, a rock prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_floating_boulder.webp",
+   "w": 300,
+   "h": 281,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 281,
+      "px": 150,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 57,
+   "hueShare": 0.521,
+   "colors": [
+    "#7b7678",
+    "#a7a838",
+    "#cac446",
+    "#dbc4a6",
+    "#798635"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_cloud_puff",
+   "kind": "prop",
+   "name": "Cloud Puff",
+   "tags": [
+    "cloud",
+    "puff",
+    "sky islands",
+    "rock",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "white",
+    "uplifting",
+    "obstacle",
+    "solid",
+    "puffy"
+   ],
+   "desc": "A solid puffy white cloud resting on the ground, a rock prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_cloud_puff.webp",
+   "w": 352,
+   "h": 226,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 226,
+      "px": 176,
+      "py": 226
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.047,
+   "colors": [
+    "#f7e9da",
+    "#c8c8d3",
+    "#99a8c5",
+    "#674828",
+    "#866948"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_rune_boulder",
+   "kind": "prop",
+   "name": "Rune Boulder",
+   "tags": [
+    "rune",
+    "boulder",
+    "sky islands",
+    "rock",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "white",
+    "uplifting",
+    "obstacle",
+    "solid",
+    "carved",
+    "feather"
+   ],
+   "desc": "A white boulder with a carved feather rune, a rock prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_rune_boulder.webp",
+   "w": 307,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 307,
+      "h": 256,
+      "px": 154,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.36,
+   "colors": [
+    "#ebd9c5",
+    "#a59c97",
+    "#c9b8a7",
+    "#979937",
+    "#6a7834"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_feathers",
+   "kind": "prop",
+   "name": "Feathers",
+   "tags": [
+    "feathers",
+    "sky islands",
+    "small",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "blue",
+    "white",
+    "uplifting",
+    "detail",
+    "ground",
+    "feather"
+   ],
+   "desc": "Two white and one blue feather, a small prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_feathers.webp",
+   "w": 310,
+   "h": 261,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 261,
+      "px": 155,
+      "py": 261
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 217,
+   "hueShare": 0.262,
+   "colors": [
+    "#f8e9d7",
+    "#a5bbd7",
+    "#849cc7",
+    "#d8c7b9",
+    "#674827"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_sky_flowers",
+   "kind": "prop",
+   "name": "Sky Flowers",
+   "tags": [
+    "sky",
+    "flowers",
+    "sky islands",
+    "small",
+    "floating",
+    "clouds",
+    "airy",
+    "blue",
+    "pale",
+    "uplifting",
+    "detail",
+    "ground",
+    "star"
+   ],
+   "desc": "Small pale blue star-shaped flowers, a small prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_sky_flowers.webp",
+   "w": 307,
+   "h": 260,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 307,
+      "h": 260,
+      "px": 154,
+      "py": 260
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.413,
+   "colors": [
+    "#b8c6e4",
+    "#96aad9",
+    "#584718",
+    "#e9e5e5",
+    "#687838"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_smooth_pebbles",
+   "kind": "prop",
+   "name": "Smooth Pebbles",
+   "tags": [
+    "smooth",
+    "pebbles",
+    "sky islands",
+    "small",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "white",
+    "uplifting",
+    "detail",
+    "ground"
+   ],
+   "desc": "Smooth white pebbles, a small prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_smooth_pebbles.webp",
+   "w": 313,
+   "h": 198,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 198,
+      "px": 157,
+      "py": 198
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.118,
+   "colors": [
+    "#f6e8d7",
+    "#aaa4a7",
+    "#d9ccc4",
+    "#583919",
+    "#978b88"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_ground#0",
+    "batch": "biome:sky_islands"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:00.689Z"
+}

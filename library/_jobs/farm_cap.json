@@ -1,0 +1,66 @@
+{
+ "job": "farm_cap",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_farm",
+   "kind": "cap",
+   "name": "Farm Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "grass",
+    "fringe",
+    "bottom"
+   ],
+   "desc": "Top-edge strip for farm terrain: farm grass fringe, its bottom edge straight.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "cap/farm/cap_farm.webp",
+   "w": 1024,
+   "h": 73,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 73,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 74,
+   "hueShare": 0.855,
+   "colors": [
+    "#597725",
+    "#66460b",
+    "#98a727",
+    "#c8c438",
+    "#3d5816"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_cap#0",
+    "batch": "biome:farm"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:05:09.746Z"
+}

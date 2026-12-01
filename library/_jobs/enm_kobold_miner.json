@@ -1,0 +1,119 @@
+{
+ "job": "enm_kobold_miner",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_kobold_miner",
+   "kind": "enemy",
+   "name": "Kobold Miner",
+   "tags": [
+    "kobold",
+    "miner",
+    "enemy",
+    "cave",
+    "chaser",
+    "guard",
+    "humanoid",
+    "lizard",
+    "pickaxe",
+    "candle",
+    "helmet",
+    "monster"
+   ],
+   "desc": "A cave enemy, a small lizard kobold with a pickaxe and candle helmet; suits the chaser, guard archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_kobold_miner.webp",
+   "w": 1409,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 234,
+      "h": 259,
+      "px": 115,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 236,
+      "y": 2,
+      "w": 231,
+      "h": 257,
+      "px": 104,
+      "py": 257
+     },
+     {
+      "x": 469,
+      "y": 5,
+      "w": 229,
+      "h": 254,
+      "px": 106,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 700,
+      "y": 6,
+      "w": 213,
+      "h": 253,
+      "px": 126,
+      "py": 253
+     }
+    ],
+    "attack": [
+     {
+      "x": 915,
+      "y": 26,
+      "w": 267,
+      "h": 233,
+      "px": 134,
+      "py": 233
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1184,
+      "y": 12,
+      "w": 225,
+      "h": 247,
+      "px": 131,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.977,
+   "colors": [
+    "#472619",
+    "#783626",
+    "#c65b38",
+    "#975937",
+    "#c68858"
+   ],
+   "roles": [
+    "humanoid",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_kobold_miner#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:10:58.946Z"
+}

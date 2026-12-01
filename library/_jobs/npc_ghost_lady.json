@@ -1,0 +1,123 @@
+{
+ "job": "npc_ghost_lady",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_ghost_lady",
+   "kind": "character",
+   "name": "Ghost Lady",
+   "tags": [
+    "ghost",
+    "lady",
+    "npc",
+    "villager",
+    "haunted",
+    "sad",
+    "spirit",
+    "floating",
+    "pale",
+    "translucent",
+    "old",
+    "fashioned",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a pale translucent ghost lady in an old-fashioned dress.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "character/npc_ghost_lady.webp",
+   "w": 1442,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 216,
+      "h": 320,
+      "px": 122,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 218,
+      "y": 2,
+      "w": 224,
+      "h": 321,
+      "px": 128,
+      "py": 321
+     },
+     {
+      "x": 444,
+      "y": 3,
+      "w": 226,
+      "h": 320,
+      "px": 122,
+      "py": 320
+     }
+    ],
+    "jump": [
+     {
+      "x": 672,
+      "y": 20,
+      "w": 231,
+      "h": 303,
+      "px": 130,
+      "py": 303
+     }
+    ],
+    "cast": [
+     {
+      "x": 905,
+      "y": 0,
+      "w": 249,
+      "h": 323,
+      "px": 128,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1156,
+      "y": 1,
+      "w": 286,
+      "h": 322,
+      "px": 165,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.237,
+   "colors": [
+    "#c7c6b9",
+    "#a6aba6",
+    "#796568",
+    "#4a3427",
+    "#988886"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#bfe6ff"
+   },
+   "roles": [
+    "npc",
+    "spirit",
+    "floating",
+    "ghost"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_ghost_lady#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:19.893Z"
+}

@@ -1,0 +1,247 @@
+{
+ "job": "factory_tall",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_factory_smokestack",
+   "kind": "prop",
+   "name": "Smokestack",
+   "tags": [
+    "smokestack",
+    "factory",
+    "tall",
+    "industrial",
+    "machine",
+    "steam",
+    "red",
+    "clanking",
+    "scenery",
+    "brick"
+   ],
+   "desc": "A tall red brick smokestack with iron bands, a tall prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_smokestack.webp",
+   "w": 189,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 512,
+      "px": 95,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.96,
+   "colors": [
+    "#b7583a",
+    "#77392b",
+    "#d97548",
+    "#775847",
+    "#482517"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_tall#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_pipe_tower",
+   "kind": "prop",
+   "name": "Pipe Tower",
+   "tags": [
+    "pipe",
+    "tower",
+    "factory",
+    "tall",
+    "industrial",
+    "machine",
+    "steam",
+    "copper",
+    "clanking",
+    "scenery",
+    "stack",
+    "pipes"
+   ],
+   "desc": "A tall stack of copper pipes with pressure gauges, a tall prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_pipe_tower.webp",
+   "w": 182,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 512,
+      "px": 91,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.983,
+   "colors": [
+    "#582a15",
+    "#884626",
+    "#c76729",
+    "#f6dab7",
+    "#e7863a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_tall#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_crane_tower",
+   "kind": "prop",
+   "name": "Crane Tower",
+   "tags": [
+    "crane",
+    "tower",
+    "factory",
+    "tall",
+    "industrial",
+    "machine",
+    "steam",
+    "yellow",
+    "clanking",
+    "scenery"
+   ],
+   "desc": "A tall yellow crane tower with a hook, a tall prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_crane_tower.webp",
+   "w": 249,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 512,
+      "px": 125,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.981,
+   "colors": [
+    "#f4a617",
+    "#572907",
+    "#87470a",
+    "#da850a",
+    "#775a47"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_tall#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_crane_hook",
+   "kind": "prop",
+   "name": "Crane Hook",
+   "tags": [
+    "crane",
+    "hook",
+    "factory",
+    "hanging",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "ceiling",
+    "iron",
+    "chain"
+   ],
+   "desc": "A big iron crane hook on a chain, a hanging prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_crane_hook.webp",
+   "w": 125,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 125,
+      "h": 512,
+      "px": 63,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.99,
+   "colors": [
+    "#594539",
+    "#e99a14",
+    "#462817",
+    "#876a55",
+    "#a88568"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_tall#0",
+    "batch": "biome:factory"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:59:04.126Z"
+}

@@ -1,0 +1,527 @@
+{
+ "job": "underwater_ground",
+ "group": "biome:underwater",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_underwater_brain_coral",
+   "kind": "prop",
+   "name": "Brain Coral",
+   "tags": [
+    "brain",
+    "coral",
+    "underwater",
+    "bush",
+    "ocean",
+    "sea",
+    "pink",
+    "dreamy",
+    "foliage",
+    "round"
+   ],
+   "desc": "A round pink brain coral, a bush prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_brain_coral.webp",
+   "w": 311,
+   "h": 260,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 311,
+      "h": 260,
+      "px": 156,
+      "py": 260
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 355,
+   "hueShare": 0.917,
+   "colors": [
+    "#f7a897",
+    "#983747",
+    "#e67977",
+    "#c75966",
+    "#fbc9b6"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_sea_anemone",
+   "kind": "prop",
+   "name": "Sea Anemone",
+   "tags": [
+    "sea",
+    "anemone",
+    "underwater",
+    "bush",
+    "ocean",
+    "coral",
+    "purple",
+    "dreamy",
+    "foliage",
+    "tentacles"
+   ],
+   "desc": "A purple sea anemone with tentacles, a bush prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_sea_anemone.webp",
+   "w": 337,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 337,
+      "h": 300,
+      "px": 169,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 326,
+   "hueShare": 0.908,
+   "colors": [
+    "#b66a97",
+    "#884778",
+    "#d48aa7",
+    "#662a47",
+    "#eab7c5"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_fan_coral",
+   "kind": "prop",
+   "name": "Fan Coral",
+   "tags": [
+    "fan",
+    "coral",
+    "underwater",
+    "bush",
+    "ocean",
+    "sea",
+    "red",
+    "dreamy",
+    "foliage"
+   ],
+   "desc": "A red fan coral, a bush prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_fan_coral.webp",
+   "w": 332,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 302,
+      "px": 166,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 3,
+   "hueShare": 1,
+   "colors": [
+    "#a82926",
+    "#d6463a",
+    "#e96558",
+    "#791615",
+    "#f68678"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_barnacle_rock",
+   "kind": "prop",
+   "name": "Barnacle Rock",
+   "tags": [
+    "barnacle",
+    "rock",
+    "underwater",
+    "ocean",
+    "sea",
+    "coral",
+    "grey",
+    "dreamy",
+    "obstacle",
+    "solid",
+    "barnacles"
+   ],
+   "desc": "A grey rock with barnacles, a rock prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_barnacle_rock.webp",
+   "w": 308,
+   "h": 269,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 269,
+      "px": 154,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.339,
+   "colors": [
+    "#575957",
+    "#777877",
+    "#989896",
+    "#483a26",
+    "#d6b998"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_giant_clam",
+   "kind": "prop",
+   "name": "Giant Clam",
+   "tags": [
+    "giant",
+    "clam",
+    "underwater",
+    "rock",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "obstacle",
+    "solid",
+    "slightly",
+    "open"
+   ],
+   "desc": "A giant clam slightly open, a rock prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_giant_clam.webp",
+   "w": 339,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 339,
+      "h": 275,
+      "px": 170,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.529,
+   "colors": [
+    "#987667",
+    "#e7c8a7",
+    "#f7e5c9",
+    "#775a57",
+    "#c9a588"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_sunken_anchor",
+   "kind": "prop",
+   "name": "Sunken Anchor",
+   "tags": [
+    "sunken",
+    "anchor",
+    "underwater",
+    "rock",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "obstacle",
+    "solid",
+    "rusty"
+   ],
+   "desc": "A rusty sunken anchor, a rock prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_sunken_anchor.webp",
+   "w": 303,
+   "h": 345,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 345,
+      "px": 152,
+      "py": 345
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.903,
+   "colors": [
+    "#684628",
+    "#462c14",
+    "#a76837",
+    "#786549",
+    "#c88548"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_starfish",
+   "kind": "prop",
+   "name": "Starfish",
+   "tags": [
+    "starfish",
+    "underwater",
+    "small",
+    "ocean",
+    "sea",
+    "coral",
+    "orange",
+    "dreamy",
+    "detail",
+    "ground",
+    "shell"
+   ],
+   "desc": "An orange starfish and a shell, a small prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_starfish.webp",
+   "w": 315,
+   "h": 246,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 246,
+      "px": 158,
+      "py": 246
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.97,
+   "colors": [
+    "#f58738",
+    "#da6527",
+    "#b84827",
+    "#faa757",
+    "#f7d8b7"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_sea_urchin",
+   "kind": "prop",
+   "name": "Sea Urchin",
+   "tags": [
+    "sea",
+    "urchin",
+    "underwater",
+    "small",
+    "ocean",
+    "coral",
+    "purple",
+    "dark",
+    "dreamy",
+    "detail",
+    "ground"
+   ],
+   "desc": "A dark purple sea urchin, a small prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_sea_urchin.webp",
+   "w": 316,
+   "h": 283,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 283,
+      "px": 158,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 325,
+   "hueShare": 0.827,
+   "colors": [
+    "#492746",
+    "#874669",
+    "#2b172a",
+    "#a96487",
+    "#d58aa6"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_small_fish",
+   "kind": "prop",
+   "name": "Small Fish",
+   "tags": [
+    "fish",
+    "underwater",
+    "small",
+    "ocean",
+    "sea",
+    "coral",
+    "yellow",
+    "dreamy",
+    "detail",
+    "ground"
+   ],
+   "desc": "A small yellow fish, a small prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_small_fish.webp",
+   "w": 321,
+   "h": 225,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 225,
+      "px": 161,
+      "py": 225
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 39,
+   "hueShare": 0.998,
+   "colors": [
+    "#e7a926",
+    "#f7c747",
+    "#c88817",
+    "#c7aa86",
+    "#fad877"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_ground#0",
+    "batch": "biome:underwater"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:02.009Z"
+}

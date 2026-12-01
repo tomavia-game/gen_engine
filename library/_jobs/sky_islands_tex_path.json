@@ -1,0 +1,71 @@
+{
+ "job": "sky_islands_tex_path",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sky_islands_path",
+   "kind": "texture",
+   "name": "Sky Islands Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "white",
+    "pale",
+    "stone",
+    "slabs",
+    "top view",
+    "uplifting"
+   ],
+   "desc": "Seamless path texture for sky islands: pale white stone path slabs.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "texture/sky_islands/tex_sky_islands_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 43,
+   "hueShare": 0.166,
+   "colors": [
+    "#e5dac9",
+    "#c6bba7",
+    "#a79979",
+    "#878958",
+    "#c4c67a"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "sky_islands_tex_path#0",
+    "batch": "biome:sky_islands"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:19.748Z"
+}

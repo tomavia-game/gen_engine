@@ -1,0 +1,245 @@
+{
+ "job": "library_tall",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_library_tall_bookshelf",
+   "kind": "prop",
+   "name": "Tall Bookshelf",
+   "tags": [
+    "tall",
+    "bookshelf",
+    "library",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "scenery",
+    "wooden"
+   ],
+   "desc": "A tall wooden bookshelf full of books, a tall prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_tall_bookshelf.webp",
+   "w": 205,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 512,
+      "px": 103,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.938,
+   "colors": [
+    "#472616",
+    "#c87636",
+    "#a85a29",
+    "#763a19",
+    "#e4964a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_tall#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_rolling_ladder",
+   "kind": "prop",
+   "name": "Rolling Ladder",
+   "tags": [
+    "rolling",
+    "ladder",
+    "library",
+    "tall",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "scenery",
+    "leaning",
+    "against"
+   ],
+   "desc": "A library ladder leaning against a bookshelf, a tall prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_rolling_ladder.webp",
+   "w": 197,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 197,
+      "h": 512,
+      "px": 99,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.95,
+   "colors": [
+    "#a75a29",
+    "#472616",
+    "#763a1a",
+    "#e79646",
+    "#c87636"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_tall#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_globe_stand",
+   "kind": "prop",
+   "name": "Globe Stand",
+   "tags": [
+    "globe",
+    "stand",
+    "library",
+    "tall",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "scenery",
+    "standing",
+    "world"
+   ],
+   "desc": "A tall standing world globe, a tall prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_globe_stand.webp",
+   "w": 239,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 239,
+      "h": 512,
+      "px": 120,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.96,
+   "colors": [
+    "#b6692a",
+    "#87481b",
+    "#391707",
+    "#f4dba6",
+    "#887857"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_tall#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_green_lamp",
+   "kind": "prop",
+   "name": "Green Lamp",
+   "tags": [
+    "green",
+    "lamp",
+    "library",
+    "hanging",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "ceiling",
+    "glass"
+   ],
+   "desc": "A hanging green glass lamp, a hanging prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_green_lamp.webp",
+   "w": 180,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 512,
+      "px": 90,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.67,
+   "colors": [
+    "#784618",
+    "#48250b",
+    "#a76926",
+    "#587837",
+    "#b7b848"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_tall#0",
+    "batch": "biome:library"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:04:07.355Z"
+}

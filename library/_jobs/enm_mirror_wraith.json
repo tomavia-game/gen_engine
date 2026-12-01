@@ -1,0 +1,121 @@
+{
+ "job": "enm_mirror_wraith",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_mirror_wraith",
+   "kind": "enemy",
+   "name": "Mirror Wraith",
+   "tags": [
+    "mirror",
+    "wraith",
+    "enemy",
+    "shadow",
+    "teleporter",
+    "sniper",
+    "spirit",
+    "flying",
+    "blinks",
+    "between",
+    "mirrors",
+    "monster"
+   ],
+   "desc": "A shadow enemy, a wraith that blinks between mirrors; suits the teleporter, sniper archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_mirror_wraith.webp",
+   "w": 1522,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 235,
+      "h": 259,
+      "px": 122,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 237,
+      "y": 44,
+      "w": 279,
+      "h": 215,
+      "px": 108,
+      "py": 215
+     },
+     {
+      "x": 518,
+      "y": 21,
+      "w": 240,
+      "h": 238,
+      "px": 133,
+      "py": 238
+     }
+    ],
+    "tell": [
+     {
+      "x": 760,
+      "y": 23,
+      "w": 225,
+      "h": 236,
+      "px": 106,
+      "py": 236
+     }
+    ],
+    "attack": [
+     {
+      "x": 987,
+      "y": 31,
+      "w": 282,
+      "h": 228,
+      "px": 188,
+      "py": 228
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1271,
+      "y": 17,
+      "w": 251,
+      "h": 242,
+      "px": 200,
+      "py": 242
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 346,
+   "hueShare": 0.413,
+   "colors": [
+    "#764b66",
+    "#55344b",
+    "#b6474b",
+    "#482527",
+    "#977896"
+   ],
+   "roles": [
+    "spirit",
+    "flying",
+    "teleporter",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_mirror_wraith#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:15:08.130Z"
+}

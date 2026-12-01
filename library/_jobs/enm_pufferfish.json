@@ -1,0 +1,112 @@
+{
+ "job": "enm_pufferfish",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_pufferfish",
+   "kind": "enemy",
+   "name": "Pufferfish",
+   "tags": [
+    "pufferfish",
+    "enemy",
+    "sea",
+    "exploder",
+    "aquatic",
+    "spiky",
+    "monster",
+    "storybook"
+   ],
+   "desc": "A sea enemy, a spiky pufferfish; suits the exploder archetype.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_pufferfish.webp",
+   "w": 1882,
+   "h": 340,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 81,
+      "w": 290,
+      "h": 259,
+      "px": 172,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 292,
+      "y": 88,
+      "w": 297,
+      "h": 252,
+      "px": 179,
+      "py": 252
+     },
+     {
+      "x": 591,
+      "y": 89,
+      "w": 309,
+      "h": 251,
+      "px": 193,
+      "py": 251
+     }
+    ],
+    "tell": [
+     {
+      "x": 902,
+      "y": 54,
+      "w": 318,
+      "h": 286,
+      "px": 189,
+      "py": 286
+     }
+    ],
+    "attack": [
+     {
+      "x": 1222,
+      "y": 0,
+      "w": 364,
+      "h": 340,
+      "px": 195,
+      "py": 340
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1588,
+      "y": 96,
+      "w": 294,
+      "h": 244,
+      "px": 179,
+      "py": 244
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.657,
+   "colors": [
+    "#492615",
+    "#f7d6a7",
+    "#757a98",
+    "#e48969",
+    "#e9b777"
+   ],
+   "roles": [
+    "aquatic",
+    "exploder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_pufferfish#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:13:00.414Z"
+}

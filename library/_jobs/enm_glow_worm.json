@@ -1,0 +1,121 @@
+{
+ "job": "enm_glow_worm",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_glow_worm",
+   "kind": "enemy",
+   "name": "Glow Worm",
+   "tags": [
+    "glow",
+    "worm",
+    "enemy",
+    "cave",
+    "walker",
+    "ambusher",
+    "serpent",
+    "glowing",
+    "fat",
+    "monster"
+   ],
+   "desc": "A cave enemy, a fat glowing worm; suits the walker, ambusher archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_glow_worm.webp",
+   "w": 1830,
+   "h": 554,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 39,
+      "w": 337,
+      "h": 259,
+      "px": 128,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 339,
+      "y": 36,
+      "w": 357,
+      "h": 262,
+      "px": 115,
+      "py": 262
+     },
+     {
+      "x": 698,
+      "y": 57,
+      "w": 381,
+      "h": 241,
+      "px": 147,
+      "py": 241
+     }
+    ],
+    "tell": [
+     {
+      "x": 1081,
+      "y": 0,
+      "w": 336,
+      "h": 298,
+      "px": 125,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 1419,
+      "y": 34,
+      "w": 411,
+      "h": 264,
+      "px": 98,
+      "py": 264
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 300,
+      "w": 319,
+      "h": 254,
+      "px": 107,
+      "py": 254
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.843,
+   "colors": [
+    "#995558",
+    "#572716",
+    "#e7a877",
+    "#c98578",
+    "#c76749"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "serpent",
+    "walker",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_glow_worm#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:10:25.761Z"
+}

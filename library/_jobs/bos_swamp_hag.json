@@ -1,0 +1,102 @@
+{
+ "job": "bos_swamp_hag",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_swamp_hag",
+   "kind": "boss",
+   "name": "Swamp Hag",
+   "tags": [
+    "swamp",
+    "hag",
+    "boss",
+    "humanoid",
+    "caster",
+    "bomb lob",
+    "summon",
+    "spiral",
+    "giant",
+    "cauldron",
+    "monster"
+   ],
+   "desc": "A swamp boss, a giant swamp hag with a cauldron; suits bomb_lob, summon, spiral attack patterns.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "boss/bos_swamp_hag.webp",
+   "w": 2015,
+   "h": 964,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 571,
+      "h": 479,
+      "px": 250,
+      "py": 479
+     }
+    ],
+    "tell": [
+     {
+      "x": 573,
+      "y": 0,
+      "w": 594,
+      "h": 493,
+      "px": 265,
+      "py": 493
+     }
+    ],
+    "attack": [
+     {
+      "x": 1169,
+      "y": 29,
+      "w": 846,
+      "h": 464,
+      "px": 311,
+      "py": 464
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 495,
+      "w": 551,
+      "h": 469,
+      "px": 285,
+      "py": 469
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.861,
+   "colors": [
+    "#573728",
+    "#975649",
+    "#b79a55",
+    "#361c15",
+    "#76582b"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "caster",
+    "bomb_lob",
+    "summon",
+    "spiral"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_swamp_hag#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:16:25.272Z"
+}

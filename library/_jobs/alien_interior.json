@@ -1,0 +1,363 @@
+{
+ "job": "alien_interior",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_alien_glyph_slab",
+   "kind": "prop",
+   "name": "Glyph Slab",
+   "tags": [
+    "glyph",
+    "slab",
+    "alien",
+    "wall",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "glowing",
+    "uncanny",
+    "wall decoration",
+    "interior",
+    "smooth",
+    "carved"
+   ],
+   "desc": "A smooth slab carved with glowing spiral glyphs, a wall prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_glyph_slab.webp",
+   "w": 422,
+   "h": 464,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 464,
+      "px": 211,
+      "py": 464
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.231,
+   "colors": [
+    "#686977",
+    "#977877",
+    "#b89786",
+    "#594958",
+    "#478788"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_interior#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_membrane_window",
+   "kind": "prop",
+   "name": "Membrane Window",
+   "tags": [
+    "membrane",
+    "window",
+    "alien",
+    "wall",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "pink",
+    "uncanny",
+    "wall decoration",
+    "interior",
+    "oval",
+    "organic",
+    "covered"
+   ],
+   "desc": "An oval organic window covered by a thin pink membrane, a wall prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_membrane_window.webp",
+   "w": 447,
+   "h": 474,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 447,
+      "h": 474,
+      "px": 224,
+      "py": 474
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.743,
+   "colors": [
+    "#f5b7aa",
+    "#876847",
+    "#e78878",
+    "#a78856",
+    "#583727"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_interior#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_mushroom_seat",
+   "kind": "prop",
+   "name": "Mushroom Seat",
+   "tags": [
+    "mushroom",
+    "seat",
+    "alien",
+    "furniture",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "teal",
+    "uncanny",
+    "interior",
+    "squat"
+   ],
+   "desc": "A squat teal mushroom used as a seat, a furniture prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_mushroom_seat.webp",
+   "w": 461,
+   "h": 377,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 461,
+      "h": 377,
+      "px": 231,
+      "py": 377
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 174,
+   "hueShare": 0.437,
+   "colors": [
+    "#467977",
+    "#67a995",
+    "#686868",
+    "#375858",
+    "#96bb96"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_interior#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_organic_console",
+   "kind": "prop",
+   "name": "Organic Console",
+   "tags": [
+    "organic",
+    "console",
+    "alien",
+    "furniture",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "glowing",
+    "uncanny",
+    "interior",
+    "curved",
+    "fleshy"
+   ],
+   "desc": "A curved fleshy console with glowing nodes, a furniture prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_organic_console.webp",
+   "w": 463,
+   "h": 447,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 463,
+      "h": 447,
+      "px": 232,
+      "py": 447
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 355,
+   "hueShare": 0.609,
+   "colors": [
+    "#985867",
+    "#d88778",
+    "#f3b898",
+    "#572927",
+    "#683947"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_interior#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_goo_pool_rim",
+   "kind": "prop",
+   "name": "Goo Pool Rim",
+   "tags": [
+    "goo",
+    "pool",
+    "rim",
+    "alien",
+    "water",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "teal",
+    "uncanny",
+    "shore",
+    "lumpy",
+    "rocks",
+    "around"
+   ],
+   "desc": "Lumpy rocks around a pool of teal goo, a water prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_goo_pool_rim.webp",
+   "w": 501,
+   "h": 408,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 501,
+      "h": 408,
+      "px": 251,
+      "py": 408
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.383,
+   "colors": [
+    "#685659",
+    "#977877",
+    "#67b897",
+    "#b89688",
+    "#483837"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_interior#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_spiral_reeds",
+   "kind": "prop",
+   "name": "Spiral Reeds",
+   "tags": [
+    "spiral",
+    "reeds",
+    "alien",
+    "water",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "purple",
+    "uncanny",
+    "shore",
+    "clump",
+    "corkscrew"
+   ],
+   "desc": "A clump of corkscrew-shaped purple reeds, a water prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_spiral_reeds.webp",
+   "w": 447,
+   "h": 459,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 447,
+      "h": 459,
+      "px": 224,
+      "py": 459
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 293,
+   "hueShare": 0.47,
+   "colors": [
+    "#775578",
+    "#492428",
+    "#573c65",
+    "#a87589",
+    "#d5999a"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_interior#0",
+    "batch": "biome:alien"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:01.170Z"
+}

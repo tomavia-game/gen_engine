@@ -1,0 +1,118 @@
+{
+ "job": "npc_innkeeper",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_innkeeper",
+   "kind": "character",
+   "name": "Innkeeper",
+   "tags": [
+    "innkeeper",
+    "npc",
+    "villager",
+    "village",
+    "inn",
+    "tavern",
+    "humanoid",
+    "merchant",
+    "cheerful",
+    "woman",
+    "tray",
+    "mugs",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a cheerful innkeeper woman with a tray of mugs.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_innkeeper.webp",
+   "w": 1479,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 230,
+      "h": 320,
+      "px": 124,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 232,
+      "y": 13,
+      "w": 234,
+      "h": 312,
+      "px": 124,
+      "py": 312
+     },
+     {
+      "x": 468,
+      "y": 13,
+      "w": 232,
+      "h": 312,
+      "px": 120,
+      "py": 312
+     }
+    ],
+    "jump": [
+     {
+      "x": 702,
+      "y": 13,
+      "w": 260,
+      "h": 312,
+      "px": 119,
+      "py": 312
+     }
+    ],
+    "cast": [
+     {
+      "x": 964,
+      "y": 0,
+      "w": 246,
+      "h": 325,
+      "px": 128,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1212,
+      "y": 11,
+      "w": 267,
+      "h": 314,
+      "px": 193,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.984,
+   "colors": [
+    "#f8d599",
+    "#381703",
+    "#b65a27",
+    "#773614",
+    "#877437"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_innkeeper#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:00.258Z"
+}

@@ -1,0 +1,111 @@
+{
+ "job": "enm_cupcake_mimic",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cupcake_mimic",
+   "kind": "enemy",
+   "name": "Cupcake Mimic",
+   "tags": [
+    "cupcake",
+    "mimic",
+    "enemy",
+    "sweet",
+    "ambusher",
+    "blob",
+    "teeth",
+    "monster"
+   ],
+   "desc": "A sweet enemy, a cupcake with teeth; suits the ambusher archetype.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "enemy/enm_cupcake_mimic.webp",
+   "w": 1316,
+   "h": 260,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 203,
+      "h": 259,
+      "px": 101,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 205,
+      "y": 0,
+      "w": 202,
+      "h": 260,
+      "px": 95,
+      "py": 260
+     },
+     {
+      "x": 409,
+      "y": 0,
+      "w": 200,
+      "h": 260,
+      "px": 103,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 611,
+      "y": 17,
+      "w": 214,
+      "h": 243,
+      "px": 84,
+      "py": 243
+     }
+    ],
+    "attack": [
+     {
+      "x": 827,
+      "y": 6,
+      "w": 245,
+      "h": 254,
+      "px": 92,
+      "py": 254
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1074,
+      "y": 11,
+      "w": 242,
+      "h": 249,
+      "px": 102,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.787,
+   "colors": [
+    "#471a0a",
+    "#fceac7",
+    "#e9a847",
+    "#b76926",
+    "#e88976"
+   ],
+   "roles": [
+    "blob",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cupcake_mimic#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:20.906Z"
+}

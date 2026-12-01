@@ -1,0 +1,861 @@
+{
+ "job": "items_09",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_rice_ball",
+   "kind": "item",
+   "name": "Rice Ball",
+   "tags": [
+    "rice",
+    "ball",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "seaweed",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A rice ball with seaweed, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_rice_ball.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.523,
+   "colors": [
+    "#f7e8d7",
+    "#383528",
+    "#e7c8a9",
+    "#c9a488",
+    "#5a5534"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_credit_chip",
+   "kind": "item",
+   "name": "Credit Chip",
+   "tags": [
+    "credit",
+    "chip",
+    "item",
+    "icon",
+    "currency",
+    "blue",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing blue credit chip, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_credit_chip.webp",
+   "w": 192,
+   "h": 175,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 175,
+      "px": 96,
+      "py": 88
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 206,
+   "hueShare": 0.692,
+   "colors": [
+    "#b8f9fc",
+    "#2586c9",
+    "#245698",
+    "#28a8e5",
+    "#373947"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_star_fragment",
+   "kind": "item",
+   "name": "Star Fragment",
+   "tags": [
+    "star",
+    "fragment",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "glowing",
+    "fallen",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing fallen star fragment, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_star_fragment.webp",
+   "w": 192,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 215,
+   "hueShare": 0.186,
+   "colors": [
+    "#fcf5c8",
+    "#fcfcf7",
+    "#573539",
+    "#c7a8a7",
+    "#9797c7"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_rocket_pack",
+   "kind": "item",
+   "name": "Rocket Pack",
+   "tags": [
+    "rocket",
+    "pack",
+    "item",
+    "icon",
+    "ability",
+    "backpack",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small rocket backpack, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_rocket_pack.webp",
+   "w": 192,
+   "h": 191,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 191,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.877,
+   "colors": [
+    "#482718",
+    "#774728",
+    "#f6e3cb",
+    "#d64a36",
+    "#a76939"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_luck_token",
+   "kind": "item",
+   "name": "Luck Token",
+   "tags": [
+    "luck",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "green",
+    "clover",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A green token with a clover, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_luck_token.webp",
+   "w": 192,
+   "h": 191,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 191,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 64,
+   "hueShare": 0.884,
+   "colors": [
+    "#677933",
+    "#a9a944",
+    "#495726",
+    "#362b13",
+    "#d6c55a"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_throwing_star",
+   "kind": "item",
+   "name": "Throwing Star",
+   "tags": [
+    "throwing",
+    "star",
+    "item",
+    "icon",
+    "weapon",
+    "steel",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A steel throwing star, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_throwing_star.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.218,
+   "colors": [
+    "#575966",
+    "#47291a",
+    "#867777",
+    "#d7c9c7",
+    "#a69798"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_trophy",
+   "kind": "item",
+   "name": "Trophy",
+   "tags": [
+    "trophy",
+    "item",
+    "icon",
+    "collectible",
+    "gold",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A small gold trophy, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_trophy.webp",
+   "w": 185,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.963,
+   "colors": [
+    "#c67916",
+    "#e49a26",
+    "#572a0a",
+    "#995815",
+    "#753c27"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_shell_key",
+   "kind": "item",
+   "name": "Shell Key",
+   "tags": [
+    "shell",
+    "key",
+    "item",
+    "icon",
+    "pearl",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A key made of pearl and shell, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_shell_key.webp",
+   "w": 177,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 177,
+      "h": 192,
+      "px": 89,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.762,
+   "colors": [
+    "#f6d9b6",
+    "#fcfcf8",
+    "#e6b897",
+    "#552c17",
+    "#c99888"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_torch_stick",
+   "kind": "item",
+   "name": "Torch Stick",
+   "tags": [
+    "torch",
+    "stick",
+    "item",
+    "icon",
+    "consumable",
+    "unlit",
+    "wooden",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An unlit wooden torch, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_torch_stick.webp",
+   "w": 152,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 152,
+      "h": 192,
+      "px": 76,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.997,
+   "colors": [
+    "#482818",
+    "#774527",
+    "#a86638",
+    "#c9844a",
+    "#e7ba86"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_mushroom",
+   "kind": "item",
+   "name": "Mushroom",
+   "tags": [
+    "mushroom",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "red",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A red mushroom, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_mushroom.webp",
+   "w": 192,
+   "h": 190,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 190,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.964,
+   "colors": [
+    "#f8dbb5",
+    "#e74929",
+    "#8a5636",
+    "#582617",
+    "#972c23"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_gold_bar",
+   "kind": "item",
+   "name": "Gold Bar",
+   "tags": [
+    "gold",
+    "bar",
+    "item",
+    "icon",
+    "currency",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A gold bar, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_gold_bar.webp",
+   "w": 192,
+   "h": 154,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 154,
+      "px": 96,
+      "py": 77
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.99,
+   "colors": [
+    "#a86716",
+    "#eca625",
+    "#fac847",
+    "#cb831b",
+    "#562b09"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_ancient_gear",
+   "kind": "item",
+   "name": "Ancient Gear",
+   "tags": [
+    "ancient",
+    "gear",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "brass",
+    "large",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A large ancient brass gear, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_ancient_gear.webp",
+   "w": 192,
+   "h": 186,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 186,
+      "px": 96,
+      "py": 93
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.986,
+   "colors": [
+    "#3a2717",
+    "#b88945",
+    "#584429",
+    "#d8a758",
+    "#865828"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_spring_shoes",
+   "kind": "item",
+   "name": "Spring Shoes",
+   "tags": [
+    "spring",
+    "shoes",
+    "item",
+    "icon",
+    "ability",
+    "springs",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "Shoes with springs, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_spring_shoes.webp",
+   "w": 192,
+   "h": 184,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 184,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.888,
+   "colors": [
+    "#472818",
+    "#774628",
+    "#f9e6c7",
+    "#e6b888",
+    "#986947"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_power_crystal",
+   "kind": "item",
+   "name": "Power Crystal",
+   "tags": [
+    "power",
+    "crystal",
+    "item",
+    "icon",
+    "upgrade",
+    "yellow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A yellow power crystal, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_power_crystal.webp",
+   "w": 122,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 122,
+      "h": 192,
+      "px": 61,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 42,
+   "hueShare": 0.954,
+   "colors": [
+    "#f7b718",
+    "#d68916",
+    "#9a5508",
+    "#fce788",
+    "#fbd858"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_flail",
+   "kind": "item",
+   "name": "Flail",
+   "tags": [
+    "flail",
+    "item",
+    "icon",
+    "weapon",
+    "spiked",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A spiked flail, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_flail.webp",
+   "w": 192,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 157,
+      "px": 96,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.843,
+   "colors": [
+    "#472919",
+    "#584439",
+    "#685b56",
+    "#783325",
+    "#a84a33"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_gem_fragment",
+   "kind": "item",
+   "name": "Gem Fragment",
+   "tags": [
+    "gem",
+    "fragment",
+    "item",
+    "icon",
+    "collectible",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A small gem fragment, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_gem_fragment.webp",
+   "w": 125,
+   "h": 143,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 125,
+      "h": 143,
+      "px": 63,
+      "py": 72
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 346,
+   "hueShare": 0.908,
+   "colors": [
+    "#a83756",
+    "#681c27",
+    "#d85768",
+    "#eaa7c8",
+    "#d986a7"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_09#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:17:59.411Z"
+}

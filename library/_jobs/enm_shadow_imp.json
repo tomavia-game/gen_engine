@@ -1,0 +1,118 @@
+{
+ "job": "enm_shadow_imp",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_shadow_imp",
+   "kind": "enemy",
+   "name": "Shadow Imp",
+   "tags": [
+    "shadow",
+    "imp",
+    "enemy",
+    "teleporter",
+    "chaser",
+    "spirit",
+    "yellow",
+    "dark",
+    "eyes",
+    "monster"
+   ],
+   "desc": "A shadow enemy, a dark imp made of shadow with yellow eyes; suits the teleporter, chaser archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_shadow_imp.webp",
+   "w": 1560,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 214,
+      "h": 259,
+      "px": 115,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 216,
+      "y": 2,
+      "w": 230,
+      "h": 257,
+      "px": 91,
+      "py": 257
+     },
+     {
+      "x": 448,
+      "y": 17,
+      "w": 249,
+      "h": 242,
+      "px": 117,
+      "py": 242
+     }
+    ],
+    "tell": [
+     {
+      "x": 699,
+      "y": 8,
+      "w": 248,
+      "h": 251,
+      "px": 106,
+      "py": 251
+     }
+    ],
+    "attack": [
+     {
+      "x": 949,
+      "y": 17,
+      "w": 349,
+      "h": 242,
+      "px": 117,
+      "py": 242
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1300,
+      "y": 21,
+      "w": 260,
+      "h": 238,
+      "px": 159,
+      "py": 238
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 343,
+   "hueShare": 0.66,
+   "colors": [
+    "#36262a",
+    "#583846",
+    "#885566",
+    "#1b0d0a",
+    "#f9c549"
+   ],
+   "roles": [
+    "spirit",
+    "teleporter",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_shadow_imp#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:15:00.888Z"
+}

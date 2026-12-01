@@ -1,0 +1,116 @@
+{
+ "job": "enm_wind_spirit",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_wind_spirit",
+   "kind": "enemy",
+   "name": "Wind Spirit",
+   "tags": [
+    "wind",
+    "spirit",
+    "enemy",
+    "sky",
+    "orbiter",
+    "swarm",
+    "flying",
+    "swirling",
+    "monster"
+   ],
+   "desc": "A sky enemy, a swirling wind spirit; suits the orbiter, swarm archetypes.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "enemy/enm_wind_spirit.webp",
+   "w": 1359,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 202,
+      "h": 223,
+      "px": 94,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 204,
+      "y": 65,
+      "w": 257,
+      "h": 158,
+      "px": 111,
+      "py": 158
+     },
+     {
+      "x": 463,
+      "y": 57,
+      "w": 209,
+      "h": 166,
+      "px": 109,
+      "py": 166
+     }
+    ],
+    "tell": [
+     {
+      "x": 674,
+      "y": 4,
+      "w": 200,
+      "h": 219,
+      "px": 93,
+      "py": 219
+     }
+    ],
+    "attack": [
+     {
+      "x": 876,
+      "y": 39,
+      "w": 242,
+      "h": 184,
+      "px": 145,
+      "py": 184
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1120,
+      "y": 19,
+      "w": 239,
+      "h": 204,
+      "px": 115,
+      "py": 204
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 212,
+   "hueShare": 0.335,
+   "colors": [
+    "#f5e2c3",
+    "#5779a7",
+    "#372819",
+    "#7796b8",
+    "#d7c9b6"
+   ],
+   "roles": [
+    "spirit",
+    "flying",
+    "orbiter",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_wind_spirit#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:15:09.413Z"
+}

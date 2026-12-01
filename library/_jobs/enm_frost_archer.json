@@ -1,0 +1,118 @@
+{
+ "job": "enm_frost_archer",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_frost_archer",
+   "kind": "enemy",
+   "name": "Frost Archer",
+   "tags": [
+    "frost",
+    "archer",
+    "enemy",
+    "ice",
+    "sniper",
+    "shooter",
+    "undead",
+    "humanoid",
+    "skeletal",
+    "crystal",
+    "bow",
+    "monster"
+   ],
+   "desc": "A ice enemy, a skeletal archer of ice with a crystal bow; suits the sniper, shooter archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_frost_archer.webp",
+   "w": 1669,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 252,
+      "h": 259,
+      "px": 127,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 254,
+      "y": 13,
+      "w": 256,
+      "h": 258,
+      "px": 124,
+      "py": 258
+     },
+     {
+      "x": 512,
+      "y": 13,
+      "w": 251,
+      "h": 258,
+      "px": 127,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 765,
+      "y": 21,
+      "w": 274,
+      "h": 250,
+      "px": 126,
+      "py": 250
+     }
+    ],
+    "attack": [
+     {
+      "x": 1041,
+      "y": 22,
+      "w": 346,
+      "h": 249,
+      "px": 129,
+      "py": 249
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1389,
+      "y": 0,
+      "w": 280,
+      "h": 271,
+      "px": 136,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 225,
+   "hueShare": 0.237,
+   "colors": [
+    "#472727",
+    "#dad5d6",
+    "#674967",
+    "#7887b8",
+    "#876987"
+   ],
+   "roles": [
+    "undead",
+    "humanoid",
+    "sniper",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_frost_archer#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:16:00.903Z"
+}

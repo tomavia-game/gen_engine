@@ -1,0 +1,115 @@
+{
+ "job": "npc_sky_captain",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_sky_captain",
+   "kind": "character",
+   "name": "Airship Captain",
+   "tags": [
+    "airship",
+    "captain",
+    "npc",
+    "villager",
+    "sky",
+    "humanoid",
+    "coat",
+    "spyglass",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an airship captain with a big coat and a spyglass.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "character/npc_sky_captain.webp",
+   "w": 1218,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 179,
+      "h": 320,
+      "px": 93,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 181,
+      "y": 5,
+      "w": 194,
+      "h": 319,
+      "px": 115,
+      "py": 319
+     },
+     {
+      "x": 377,
+      "y": 5,
+      "w": 184,
+      "h": 319,
+      "px": 105,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 563,
+      "y": 23,
+      "w": 202,
+      "h": 301,
+      "px": 97,
+      "py": 301
+     }
+    ],
+    "cast": [
+     {
+      "x": 767,
+      "y": 0,
+      "w": 212,
+      "h": 324,
+      "px": 94,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 981,
+      "y": 11,
+      "w": 237,
+      "h": 313,
+      "px": 156,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.829,
+   "colors": [
+    "#57351b",
+    "#281609",
+    "#88552a",
+    "#f3dbb8",
+    "#383537"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_sky_captain#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:58.206Z"
+}

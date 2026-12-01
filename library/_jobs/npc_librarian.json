@@ -1,0 +1,118 @@
+{
+ "job": "npc_librarian",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_librarian",
+   "kind": "character",
+   "name": "Librarian",
+   "tags": [
+    "librarian",
+    "npc",
+    "villager",
+    "library",
+    "books",
+    "quiet",
+    "humanoid",
+    "scholar",
+    "tall",
+    "thin",
+    "bun",
+    "lantern",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a tall thin librarian with a bun and a lantern.",
+   "biomes": [
+    "library"
+   ],
+   "file": "character/npc_librarian.webp",
+   "w": 1300,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 195,
+      "h": 320,
+      "px": 109,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 197,
+      "y": 4,
+      "w": 198,
+      "h": 316,
+      "px": 107,
+      "py": 316
+     },
+     {
+      "x": 397,
+      "y": 6,
+      "w": 201,
+      "h": 314,
+      "px": 112,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 600,
+      "y": 17,
+      "w": 226,
+      "h": 303,
+      "px": 105,
+      "py": 303
+     }
+    ],
+    "cast": [
+     {
+      "x": 828,
+      "y": 1,
+      "w": 216,
+      "h": 319,
+      "px": 111,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1046,
+      "y": 6,
+      "w": 254,
+      "h": 314,
+      "px": 163,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.892,
+   "colors": [
+    "#583728",
+    "#665939",
+    "#351a0c",
+    "#f5c998",
+    "#884535"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "scholar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_librarian#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:00.928Z"
+}

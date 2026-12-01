@@ -1,0 +1,105 @@
+{
+ "job": "bos_gear_spider",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_gear_spider",
+   "kind": "boss",
+   "name": "Gear Spider",
+   "tags": [
+    "gear",
+    "spider",
+    "boss",
+    "machine",
+    "robot",
+    "insect",
+    "spikes",
+    "aimed burst",
+    "charge",
+    "giant",
+    "mechanical",
+    "monster"
+   ],
+   "desc": "A machine boss, a giant mechanical spider; suits spikes, aimed_burst, charge attack patterns.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "boss/bos_gear_spider.webp",
+   "w": 1379,
+   "h": 922,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 641,
+      "h": 455,
+      "px": 296,
+      "py": 455
+     }
+    ],
+    "tell": [
+     {
+      "x": 643,
+      "y": 0,
+      "w": 673,
+      "h": 465,
+      "px": 245,
+      "py": 465
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 467,
+      "w": 768,
+      "h": 455,
+      "px": 471,
+      "py": 455
+     }
+    ],
+    "hurt": [
+     {
+      "x": 770,
+      "y": 482,
+      "w": 609,
+      "h": 440,
+      "px": 228,
+      "py": 440
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.982,
+   "colors": [
+    "#56372a",
+    "#986747",
+    "#c78956",
+    "#c55b48",
+    "#6a534a"
+   ],
+   "roles": [
+    "boss",
+    "robot",
+    "insect",
+    "spikes",
+    "aimed_burst",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_gear_spider#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:17:21.326Z"
+}

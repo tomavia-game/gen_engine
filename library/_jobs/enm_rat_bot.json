@@ -1,0 +1,118 @@
+{
+ "job": "enm_rat_bot",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_rat_bot",
+   "kind": "enemy",
+   "name": "Rust Rat",
+   "tags": [
+    "rust",
+    "rat",
+    "enemy",
+    "machine",
+    "swarm",
+    "chaser",
+    "robot",
+    "rusty",
+    "mechanical",
+    "monster"
+   ],
+   "desc": "A machine enemy, a rusty mechanical rat; suits the swarm, chaser archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_rat_bot.webp",
+   "w": 1859,
+   "h": 249,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 26,
+      "w": 311,
+      "h": 223,
+      "px": 151,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 313,
+      "y": 27,
+      "w": 311,
+      "h": 222,
+      "px": 115,
+      "py": 222
+     },
+     {
+      "x": 626,
+      "y": 28,
+      "w": 311,
+      "h": 221,
+      "px": 163,
+      "py": 221
+     }
+    ],
+    "tell": [
+     {
+      "x": 939,
+      "y": 11,
+      "w": 281,
+      "h": 238,
+      "px": 112,
+      "py": 238
+     }
+    ],
+    "attack": [
+     {
+      "x": 1222,
+      "y": 30,
+      "w": 376,
+      "h": 219,
+      "px": 88,
+      "py": 219
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1600,
+      "y": 0,
+      "w": 259,
+      "h": 249,
+      "px": 152,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.955,
+   "colors": [
+    "#361a09",
+    "#583926",
+    "#875739",
+    "#c79769",
+    "#a87955"
+   ],
+   "roles": [
+    "robot",
+    "swarm",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_rat_bot#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:01.454Z"
+}

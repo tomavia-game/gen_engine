@@ -1,0 +1,135 @@
+{
+ "job": "library_structures_b",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_library_great_bookcase",
+   "kind": "prop",
+   "name": "Great Bookcase",
+   "tags": [
+    "great",
+    "bookcase",
+    "library",
+    "structure",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "building",
+    "landmark",
+    "large",
+    "huge",
+    "arched"
+   ],
+   "desc": "A huge arched bookcase, a structure prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_great_bookcase.webp",
+   "w": 566,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 566,
+      "h": 768,
+      "px": 283,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.906,
+   "colors": [
+    "#482616",
+    "#985529",
+    "#763a19",
+    "#c77736",
+    "#e6a967"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_structures_b#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_archive_door",
+   "kind": "prop",
+   "name": "Archive Door",
+   "tags": [
+    "archive",
+    "door",
+    "library",
+    "structure",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "building",
+    "landmark",
+    "large",
+    "arched",
+    "iron"
+   ],
+   "desc": "An arched archive door with iron studs, a structure prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_archive_door.webp",
+   "w": 587,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 587,
+      "h": 768,
+      "px": 294,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.991,
+   "colors": [
+    "#884726",
+    "#c89768",
+    "#482715",
+    "#a67b57",
+    "#5b4436"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_structures_b#0",
+    "batch": "biome:library"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:04:14.974Z"
+}

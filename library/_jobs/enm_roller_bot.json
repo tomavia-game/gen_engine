@@ -1,0 +1,119 @@
+{
+ "job": "enm_roller_bot",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_roller_bot",
+   "kind": "enemy",
+   "name": "Roller Bot",
+   "tags": [
+    "roller",
+    "bot",
+    "enemy",
+    "machine",
+    "charger",
+    "chaser",
+    "robot",
+    "round",
+    "rolling",
+    "spikes",
+    "monster"
+   ],
+   "desc": "A machine enemy, a round rolling robot with spikes; suits the charger, chaser archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_roller_bot.webp",
+   "w": 1555,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 241,
+      "h": 259,
+      "px": 131,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 243,
+      "y": 27,
+      "w": 242,
+      "h": 260,
+      "px": 136,
+      "py": 260
+     },
+     {
+      "x": 487,
+      "y": 28,
+      "w": 242,
+      "h": 259,
+      "px": 147,
+      "py": 259
+     }
+    ],
+    "tell": [
+     {
+      "x": 731,
+      "y": 37,
+      "w": 256,
+      "h": 250,
+      "px": 133,
+      "py": 250
+     }
+    ],
+    "attack": [
+     {
+      "x": 989,
+      "y": 0,
+      "w": 290,
+      "h": 287,
+      "px": 164,
+      "py": 287
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1281,
+      "y": 39,
+      "w": 274,
+      "h": 248,
+      "px": 130,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.983,
+   "colors": [
+    "#462818",
+    "#c75739",
+    "#a86624",
+    "#674937",
+    "#a67959"
+   ],
+   "roles": [
+    "robot",
+    "charger",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_roller_bot#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:13:23.357Z"
+}

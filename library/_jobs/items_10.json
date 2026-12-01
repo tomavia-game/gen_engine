@@ -1,0 +1,878 @@
+{
+ "job": "items_10",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_rune_key",
+   "kind": "item",
+   "name": "Rune Key",
+   "tags": [
+    "rune",
+    "key",
+    "item",
+    "icon",
+    "glowing",
+    "stone",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A stone key with a glowing rune, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_rune_key.webp",
+   "w": 188,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 188,
+      "h": 192,
+      "px": 94,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.43,
+   "colors": [
+    "#c9b6a7",
+    "#665649",
+    "#4a3527",
+    "#a89688",
+    "#877668"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_shield_charm",
+   "kind": "item",
+   "name": "Shield Charm",
+   "tags": [
+    "shield",
+    "charm",
+    "item",
+    "icon",
+    "consumable",
+    "emblem",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small charm with a shield emblem, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_shield_charm.webp",
+   "w": 167,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 192,
+      "px": 84,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.767,
+   "colors": [
+    "#67261a",
+    "#973828",
+    "#c58749",
+    "#986538",
+    "#484649"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_health_pack",
+   "kind": "item",
+   "name": "Health Pack",
+   "tags": [
+    "health",
+    "pack",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "red",
+    "white",
+    "medical",
+    "kit",
+    "cross",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A white medical kit with a red cross, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_health_pack.webp",
+   "w": 192,
+   "h": 179,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 179,
+      "px": 96,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.936,
+   "colors": [
+    "#e5c9b4",
+    "#482518",
+    "#874729",
+    "#caa38b",
+    "#a77b67"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_crystal_shard",
+   "kind": "item",
+   "name": "Crystal Shard",
+   "tags": [
+    "crystal",
+    "shard",
+    "item",
+    "icon",
+    "currency",
+    "pink",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A pink crystal shard, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_crystal_shard.webp",
+   "w": 132,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 192,
+      "px": 66,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 347,
+   "hueShare": 0.842,
+   "colors": [
+    "#e87788",
+    "#f8b8b8",
+    "#c75978",
+    "#fce4d9",
+    "#6a2735"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_power_core",
+   "kind": "item",
+   "name": "Power Core",
+   "tags": [
+    "power",
+    "core",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing power core, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_power_core.webp",
+   "w": 162,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 162,
+      "h": 192,
+      "px": 81,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.971,
+   "colors": [
+    "#583927",
+    "#875937",
+    "#faa846",
+    "#a87449",
+    "#3b2416"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_night_goggles",
+   "kind": "item",
+   "name": "Night Goggles",
+   "tags": [
+    "night",
+    "goggles",
+    "item",
+    "icon",
+    "ability",
+    "green",
+    "lenses",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "Goggles with green lenses, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_night_goggles.webp",
+   "w": 192,
+   "h": 131,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 131,
+      "px": 96,
+      "py": 66
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.81,
+   "colors": [
+    "#683625",
+    "#986638",
+    "#3b1c12",
+    "#486639",
+    "#d9a368"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_ancient_rune",
+   "kind": "item",
+   "name": "Ancient Rune",
+   "tags": [
+    "ancient",
+    "rune",
+    "item",
+    "icon",
+    "upgrade",
+    "blue",
+    "glowing",
+    "stone",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing blue rune stone, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_ancient_rune.webp",
+   "w": 179,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 179,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.288,
+   "colors": [
+    "#877b76",
+    "#5a5655",
+    "#392519",
+    "#698896",
+    "#d8fbfb"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_katana",
+   "kind": "item",
+   "name": "Katana",
+   "tags": [
+    "katana",
+    "item",
+    "icon",
+    "weapon",
+    "sheath",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A katana in a sheath, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_katana.webp",
+   "w": 192,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 13,
+   "hueShare": 0.776,
+   "colors": [
+    "#473738",
+    "#695556",
+    "#361a17",
+    "#772a27",
+    "#885836"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_spirit_orb",
+   "kind": "item",
+   "name": "Spirit Orb",
+   "tags": [
+    "spirit",
+    "orb",
+    "item",
+    "icon",
+    "collectible",
+    "white",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small glowing white orb, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_spirit_orb.webp",
+   "w": 169,
+   "h": 168,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 168,
+      "px": 85,
+      "py": 84
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.07,
+   "colors": [
+    "#d8c7c8",
+    "#f8e9d6",
+    "#b8a8b9",
+    "#75697c",
+    "#f5d6ad"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_moon_key",
+   "kind": "item",
+   "name": "Moon Key",
+   "tags": [
+    "moon",
+    "key",
+    "item",
+    "icon",
+    "silver",
+    "pale",
+    "bow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A pale silver key with a moon bow, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_moon_key.webp",
+   "w": 165,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.33,
+   "colors": [
+    "#867777",
+    "#56372a",
+    "#c8b9b5",
+    "#695957",
+    "#a89998"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_invisibility_cloak_scrap",
+   "kind": "item",
+   "name": "Invisibility Cloak Scrap",
+   "tags": [
+    "invisibility",
+    "cloak",
+    "scrap",
+    "item",
+    "icon",
+    "consumable",
+    "shimmering",
+    "cloth",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A shimmering cloth scrap, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_invisibility_cloak_scrap.webp",
+   "w": 192,
+   "h": 165,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 165,
+      "px": 96,
+      "py": 83
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 358,
+   "hueShare": 0.181,
+   "colors": [
+    "#b899b6",
+    "#593636",
+    "#8786a8",
+    "#d8b6b8",
+    "#f5d9b8"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_bandage_roll",
+   "kind": "item",
+   "name": "Bandage Roll",
+   "tags": [
+    "bandage",
+    "roll",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A roll of bandage, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_bandage_roll.webp",
+   "w": 192,
+   "h": 171,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 171,
+      "px": 96,
+      "py": 86
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.968,
+   "colors": [
+    "#f6d8b7",
+    "#cba485",
+    "#ab8468",
+    "#88644a",
+    "#694935"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_candy_coin",
+   "kind": "item",
+   "name": "Candy Coin",
+   "tags": [
+    "candy",
+    "coin",
+    "item",
+    "icon",
+    "currency",
+    "gold",
+    "chocolate",
+    "foil",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A chocolate coin in gold foil, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_candy_coin.webp",
+   "w": 192,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 183,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.934,
+   "colors": [
+    "#96573a",
+    "#683924",
+    "#eaa746",
+    "#c57a27",
+    "#f9c767"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_photo_frame",
+   "kind": "item",
+   "name": "Photo Frame",
+   "tags": [
+    "photo",
+    "frame",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "old",
+    "framed",
+    "picture",
+    "house",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An old framed picture of a house, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_photo_frame.webp",
+   "w": 192,
+   "h": 191,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 191,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.934,
+   "colors": [
+    "#a76738",
+    "#e7b887",
+    "#784628",
+    "#492715",
+    "#b88657"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_cloak_of_shadows",
+   "kind": "item",
+   "name": "Cloak Of Shadows",
+   "tags": [
+    "cloak",
+    "shadows",
+    "item",
+    "icon",
+    "ability",
+    "purple",
+    "dark",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A dark purple cloak, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_cloak_of_shadows.webp",
+   "w": 185,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 327,
+   "hueShare": 0.654,
+   "colors": [
+    "#472638",
+    "#86566a",
+    "#643c56",
+    "#a87485",
+    "#c68a67"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_skill_orb",
+   "kind": "item",
+   "name": "Skill Orb",
+   "tags": [
+    "skill",
+    "orb",
+    "item",
+    "icon",
+    "upgrade",
+    "rainbow",
+    "swirling",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A swirling rainbow orb, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_skill_orb.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.165,
+   "colors": [
+    "#d798c7",
+    "#7867b7",
+    "#693856",
+    "#fdfcf7",
+    "#a777c7"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_10#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:18:00.955Z"
+}

@@ -1,0 +1,67 @@
+{
+ "job": "lab_cap",
+ "group": "biome:lab",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_lab",
+   "kind": "cap",
+   "name": "Lab Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "lab",
+    "science",
+    "clean",
+    "tech",
+    "blue",
+    "white",
+    "panel",
+    "trim"
+   ],
+   "desc": "Top-edge strip for lab terrain: a white panel edge trim with a blue light strip, its bottom edge straight.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "cap/lab/cap_lab.webp",
+   "w": 1024,
+   "h": 81,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 81,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 196,
+   "hueShare": 0.31,
+   "colors": [
+    "#e8d9c8",
+    "#b5a9a9",
+    "#fcf6e7",
+    "#462a16",
+    "#359cd6"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_cap#0",
+    "batch": "biome:lab"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:08.737Z"
+}

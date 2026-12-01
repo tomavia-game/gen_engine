@@ -1,0 +1,529 @@
+{
+ "job": "city_ground",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_city_planter_box",
+   "kind": "prop",
+   "name": "Planter Box",
+   "tags": [
+    "planter",
+    "box",
+    "city",
+    "bush",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "foliage",
+    "wooden",
+    "shrubs"
+   ],
+   "desc": "A wooden planter box with shrubs, a bush prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_planter_box.webp",
+   "w": 290,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 256,
+      "px": 145,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.583,
+   "colors": [
+    "#a86637",
+    "#485726",
+    "#784626",
+    "#697527",
+    "#482813"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_potted_tree",
+   "kind": "prop",
+   "name": "Potted Tree",
+   "tags": [
+    "potted",
+    "tree",
+    "city",
+    "bush",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "foliage",
+    "round",
+    "pot"
+   ],
+   "desc": "A small tree in a big round pot, a bush prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_potted_tree.webp",
+   "w": 273,
+   "h": 348,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 273,
+      "h": 348,
+      "px": 137,
+      "py": 348
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.509,
+   "colors": [
+    "#475729",
+    "#987656",
+    "#979826",
+    "#d8a877",
+    "#452b14"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_flower_cart",
+   "kind": "prop",
+   "name": "Flower Cart",
+   "tags": [
+    "flower",
+    "cart",
+    "city",
+    "bush",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "foliage",
+    "sellers"
+   ],
+   "desc": "A little flower seller's cart, a bush prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_flower_cart.webp",
+   "w": 342,
+   "h": 343,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 342,
+      "h": 343,
+      "px": 171,
+      "py": 343
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.692,
+   "colors": [
+    "#f9d6a8",
+    "#472914",
+    "#895735",
+    "#464a37",
+    "#e47856"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_fire_hydrant",
+   "kind": "prop",
+   "name": "Fire Hydrant",
+   "tags": [
+    "fire",
+    "hydrant",
+    "city",
+    "rock",
+    "urban",
+    "street",
+    "town",
+    "red",
+    "bustling",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A red fire hydrant, a rock prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_fire_hydrant.webp",
+   "w": 224,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 224,
+      "h": 311,
+      "px": 112,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.991,
+   "colors": [
+    "#883529",
+    "#c95539",
+    "#572717",
+    "#e5754b",
+    "#f49967"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_post_box",
+   "kind": "prop",
+   "name": "Post Box",
+   "tags": [
+    "post",
+    "box",
+    "city",
+    "rock",
+    "urban",
+    "street",
+    "town",
+    "red",
+    "bustling",
+    "obstacle",
+    "solid",
+    "round"
+   ],
+   "desc": "A round red post box, a rock prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_post_box.webp",
+   "w": 194,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 194,
+      "h": 316,
+      "px": 97,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.946,
+   "colors": [
+    "#d65a39",
+    "#973929",
+    "#866a59",
+    "#472714",
+    "#574a46"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_trash_can",
+   "kind": "prop",
+   "name": "Trash Can",
+   "tags": [
+    "trash",
+    "can",
+    "city",
+    "rock",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "obstacle",
+    "solid",
+    "metal",
+    "lid"
+   ],
+   "desc": "A metal trash can with a lid, a rock prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_trash_can.webp",
+   "w": 239,
+   "h": 298,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 239,
+      "h": 298,
+      "px": 120,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.616,
+   "colors": [
+    "#877769",
+    "#a89786",
+    "#c8b39b",
+    "#665c55",
+    "#452a16"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_newspaper",
+   "kind": "prop",
+   "name": "Newspaper",
+   "tags": [
+    "newspaper",
+    "city",
+    "small",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "detail",
+    "ground",
+    "folded"
+   ],
+   "desc": "A folded newspaper, a small prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_newspaper.webp",
+   "w": 295,
+   "h": 209,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 209,
+      "px": 148,
+      "py": 209
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.927,
+   "colors": [
+    "#ebd3b9",
+    "#b69b85",
+    "#957c69",
+    "#d6b89a",
+    "#472a16"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_pigeon",
+   "kind": "prop",
+   "name": "Pigeon",
+   "tags": [
+    "pigeon",
+    "city",
+    "small",
+    "urban",
+    "street",
+    "town",
+    "grey",
+    "bustling",
+    "detail",
+    "ground"
+   ],
+   "desc": "A grey city pigeon, a small prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_pigeon.webp",
+   "w": 264,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 275,
+      "px": 132,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.259,
+   "colors": [
+    "#897976",
+    "#b8aaa4",
+    "#665b57",
+    "#452a16",
+    "#4a423c"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_glass_bottles",
+   "kind": "prop",
+   "name": "Glass Bottles",
+   "tags": [
+    "glass",
+    "bottles",
+    "city",
+    "small",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "detail",
+    "ground"
+   ],
+   "desc": "Two glass bottles, a small prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_glass_bottles.webp",
+   "w": 221,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 275,
+      "px": 111,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.518,
+   "colors": [
+    "#778848",
+    "#c86818",
+    "#566b37",
+    "#974915",
+    "#391907"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_ground#0",
+    "batch": "biome:city"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:58:01.641Z"
+}

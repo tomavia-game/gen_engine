@@ -1,0 +1,115 @@
+{
+ "job": "enm_factory_mech",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_factory_mech",
+   "kind": "enemy",
+   "name": "Heavy Mech",
+   "tags": [
+    "heavy",
+    "mech",
+    "enemy",
+    "machine",
+    "brute",
+    "robot",
+    "walker",
+    "monster"
+   ],
+   "desc": "A machine enemy, a heavy mech walker; suits the brute archetype.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_factory_mech.webp",
+   "w": 1940,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 15,
+      "w": 278,
+      "h": 320,
+      "px": 134,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 280,
+      "y": 16,
+      "w": 291,
+      "h": 319,
+      "px": 107,
+      "py": 319
+     },
+     {
+      "x": 573,
+      "y": 14,
+      "w": 285,
+      "h": 321,
+      "px": 175,
+      "py": 321
+     }
+    ],
+    "tell": [
+     {
+      "x": 860,
+      "y": 9,
+      "w": 301,
+      "h": 326,
+      "px": 144,
+      "py": 326
+     }
+    ],
+    "attack": [
+     {
+      "x": 1163,
+      "y": 14,
+      "w": 447,
+      "h": 321,
+      "px": 158,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1612,
+      "y": 0,
+      "w": 328,
+      "h": 335,
+      "px": 156,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.947,
+   "colors": [
+    "#392515",
+    "#573a26",
+    "#785635",
+    "#b7563a",
+    "#9a7445"
+   ],
+   "roles": [
+    "robot",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_factory_mech#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:01.526Z"
+}

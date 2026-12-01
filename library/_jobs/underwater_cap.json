@@ -1,0 +1,67 @@
+{
+ "job": "underwater_cap",
+ "group": "biome:underwater",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_underwater",
+   "kind": "cap",
+   "name": "Underwater Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "underwater",
+    "ocean",
+    "sea",
+    "coral",
+    "grass",
+    "corals",
+    "fringe",
+    "bottom"
+   ],
+   "desc": "Top-edge strip for underwater terrain: sea grass and small corals fringe, its bottom edge straight.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "cap/underwater/cap_underwater.webp",
+   "w": 1024,
+   "h": 86,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 86,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 76,
+   "hueShare": 0.529,
+   "colors": [
+    "#476936",
+    "#678837",
+    "#384619",
+    "#97a839",
+    "#c7c749"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_cap#0",
+    "batch": "biome:underwater"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:52.218Z"
+}

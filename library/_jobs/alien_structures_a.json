@@ -1,0 +1,135 @@
+{
+ "job": "alien_structures_a",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_alien_alien_dome",
+   "kind": "prop",
+   "name": "Alien Dome",
+   "tags": [
+    "alien",
+    "dome",
+    "structure",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "building",
+    "landmark",
+    "large",
+    "ribbed",
+    "organic",
+    "hut"
+   ],
+   "desc": "A ribbed organic dome hut with a round door, a structure prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_alien_dome.webp",
+   "w": 742,
+   "h": 747,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 742,
+      "h": 747,
+      "px": 371,
+      "py": 747
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.53,
+   "colors": [
+    "#985659",
+    "#482717",
+    "#eab797",
+    "#d89779",
+    "#b97568"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_structures_a#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_crashed_saucer",
+   "kind": "prop",
+   "name": "Crashed Saucer",
+   "tags": [
+    "crashed",
+    "saucer",
+    "alien",
+    "structure",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "building",
+    "landmark",
+    "large",
+    "flying",
+    "half"
+   ],
+   "desc": "A small crashed flying saucer half buried, a structure prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_crashed_saucer.webp",
+   "w": 754,
+   "h": 508,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 754,
+      "h": 508,
+      "px": 377,
+      "py": 508
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.546,
+   "colors": [
+    "#774846",
+    "#482717",
+    "#a86758",
+    "#d8b799",
+    "#796667"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_structures_a#0",
+    "batch": "biome:alien"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:01:20.240Z"
+}

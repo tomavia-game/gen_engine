@@ -1,0 +1,66 @@
+{
+ "job": "farm_platform",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_farm",
+   "kind": "texture",
+   "name": "Farm Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "hay",
+    "topped",
+    "wooden",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for farm: a hay-topped wooden platform.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "texture/farm/plat_farm.webp",
+   "w": 1024,
+   "h": 96,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 96,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.74,
+   "colors": [
+    "#b85627",
+    "#571806",
+    "#fcd548",
+    "#772b17",
+    "#f5b817"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_platform#0",
+    "batch": "biome:farm"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:06:00.443Z"
+}

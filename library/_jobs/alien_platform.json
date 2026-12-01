@@ -1,0 +1,66 @@
+{
+ "job": "alien_platform",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_alien",
+   "kind": "texture",
+   "name": "Alien Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "purple",
+    "floating",
+    "rock",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for alien: a floating purple rock platform.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "texture/alien/plat_alien.webp",
+   "w": 1024,
+   "h": 95,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 95,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 298,
+   "hueShare": 0.682,
+   "colors": [
+    "#885686",
+    "#643c6a",
+    "#c689a5",
+    "#48241a",
+    "#663839"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_platform#0",
+    "batch": "biome:alien"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:01:50.926Z"
+}

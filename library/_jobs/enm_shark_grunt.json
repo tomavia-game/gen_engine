@@ -1,0 +1,117 @@
+{
+ "job": "enm_shark_grunt",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_shark_grunt",
+   "kind": "enemy",
+   "name": "Shark Grunt",
+   "tags": [
+    "shark",
+    "grunt",
+    "enemy",
+    "sea",
+    "chaser",
+    "guard",
+    "humanoid",
+    "aquatic",
+    "legs",
+    "trident",
+    "monster"
+   ],
+   "desc": "A sea enemy, a shark on two legs with a trident; suits the chaser, guard archetypes.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_shark_grunt.webp",
+   "w": 1839,
+   "h": 298,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 39,
+      "w": 303,
+      "h": 259,
+      "px": 122,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 305,
+      "y": 40,
+      "w": 300,
+      "h": 258,
+      "px": 98,
+      "py": 258
+     },
+     {
+      "x": 607,
+      "y": 46,
+      "w": 309,
+      "h": 252,
+      "px": 145,
+      "py": 252
+     }
+    ],
+    "tell": [
+     {
+      "x": 918,
+      "y": 0,
+      "w": 252,
+      "h": 298,
+      "px": 138,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 1172,
+      "y": 52,
+      "w": 382,
+      "h": 246,
+      "px": 103,
+      "py": 246
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1556,
+      "y": 49,
+      "w": 283,
+      "h": 249,
+      "px": 98,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.487,
+   "colors": [
+    "#545c68",
+    "#6b7685",
+    "#382716",
+    "#e7cbaa",
+    "#875827"
+   ],
+   "roles": [
+    "humanoid",
+    "aquatic",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_shark_grunt#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:12:59.585Z"
+}

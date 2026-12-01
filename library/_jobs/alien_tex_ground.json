@@ -1,0 +1,70 @@
+{
+ "job": "alien_tex_ground",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_alien_ground",
+   "kind": "texture",
+   "name": "Alien Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "purple",
+    "glowing",
+    "soil",
+    "tiny",
+    "side view",
+    "uncanny"
+   ],
+   "desc": "Seamless ground texture for alien: purple alien soil with tiny glowing specks.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "texture/alien/tex_alien_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 292,
+   "hueShare": 0.973,
+   "colors": [
+    "#6a3c74",
+    "#89528b",
+    "#4a2b59",
+    "#a668a6",
+    "#7777b6"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "alien_tex_ground#0",
+    "batch": "biome:alien"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:01:04.685Z"
+}

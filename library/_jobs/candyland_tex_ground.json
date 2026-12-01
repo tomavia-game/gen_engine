@@ -1,0 +1,71 @@
+{
+ "job": "candyland_tex_ground",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_candyland_ground",
+   "kind": "texture",
+   "name": "Candyland Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "candyland",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "layered",
+    "sponge",
+    "cake",
+    "cream",
+    "side view",
+    "playful"
+   ],
+   "desc": "Seamless ground texture for candyland: layered sponge cake and cream.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "texture/candyland/tex_candyland_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.824,
+   "colors": [
+    "#edd8b8",
+    "#edc987",
+    "#e5aa66",
+    "#c98855",
+    "#e76956"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "candyland_tex_ground#0",
+    "batch": "biome:candyland"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:08.201Z"
+}

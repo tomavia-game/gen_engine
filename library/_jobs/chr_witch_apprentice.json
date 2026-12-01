@@ -1,0 +1,117 @@
+{
+ "job": "chr_witch_apprentice",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_witch_apprentice",
+   "kind": "character",
+   "name": "Witch Apprentice",
+   "tags": [
+    "witch",
+    "apprentice",
+    "hero",
+    "player",
+    "magic",
+    "spooky",
+    "humanoid",
+    "caster",
+    "green",
+    "black",
+    "girl",
+    "hair",
+    "crooked",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a girl witch apprentice with green hair, a crooked black hat and a broom.",
+   "biomes": [],
+   "file": "character/chr_witch_apprentice.webp",
+   "w": 1569,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 229,
+      "h": 320,
+      "px": 119,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 231,
+      "y": 6,
+      "w": 227,
+      "h": 314,
+      "px": 127,
+      "py": 314
+     },
+     {
+      "x": 460,
+      "y": 9,
+      "w": 225,
+      "h": 311,
+      "px": 126,
+      "py": 311
+     }
+    ],
+    "jump": [
+     {
+      "x": 687,
+      "y": 34,
+      "w": 234,
+      "h": 286,
+      "px": 92,
+      "py": 286
+     }
+    ],
+    "attack": [
+     {
+      "x": 923,
+      "y": 41,
+      "w": 370,
+      "h": 279,
+      "px": 97,
+      "py": 279
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1295,
+      "y": 26,
+      "w": 274,
+      "h": 294,
+      "px": 164,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.844,
+   "colors": [
+    "#462916",
+    "#66473a",
+    "#f8ca98",
+    "#964a35",
+    "#978848"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_witch_apprentice#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:06:07.400Z"
+}

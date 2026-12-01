@@ -1,0 +1,353 @@
+{
+ "job": "city_interior",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_city_shop_window",
+   "kind": "prop",
+   "name": "Shop Window",
+   "tags": [
+    "shop",
+    "window",
+    "city",
+    "wall",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "wall decoration",
+    "interior",
+    "goods",
+    "display"
+   ],
+   "desc": "A shop window with goods on display, a wall prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_shop_window.webp",
+   "w": 478,
+   "h": 488,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 478,
+      "h": 488,
+      "px": 239,
+      "py": 488
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.799,
+   "colors": [
+    "#563928",
+    "#8a835a",
+    "#785537",
+    "#d76948",
+    "#e6b68a"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_interior#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_poster_wall",
+   "kind": "prop",
+   "name": "Poster Wall",
+   "tags": [
+    "poster",
+    "wall",
+    "city",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "wall decoration",
+    "interior",
+    "torn",
+    "posters",
+    "brick"
+   ],
+   "desc": "Torn posters on a brick wall panel, a wall prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_poster_wall.webp",
+   "w": 432,
+   "h": 459,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 432,
+      "h": 459,
+      "px": 216,
+      "py": 459
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.976,
+   "colors": [
+    "#985838",
+    "#c57746",
+    "#e8c599",
+    "#aa8764",
+    "#673b26"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_interior#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_cafe_table",
+   "kind": "prop",
+   "name": "Cafe Table",
+   "tags": [
+    "cafe",
+    "table",
+    "city",
+    "furniture",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "interior",
+    "round",
+    "chairs"
+   ],
+   "desc": "A round cafe table with two chairs, a furniture prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_cafe_table.webp",
+   "w": 494,
+   "h": 391,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 494,
+      "h": 391,
+      "px": 247,
+      "py": 391
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.951,
+   "colors": [
+    "#553b27",
+    "#77563a",
+    "#351c0b",
+    "#f6d5a9",
+    "#da9646"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_interior#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_park_bench",
+   "kind": "prop",
+   "name": "Park Bench",
+   "tags": [
+    "park",
+    "bench",
+    "city",
+    "furniture",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "interior",
+    "iron",
+    "wood"
+   ],
+   "desc": "An iron and wood park bench, a furniture prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_park_bench.webp",
+   "w": 512,
+   "h": 391,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 391,
+      "px": 256,
+      "py": 391
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.994,
+   "colors": [
+    "#c57a39",
+    "#5a4536",
+    "#3a2416",
+    "#995827",
+    "#eaa557"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_interior#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_street_fountain",
+   "kind": "prop",
+   "name": "Street Fountain",
+   "tags": [
+    "street",
+    "fountain",
+    "city",
+    "water",
+    "urban",
+    "town",
+    "bustling",
+    "shore",
+    "iron",
+    "drinking"
+   ],
+   "desc": "A small iron drinking fountain, a water prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_street_fountain.webp",
+   "w": 231,
+   "h": 456,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 231,
+      "h": 456,
+      "px": 116,
+      "py": 456
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 45,
+   "hueShare": 0.813,
+   "colors": [
+    "#494738",
+    "#69654a",
+    "#968a65",
+    "#382818",
+    "#b7a57a"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_interior#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_rain_puddle",
+   "kind": "prop",
+   "name": "Rain Puddle",
+   "tags": [
+    "rain",
+    "puddle",
+    "city",
+    "water",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "shore",
+    "ripples"
+   ],
+   "desc": "A puddle with ripples, a water prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_rain_puddle.webp",
+   "w": 512,
+   "h": 257,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 257,
+      "px": 256,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.115,
+   "colors": [
+    "#798898",
+    "#686769",
+    "#a7a7a7",
+    "#d7b899",
+    "#4b4747"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_interior#0",
+    "batch": "biome:city"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:58:00.351Z"
+}

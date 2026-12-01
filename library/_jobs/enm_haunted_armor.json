@@ -1,0 +1,125 @@
+{
+ "job": "enm_haunted_armor",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_haunted_armor",
+   "kind": "enemy",
+   "name": "Haunted Armor",
+   "tags": [
+    "haunted",
+    "armor",
+    "enemy",
+    "shadow",
+    "guard",
+    "brute",
+    "construct",
+    "empty",
+    "suit",
+    "armour",
+    "ghostly",
+    "glow",
+    "monster"
+   ],
+   "desc": "A shadow enemy, an empty suit of armour with a ghostly glow; suits the guard, brute archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_haunted_armor.webp",
+   "w": 1893,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 258,
+      "h": 320,
+      "px": 150,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 260,
+      "y": 1,
+      "w": 306,
+      "h": 319,
+      "px": 176,
+      "py": 319
+     },
+     {
+      "x": 568,
+      "y": 13,
+      "w": 296,
+      "h": 307,
+      "px": 178,
+      "py": 307
+     }
+    ],
+    "tell": [
+     {
+      "x": 866,
+      "y": 19,
+      "w": 288,
+      "h": 301,
+      "px": 148,
+      "py": 301
+     }
+    ],
+    "attack": [
+     {
+      "x": 1156,
+      "y": 29,
+      "w": 428,
+      "h": 291,
+      "px": 150,
+      "py": 291
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1586,
+      "y": 12,
+      "w": 307,
+      "h": 308,
+      "px": 173,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 4,
+   "hueShare": 0.6,
+   "colors": [
+    "#98454a",
+    "#775758",
+    "#462927",
+    "#997676",
+    "#9a57b6"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "construct",
+    "guard",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_haunted_armor#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:15:02.218Z"
+}

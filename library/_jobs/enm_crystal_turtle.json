@@ -1,0 +1,116 @@
+{
+ "job": "enm_crystal_turtle",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_crystal_turtle",
+   "kind": "enemy",
+   "name": "Crystal Turtle",
+   "tags": [
+    "crystal",
+    "turtle",
+    "enemy",
+    "cave",
+    "shielded",
+    "walker",
+    "quadruped",
+    "shell",
+    "monster"
+   ],
+   "desc": "A cave enemy, a turtle with a crystal shell; suits the shielded, walker archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_crystal_turtle.webp",
+   "w": 1728,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 272,
+      "h": 259,
+      "px": 117,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 274,
+      "y": 2,
+      "w": 272,
+      "h": 260,
+      "px": 101,
+      "py": 260
+     },
+     {
+      "x": 548,
+      "y": 0,
+      "w": 271,
+      "h": 262,
+      "px": 133,
+      "py": 262
+     }
+    ],
+    "tell": [
+     {
+      "x": 821,
+      "y": 24,
+      "w": 275,
+      "h": 238,
+      "px": 131,
+      "py": 238
+     }
+    ],
+    "attack": [
+     {
+      "x": 1098,
+      "y": 12,
+      "w": 338,
+      "h": 250,
+      "px": 118,
+      "py": 250
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1438,
+      "y": 5,
+      "w": 290,
+      "h": 257,
+      "px": 120,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 34,
+   "hueShare": 0.517,
+   "colors": [
+    "#3a2415",
+    "#988953",
+    "#dbb686",
+    "#77548a",
+    "#a777aa"
+   ],
+   "roles": [
+    "quadruped",
+    "shielded",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_crystal_turtle#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:10:20.016Z"
+}

@@ -1,0 +1,136 @@
+{
+ "job": "sewer_structures_b",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sewer_great_outlet",
+   "kind": "prop",
+   "name": "Great Outlet",
+   "tags": [
+    "great",
+    "outlet",
+    "sewer",
+    "structure",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "building",
+    "landmark",
+    "large",
+    "huge",
+    "round",
+    "pipe"
+   ],
+   "desc": "A huge round outlet pipe in brickwork, a structure prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_great_outlet.webp",
+   "w": 652,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 652,
+      "h": 768,
+      "px": 326,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.619,
+   "colors": [
+    "#282815",
+    "#67361a",
+    "#b75829",
+    "#977857",
+    "#775738"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_structures_b#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_maintenance_hut",
+   "kind": "prop",
+   "name": "Maintenance Hut",
+   "tags": [
+    "maintenance",
+    "hut",
+    "sewer",
+    "structure",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "building",
+    "landmark",
+    "large",
+    "corrugated",
+    "metal"
+   ],
+   "desc": "A small corrugated metal maintenance hut, a structure prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_maintenance_hut.webp",
+   "w": 638,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 638,
+      "h": 768,
+      "px": 319,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.731,
+   "colors": [
+    "#876748",
+    "#271608",
+    "#473826",
+    "#697566",
+    "#585947"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_structures_b#0",
+    "batch": "biome:sewer"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:58:55.681Z"
+}

@@ -1,0 +1,113 @@
+{
+ "job": "enm_cookie_golem",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cookie_golem",
+   "kind": "enemy",
+   "name": "Cookie Golem",
+   "tags": [
+    "cookie",
+    "golem",
+    "enemy",
+    "sweet",
+    "brute",
+    "shielded",
+    "construct",
+    "cookies",
+    "monster"
+   ],
+   "desc": "A sweet enemy, a golem of cookies; suits the brute, shielded archetypes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "enemy/enm_cookie_golem.webp",
+   "w": 1963,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 291,
+      "h": 320,
+      "px": 146,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 293,
+      "y": 14,
+      "w": 327,
+      "h": 318,
+      "px": 155,
+      "py": 318
+     },
+     {
+      "x": 622,
+      "y": 20,
+      "w": 333,
+      "h": 312,
+      "px": 178,
+      "py": 312
+     }
+    ],
+    "tell": [
+     {
+      "x": 957,
+      "y": 20,
+      "w": 311,
+      "h": 312,
+      "px": 138,
+      "py": 312
+     }
+    ],
+    "attack": [
+     {
+      "x": 1270,
+      "y": 27,
+      "w": 379,
+      "h": 305,
+      "px": 125,
+      "py": 305
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1651,
+      "y": 0,
+      "w": 312,
+      "h": 332,
+      "px": 138,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.983,
+   "colors": [
+    "#e9a856",
+    "#995527",
+    "#68341a",
+    "#451c09",
+    "#d5893b"
+   ],
+   "roles": [
+    "construct",
+    "brute",
+    "shielded"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cookie_golem#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:59.731Z"
+}

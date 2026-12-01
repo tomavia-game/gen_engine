@@ -1,0 +1,102 @@
+{
+ "job": "bos_candy_king",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_candy_king",
+   "kind": "boss",
+   "name": "Candy King",
+   "tags": [
+    "candy",
+    "king",
+    "boss",
+    "sweet",
+    "blob",
+    "royal",
+    "slam",
+    "fan",
+    "summon",
+    "giant",
+    "gummy",
+    "lollipop",
+    "monster"
+   ],
+   "desc": "A sweet boss, a giant gummy king with a lollipop scepter; suits slam, fan, summon attack patterns.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "boss/bos_candy_king.webp",
+   "w": 2033,
+   "h": 962,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 597,
+      "h": 474,
+      "px": 283,
+      "py": 474
+     }
+    ],
+    "tell": [
+     {
+      "x": 599,
+      "y": 0,
+      "w": 588,
+      "h": 491,
+      "px": 329,
+      "py": 491
+     }
+    ],
+    "attack": [
+     {
+      "x": 1189,
+      "y": 43,
+      "w": 844,
+      "h": 448,
+      "px": 305,
+      "py": 448
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 493,
+      "w": 571,
+      "h": 469,
+      "px": 243,
+      "py": 469
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 10,
+   "hueShare": 0.716,
+   "colors": [
+    "#d95548",
+    "#b83936",
+    "#fcd7a8",
+    "#f5bb85",
+    "#773726"
+   ],
+   "roles": [
+    "boss",
+    "blob",
+    "royal",
+    "slam",
+    "fan",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_candy_king#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:16:38.507Z"
+}

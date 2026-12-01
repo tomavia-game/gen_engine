@@ -1,0 +1,134 @@
+{
+ "job": "farm_structures_b",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_farm_chicken_coop",
+   "kind": "prop",
+   "name": "Chicken Coop",
+   "tags": [
+    "chicken",
+    "coop",
+    "farm",
+    "structure",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "building",
+    "landmark",
+    "large",
+    "wooden"
+   ],
+   "desc": "A small wooden chicken coop, a structure prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_chicken_coop.webp",
+   "w": 667,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 667,
+      "h": 768,
+      "px": 334,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.986,
+   "colors": [
+    "#d6663b",
+    "#472816",
+    "#ecc599",
+    "#a7482a",
+    "#f8a768"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_structures_b#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_farmhouse",
+   "kind": "prop",
+   "name": "Farmhouse",
+   "tags": [
+    "farmhouse",
+    "farm",
+    "structure",
+    "rural",
+    "fields",
+    "harvest",
+    "white",
+    "friendly",
+    "building",
+    "landmark",
+    "large",
+    "cosy",
+    "porch"
+   ],
+   "desc": "A cosy white farmhouse with a porch, a structure prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_farmhouse.webp",
+   "w": 703,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 703,
+      "h": 768,
+      "px": 352,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.858,
+   "colors": [
+    "#f6dab7",
+    "#b58a68",
+    "#c85938",
+    "#e77647",
+    "#a7462c"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_structures_b#0",
+    "batch": "biome:farm"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:05:57.789Z"
+}

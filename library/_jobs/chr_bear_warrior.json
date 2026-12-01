@@ -1,0 +1,124 @@
+{
+ "job": "chr_bear_warrior",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_bear_warrior",
+   "kind": "character",
+   "name": "Bear Warrior",
+   "tags": [
+    "bear",
+    "warrior",
+    "hero",
+    "player",
+    "animal",
+    "forest",
+    "strong",
+    "humanoid",
+    "melee",
+    "brown",
+    "leather",
+    "armour",
+    "club",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a brown bear warrior with leather armour and a big club.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "character/chr_bear_warrior.webp",
+   "w": 1924,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 320,
+      "px": 129,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 291,
+      "y": 2,
+      "w": 288,
+      "h": 318,
+      "px": 123,
+      "py": 318
+     },
+     {
+      "x": 581,
+      "y": 2,
+      "w": 284,
+      "h": 318,
+      "px": 127,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 867,
+      "y": 34,
+      "w": 313,
+      "h": 286,
+      "px": 137,
+      "py": 286
+     }
+    ],
+    "attack": [
+     {
+      "x": 1182,
+      "y": 18,
+      "w": 402,
+      "h": 302,
+      "px": 112,
+      "py": 302
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1586,
+      "y": 19,
+      "w": 338,
+      "h": 301,
+      "px": 173,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.985,
+   "colors": [
+    "#a86838",
+    "#77492a",
+    "#3a2313",
+    "#ebba87",
+    "#d99759"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_bear_warrior#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:06:23.501Z"
+}

@@ -1,0 +1,530 @@
+{
+ "job": "city_clutter",
+ "group": "biome:city",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_city_gas_lamp",
+   "kind": "prop",
+   "name": "Gas Lamp",
+   "tags": [
+    "gas",
+    "lamp",
+    "city",
+    "light",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "glowing",
+    "old"
+   ],
+   "desc": "An old gas street lamp, a light prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_gas_lamp.webp",
+   "w": 108,
+   "h": 344,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 108,
+      "h": 344,
+      "px": 54,
+      "py": 344
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.865,
+   "colors": [
+    "#472817",
+    "#786758",
+    "#554b46",
+    "#a78768",
+    "#fbdaa5"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe0a0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_shop_lantern",
+   "kind": "prop",
+   "name": "Shop Lantern",
+   "tags": [
+    "shop",
+    "lantern",
+    "city",
+    "light",
+    "urban",
+    "street",
+    "town",
+    "brass",
+    "bustling",
+    "glowing",
+    "bracket"
+   ],
+   "desc": "A brass shop lantern on a bracket post, a light prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_shop_lantern.webp",
+   "w": 218,
+   "h": 344,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 344,
+      "px": 109,
+      "py": 344
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.829,
+   "colors": [
+    "#361a09",
+    "#484739",
+    "#776848",
+    "#898665",
+    "#673a16"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe0a0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_neon_arrow",
+   "kind": "prop",
+   "name": "Neon Arrow",
+   "tags": [
+    "neon",
+    "arrow",
+    "city",
+    "light",
+    "urban",
+    "street",
+    "town",
+    "pink",
+    "glowing",
+    "bustling"
+   ],
+   "desc": "A glowing pink neon arrow sign, a light prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_neon_arrow.webp",
+   "w": 326,
+   "h": 205,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 326,
+      "h": 205,
+      "px": 163,
+      "py": 205
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 353,
+   "hueShare": 0.77,
+   "colors": [
+    "#b85566",
+    "#884846",
+    "#fef6fc",
+    "#461915",
+    "#fda8d5"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff70c0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_stacked_crates",
+   "kind": "prop",
+   "name": "Stacked Crates",
+   "tags": [
+    "stacked",
+    "crates",
+    "city",
+    "container",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "breakable",
+    "wooden"
+   ],
+   "desc": "Two stacked wooden crates, a container prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_stacked_crates.webp",
+   "w": 250,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 250,
+      "h": 289,
+      "px": 125,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.995,
+   "colors": [
+    "#b97748",
+    "#774729",
+    "#482817",
+    "#d79965",
+    "#88624a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_trash_bin",
+   "kind": "prop",
+   "name": "Trash Bin",
+   "tags": [
+    "trash",
+    "bin",
+    "city",
+    "container",
+    "urban",
+    "street",
+    "town",
+    "green",
+    "bustling",
+    "breakable"
+   ],
+   "desc": "A big green trash bin, a container prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_trash_bin.webp",
+   "w": 232,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 302,
+      "px": 116,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 57,
+   "hueShare": 0.66,
+   "colors": [
+    "#868657",
+    "#666a49",
+    "#464a39",
+    "#29170a",
+    "#a8a776"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_cardboard_boxes",
+   "kind": "prop",
+   "name": "Cardboard Boxes",
+   "tags": [
+    "cardboard",
+    "boxes",
+    "city",
+    "container",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "breakable",
+    "pile"
+   ],
+   "desc": "A pile of cardboard boxes, a container prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_cardboard_boxes.webp",
+   "w": 323,
+   "h": 267,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 323,
+      "h": 267,
+      "px": 162,
+      "py": 267
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.986,
+   "colors": [
+    "#c98857",
+    "#86593b",
+    "#eab785",
+    "#361a0b",
+    "#f8d4a8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_street_sign",
+   "kind": "prop",
+   "name": "Street Sign",
+   "tags": [
+    "street",
+    "sign",
+    "city",
+    "urban",
+    "town",
+    "bustling",
+    "marker",
+    "corner",
+    "signpost",
+    "blank"
+   ],
+   "desc": "A street corner signpost with blank plates, a sign prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_street_sign.webp",
+   "w": 273,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 273,
+      "h": 310,
+      "px": 137,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.835,
+   "colors": [
+    "#e9c698",
+    "#575747",
+    "#867858",
+    "#361a0a",
+    "#b89769"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_bus_stop",
+   "kind": "prop",
+   "name": "Bus Stop",
+   "tags": [
+    "bus",
+    "stop",
+    "city",
+    "sign",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "marker",
+    "bench"
+   ],
+   "desc": "A bus stop sign with a bench, a sign prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_bus_stop.webp",
+   "w": 337,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 337,
+      "h": 288,
+      "px": 169,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.546,
+   "colors": [
+    "#b8baa5",
+    "#483529",
+    "#959c97",
+    "#ba7745",
+    "#361b0b"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_city_string_lights",
+   "kind": "prop",
+   "name": "String Lights",
+   "tags": [
+    "string",
+    "lights",
+    "city",
+    "hanging",
+    "urban",
+    "street",
+    "town",
+    "bustling",
+    "ceiling",
+    "warm",
+    "light"
+   ],
+   "desc": "A string of warm hanging light bulbs, a hanging prop for city scenes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "prop/city/prop_city_string_lights.webp",
+   "w": 336,
+   "h": 154,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 154,
+      "px": 168,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.913,
+   "colors": [
+    "#fcc866",
+    "#f7e7c6",
+    "#482815",
+    "#875937",
+    "#fde797"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_clutter#0",
+    "batch": "biome:city"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:58:02.066Z"
+}

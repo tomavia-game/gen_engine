@@ -1,0 +1,120 @@
+{
+ "job": "enm_flower_turret",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_flower_turret",
+   "kind": "enemy",
+   "name": "Snap Flower",
+   "tags": [
+    "snap",
+    "flower",
+    "enemy",
+    "forest",
+    "turret",
+    "ambusher",
+    "plant",
+    "rooted",
+    "carnivorous",
+    "spits",
+    "seeds",
+    "monster"
+   ],
+   "desc": "A forest enemy, a rooted carnivorous flower that spits seeds; suits the turret, ambusher archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_flower_turret.webp",
+   "w": 1482,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 212,
+      "h": 259,
+      "px": 100,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 214,
+      "y": 10,
+      "w": 234,
+      "h": 254,
+      "px": 96,
+      "py": 254
+     },
+     {
+      "x": 450,
+      "y": 4,
+      "w": 244,
+      "h": 260,
+      "px": 123,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 696,
+      "y": 0,
+      "w": 215,
+      "h": 264,
+      "px": 101,
+      "py": 264
+     }
+    ],
+    "attack": [
+     {
+      "x": 913,
+      "y": 11,
+      "w": 343,
+      "h": 253,
+      "px": 95,
+      "py": 253
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1258,
+      "y": 21,
+      "w": 224,
+      "h": 243,
+      "px": 94,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.716,
+   "colors": [
+    "#d9653c",
+    "#371a0b",
+    "#a8442c",
+    "#766927",
+    "#988833"
+   ],
+   "roles": [
+    "plant",
+    "turret",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_flower_turret#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:10:06.685Z"
+}

@@ -1,0 +1,115 @@
+{
+ "job": "enm_cannon_turret",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cannon_turret",
+   "kind": "enemy",
+   "name": "Castle Cannon",
+   "tags": [
+    "castle",
+    "cannon",
+    "enemy",
+    "turret",
+    "lobber",
+    "construct",
+    "monster",
+    "storybook"
+   ],
+   "desc": "A castle enemy, a castle cannon; suits the turret, lobber archetypes.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_cannon_turret.webp",
+   "w": 1409,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 259,
+      "px": 82,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 211,
+      "y": 1,
+      "w": 220,
+      "h": 258,
+      "px": 82,
+      "py": 258
+     },
+     {
+      "x": 433,
+      "y": 1,
+      "w": 217,
+      "h": 258,
+      "px": 103,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 652,
+      "y": 9,
+      "w": 231,
+      "h": 250,
+      "px": 122,
+      "py": 250
+     }
+    ],
+    "attack": [
+     {
+      "x": 885,
+      "y": 9,
+      "w": 286,
+      "h": 250,
+      "px": 102,
+      "py": 250
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1173,
+      "y": 11,
+      "w": 236,
+      "h": 248,
+      "px": 126,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.985,
+   "colors": [
+    "#472615",
+    "#d6a47b",
+    "#a73b29",
+    "#885a45",
+    "#563c34"
+   ],
+   "roles": [
+    "construct",
+    "turret",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cannon_turret#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:16:01.836Z"
+}

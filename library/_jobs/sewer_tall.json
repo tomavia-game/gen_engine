@@ -1,0 +1,253 @@
+{
+ "job": "sewer_tall",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sewer_drain_pipe",
+   "kind": "prop",
+   "name": "Drain Pipe",
+   "tags": [
+    "drain",
+    "pipe",
+    "sewer",
+    "tall",
+    "pipes",
+    "slime",
+    "underground",
+    "red",
+    "grimy",
+    "scenery",
+    "rusty",
+    "vertical"
+   ],
+   "desc": "A tall rusty vertical pipe with a red valve wheel and gauges, a tall prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_drain_pipe.webp",
+   "w": 154,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 154,
+      "h": 512,
+      "px": 77,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.982,
+   "colors": [
+    "#482917",
+    "#774628",
+    "#a75a27",
+    "#886747",
+    "#d95629"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_tall#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_slimy_column",
+   "kind": "prop",
+   "name": "Slimy Column",
+   "tags": [
+    "slimy",
+    "column",
+    "sewer",
+    "tall",
+    "pipes",
+    "slime",
+    "underground",
+    "green",
+    "grimy",
+    "scenery",
+    "thick",
+    "brick",
+    "streaked"
+   ],
+   "desc": "A thick brick column streaked with green slime, a tall prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_slimy_column.webp",
+   "w": 178,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 178,
+      "h": 512,
+      "px": 89,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.872,
+   "colors": [
+    "#673a25",
+    "#974928",
+    "#b86638",
+    "#391707",
+    "#786618"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_tall#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_shaft_ladder",
+   "kind": "prop",
+   "name": "Shaft Ladder",
+   "tags": [
+    "shaft",
+    "ladder",
+    "sewer",
+    "tall",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "scenery",
+    "iron",
+    "rising",
+    "out"
+   ],
+   "desc": "An iron ladder rising out of a round manhole collar, a tall prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_shaft_ladder.webp",
+   "w": 204,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 512,
+      "px": 102,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.973,
+   "colors": [
+    "#391607",
+    "#673a25",
+    "#975936",
+    "#b87748",
+    "#c99568"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_tall#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_dripping_pipes",
+   "kind": "prop",
+   "name": "Dripping Pipes",
+   "tags": [
+    "dripping",
+    "pipes",
+    "sewer",
+    "hanging",
+    "slime",
+    "underground",
+    "green",
+    "grimy",
+    "ceiling",
+    "bent",
+    "overhead",
+    "pipe"
+   ],
+   "desc": "A bent overhead pipe dripping green slime, a hanging prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_dripping_pipes.webp",
+   "w": 279,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 279,
+      "h": 512,
+      "px": 140,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.815,
+   "colors": [
+    "#391806",
+    "#774727",
+    "#a76738",
+    "#877858",
+    "#473926"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_tall#0",
+    "batch": "biome:sewer"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:58:07.839Z"
+}

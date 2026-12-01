@@ -1,0 +1,123 @@
+{
+ "job": "enm_flame_skull",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_flame_skull",
+   "kind": "enemy",
+   "name": "Flame Skull",
+   "tags": [
+    "flame",
+    "skull",
+    "enemy",
+    "undead",
+    "flyer",
+    "shooter",
+    "flying",
+    "green",
+    "floating",
+    "wreathed",
+    "monster"
+   ],
+   "desc": "A undead enemy, a floating skull wreathed in green flame; suits the flyer, shooter archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_flame_skull.webp",
+   "w": 1827,
+   "h": 265,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 289,
+      "h": 259,
+      "px": 157,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 291,
+      "y": 82,
+      "w": 353,
+      "h": 183,
+      "px": 194,
+      "py": 183
+     },
+     {
+      "x": 646,
+      "y": 30,
+      "w": 258,
+      "h": 235,
+      "px": 147,
+      "py": 235
+     }
+    ],
+    "tell": [
+     {
+      "x": 906,
+      "y": 6,
+      "w": 274,
+      "h": 259,
+      "px": 167,
+      "py": 259
+     }
+    ],
+    "attack": [
+     {
+      "x": 1182,
+      "y": 0,
+      "w": 323,
+      "h": 265,
+      "px": 206,
+      "py": 265
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1507,
+      "y": 37,
+      "w": 320,
+      "h": 228,
+      "px": 179,
+      "py": 228
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.386,
+   "colors": [
+    "#774649",
+    "#447a46",
+    "#ebd4a9",
+    "#392615",
+    "#986757"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "undead",
+    "flying",
+    "flyer",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_flame_skull#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:11:00.855Z"
+}

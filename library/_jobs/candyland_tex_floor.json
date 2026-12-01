@@ -1,0 +1,70 @@
+{
+ "job": "candyland_tex_floor",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_candyland_floor",
+   "kind": "texture",
+   "name": "Candyland Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "candyland",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "soft",
+    "frosting",
+    "sprinkles",
+    "top view",
+    "playful"
+   ],
+   "desc": "Seamless floor texture for candyland: soft pastel frosting with sprinkles.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "texture/candyland/tex_candyland_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 353,
+   "hueShare": 0.811,
+   "colors": [
+    "#fdc5ca",
+    "#f7a6aa",
+    "#fad787",
+    "#fce7e3",
+    "#d8b9d5"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "candyland_tex_floor#0",
+    "batch": "biome:candyland"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:18.814Z"
+}

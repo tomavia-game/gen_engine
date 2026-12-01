@@ -1,0 +1,102 @@
+{
+ "job": "bos_void_eye",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_void_eye",
+   "kind": "boss",
+   "name": "Void Eye",
+   "tags": [
+    "void",
+    "eye",
+    "boss",
+    "alien",
+    "flying",
+    "giant",
+    "laser sweep",
+    "ring",
+    "summon",
+    "floating",
+    "tentacles",
+    "monster"
+   ],
+   "desc": "A alien boss, a giant floating eye with tentacles; suits laser_sweep, ring, summon attack patterns.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "boss/bos_void_eye.webp",
+   "w": 1470,
+   "h": 935,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 552,
+      "h": 462,
+      "px": 262,
+      "py": 462
+     }
+    ],
+    "tell": [
+     {
+      "x": 554,
+      "y": 0,
+      "w": 645,
+      "h": 462,
+      "px": 230,
+      "py": 462
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 482,
+      "w": 860,
+      "h": 453,
+      "px": 237,
+      "py": 453
+     }
+    ],
+    "hurt": [
+     {
+      "x": 862,
+      "y": 464,
+      "w": 608,
+      "h": 471,
+      "px": 312,
+      "py": 471
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 346,
+   "hueShare": 0.455,
+   "colors": [
+    "#563749",
+    "#a85766",
+    "#774866",
+    "#b9744a",
+    "#f8d6b9"
+   ],
+   "roles": [
+    "boss",
+    "flying",
+    "giant",
+    "laser_sweep",
+    "ring",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_void_eye#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:17:19.540Z"
+}

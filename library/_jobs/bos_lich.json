@@ -1,0 +1,105 @@
+{
+ "job": "bos_lich",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_lich",
+   "kind": "boss",
+   "name": "Lich Lord",
+   "tags": [
+    "lich",
+    "lord",
+    "boss",
+    "undead",
+    "caster",
+    "ring",
+    "summon",
+    "teleport strike",
+    "purple",
+    "skeletal",
+    "robes",
+    "giant",
+    "monster"
+   ],
+   "desc": "A undead boss, a skeletal lich in purple robes with a staff; suits ring, summon, teleport_strike attack patterns.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "boss/bos_lich.webp",
+   "w": 1483,
+   "h": 978,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 558,
+      "h": 477,
+      "px": 263,
+      "py": 477
+     }
+    ],
+    "tell": [
+     {
+      "x": 560,
+      "y": 0,
+      "w": 673,
+      "h": 495,
+      "px": 344,
+      "py": 495
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 564,
+      "w": 884,
+      "h": 414,
+      "px": 323,
+      "py": 414
+     }
+    ],
+    "hurt": [
+     {
+      "x": 886,
+      "y": 497,
+      "w": 597,
+      "h": 481,
+      "px": 290,
+      "py": 481
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 345,
+   "hueShare": 0.625,
+   "colors": [
+    "#472b35",
+    "#764958",
+    "#a85866",
+    "#e9c7a7",
+    "#d6a889"
+   ],
+   "roles": [
+    "boss",
+    "undead",
+    "caster",
+    "ring",
+    "summon",
+    "teleport_strike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_lich#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:16:12.797Z"
+}

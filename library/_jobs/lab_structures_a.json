@@ -1,0 +1,133 @@
+{
+ "job": "lab_structures_a",
+ "group": "biome:lab",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_lab_particle_machine",
+   "kind": "prop",
+   "name": "Particle Machine",
+   "tags": [
+    "particle",
+    "machine",
+    "lab",
+    "structure",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "building",
+    "landmark",
+    "large",
+    "ring"
+   ],
+   "desc": "A big ring-shaped machine, a structure prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_particle_machine.webp",
+   "w": 689,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 689,
+      "h": 768,
+      "px": 345,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.585,
+   "colors": [
+    "#c9a886",
+    "#382618",
+    "#e5caa5",
+    "#686667",
+    "#464b57"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_structures_a#0",
+    "batch": "biome:lab"
+   }
+  },
+  {
+   "id": "prop_lab_containment_pod",
+   "kind": "prop",
+   "name": "Containment Pod",
+   "tags": [
+    "containment",
+    "pod",
+    "lab",
+    "structure",
+    "science",
+    "clean",
+    "tech",
+    "sterile",
+    "building",
+    "landmark",
+    "large",
+    "glass"
+   ],
+   "desc": "A glass containment pod, a structure prop for lab scenes.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "prop/lab/prop_lab_containment_pod.webp",
+   "w": 475,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 475,
+      "h": 768,
+      "px": 238,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.37,
+   "colors": [
+    "#57a899",
+    "#97c9a6",
+    "#382618",
+    "#dbbb95",
+    "#676768"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_structures_a#0",
+    "batch": "biome:lab"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:17.527Z"
+}

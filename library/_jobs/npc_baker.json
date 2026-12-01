@@ -1,0 +1,119 @@
+{
+ "job": "npc_baker",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_baker",
+   "kind": "character",
+   "name": "Baker",
+   "tags": [
+    "baker",
+    "npc",
+    "villager",
+    "village",
+    "food",
+    "shop",
+    "humanoid",
+    "merchant",
+    "flour",
+    "apron",
+    "holding",
+    "loaf",
+    "bread",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a baker with flour on his apron holding a loaf of bread.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_baker.webp",
+   "w": 1252,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 179,
+      "h": 320,
+      "px": 102,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 181,
+      "y": 6,
+      "w": 191,
+      "h": 315,
+      "px": 104,
+      "py": 315
+     },
+     {
+      "x": 374,
+      "y": 6,
+      "w": 197,
+      "h": 315,
+      "px": 104,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 573,
+      "y": 26,
+      "w": 207,
+      "h": 295,
+      "px": 107,
+      "py": 295
+     }
+    ],
+    "cast": [
+     {
+      "x": 782,
+      "y": 0,
+      "w": 219,
+      "h": 321,
+      "px": 104,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1003,
+      "y": 8,
+      "w": 249,
+      "h": 313,
+      "px": 174,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.988,
+   "colors": [
+    "#f5d5a9",
+    "#381a0a",
+    "#f9bc85",
+    "#67361b",
+    "#96562b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_baker#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:07:57.737Z"
+}

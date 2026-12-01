@@ -1,0 +1,135 @@
+{
+ "job": "crypt_structures_b",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crypt_ossuary_arch",
+   "kind": "prop",
+   "name": "Ossuary Arch",
+   "tags": [
+    "ossuary",
+    "arch",
+    "crypt",
+    "structure",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "building",
+    "landmark",
+    "large",
+    "built",
+    "bones",
+    "skulls"
+   ],
+   "desc": "An arch built from bones and skulls, a structure prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_ossuary_arch.webp",
+   "w": 594,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 594,
+      "h": 768,
+      "px": 297,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.999,
+   "colors": [
+    "#492814",
+    "#976a47",
+    "#b88558",
+    "#f6c987",
+    "#e6aa66"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_structures_b#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_tomb_shrine",
+   "kind": "prop",
+   "name": "Tomb Shrine",
+   "tags": [
+    "tomb",
+    "shrine",
+    "crypt",
+    "structure",
+    "undead",
+    "spooky",
+    "eerie",
+    "building",
+    "landmark",
+    "large",
+    "stone",
+    "candles"
+   ],
+   "desc": "A stone tomb shrine with candles, a structure prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_tomb_shrine.webp",
+   "w": 589,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 589,
+      "h": 768,
+      "px": 295,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.979,
+   "colors": [
+    "#775948",
+    "#48342a",
+    "#987559",
+    "#c79868",
+    "#e8b677"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_structures_b#0",
+    "batch": "biome:crypt"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:59:00.769Z"
+}

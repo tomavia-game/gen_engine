@@ -1,0 +1,67 @@
+{
+ "job": "candyland_bg_far",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_candyland_far",
+   "kind": "backdrop",
+   "name": "Candyland Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "candyland",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "distant",
+    "mountains",
+    "whipped",
+    "cream",
+    "silhouette",
+    "playful"
+   ],
+   "desc": "Far parallax layer for candyland: distant candy mountains with whipped cream peaks.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "backdrop/candyland/bg_candyland_far.webp",
+   "w": 1536,
+   "h": 544,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 544,
+      "px": 768,
+      "py": 544
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 350,
+   "hueShare": 0.285,
+   "colors": [
+    "#e4c9c8",
+    "#c79aa5"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_bg_far#0",
+    "batch": "biome:candyland"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:51.603Z"
+}

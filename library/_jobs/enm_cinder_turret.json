@@ -1,0 +1,117 @@
+{
+ "job": "enm_cinder_turret",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cinder_turret",
+   "kind": "enemy",
+   "name": "Cinder Vent",
+   "tags": [
+    "cinder",
+    "vent",
+    "enemy",
+    "fire",
+    "turret",
+    "construct",
+    "rock",
+    "spits",
+    "monster"
+   ],
+   "desc": "A fire enemy, a rock vent that spits fire; suits the turret archetype.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_cinder_turret.webp",
+   "w": 1921,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 43,
+      "w": 287,
+      "h": 259,
+      "px": 137,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 289,
+      "y": 41,
+      "w": 291,
+      "h": 261,
+      "px": 117,
+      "py": 261
+     },
+     {
+      "x": 582,
+      "y": 42,
+      "w": 307,
+      "h": 260,
+      "px": 177,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 891,
+      "y": 15,
+      "w": 303,
+      "h": 287,
+      "px": 153,
+      "py": 287
+     }
+    ],
+    "attack": [
+     {
+      "x": 1196,
+      "y": 48,
+      "w": 413,
+      "h": 254,
+      "px": 139,
+      "py": 254
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1611,
+      "y": 0,
+      "w": 310,
+      "h": 302,
+      "px": 108,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.906,
+   "colors": [
+    "#693835",
+    "#2c1207",
+    "#965945",
+    "#b77856",
+    "#d79666"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "construct",
+    "turret"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cinder_turret#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:11:57.451Z"
+}

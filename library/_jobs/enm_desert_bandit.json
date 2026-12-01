@@ -1,0 +1,115 @@
+{
+ "job": "enm_desert_bandit",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_desert_bandit",
+   "kind": "enemy",
+   "name": "Desert Bandit",
+   "tags": [
+    "desert",
+    "bandit",
+    "enemy",
+    "chaser",
+    "guard",
+    "humanoid",
+    "masked",
+    "scimitar",
+    "monster"
+   ],
+   "desc": "A desert enemy, a masked desert bandit with a scimitar; suits the chaser, guard archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_desert_bandit.webp",
+   "w": 1650,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 32,
+      "w": 260,
+      "h": 259,
+      "px": 104,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 262,
+      "y": 19,
+      "w": 283,
+      "h": 272,
+      "px": 115,
+      "py": 272
+     },
+     {
+      "x": 547,
+      "y": 24,
+      "w": 263,
+      "h": 267,
+      "px": 116,
+      "py": 267
+     }
+    ],
+    "tell": [
+     {
+      "x": 812,
+      "y": 0,
+      "w": 260,
+      "h": 291,
+      "px": 105,
+      "py": 291
+     }
+    ],
+    "attack": [
+     {
+      "x": 1074,
+      "y": 23,
+      "w": 315,
+      "h": 268,
+      "px": 111,
+      "py": 268
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1391,
+      "y": 10,
+      "w": 259,
+      "h": 281,
+      "px": 132,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.95,
+   "colors": [
+    "#38180a",
+    "#b65639",
+    "#f2cc97",
+    "#583629",
+    "#795539"
+   ],
+   "roles": [
+    "humanoid",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_desert_bandit#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:11:58.694Z"
+}

@@ -1,0 +1,67 @@
+{
+ "job": "factory_cap",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_factory",
+   "kind": "cap",
+   "name": "Factory Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "yellow",
+    "black",
+    "riveted",
+    "steel"
+   ],
+   "desc": "Top-edge strip for factory terrain: a riveted steel edge with yellow and black hazard stripes, its bottom edge straight.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "cap/factory/cap_factory.webp",
+   "w": 1024,
+   "h": 109,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 109,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.411,
+   "colors": [
+    "#292828",
+    "#767878",
+    "#e8a70b",
+    "#f5c428",
+    "#494746"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_cap#0",
+    "batch": "biome:factory"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:59:16.212Z"
+}

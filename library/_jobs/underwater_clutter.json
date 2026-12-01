@@ -1,0 +1,530 @@
+{
+ "job": "underwater_clutter",
+ "group": "biome:underwater",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_underwater_glowing_coral",
+   "kind": "prop",
+   "name": "Glowing Coral",
+   "tags": [
+    "glowing",
+    "coral",
+    "underwater",
+    "light",
+    "ocean",
+    "sea",
+    "blue",
+    "dreamy"
+   ],
+   "desc": "A glowing blue coral, a light prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_glowing_coral.webp",
+   "w": 313,
+   "h": 297,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 297,
+      "px": 157,
+      "py": 297
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 206,
+   "hueShare": 0.546,
+   "colors": [
+    "#3778b7",
+    "#565957",
+    "#48d7e7",
+    "#284677",
+    "#38a7d8"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#80e0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_anglerfish_lamp",
+   "kind": "prop",
+   "name": "Anglerfish Lamp",
+   "tags": [
+    "anglerfish",
+    "lamp",
+    "underwater",
+    "light",
+    "ocean",
+    "sea",
+    "coral",
+    "glowing",
+    "dreamy",
+    "lure",
+    "stalk"
+   ],
+   "desc": "A glowing lure lamp on a stalk, a light prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_anglerfish_lamp.webp",
+   "w": 249,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 317,
+      "px": 125,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.577,
+   "colors": [
+    "#573818",
+    "#475958",
+    "#fde878",
+    "#675838",
+    "#898528"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffe080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_pearl_lamp",
+   "kind": "prop",
+   "name": "Pearl Lamp",
+   "tags": [
+    "pearl",
+    "lamp",
+    "underwater",
+    "light",
+    "ocean",
+    "sea",
+    "coral",
+    "glowing",
+    "dreamy",
+    "shell"
+   ],
+   "desc": "A big glowing pearl in a shell, a light prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_pearl_lamp.webp",
+   "w": 312,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 311,
+      "px": 156,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.508,
+   "colors": [
+    "#d6a997",
+    "#876978",
+    "#f8d7a7",
+    "#a88897",
+    "#b88868"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#f0f0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_sunken_chest",
+   "kind": "prop",
+   "name": "Sunken Chest",
+   "tags": [
+    "sunken",
+    "chest",
+    "underwater",
+    "container",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "breakable",
+    "barnacled",
+    "treasure"
+   ],
+   "desc": "A barnacled treasure chest, a container prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_sunken_chest.webp",
+   "w": 330,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 330,
+      "h": 289,
+      "px": 165,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.787,
+   "colors": [
+    "#875747",
+    "#573827",
+    "#a77747",
+    "#c79767",
+    "#787728"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_amphora",
+   "kind": "prop",
+   "name": "Amphora",
+   "tags": [
+    "amphora",
+    "underwater",
+    "container",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "breakable",
+    "old",
+    "clay"
+   ],
+   "desc": "An old clay amphora, a container prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_amphora.webp",
+   "w": 265,
+   "h": 313,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 265,
+      "h": 313,
+      "px": 133,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.896,
+   "colors": [
+    "#885638",
+    "#b97547",
+    "#583625",
+    "#e59858",
+    "#595548"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_sunken_barrel",
+   "kind": "prop",
+   "name": "Sunken Barrel",
+   "tags": [
+    "sunken",
+    "barrel",
+    "underwater",
+    "container",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "breakable",
+    "mossy"
+   ],
+   "desc": "A mossy sunken barrel, a container prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_sunken_barrel.webp",
+   "w": 304,
+   "h": 297,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 297,
+      "px": 152,
+      "py": 297
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.822,
+   "colors": [
+    "#594737",
+    "#876748",
+    "#382619",
+    "#a88867",
+    "#898626"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_buoy_marker",
+   "kind": "prop",
+   "name": "Buoy Marker",
+   "tags": [
+    "buoy",
+    "marker",
+    "underwater",
+    "sign",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "sunken",
+    "chain"
+   ],
+   "desc": "A sunken buoy with a chain, a sign prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_buoy_marker.webp",
+   "w": 310,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 317,
+      "px": 155,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.85,
+   "colors": [
+    "#573727",
+    "#975737",
+    "#685748",
+    "#c76739",
+    "#f7d8a6"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_trident_marker",
+   "kind": "prop",
+   "name": "Trident Marker",
+   "tags": [
+    "trident",
+    "marker",
+    "underwater",
+    "sign",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "stone",
+    "post",
+    "carved"
+   ],
+   "desc": "A stone post with a carved trident, a sign prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_trident_marker.webp",
+   "w": 276,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 276,
+      "h": 327,
+      "px": 138,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.802,
+   "colors": [
+    "#aa9578",
+    "#675948",
+    "#897559",
+    "#483726",
+    "#787728"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_jellyfish_cluster",
+   "kind": "prop",
+   "name": "Jellyfish Cluster",
+   "tags": [
+    "jellyfish",
+    "cluster",
+    "underwater",
+    "hanging",
+    "ocean",
+    "sea",
+    "coral",
+    "pink",
+    "dreamy",
+    "ceiling",
+    "drifting"
+   ],
+   "desc": "Three small drifting pink jellyfish, a hanging prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_jellyfish_cluster.webp",
+   "w": 324,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 324,
+      "px": 162,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 345,
+   "hueShare": 0.683,
+   "colors": [
+    "#e8a8b7",
+    "#b66a86",
+    "#fcd6ba",
+    "#d78898",
+    "#984a56"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_clutter#0",
+    "batch": "biome:underwater"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:01.712Z"
+}

@@ -1,0 +1,113 @@
+{
+ "job": "enm_cherry_bomb",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cherry_bomb",
+   "kind": "enemy",
+   "name": "Cherry Bomb",
+   "tags": [
+    "cherry",
+    "bomb",
+    "enemy",
+    "sweet",
+    "exploder",
+    "blob",
+    "lit",
+    "fuse",
+    "stem",
+    "monster"
+   ],
+   "desc": "A sweet enemy, a cherry with a lit fuse stem; suits the exploder archetype.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "enemy/enm_cherry_bomb.webp",
+   "w": 1381,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 191,
+      "h": 259,
+      "px": 95,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 193,
+      "y": 5,
+      "w": 224,
+      "h": 258,
+      "px": 110,
+      "py": 258
+     },
+     {
+      "x": 419,
+      "y": 3,
+      "w": 216,
+      "h": 260,
+      "px": 106,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 637,
+      "y": 0,
+      "w": 213,
+      "h": 263,
+      "px": 110,
+      "py": 263
+     }
+    ],
+    "attack": [
+     {
+      "x": 852,
+      "y": 4,
+      "w": 290,
+      "h": 259,
+      "px": 91,
+      "py": 259
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1144,
+      "y": 16,
+      "w": 237,
+      "h": 247,
+      "px": 130,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.867,
+   "colors": [
+    "#c73b36",
+    "#4a2612",
+    "#f9b5a7",
+    "#892929",
+    "#e88778"
+   ],
+   "roles": [
+    "blob",
+    "exploder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cherry_bomb#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:59.532Z"
+}

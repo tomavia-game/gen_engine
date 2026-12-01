@@ -1,0 +1,116 @@
+{
+ "job": "enm_shadow_hound",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_shadow_hound",
+   "kind": "enemy",
+   "name": "Shadow Hound",
+   "tags": [
+    "shadow",
+    "hound",
+    "enemy",
+    "chaser",
+    "charger",
+    "quadruped",
+    "monster",
+    "storybook"
+   ],
+   "desc": "A shadow enemy, a hound of shadow; suits the chaser, charger archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_shadow_hound.webp",
+   "w": 1765,
+   "h": 579,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 29,
+      "w": 342,
+      "h": 259,
+      "px": 166,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 344,
+      "y": 26,
+      "w": 339,
+      "h": 262,
+      "px": 146,
+      "py": 262
+     },
+     {
+      "x": 685,
+      "y": 35,
+      "w": 350,
+      "h": 253,
+      "px": 218,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 1037,
+      "y": 18,
+      "w": 335,
+      "h": 270,
+      "px": 174,
+      "py": 270
+     }
+    ],
+    "attack": [
+     {
+      "x": 1374,
+      "y": 0,
+      "w": 391,
+      "h": 288,
+      "px": 76,
+      "py": 288
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 290,
+      "w": 321,
+      "h": 289,
+      "px": 170,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 302,
+   "hueShare": 0.531,
+   "colors": [
+    "#483748",
+    "#2b2329",
+    "#664665",
+    "#b4998a",
+    "#785844"
+   ],
+   "roles": [
+    "quadruped",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_shadow_hound#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:59.200Z"
+}

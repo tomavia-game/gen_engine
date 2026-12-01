@@ -1,0 +1,121 @@
+{
+ "job": "chr_ghost_kid",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_ghost_kid",
+   "kind": "character",
+   "name": "Ghost Kid",
+   "tags": [
+    "ghost",
+    "kid",
+    "hero",
+    "player",
+    "spooky",
+    "haunted",
+    "spirit",
+    "floating",
+    "friendly",
+    "tiny",
+    "lantern",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a friendly little ghost with a tiny lantern.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "character/chr_ghost_kid.webp",
+   "w": 1817,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 278,
+      "h": 320,
+      "px": 137,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 280,
+      "y": 0,
+      "w": 275,
+      "h": 320,
+      "px": 131,
+      "py": 320
+     },
+     {
+      "x": 557,
+      "y": 0,
+      "w": 275,
+      "h": 320,
+      "px": 134,
+      "py": 320
+     }
+    ],
+    "jump": [
+     {
+      "x": 834,
+      "y": 16,
+      "w": 287,
+      "h": 304,
+      "px": 143,
+      "py": 304
+     }
+    ],
+    "attack": [
+     {
+      "x": 1123,
+      "y": 1,
+      "w": 369,
+      "h": 319,
+      "px": 125,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1494,
+      "y": 10,
+      "w": 323,
+      "h": 310,
+      "px": 170,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.785,
+   "colors": [
+    "#f7dab9",
+    "#3a1709",
+    "#aa4438",
+    "#c8a8a6",
+    "#783439"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#bfe6ff"
+   },
+   "roles": [
+    "hero",
+    "spirit",
+    "floating"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_ghost_kid#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:07:08.089Z"
+}

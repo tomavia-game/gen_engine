@@ -1,0 +1,116 @@
+{
+ "job": "enm_obsidian_brute",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_obsidian_brute",
+   "kind": "enemy",
+   "name": "Obsidian Brute",
+   "tags": [
+    "obsidian",
+    "brute",
+    "enemy",
+    "fire",
+    "shielded",
+    "construct",
+    "hulking",
+    "golem",
+    "lava",
+    "cracks",
+    "monster"
+   ],
+   "desc": "A fire enemy, a hulking obsidian golem with lava cracks; suits the brute, shielded archetypes.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_obsidian_brute.webp",
+   "w": 2017,
+   "h": 346,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 26,
+      "w": 296,
+      "h": 320,
+      "px": 149,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 298,
+      "y": 28,
+      "w": 351,
+      "h": 318,
+      "px": 159,
+      "py": 318
+     },
+     {
+      "x": 651,
+      "y": 33,
+      "w": 330,
+      "h": 313,
+      "px": 164,
+      "py": 313
+     }
+    ],
+    "tell": [
+     {
+      "x": 983,
+      "y": 0,
+      "w": 307,
+      "h": 346,
+      "px": 159,
+      "py": 346
+     }
+    ],
+    "attack": [
+     {
+      "x": 1292,
+      "y": 26,
+      "w": 383,
+      "h": 320,
+      "px": 133,
+      "py": 320
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1677,
+      "y": 17,
+      "w": 340,
+      "h": 329,
+      "px": 167,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 11,
+   "hueShare": 0.837,
+   "colors": [
+    "#462b2a",
+    "#684744",
+    "#e76724",
+    "#976756",
+    "#c9451c"
+   ],
+   "roles": [
+    "construct",
+    "brute",
+    "shielded"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_obsidian_brute#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:11:59.845Z"
+}

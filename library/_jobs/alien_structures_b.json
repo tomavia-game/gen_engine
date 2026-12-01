@@ -1,0 +1,137 @@
+{
+ "job": "alien_structures_b",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_alien_black_monolith",
+   "kind": "prop",
+   "name": "Black Monolith",
+   "tags": [
+    "black",
+    "monolith",
+    "alien",
+    "structure",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "building",
+    "landmark",
+    "large",
+    "tall",
+    "smooth",
+    "faint"
+   ],
+   "desc": "A tall smooth monolith with faint lines, a structure prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_black_monolith.webp",
+   "w": 518,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 518,
+      "h": 768,
+      "px": 259,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.107,
+   "colors": [
+    "#978996",
+    "#76667a",
+    "#56495a",
+    "#e7c9b5",
+    "#b6a6a6"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_structures_b#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_hive_mound",
+   "kind": "prop",
+   "name": "Hive Mound",
+   "tags": [
+    "hive",
+    "mound",
+    "alien",
+    "structure",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "glowing",
+    "uncanny",
+    "building",
+    "landmark",
+    "large",
+    "tall",
+    "knobbly"
+   ],
+   "desc": "A tall knobbly hive mound with glowing holes, a structure prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_hive_mound.webp",
+   "w": 611,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 611,
+      "h": 768,
+      "px": 306,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.749,
+   "colors": [
+    "#875757",
+    "#583737",
+    "#b87767",
+    "#e8a876",
+    "#874727"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_structures_b#0",
+    "batch": "biome:alien"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:01:58.688Z"
+}

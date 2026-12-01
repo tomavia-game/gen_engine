@@ -1,0 +1,115 @@
+{
+ "job": "chr_mech_pilot",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_mech_pilot",
+   "kind": "character",
+   "name": "Mech Pilot",
+   "tags": [
+    "mech",
+    "pilot",
+    "hero",
+    "player",
+    "scifi",
+    "robot",
+    "melee",
+    "round",
+    "suit",
+    "kid",
+    "visible",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a small round mech suit with a kid pilot visible in the cockpit and a drill arm.",
+   "biomes": [],
+   "file": "character/chr_mech_pilot.webp",
+   "w": 2047,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 331,
+      "h": 320,
+      "px": 141,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 333,
+      "y": 2,
+      "w": 331,
+      "h": 318,
+      "px": 123,
+      "py": 318
+     },
+     {
+      "x": 666,
+      "y": 2,
+      "w": 329,
+      "h": 318,
+      "px": 133,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 997,
+      "y": 24,
+      "w": 329,
+      "h": 296,
+      "px": 127,
+      "py": 296
+     }
+    ],
+    "attack": [
+     {
+      "x": 1328,
+      "y": 23,
+      "w": 375,
+      "h": 297,
+      "px": 117,
+      "py": 297
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1705,
+      "y": 21,
+      "w": 342,
+      "h": 299,
+      "px": 185,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.824,
+   "colors": [
+    "#462917",
+    "#684936",
+    "#f9d7a8",
+    "#c6c9b9",
+    "#886648"
+   ],
+   "roles": [
+    "hero",
+    "robot",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_mech_pilot#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:06:24.854Z"
+}

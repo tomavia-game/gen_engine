@@ -1,0 +1,69 @@
+{
+ "job": "factory_tex_wall",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_factory_wall",
+   "kind": "texture",
+   "name": "Factory Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "red",
+    "sooty",
+    "brick",
+    "side view",
+    "clanking"
+   ],
+   "desc": "Seamless wall texture for factory: sooty red brick factory wall.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "texture/factory/tex_factory_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 1,
+   "colors": [
+    "#874836",
+    "#966a54",
+    "#5b4338",
+    "#b4563b",
+    "#3a2b25"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "factory_tex_wall#0",
+    "batch": "biome:factory"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:58:58.097Z"
+}

@@ -1,0 +1,113 @@
+{
+ "job": "enm_gumdrop_bat",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_gumdrop_bat",
+   "kind": "enemy",
+   "name": "Gumdrop Bat",
+   "tags": [
+    "gumdrop",
+    "bat",
+    "enemy",
+    "sweet",
+    "flyer",
+    "swarm",
+    "flying",
+    "gumdrops",
+    "monster"
+   ],
+   "desc": "A sweet enemy, a bat made of gumdrops; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "enemy/enm_gumdrop_bat.webp",
+   "w": 1782,
+   "h": 247,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 24,
+      "w": 292,
+      "h": 223,
+      "px": 147,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 294,
+      "y": 76,
+      "w": 356,
+      "h": 171,
+      "px": 180,
+      "py": 171
+     },
+     {
+      "x": 652,
+      "y": 46,
+      "w": 284,
+      "h": 201,
+      "px": 133,
+      "py": 201
+     }
+    ],
+    "tell": [
+     {
+      "x": 938,
+      "y": 0,
+      "w": 216,
+      "h": 247,
+      "px": 122,
+      "py": 247
+     }
+    ],
+    "attack": [
+     {
+      "x": 1156,
+      "y": 35,
+      "w": 328,
+      "h": 212,
+      "px": 297,
+      "py": 212
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1486,
+      "y": 46,
+      "w": 296,
+      "h": 201,
+      "px": 166,
+      "py": 201
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.677,
+   "colors": [
+    "#662809",
+    "#ea6955",
+    "#f79837",
+    "#d84838",
+    "#fab767"
+   ],
+   "roles": [
+    "flying",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_gumdrop_bat#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:14:21.721Z"
+}

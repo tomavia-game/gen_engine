@@ -1,0 +1,71 @@
+{
+ "job": "space_station_tex_floor",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_space_station_floor",
+   "kind": "texture",
+   "name": "Space Station Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "space station",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "deck",
+    "plates",
+    "grip",
+    "pattern",
+    "top view",
+    "lonely"
+   ],
+   "desc": "Seamless floor texture for space station: metal deck plates with grip pattern.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "texture/space_station/tex_space_station_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 206,
+   "hueShare": 0.015,
+   "colors": [
+    "#6b757b",
+    "#8a9395",
+    "#545d63",
+    "#a7a9a7",
+    "#c4c3bc"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "space_station_tex_floor#0",
+    "batch": "biome:space_station"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:14.397Z"
+}

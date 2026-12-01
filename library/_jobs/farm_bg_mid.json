@@ -1,0 +1,67 @@
+{
+ "job": "farm_bg_mid",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_farm_mid",
+   "kind": "backdrop",
+   "name": "Farm Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "barns",
+    "trees",
+    "silhouette",
+    "friendly"
+   ],
+   "desc": "Mid parallax layer for farm: barns and trees.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "backdrop/farm/bg_farm_mid.webp",
+   "w": 1536,
+   "h": 623,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 623,
+      "px": 768,
+      "py": 623
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 57,
+   "hueShare": 0.762,
+   "colors": [
+    "#787744",
+    "#a6994c",
+    "#a86748",
+    "#d7b588",
+    "#674a38"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_bg_mid#0",
+    "batch": "biome:farm"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:05:59.179Z"
+}

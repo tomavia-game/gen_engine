@@ -1,0 +1,117 @@
+{
+ "job": "enm_spider_bot",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_spider_bot",
+   "kind": "enemy",
+   "name": "Spider Bot",
+   "tags": [
+    "spider",
+    "bot",
+    "enemy",
+    "machine",
+    "chaser",
+    "ambusher",
+    "robot",
+    "legged",
+    "monster"
+   ],
+   "desc": "A machine enemy, a spider-legged robot; suits the chaser, ambusher archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_spider_bot.webp",
+   "w": 1766,
+   "h": 265,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 259,
+      "h": 259,
+      "px": 127,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 261,
+      "y": 7,
+      "w": 300,
+      "h": 258,
+      "px": 105,
+      "py": 258
+     },
+     {
+      "x": 563,
+      "y": 11,
+      "w": 292,
+      "h": 254,
+      "px": 137,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 857,
+      "y": 17,
+      "w": 300,
+      "h": 248,
+      "px": 144,
+      "py": 248
+     }
+    ],
+    "attack": [
+     {
+      "x": 1159,
+      "y": 19,
+      "w": 319,
+      "h": 246,
+      "px": 133,
+      "py": 246
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1480,
+      "y": 0,
+      "w": 286,
+      "h": 265,
+      "px": 75,
+      "py": 265
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.978,
+   "colors": [
+    "#4a3429",
+    "#a85539",
+    "#753c2a",
+    "#775946",
+    "#351c0d"
+   ],
+   "roles": [
+    "robot",
+    "chaser",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_spider_bot#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:13:23.077Z"
+}

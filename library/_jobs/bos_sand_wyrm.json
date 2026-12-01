@@ -1,0 +1,103 @@
+{
+ "job": "bos_sand_wyrm",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_sand_wyrm",
+   "kind": "boss",
+   "name": "Sand Wyrm",
+   "tags": [
+    "sand",
+    "wyrm",
+    "boss",
+    "desert",
+    "serpent",
+    "giant",
+    "leap",
+    "spikes",
+    "charge",
+    "worm",
+    "spiked",
+    "monster"
+   ],
+   "desc": "A desert boss, a giant sand worm with a spiked maw; suits leap, spikes, charge attack patterns.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "boss/bos_sand_wyrm.webp",
+   "w": 1413,
+   "h": 938,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 124,
+      "w": 643,
+      "h": 372,
+      "px": 267,
+      "py": 372
+     }
+    ],
+    "tell": [
+     {
+      "x": 645,
+      "y": 0,
+      "w": 573,
+      "h": 496,
+      "px": 268,
+      "py": 496
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 557,
+      "w": 855,
+      "h": 381,
+      "px": 197,
+      "py": 381
+     }
+    ],
+    "hurt": [
+     {
+      "x": 857,
+      "y": 498,
+      "w": 556,
+      "h": 440,
+      "px": 252,
+      "py": 440
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.995,
+   "colors": [
+    "#c78857",
+    "#a76947",
+    "#e8a867",
+    "#683825",
+    "#984735"
+   ],
+   "roles": [
+    "boss",
+    "serpent",
+    "giant",
+    "leap",
+    "spikes",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_sand_wyrm#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:17:12.186Z"
+}

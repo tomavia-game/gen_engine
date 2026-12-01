@@ -1,0 +1,117 @@
+{
+ "job": "npc_pirate",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_pirate",
+   "kind": "character",
+   "name": "Old Pirate",
+   "tags": [
+    "old",
+    "pirate",
+    "npc",
+    "villager",
+    "beach",
+    "sea",
+    "humanoid",
+    "eyepatch",
+    "peg",
+    "leg",
+    "parrot",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an old pirate with an eyepatch, a peg leg and a parrot.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "character/npc_pirate.webp",
+   "w": 1346,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 320,
+      "px": 120,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 198,
+      "y": 2,
+      "w": 202,
+      "h": 318,
+      "px": 89,
+      "py": 318
+     },
+     {
+      "x": 402,
+      "y": 2,
+      "w": 196,
+      "h": 318,
+      "px": 123,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 600,
+      "y": 20,
+      "w": 243,
+      "h": 300,
+      "px": 120,
+      "py": 300
+     }
+    ],
+    "cast": [
+     {
+      "x": 845,
+      "y": 3,
+      "w": 250,
+      "h": 317,
+      "px": 125,
+      "py": 317
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1097,
+      "y": 3,
+      "w": 249,
+      "h": 317,
+      "px": 185,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.938,
+   "colors": [
+    "#573a27",
+    "#b64626",
+    "#28150a",
+    "#e7c59a",
+    "#865837"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_pirate#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:00.281Z"
+}

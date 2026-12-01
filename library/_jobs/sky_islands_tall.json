@@ -1,0 +1,254 @@
+{
+ "job": "sky_islands_tall",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sky_islands_sky_pine",
+   "kind": "prop",
+   "name": "Sky Pine",
+   "tags": [
+    "sky",
+    "pine",
+    "sky islands",
+    "tall",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "scenery",
+    "slim",
+    "tree",
+    "windswept"
+   ],
+   "desc": "A slim pine tree with windswept boughs and a few clouds wisps, a tall prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_sky_pine.webp",
+   "w": 219,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 512,
+      "px": 110,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.529,
+   "colors": [
+    "#475935",
+    "#f4e7c8",
+    "#989728",
+    "#573717",
+    "#767926"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_tall#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_pole_windmill",
+   "kind": "prop",
+   "name": "Pole Windmill",
+   "tags": [
+    "pole",
+    "windmill",
+    "sky islands",
+    "tall",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "red",
+    "white",
+    "uplifting",
+    "scenery",
+    "sails"
+   ],
+   "desc": "A small white windmill with red sails on a tall pole, a tall prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_pole_windmill.webp",
+   "w": 204,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 512,
+      "px": 102,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.991,
+   "colors": [
+    "#db6745",
+    "#582815",
+    "#874826",
+    "#b7682a",
+    "#f6d7a8"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_tall#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_kite_mast",
+   "kind": "prop",
+   "name": "Kite Mast",
+   "tags": [
+    "kite",
+    "mast",
+    "sky islands",
+    "tall",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "scenery",
+    "wooden",
+    "flying",
+    "colourful"
+   ],
+   "desc": "A wooden mast flying three colourful kites, a tall prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_kite_mast.webp",
+   "w": 219,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 512,
+      "px": 110,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.761,
+   "colors": [
+    "#56270b",
+    "#d8572a",
+    "#c57938",
+    "#864a28",
+    "#ea9816"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_tall#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_dangling_roots",
+   "kind": "prop",
+   "name": "Dangling Roots",
+   "tags": [
+    "dangling",
+    "roots",
+    "sky islands",
+    "hanging",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "ceiling",
+    "tangled",
+    "rock"
+   ],
+   "desc": "Tangled roots and a small rock hanging down, a hanging prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_dangling_roots.webp",
+   "w": 214,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 214,
+      "h": 512,
+      "px": 107,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.646,
+   "colors": [
+    "#562b15",
+    "#784528",
+    "#b8a726",
+    "#78771a",
+    "#796458"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_tall#0",
+    "batch": "biome:sky_islands"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:05.143Z"
+}

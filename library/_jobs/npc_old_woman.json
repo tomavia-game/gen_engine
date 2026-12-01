@@ -1,0 +1,114 @@
+{
+ "job": "npc_old_woman",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_old_woman",
+   "kind": "character",
+   "name": "Grandmother",
+   "tags": [
+    "grandmother",
+    "npc",
+    "villager",
+    "village",
+    "elder",
+    "kind",
+    "humanoid",
+    "knitting",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a kind grandmother with knitting.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_old_woman.webp",
+   "w": 1256,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 181,
+      "h": 320,
+      "px": 103,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 183,
+      "y": 9,
+      "w": 196,
+      "h": 318,
+      "px": 102,
+      "py": 318
+     },
+     {
+      "x": 381,
+      "y": 11,
+      "w": 194,
+      "h": 316,
+      "px": 104,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 577,
+      "y": 14,
+      "w": 200,
+      "h": 313,
+      "px": 95,
+      "py": 313
+     }
+    ],
+    "cast": [
+     {
+      "x": 779,
+      "y": 0,
+      "w": 230,
+      "h": 327,
+      "px": 106,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1011,
+      "y": 6,
+      "w": 245,
+      "h": 321,
+      "px": 158,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.817,
+   "colors": [
+    "#f6c896",
+    "#b65637",
+    "#391808",
+    "#dbc6b8",
+    "#873927"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_old_woman#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:22.814Z"
+}

@@ -1,0 +1,118 @@
+{
+ "job": "enm_angler_fish",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_angler_fish",
+   "kind": "enemy",
+   "name": "Angler Fish",
+   "tags": [
+    "angler",
+    "fish",
+    "enemy",
+    "sea",
+    "ambusher",
+    "aquatic",
+    "glowing",
+    "anglerfish",
+    "lure",
+    "monster"
+   ],
+   "desc": "A sea enemy, an anglerfish with a glowing lure; suits the ambusher archetype.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_angler_fish.webp",
+   "w": 1950,
+   "h": 599,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 38,
+      "w": 387,
+      "h": 259,
+      "px": 176,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 389,
+      "y": 40,
+      "w": 397,
+      "h": 257,
+      "px": 182,
+      "py": 257
+     },
+     {
+      "x": 788,
+      "y": 41,
+      "w": 388,
+      "h": 256,
+      "px": 193,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 1178,
+      "y": 0,
+      "w": 347,
+      "h": 297,
+      "px": 162,
+      "py": 297
+     }
+    ],
+    "attack": [
+     {
+      "x": 1527,
+      "y": 30,
+      "w": 423,
+      "h": 267,
+      "px": 127,
+      "py": 267
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 299,
+      "w": 326,
+      "h": 300,
+      "px": 123,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.555,
+   "colors": [
+    "#472816",
+    "#b87667",
+    "#494857",
+    "#885659",
+    "#566876"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "aquatic",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_angler_fish#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:13:02.430Z"
+}

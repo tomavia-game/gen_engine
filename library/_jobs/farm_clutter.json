@@ -1,0 +1,531 @@
+{
+ "job": "farm_clutter",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_farm_barn_lantern",
+   "kind": "prop",
+   "name": "Barn Lantern",
+   "tags": [
+    "barn",
+    "lantern",
+    "farm",
+    "light",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "glowing",
+    "wooden",
+    "post"
+   ],
+   "desc": "A barn lantern on a wooden post, a light prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_barn_lantern.webp",
+   "w": 207,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 207,
+      "h": 328,
+      "px": 104,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.963,
+   "colors": [
+    "#c98448",
+    "#774528",
+    "#482618",
+    "#a96738",
+    "#c56919"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_porch_lamp",
+   "kind": "prop",
+   "name": "Porch Lamp",
+   "tags": [
+    "porch",
+    "lamp",
+    "farm",
+    "light",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "glowing",
+    "post"
+   ],
+   "desc": "A porch lamp on a post, a light prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_porch_lamp.webp",
+   "w": 232,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 320,
+      "px": 116,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.914,
+   "colors": [
+    "#c98448",
+    "#a96737",
+    "#774628",
+    "#492817",
+    "#fdd777"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_firefly_jar",
+   "kind": "prop",
+   "name": "Firefly Jar",
+   "tags": [
+    "firefly",
+    "jar",
+    "farm",
+    "light",
+    "rural",
+    "fields",
+    "harvest",
+    "glowing",
+    "friendly",
+    "fireflies"
+   ],
+   "desc": "A jar of glowing fireflies, a light prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_firefly_jar.webp",
+   "w": 220,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 290,
+      "px": 110,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.752,
+   "colors": [
+    "#868866",
+    "#676958",
+    "#563a24",
+    "#989787",
+    "#b6a848"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_feed_sack",
+   "kind": "prop",
+   "name": "Feed Sack",
+   "tags": [
+    "feed",
+    "sack",
+    "farm",
+    "container",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "breakable",
+    "burlap"
+   ],
+   "desc": "A burlap feed sack, a container prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_feed_sack.webp",
+   "w": 293,
+   "h": 279,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 293,
+      "h": 279,
+      "px": 147,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.996,
+   "colors": [
+    "#e5a759",
+    "#c88747",
+    "#a76939",
+    "#784628",
+    "#f6c578"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_milk_can",
+   "kind": "prop",
+   "name": "Milk Can",
+   "tags": [
+    "milk",
+    "can",
+    "farm",
+    "container",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "breakable",
+    "metal"
+   ],
+   "desc": "A metal milk can, a container prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_milk_can.webp",
+   "w": 220,
+   "h": 305,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 305,
+      "px": 110,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.687,
+   "colors": [
+    "#988777",
+    "#b8a797",
+    "#776658",
+    "#573826",
+    "#d7c6b4"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_apple_crate",
+   "kind": "prop",
+   "name": "Apple Crate",
+   "tags": [
+    "apple",
+    "crate",
+    "farm",
+    "container",
+    "rural",
+    "fields",
+    "harvest",
+    "red",
+    "friendly",
+    "breakable",
+    "apples"
+   ],
+   "desc": "A crate of red apples, a container prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_apple_crate.webp",
+   "w": 299,
+   "h": 258,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 299,
+      "h": 258,
+      "px": 150,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.956,
+   "colors": [
+    "#b9753a",
+    "#482617",
+    "#784728",
+    "#c84837",
+    "#d69956"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_farm_sign",
+   "kind": "prop",
+   "name": "Farm Sign",
+   "tags": [
+    "farm",
+    "sign",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "marker",
+    "stand",
+    "painted"
+   ],
+   "desc": "A farm stand sign with a painted carrot, a sign prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_farm_sign.webp",
+   "w": 282,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 282,
+      "h": 312,
+      "px": 141,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.915,
+   "colors": [
+    "#f6cb95",
+    "#77472a",
+    "#a76839",
+    "#c98548",
+    "#482717"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_fence_sign",
+   "kind": "prop",
+   "name": "Fence Sign",
+   "tags": [
+    "fence",
+    "sign",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "marker",
+    "post",
+    "painted",
+    "apple"
+   ],
+   "desc": "A fence post with a small painted apple sign, a sign prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_fence_sign.webp",
+   "w": 290,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 325,
+      "px": 145,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.992,
+   "colors": [
+    "#a86739",
+    "#c98448",
+    "#77462a",
+    "#f4ca97",
+    "#482717"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_barn_lantern_hook",
+   "kind": "prop",
+   "name": "Barn Lantern Hook",
+   "tags": [
+    "barn",
+    "lantern",
+    "hook",
+    "farm",
+    "hanging",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "ceiling",
+    "iron"
+   ],
+   "desc": "A hanging iron lantern on a hook, a hanging prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_barn_lantern_hook.webp",
+   "w": 195,
+   "h": 334,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 195,
+      "h": 334,
+      "px": 98,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.932,
+   "colors": [
+    "#684739",
+    "#472719",
+    "#966b55",
+    "#b78667",
+    "#fcc649"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_clutter#0",
+    "batch": "biome:farm"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:04:59.132Z"
+}

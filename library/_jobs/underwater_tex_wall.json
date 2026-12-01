@@ -1,0 +1,70 @@
+{
+ "job": "underwater_tex_wall",
+ "group": "biome:underwater",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_underwater_wall",
+   "kind": "texture",
+   "name": "Underwater Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "underwater",
+    "ocean",
+    "sea",
+    "coral",
+    "blue",
+    "grey",
+    "stone",
+    "barnacles",
+    "side view",
+    "dreamy"
+   ],
+   "desc": "Seamless wall texture for underwater: blue-grey underwater stone with barnacles.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "texture/underwater/tex_underwater_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 195,
+   "hueShare": 0.508,
+   "colors": [
+    "#65797a",
+    "#869897",
+    "#475c65",
+    "#a8b3aa",
+    "#c8ccc4"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "underwater_tex_wall#0",
+    "batch": "biome:underwater"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:27.673Z"
+}

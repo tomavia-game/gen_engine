@@ -1,0 +1,115 @@
+{
+ "job": "npc_scholar",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_scholar",
+   "kind": "character",
+   "name": "Scholar",
+   "tags": [
+    "scholar",
+    "npc",
+    "villager",
+    "library",
+    "wise",
+    "humanoid",
+    "spectacles",
+    "pile",
+    "books",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a scholar with spectacles and a pile of books.",
+   "biomes": [
+    "library"
+   ],
+   "file": "character/npc_scholar.webp",
+   "w": 1322,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 203,
+      "h": 320,
+      "px": 122,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 205,
+      "y": 8,
+      "w": 201,
+      "h": 312,
+      "px": 119,
+      "py": 312
+     },
+     {
+      "x": 408,
+      "y": 7,
+      "w": 209,
+      "h": 313,
+      "px": 123,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 619,
+      "y": 32,
+      "w": 217,
+      "h": 288,
+      "px": 109,
+      "py": 288
+     }
+    ],
+    "cast": [
+     {
+      "x": 838,
+      "y": 3,
+      "w": 240,
+      "h": 317,
+      "px": 119,
+      "py": 317
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1080,
+      "y": 8,
+      "w": 242,
+      "h": 312,
+      "px": 190,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.829,
+   "colors": [
+    "#371808",
+    "#784936",
+    "#f9ca98",
+    "#bb533b",
+    "#583528"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "scholar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_scholar#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:07:56.582Z"
+}

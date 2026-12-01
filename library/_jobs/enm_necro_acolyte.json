@@ -1,0 +1,118 @@
+{
+ "job": "enm_necro_acolyte",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_necro_acolyte",
+   "kind": "enemy",
+   "name": "Necro Acolyte",
+   "tags": [
+    "necro",
+    "acolyte",
+    "enemy",
+    "undead",
+    "healer",
+    "shooter",
+    "humanoid",
+    "hooded",
+    "skull",
+    "staff",
+    "monster"
+   ],
+   "desc": "A undead enemy, a hooded acolyte with a skull staff; suits the healer, shooter archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_necro_acolyte.webp",
+   "w": 1605,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 57,
+      "w": 235,
+      "h": 259,
+      "px": 88,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 237,
+      "y": 58,
+      "w": 248,
+      "h": 258,
+      "px": 99,
+      "py": 258
+     },
+     {
+      "x": 487,
+      "y": 58,
+      "w": 250,
+      "h": 258,
+      "px": 102,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 739,
+      "y": 0,
+      "w": 263,
+      "h": 316,
+      "px": 110,
+      "py": 316
+     }
+    ],
+    "attack": [
+     {
+      "x": 1004,
+      "y": 71,
+      "w": 336,
+      "h": 245,
+      "px": 91,
+      "py": 245
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1342,
+      "y": 32,
+      "w": 263,
+      "h": 284,
+      "px": 128,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 17,
+   "hueShare": 0.755,
+   "colors": [
+    "#46281a",
+    "#674449",
+    "#b87679",
+    "#8a5963",
+    "#e6b888"
+   ],
+   "roles": [
+    "humanoid",
+    "healer",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_necro_acolyte#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:11:00.608Z"
+}

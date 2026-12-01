@@ -1,0 +1,70 @@
+{
+ "job": "sky_islands_tex_wall",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sky_islands_wall",
+   "kind": "texture",
+   "name": "Sky Islands Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "white",
+    "smooth",
+    "stone",
+    "blocks",
+    "side view",
+    "uplifting"
+   ],
+   "desc": "Seamless wall texture for sky islands: smooth white stone blocks.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "texture/sky_islands/tex_sky_islands_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0,
+   "colors": [
+    "#ece3d9",
+    "#cbc5c5",
+    "#aaa6aa",
+    "#928d92"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "sky_islands_tex_wall#0",
+    "batch": "biome:sky_islands"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:16.214Z"
+}

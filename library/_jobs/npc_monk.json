@@ -1,0 +1,117 @@
+{
+ "job": "npc_monk",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_monk",
+   "kind": "character",
+   "name": "Old Monk",
+   "tags": [
+    "old",
+    "monk",
+    "npc",
+    "villager",
+    "temple",
+    "calm",
+    "humanoid",
+    "elder",
+    "bald",
+    "prayer",
+    "beads",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an old bald monk with prayer beads.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "character/npc_monk.webp",
+   "w": 1232,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 164,
+      "h": 320,
+      "px": 83,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 166,
+      "y": 9,
+      "w": 187,
+      "h": 319,
+      "px": 89,
+      "py": 319
+     },
+     {
+      "x": 355,
+      "y": 10,
+      "w": 191,
+      "h": 318,
+      "px": 91,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 548,
+      "y": 32,
+      "w": 215,
+      "h": 296,
+      "px": 101,
+      "py": 296
+     }
+    ],
+    "cast": [
+     {
+      "x": 765,
+      "y": 4,
+      "w": 225,
+      "h": 324,
+      "px": 82,
+      "py": 324
+     }
+    ],
+    "hurt": [
+     {
+      "x": 992,
+      "y": 0,
+      "w": 240,
+      "h": 328,
+      "px": 146,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.965,
+   "colors": [
+    "#f7c798",
+    "#371a0b",
+    "#e8a878",
+    "#653b25",
+    "#865639"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_monk#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:58.206Z"
+}

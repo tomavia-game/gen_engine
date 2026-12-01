@@ -1,0 +1,439 @@
+{
+ "job": "effects_2",
+ "group": "fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_shockwave_ring",
+   "kind": "effect",
+   "name": "Shockwave Ring",
+   "tags": [
+    "shockwave",
+    "ring",
+    "effect",
+    "physical",
+    "ground",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A ground shockwave ring.",
+   "biomes": [],
+   "file": "effect/fx_shockwave_ring.webp",
+   "w": 248,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 248,
+      "h": 183,
+      "px": 124,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.952,
+   "colors": [
+    "#d5a968",
+    "#b78a55",
+    "#f7d788",
+    "#fdfad8",
+    "#976a39"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_water_splash",
+   "kind": "effect",
+   "name": "Water Splash",
+   "tags": [
+    "water",
+    "splash",
+    "effect",
+    "physical",
+    "vfx",
+    "combat",
+    "burst",
+    "storybook"
+   ],
+   "desc": "A water splash.",
+   "biomes": [],
+   "file": "effect/fx_water_splash.webp",
+   "w": 237,
+   "h": 229,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 229,
+      "px": 119,
+      "py": 115
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 202,
+   "hueShare": 0.755,
+   "colors": [
+    "#69a5c7",
+    "#4888b6",
+    "#98c6d7",
+    "#356a98",
+    "#f8f9e7"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_leaf_swirl",
+   "kind": "effect",
+   "name": "Leaf Swirl",
+   "tags": [
+    "leaf",
+    "swirl",
+    "effect",
+    "physical",
+    "green",
+    "leaves",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A swirl of green leaves.",
+   "biomes": [],
+   "file": "effect/fx_leaf_swirl.webp",
+   "w": 216,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 256,
+      "px": 108,
+      "py": 128
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 78,
+   "hueShare": 0.992,
+   "colors": [
+    "#668929",
+    "#495515",
+    "#94ab67",
+    "#89a32c",
+    "#b8c339"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_shadow_burst",
+   "kind": "effect",
+   "name": "Shadow Burst",
+   "tags": [
+    "shadow",
+    "burst",
+    "effect",
+    "arcane",
+    "purple",
+    "dark",
+    "vfx",
+    "combat"
+   ],
+   "desc": "A dark purple burst.",
+   "biomes": [],
+   "file": "effect/fx_shadow_burst.webp",
+   "w": 270,
+   "h": 239,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 239,
+      "px": 135,
+      "py": 120
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 283,
+   "hueShare": 0.932,
+   "colors": [
+    "#593569",
+    "#754886",
+    "#f6d7f9",
+    "#ba77e6",
+    "#431e48"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "effect",
+    "arcane"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_sparkle",
+   "kind": "effect",
+   "name": "Sparkle",
+   "tags": [
+    "sparkle",
+    "effect",
+    "physical",
+    "gold",
+    "golden",
+    "twinkle",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A golden sparkle twinkle.",
+   "biomes": [],
+   "file": "effect/fx_sparkle.webp",
+   "w": 194,
+   "h": 231,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 194,
+      "h": 231,
+      "px": 97,
+      "py": 116
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.892,
+   "colors": [
+    "#854a0b",
+    "#e59829",
+    "#fdfbe8",
+    "#fac648",
+    "#a66717"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_warning_mark",
+   "kind": "effect",
+   "name": "Warning Mark",
+   "tags": [
+    "warning",
+    "mark",
+    "effect",
+    "physical",
+    "red",
+    "exclamation",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A red exclamation warning mark.",
+   "biomes": [],
+   "file": "effect/fx_warning_mark.webp",
+   "w": 209,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 256,
+      "px": 105,
+      "py": 128
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 7,
+   "hueShare": 0.781,
+   "colors": [
+    "#e84939",
+    "#b93537",
+    "#682314",
+    "#86480b",
+    "#fdd857"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_target_marker",
+   "kind": "effect",
+   "name": "Target Marker",
+   "tags": [
+    "target",
+    "marker",
+    "effect",
+    "physical",
+    "red",
+    "circle",
+    "ground",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A red target circle on the ground.",
+   "biomes": [],
+   "file": "effect/fx_target_marker.webp",
+   "w": 240,
+   "h": 204,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 204,
+      "px": 120,
+      "py": 102
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 10,
+   "hueShare": 1,
+   "colors": [
+    "#f6c8b8",
+    "#f36b54",
+    "#d8473a",
+    "#782417",
+    "#ea9887"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_2#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_shield_bubble",
+   "kind": "effect",
+   "name": "Shield Bubble",
+   "tags": [
+    "shield",
+    "bubble",
+    "effect",
+    "physical",
+    "blue",
+    "transparent",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A transparent blue shield bubble.",
+   "biomes": [],
+   "file": "effect/fx_shield_bubble.webp",
+   "w": 245,
+   "h": 246,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 246,
+      "px": 123,
+      "py": 123
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 209,
+   "hueShare": 0.871,
+   "colors": [
+    "#87b6e8",
+    "#a8d7f3",
+    "#6b9cda",
+    "#f9faf1",
+    "#5a3728"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_2#0",
+    "batch": "fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:18:05.116Z"
+}

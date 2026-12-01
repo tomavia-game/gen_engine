@@ -1,0 +1,119 @@
+{
+ "job": "npc_nomad_trader",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_nomad_trader",
+   "kind": "character",
+   "name": "Nomad Trader",
+   "tags": [
+    "nomad",
+    "trader",
+    "npc",
+    "villager",
+    "desert",
+    "merchant",
+    "humanoid",
+    "camel",
+    "hair",
+    "cloak",
+    "rugs",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a desert trader with a camel-hair cloak and rugs.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "character/npc_nomad_trader.webp",
+   "w": 1350,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 195,
+      "h": 320,
+      "px": 124,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 197,
+      "y": 7,
+      "w": 224,
+      "h": 316,
+      "px": 134,
+      "py": 316
+     },
+     {
+      "x": 423,
+      "y": 9,
+      "w": 217,
+      "h": 314,
+      "px": 123,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 642,
+      "y": 35,
+      "w": 223,
+      "h": 288,
+      "px": 116,
+      "py": 288
+     }
+    ],
+    "cast": [
+     {
+      "x": 867,
+      "y": 0,
+      "w": 232,
+      "h": 323,
+      "px": 118,
+      "py": 323
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1101,
+      "y": 5,
+      "w": 249,
+      "h": 318,
+      "px": 157,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.89,
+   "colors": [
+    "#673718",
+    "#ecc798",
+    "#37190a",
+    "#c57a36",
+    "#985726"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_nomad_trader#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:58.660Z"
+}

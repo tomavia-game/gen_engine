@@ -1,0 +1,118 @@
+{
+ "job": "enm_battle_mage",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_battle_mage",
+   "kind": "enemy",
+   "name": "Battle Mage",
+   "tags": [
+    "battle",
+    "mage",
+    "enemy",
+    "castle",
+    "shooter",
+    "healer",
+    "humanoid",
+    "caster",
+    "spellbook",
+    "monster"
+   ],
+   "desc": "A castle enemy, a mage with a spellbook; suits the shooter, healer archetypes.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_battle_mage.webp",
+   "w": 1410,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 259,
+      "px": 74,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 187,
+      "y": 0,
+      "w": 204,
+      "h": 259,
+      "px": 99,
+      "py": 259
+     },
+     {
+      "x": 393,
+      "y": 1,
+      "w": 213,
+      "h": 258,
+      "px": 103,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 608,
+      "y": 1,
+      "w": 227,
+      "h": 258,
+      "px": 101,
+      "py": 258
+     }
+    ],
+    "attack": [
+     {
+      "x": 837,
+      "y": 1,
+      "w": 333,
+      "h": 258,
+      "px": 101,
+      "py": 258
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1172,
+      "y": 4,
+      "w": 238,
+      "h": 255,
+      "px": 129,
+      "py": 255
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.702,
+   "colors": [
+    "#482927",
+    "#593757",
+    "#772b29",
+    "#874a6a",
+    "#d49768"
+   ],
+   "roles": [
+    "humanoid",
+    "caster",
+    "shooter",
+    "healer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_battle_mage#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:15:59.388Z"
+}

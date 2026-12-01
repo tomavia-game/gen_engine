@@ -1,0 +1,247 @@
+{
+ "job": "space_station_tall",
+ "group": "biome:space_station",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_space_station_antenna_mast",
+   "kind": "prop",
+   "name": "Antenna Mast",
+   "tags": [
+    "antenna",
+    "mast",
+    "space station",
+    "tall",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "scenery",
+    "dishes"
+   ],
+   "desc": "A tall antenna mast with dishes, a tall prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_antenna_mast.webp",
+   "w": 169,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 512,
+      "px": 85,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.671,
+   "colors": [
+    "#281c15",
+    "#998478",
+    "#665858",
+    "#e6c8a8",
+    "#473a37"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_tall#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_fuel_tank",
+   "kind": "prop",
+   "name": "Fuel Tank",
+   "tags": [
+    "fuel",
+    "tank",
+    "space station",
+    "tall",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "white",
+    "lonely",
+    "scenery"
+   ],
+   "desc": "A tall white fuel tank with stripes, a tall prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_fuel_tank.webp",
+   "w": 187,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 187,
+      "h": 512,
+      "px": 94,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.65,
+   "colors": [
+    "#f4d8ba",
+    "#675959",
+    "#d6baa5",
+    "#271b15",
+    "#b59b86"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_tall#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_support_strut",
+   "kind": "prop",
+   "name": "Support Strut",
+   "tags": [
+    "support",
+    "strut",
+    "space station",
+    "tall",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "scenery"
+   ],
+   "desc": "A tall metal support strut with lights, a tall prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_support_strut.webp",
+   "w": 192,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 512,
+      "px": 96,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.596,
+   "colors": [
+    "#998677",
+    "#271c15",
+    "#484449",
+    "#675957",
+    "#bba28b"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_tall#0",
+    "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_space_station_cable_bundle",
+   "kind": "prop",
+   "name": "Cable Bundle",
+   "tags": [
+    "cable",
+    "bundle",
+    "space station",
+    "hanging",
+    "space",
+    "station",
+    "scifi",
+    "metal",
+    "lonely",
+    "ceiling",
+    "bundles"
+   ],
+   "desc": "Hanging cable bundles, a hanging prop for space station scenes.",
+   "biomes": [
+    "space_station"
+   ],
+   "file": "prop/space_station/prop_space_station_cable_bundle.webp",
+   "w": 198,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 512,
+      "px": 99,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.556,
+   "colors": [
+    "#261b15",
+    "#393b44",
+    "#675a57",
+    "#897468",
+    "#b59b85"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "space_station_tall#0",
+    "batch": "biome:space_station"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:00:56.930Z"
+}

@@ -1,0 +1,115 @@
+{
+ "job": "npc_penguin_chef",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_penguin_chef",
+   "kind": "character",
+   "name": "Penguin Chef",
+   "tags": [
+    "penguin",
+    "chef",
+    "npc",
+    "villager",
+    "animal",
+    "snow",
+    "cook",
+    "merchant",
+    "fish",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a penguin chef with a fish.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "character/npc_penguin_chef.webp",
+   "w": 1343,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 196,
+      "h": 320,
+      "px": 108,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 198,
+      "y": 16,
+      "w": 197,
+      "h": 313,
+      "px": 105,
+      "py": 313
+     },
+     {
+      "x": 397,
+      "y": 14,
+      "w": 206,
+      "h": 315,
+      "px": 97,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 605,
+      "y": 22,
+      "w": 220,
+      "h": 307,
+      "px": 115,
+      "py": 307
+     }
+    ],
+    "cast": [
+     {
+      "x": 827,
+      "y": 0,
+      "w": 246,
+      "h": 329,
+      "px": 120,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1075,
+      "y": 6,
+      "w": 268,
+      "h": 323,
+      "px": 172,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.57,
+   "colors": [
+    "#f7e5ca",
+    "#575765",
+    "#381a08",
+    "#e7caa6",
+    "#443c45"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_penguin_chef#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:57.518Z"
+}

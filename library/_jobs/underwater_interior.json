@@ -1,0 +1,349 @@
+{
+ "job": "underwater_interior",
+ "group": "biome:underwater",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_underwater_porthole",
+   "kind": "prop",
+   "name": "Porthole",
+   "tags": [
+    "porthole",
+    "underwater",
+    "wall",
+    "ocean",
+    "sea",
+    "coral",
+    "green",
+    "dreamy",
+    "wall decoration",
+    "interior",
+    "ship",
+    "glass"
+   ],
+   "desc": "A ship porthole with green glass, a wall prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_porthole.webp",
+   "w": 423,
+   "h": 421,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 423,
+      "h": 421,
+      "px": 212,
+      "py": 421
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.511,
+   "colors": [
+    "#886638",
+    "#296858",
+    "#b88748",
+    "#49290c",
+    "#489677"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_interior#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_shell_mosaic",
+   "kind": "prop",
+   "name": "Shell Mosaic",
+   "tags": [
+    "shell",
+    "mosaic",
+    "underwater",
+    "wall",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "wall decoration",
+    "interior",
+    "round"
+   ],
+   "desc": "A round shell mosaic, a wall prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_shell_mosaic.webp",
+   "w": 433,
+   "h": 426,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 433,
+      "h": 426,
+      "px": 217,
+      "py": 426
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.61,
+   "colors": [
+    "#573617",
+    "#f6c898",
+    "#577977",
+    "#c8a888",
+    "#779887"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_interior#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_coral_chair",
+   "kind": "prop",
+   "name": "Coral Chair",
+   "tags": [
+    "coral",
+    "chair",
+    "underwater",
+    "furniture",
+    "ocean",
+    "sea",
+    "dreamy",
+    "interior",
+    "seat",
+    "grown"
+   ],
+   "desc": "A seat grown from coral, a furniture prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_coral_chair.webp",
+   "w": 427,
+   "h": 463,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 427,
+      "h": 463,
+      "px": 214,
+      "py": 463
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.901,
+   "colors": [
+    "#e98768",
+    "#c86657",
+    "#582a14",
+    "#f4a986",
+    "#984a46"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_interior#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_shell_table",
+   "kind": "prop",
+   "name": "Shell Table",
+   "tags": [
+    "shell",
+    "table",
+    "underwater",
+    "furniture",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "interior"
+   ],
+   "desc": "A table made of a big shell, a furniture prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_shell_table.webp",
+   "w": 472,
+   "h": 413,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 472,
+      "h": 413,
+      "px": 236,
+      "py": 413
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.87,
+   "colors": [
+    "#f5c798",
+    "#593417",
+    "#d89877",
+    "#fbe6c7",
+    "#a87768"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_interior#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_sea_grass",
+   "kind": "prop",
+   "name": "Sea Grass",
+   "tags": [
+    "sea",
+    "grass",
+    "underwater",
+    "water",
+    "ocean",
+    "coral",
+    "dreamy",
+    "shore",
+    "clump"
+   ],
+   "desc": "A clump of sea grass, a water prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_sea_grass.webp",
+   "w": 430,
+   "h": 458,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 430,
+      "h": 458,
+      "px": 215,
+      "py": 458
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 57,
+   "hueShare": 0.67,
+   "colors": [
+    "#484516",
+    "#989729",
+    "#697629",
+    "#3a5738",
+    "#676857"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_interior#0",
+    "batch": "biome:underwater"
+   }
+  },
+  {
+   "id": "prop_underwater_bubble_vent",
+   "kind": "prop",
+   "name": "Bubble Vent",
+   "tags": [
+    "bubble",
+    "vent",
+    "underwater",
+    "water",
+    "ocean",
+    "sea",
+    "coral",
+    "dreamy",
+    "shore",
+    "releasing",
+    "bubbles"
+   ],
+   "desc": "A vent releasing bubbles, a water prop for underwater scenes.",
+   "biomes": [
+    "underwater"
+   ],
+   "file": "prop/underwater/prop_underwater_bubble_vent.webp",
+   "w": 367,
+   "h": 485,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 367,
+      "h": 485,
+      "px": 184,
+      "py": 485
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.33,
+   "colors": [
+    "#586866",
+    "#482b15",
+    "#96b9b8",
+    "#484a47",
+    "#676837"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "underwater_interior#0",
+    "batch": "biome:underwater"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:58.594Z"
+}

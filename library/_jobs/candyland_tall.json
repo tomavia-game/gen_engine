@@ -1,0 +1,250 @@
+{
+ "job": "candyland_tall",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_candyland_lollipop_tree",
+   "kind": "prop",
+   "name": "Lollipop Tree",
+   "tags": [
+    "lollipop",
+    "tree",
+    "candyland",
+    "tall",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "pink",
+    "playful",
+    "scenery",
+    "swirled"
+   ],
+   "desc": "A tall swirled pink lollipop tree, a tall prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_lollipop_tree.webp",
+   "w": 216,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 512,
+      "px": 108,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 355,
+   "hueShare": 0.744,
+   "colors": [
+    "#e73855",
+    "#faa9a4",
+    "#fcd9c6",
+    "#88351a",
+    "#f75a74"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_tall#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_candy_cane",
+   "kind": "prop",
+   "name": "Candy Cane",
+   "tags": [
+    "candy",
+    "cane",
+    "candyland",
+    "tall",
+    "sweets",
+    "pastel",
+    "sugary",
+    "red",
+    "white",
+    "playful",
+    "scenery"
+   ],
+   "desc": "A tall red and white candy cane, a tall prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_candy_cane.webp",
+   "w": 157,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 512,
+      "px": 79,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 10,
+   "hueShare": 0.887,
+   "colors": [
+    "#e93728",
+    "#fbdbc6",
+    "#863419",
+    "#b81c17",
+    "#e6a698"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_tall#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_cotton_candy_tree",
+   "kind": "prop",
+   "name": "Cotton Candy Tree",
+   "tags": [
+    "cotton",
+    "candy",
+    "tree",
+    "candyland",
+    "tall",
+    "sweets",
+    "pastel",
+    "sugary",
+    "pink",
+    "playful",
+    "scenery",
+    "fluffy"
+   ],
+   "desc": "A tree with a fluffy pink cotton candy crown, a tall prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_cotton_candy_tree.webp",
+   "w": 253,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 512,
+      "px": 127,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 2,
+   "hueShare": 0.883,
+   "colors": [
+    "#f67789",
+    "#fbb8b7",
+    "#dc4869",
+    "#883619",
+    "#fce8d7"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_tall#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_licorice_vines",
+   "kind": "prop",
+   "name": "Licorice Vines",
+   "tags": [
+    "licorice",
+    "vines",
+    "candyland",
+    "hanging",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "red",
+    "playful",
+    "ceiling"
+   ],
+   "desc": "Hanging red licorice vines, a hanging prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_licorice_vines.webp",
+   "w": 218,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 512,
+      "px": 109,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 3,
+   "hueShare": 0.896,
+   "colors": [
+    "#861a14",
+    "#b71a19",
+    "#f9a799",
+    "#fcead6",
+    "#d9332a"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_tall#0",
+    "batch": "biome:candyland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:14.873Z"
+}

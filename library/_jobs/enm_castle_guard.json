@@ -1,0 +1,115 @@
+{
+ "job": "enm_castle_guard",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_castle_guard",
+   "kind": "enemy",
+   "name": "Castle Guard",
+   "tags": [
+    "castle",
+    "guard",
+    "enemy",
+    "shielded",
+    "humanoid",
+    "helmet",
+    "halberd",
+    "monster"
+   ],
+   "desc": "A castle enemy, a castle guard in a helmet with a halberd; suits the guard, shielded archetypes.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_castle_guard.webp",
+   "w": 1419,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 259,
+      "px": 103,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 215,
+      "y": 2,
+      "w": 216,
+      "h": 257,
+      "px": 84,
+      "py": 257
+     },
+     {
+      "x": 433,
+      "y": 3,
+      "w": 211,
+      "h": 256,
+      "px": 78,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 646,
+      "y": 3,
+      "w": 190,
+      "h": 256,
+      "px": 108,
+      "py": 256
+     }
+    ],
+    "attack": [
+     {
+      "x": 838,
+      "y": 39,
+      "w": 322,
+      "h": 220,
+      "px": 91,
+      "py": 220
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1162,
+      "y": 9,
+      "w": 257,
+      "h": 250,
+      "px": 141,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.931,
+   "colors": [
+    "#39160c",
+    "#67382b",
+    "#a88778",
+    "#c75947",
+    "#975739"
+   ],
+   "roles": [
+    "humanoid",
+    "guard",
+    "shielded"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_castle_guard#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:15:22.844Z"
+}

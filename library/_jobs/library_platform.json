@@ -1,0 +1,64 @@
+{
+ "job": "library_platform",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_library",
+   "kind": "texture",
+   "name": "Library Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "library",
+    "books",
+    "study",
+    "scholarly",
+    "bookshelf",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for library: a bookshelf top platform.",
+   "biomes": [
+    "library"
+   ],
+   "file": "texture/library/plat_library.webp",
+   "w": 1024,
+   "h": 61,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 61,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.999,
+   "colors": [
+    "#b65725",
+    "#893718",
+    "#d67829",
+    "#451d0c",
+    "#e89944"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_platform#0",
+    "batch": "biome:library"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:04:50.763Z"
+}

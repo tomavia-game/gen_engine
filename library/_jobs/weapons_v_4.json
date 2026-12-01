@@ -1,0 +1,332 @@
+{
+ "job": "weapons_v_4",
+ "group": "weapons",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_trident",
+   "kind": "weapon",
+   "name": "Trident",
+   "tags": [
+    "trident",
+    "weapon",
+    "held",
+    "vertical",
+    "gold",
+    "golden",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a golden trident, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_trident.webp",
+   "w": 77,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 77,
+      "h": 384,
+      "px": 39,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.937,
+   "colors": [
+    "#381505",
+    "#c67918",
+    "#a65a15",
+    "#e8a738",
+    "#683615"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_4#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_halberd",
+   "kind": "weapon",
+   "name": "Halberd",
+   "tags": [
+    "halberd",
+    "weapon",
+    "held",
+    "vertical",
+    "equipment",
+    "melee",
+    "storybook",
+    "painted"
+   ],
+   "desc": "Held weapon sprite: a halberd, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_halberd.webp",
+   "w": 90,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 90,
+      "h": 384,
+      "px": 45,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.569,
+   "colors": [
+    "#36180a",
+    "#683618",
+    "#c8b7a7",
+    "#975728",
+    "#787675"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_4#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_oak_staff",
+   "kind": "weapon",
+   "name": "Oak Staff",
+   "tags": [
+    "oak",
+    "staff",
+    "weapon",
+    "held",
+    "vertical",
+    "green",
+    "gnarled",
+    "gem",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a gnarled oak staff with a green gem, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_oak_staff.webp",
+   "w": 84,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 384,
+      "px": 42,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.769,
+   "colors": [
+    "#361907",
+    "#673717",
+    "#965928",
+    "#b67739",
+    "#97861b"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_4#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_crystal_staff",
+   "kind": "weapon",
+   "name": "Crystal Staff",
+   "tags": [
+    "crystal",
+    "staff",
+    "weapon",
+    "held",
+    "vertical",
+    "blue",
+    "topped",
+    "floating",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a staff topped with a floating blue crystal, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_crystal_staff.webp",
+   "w": 83,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 83,
+      "h": 384,
+      "px": 42,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.606,
+   "colors": [
+    "#361808",
+    "#864915",
+    "#373548",
+    "#a96518",
+    "#d89838"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_4#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_skull_staff",
+   "kind": "weapon",
+   "name": "Skull Staff",
+   "tags": [
+    "skull",
+    "staff",
+    "weapon",
+    "held",
+    "vertical",
+    "dark",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a dark staff with a skull, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_skull_staff.webp",
+   "w": 91,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 91,
+      "h": 384,
+      "px": 46,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.888,
+   "colors": [
+    "#2a130b",
+    "#49332b",
+    "#775847",
+    "#e6cba5",
+    "#987459"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_4#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_fire_staff",
+   "kind": "weapon",
+   "name": "Fire Staff",
+   "tags": [
+    "fire",
+    "staff",
+    "weapon",
+    "held",
+    "vertical",
+    "burning",
+    "orb",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a staff with a burning orb, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_fire_staff.webp",
+   "w": 85,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 85,
+      "h": 384,
+      "px": 43,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.907,
+   "colors": [
+    "#381507",
+    "#884815",
+    "#e86704",
+    "#682519",
+    "#fa9707"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_4#0",
+    "batch": "weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:17:58.074Z"
+}

@@ -1,0 +1,111 @@
+{
+ "job": "npc_gingerbread",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_gingerbread",
+   "kind": "character",
+   "name": "Gingerbread Villager",
+   "tags": [
+    "gingerbread",
+    "villager",
+    "npc",
+    "candy",
+    "cookie",
+    "humanoid",
+    "icing",
+    "buttons",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a gingerbread villager with icing buttons.",
+   "biomes": [],
+   "file": "character/npc_gingerbread.webp",
+   "w": 1383,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 203,
+      "h": 320,
+      "px": 127,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 205,
+      "y": 9,
+      "w": 207,
+      "h": 318,
+      "px": 115,
+      "py": 318
+     },
+     {
+      "x": 414,
+      "y": 10,
+      "w": 210,
+      "h": 317,
+      "px": 120,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 626,
+      "y": 22,
+      "w": 234,
+      "h": 305,
+      "px": 112,
+      "py": 305
+     }
+    ],
+    "cast": [
+     {
+      "x": 862,
+      "y": 0,
+      "w": 245,
+      "h": 327,
+      "px": 122,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1109,
+      "y": 13,
+      "w": 274,
+      "h": 314,
+      "px": 190,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.97,
+   "colors": [
+    "#e3994a",
+    "#d96846",
+    "#fae7c6",
+    "#b96828",
+    "#572913"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_gingerbread#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:09:20.145Z"
+}

@@ -1,0 +1,538 @@
+{
+ "job": "candyland_ground",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_candyland_gumdrop_bush",
+   "kind": "prop",
+   "name": "Gumdrop Bush",
+   "tags": [
+    "gumdrop",
+    "bush",
+    "candyland",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "foliage",
+    "colourful",
+    "gumdrops"
+   ],
+   "desc": "A bush of colourful gumdrops, a bush prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_gumdrop_bush.webp",
+   "w": 332,
+   "h": 272,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 272,
+      "px": 166,
+      "py": 272
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 82,
+   "hueShare": 0.436,
+   "colors": [
+    "#689619",
+    "#47791b",
+    "#98b825",
+    "#d83836",
+    "#f37997"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_marshmallow_shrub",
+   "kind": "prop",
+   "name": "Marshmallow Shrub",
+   "tags": [
+    "marshmallow",
+    "shrub",
+    "candyland",
+    "bush",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "foliage",
+    "cluster",
+    "marshmallows"
+   ],
+   "desc": "A cluster of marshmallows, a bush prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_marshmallow_shrub.webp",
+   "w": 321,
+   "h": 270,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 270,
+      "px": 161,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.53,
+   "colors": [
+    "#fce9d8",
+    "#e6c5aa",
+    "#e69798",
+    "#74381b",
+    "#964929"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_frosting_bush",
+   "kind": "prop",
+   "name": "Frosting Bush",
+   "tags": [
+    "frosting",
+    "bush",
+    "candyland",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "foliage",
+    "swirl",
+    "mint"
+   ],
+   "desc": "A swirl of mint frosting, a bush prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_frosting_bush.webp",
+   "w": 320,
+   "h": 292,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 292,
+      "px": 160,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 137,
+   "hueShare": 0.528,
+   "colors": [
+    "#76ba8a",
+    "#a8d7a7",
+    "#d5ebc9",
+    "#46996b",
+    "#465727"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_chocolate_boulder",
+   "kind": "prop",
+   "name": "Chocolate Boulder",
+   "tags": [
+    "chocolate",
+    "boulder",
+    "candyland",
+    "rock",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "obstacle",
+    "solid",
+    "chunk"
+   ],
+   "desc": "A chocolate chunk boulder, a rock prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_chocolate_boulder.webp",
+   "w": 325,
+   "h": 284,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 284,
+      "px": 163,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 1,
+   "colors": [
+    "#884529",
+    "#5a2816",
+    "#d9875a",
+    "#b7643c",
+    "#eaa47a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_cake_slice",
+   "kind": "prop",
+   "name": "Cake Slice",
+   "tags": [
+    "cake",
+    "slice",
+    "candyland",
+    "rock",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "obstacle",
+    "solid",
+    "layered"
+   ],
+   "desc": "A big slice of layered cake, a rock prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_cake_slice.webp",
+   "w": 334,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 334,
+      "h": 335,
+      "px": 167,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.728,
+   "colors": [
+    "#f6b857",
+    "#f8c6a9",
+    "#fde9d6",
+    "#d73938",
+    "#e89a35"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_jelly_block",
+   "kind": "prop",
+   "name": "Jelly Block",
+   "tags": [
+    "jelly",
+    "block",
+    "candyland",
+    "rock",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "green",
+    "playful",
+    "obstacle",
+    "solid",
+    "wobbly"
+   ],
+   "desc": "A wobbly green jelly block, a rock prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_jelly_block.webp",
+   "w": 315,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 264,
+      "px": 158,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 82,
+   "hueShare": 0.982,
+   "colors": [
+    "#98c504",
+    "#57a705",
+    "#378a04",
+    "#c5d809",
+    "#395606"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_sprinkles",
+   "kind": "prop",
+   "name": "Sprinkles",
+   "tags": [
+    "sprinkles",
+    "candyland",
+    "small",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "detail",
+    "ground",
+    "scatter",
+    "candies"
+   ],
+   "desc": "A scatter of sprinkles and candies, a small prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_sprinkles.webp",
+   "w": 306,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 277,
+      "px": 153,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 357,
+   "hueShare": 0.585,
+   "colors": [
+    "#fb97b7",
+    "#fce8d6",
+    "#eb4a45",
+    "#772818",
+    "#eb5985"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_wrapped_candies",
+   "kind": "prop",
+   "name": "Wrapped Candies",
+   "tags": [
+    "wrapped",
+    "candies",
+    "candyland",
+    "small",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "detail",
+    "ground"
+   ],
+   "desc": "Three wrapped sweets, a small prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_wrapped_candies.webp",
+   "w": 347,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 347,
+      "h": 316,
+      "px": 174,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.273,
+   "colors": [
+    "#da79c3",
+    "#f8b906",
+    "#b957a5",
+    "#f8c7d9",
+    "#fb87a8"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_mini_cupcake",
+   "kind": "prop",
+   "name": "Mini Cupcake",
+   "tags": [
+    "mini",
+    "cupcake",
+    "candyland",
+    "small",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "detail",
+    "ground",
+    "cherry"
+   ],
+   "desc": "A small cupcake with a cherry, a small prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_mini_cupcake.webp",
+   "w": 283,
+   "h": 340,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 283,
+      "h": 340,
+      "px": 142,
+      "py": 340
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 358,
+   "hueShare": 0.451,
+   "colors": [
+    "#e76777",
+    "#fcecd6",
+    "#f78995",
+    "#e9bc94",
+    "#f5a638"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_ground#0",
+    "batch": "biome:candyland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:03:21.484Z"
+}

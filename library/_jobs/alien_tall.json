@@ -1,0 +1,246 @@
+{
+ "job": "alien_tall",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_alien_bulb_tree",
+   "kind": "prop",
+   "name": "Bulb Tree",
+   "tags": [
+    "bulb",
+    "tree",
+    "alien",
+    "tall",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "teal",
+    "glowing",
+    "uncanny",
+    "scenery"
+   ],
+   "desc": "A tall alien tree with glowing teal bulbs, a tall prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_bulb_tree.webp",
+   "w": 239,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 239,
+      "h": 512,
+      "px": 120,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 5,
+   "hueShare": 0.411,
+   "colors": [
+    "#684855",
+    "#49271a",
+    "#a66967",
+    "#776678",
+    "#486667"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_tall#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_spiral_spire",
+   "kind": "prop",
+   "name": "Spiral Spire",
+   "tags": [
+    "spiral",
+    "spire",
+    "alien",
+    "tall",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "purple",
+    "uncanny",
+    "scenery",
+    "twisted",
+    "rock"
+   ],
+   "desc": "A tall twisted purple rock spire, a tall prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_spiral_spire.webp",
+   "w": 183,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 183,
+      "h": 512,
+      "px": 92,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 294,
+   "hueShare": 0.457,
+   "colors": [
+    "#674768",
+    "#976a86",
+    "#462b47",
+    "#b98599",
+    "#daa5a8"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_tall#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_tentacle_plant",
+   "kind": "prop",
+   "name": "Tentacle Plant",
+   "tags": [
+    "tentacle",
+    "plant",
+    "alien",
+    "tall",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "scenery",
+    "swaying"
+   ],
+   "desc": "A tall swaying tentacle-like plant, a tall prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_tentacle_plant.webp",
+   "w": 181,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 512,
+      "px": 91,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 7,
+   "hueShare": 0.31,
+   "colors": [
+    "#496678",
+    "#57291a",
+    "#37475a",
+    "#985974",
+    "#778888"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_tall#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_glowing_tendrils",
+   "kind": "prop",
+   "name": "Glowing Tendrils",
+   "tags": [
+    "glowing",
+    "tendrils",
+    "alien",
+    "hanging",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "ceiling"
+   ],
+   "desc": "Hanging glowing tendrils, a hanging prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_glowing_tendrils.webp",
+   "w": 218,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 512,
+      "px": 109,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 184,
+   "hueShare": 0.345,
+   "colors": [
+    "#465845",
+    "#466678",
+    "#579699",
+    "#67c9b5",
+    "#473629"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_tall#0",
+    "batch": "biome:alien"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:01:06.000Z"
+}

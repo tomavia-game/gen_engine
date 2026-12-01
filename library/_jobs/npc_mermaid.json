@@ -1,0 +1,120 @@
+{
+ "job": "npc_mermaid",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_mermaid",
+   "kind": "character",
+   "name": "Mermaid",
+   "tags": [
+    "mermaid",
+    "npc",
+    "villager",
+    "underwater",
+    "sea",
+    "magic",
+    "humanoid",
+    "floating",
+    "teal",
+    "hair",
+    "pearl",
+    "necklace",
+    "upright",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a mermaid with teal hair and a pearl necklace, upright on her tail.",
+   "biomes": [
+    "underwater",
+    "beach"
+   ],
+   "file": "character/npc_mermaid.webp",
+   "w": 1154,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 5,
+      "w": 182,
+      "h": 320,
+      "px": 98,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 184,
+      "y": 18,
+      "w": 182,
+      "h": 307,
+      "px": 98,
+      "py": 307
+     },
+     {
+      "x": 368,
+      "y": 10,
+      "w": 182,
+      "h": 315,
+      "px": 112,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 552,
+      "y": 47,
+      "w": 191,
+      "h": 278,
+      "px": 84,
+      "py": 278
+     }
+    ],
+    "cast": [
+     {
+      "x": 745,
+      "y": 5,
+      "w": 199,
+      "h": 320,
+      "px": 98,
+      "py": 320
+     }
+    ],
+    "hurt": [
+     {
+      "x": 946,
+      "y": 0,
+      "w": 208,
+      "h": 325,
+      "px": 116,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.388,
+   "colors": [
+    "#f6c998",
+    "#385649",
+    "#477866",
+    "#669977",
+    "#37240b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "floating"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_mermaid#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:08:57.811Z"
+}

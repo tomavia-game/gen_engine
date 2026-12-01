@@ -1,0 +1,71 @@
+{
+ "job": "sky_islands_tex_ground",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sky_islands_ground",
+   "kind": "texture",
+   "name": "Sky Islands Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "brown",
+    "soil",
+    "roots",
+    "pebbles",
+    "side view",
+    "uplifting"
+   ],
+   "desc": "Seamless ground texture for sky islands: brown soil with small roots and pebbles.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "texture/sky_islands/tex_sky_islands_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 1,
+   "colors": [
+    "#784827",
+    "#9a6339",
+    "#b88556",
+    "#4b2c18",
+    "#caa176"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "sky_islands_tex_ground#0",
+    "batch": "biome:sky_islands"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:00.878Z"
+}

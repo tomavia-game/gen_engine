@@ -1,0 +1,116 @@
+{
+ "job": "npc_priestess",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_priestess",
+   "kind": "character",
+   "name": "Priestess",
+   "tags": [
+    "priestess",
+    "npc",
+    "villager",
+    "temple",
+    "sacred",
+    "priest",
+    "humanoid",
+    "gold",
+    "golden",
+    "headdress",
+    "incense",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a temple priestess with a golden headdress and incense.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "character/npc_priestess.webp",
+   "w": 1318,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 203,
+      "h": 320,
+      "px": 107,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 205,
+      "y": 1,
+      "w": 207,
+      "h": 319,
+      "px": 116,
+      "py": 319
+     },
+     {
+      "x": 414,
+      "y": 1,
+      "w": 206,
+      "h": 319,
+      "px": 109,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 622,
+      "y": 9,
+      "w": 222,
+      "h": 311,
+      "px": 123,
+      "py": 311
+     }
+    ],
+    "cast": [
+     {
+      "x": 846,
+      "y": 3,
+      "w": 224,
+      "h": 317,
+      "px": 115,
+      "py": 317
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1072,
+      "y": 2,
+      "w": 246,
+      "h": 318,
+      "px": 162,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.958,
+   "colors": [
+    "#381707",
+    "#56372a",
+    "#f9d3aa",
+    "#e4a949",
+    "#c88936"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_priestess#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:07:58.017Z"
+}

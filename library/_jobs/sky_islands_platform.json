@@ -1,0 +1,67 @@
+{
+ "job": "sky_islands_platform",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_sky_islands",
+   "kind": "texture",
+   "name": "Sky Islands Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "grassy",
+    "rock",
+    "dangling",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for sky islands: a small floating grassy rock platform with dangling roots.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "texture/sky_islands/plat_sky_islands.webp",
+   "w": 1024,
+   "h": 130,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 130,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.579,
+   "colors": [
+    "#87552b",
+    "#d79858",
+    "#46260a",
+    "#999618",
+    "#596717"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_platform#0",
+    "batch": "biome:sky_islands"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:02:51.898Z"
+}

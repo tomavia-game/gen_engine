@@ -1,0 +1,116 @@
+{
+ "job": "enm_poison_toad",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_poison_toad",
+   "kind": "enemy",
+   "name": "Poison Toad",
+   "tags": [
+    "poison",
+    "toad",
+    "enemy",
+    "swamp",
+    "lobber",
+    "shooter",
+    "animal",
+    "purple",
+    "spits",
+    "monster"
+   ],
+   "desc": "A swamp enemy, a purple poison toad that spits; suits the lobber, shooter archetypes.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_poison_toad.webp",
+   "w": 1710,
+   "h": 267,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 254,
+      "h": 259,
+      "px": 118,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 256,
+      "y": 5,
+      "w": 273,
+      "h": 262,
+      "px": 86,
+      "py": 262
+     },
+     {
+      "x": 531,
+      "y": 12,
+      "w": 277,
+      "h": 255,
+      "px": 156,
+      "py": 255
+     }
+    ],
+    "tell": [
+     {
+      "x": 810,
+      "y": 0,
+      "w": 262,
+      "h": 267,
+      "px": 126,
+      "py": 267
+     }
+    ],
+    "attack": [
+     {
+      "x": 1074,
+      "y": 7,
+      "w": 353,
+      "h": 260,
+      "px": 116,
+      "py": 260
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1429,
+      "y": 12,
+      "w": 281,
+      "h": 255,
+      "px": 137,
+      "py": 255
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.431,
+   "colors": [
+    "#965b75",
+    "#78445b",
+    "#371a09",
+    "#dbb797",
+    "#b57785"
+   ],
+   "roles": [
+    "animal",
+    "lobber",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_poison_toad#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:12:09.034Z"
+}
