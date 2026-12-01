@@ -112,6 +112,7 @@ export class OpenBot {
   private dodgePlans = 0;
   /** Side-step spots tried for an interaction that something nearer would take. */
   private spotBump = 0;
+  private questMark = "";
   private sideFor = { key: "", t: 0 };
   private clearing: { until: number; x: number; y: number } | null = null;
   private nextDodge = 0;
@@ -427,6 +428,16 @@ export class OpenBot {
 
   private play(): string | null {
     const st = this.state;
+    // The mission's own counter moving (seconds survived, foes down, blocks placed) is progress, whatever the
+    // bot is doing: a survive stage is won by standing at home, which never gets any nearer to anything.
+    const qv = this.quest ? st.quests.find((q) => q.id === this.quest) : undefined;
+    if (qv) {
+      const k = `${qv.stage}:${qv.progress}`;
+      if (k !== this.questMark) {
+        this.questMark = k;
+        this.progress();
+      }
+    }
     if (this.dirty || st.tick - this.decideT > 30) {
       const prev = goalKey(this.goal);
       let n = this.director(this);
@@ -842,7 +853,12 @@ export class OpenBot {
     const g = this.goal;
     // No headway on this goal for a while (wedged at the nearest reachable spot): give it up and let the
     // director choose another way (another block, another route), as the regional bot does.
-    if (this.best.key === goalKey(g) && this.tick - this.best.t > 20 * 60 && Math.hypot(p.x - x, p.y - y) > r + 1.5) {
+    // On a road detour (the way round a seal wall or a river is longer than the crow flies) the straight
+    // distance does not shrink for a while: allow longer before calling it no headway.
+    const rt = this.nav().currentRoute;
+    const straight = Math.hypot(p.x - x, p.y - y);
+    const detour = rt && rt.length > straight * 1.4 + 10 ? 45 : 20;
+    if (this.best.key === goalKey(g) && this.tick - this.best.t > detour * 60 && straight > r + 1.5) {
       this.best.t = this.tick;
       this.say(`no headway on ${g.kind} ${g.why}; trying another way`);
       return this.travelFailed(`${why}: no headway for 20s at ${p.x.toFixed(1)},${p.y.toFixed(1)}`, true);

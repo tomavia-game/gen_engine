@@ -42,6 +42,19 @@ export interface MissionRun extends OpenRunResult {
   seed: number;
 }
 
+/**
+ * The simulated-second cap of a mission run: OPEN_CAPS by kind, plus 60 s for every survival work stage
+ * (gather, craft, build) beyond the second, up to the finale's cap. A mission of four survival chores (mine
+ * iron, smelt, make the anvil, make the coat) is more play than a mission of two, as for a person; the cap is
+ * the playtest's budget, not a timer in the game.
+ */
+export function missionCap(spec: GameSpec, start: MissionStart): number {
+  const base: number = OPEN_CAPS[start.kind];
+  const q = spec.quests.find((x) => x.id === start.quest);
+  const work = q ? q.stages.filter((st) => st.objective.type === "gather" || st.objective.type === "craft" || st.objective.type === "build").length : 0;
+  return Math.min(Math.max(base, OPEN_CAPS.finale), base + 60 * Math.max(0, work - 2) + (work >= 2 ? 60 : 0));
+}
+
 /** A free walkable tile next to a point (not the point's own cell), for placing the bot beside a giver. */
 export function besidePoint(area: Area, x: number, y: number): { x: number; y: number } {
   const free = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < area.w && cy < area.h && area.tiles[cy * area.w + cx] === Tile.Empty;
@@ -107,7 +120,7 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   bot.quest = start.quest;
   bot.director = missionDirector(start.quest);
   bot.accept = (q) => q === start.quest;
-  const cap = o.cap ?? OPEN_CAPS[start.kind];
+  const cap = o.cap ?? missionCap(spec, start);
   const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
   const res = place ? bot.run(done, cap) : {
     outcome: "softlock" as const, seconds: 0, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [],
