@@ -20,6 +20,7 @@
  */
 import type { GameSpec, Item } from "@gen/spec";
 import { forEachActionList } from "./view";
+import { openEnemies, openRenewable } from "./open/presence";
 
 /** Object types that hand the player their `item`. */
 export const GIVING_OBJECTS = new Set(["chest", "pickup", "breakable"]);
@@ -72,6 +73,7 @@ function presentEnemies(spec: GameSpec): Set<string> {
   for (let i = 0; i < 3; i++) for (const e of spec.enemies) if (e.minion && used.has(e.id)) used.add(e.minion);
   for (const b of spec.bosses) for (const p of b.phases) for (const a of p.attacks) if (a.minion) used.add(a.minion);
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "spawn_enemy") used.add(a.ref); }));
+  for (const e of openEnemies(spec)) used.add(e);
   return used;
 }
 
@@ -95,6 +97,9 @@ export function staticSupply(spec: GameSpec, item: string, scattered = scattered
     }
   }));
   for (const b of spec.behaviors) for (const s of b.states) for (const st of [...s.enter, ...s.tick]) if (st.do === "give_item" && st.ref === item) { sources++; renewable = true; }
+  // Open worlds: natural blocks and recipes (their own supply is the open-world supply estimate's business).
+  const open = openRenewable(spec, item);
+  if (open) { sources += open; renewable = true; }
   const scatter = scattered.has(item);
   if (scatter) sources++;
   return { sources, finite, renewable, scatter };

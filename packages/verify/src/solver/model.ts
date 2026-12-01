@@ -22,6 +22,7 @@ import type { Action, Boss, GameSpec, Gate, Npc, Rule, WorldObject } from "@gen/
 import { buildIndex, type Index } from "../context";
 import { forEachActionList } from "../view";
 import { GIVING_OBJECTS, scatterRegions } from "../supply";
+import { buildOpenModel, isDistrict, type OpenModel } from "../open/model";
 
 export interface GateInfo {
   id: string;
@@ -64,7 +65,8 @@ export interface Treasure {
 export type ActionHome =
   | { type: "rule"; rule: number }
   | { type: "dialogue"; dialogue: string; node: string; choice?: number }
-  | { type: "quest"; quest: string; stage?: number };
+  /** `begin`: the stage's begin actions, which run when the stage starts rather than when it completes. */
+  | { type: "quest"; quest: string; stage?: number; begin?: boolean };
 
 export type Source =
   | { type: "start" }
@@ -77,7 +79,12 @@ export type Source =
   | { type: "item"; item: string; path: string }
   | { type: "behavior"; path: string }
   /** The generator scatters copies (secrets, default treasure, coin trails) in these regions: count unknown statically. */
-  | { type: "scatter"; regions: string[] };
+  | { type: "scatter"; regions: string[] }
+  /* Open world. */
+  | { type: "recipe"; recipe: string; path: string }
+  | { type: "block"; block: string; path: string }
+  /** Money paid on completing a mission. */
+  | { type: "reward"; quest: string; path: string };
 
 export const INF = 1_000_000;
 const NON_DAMAGING = new Set(["none", "heal_pulse"]);
@@ -105,12 +112,14 @@ export interface Model {
   itemSources: Map<string, Source[]>;
   abilitySources: Map<string, Source[]>;
   flagSources: Map<string, { home: ActionHome | { type: "object"; object: string } | { type: "behavior" }; path: string }[]>;
-  questStarters: Map<string, { home: ActionHome | { type: "next"; quest: string } | { type: "auto" }; path: string }[]>;
+  questStarters: Map<string, { home: ActionHome | { type: "next"; quest: string } | { type: "auto" } | { type: "mission"; quest: string }; path: string }[]>;
   damagingWeapons: Set<string>;
   startCanDamage: boolean;
   /** Item id to the regions where the generator may scatter copies. */
   scatter: Map<string, Set<string>>;
   interactable: (o: WorldObject) => boolean;
+  /** Present on open-world games (see ../open/model.ts). */
+  open?: OpenModel;
 }
 
 /** Map an action-list path (from forEachActionList) to where it runs. */
@@ -122,15 +131,18 @@ export function homeOf(path: string, spec: GameSpec): ActionHome {
     const d = spec.dialogues[Number(m[1])]!;
     return { type: "dialogue", dialogue: d.id, node: d.nodes[Number(m[2])]!.id, choice: m[3] === undefined ? undefined : Number(m[3]) };
   }
-  m = /^quests\[(\d+)\](?:\.stages\[(\d+)\])?/.exec(path);
+  m = /^quests\[(\d+)\](?:\.stages\[(\d+)\](\.begin)?)?/.exec(path);
   const q = spec.quests[Number(m![1])]!;
-  return { type: "quest", quest: q.id, stage: m![2] === undefined ? undefined : Number(m![2]) };
+  const home: ActionHome = { type: "quest", quest: q.id, stage: m![2] === undefined ? undefined : Number(m![2]) };
+  if (m![3]) home.begin = true;
+  return home;
 }
 
 const gateLabel = (g: Gate) => (g.kind === "clear" ? "clear gate" : g.kind === "items" ? `items gate (${g.n} × ${g.ref})` : `${g.kind} gate (${g.ref})`);
 
 export function buildModel(spec: GameSpec): Model {
   const ix = buildIndex(spec);
+  const open = buildOpenModel(spec);
   const gates = new Map<string, GateInfo>();
   const conns: ConnInfo[] = [];
   const blockers = new Map<string, Blocker[]>();
@@ -198,6 +210,8 @@ export function buildModel(spec: GameSpec): Model {
 
   spec.regions.forEach((r) => {
     const list: Blocker[] = [];
+    // A district of an open world has no order: nothing in it waits behind a beat.
+    if (open && isDistrict(r)) { blockers.set(r.id, list); return; }
     r.beats.forEach((b, i) => {
       if (b.beat === "key_door" && b.ref) {
         const gid = objectGate.get(b.ref);
@@ -288,6 +302,14 @@ export function buildModel(spec: GameSpec): Model {
     if (q.auto) addStarter(q.id, { home: { type: "auto" }, path: `quests[${qi}].auto` });
     if (q.next) addStarter(q.next, { home: { type: "next", quest: q.id }, path: `quests[${qi}].next` });
   });
+  if (open) {
+    for (const mi of open.missions.values()) {
+      addStarter(mi.quest, { home: { type: "mission", quest: mi.quest }, path: `quests[${mi.index}].mission` });
+      if (open.currency && mi.mission.reward > 0) addItem(open.currency, { type: "reward", quest: mi.quest, path: `quests[${mi.index}].mission.reward` });
+    }
+    spec.recipes?.forEach((r, ri) => addItem(r.item, { type: "recipe", recipe: r.id, path: `recipes[${ri}]` }));
+    for (const mine of open.mines) for (const d of mine.drops) addItem(d.item, { type: "block", block: mine.block, path: `blocks[${mine.index}]` });
+  }
 
   const damagingWeapons = new Set(spec.weapons.filter((w) => !NON_DAMAGING.has(w.kind)).map((w) => w.id));
   const p = spec.player;
@@ -299,6 +321,7 @@ export function buildModel(spec: GameSpec): Model {
     revealable, rules: spec.rules, rulesOn, itemSources, abilitySources, flagSources, questStarters,
     damagingWeapons, startCanDamage, scatter,
     interactable: (o) => INTERACTABLE.has(o.type),
+    open,
   };
 }
 
