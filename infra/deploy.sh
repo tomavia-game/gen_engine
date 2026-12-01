@@ -3,7 +3,7 @@
 # library, write non-secret outputs to infra/outputs.json.
 #
 # Required env:  ANTHROPIC_API_KEY, OPENAI_API_KEY (and AWS credentials)
-# Optional env:  STACK_NAME (gen-engine), AWS_REGION (us-east-1), ARTIFACT_BUCKET,
+# Optional env:  STACK_NAME (gen-engine), AWS_REGION (us-east-2), ARTIFACT_BUCKET,
 #                SKIP_BUILD=1, and stack parameters by their env names:
 #                ALLOWED_ORIGIN, CREATE_ACCESS_CODE, MAX_JOBS_PER_IP_PER_DAY,
 #                DAILY_SPEND_CAP_USD, MAX_PROMPT_CHARS, MODEL_SMALL, MODEL_MID,
@@ -16,7 +16,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 STACK_NAME="${STACK_NAME:-gen-engine}"
-export AWS_REGION="${AWS_REGION:-us-east-1}"
+export AWS_REGION="${AWS_REGION:-us-east-2}"
 export AWS_DEFAULT_REGION="$AWS_REGION"
 
 for var in ANTHROPIC_API_KEY OPENAI_API_KEY; do

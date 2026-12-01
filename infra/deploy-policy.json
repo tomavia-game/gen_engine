@@ -14,8 +14,8 @@
         "cloudformation:*"
       ],
       "Resource": [
-        "arn:aws:cloudformation:us-east-1:*:stack/gen-engine/*",
-        "arn:aws:cloudformation:us-east-1:aws:transform/*"
+        "arn:aws:cloudformation:us-east-2:*:stack/gen-engine/*",
+        "arn:aws:cloudformation:us-east-2:aws:transform/*"
       ]
     },
     {
@@ -41,19 +41,19 @@
       "Sid": "Table",
       "Effect": "Allow",
       "Action": "dynamodb:*",
-      "Resource": "arn:aws:dynamodb:us-east-1:*:table/gen-engine-*"
+      "Resource": "arn:aws:dynamodb:us-east-2:*:table/gen-engine-*"
     },
     {
       "Sid": "Functions",
       "Effect": "Allow",
       "Action": "lambda:*",
-      "Resource": "arn:aws:lambda:us-east-1:*:function:gen-engine-*"
+      "Resource": "arn:aws:lambda:us-east-2:*:function:gen-engine-*"
     },
     {
       "Sid": "Logs",
       "Effect": "Allow",
       "Action": "logs:*",
-      "Resource": "arn:aws:logs:us-east-1:*:log-group:/gen-engine/*"
+      "Resource": "arn:aws:logs:us-east-2:*:log-group:/gen-engine/*"
     },
     {
       "Sid": "Roles",

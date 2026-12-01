@@ -1,6 +1,9 @@
 # gen_engine on AWS
 
-`stack.yaml` is one CloudFormation stack (default name `gen-engine`, region `us-east-1`):
+`stack.yaml` is one CloudFormation stack (default name `gen-engine`, region `us-east-2`):
+
+> **Region.** The stack deploys to `us-east-2`. The AWS account sits under an organization service control policy that explicitly denies CloudFormation, DynamoDB and Lambda in every other region tested (15 of 16), even for a user with `AdministratorAccess`. The `verify-secrets` workflow reports which regions are usable.
+
 
 | Resource | What it does |
 |---|---|
@@ -39,17 +42,17 @@ Create an IAM user (or better, a role for GitHub OIDC) with this policy (also sa
     { "Sid": "Identity", "Effect": "Allow", "Action": "sts:GetCallerIdentity", "Resource": "*" },
     { "Sid": "Stack", "Effect": "Allow",
       "Action": ["cloudformation:*"],
-      "Resource": ["arn:aws:cloudformation:us-east-1:*:stack/gen-engine/*", "arn:aws:cloudformation:us-east-1:aws:transform/*"] },
+      "Resource": ["arn:aws:cloudformation:us-east-2:*:stack/gen-engine/*", "arn:aws:cloudformation:us-east-2:aws:transform/*"] },
     { "Sid": "StackRead", "Effect": "Allow",
       "Action": ["cloudformation:ValidateTemplate", "cloudformation:GetTemplateSummary", "cloudformation:ListStacks"], "Resource": "*" },
     { "Sid": "Buckets", "Effect": "Allow", "Action": "s3:*",
       "Resource": ["arn:aws:s3:::gen-engine-*", "arn:aws:s3:::gen-engine-*/*"] },
     { "Sid": "Table", "Effect": "Allow", "Action": "dynamodb:*",
-      "Resource": "arn:aws:dynamodb:us-east-1:*:table/gen-engine-*" },
+      "Resource": "arn:aws:dynamodb:us-east-2:*:table/gen-engine-*" },
     { "Sid": "Functions", "Effect": "Allow", "Action": "lambda:*",
-      "Resource": "arn:aws:lambda:us-east-1:*:function:gen-engine-*" },
+      "Resource": "arn:aws:lambda:us-east-2:*:function:gen-engine-*" },
     { "Sid": "Logs", "Effect": "Allow", "Action": "logs:*",
-      "Resource": "arn:aws:logs:us-east-1:*:log-group:/gen-engine/*" },
+      "Resource": "arn:aws:logs:us-east-2:*:log-group:/gen-engine/*" },
     { "Sid": "Roles", "Effect": "Allow",
       "Action": ["iam:CreateRole", "iam:DeleteRole", "iam:GetRole", "iam:PassRole", "iam:PutRolePolicy",
                  "iam:DeleteRolePolicy", "iam:GetRolePolicy", "iam:TagRole", "iam:UntagRole", "iam:UpdateAssumeRolePolicy"],
@@ -90,8 +93,8 @@ Nothing is provisioned per hour: Lambda, DynamoDB on demand and CloudFront bill 
 ## Tear down
 
 ```bash
-aws cloudformation delete-stack --stack-name gen-engine --region us-east-1
-aws cloudformation wait stack-delete-complete --stack-name gen-engine --region us-east-1
+aws cloudformation delete-stack --stack-name gen-engine --region us-east-2
+aws cloudformation wait stack-delete-complete --stack-name gen-engine --region us-east-2
 ```
 
 The bucket and table are kept on delete (`DeletionPolicy: Retain`) so games survive a mistaken delete. To remove them too:
@@ -99,8 +102,8 @@ The bucket and table are kept on delete (`DeletionPolicy: Retain`) so games surv
 ```bash
 B=$(jq -r .bucket infra/outputs.json); T=$(jq -r .table infra/outputs.json)
 aws s3 rm "s3://$B" --recursive && aws s3api delete-bucket --bucket "$B"
-aws dynamodb delete-table --table-name "$T" --region us-east-1
+aws dynamodb delete-table --table-name "$T" --region us-east-2
 # Optional: the deployment artifact bucket
-A=gen-engine-artifacts-$(aws sts get-caller-identity --query Account --output text)-us-east-1
+A=gen-engine-artifacts-$(aws sts get-caller-identity --query Account --output text)-us-east-2
 aws s3 rm "s3://$A" --recursive && aws s3api delete-bucket --bucket "$A"
 ```

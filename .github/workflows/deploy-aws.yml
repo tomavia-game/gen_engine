@@ -11,7 +11,7 @@ on:
       - "library/**"
       - ".github/workflows/deploy-aws.yml"
   workflow_dispatch:
-  # Called by deploy-branch.yml for on-demand deploys from the `deploy` branch.
+  # Called by deploy-request.yml for on-demand deploys of the v1 branch.
   workflow_call:
 
 permissions:
@@ -23,7 +23,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  AWS_REGION: us-east-1
+  AWS_REGION: us-east-2
   STACK_NAME: gen-engine
 
 jobs:

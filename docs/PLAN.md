@@ -10,7 +10,7 @@ Prompt in, playable game out. Models fill in a compact game spec; engine code we
 | Scope | Polish 2D fully first (side view and top-down), then add a 3D mode. Longer build time is accepted. |
 | Art style | One base family: painted storybook. Variety comes from palettes, recolouring and render treatments. |
 | Library budget | About $120 on OpenAI image generation. Measured cost is about $0.045 per image, so the cap is not the constraint; quality control is. |
-| AWS deploy | GitHub Actions with repo secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. Region `us-east-1`. |
+| AWS deploy | GitHub Actions with repo secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. Region `us-east-2` (the account's organization policy blocks these services in every other region tested). |
 | Keys in this workspace | OpenAI and Vercel are saved as network secrets on the `gen_engine` cloud environment (injected by the proxy; code passes a placeholder). No Claude key is available in the build session. |
 | Branching | Work on `v1`, staged commits, merge to `main`, deploy. |
 

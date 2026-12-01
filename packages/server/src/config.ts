@@ -99,7 +99,7 @@ export function loadConfig(env: Env = process.env): Config {
     dataDir: resolve(env.DATA_DIR?.trim() || join(root, ".data")),
     libraryDir: resolve(env.LIBRARY_DIR?.trim() || join(root, "library")),
     publicBaseUrl: (env.PUBLIC_BASE_URL?.trim() || `http://localhost:${port}`).replace(/\/+$/, ""),
-    region: env.AWS_REGION?.trim() || "us-east-1",
+    region: env.AWS_REGION?.trim() || "us-east-2",
     tableName: env.TABLE_NAME?.trim() || undefined,
     bucketName: env.BUCKET_NAME?.trim() || undefined,
     cdnBase: env.CDN_BASE?.trim().replace(/\/+$/, "") || undefined,
