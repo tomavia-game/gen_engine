@@ -1,0 +1,172 @@
+/**
+ * SimEvent -> sound calls. Pure (time is passed in) so every event type is
+ * covered by tests. `EVENT_SOUNDS` is typed over the full SimEvent union, so
+ * adding an event to the contract without deciding its sound fails to compile.
+ */
+import type { GameSpec, ItemKind, SimEvent, SimState } from "@gen/spec";
+import type { SoundName, SoundParams } from "./sounds";
+
+export interface SfxCall {
+  sound: SoundName;
+  /** Higher wins when voices run out. 0..10. */
+  priority: number;
+  /** 0..1 before kit and bus gain. */
+  vol: number;
+  /** -1 (left) .. 1 (right). */
+  pan: number;
+  params: SoundParams;
+  /** Seconds after now. */
+  delay?: number;
+}
+
+type Handler<E> = (e: E, c: MapContext) => SfxCall[];
+type EventSounds = { [K in SimEvent["t"]]: Handler<Extract<SimEvent, { t: K }>> };
+
+export interface MapContext {
+  state: SimState;
+  now: number;
+  playerId: number;
+  /** World x/y -> pan and distance gain. */
+  at(x: number, y: number): { pan: number; vol: number };
+  itemKind(id: string): ItemKind | undefined;
+  /** Events in the same batch, for de-duplication. */
+  batch: readonly SimEvent[];
+  streak(): number;
+}
+
+/** Tiles from the camera centre to full left or right. */
+export const PAN_SPAN = 12;
+/** Furthest pan; never hard-left/right, which sounds detached. */
+export const PAN_MAX = 0.75;
+
+const call = (sound: SoundName, priority: number, extra: Partial<SfxCall> = {}): SfxCall =>
+  ({ sound, priority, vol: 1, pan: 0, params: {}, ...extra });
+const placed = (c: MapContext, x: number, y: number, sound: SoundName, priority: number, extra: Partial<SfxCall> = {}): SfxCall => {
+  const p = c.at(x, y);
+  return call(sound, priority, { ...extra, pan: p.pan, vol: (extra.vol ?? 1) * p.vol });
+};
+
+const WEAPON_SOUNDS: Record<string, SoundName | null> = {
+  melee_swing: "swing", melee_thrust: "thrust", melee_spin: "spin", ranged_shot: "shot", ranged_charge: "charge_shot",
+  thrown_bomb: "bomb_throw", boomerang: "boomerang", orbit: "orbit", aura: "aura", auto_shot: "auto_shot",
+  heal_pulse: "heal_pulse", none: null,
+};
+
+const PICKUP_SOUNDS: Record<ItemKind, SoundName> = {
+  key: "pickup_key", consumable: "pickup_item", quest: "pickup_quest", currency: "pickup_currency",
+  ability: "pickup_ability", upgrade: "pickup_upgrade", weapon: "pickup_weapon", collectible: "pickup_collectible", heal: "pickup_heal",
+};
+
+const OBJECT_SOUNDS = { open: "obj_open", close: "obj_close", on: "obj_on", off: "obj_off", break: "obj_break", use: "obj_use" } as const;
+
+export const EVENT_SOUNDS: EventSounds = {
+  hit: (e, c) => {
+    // The player's own damage is voiced by player_hurt.
+    if (e.target === c.playerId) return [];
+    const params = { element: e.element, strength: Math.min(1, e.dmg / 30) };
+    const out = [placed(c, e.x, e.y, e.crit ? "crit" : "hit", e.crit ? 7 : 5, { params })];
+    if (e.killed) out.push(placed(c, e.x, e.y, "kill", 7, { params }));
+    return out;
+  },
+  player_hurt: (e, c) => [placed(c, e.x, e.y, "player_hurt", 9, { params: { strength: Math.min(1, e.dmg / 30) } })],
+  blocked: (e, c) => [placed(c, e.x, e.y, "blocked", 6)],
+  death: (e, c) => {
+    if (e.kind === "player") return [call("player_death", 10)];
+    if (e.kind !== "enemy") return [];
+    // A kill hit already voiced this death.
+    if (c.batch.some((b) => b.t === "hit" && b.target === e.id && b.killed)) return [];
+    return [placed(c, e.x, e.y, "enemy_death", 4)];
+  },
+  spawn: (e, c) => (e.kind === "enemy" ? [placed(c, e.x, e.y, "spawn", 1, { vol: 0.6 })] : []),
+  move_fx: (e, c) => {
+    const mine = e.id === c.playerId;
+    const pri = e.fx === "step" ? 1 : mine ? 5 : 2;
+    return [placed(c, e.x, e.y, e.fx, pri, { vol: mine ? 1 : 0.5 })];
+  },
+  attack: (e, c) => {
+    if (e.id !== c.playerId) return [placed(c, e.x, e.y, "enemy_attack", 3, { vol: 0.8 })];
+    const sound = e.kind in WEAPON_SOUNDS ? WEAPON_SOUNDS[e.kind] : "swing";
+    return sound ? [placed(c, e.x, e.y, sound, 5, { params: { combo: e.combo } })] : [];
+  },
+  shoot: (e, c) => {
+    if (e.id === c.playerId) {
+      // The attack event already voiced the player's weapon.
+      if (c.batch.some((b) => b.t === "attack" && b.id === c.playerId)) return [];
+      return [placed(c, e.x, e.y, "shot", 4)];
+    }
+    return [placed(c, e.x, e.y, "enemy_shot", 3, { vol: 0.8 })];
+  },
+  tell: (e, c) => {
+    const ent = c.state.entities.find((x) => x.id === e.id);
+    return ent?.kind === "boss" ? [placed(c, e.x, e.y, "boss_tell", 8)] : [placed(c, e.x, e.y, "tell", 6)];
+  },
+  explosion: (e, c) => [placed(c, e.x, e.y, "explosion", 7, { params: { element: e.element, strength: Math.min(1, e.r / 4) } })],
+  pickup: (e, c) => {
+    const kind = c.itemKind(e.item) ?? "consumable";
+    const params: SoundParams = kind === "currency" ? { streak: c.streak() } : {};
+    return [placed(c, e.x, e.y, PICKUP_SOUNDS[kind], 6, { params })];
+  },
+  object: (e, c) => [placed(c, e.x, e.y, OBJECT_SOUNDS[e.state], 5)],
+  checkpoint: (e, c) => [placed(c, e.x, e.y, "checkpoint", 7)],
+  quest: (e) => [call(e.state === "started" ? "quest_start" : e.state === "advanced" ? "quest_advance" : "quest_done", 8)],
+  toast: () => [call("toast", 4)],
+  banner: () => [call("banner", 7)],
+  hint: () => [call("hint", 4)],
+  dialogue: (e) => [call(e.state === "open" ? "dialogue_open" : e.state === "node" ? "dialogue_node" : "dialogue_close", 5)],
+  boss: (e) => [call(e.state === "intro" ? "boss_intro" : e.state === "phase" ? "boss_phase" : "boss_defeat", e.state === "phase" ? 9 : 10)],
+  wave: (e) => [call(e.state === "start" ? "wave_start" : "wave_clear", 8)],
+  ability: () => [call("ability", 9)],
+  levelup: () => [call("levelup", 9)],
+  upgrade: () => [call("upgrade", 7)],
+  area: () => [call("area", 5)],
+  respawn: (e, c) => [placed(c, e.x, e.y, "respawn", 8)],
+  end: (e) => [call(e.result === "won" ? "win" : "lose", 10)],
+  // Visual-only or handled through state (music mood).
+  shake: () => [],
+  hitstop: () => [],
+  flash: () => [],
+  ambience: () => [],
+};
+
+/** Seconds between currency pickups that keep a streak going. */
+export const STREAK_WINDOW = 1.5;
+
+export class EventMapper {
+  private lastCoin = -Infinity;
+  private streakN = 0;
+  private items = new Map<string, ItemKind>();
+
+  constructor(spec: GameSpec) {
+    for (const it of spec.items) this.items.set(it.id, it.kind);
+  }
+
+  map(events: readonly SimEvent[], state: SimState, now: number): SfxCall[] {
+    const cam = state.camera;
+    const ctx: MapContext = {
+      state,
+      now,
+      playerId: state.player.entity,
+      batch: events,
+      itemKind: (id) => this.items.get(id),
+      at: (x, y) => {
+        const dx = x - cam.x;
+        const dy = y - cam.y;
+        const pan = Math.max(-1, Math.min(1, dx / PAN_SPAN)) * PAN_MAX;
+        const dist = Math.hypot(dx, dy);
+        const vol = Math.max(0.35, Math.min(1, 1.25 - dist / 24));
+        return { pan, vol };
+      },
+      streak: () => {
+        this.streakN = now - this.lastCoin <= STREAK_WINDOW ? this.streakN + 1 : 0;
+        this.lastCoin = now;
+        return this.streakN;
+      },
+    };
+    const out: SfxCall[] = [];
+    for (const e of events) {
+      const h = EVENT_SOUNDS[e.t] as Handler<SimEvent>;
+      out.push(...h(e, ctx));
+    }
+    return out;
+  }
+}
