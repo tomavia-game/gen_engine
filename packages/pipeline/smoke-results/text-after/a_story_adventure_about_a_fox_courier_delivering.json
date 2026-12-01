@@ -1,0 +1,2455 @@
+{
+ "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T09:38:35.526Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier crosses a haunted marsh to deliver the last letters, making choices that shape who receives them.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "Should the marsh be seen from above or from the side?",
+    "options": [
+     {
+      "id": "top",
+      "label": "From above, roaming freely",
+      "hint": "Wander the marsh in every direction, visiting villages and ruins."
+     },
+     {
+      "id": "side",
+      "label": "From the side, along a path",
+      "hint": "Run and jump along a storybook trail of stages."
+     }
+    ],
+    "default": "top"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     }
+    ],
+    "default": "story"
+   },
+   {
+    "id": "tone",
+    "text": "Should the marsh feel eerie or gentler?",
+    "options": [
+     {
+      "id": "spooky",
+      "label": "Eerie with lantern light",
+      "hint": "Fog, creaking bridges and things that go bump in the dark."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet and full of secrets",
+      "hint": "Fog and ruins that hide clues, with a calm pace."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet journey where the ending feels warm and earned."
+     }
+    ],
+    "default": "spooky"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7600,
+   "tokensOut": 752,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:298:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:213:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:210:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Last Post",
+   "tagline": "Carry letters through a haunted marsh and deliver them to the ghosts who wait there.",
+   "synopsis": "You are Wren, a small fox courier who has never left a letter undelivered. Cross fog-soaked marsh paths, dash over creaking bridges and dodge Reed Lurkers while you deliver letters to waiting ghosts. Each delivery lights a Ghost Lamp, and you must defeat The Postwarden in the Drowned Chapel to end the fog.",
+   "seed": 143776,
+   "view": "top",
+   "render": "2d",
+   "tone": "Lonely, wistful and spooky, with warm lantern light against cold fog.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Cross foggy paths, fend off marsh things, and find each letter's ghost. Each delivery lights a lantern and opens the way.",
+   "fantasy": "You are the last courier brave enough to carry the living's letters to the marsh's ghosts.",
+   "twist": "Every letter you deliver to a ghost lights a Ghost Lamp that burns back the fog and opens new paths.",
+   "checklist": [
+    {
+     "id": "c_has_objective_deliver",
+     "text": "You deliver letters to ghosts as quest objectives.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has at least four regions, from Willowmere to the Drowned Chapel.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "You can earn the Old Lantern to see in the dark Drowned Chapel.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_postwarden",
+     "text": "The Postwarden is a boss with three phases.",
+     "check": "boss_min_phases",
+     "ref": "the_postwarden",
+     "n": 3
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least four characters give asks, warnings or letters to deliver.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You choose who receives the Last Letter, and it changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_ambusher",
+     "text": "Reed Lurkers hide in the marsh reeds and ambush you.",
+     "check": "uses_archetype",
+     "ref": "ambusher",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "melancholy",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wren",
+   "look": {
+    "tags": "slim red fox, patched blue courier coat, leather satchel stuffed with letters, brass walking cane"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "brass_cane",
+   "secondary": "stamp_disc",
+   "special": "",
+   "items": [
+    {
+     "item": "letter_for_hal",
+     "n": 1
+    },
+    {
+     "item": "letter_for_ivy",
+     "n": 1
+    },
+    {
+     "item": "letter_for_granny_moss",
+     "n": 1
+    },
+    {
+     "item": "last_letter",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "brass_cane",
+    "name": "Brass Cane",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long brass walking cane with a curled handle, bright golden swing arc"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "stamp_disc",
+    "name": "Stamp Disc",
+    "kind": "boomerang",
+    "look": {
+     "tags": "round tin postal stamp disc with a wavy cream edge and red ink mark"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bog_hopper",
+    "name": "Bog Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "fat olive mud toad, yellow eyes, slimy brown warts, muddy puddle splash"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "marsh_tea",
+      "chance": 0.15
+     },
+     {
+      "item": "lamp_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "reed_lurker",
+    "name": "Reed Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "lanky green-brown reed creature, tangled reed hair, pale glowing eyes, sharp claws"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "marsh_tea",
+      "chance": 0.2
+     },
+     {
+      "item": "lamp_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "will_wisp",
+    "name": "Will Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small pale blue floating flame orb, wispy tail, faint glow in fog"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "electric",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "marsh_tea",
+      "chance": 0.15
+     },
+     {
+      "item": "lamp_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "mailbag_shade",
+    "name": "Mailbag Shade",
+    "archetype": "lobber",
+    "look": {
+     "tags": "hunched grey ghost in a tattered hood, torn mailbag, dripping black ink parcels"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "marsh_tea",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "candle_shade",
+    "name": "Candle Shade",
+    "archetype": "shooter",
+    "look": {
+     "tags": "thin dark ghost with a melting candle for a head, orange flame, dripping wax"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "marsh_tea",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "chapel_guard",
+    "name": "Chapel Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "rusted ghost knight, dented iron helm, large door-shaped shield, teal glow"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "marsh_tea",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_postwarden",
+    "name": "The Postwarden",
+    "title": "Keeper of Unsent Mail",
+    "look": {
+     "tags": "tall pale ghost mail carrier, peaked cap, swirling letters around him, glowing wax seals, tattered grey coat",
+     "scale": 1.6
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "will_wisp"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Walk to the side of my fan of letters to avoid it. Then hit me."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Wax seals ring out. Slip through the gaps. Run from the shadow when I leap."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 2,
+        "speed": 2,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My wall of letters has one gap. Find the gap and walk through it."
+     }
+    ],
+    "intro": "I am the Postwarden. No letter leaves this Chapel. My letters fly in a fan, so step sideways to dodge them.",
+    "defeat": "The Postwarden falls. The unsent letters fly free, the fog lifts, and the lamps light your way home.",
+    "drops": [
+     {
+      "item": "heart_locket",
+      "chance": 0.2
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "mara",
+    "name": "Mara",
+    "role": "Old postmistress who gives you the letters and the main",
+    "look": {
+     "tags": "elderly human woman, grey bun, green shawl, round spectacles, ink-stained hands, holds a brass stamp"
+    },
+    "bible": {
+     "personality": "Stern and caring. Hides her grief about her husband. Proud of every letter delivered.",
+     "voice": "Short, clear sentences. Calls the player 'little courier'. Gives the task first, then one dry remark.",
+     "wants": "To have every letter delivered, and to send her own Last Letter to the husband she lost."
+    },
+    "dialogue": "mara_talk",
+    "shop": [],
+    "region": "willowmere",
+    "at": "post_office"
+   },
+   {
+    "id": "tobb",
+    "name": "Tobb",
+    "role": "Jumpy badger peddler who sells Marsh Tea and the Stamp Disc",
+    "look": {
+     "tags": "stout grey badger, striped face, big patched backpack, tiny lantern on a pole, wide nervous eyes"
+    },
+    "bible": {
+     "personality": "Jumpy and chatty. Greedy but kind. Terrified of the marsh and everything in it.",
+     "voice": "Fast talker who says 'Friend' to the player. Warns about Reed Lurkers in plain words. Never trails off.",
+     "wants": "To sell his stock and to stay far from the marsh fog."
+    },
+    "dialogue": "tobb_talk",
+    "shop": [
+     {
+      "item": "marsh_tea",
+      "price": 3
+     },
+     {
+      "item": "stamp_disc",
+      "price": 8
+     }
+    ],
+    "region": "willowmere",
+    "at": "tobbs_cart"
+   },
+   {
+    "id": "hal",
+    "name": "Hal",
+    "role": "Drowned ferryman ghost who gets the first letter and gives",
+    "look": {
+     "tags": "translucent ghost man, dripping yellow raincoat, flat cap, pale blue glow, holds a broken oar"
+    },
+    "bible": {
+     "personality": "Patient, gentle and tired. Has waited at the dock for years for news of his son.",
+     "voice": "Slow, calm sentences. Calls the player 'young one'. Thanks you plainly.",
+     "wants": "To hear his son's letter read, so he can rest."
+    },
+    "dialogue": "hal_talk",
+    "shop": [],
+    "region": "fogmoor_marsh",
+    "at": "ferry_dock"
+   },
+   {
+    "id": "ivy",
+    "name": "Ivy",
+    "role": "Ghost girl who gets a letter and warns you about the",
+    "look": {
+     "tags": "small ghost girl, pale green glow, long braids, torn white nightgown, holds a paper boat"
+    },
+    "bible": {
+     "personality": "Curious and brave. Plays down her fear. Knows the Drowned Chapel well.",
+     "voice": "Quick, bright sentences. Calls the player 'Fox'. Says the warning first, then a joke.",
+     "wants": "To read her letter and to stop the Postwarden from hoarding unsent mail."
+    },
+    "dialogue": "ivy_talk",
+    "shop": [],
+    "region": "reedwick",
+    "at": "old_well"
+   },
+   {
+    "id": "granny_moss",
+    "name": "Granny Moss",
+    "role": "Side errand ghost who gets a letter and gives the Heart",
+    "look": {
+     "tags": "plump ghost grandmother, soft lilac glow, knitted shawl, giant knitting needles, mossy cottage hat"
+    },
+    "bible": {
+     "personality": "Warm, forgiving and a bit forgetful. Misses her family.",
+     "voice": "Gentle, full sentences. Calls the player 'dear'. Offers one kind wish at the end.",
+     "wants": "To read her letter from her grandchildren and to give you a keepsake."
+    },
+    "dialogue": "granny_talk",
+    "shop": [],
+    "region": "reedwick",
+    "at": "granny_mosss_cottage"
+   }
+  ],
+  "items": [
+   {
+    "id": "letter_for_hal",
+    "name": "Letter for Hal",
+    "kind": "quest",
+    "look": {
+     "tags": "small cream envelope, blue wax seal, boat doodle in the corner"
+    },
+    "desc": "Deliver to Hal at First Ghost Lamp in Fogmoor Marsh. Lights the first lamp. Written in a shaky hand.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_ivy",
+    "name": "Letter for Ivy",
+    "kind": "quest",
+    "look": {
+     "tags": "folded paper envelope, green ribbon, child's handwriting"
+    },
+    "desc": "Deliver to Ivy at her Ghost Lamp by the Old Well in Reedwick. The seal is still warm.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "letter_for_granny_moss",
+    "name": "Letter for Granny Moss",
+    "kind": "quest",
+    "look": {
+     "tags": "lilac envelope, yarn string, pressed flower under the seal"
+    },
+    "desc": "Deliver to Granny Moss at her Cottage in Reedwick. It is from her grandchildren.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "last_letter",
+    "name": "Last Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "old yellow envelope, black wax seal, gold edge, worn corners"
+    },
+    "desc": "Addressed to the Postwarden. Give it to him or bring it back to Mara to decide the ending.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ghost_seal",
+    "name": "Ghost Seal",
+    "kind": "key",
+    "look": {
+     "tags": "round pale blue wax seal, glowing lantern stamp, small ribbon"
+    },
+    "desc": "Earned for each delivery. Bring 3 Ghost Seals to open the Drowned Chapel door.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "old_lantern",
+    "name": "Old Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass lantern, warm yellow flame, cracked glass, ring handle"
+    },
+    "desc": "Lets you see in dark places. Light up the Drowned Chapel to find your way.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "oilskin_coat",
+    "name": "Oilskin Coat",
+    "kind": "ability",
+    "look": {
+     "tags": "folded yellow raincoat, shiny waterproof cloth, brass buttons"
+    },
+    "desc": "Lets you swim across deep marsh water. Needed to reach Reedwick.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "heart_locket",
+    "name": "Heart Locket",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small silver heart locket, thin chain, tiny red gem"
+    },
+    "desc": "Raises your maximum health. A keepsake from Granny Moss.",
+    "ref": "locket_hp",
+    "n": 0
+   },
+   {
+    "id": "marsh_tea",
+    "name": "Marsh Tea",
+    "kind": "heal",
+    "look": {
+     "tags": "small clay cup, green steaming tea, curled reed leaf"
+    },
+    "desc": "Restores health. Buy it from Tobb in Willowmere. It is hot and tastes of peat.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "stamp_disc",
+    "name": "Stamp Disc",
+    "kind": "weapon",
+    "look": {
+     "tags": "round brass postage stamp disc, scalloped edge, red ink mark"
+    },
+    "desc": "Throw to hit enemies from range; it flies back to you. Buy it from Tobb in Willowmere.",
+    "ref": "stamp_disc",
+    "n": 0
+   },
+   {
+    "id": "lamp_coin",
+    "name": "Lamp Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small copper coin, lantern stamped on one side"
+    },
+    "desc": "Currency found in the marsh. Spend it at Tobb's Cart in Willowmere.",
+    "ref": "",
+    "n": 1
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "locket_hp",
+    "name": "Heart Locket",
+    "desc": "Adds 2 hearts of health.",
+    "stat": "max_hp",
+    "amount": 2,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "marsh_gate_sign",
+    "type": "sign",
+    "name": "Marsh Gate Sign",
+    "look": {
+     "tags": "weathered wooden signpost, lantern hanging from a hook, mossy planks"
+    },
+    "region": "willowmere",
+    "at": "marsh_gate",
+    "item": "",
+    "flag": "",
+    "text": "East: Fogmoor Marsh. Deliver the Letter for Hal at the Ferry Dock.",
+    "hidden": false
+   },
+   {
+    "id": "post_checkpoint",
+    "type": "checkpoint",
+    "name": "Post Office Hearth",
+    "look": {
+     "tags": "small stone hearth with warm orange fire, brick chimney, brass mail bell"
+    },
+    "region": "willowmere",
+    "at": "post_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "marsh_portal",
+    "type": "portal",
+    "name": "Path to Fogmoor",
+    "look": {
+     "tags": "gap in a mossy fence, misty path, hanging lanterns"
+    },
+    "region": "willowmere",
+    "at": "marsh_gate",
+    "item": "",
+    "flag": "",
+    "text": "fogmoor_marsh",
+    "hidden": false
+   },
+   {
+    "id": "ghost_lamp_one",
+    "type": "altar",
+    "name": "First Ghost Lamp",
+    "look": {
+     "tags": "tall iron lamp post, pale blue flame, hanging chains, wet stone base"
+    },
+    "region": "fogmoor_marsh",
+    "at": "first_ghost_lamp",
+    "item": "ghost_seal",
+    "flag": "lamp_one_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bridge_sign",
+    "type": "sign",
+    "name": "Bridge Sign",
+    "look": {
+     "tags": "leaning plank sign, peeling white paint, reeds around it"
+    },
+    "region": "fogmoor_marsh",
+    "at": "creaking_bridge",
+    "item": "",
+    "flag": "",
+    "text": "Dash across the Creaking Bridge. North: Ferry Dock. Reed Lurkers hide in the reeds.",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Lantern Chest",
+    "look": {
+     "tags": "small sunken wooden chest, green slime, rusty brass lock"
+    },
+    "region": "fogmoor_marsh",
+    "at": "creaking_bridge",
+    "item": "old_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reedwick_portal",
+    "type": "portal",
+    "name": "Water Path to Reedwick",
+    "look": {
+     "tags": "dark deep water channel, drowned posts, drifting mist"
+    },
+    "region": "fogmoor_marsh",
+    "at": "ferry_dock",
+    "item": "",
+    "flag": "",
+    "text": "reedwick",
+    "hidden": false
+   },
+   {
+    "id": "ghost_lamp_two",
+    "type": "altar",
+    "name": "Ivy's Ghost Lamp",
+    "look": {
+     "tags": "slim iron lamp with violet flame, ivy vines, cracked stone base"
+    },
+    "region": "reedwick",
+    "at": "old_well",
+    "item": "ghost_seal",
+    "flag": "lamp_two_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ghost_lamp_three",
+    "type": "altar",
+    "name": "Granny Moss's Ghost Lamp",
+    "look": {
+     "tags": "round lantern with warm yellow flame, knitted scarf, small cottage porch"
+    },
+    "region": "reedwick",
+    "at": "granny_mosss_cottage",
+    "item": "ghost_seal",
+    "flag": "lamp_three_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chapel_door",
+    "type": "door",
+    "name": "Drowned Chapel Door",
+    "look": {
+     "tags": "huge rotted oak double door, iron bands, three round seal slots glowing"
+    },
+    "region": "reedwick",
+    "at": "lamp_square",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chapel_portal",
+    "type": "portal",
+    "name": "Chapel Steps",
+    "look": {
+     "tags": "wet stone stairs descending into dark, candle stubs on steps"
+    },
+    "region": "reedwick",
+    "at": "lamp_square",
+    "item": "",
+    "flag": "",
+    "text": "drowned_chapel",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "willowmere",
+    "name": "Willowmere",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "post_office"
+     },
+     {
+      "beat": "npc",
+      "ref": "mara"
+     },
+     {
+      "beat": "shop",
+      "ref": "tobb"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tobbs_cart"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "marsh_gate"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ghost_seal"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "post_office",
+      "name": "Post Office",
+      "tags": "small timber post office, crooked chimney, glowing lantern, brass letterbox by the door"
+     },
+     {
+      "id": "tobbs_cart",
+      "name": "Tobb's Cart",
+      "tags": "wooden peddler cart, patched green canopy, hanging tea tins, crates of bottles"
+     },
+     {
+      "id": "marsh_gate",
+      "name": "Marsh Gate",
+      "tags": "mossy stone archway, iron lantern hooks, misty path beyond, wooden signpost"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fogmoor_marsh"
+     }
+    ],
+    "intro": "Willowmere: Mara waits at the Post Office with your last letters."
+   },
+   {
+    "id": "fogmoor_marsh",
+    "name": "Fogmoor Marsh",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "landmark",
+      "ref": "creaking_bridge"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "hal"
+     },
+     {
+      "beat": "landmark",
+      "ref": "first_ghost_lamp"
+     },
+     {
+      "beat": "treasure",
+      "ref": "oilskin_coat"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ghost_seal"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_hopper",
+      "weight": 3
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ferry_dock",
+      "name": "Ferry Dock",
+      "tags": "rotting wooden pier, moored empty ferry, hanging lantern, pale drifting mist"
+     },
+     {
+      "id": "creaking_bridge",
+      "name": "Creaking Bridge",
+      "tags": "long plank bridge, sagging ropes, missing boards, dark water below"
+     },
+     {
+      "id": "first_ghost_lamp",
+      "name": "First Ghost Lamp",
+      "tags": "tall iron lamp post, unlit glass lantern, reeds around base, faint blue glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "willowmere"
+     },
+     {
+      "to": "reedwick"
+     }
+    ],
+    "intro": "Fogmoor Marsh: Bog Hoppers and Reed Lurkers guard the path to Hal."
+   },
+   {
+    "id": "reedwick",
+    "name": "Reedwick",
+    "biome": "haunted",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "haunted_violet",
+    "lighting": "night",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_well"
+     },
+     {
+      "beat": "npc",
+      "ref": "ivy"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "granny_moss"
+     },
+     {
+      "beat": "secret",
+      "ref": "heart_locket"
+     },
+     {
+      "beat": "treasure",
+      "ref": "old_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lamp_square"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ghost_seal"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "will_wisp",
+      "weight": 3
+     },
+     {
+      "enemy": "mailbag_shade",
+      "weight": 2
+     },
+     {
+      "enemy": "bog_hopper",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "old_well",
+      "name": "Old Well",
+      "tags": "round mossy stone well, rotten wooden roof, rusty bucket, ghostly green mist"
+     },
+     {
+      "id": "granny_mosss_cottage",
+      "name": "Granny Moss's Cottage",
+      "tags": "tiny dark cottage, sagging thatched roof, knitting basket on porch, dim window"
+     },
+     {
+      "id": "lamp_square",
+      "name": "Lamp Square",
+      "tags": "cobbled square, three iron lamp posts, cracked fountain, drifting pale wisps"
+     }
+    ],
+    "connections": [
+     {
+      "to": "fogmoor_marsh"
+     },
+     {
+      "to": "drowned_chapel"
+     }
+    ],
+    "intro": "Reedwick: Ivy and Granny Moss wait here. Watch for Will Wisps."
+   },
+   {
+    "id": "drowned_chapel",
+    "name": "Drowned Chapel",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "dead_letter_hall"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "stamp_disc"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_altar"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_postwarden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "candle_shade",
+      "weight": 3
+     },
+     {
+      "enemy": "chapel_guard",
+      "weight": 2
+     },
+     {
+      "enemy": "will_wisp",
+      "weight": 1
+     }
+    ],
+    "boss": "the_postwarden",
+    "landmarks": [
+     {
+      "id": "dead_letter_hall",
+      "name": "Dead Letter Hall",
+      "tags": "long stone hall, shelves of yellowed letters, dripping candles, flooded floor"
+     },
+     {
+      "id": "bell_altar",
+      "name": "Bell Altar",
+      "tags": "cracked stone altar, tarnished bronze bell, wax seals scattered, cold purple light"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reedwick"
+     }
+    ],
+    "intro": "Drowned Chapel: The Postwarden guards every unsent letter."
+   }
+  ],
+  "start": "willowmere",
+  "quests": [
+   {
+    "id": "last_post",
+    "title": "Deliver the Last Letters",
+    "desc": "The marsh ghosts wait for their mail, and the Postwarden hoards the rest.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Mara at the Post Office in Willowmere",
+      "objective": {
+       "type": "talk",
+       "ref": "mara",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_hal",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_ivy",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_granny_moss",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "last_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Mara gave you the letters."
+       }
+      ]
+     },
+     {
+      "text": "Bring the Letter for Hal to Hal at the Ferry Dock",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_hal",
+       "to": "ghost_lamp_one",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Oilskin Coat from Hal at the Ferry Dock",
+      "objective": {
+       "type": "collect",
+       "ref": "oilskin_coat",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Letter for Ivy to Ivy at the Old Well",
+      "objective": {
+       "type": "deliver",
+       "ref": "letter_for_ivy",
+       "to": "ghost_lamp_two",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Collect 3 Ghost Seals and open the Drowned Chapel",
+      "objective": {
+       "type": "collect",
+       "ref": "ghost_seal",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat The Postwarden in the Drowned Chapel",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_postwarden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mara_talk",
+    "starts": [
+     {
+      "node": "mara_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_post",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mara_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "mara_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mara_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "mara_first",
+      "who": "mara",
+      "text": "Bring the Letter for Hal to First Ghost Lamp at First Ghost Lamp in Fogmoor Marsh. Go through the Marsh Gate. Hal is waiting, little courier.",
+      "emote": "neutral",
+      "next": "mara_first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "letter_for_hal",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_ivy",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "letter_for_granny_moss",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "last_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "mara_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "last_post",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "mara_first2",
+      "who": "mara",
+      "text": "You also carry my sealed Last Letter. Keep it safe. Decide who reads it when the time comes.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mara_repeat",
+      "who": "mara",
+      "text": "Bring the Letter for Hal to First Ghost Lamp in Fogmoor Marsh. Then follow the lamps on. Do not lose my Last Letter.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mara_done",
+      "who": "mara",
+      "text": "The fog is lifting. Every letter got home, little courier. You did well.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tobb_talk",
+    "starts": [
+     {
+      "node": "tobb_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "tobb_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "tobb_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tobb_first",
+      "who": "tobb",
+      "text": "Friend, I sell Marsh Tea and the Stamp Disc. Tea heals you. The Stamp Disc is a new weapon you throw, and it flies back.",
+      "emote": "happy",
+      "next": "tobb_warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "tobb_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "tobb_warn",
+      "who": "tobb",
+      "text": "Reed Lurkers hide in tall reeds and lunge when you pass. Walk wide around the reeds, friend. I am staying here.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tobb_repeat",
+      "who": "tobb",
+      "text": "Friend, Marsh Tea heals you and the Stamp Disc is a throwing weapon. Watch the reeds for Reed Lurkers. Take the Letter for Hal to Fogmoor Marsh.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "hal_talk",
+    "starts": [
+     {
+      "node": "hal_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "lamp_one_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hal_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hal_first",
+      "who": "hal",
+      "text": "Young one, bring the Letter for Hal to First Ghost Lamp by the Ferry Dock. I have waited a long time to hear it.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hal_after",
+      "who": "hal",
+      "text": "Thank you, young one. Head on to Reedwick next. Take the Oilskin Coat to swim. Will Wisps swoop there, so hit them as they dive.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ivy_talk",
+    "starts": [
+     {
+      "node": "ivy_after_chosen",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "lamp_two_lit",
+        "op": "is",
+        "n": 0
+       },
+       {
+        "test": "flag",
+        "ref": "last_letter_given",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ivy_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "lamp_two_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ivy_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "ivy_first",
+      "who": "ivy",
+      "text": "Head on to Drowned Chapel next. You need the Ghost Seal to get through. Bring my letter to Ghost Lamp Two, Fox, then I can read it.",
+      "emote": "neutral",
+      "next": "ivy_warn",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ivy_warn",
+      "who": "ivy",
+      "text": "The Postwarden hoards every unsent letter there. Mailbag Shades throw parcels, so run from the glowing spot. Easy, right?",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ivy_after",
+      "who": "ivy",
+      "text": "Thanks, Fox. Take the Ghost Seals to the Drowned Chapel door. Dodge the glowing spots from Mailbag Shades.",
+      "emote": "happy",
+      "next": "ivy_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ivy_choice",
+      "who": "ivy",
+      "text": "You still carry Mara's Last Letter. Who gets it? The Postwarden slows down if you give it to him. Mara gets it if you keep it.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give it to the Postwarden (his last phase is slower)",
+        "next": "ivy_gave",
+        "if": [],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "last_letter",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "last_letter_given",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "letter_to_postwarden",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Take it back to Mara (she reads it at the end)",
+        "next": "ivy_kept",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "last_letter_given",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "letter_to_mara",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "ivy_gave",
+      "who": "ivy",
+      "text": "The Postwarden gets the Last Letter. Take it to him at the Bell Altar in the Drowned Chapel.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ivy_kept",
+      "who": "ivy",
+      "text": "You keep the Last Letter for Mara. Beat the Postwarden in the Drowned Chapel, then go home.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ivy_after_chosen",
+      "who": "ivy",
+      "text": "Take the Ghost Seals to the Drowned Chapel door. Dodge the glowing spots from Mailbag Shades.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "granny_talk",
+    "starts": [
+     {
+      "node": "granny_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "lamp_three_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "granny_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "granny_first",
+      "who": "granny_moss",
+      "text": "Dear, bring my letter to Ghost Lamp Three in Reedwick. Head on to Drowned Chapel after. You need the Ghost Seal to get through.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "granny_after",
+      "who": "granny_moss",
+      "text": "Thank you, dear. Take this Heart Locket. It adds to your health. Mailbag Shades throw parcels where the ground glows, so step away. Stay warm.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "heart_locket",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "grant_upgrade",
+        "ref": "locket_hp",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "lamp_one_lit_rule",
+    "on": "interact",
+    "ref": "ghost_lamp_one",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "letter_for_hal",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "letter_for_hal",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "ghost_seal",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "lamp_one_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "fireflies",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Ghost Lamp lit. You got a Ghost Seal."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lamp_two_lit_rule",
+    "on": "interact",
+    "ref": "ghost_lamp_two",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "letter_for_ivy",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "letter_for_ivy",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "ghost_seal",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "lamp_two_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Ghost Lamp lit. You got a Ghost Seal."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lamp_three_lit_rule",
+    "on": "interact",
+    "ref": "ghost_lamp_three",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "letter_for_granny_moss",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "letter_for_granny_moss",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "ghost_seal",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "lamp_three_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Ghost Lamp lit. You got a Ghost Seal."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "postwarden_phase_three",
+    "on": "boss_phase",
+    "ref": "the_postwarden",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_give_postwarden",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Postwarden holds your letter and slows down."
+     },
+     {
+      "do": "slow_time",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "postwarden_defeated_music",
+    "on": "boss_defeated",
+    "ref": "the_postwarden",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "fireflies",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The fog lifts. Follow the lamps home."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "lamp_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_post",
+   "n": 0,
+   "text": "You defeated The Postwarden in Drowned Chapel and delivered the Last Letter. The fog lifts and the Ghost Lamps light the way home."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Postwarden beat you before the letters were delivered. Stay out of his wax seal ring by dashing, and try again."
+  },
+  "text": {
+   "goal": "Defeat The Postwarden in Drowned Chapel and deliver the Last Letter.",
+   "intro": [
+    "The Last Post is your route: deliver the letters to the ghosts of the marsh and defeat The Postwarden in Drowned Chapel.",
+    "Start in Willowmere. Talk to Mara at Post Office.",
+    "The ghosts have waited years for news, and the fog will not lift until the letters are delivered."
+   ],
+   "hints": []
+  }
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Postwarden in Drowned Chapel and deliver the Last Letter.",
+     "firstStep": "Talk to Mara at the Post Office in Willowmere.",
+     "where": "Post Office",
+     "confusing": "Mara's line says to bring the Letter for Hal to \"First Ghost Lamp at First Ghost Lamp in Fogmoor Marsh,\" which is garbled and conflicts with quest log step 2, which says to bring it to Hal at the Ferry Dock."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 127.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 7600,
+   "tokensOut": 752,
+   "cachedIn": 0,
+   "cacheWrite": 7558,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.3,
+   "stop": "end_turn",
+   "tokensIn": 18652,
+   "tokensOut": 4362,
+   "cachedIn": 0,
+   "cacheWrite": 18225,
+   "images": 0,
+   "usd": 0.1801
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 18540,
+   "tokensOut": 470,
+   "cachedIn": 0,
+   "cacheWrite": 15540,
+   "images": 0,
+   "usd": 0.0991
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.6,
+   "stop": "end_turn",
+   "tokensIn": 11845,
+   "tokensOut": 896,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0368
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.2,
+   "stop": "end_turn",
+   "tokensIn": 22791,
+   "tokensOut": 1394,
+   "cachedIn": 0,
+   "cacheWrite": 18849,
+   "images": 0,
+   "usd": 0.0689
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 22076,
+   "tokensOut": 2031,
+   "cachedIn": 0,
+   "cacheWrite": 18097,
+   "images": 0,
+   "usd": 0.0735
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.9,
+   "stop": "end_turn",
+   "tokensIn": 21754,
+   "tokensOut": 1986,
+   "cachedIn": 0,
+   "cacheWrite": 17802,
+   "images": 0,
+   "usd": 0.0723
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.7,
+   "stop": "end_turn",
+   "tokensIn": 23268,
+   "tokensOut": 2527,
+   "cachedIn": 0,
+   "cacheWrite": 19303,
+   "images": 0,
+   "usd": 0.0815
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 12493,
+   "tokensOut": 1267,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 14768,
+   "tokensOut": 1147,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0023
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.9,
+   "stop": "end_turn",
+   "tokensIn": 20600,
+   "tokensOut": 1080,
+   "cachedIn": 0,
+   "cacheWrite": 14302,
+   "images": 0,
+   "usd": 0.0592
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.9,
+   "stop": "end_turn",
+   "tokensIn": 15878,
+   "tokensOut": 2176,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0582
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.9,
+   "stop": "end_turn",
+   "tokensIn": 890,
+   "tokensOut": 380,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.4,
+   "stop": "end_turn",
+   "tokensIn": 23558,
+   "tokensOut": 3319,
+   "cachedIn": 0,
+   "cacheWrite": 14776,
+   "images": 0,
+   "usd": 0.0877
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.9,
+   "stop": "end_turn",
+   "tokensIn": 22667,
+   "tokensOut": 2538,
+   "cachedIn": 0,
+   "cacheWrite": 13843,
+   "images": 0,
+   "usd": 0.0776
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.8,
+   "stop": "end_turn",
+   "tokensIn": 21551,
+   "tokensOut": 1599,
+   "cachedIn": 0,
+   "cacheWrite": 13994,
+   "images": 0,
+   "usd": 0.0661
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 35751,
+   "tokensOut": 3546,
+   "cachedIn": 606,
+   "cacheWrite": 15632,
+   "usd": 0.0057,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37192,
+   "tokensOut": 4832,
+   "cachedIn": 0,
+   "cacheWrite": 33765,
+   "usd": 0.2792,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 205988,
+   "tokensOut": 19546,
+   "cachedIn": 0,
+   "cacheWrite": 148517,
+   "usd": 0.6818,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed after last resort (playtest.softlock, inject.quest_stage)"
+ ],
+ "usd": 0.9666,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3883,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3883,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 47217,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 47218,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 52605,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 63973,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 63973,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 63973,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 76980,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 76980,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 78930,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 78997,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 97500,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 99211,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 99842,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 101475,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 103213,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 104689,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 124437,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}

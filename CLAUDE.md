@@ -18,6 +18,7 @@ gen_engine turns a prompt into a playable browser game. Models write a compact g
 | `apps/web` | Next.js app on Vercel | spec, runtime, server |
 | `infra/` | CloudFormation stack, deploy script, deploy request file, outputs | |
 | `library/` | Generated art, `manifest.json`, `ledger.jsonl` | |
+| `skills/` | Agent skills (`<name>/SKILL.md`): the writing rules for game text, loaded by pipeline stages and, through `.claude/skills`, by coding agents | |
 
 Boundaries that matter:
 
@@ -34,6 +35,7 @@ Boundaries that matter:
 - **Tiers, not numbers.** Models write tiers (integers 1 to 5) and intent. Numbers live in `packages/spec/src/tuning.ts` and in code. Never put raw balance numbers into prompts, authoring schemas or specs.
 - **Geometry fits the player.** Generated side-view geometry must respect `sideEnvelope`. Required jumps stay within about 80% of what the player can do at that point in the progression.
 - **Fairness floors.** Every enemy and boss attack shows a telegraph for at least `FAIR.minTell` seconds; enemy projectiles stay under `FAIR.maxProjectileSpeedRatio` times the player's speed; bosses recover for `FAIR.minRecovery` after each attack and keep at most `FAIR.maxMinions`. The sim enforces these in code (see `packages/sim/ARCHITECTURE.md`); do not bypass the helpers that do it.
+- **Game text is plain and tells the player what to do.** A player must always be able to read the goal, the next step and where it is. The simulation writes every quest instruction, objective target, next-step guide and control hint itself from the spec's names and the real world (`packages/sim/src/guide/`); the HUD shows those, not model prose. Model-written text (goal, intro, dialogue, titles, banners, item text) follows the writing skills in `skills/`, is checked by `plainTextIssues` in `@gen/verify`, and is repaired or rebuilt from templates by the pipeline's text pass (`packages/pipeline/src/text/`). Never add mood-only or cryptic lines where the player needs an instruction.
 - **No existing intellectual property in game text.** Game text never contains names of existing games, characters or franchises. Prompts tell models this, `renameProtected` and the verify text check enforce it against `packages/design/src/names.ts`. Pattern cards may cite reference games only in their internal `learnedFrom` field.
 - **No secrets in the repo.** Keys reach code through the environment only.
 
@@ -60,19 +62,20 @@ The build machine has 15 GB of memory and has been killed once by running too mu
 - `pnpm typecheck` runs with `--workspace-concurrency=2`. Do not run it in parallel with the test suite.
 - Run at most one headless browser at a time (`packages/runtime` scripts `shots`, `player-check`, the `dev-ui` flows). They use Playwright, which is not a repo dependency: it resolves from the machine's global `NODE_PATH`.
 - Start long commands one at a time and wait for them to finish.
+- When several agents work at once, wrap every test, typecheck and headless-browser command in the machine-wide gate: `scripts/heavy.sh pnpm vitest run packages/sim`, `scripts/heavy.sh pnpm --filter @gen/sim typecheck`, `scripts/heavy.sh --browser node packages/runtime/scripts/shots.mjs`. At most two gated commands and one browser run at a time across every worktree; the rest wait.
 
 ## Branches and worktrees
 
-- `v1` is the integration branch and the branch that is deployed. `main` on GitHub still holds only the initial stub; merging `v1` into `main` will also trigger the automatic AWS deploy.
-- Feature work happens on `v1-<area>` branches (for example `v1-sim-ai`, `v1-render3d`), each in its own git worktree under `.claude/worktrees/`, and the lead merges them into `v1`.
-- A new worktree may start on an old commit. Start with `git checkout -B v1-<area> v1`, then `git status` to make sure nothing stale is staged.
+- `main` is the integration branch and the branch that is deployed. A push to `main` that touches `packages/`, `infra/` or `library/` deploys to AWS automatically. `v1` is the branch the first version was built on and is kept as history.
+- Larger pieces of work get a topic branch off `main` (for example `fixing_text`, `openworld`, `reliability`). Agents working in parallel each take a sub-branch (`openworld-s1`, `fixing_text-ui`) in their own git worktree under `.claude/worktrees/`, and the lead merges them into the topic branch and the topic branch into `main`.
+- A new worktree may start on an old commit. Start with `git checkout -B <your branch> <topic branch>`, then `git status` to make sure nothing stale is staged, then `pnpm install --offline --frozen-lockfile`.
 - Commit in logical stages with clear messages. End commit messages with the attribution lines your session specifies.
-- Do not push from a feature worktree. The lead integrates and pushes.
+- Do not push from a feature worktree unless the lead said so. The lead integrates and pushes.
 - Never use bare `git stash` or `git stash pop`: the stash is shared by every worktree.
 
 ## Deploying
 
-**AWS.** Deploys run only in GitHub Actions, which hold the repository secrets. To deploy the current `v1` commit, append one dated line saying why to `infra/deploy-request` and push it to `v1` (`.github/workflows/deploy-request.yml` calls `deploy-aws.yml`). Pushes to `main` that touch `packages/`, `infra/` or `library/` deploy automatically. From a feature worktree, ask the lead to request the deploy. See `docs/OPERATIONS.md` for what the deploy does and how to check it.
+**AWS.** Deploys run only in GitHub Actions, which hold the repository secrets. Pushes to `main` that touch `packages/`, `infra/` or `library/` deploy automatically (`.github/workflows/deploy-aws.yml`). To redeploy without such a change, append one dated line saying why to `infra/deploy-request` and push it (`.github/workflows/deploy-request.yml`). From a feature worktree, ask the lead to request the deploy. See `docs/OPERATIONS.md` for what the deploy does and how to check it.
 
 **Vercel.** Run `scripts/deploy-vercel.sh` (add `--preview` for a preview deployment) with `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` set; neither is stored in the repo. The script deploys a `git archive` export of `HEAD` rather than the working tree, for two reasons: on the Vercel Hobby plan a deployment whose commit author is not the account owner is blocked, and a tree with no `.git` metadata avoids that check; and an export guarantees only committed files ship. Commit before you deploy. The Vercel project's root directory is `apps/web`; at build time `next.config.ts` reads `infra/outputs.json` to find the API and CDN.
 
@@ -82,7 +85,7 @@ The `gh` CLI is authenticated through the workspace proxy. `{owner}/{repo}` is f
 
 ```bash
 # Recent workflow runs on a branch
-gh api "repos/{owner}/{repo}/actions/runs?branch=v1&per_page=10" \
+gh api "repos/{owner}/{repo}/actions/runs?branch=main&per_page=10" \
   --jq '.workflow_runs[] | [.name, .head_sha[0:7], .status, .conclusion, .id] | @tsv'
 
 # Jobs and steps of one run: which step failed
@@ -124,6 +127,7 @@ The deploy workflow and the pipeline smoke workflow write their results as annot
 - [ ] Any change to `@gen/spec` is additive and called out in your report.
 - [ ] Every enabled vocabulary id is still implemented (`packages/sim/src/coverage.test.ts`).
 - [ ] No raw numbers in prompts or schemas, no `Math.random` or clock reads in sim or worldgen, no existing game names in text.
+- [ ] New player-facing text is plain and actionable; a new objective type, gate or item source has its instruction and target in `packages/sim/src/guide/`.
 - [ ] No secrets, account ids or personal details in code, docs or commit messages.
 - [ ] Docs that describe what you changed are updated (the package README, `docs/`).
 - [ ] Work is committed in logical stages on your branch; nothing is pushed from a feature worktree.

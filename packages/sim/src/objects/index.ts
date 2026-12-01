@@ -25,6 +25,10 @@ import { interactNpc } from "../logic/dialogue";
 import { openSign, requestTransition, setCheckpoint, openCampfire } from "../modes";
 import { setFlagValue } from "../logic";
 import { outsideDoor } from "../rooms";
+import { interactText } from "../guide/hints";
+import { capitalize, definite } from "../guide/words";
+
+const definiteName = (name: string) => capitalize(definite(name));
 
 export interface ObjectImpl {
   init(g: Game, e: Entity): void;
@@ -158,7 +162,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     use(g, e) {
       const o = e.obj!;
       if (o.gate && !gateOpen(g, o.gate, e)) {
-        g.emit({ t: "toast", text: gateNeed(g, o.gate) });
+        g.emit({ t: "hint", about: "locked", text: gateNeed(g, o.gate, "This chest") });
         return;
       }
       gateConsume(g, o.gate);
@@ -187,7 +191,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       setDoor(g, e, doorShouldOpen(g, e));
       if (!o.open && !o.sealed && o.gate && playerNear(g, e, 0.5) && !o.told) {
         o.told = true;
-        g.emit({ t: "toast", text: gateNeed(g, o.gate) });
+        g.emit({ t: "hint", about: "locked", text: gateNeed(g, o.gate, o.name ? `${definiteName(o.name)}` : "This door") });
       } else if (!playerNear(g, e, 1.5)) o.told = false;
     },
     canUse: (g, e) => !e.obj!.open && !e.obj!.gate && !e.obj!.sealed && !e.obj!.sealRoom && e.obj!.forced !== "close",
@@ -954,7 +958,7 @@ export function interactPass(g: Game): void {
   best.flags |= Flag.Interactable;
   if (!g.d.seenInteract) {
     g.d.seenInteract = true;
-    g.hint("interact");
+    g.hint("interact", interactText(g, best));
   }
   if (P.interactBuf > 0 && P.dashT <= 0) {
     P.interactBuf = 0;

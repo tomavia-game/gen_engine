@@ -1,0 +1,125 @@
+Prompt: a paper boat saves the books of a library that is slowly flooding
+Verified: no (failed verification; text shown anyway)
+Comprehension first: FAIL; answered goal="Gather the lost books so each wing can open, and carry the stories to the Great Dome.", first step="Speak with Wren at her desk", where="Wren's desk", confusing="The quest log says to open the Stair Gate by rescuing 3 books, but the opening lines say each wing opens by gathering lost books; it is unclear how the Stair Gate relates to the Great Dome, and Wren's advice to let the wind lift you is not explained."
+Text issues: 12 before, 12 after
+
+# Paper Ark
+Tagline: The water is rising. The stories need a captain small enough to carry them.
+Synopsis: Fold, a paper boat folded from a librarian's last letter, sails the flooding halls of a beloved library. Rescue lost books, open each wing, and reach the Great Dome before the rot takes the stories for good.
+Goal: (none)
+
+## Intro
+- The first leak has spread across the Reading Room, and the shelves are drinking.
+- Wren Halloway folded you from her last letter and set you afloat. She cannot swim.
+- Gather the lost books so each wing can open, and carry the stories to the Great Dome.
+- The higher the water climbs, the farther you can sail, and the faster the library drowns.
+
+## Quests
+* Paper Ark (main) (starts by itself): Save the library's stories before the flood takes them.
+    1. Speak with Wren at her desk    [talk wren_halloway]
+    2. Rescue 2 books from the Reading Room    [collect rescued_book x2]
+    3. Find the Wax Seal in the Sunken Archive    [collect wax_seal]
+    4. Light the reading lamps    [activate lamp_one]
+    5. Outlast Mother Mildew    [survive  x60]
+    6. Defeat Mother Mildew    [defeat mother_mildew]
+
+## Regions
+* Banner: Reading Room: The first leak spreads. Fold sets sail.
+
+## Conversations
+### Wren Halloway (mentor, Reading Room)
+  entry [quest paper_ark done] -> after
+  entry [flag met_wren is] -> repeat
+  entry [default] -> first
+  first: Wren Halloway: There you are, little captain. Still damp from the folding. Sorry about that... I did the best I could with a letter.
+  f2: Wren Halloway: The water is rising, and I can't swim. A joke, really, for a librarian. Bring the stories up out of it. As many as you can carry.
+  f3: Wren Halloway: Hop the armchairs. Mind the moths. And when the wind finds you... let it lift you.
+  repeat: Wren Halloway: Books first, little captain. Captains second. Well... both, if you can manage it.
+  after: Wren Halloway: Sunlight on the shelves. I'd almost forgotten. That letter you're made of... it was a goodbye, you know. It turned into something better.
+### Barnaby (shopkeeper, Reading Room) sells: Dry Biscuit 3, Spine Glue 8
+  entry [default] -> after_atlas
+  entry [flag met_barnaby is] -> repeat
+  entry [default] -> first
+  first: Barnaby: Well, hello, crumb! Biscuits for bookplates, fair trade. Oh, the oat ones... Sorry. Drifting. Mind the drips on the way up.
+  f2: Barnaby: I did have an atlas once. Best thing I ever nibbled around. It held the whole library's map. Never mind that, though.
+  menu: Barnaby: So, what'll it be, crumb?
+      > "Tell me about the atlas."
+      > "Just looking."
+  atlas: Barnaby: Bring me a rescued book and I'll tell you where its pages might have drifted. It'd cheer me up. Almost as much as a biscuit.
+  repeat: Barnaby: Back already, crumb? Biscuits are dry, glue is sticky, and I'm sighing only a little.
+  after_atlas: Barnaby: A book to hold again, crumb. The map will find its way home now. Have a biscuit. No, really, on me.
+      {give_item dry_biscuit}
+### Quill (quest giver, Reading Room)
+  entry [flag quill_choice_made is] -> after
+  entry [default] -> first
+  first: Quill: Ca-Captain Fold! I'm so sorry, it was me. I left the first window open and the leak... It was me.
+  f2: Quill: Please, take one thing from me. It's all I have left. Wren's goodbye letter, or the children's picture shelf. I can't keep both safe.
+  pick: Quill: Which one, Captain?
+      > "The letter." {set_flag chose_letter, set_flag quill_choice_made, give_item wrens_letter, grant_upgrade glue_hp}
+      > "The picture shelf." {set_flag chose_shelf, set_flag quill_choice_made}
+  letter: Quill: Th-then take the letter, and the glue. You're stronger already. Thank you for not being angry.
+  shelf: Quill: The children's shelf! There's a little nook behind it, and it's safe. Oh, thank you, Captain Fold.
+  after: Quill: Go on, Captain. The dome is waiting. I... I believe in you. Truly. S-sorry, I'll stop.
+
+## Items
+- Rescued Book (collectible): A waterlogged story pulled from the flood. Enough of these open the next wing.
+- Gust Page (ability): A folded breath of wind. It lets you leap once more in midair.
+- Kite Paper (ability): A wide sail fold that catches the air and lets you glide over gaps.
+- Lamp Wick (ability): A tiny flame that lights the dark vaults and reveals what hides there.
+- Wax Seal (key): A red seal that opens the sealed door to the Great Dome.
+- Bookplate (currency): A brass plate, worth a dry comfort at the bookworm's stall.
+- Dry Biscuit (heal): A crisp biscuit that restores one soggy heart to Fold.
+- Spine Glue (upgrade): Stiff glue from a loyal bookworm. It permanently strengthens your hull.
+- Wren's Letter (quest): (no description)
+
+## Upgrades
+- Spine Glue: A sturdier spine. One more soggy heart of health.
+- Swift Sail: A tighter fold catches more wind and sails faster.
+- Long Reach: Books and plates drift toward you from farther away.
+
+## Bosses
+* Mother Mildew, Rot of the Long Shelf
+    intro: Grey rot creeps across the dome. Little paper boat, you will drown with the rest of them.
+    phase 1 (rain, leap, wall, summon): Every page rots in the end.
+    phase 2 (laser_sweep, charge, spikes, enrage): The flood is mine! Drown!
+    defeat: Light... so much light. I only wanted... somewhere quiet to grow.
+
+## Toasts, banners and hints from rules and quests
+- [rule timer] toast: The water rises. New shelves float into reach, and the library sinks faster.
+- [rule boss_phase mother_mildew] toast: Mother Mildew thrashes. Light the last lamp!
+- [rule flag_set chose_letter] toast: Wren's goodbye warms your hull. You feel sturdier.
+- [rule flag_set chose_shelf] toast: A nook of picture books glimmers. One joins your hold.
+- [paper_ark stage 3] toast: The water is rising faster.
+- [paper_ark rewards] win: Sunlight floods the dome and the stories are safe.
+
+## Hints
+- move: Steady now. Paper goes where the current and your stubborn heart point it.
+- jump: A small hop lifts you over drifting debris. Pick your moment, the chairs bob.
+- attack: You carry no blade, only a folded hull. Bump the rot and let the water do the rest.
+- interact: Press near a book or a lamp to take it up gently. Wren would want it handled with care.
+- swim: Water is your road now. Sail through the flood instead of fearing it.
+- double_jump: Gust Page breathes a little wind under you. One more hop, and the stair is yours.
+- glide: Kite Paper opens into a wide sail. Hold to float across the open stairwell.
+- light: Lamp Wick sparks a tiny flame. Dark vaults give up their hidden books to its glow.
+
+## Endings
+Win: The last lamp blazes, the rot drains away, and sunlight pours through the dome onto a shelf full of saved stories.
+Lose: The water closes over the reading room, but the folded letter keeps floating. Wren will be waiting to try again.
+
+## What the comprehension tester saw
+Title screen: "Paper Ark" - The water is rising. The stories need a captain small enough to carry them.
+
+Opening lines:
+- The first leak has spread across the Reading Room, and the shelves are drinking.
+- Wren Halloway folded you from her last letter and set you afloat. She cannot swim.
+- Gather the lost books so each wing can open, and carry the stories to the Great Dome.
+- The higher the water climbs, the farther you can sail, and the faster the library drowns.
+
+Quest log: "Paper Ark"
+- step 1: Speak with Wren at her desk
+- step 2: Rescue 2 books from the Reading Room
+
+Your first conversation (with Wren Halloway):
+Wren Halloway: There you are, little captain. Still damp from the folding. Sorry about that... I did the best I could with a letter.
+Wren Halloway: The water is rising, and I can't swim. A joke, really, for a librarian. Bring the stories up out of it. As many as you can carry.
+Wren Halloway: Hop the armchairs. Mind the moths. And when the wind finds you... let it lift you.

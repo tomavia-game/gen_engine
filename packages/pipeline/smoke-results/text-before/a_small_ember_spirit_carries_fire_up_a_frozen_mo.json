@@ -1,0 +1,2457 @@
+{
+ "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+ "images": false,
+ "env": {
+  "PIPELINE_TEXT_PASS": "measure"
+ },
+ "startedAt": "2026-12-01T09:30:33.604Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small ember spirit climbs a frozen mountain carrying fire to relight a great beacon.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "How should the ember's climb feel as you rise up the frozen mountain?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Bold leaps and foes",
+      "hint": "Run, jump and fend off frost creatures at each stage's end."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tight, tricky ascent",
+      "hint": "Exacting jumps on icy ledges with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Mountain with hidden paths",
+      "hint": "Explore a connected peak and win new flame powers that open old routes."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "Does the ember fight back against the cold, or just keep its flame alive?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Flame shots and flicks",
+      "hint": "A close flame strike plus a fire shot to clear frost foes."
+     },
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Dodge, climb and outwit the cold without any attacks."
+     },
+     {
+      "id": "ranged",
+      "label": "Fire bolts from afar",
+      "hint": "Keep your distance and blast ice creatures with embers."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "tone",
+    "text": "Should the climb feel hopeful and heroic, or wistful and quiet?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Brave and bright",
+      "hint": "Warm music and a triumphant relighting at the summit."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Quiet and wistful",
+      "hint": "A lonely climb with a gentle, hopeful ending."
+     },
+     {
+      "id": "cozy",
+      "label": "Soft and warm",
+      "hint": "Gentle frost and friendly sparks with relaxed pacing."
+     }
+    ],
+    "default": "heroic"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7502,
+   "tokensOut": 822,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "mixed",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Last Ember Up",
+  "view": "side",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 2,
+  "dialogueNodes": 16,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 32.9,
+  "brief_extras": 5.2,
+  "tables": 5.8,
+  "encounters": 6,
+  "skeleton_fighters": 9.3,
+  "skeleton_people": 10.5,
+  "skeleton_regions": 11,
+  "skeleton_logic": 12.8,
+  "skeleton": 12.8,
+  "asset_match": 4.1,
+  "rules": 6,
+  "narrative": 15,
+  "comprehension": 1.2,
+  "verify_static": 0.1,
+  "verify_full": 8.5
+ },
+ "pipelineSeconds": 71.4,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 2,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "flag.unused",
+    "inject.quest_stage",
+    "playtest.unreachable",
+    "text.filler_line",
+    "text.goal_missing",
+    "text.no_verb"
+   ]
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused objects[9].flag",
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[0].stages[3].text",
+   "text.no_verb quests[1].title",
+   "text.filler_line dialogues[0].nodes[0].text",
+   "text.filler_line dialogues[0].nodes[1].text",
+   "text.filler_line dialogues[0].nodes[3].text",
+   "text.filler_line dialogues[0].nodes[4].text",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[1].text",
+   "text.filler_line dialogues[2].nodes[3].text",
+   "text.filler_line dialogues[2].nodes[5].text",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_wall_jump",
+    "pass": true,
+    "note": "wall_jump is available"
+   },
+   {
+    "id": "c_uses_layout_side_vertical",
+    "pass": true,
+    "note": "1 side_vertical region (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_objective_activate",
+    "pass": true,
+    "note": "2 activate objectives (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_hoarfrost_warden",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "14/14 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first FAIL (goal ok, first step ok, place no)",
+  "text checks: 12 problems before (measure only)",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[0].stages[3].text",
+   "text.no_verb quests[1].title",
+   "text.filler_line dialogues[0].nodes[0].text",
+   "text.filler_line dialogues[0].nodes[1].text",
+   "text.filler_line dialogues[0].nodes[3].text",
+   "text.filler_line dialogues[0].nodes[4].text",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[1].text",
+   "text.filler_line dialogues[2].nodes[3].text",
+   "text.filler_line dialogues[2].nodes[5].text"
+  ],
+  "issuesAfter": [
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[0].stages[3].text",
+   "text.no_verb quests[1].title",
+   "text.filler_line dialogues[0].nodes[0].text",
+   "text.filler_line dialogues[0].nodes[1].text",
+   "text.filler_line dialogues[0].nodes[3].text",
+   "text.filler_line dialogues[0].nodes[4].text",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[1].text",
+   "text.filler_line dialogues[2].nodes[3].text",
+   "text.filler_line dialogues[2].nodes[5].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": false,
+    "goal": true,
+    "step": true,
+    "place": false,
+    "answer": {
+     "goal": "Climb the frozen mountain, light every brazier you pass, and wake the Great Beacon at the summit.",
+     "firstStep": "Speak with Old Tallow",
+     "where": "unknown",
+     "confusing": "Old Tallow says to light the brazier by the lane and then try the old well, but the quest log's step 2 says to kindle the hamlet brazier, and the screens do not say whether the lane brazier and the hamlet brazier are the same place. Also, Old Tallow's remark about something useful sleeping in the well is unexplained."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.3351,
+  "tokensIn": 161664,
+  "tokensOut": 16609,
+  "images": 0,
+  "notes": [
+   "comprehension: fail",
+   "verification: passed after code repair (2 full runs, seeds 9153)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Last Ember Up",
+   "tagline": "A tiny flame, a frozen mountain, and a beacon waiting to burn again.",
+   "synopsis": "Kindle, the last spark of the old beacon, climbs a frozen mountain to relight the Great Beacon. Kindle lights dead braziers along the way, thawing the ice and marking safe ground, until the Hoarfrost Warden stands between the cold and the summit.",
+   "seed": 9153,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm, brave and bright against a cold, lonely climb.",
+   "minutes": 12,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Leap, wall-jump and flick flame through frost foes, then light each dead brazier you pass to thaw the way and save your climb.",
+   "fantasy": "You are the last living spark, small but fearless, carrying warmth where the cold says it cannot go.",
+   "twist": "Your fire relights the mountain: every brazier you kindle thaws a frozen barrier and becomes a warm checkpoint.",
+   "checklist": [
+    {
+     "id": "c_has_ability_wall_jump",
+     "text": "Kindle starts with wall jump for climbing the frozen mountain.",
+     "check": "has_ability",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "The cave climb is a vertical wall-jump stage.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "A close flame strike is the primary attack.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "A fire shot clears frost foes at range.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_activate",
+     "text": "Kindling braziers is tracked by a quest that thaws ice gates.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 1
+    },
+    {
+     "id": "c_boss_min_phases_hoarfrost_warden",
+     "text": "The Hoarfrost Warden fights in three phases at the summit.",
+     "check": "boss_min_phases",
+     "ref": "hoarfrost_warden",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Wren's choice: share your spark or keep it.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Kindle",
+   "look": {
+    "tags": "tiny round flame spirit, orange-gold glow, bright eyes, flickering ember tail, sparks trailing",
+    "asset": "chr_flame_sprite"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump",
+    "light"
+   ],
+   "primary": "flame_flick",
+   "secondary": "cinder_shot",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "flame_flick",
+    "name": "Flame Flick",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short arc of orange flame, bright yellow core, trailing sparks",
+     "asset": "wpn_flame_sword"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "fire",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "cinder_shot",
+    "name": "Cinder Shot",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small glowing orange ember bolt, red-gold sparks, short fiery tail",
+     "asset": "wpn_blaster"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "snow_shambler",
+    "name": "Snow Shambler",
+    "archetype": "walker",
+    "look": {
+     "tags": "lumpy white snowball creature, stubby arms, coal eyes, pale blue shadows",
+     "asset": "enm_snowball_golem"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "spark_shard",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rime_bat",
+    "name": "Rime Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small frosty bat, pale blue wings edged with white rime, glowing icy eyes",
+     "asset": "enm_snow_bat"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "spark_shard",
+      "chance": 0.35
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "icicle_spitter",
+    "name": "Icicle Spitter",
+    "archetype": "shooter",
+    "look": {
+     "tags": "crystal sprout with cyan petals, glinting icicle tips, rooted in rock",
+     "asset": "enm_icicle_imp"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "spark_shard",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "frost_ram",
+    "name": "Frost Ram",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky ice goat, curled crystal horns, white frosty fur, blue hooves",
+     "asset": "enm_rime_boar"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "spark_shard",
+      "chance": 0.5
+     },
+     {
+      "item": "warm_cocoa",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "glacier_brute",
+    "name": "Glacier Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "hulking ice ogre, slabs of blue ice armour, heavy fists, frosty breath",
+     "asset": "enm_snow_yeti"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "spark_shard",
+      "chance": 0.6
+     },
+     {
+      "item": "warm_cocoa",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "hail_hurler",
+    "name": "Hail Hurler",
+    "archetype": "lobber",
+    "look": {
+     "tags": "small grey-blue cliff imp, pointed ears, ragged scarf, clutching hailstones",
+     "asset": "enm_icicle_imp"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "spark_shard",
+      "chance": 0.5
+     },
+     {
+      "item": "warm_cocoa",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "hoarfrost_warden",
+    "name": "Hoarfrost Warden",
+    "title": "Keeper of the Long Cold",
+    "look": {
+     "tags": "towering frozen guardian, pale blue ice armour, frost-white cloak, cracked helm glowing cold cyan, huge icy halberd",
+     "scale": 1.6,
+     "asset": "bos_rime_warden"
+    },
+    "toughness": 2,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Come closer. Frost keeps all things."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "snow_shambler"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Stand, then. Let me test your flame."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "The cold fights back! Burn out, ember!"
+     }
+    ],
+    "intro": "Warmth is a lie, little spark. Sleep, as I did.",
+    "defeat": "The cold... lets go. Light it, Kindle. Light it for us both.",
+    "drops": [
+     {
+      "item": "spark_shard",
+      "chance": 1
+     },
+     {
+      "item": "warm_cocoa",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_tallow",
+    "name": "Old Tallow",
+    "role": "mentor",
+    "look": {
+     "tags": "stooped candle-keeper, melted wax-yellow robe, tiny flame on his hat, grey beard, lantern in hand",
+     "asset": "npc_wizard_elder"
+    },
+    "bible": {
+     "personality": "Gentle, wheezy and guilt-ridden; hides that he dozed off while the beacon died. Warm to a fault.",
+     "voice": "Slow, drifting sentences that trail off with a yawn or a cough. Calls the player 'little spark'.",
+     "wants": "To see the beacon lit again and be forgiven for letting it go dark."
+    },
+    "dialogue": "old_tallow_talk",
+    "shop": [],
+    "region": "frostfoot_hamlet",
+    "at": "tallows_lantern_house"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small soot-black sparrow, singed wing tips, tiny red scarf, perched on a wooden crate stall of mugs",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Brisk, chatty and practical; haggles for fun but cares. Dreams of a spring nest.",
+     "voice": "Quick chirpy patter, short clipped phrases, bargain talk. Calls the player 'hot stuff'.",
+     "wants": "Spring to return so she can build a nest on the mountain."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "warm_cocoa",
+      "price": 5
+     },
+     {
+      "item": "hearth_charm",
+      "price": 15
+     }
+    ],
+    "region": "glimmer_hollow",
+    "at": "pips_nook"
+   },
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "quest giver",
+    "look": {
+     "tags": "hunched hermit in a patched grey-blue cloak, frost-crusted beard, walking staff, pale shivering hands",
+     "asset": "npc_hermit"
+    },
+    "bible": {
+     "personality": "Half-frozen, dry-humoured and wise; secretly lonely and wistful about the old Warden.",
+     "voice": "Teeth-chattering, broken phrases with dry jokes. Calls the player 'ember'.",
+     "wants": "Warmth to thaw her bones and to see the Warden freed from his long cold."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "windlash_ridge",
+    "at": "wrens_hut"
+   }
+  ],
+  "items": [
+   {
+    "id": "spark_shard",
+    "name": "Spark Shard",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing orange crystal shard, faceted, warm glint",
+     "asset": "itm_comet_shard"
+    },
+    "desc": "A glittering bit of warm light. Pip trades these for cocoa and upgrades.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "dash_cinder",
+    "name": "Dash Cinder",
+    "kind": "ability",
+    "look": {
+     "tags": "streaking red-orange cinder with a comet tail, glowing",
+     "asset": "itm_dash_boots"
+    },
+    "desc": "A cinder that snaps you forward in a streak of flame. Opens the cave crossing.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "updraft_coal",
+    "name": "Updraft Coal",
+    "kind": "ability",
+    "look": {
+     "tags": "round glowing coal with rising white-gold wisps, floating",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "A coal that lifts you once more mid-air. Opens the high ridge.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "warden_seal",
+    "name": "Warden Seal",
+    "kind": "key",
+    "look": {
+     "tags": "round pale-blue ice disc with a carved flame sigil, silver rim",
+     "asset": "itm_ice_key"
+    },
+    "desc": "A cold iron seal that opens the ice gate to the summit.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ember_heart",
+    "name": "Ember Heart",
+    "kind": "collectible",
+    "look": {
+     "tags": "small heart-shaped ember, glowing orange-red, tiny sparks",
+     "asset": "itm_red_heart"
+    },
+    "desc": "A hidden heart of fire. Find five to earn an extra heart of health.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warm_cocoa",
+    "name": "Warm Cocoa",
+    "kind": "heal",
+    "look": {
+     "tags": "steaming brown mug with a cream swirl, small curls of steam",
+     "asset": "itm_tea_cup"
+    },
+    "desc": "A steaming cup from Pip's stall. Restores health when you need it most.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "hearth_charm",
+    "name": "Hearth Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small brass flame-shaped charm on a red cord, warm glow",
+     "asset": "itm_spirit_flame"
+    },
+    "desc": "A little charm that burns hotter. Permanently boosts your flame's damage.",
+    "ref": "hearth_flame",
+    "n": 0
+   },
+   {
+    "id": "heart_boon",
+    "name": "Heart Boon",
+    "kind": "upgrade",
+    "look": {
+     "tags": "large golden heart-shaped flame, bright glow, rising sparks",
+     "asset": "itm_golden_acorn"
+    },
+    "desc": "",
+    "ref": "warm_heart",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hearth_flame",
+    "name": "Hearth Flame",
+    "desc": "Your fire burns fiercer. More damage.",
+    "stat": "damage",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "warm_heart",
+    "name": "Warm Heart",
+    "desc": "One more heart of warmth.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "hamlet_torch_one",
+    "type": "torch",
+    "name": "Hamlet Brazier",
+    "look": {
+     "tags": "stone brazier bowl, cold grey ash, frost crust, small iron legs, unlit",
+     "asset": "obj_torch_wood"
+    },
+    "region": "frostfoot_hamlet",
+    "at": "tallows_lantern_house",
+    "item": "",
+    "flag": "hamlet_thawed",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hamlet_ice_door",
+    "type": "door",
+    "name": "Frozen Well Gate",
+    "look": {
+     "tags": "thick blue ice slab, white frost cracks, wooden frame, pale glow",
+     "asset": "obj_door_wood"
+    },
+    "region": "frostfoot_hamlet",
+    "at": "sunken_well",
+    "gate": {
+     "kind": "flag",
+     "ref": "hamlet_thawed",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "well_chest",
+    "type": "chest",
+    "name": "Well Chest",
+    "look": {
+     "tags": "old oak chest, iron bands, orange ember glow through the lid, damp stone",
+     "asset": "obj_chest_wood"
+    },
+    "region": "frostfoot_hamlet",
+    "at": "sunken_well",
+    "item": "dash_cinder",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hollow_chest",
+    "type": "chest",
+    "name": "Crystal Chest",
+    "look": {
+     "tags": "chest of pale blue crystal, silver trim, glowing cyan seams",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "glimmer_hollow",
+    "at": "crystal_chimney",
+    "item": "updraft_coal",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ridge_torch",
+    "type": "torch",
+    "name": "Ridge Brazier",
+    "look": {
+     "tags": "black iron brazier, snow-capped, cold coals, bent by wind, unlit",
+     "asset": "obj_torch_wood"
+    },
+    "region": "windlash_ridge",
+    "at": "wrens_hut",
+    "item": "",
+    "flag": "ridge_thawed",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ridge_ice_gate",
+    "type": "door",
+    "name": "Frozen Gate",
+    "look": {
+     "tags": "towering wall of blue ice, carved rune frame, frost mist, faint glow",
+     "asset": "obj_door_wood"
+    },
+    "region": "windlash_ridge",
+    "at": "frozen_gate",
+    "gate": {
+     "kind": "flag",
+     "ref": "ridge_thawed",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "seal_chest",
+    "type": "chest",
+    "name": "Warden Chest",
+    "look": {
+     "tags": "silver-blue iron chest, frost rime, snowflake lock, small gold glint",
+     "asset": "obj_chest_wood"
+    },
+    "region": "windlash_ridge",
+    "at": "frozen_gate",
+    "gate": {
+     "kind": "flag",
+     "ref": "ridge_thawed",
+     "n": 1
+    },
+    "item": "warden_seal",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "summit_door",
+    "type": "door",
+    "name": "Summit Ice Door",
+    "look": {
+     "tags": "huge ice door, engraved beacon sigil, deep blue, silver hinges",
+     "asset": "obj_door_wood"
+    },
+    "region": "windlash_ridge",
+    "at": "frozen_gate",
+    "gate": {
+     "kind": "key",
+     "ref": "warden_seal",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crown_portal",
+    "type": "portal",
+    "name": "Summit Path",
+    "look": {
+     "tags": "swirl of snow and gold light in an ice arch",
+     "asset": "obj_portal_wood"
+    },
+    "region": "windlash_ridge",
+    "at": "frozen_gate",
+    "gate": {
+     "kind": "flag",
+     "ref": "ridge_thawed",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "beacon_crown",
+    "hidden": false
+   },
+   {
+    "id": "great_beacon_altar",
+    "type": "altar",
+    "name": "Great Beacon",
+    "look": {
+     "tags": "tall dark stone beacon bowl, carved sun rays, cold ash, ice-crusted",
+     "asset": "obj_altar_wood"
+    },
+    "region": "beacon_crown",
+    "at": "great_beacon",
+    "gate": {
+     "kind": "boss",
+     "ref": "hoarfrost_warden",
+     "n": 1
+    },
+    "item": "",
+    "flag": "beacon_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "frostfoot_hamlet",
+    "name": "Frostfoot Hamlet",
+    "biome": "village",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_tallow"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tallows_lantern_house"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "ember_heart"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunken_well"
+     },
+     {
+      "beat": "treasure",
+      "ref": "dash_cinder"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ember_heart"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "snow_shambler",
+      "weight": 4
+     },
+     {
+      "enemy": "rime_bat",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "tallows_lantern_house",
+      "name": "Tallow's Lantern House",
+      "tags": "small timber cottage, one guttering lantern in the window, snow on the roof, warm amber glow"
+     },
+     {
+      "id": "sunken_well",
+      "name": "Sunken Well",
+      "tags": "round stone well with a frosted rim, rope and bucket, faint orange glow from below"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glimmer_hollow",
+      "gate": {
+       "kind": "ability",
+       "ref": "dash",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Frostfoot Hamlet: one spark left to burn."
+   },
+   {
+    "id": "glimmer_hollow",
+    "name": "Glimmer Hollow",
+    "biome": "crystal_cave",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pips_nook"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "ember_heart"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crystal_chimney"
+     },
+     {
+      "beat": "treasure",
+      "ref": "updraft_coal"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ember_heart"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "icicle_spitter",
+      "weight": 3
+     },
+     {
+      "enemy": "frost_ram",
+      "weight": 3
+     },
+     {
+      "enemy": "rime_bat",
+      "weight": 1.5
+     },
+     {
+      "enemy": "snow_shambler",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pips_nook",
+      "name": "Pip's Nook",
+      "tags": "cozy alcove in blue crystal wall, tiny market stall, soot-dark sparrow nest, hanging lanterns"
+     },
+     {
+      "id": "crystal_chimney",
+      "name": "Crystal Chimney",
+      "tags": "tall vertical shaft lined with glowing magenta and cyan crystals, narrow facing walls"
+     }
+    ],
+    "connections": [
+     {
+      "to": "windlash_ridge",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     },
+     {
+      "to": "frostfoot_hamlet"
+     }
+    ],
+    "intro": "Glimmer Hollow: let your glow lead the climb."
+   },
+   {
+    "id": "windlash_ridge",
+    "name": "Windlash Ridge",
+    "biome": "mountain",
+    "layout": "side_linear",
+    "size": "L",
+    "difficulty": 6,
+    "palette": "frost_moon",
+    "lighting": "day",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wrens_hut"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "ember_heart"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "warden_seal"
+     },
+     {
+      "beat": "landmark",
+      "ref": "frozen_gate"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "glacier_brute",
+      "weight": 2
+     },
+     {
+      "enemy": "hail_hurler",
+      "weight": 3
+     },
+     {
+      "enemy": "frost_ram",
+      "weight": 2
+     },
+     {
+      "enemy": "rime_bat",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "wrens_hut",
+      "name": "Wren's Hut",
+      "tags": "squat stone hut clinging to a cliff, frost-caked door, thin smoke, wind-torn prayer flags"
+     },
+     {
+      "id": "frozen_gate",
+      "name": "Frozen Gate",
+      "tags": "massive wall of blue ice sealing a mountain pass, carved seal-shaped keyhole, pale glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "beacon_crown",
+      "gate": {
+       "kind": "key",
+       "ref": "warden_seal",
+       "n": 1
+      }
+     },
+     {
+      "to": "glimmer_hollow"
+     }
+    ],
+    "intro": "Windlash Ridge: the wind wants you gone."
+   },
+   {
+    "id": "beacon_crown",
+    "name": "Beacon Crown",
+    "biome": "snow",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "snow_day",
+    "lighting": "night",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "last_brazier"
+     },
+     {
+      "beat": "boss",
+      "ref": "hoarfrost_warden"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_beacon"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "snow_shambler",
+      "weight": 2
+     },
+     {
+      "enemy": "rime_bat",
+      "weight": 2
+     }
+    ],
+    "boss": "hoarfrost_warden",
+    "landmarks": [
+     {
+      "id": "last_brazier",
+      "name": "Last Brazier",
+      "tags": "small iron brazier on a snowy ledge, cold black coals waiting for a spark"
+     },
+     {
+      "id": "great_beacon",
+      "name": "Great Beacon",
+      "tags": "giant stone beacon tower on the summit, dark iron bowl, icicles hanging, altar at its base"
+     }
+    ],
+    "connections": [],
+    "intro": "Beacon Crown: the Long Cold ends here."
+   }
+  ],
+  "start": "frostfoot_hamlet",
+  "quests": [
+   {
+    "id": "last_ember_up",
+    "title": "Last Ember Up",
+    "desc": "Carry the last spark up the frozen mountain and relight the Great Beacon.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Speak with Old Tallow",
+      "objective": {
+       "type": "talk",
+       "ref": "old_tallow",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Kindle the hamlet brazier",
+      "objective": {
+       "type": "activate",
+       "ref": "hamlet_torch_one",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Windlash Ridge",
+      "objective": {
+       "type": "reach",
+       "ref": "windlash_ridge",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Claim the Warden Seal",
+      "objective": {
+       "type": "collect",
+       "ref": "warden_seal",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Hoarfrost Warden",
+      "objective": {
+       "type": "defeat",
+       "ref": "hoarfrost_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Relight the Great Beacon",
+      "objective": {
+       "type": "activate",
+       "ref": "great_beacon_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The beacon burns again"
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "ember_hearts",
+    "title": "Hearts of Warmth",
+    "desc": "Find five hidden Ember Hearts for Kindle.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find five Ember Hearts",
+      "objective": {
+       "type": "collect",
+       "ref": "ember_heart",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_tallow_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_ember_up",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tallow",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_tallow",
+      "text": "Mm... little spark. You're awake. Good. The beacon's gone dark, and I... well. Only you still burn.",
+      "emote": "worried",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tallow",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "old_tallow",
+      "text": "Light the brazier by the lane. Warmth pushes frost back. Then try the old well... something useful sleeps there. Like I did. *cough*",
+      "emote": "neutral",
+      "next": "first3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first3",
+      "who": "player",
+      "text": "Leave it to me! I'm small, but I'm stubborn.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_tallow",
+      "text": "Mind the cold, little spark. Brazier first, then the well... then up, up, all the way up. *yawn* Sorry. Sorry.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "old_tallow",
+      "text": "You lit it. After I... little spark, I fell asleep, you know. That night. Thank you for not saying it.",
+      "emote": "sad",
+      "next": "after2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after2",
+      "who": "player",
+      "text": "You kept the lantern warm for me. That counts.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Well, well! A walking match! Hot stuff, mind the dark. And the Warden up top. Nasty keeper, that one.",
+      "emote": "surprised",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "pip",
+      "text": "Shards for cocoa. Shards for charms. Fair prices. Mostly. Spring comes back, I build a nest. Deal?",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "pip",
+      "text": "Back again, hot stuff? Cocoa's warm. Charm's fierce. Shards talk, I listen. Chirp chirp.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "after_share",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_share_spark",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "after_keep",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_keep_spark",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "wren",
+      "text": "Ember! Oh, b-bless your glow. I've been a sculpture here since... what month is it? Joke. Mostly.",
+      "emote": "happy",
+      "next": "first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first2",
+      "who": "wren",
+      "text": "The Warden up top... he tended that beacon once. Kept it like a child. Then the long cold took him. Break it, ember. Free him.",
+      "emote": "sad",
+      "next": "ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ask",
+      "who": "wren",
+      "text": "One more thing. My bones are ice. Spare a bit of your spark? I'd not blame you for saying no.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take my warmth, Wren.",
+        "next": "share",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_share_spark",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "warm_heart",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "toast",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "Wren's thanks warms you. Extra heart gained."
+         }
+        ]
+       },
+       {
+        "text": "Sorry. I need every spark.",
+        "next": "keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_spark",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "toast",
+          "ref": "",
+          "n": 0,
+          "at": "",
+          "text": "You keep your fire close."
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "share",
+      "who": "wren",
+      "text": "Ahh. Like a hearth in my ribs. Take this heart's worth back, ember. Go on, g-go.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "keep",
+      "who": "wren",
+      "text": "Fair. Fair! A small flame should be greedy. I'll shiver prettily. Go on.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_share",
+      "who": "wren",
+      "text": "Still toasty, ember. Tell the Warden... tell him Wren says wake up.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_keep",
+      "who": "wren",
+      "text": "Still frozen. Still joking. Pip sells a charm, I hear. Use it well, ember.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "hamlet_brazier_kindled",
+    "on": "interact",
+    "ref": "hamlet_torch_one",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "hamlet_thawed",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "hamlet_ice_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 30,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The brazier flares. Ice melts, and this spot is now a warm checkpoint."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ridge_brazier_kindled",
+    "on": "interact",
+    "ref": "ridge_torch",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "ridge_thawed",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "ridge_ice_gate",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 30,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Warmth rolls over the ridge. The ice gate cracks open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "crown_arrival",
+    "on": "enter_region",
+    "ref": "beacon_crown",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Beacon Crown"
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "warden_enrage",
+    "on": "boss_phase",
+    "ref": "hoarfrost_warden",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The cold fights back. Keep burning!"
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "share_spark_boon",
+    "on": "flag_set",
+    "ref": "chose_share_spark",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "heart_boon",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You share your spark. Wren warms, and your heart burns stronger."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "spark_shard",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_ember_up",
+   "n": 0,
+   "text": "The Great Beacon roars alight and the storm breaks open. Kindle drifts into the sunrise, smallest of sparks and brightest of all."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The cold settles over the last ember. Old Tallow's lantern flickers once, then waits for another spark to climb."
+  },
+  "text": {
+   "goal": "",
+   "intro": [
+    "The old beacon has gone dark, and only one ember still burns.",
+    "Climb the frozen mountain, light every brazier you pass, and wake the Great Beacon at the summit.",
+    "Mind the cold, little spark. Warmth is the only thing that pushes it back."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Step left or right. Even a thumb-sized ember can wander the frost."
+    },
+    {
+     "about": "jump",
+     "text": "Hop up to ledges. Kindle is light, so the ledge will not mind."
+    },
+    {
+     "about": "attack",
+     "text": "Flick your flame at frost foes. Two flicks melt a Snow Shambler into steam."
+    },
+    {
+     "about": "interact",
+     "text": "Press near an unlit torch to kindle it and warm the stones around it."
+    },
+    {
+     "about": "wall_jump",
+     "text": "Press against a wall and jump to climb. The stone is cold, but it holds."
+    },
+    {
+     "about": "light",
+     "text": "Your glow pushes back the dark. Stay lit to see the cave ahead."
+    },
+    {
+     "about": "dash",
+     "text": "Dash through charging foes. The old well sang for you once; it will again."
+    },
+    {
+     "about": "double_jump",
+     "text": "Leap a second time in mid-air. The Updraft Coal lets you ride the wind."
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 128,
+  "generated": 0
+ },
+ "seconds": 75.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 7502,
+   "tokensOut": 822,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 32.9,
+   "stop": "end_turn",
+   "tokensIn": 16387,
+   "tokensOut": 3277,
+   "cachedIn": 12320,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0879
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 15948,
+   "tokensOut": 480,
+   "cachedIn": 9595,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0406
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 7023,
+   "tokensOut": 1109,
+   "cachedIn": 3902,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 8151,
+   "tokensOut": 969,
+   "cachedIn": 5023,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0164
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.3,
+   "stop": "end_turn",
+   "tokensIn": 19284,
+   "tokensOut": 1403,
+   "cachedIn": 12178,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0313
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.5,
+   "stop": "end_turn",
+   "tokensIn": 18224,
+   "tokensOut": 1393,
+   "cachedIn": 11108,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0311
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 18523,
+   "tokensOut": 1898,
+   "cachedIn": 11380,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0362
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.8,
+   "stop": "end_turn",
+   "tokensIn": 19682,
+   "tokensOut": 2014,
+   "cachedIn": 12553,
+   "cacheWrite": 3630,
+   "images": 0,
+   "usd": 0.0375
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 10582,
+   "tokensOut": 1065,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 16442,
+   "tokensOut": 885,
+   "cachedIn": 10954,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0209
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15,
+   "stop": "end_turn",
+   "tokensIn": 10591,
+   "tokensOut": 1933,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0306
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.2,
+   "stop": "end_turn",
+   "tokensIn": 827,
+   "tokensOut": 183,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 25934,
+   "tokensOut": 3179,
+   "cachedIn": 11967,
+   "cacheWrite": 0,
+   "usd": 0.0031,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 32335,
+   "tokensOut": 3757,
+   "cachedIn": 21915,
+   "cacheWrite": 7260,
+   "usd": 0.1285,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 110897,
+   "tokensOut": 10495,
+   "cachedIn": 68437,
+   "cacheWrite": 14520,
+   "usd": 0.204,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: fail",
+  "verification: passed after code repair (2 full runs, seeds 9153)"
+ ],
+ "usd": 0.3355,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4168,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4168,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 37085,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 37086,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 42264,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 49901,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 49901,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 49901,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 64953,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 64953,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 66196,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 66292,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 70711,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 75130,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 75517,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 75517,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 75517,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

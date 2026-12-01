@@ -37,6 +37,7 @@ export function testState(over: Partial<SimState> = {}): SimState {
     flags: {}, vars: {}, wave: null, lighting: "day", weather: "none", music: "", timeScale: 1,
     stats: { ticks: 0, deaths: 0, kills: 0, damageDealt: 0, damageTaken: 0, itemsCollected: 0, secretsFound: 0 },
     timeLeft: -1,
+    guide: null,
     ...over,
   };
 }

@@ -20,6 +20,7 @@ import { applyUpgrade, openDraft } from "./progression";
 import { completeStage, questSignal, startQuest, syncQuestViews, tickQuestTimers, updateQuests } from "./quests";
 import { startDialogue } from "./dialogue";
 import { updateWaves } from "./waves";
+import { pumpHints } from "../guide/hints";
 
 export type Trigger = keyof typeof TRIGGERS;
 
@@ -340,6 +341,7 @@ export function logicTick(g: Game): void {
   const d = g.d;
   const s = d.state;
   if (g.pressed(Button.Item)) useQuickItem(g);
+  pumpHints(g);
   checkExits(g);
   checkLandmarks(g);
   for (const rule of g.spec.rules) {
@@ -379,7 +381,7 @@ function checkExits(g: Game): void {
   const key = `exit:${inside.id}`;
   const unlocked = !!mem.objs[key]?.unlocked;
   if (!unlocked && inside.gate && !gateOpen(g, inside.gate)) {
-    g.emit({ t: "toast", text: gateNeed(g, inside.gate) });
+    g.emit({ t: "hint", about: "locked", text: gateNeed(g, inside.gate, "This way") });
     d.exitGuard = true;
     return;
   }

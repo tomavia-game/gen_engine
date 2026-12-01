@@ -5,6 +5,7 @@ import { resolveAssetId, resolveSlot } from "../assets";
 import { useNavHandler } from "../nav";
 import { ConfirmPrompt, Glyph } from "../Glyph";
 import { TitleArt } from "./TitleArt";
+import { goalText } from "../objectives";
 import { UI_ATTR } from "../../input/dom";
 
 export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
@@ -20,6 +21,7 @@ export function TitleBackdrop({ dim }: { dim?: boolean }): ReactElement {
 
 export function TitleScreen({ active }: { active: boolean }): ReactElement {
   const { spec, send, sound } = useHud();
+  const goal = goalText(spec);
   const sent = useRef(false);
   const start = () => {
     if (sent.current) return;
@@ -38,7 +40,11 @@ export function TitleScreen({ active }: { active: boolean }): ReactElement {
       <div className="gx-title-body">
         <h1 className="gx-title-name gx-display">{spec.meta.title}</h1>
         {spec.meta.tagline ? <p className="gx-title-tag">{spec.meta.tagline}</p> : null}
-        {spec.meta.synopsis ? <p className="gx-title-syn">{spec.meta.synopsis}</p> : null}
+        {goal ? (
+          <p className="gx-title-goal"><span className="gx-title-goal-k">Your goal</span><span>{goal}</span></p>
+        ) : null}
+        {/* The synopsis is the goal's fallback; show it only when it is not already standing in for it. */}
+        {spec.meta.synopsis && goal !== spec.meta.synopsis.trim() ? <p className="gx-title-syn">{spec.meta.synopsis}</p> : null}
         <button type="button" className="gx-prompt" data-gx-autofocus onClick={(e) => { e.stopPropagation(); start(); }}>
           <span><ConfirmPrompt text="to begin" /></span>
         </button>

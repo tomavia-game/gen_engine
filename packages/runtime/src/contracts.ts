@@ -91,6 +91,13 @@ export interface HudProps {
   onVolume(music: number, sfx: number): void;
   /** UI sounds for the shell to play: "ui_move", "ui_select", "ui_back", and "blip" for dialogue text ticks. */
   onSound?(name: string): void;
+  /**
+   * Screen position of a point in the current area, in CSS pixels relative to the HUD's
+   * root element, and whether it is inside the view. The HUD uses it to pin a marker on
+   * the objective target and to point an arrow at it when it is off screen. Works for
+   * either renderer. Absent in harnesses that have no renderer.
+   */
+  project?(worldX: number, worldY: number): { x: number; y: number; visible: boolean };
 }
 
 export interface GamePlayerProps {

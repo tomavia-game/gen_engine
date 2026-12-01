@@ -303,6 +303,7 @@ export const topLanternfox: z.input<typeof GameSpec> = {
   win: { kind: "quest", ref: "the_route", text: "Every letter delivered. Every lantern lit." },
   lose: { death: "respawn", text: "The dark keeps the mail tonight." },
   text: {
+    goal: "Deliver tonight's three letters across Lowmarsh, then defeat the Unread in the Mill Cellars so the lamps stay lit.",
     intro: ["Lowmarsh has one road, one post office, and one courier.", "Tonight there are three letters, and the lamps are going out."],
     hints: [
       { about: "move", text: "Walk the route. Stay near the light." },

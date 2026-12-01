@@ -254,6 +254,7 @@ export const sideEmberwake: z.input<typeof GameSpec> = {
   win: { kind: "quest", ref: "wake_the_flame", text: "The beacon burns again, and the valley remembers warmth." },
   lose: { death: "respawn", text: "The cold closes in." },
   text: {
+    goal: "Climb from the Pinewood to Beacon Summit, defeat the Rime Warden and relight the beacon.",
     intro: [
       "The beacon has stood dark for nine nights.",
       "Each night the frost climbs a little further down the valley.",

@@ -1,0 +1,58 @@
+/**
+ * What the player should be doing, derived from the spec and state. Pure helpers
+ * shared by the tracker, the waypoint, the briefing, the help panel and the pause
+ * menu, so every surface says the same thing.
+ */
+import type { GameSpec, ObjectiveTarget, QuestView, SimState } from "@gen/spec";
+
+/** The game's goal in one sentence: the written goal, else the synopsis, else the tagline. */
+export function goalText(spec: GameSpec): string {
+  return (spec.text.goal || "").trim() || (spec.meta.synopsis || "").trim() || (spec.meta.tagline || "").trim();
+}
+
+/** The line a quest shows: the engine's instruction, or the stage title when there is none. */
+export function questLine(q: QuestView): string {
+  return (q.instruction || "").trim() || q.text;
+}
+
+/** Active quests, main first, then side quests that changed most recently. */
+export function activeQuests(quests: readonly QuestView[], flash: Record<string, number> = {}): QuestView[] {
+  const active = quests.filter((q) => q.state === "active");
+  const main = active.filter((q) => q.main);
+  const side = active.filter((q) => !q.main).sort((a, b) => (flash[b.id] ?? 0) - (flash[a.id] ?? 0));
+  return [...main, ...side];
+}
+
+export function mainQuest(state: SimState): QuestView | null {
+  return state.quests.find((q) => q.state === "active" && q.main) ?? null;
+}
+
+export interface NextStep {
+  instruction: string;
+  reason: string;
+  /** True when the step is not the main quest's stage itself (something is in the way). */
+  detour: boolean;
+  target: ObjectiveTarget | null;
+}
+
+const norm = (s: string) => s.trim().replace(/[.!\s]+$/, "").toLowerCase();
+
+/** The single next thing to do: the guide, else the main quest. */
+export function nextStep(state: SimState): NextStep | null {
+  const main = mainQuest(state);
+  const g = state.guide;
+  if (g && g.instruction.trim()) {
+    const detour = !main || norm(g.instruction) !== norm(questLine(main));
+    return { instruction: g.instruction.trim(), reason: (g.reason || "").trim(), detour: detour && !!main, target: g.target ?? main?.target ?? null };
+  }
+  if (main) return { instruction: questLine(main), reason: "", detour: false, target: main.target };
+  return null;
+}
+
+/** Where the waypoint points: the guide's target, else the main quest's; only in the current area. */
+export function waypointTarget(state: SimState): ObjectiveTarget | null {
+  const t = state.guide?.target ?? mainQuest(state)?.target ?? null;
+  if (!t || (t.area && state.areaId && t.area !== state.areaId)) return null;
+  if (!Number.isFinite(t.x) || !Number.isFinite(t.y)) return null;
+  return t;
+}

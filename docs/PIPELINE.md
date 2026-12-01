@@ -11,24 +11,26 @@
 | 2b | Brief extras | `top` | low | Requirement checklist, loading-screen design notes, title-card scene; runs while the skeleton is written | `stages/design.ts` |
 | 3 | Skeleton | `mid` (Claude Sonnet 5.5), four parallel calls | low | `fighters` (player, weapons, enemies, bosses), `people` (npcs, items, upgrades, progression), `regions` (regions, start), `logic` (objects, quests, win, lose) | `stages/design.ts` |
 | 4 | Encounters | `mid` | low | Enemy mixes per region, boss phases and attacks, waves, custom behaviours; starts alongside the skeleton | `stages/fill.ts` |
-| 4 | Tables | `small` | low | Tagline, synopsis, intro lines, tutorial hints, item descriptions, win and lose text, and the look (treatment, UI theme, music, sound kit); starts alongside the skeleton | `stages/fill.ts` |
-| 4 | Narrative | `mid` | low | Dialogue graphs written from the NPC bibles | `stages/fill.ts` |
+| 4 | Tables | `small` | low | Goal sentence, tagline, synopsis, intro lines, item descriptions, win and lose text, and the look (treatment, UI theme, music, sound kit); runs after the skeleton, alongside the narrative, with the first step and the win requirement computed in code. No tutorial hints: the engine writes those | `stages/fill.ts` |
+| 4 | Narrative | `mid` | low | Dialogue graphs written from the NPC bibles and a briefing computed in code of what each character must tell the player (the step they give with its target and place, what they sell, a useful fact) | `stages/fill.ts`, `text/briefing.ts` |
 | 4 | Rules | `mid` | low | Event-condition-action rules, written once every id they may reference exists | `stages/fill.ts` |
 | 4 | Asset matching | `small` | low | Choice among each entity slot's library shortlist, hue shifts | `assets/resolve.ts` |
 | 4 | Title card | image (`gpt-image-2.6-sunburst`) | | 1536x1024 JPEG, no text; starts right after the brief | `assets/resolve.ts` |
 | 4 | Custom sprites | image (`gpt-image-2.6-sunburst`; `gpt-image-2.6-flare` for enemies) | | Only where the library match is poor: hero, then bosses, then signature enemies, within the image cap | `assets/resolve.ts` |
-| 5 | Compile | code | | Canonical `GameSpec` from the authoring sections | `compile/` |
+| 4b | Text pass | `small` (comprehension), `mid` (one rewrite call) | low | Plain-text checks and a comprehension check on the first two minutes; on failure one rewrite of only the failing strings; templates for whatever still fails | `text/` |
+| 5 | Compile | code | | Canonical `GameSpec` from the authoring sections, then stored text rewrites and templates | `compile/`, `text/` |
 | 5 | Verify | code (`@gen/verify`) | | Static checks, progression solver, bot playtest, state injection, auto-balance | `adapters/verify.ts` |
 | 5 | Repair | `mid`, at most two rounds | low | Replacement authoring sections for the parts an issue points at | `stages/repair.ts` |
 | 6 | Visual check | `small` with images | low | Verdict on three client screenshots and up to three fixes (palette, lighting, rematch an asset) | `stages/visual.ts` |
 
-Stage order in `run.ts`: intake (separately, during `POST /api/jobs`), then brief; title card and brief extras start in the background; skeleton parts, encounters and tables run in parallel; the skeleton is compiled and decompiled once so every later stage sees final ids; then asset matching starts in the background and narrative and rules run; then compile, verify and repair; then asset resolution finishes; then the visual check; then the bundle is returned. Only the brief and the skeleton are required. Every other model stage degrades to code defaults if it fails, and a skeleton part that fails is rebuilt from the brief.
+Stage order in `run.ts`: intake (separately, during `POST /api/jobs`), then brief; title card and brief extras start in the background; skeleton parts and encounters run in parallel; the skeleton is compiled and decompiled once so every later stage sees final ids; then asset matching starts in the background and narrative, rules and tables run; then the text pass; then compile, verify and repair; then asset resolution finishes; then the visual check; then the bundle is returned. Only the brief and the skeleton are required. Every other model stage degrades to code defaults if it fails, and a skeleton part that fails is rebuilt from the brief.
 
 ## Prompts and schemas
 
 - `prompts/stages.ts` holds the system prompt for each stage. Each system prompt is byte-stable for a given view so it can sit in the cached prefix. A separate `context` block carries the retrieved genre recipe and pattern cards from `@gen/design`; the `user` message carries everything specific to this game.
 - `prompts/vocab.ts` renders the vocabulary from `@gen/spec` with `describe()`, filtered by view and memoised, so prompts cannot drift from the engine.
 - `authoring/schemas.ts` defines the flat sections each stage fills, built with the small schema builder in `schema/builder.ts`. Vocabulary enums are filtered per view. Sentinels: `""` means none, `0` means default, `[]` means no entries.
+- `skills/` at the repository root holds the writing skills (`<name>/SKILL.md`, Agent Skills format; `.claude/skills` points at the same folder for coding agents). `pnpm --filter @gen/pipeline skills` renders them into `src/skills/bundle.gen.ts`, because the worker is one bundled Lambda file and cannot read the folder at run time; `skills.test.ts` fails when the bundle is stale. Each stage lists the skills it loads in `prompts/skills.ts` (`STAGE_SKILLS`), and their bodies are appended to that stage's cached system prompt. To add a skill: add the folder, run the script, and name it in a stage's list; the loader needs no change.
 - `authoring/axes.ts` holds the design axes (view, genre, combat, structure, progression, narrative, tone, length, difficulty), the engaging defaults used when the prompt does not settle an axis, and how answers change them.
 
 **Strict decoding and the schema size limit.** Every structured call first asks for strict JSON-schema output. Measurement with `scripts/schema-probe.ts` (results in `smoke-results/_probe.json`, 2026-12-01) showed Claude's strict decoding accepts schemas of about 60 nodes and rejects ones of about 70 ("compiled grammar is too large"). That is why the skeleton is split into four parts, the brief into core and extras, and repair requests into one call per stage and skeleton part. The router (`providers/router.ts`) handles rejections: it retries with large enums turned into described strings, and if the grammar is too large, goes straight to instructed JSON, validates the reply against the schema, and retries once with the problems listed. The level that worked is remembered per model and schema.
@@ -52,9 +54,24 @@ The pipeline reads its configuration from `host.env`. On AWS these are Lambda en
 | `MAX_USD_PER_GAME` | 1.5 in code, 1 on the stack | No new image is started if the game's metered spend plus $0.06 would exceed this. It does not stop text stages. |
 | `PIPELINE_DEADLINE_MS` | 170000 | Overall deadline. |
 | `PIPELINE_NO_IMAGES` | unset | `1` turns image generation off (smoke runs do this unless a prompt asks for images). |
+| `PIPELINE_TEXT_PASS` | unset | `measure` runs the text checks and the comprehension check but changes no text. |
 | `PIPELINE_MAX_TOKENS` | unset | Test hook: `"narrative:300,tables:200"` caps a stage's output tokens to exercise truncation handling. |
 
 The server adds its own guards before the pipeline runs: a per-IP daily job limit and a global daily spend cap (see [OPERATIONS.md](OPERATIONS.md)).
+
+## Game text
+
+Players must be able to tell, from the text alone, what the goal is, what to do next and where. The rules are in the skills (`plain-game-language` underneath `writing-objectives`, `writing-briefings`, `writing-directive-dialogue`, `writing-feedback-text`, `writing-item-and-ability-text` and `writing-endings`). The engine composes the quest tracker's instruction, the next-step guide and the control hints itself; the models write everything else.
+
+Checks in code (`plainTextIssues` in `@gen/verify`, also run as the last static pass as warnings): the goal names what the win condition requires; every conversation that gives a quest step names its target and place with the spec's own names; a shopkeeper names at least one thing sold; no spoken line is only an interjection or a tic, trails off, stammers or repeats; quest titles and stage lines start with a verb and name their target; region banners start with the region's name (compile writes them as "Name: one plain line"); play text stays within soft length limits.
+
+The text pass (`text/pass.ts`), between fill and verification:
+
+1. Build the spec as written and run the checks and the **comprehension check**: the small model is shown only what a new player sees in the first two minutes (title, tagline, goal, intro lines, the first conversation, the first quest's title and stage lines) and asked what the goal is, what to do first and where. Code compares the answers with the truth from the spec (the names the win condition needs; the first step's target and place).
+2. If anything fails and at least 85 s are left, one `mid` call rewrites only the failing strings (for a comprehension failure, also the goal, the intro and the first conversation). Rewrites are stored by stable key in `sections.textFixes` (`text/keys.ts`), so every later rebuild keeps them.
+3. Every build then rewrites from templates whatever still fails (`text/templates.ts`): a plain correct line beats a pretty wrong one. If the tester still cannot follow the opening, the goal and the first intro lines are rebuilt from templates.
+
+The comprehension results and the text-check counts go into the job notes (`pipeline.note` issues and the cost notes) and into `debug.text`. `PIPELINE_TEXT_PASS=measure` records them without changing any text, for before-and-after measurement.
 
 ## Compile and repair
 
@@ -106,7 +123,7 @@ It writes `intake.json`, `bundle.json`, `report.json`, `debug.json` (timings, co
 
 **Through the web app**: `pnpm dev` (see the [README](../README.md)).
 
-**With Claude, through the smoke workflow** (`.github/workflows/pipeline-smoke.yml`): edit `packages/pipeline/smoke-request` and push it to the `v1-pipeline` branch, or start the workflow by hand (`gh workflow run pipeline-smoke.yml --ref <branch>`). The request file takes one prompt per line; `[images]` turns images on for a prompt; `[example] <dir>: <prompt>` also writes the bundle to `packages/pipeline/examples/<dir>/`; `[intake] <prompt>` runs intake only; `@env KEY=VALUE` sets an override for the prompts after it; `@probe [model]` runs the schema probe. The workflow commits one JSON result per prompt to `smoke-results/` on the same branch and prints a headline annotation per prompt, which you can read with `gh api` (see [AGENTS.md](../AGENTS.md)). `scripts/smoke-report.ts` prints a summary of a results folder.
+**With Claude, through the smoke workflow** (`.github/workflows/pipeline-smoke.yml`): edit `packages/pipeline/smoke-request` and push it to the `v1-pipeline` branch, or start the workflow by hand (`gh workflow run pipeline-smoke.yml --ref <branch>`). The request file takes one prompt per line; `[images]` turns images on for a prompt; `[example] <dir>: <prompt>` also writes the bundle to `packages/pipeline/examples/<dir>/`; `[intake] <prompt>` runs intake only; `@env KEY=VALUE` sets an override for the prompts after it; `@probe [model]` runs the schema probe; `@out <name>` writes the results of the prompts after it to `smoke-results/<name>/`. `scripts/text-dump.ts <results dir> [out dir]` writes every game's player-facing text to a readable `.txt` file, in the order a player meets it, with the comprehension answers at the top. The workflow commits one JSON result per prompt to `smoke-results/` on the same branch and prints a headline annotation per prompt, which you can read with `gh api` (see [AGENTS.md](../AGENTS.md)). `scripts/smoke-report.ts` prints a summary of a results folder.
 
 Other scripts in `packages/pipeline/scripts/` (run with `pnpm --filter @gen/pipeline exec tsx scripts/<name>.ts`): `build-samples.ts` (resolved bundles for the fixtures, no API calls), `verify-examples.ts`, `degrade-check.ts`, `slot-coverage.ts`, `library-survey.ts`, `prompt-sizes.ts`, `schema-probe.ts`.
 
@@ -117,5 +134,6 @@ Other scripts in `packages/pipeline/scripts/` (run with `pnpm --filter @gen/pipe
 3. Keep each schema under about 60 nodes. If you add fields, run the probe (`@probe` line in the smoke request) and split the schema if strict decoding rejects it.
 4. Remember the cache: each system prompt is a cached prefix per view, so put anything game-specific in the `user` message.
 5. Run the offline tests: `pnpm vitest run packages/pipeline`. `run.test.ts` drives the whole pipeline with fake models on a virtual clock (`testing/fake.ts`) and checks the deadline behaviour; `compile.test.ts` and `units.test.ts` cover compile and helpers.
-6. Run a smoke batch with the same prompts before and after the change, and compare `smoke-results/` (time, cost, repair rounds, verify warnings, checklist score). Include at least one side-view and one top-view prompt, one with images, and one that should be refused.
-7. Read a generated game, not just the numbers: play the example bundle in the web app or the runtime harness.
+6. Read a game's text as a first-time player: dump it with `scripts/text-dump.ts` and check that every conversation gives the player something to act on.
+7. Run a smoke batch with the same prompts before and after the change, and compare `smoke-results/` (time, cost, repair rounds, verify warnings, checklist score). Include at least one side-view and one top-view prompt, one with images, and one that should be refused.
+8. Read a generated game, not just the numbers: play the example bundle in the web app or the runtime harness.

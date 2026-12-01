@@ -14,7 +14,10 @@ export {
 export { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
 export { CODES, type IssueCode } from "./codes";
 export { Ctx, type StaticOptions, type TextFinder, type TextHit } from "./context";
-export { checkText, collectText, type TextString } from "./text";
+export {
+  checkText, collectText, plainTextIssues, targetOf, itemPlace, recipientOf, stepsGivenBy, winNames, mentions, startsWithVerb, isFiller,
+  TIC, OBJECTIVE_VERBS, PLAIN_LIMITS, type TextString, type Target, type QuestStep, type PlainIssue, type PlainCode,
+} from "./text";
 export { evaluateChecklist, evaluateItem, type ChecklistResult } from "./checklist";
 export { refSites, type RefSite, type RefKind } from "./refs";
 export { buildModel, type Model } from "./solver/model";

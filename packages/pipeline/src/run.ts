@@ -17,10 +17,11 @@ import { CostMeter } from "./providers/cost";
 import { createModels } from "./providers/router";
 import type { Models } from "./providers/types";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
-import { stageNarrative, stageRules, startEarlyFill } from "./stages/fill";
+import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
 import { verifyAndRepair, type RepairResult } from "./stages/repair";
 import { visualCheck, type VisualResult } from "./stages/visual";
+import { textPass, type TextPassResult } from "./text/pass";
 import type { Run, Sections } from "./stages/context";
 import { Deadline, realClock, type Clock } from "./util/clock";
 import { RefusalError } from "./util/retry";
@@ -45,6 +46,7 @@ export interface PipelineDebug {
   breakdown: ReturnType<CostMeter["breakdown"]>;
   repair: Pick<RepairResult, "rounds" | "degraded" | "compileRepairs" | "ladder">;
   visual: VisualResult;
+  text: Omit<TextPassResult, "sections">;
   worldSlots: string;
   totalMs: number;
 }
@@ -71,6 +73,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   let lastPct = 0;
   const run: Run = {
     host, models, meter, clock, deadline, log, axes, preferences,
+    textMode: host.env.PIPELINE_TEXT_PASS === "measure" ? "measure" : "fix",
     prompt: input.prompt, gameId: input.gameId, seed: input.seed,
     timings: {}, notes: [],
     async progress(stage, status, pct, extra = {}) {
@@ -120,15 +123,24 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await run.progress("assets", "running", 46, { note: "Finding art" });
   assets.startEarly(preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
-  const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, early.tables]);
+  const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, stageTables(run, brief, preview.spec)]);
   skeleton.rules = rules ?? [];
   const fill = { narrative, encounters, tables };
   await run.progress("fill", "done", 72);
 
   /* ----------------------------------------------------- verify / repair */
   await extras;
-  const sections: Sections = { brief, skeleton, ...fill };
-  const rr = await verifyAndRepair(run, sections);
+  /* ------------------------------------- text: checks, comprehension, repair */
+  await run.progress("fill", "running", 74, { note: "Checking the game's text" });
+  const text = await textPass(run, { brief, skeleton, ...fill });
+  const sections: Sections = text.sections;
+  let rr: RepairResult;
+  try {
+    rr = await verifyAndRepair(run, sections);
+  } catch (err) {
+    if (err instanceof PipelineError) err.detail = { ...err.detail, notes: run.notes, text: { ...text, sections: undefined } };
+    throw err;
+  }
 
   /* ------------------------------------------------------------ assets */
   const fin = await assets.finish(rr.spec);
@@ -150,7 +162,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     output,
     debug: {
       timings: run.timings, notes: run.notes, sections: rr.sections, routing: models.routing(), breakdown: meter.breakdown(),
-      repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs, ladder: rr.ladder }, visual, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
+      repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs, ladder: rr.ladder }, visual,
+      text: { issuesBefore: text.issuesBefore, issuesAfter: text.issuesAfter, comprehension: text.comprehension, rewritten: text.rewritten, fallback: text.fallback, ...(text.skipped ? { skipped: text.skipped } : {}) }, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
       totalMs: deadline.elapsed(),
     },
   };

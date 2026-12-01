@@ -1,0 +1,1964 @@
+{
+ "prompt": "a metroidvania-lite in a sunken clockwork city",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T09:38:35.529Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small connected sunken city of clockwork machines where you find new moves that open old paths.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your hero fight the clockwork machines in the sunken city?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Close strikes plus throws",
+      "hint": "A short melee swing plus a small thrown item for hard-to-reach foes."
+     },
+     {
+      "id": "close",
+      "label": "Up close with a sword",
+      "hint": "Strike and dodge at short range; no ranged attacks."
+     },
+     {
+      "id": "ranged",
+      "label": "Keep your distance",
+      "hint": "Shoot gears or sparks from afar and avoid getting close."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the clockwork city tell?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A few characters and a goal",
+      "hint": "Brief notes from a few machines and a clear ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "rich",
+      "label": "Story first with choices",
+      "hint": "Memorable machines, side quests and an ending that depends on choices."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "tone",
+    "text": "Should the sunken city feel mysterious, spooky, or heroic?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Foggy ruins and hidden secrets",
+      "hint": "Quiet flooded halls with clues and hidden places."
+     },
+     {
+      "id": "spooky",
+      "label": "Creaking crypts and lanterns",
+      "hint": "Darker halls with eerie sounds and lantern light."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright brass and bold adventure",
+      "hint": "Sunnier lighting and brave, upbeat music."
+     }
+    ],
+    "default": "mysterious"
+   }
+  ],
+  "cost": {
+   "usd": 0.0014,
+   "tokensIn": 7593,
+   "tokensOut": 807,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:298:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:213:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:210:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Brasswater",
+   "tagline": "Dive, climb and smash through a flooded clockwork city to restart its Great Clock.",
+   "synopsis": "You are Pip, a tiny clockwork diver who wakes in a drowned city. Swing your Wrench, toss your Cog, and dash across gaps to find Diving Valves, Climbing Claws and Piston Boots. Set 3 Brass Gears in the Great Clock to open the Clock Heart and stop the Stopped Heart.",
+   "seed": 143776,
+   "view": "side",
+   "render": "2d",
+   "tone": "Mysterious and brassy: quiet flooded halls, ticking gears, fog and hidden nooks.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Swing your wrench and toss your cog at machines while dashing across gaps; each new ability opens a path you already saw.",
+   "fantasy": "You are a small clockwork diver who wakes a drowned city one gear at a time.",
+   "twist": "Each Brass Gear you set in the Great Clock restarts a district, lighting the hub and opening shortcuts.",
+   "checklist": [
+    {
+     "id": "c_has_ability_ground_pound",
+     "text": "You earn swim, wall jump and ground pound as new moves.",
+     "check": "has_ability",
+     "ref": "ground_pound",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_hub",
+     "text": "The city is one connected world built around a hub.",
+     "check": "uses_layout",
+     "ref": "side_hub",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_boomerang",
+     "text": "You fight with a wrench swing and a thrown Cog Toss.",
+     "check": "uses_weapon_kind",
+     "ref": "boomerang",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_pump_warden",
+     "text": "The Stopped Heart is a final boss with 3 phases.",
+     "check": "boss_min_phases",
+     "ref": "pump_warden",
+     "n": 3
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has at least 4 connected districts to explore.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "You deliver 3 Brass Gears to the Great Clock to open the Clock Heart.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Tick offers a choice about its final spring.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "small brass clockwork diver, round glass helmet, teal coat, key wound in back, holding a wrench"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "wrench_swing",
+   "secondary": "cog_toss",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "wrench_swing",
+    "name": "Wrench Swing",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "heavy brass wrench with a worn red grip, swinging in a bright arc"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 3,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "cog_toss",
+    "name": "Cog Toss",
+    "kind": "boomerang",
+    "look": {
+     "tags": "small spinning brass cog with sharp teeth, gold glint"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "gear_crab",
+    "name": "Gear Crab",
+    "archetype": "walker",
+    "look": {
+     "tags": "small brass crab with gear-shaped claws, green verdigris patches, glowing amber eyes"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bolt_fish",
+    "name": "Bolt Fish",
+    "archetype": "flyer",
+    "look": {
+     "tags": "rusty orange metal fish with bolt rivets, fin blades, round cloudy eye"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.4
+     },
+     {
+      "item": "oil_can",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rivet_turret",
+    "name": "Rivet Turret",
+    "archetype": "turret",
+    "look": {
+     "tags": "wall-mounted brass cannon with round barrel, rivets, dark green rust streaks"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shell_guard",
+    "name": "Shell Guard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "armoured brass soldier with big domed shield, narrow helmet slit, blue cloak scraps"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_can",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "steam_brute",
+    "name": "Steam Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge round boiler machine with stubby iron fists, steam pipes, red pressure dials"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.8
+     },
+     {
+      "item": "oil_can",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "pump_warden",
+    "name": "Pump Warden",
+    "title": "Guard of the Floodgates",
+    "look": {
+     "tags": "giant brass water pump machine, thick pipes, big piston arms, glowing teal gauge eye",
+     "scale": 1.5
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I charge in a straight line. Dash to the side when I flash!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "bolt_fish"
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Bolt Fish, come out! Hit them with your Cog Toss."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "bolt_fish"
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The floodgates shake! I charge faster now."
+     }
+    ],
+    "intro": "I am the Pump Warden. I guard the floodgates. Dash sideways when I charge, then hit me from behind.",
+    "defeat": "The pumps stop. The Climbing Claws and a Brass Gear are yours. Now you can wall jump.",
+    "drops": [
+     {
+      "item": "climbing_claws",
+      "chance": 1
+     },
+     {
+      "item": "brass_gear",
+      "chance": 1
+     },
+     {
+      "item": "brass_bits",
+      "chance": 0.8
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "tick",
+    "name": "Tick",
+    "role": "mentor",
+    "look": {
+     "tags": "cracked brass lamp-post robot, glass lamp head, teal-green patina, thin spindly arms, dim amber glow"
+    },
+    "bible": {
+     "personality": "Gentle, tired and proud. Wants the city to tick again and hides that it is nearly out of spring power.",
+     "voice": "Slow, steady sentences with a soft tick between thoughts. Calls the player 'little diver'.",
+     "wants": "To see the Great Clock restarted with 3 Brass Gears before its last spring runs down."
+    },
+    "dialogue": "tick_talk",
+    "shop": [],
+    "region": "clock_plaza",
+    "at": "great_clock"
+   },
+   {
+    "id": "marla",
+    "name": "Marla",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round brass diving bell with legs, red scarf, big porthole face, crates of oil cans, copper pipes"
+    },
+    "bible": {
+     "personality": "Cheerful, chatty and practical. Loves a good sale and worries about customers who skip armor-piercing tips.",
+     "voice": "Bright and quick, with sales talk. Gives clear advice first. Calls the player 'customer'.",
+     "wants": "To sell enough goods to buy a new bell rope, and to see the player get through the Gear Spire alive."
+    },
+    "dialogue": "marla_talk",
+    "shop": [
+     {
+      "item": "oil_can",
+      "price": 10
+     },
+     {
+      "item": "spring_coil",
+      "price": 40
+     }
+    ],
+    "region": "clock_plaza",
+    "at": "marlas_bell"
+   },
+   {
+    "id": "gauge",
+    "name": "Gauge",
+    "role": "mystery",
+    "look": {
+     "tags": "rusty box-shaped map robot, one big round dial eye, rolled paper scrolls on its back, small treads, green rust"
+    },
+    "bible": {
+     "personality": "Curious and odd. Loves maps and drifts between districts, always happy to share what it has charted.",
+     "voice": "Short clipped reports, like reading a dial. Starts hints with 'Reading:'. Calls the player 'diver'.",
+     "wants": "To finish its map of every district, including the weak spot of the Stopped Heart."
+    },
+    "dialogue": "gauge_talk",
+    "shop": [],
+    "region": "clock_plaza",
+    "at": ""
+   }
+  ],
+  "items": [
+   {
+    "id": "diving_valve",
+    "name": "Diving Valve",
+    "kind": "ability",
+    "look": {
+     "tags": "brass valve wheel with a short hose, teal glass dial, glinting metal"
+    },
+    "desc": "Lets you swim through flooded tunnels. Found in Clock Plaza and needed to enter Drowned Canals.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "climbing_claws",
+    "name": "Climbing Claws",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of curved brass hooks on leather straps, worn steel tips"
+    },
+    "desc": "Lets you wall jump up the Gear Spire. Won from the Pump Warden in Drowned Canals.",
+    "ref": "wall_jump",
+    "n": 0
+   },
+   {
+    "id": "piston_boots",
+    "name": "Piston Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of heavy brass boots with small steam pistons, copper rivets"
+    },
+    "desc": "Lets you ground pound to break weak floors and Shell Guard shields. Found at the top of Gear Spire.",
+    "ref": "ground_pound",
+    "n": 0
+   },
+   {
+    "id": "brass_gear",
+    "name": "Brass Gear",
+    "kind": "quest",
+    "look": {
+     "tags": "shiny brass cog with twelve teeth, round center hole, warm gold glow"
+    },
+    "desc": "Bring 3 to Great Clock at Great Clock to open Clock Heart. Find them in Drowned Canals, Gear Spire and Cracked Floor.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_bits",
+    "name": "Brass Bits",
+    "kind": "currency",
+    "look": {
+     "tags": "small gold-brass coin shaped like a tiny gear"
+    },
+    "desc": "Spend them at Marla's shop in Clock Plaza. You earn them by beating enemies.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "oil_can",
+    "name": "Oil Can",
+    "kind": "heal",
+    "look": {
+     "tags": "small red oil can with a long copper spout, drip of amber oil"
+    },
+    "desc": "Restores your health. Buy it from Marla in Clock Plaza.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "spring_coil",
+    "name": "Spring Coil",
+    "kind": "upgrade",
+    "look": {
+     "tags": "tightly wound silver spring coil, glowing faint blue"
+    },
+    "desc": "Adds max health for the rest of your trip. Buy it from Marla in Clock Plaza.",
+    "ref": "coil_health",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "coil_health",
+    "name": "Spring Coil",
+    "desc": "Adds one more heart of health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_wrench",
+    "name": "Sharp Wrench",
+    "desc": "Your attacks deal more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_dash",
+    "name": "Quick Dash",
+    "desc": "Your dash is ready sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "brass_plating",
+    "name": "Brass Plating",
+    "desc": "You take less damage from hits.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "great_clock_altar",
+    "type": "altar",
+    "name": "Great Clock",
+    "look": {
+     "tags": "huge brass clock face, cracked glass, three empty gear sockets, dark teal stone base"
+    },
+    "region": "clock_plaza",
+    "at": "great_clock",
+    "item": "",
+    "flag": "great_clock_set",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "valve_chest",
+    "type": "chest",
+    "name": "Valve Chest",
+    "look": {
+     "tags": "small brass chest, green rust, round valve wheel on lid"
+    },
+    "region": "clock_plaza",
+    "at": "",
+    "item": "diving_valve",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "plaza_checkpoint",
+    "type": "checkpoint",
+    "name": "Marla's Bell",
+    "look": {
+     "tags": "small brass diving bell with a hanging lantern, warm yellow glow"
+    },
+    "region": "clock_plaza",
+    "at": "marlas_bell",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cracked_floor_tile",
+    "type": "breakable",
+    "name": "Cracked Floor",
+    "look": {
+     "tags": "cracked grey stone slab in the ground, brass rivets, dust leaking through"
+    },
+    "region": "clock_plaza",
+    "at": "cracked_floor",
+    "item": "brass_gear",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "spire_door",
+    "type": "door",
+    "name": "Spire Door",
+    "look": {
+     "tags": "tall iron door with gear lock, steam leaking from edges"
+    },
+    "region": "clock_plaza",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "canal_gear_pickup",
+    "type": "pickup",
+    "name": "Canal Gear",
+    "look": {
+     "tags": "glowing brass gear with teal sheen, size of a plate"
+    },
+    "region": "clock_plaza",
+    "at": "",
+    "gate": {
+     "kind": "boss",
+     "ref": "pump_warden",
+     "n": 1
+    },
+    "item": "brass_gear",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "spire_gear_chest",
+    "type": "chest",
+    "name": "Spire Chest",
+    "look": {
+     "tags": "heavy brass chest with steam pipes, riveted lid"
+    },
+    "region": "clock_plaza",
+    "at": "",
+    "item": "brass_gear",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "heart_door",
+    "type": "door",
+    "name": "Heart Door",
+    "look": {
+     "tags": "massive round brass vault door with three gear sockets, amber glow"
+    },
+    "region": "clock_plaza",
+    "at": "great_clock",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "plaza_sign",
+    "type": "sign",
+    "name": "Plaza Sign",
+    "look": {
+     "tags": "rusty brass signpost with arrow plates"
+    },
+    "region": "clock_plaza",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "Canal Gate needs the Diving Valve. Put 3 Brass Gears in the Great Clock.",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "clock_plaza",
+    "name": "Clock Plaza",
+    "biome": "ruins",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "gauge"
+     },
+     {
+      "beat": "npc",
+      "ref": "tick"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "marla"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_clock"
+     },
+     {
+      "beat": "treasure",
+      "ref": "diving_valve"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "secret",
+      "ref": "brass_gear"
+     },
+     {
+      "beat": "treasure",
+      "ref": "piston_boots"
+     },
+     {
+      "beat": "teach",
+      "ref": "ground_pound"
+     },
+     {
+      "beat": "boss",
+      "ref": "pump_warden"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "gear_crab",
+      "weight": 3
+     },
+     {
+      "enemy": "bolt_fish",
+      "weight": 2
+     },
+     {
+      "enemy": "rivet_turret",
+      "weight": 1
+     },
+     {
+      "enemy": "shell_guard",
+      "weight": 1
+     },
+     {
+      "enemy": "steam_brute",
+      "weight": 1
+     }
+    ],
+    "boss": "pump_warden",
+    "landmarks": [
+     {
+      "id": "great_clock",
+      "name": "Great Clock",
+      "tags": "huge brass clock face, stopped hands, gear teeth, altar slot at its base, dark and silent"
+     },
+     {
+      "id": "marlas_bell",
+      "name": "Marla's Bell",
+      "tags": "round brass diving bell with a porthole, hung with lanterns and a striped awning"
+     },
+     {
+      "id": "cracked_floor",
+      "name": "Cracked Floor",
+      "tags": "weak stone floor slab with spiderweb cracks, rust stains and a faint glow below"
+     }
+    ],
+    "connections": [],
+    "intro": "Clock Plaza: Tick and Marla wait here. Gear Crabs patrol the ruins."
+   }
+  ],
+  "start": "clock_plaza",
+  "quests": [
+   {
+    "id": "restart_great_clock",
+    "title": "Use 3 Great Clocks at Great Clock",
+    "desc": "The drowned city sleeps until the Great Clock ticks again.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Tick in Clock Plaza",
+      "objective": {
+       "type": "talk",
+       "ref": "tick",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Diving Valve in Clock Plaza",
+      "objective": {
+       "type": "collect",
+       "ref": "diving_valve",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You can swim now. The Canal Gate takes you to Drowned Canals."
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Pump Warden in Drowned Canals",
+      "objective": {
+       "type": "defeat",
+       "ref": "pump_warden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Use 3 Great Clocks at Great Clock",
+      "objective": {
+       "type": "activate",
+       "ref": "great_clock_altar",
+       "to": "",
+       "n": 3
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "all_gears_set",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "open",
+        "ref": "heart_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Heart Door is open."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Clock ticks again. Brasswater wakes."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "tick_talk",
+    "starts": [
+     {
+      "node": "after_choice_spring",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_take_spring",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "after_choice_keep",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_keep_tick",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "restart_great_clock",
+        "op": "active",
+        "n": 0
+       },
+       {
+        "test": "has_item",
+        "ref": "brass_gear",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "tick_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "tick",
+      "text": "Find the Diving Valve in Clock Plaza. Then bring 3 Brass Gears to the Great Clock. Welcome, little diver.",
+      "emote": "happy",
+      "next": "why",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "tick_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "why",
+      "who": "tick",
+      "text": "The Valve is in the chest here in the plaza. It lets you swim into the Drowned Canals. Each Gear restarts part of the city.",
+      "emote": "neutral",
+      "next": "offer",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "offer",
+      "who": "tick",
+      "text": "My last spring is nearly spent. You can take it for a Spring Coil, but I will go dark and stop giving hints.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take the spring (get a Spring Coil, Tick goes dark)",
+        "next": "took",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_take_spring",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "spring_coil",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it (Tick stays and keeps helping)",
+        "next": "kept",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_tick",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "took",
+      "who": "tick",
+      "text": "Thank you, little diver. Set the 3 Brass Gears in the Great Clock. Tick.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "kept",
+      "who": "tick",
+      "text": "Then I will keep watch, little diver. Find the Diving Valve in Clock Plaza first.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "tick",
+      "text": "Find the Diving Valve in Clock Plaza, then collect 3 Brass Gears. Set them in the Great Clock to open the Clock Heart.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_choice_keep",
+      "who": "tick",
+      "text": "Bring the Brass Gears to the Great Clock, little diver. Gears are in the Drowned Canals, Gear Spire and under the Cracked Floor.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_choice_spring",
+      "who": "tick",
+      "text": "Tick is dark. The lamp does not answer.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "marla_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "marla_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "marla",
+      "text": "I sell Oil Cans, which heal you, and Spring Coils, which add max health. Pay in Brass Bits, customer!",
+      "emote": "happy",
+      "next": "warn",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "marla_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "warn",
+      "who": "marla",
+      "text": "Shell Guards in Gear Spire block hits from the front. Ground pound them or dash behind them.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "marla",
+      "text": "Oil Cans heal you and Spring Coils add max health. Next, find the Diving Valve in Clock Plaza, customer.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "gauge_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "gauge_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "gauge",
+      "text": "Reading: head on to Gear Spire next. Climb with the Climbing Claws from the Pump Warden room.",
+      "emote": "neutral",
+      "next": "turret",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "gauge_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "turret",
+      "who": "gauge",
+      "text": "Reading: Rivet Turrets fire on a rhythm. Wait for a pause, then hit them with Cog Toss, diver.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "gauge",
+      "text": "Reading: beat the Pump Warden, take the Climbing Claws, then go to Gear Spire. Cog Toss hits Rivet Turrets.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "gear_set_relight",
+    "on": "interact",
+    "ref": "great_clock_altar",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "brass_gear",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "take_item",
+      "ref": "brass_gear",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "add_var",
+      "ref": "gears_set",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "interior",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "gear_crab",
+      "n": 2,
+      "at": "great_clock",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Brass Gear set. Clock Plaza has light again."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "all_gears_set",
+    "on": "var_reached",
+    "ref": "gears_set",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "heart_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Clock Heart is open. Go in and defeat the Stopped Heart."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "tick_spring_choice",
+    "on": "flag_set",
+    "ref": "chose_take_spring",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "spring_coil",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Tick went dark. You got a Spring Coil and gained max health."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "pump_warden_defeated",
+    "on": "boss_defeated",
+    "ref": "pump_warden",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "open",
+      "ref": "spire_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Pump Warden is down. Take the Climbing Claws to Gear Spire."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "brass_bits",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "restart_great_clock",
+   "n": 0,
+   "text": "You defeated the Stopped Heart in Clock Heart. The Great Clock ticks again and the city is free."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Stopped Heart knocked you out. Dodge its slam by jumping, and try again."
+  },
+  "text": {
+   "goal": "Defeat Pump Warden in Drowned Canals, then defeat Stopped Heart in Clock Heart.",
+   "intro": [
+    "The Great Clock is stopped. Restart it by defeating the Stopped Heart in Clock Heart.",
+    "Start in Clock Plaza. Talk to Tick at Great Clock.",
+    "Without the Great Clock, the whole city stays underwater."
+   ],
+   "hints": []
+  }
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 2 problems before, 2 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[0].stages[4].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Restart the Great Clock by defeating Pump Warden in Drowned Canals, then defeating Stopped Heart in Clock Heart.",
+     "firstStep": "Talk to Tick in Clock Plaza.",
+     "where": "Clock Plaza",
+     "confusing": "Tick's dialogue says to bring 3 Brass Gears to the Great Clock and to set the Gears in the Great Clock, but the title screen goal and opening lines only mention defeating enemies, and it is unclear how the Gears relate to defeating Pump Warden and Stopped Heart."
+    }
+   }
+  ],
+  "rewritten": 2,
+  "fallback": false
+ },
+ "seconds": 120.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 7593,
+   "tokensOut": 807,
+   "cachedIn": 0,
+   "cacheWrite": 7558,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.7,
+   "stop": "end_turn",
+   "tokensIn": 19064,
+   "tokensOut": 3516,
+   "cachedIn": 0,
+   "cacheWrite": 18610,
+   "images": 0,
+   "usd": 0.1652
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 18636,
+   "tokensOut": 492,
+   "cachedIn": 0,
+   "cacheWrite": 15871,
+   "images": 0,
+   "usd": 0.1003
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.5,
+   "stop": "end_turn",
+   "tokensIn": 22653,
+   "tokensOut": 1316,
+   "cachedIn": 0,
+   "cacheWrite": 19206,
+   "images": 0,
+   "usd": 0.0681
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 11352,
+   "tokensOut": 1531,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0422
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 21919,
+   "tokensOut": 1847,
+   "cachedIn": 0,
+   "cacheWrite": 18435,
+   "images": 0,
+   "usd": 0.0715
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.5,
+   "stop": "end_turn",
+   "tokensIn": 21593,
+   "tokensOut": 1427,
+   "cachedIn": 0,
+   "cacheWrite": 18136,
+   "images": 0,
+   "usd": 0.0665
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.8,
+   "stop": "end_turn",
+   "tokensIn": 23139,
+   "tokensOut": 2109,
+   "cachedIn": 0,
+   "cacheWrite": 19669,
+   "images": 0,
+   "usd": 0.0772
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 10222,
+   "tokensOut": 991,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 19869,
+   "tokensOut": 828,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0552
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 13865,
+   "tokensOut": 911,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.002
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.6,
+   "stop": "end_turn",
+   "tokensIn": 14814,
+   "tokensOut": 1873,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.053
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 993,
+   "tokensOut": 193,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.5,
+   "stop": "end_turn",
+   "tokensIn": 9268,
+   "tokensOut": 85,
+   "cachedIn": 0,
+   "cacheWrite": 7955,
+   "images": 0,
+   "usd": 0.0234
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "end_turn",
+   "tokensIn": 21578,
+   "tokensOut": 2279,
+   "cachedIn": 0,
+   "cacheWrite": 13966,
+   "images": 0,
+   "usd": 0.0729
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.1,
+   "stop": "end_turn",
+   "tokensIn": 22876,
+   "tokensOut": 2775,
+   "cachedIn": 0,
+   "cacheWrite": 15081,
+   "images": 0,
+   "usd": 0.081
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.9,
+   "stop": "end_turn",
+   "tokensIn": 21582,
+   "tokensOut": 2522,
+   "cachedIn": 13966,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0418
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.9,
+   "stop": "end_turn",
+   "tokensIn": 22807,
+   "tokensOut": 2750,
+   "cachedIn": 15081,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0445
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 21720,
+   "tokensOut": 591,
+   "cachedIn": 13966,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0228
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 20662,
+   "tokensOut": 1190,
+   "cachedIn": 0,
+   "cacheWrite": 14113,
+   "images": 0,
+   "usd": 0.0603
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 32673,
+   "tokensOut": 2902,
+   "cachedIn": 0,
+   "cacheWrite": 16238,
+   "usd": 0.0051,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37700,
+   "tokensOut": 4008,
+   "cachedIn": 0,
+   "cacheWrite": 34481,
+   "usd": 0.2655,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 14,
+   "tokensIn": 275832,
+   "tokensOut": 23123,
+   "cachedIn": 43013,
+   "cacheWrite": 158536,
+   "usd": 0.7804,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed after last resort (playtest.softlock, inject.quest_stage)"
+ ],
+ "usd": 1.051,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4407,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4407,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 39126,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 39127,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 44830,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 51913,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 51913,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 51913,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 66615,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 66615,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 70542,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 70591,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 87759,
+   "stage": "repair",
+   "status": "running",
+   "pct": 86,
+   "note": "Fixing 1 problems (round 2)"
+  },
+  {
+   "t": 104743,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 107064,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 107866,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 108666,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 109408,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 110153,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 118927,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}

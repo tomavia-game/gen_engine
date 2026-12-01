@@ -647,6 +647,30 @@ const cases: Case[] = [
       { code: "text.hint_about", path: "text.hints[4].about" },
     ],
   },
+  {
+    name: "cryptic text: vague goal, silent shopkeeper, filler, no verbs, mood banner, long toast", fixture: L,
+    mutate: (s) => {
+      s.text.goal = "Bring the light home.";
+      const shop = s.dialogues.find((d) => d.id === s.npcs[1]!.dialogue)!;
+      for (const n of shop.nodes) n.text = "Bargain, bargain!";
+      s.quests[0]!.stages[1]!.text = "The baker waits";
+      s.regions[1]!.intro = "Reeds whisper in the wet.";
+      s.rules[2]!.do[0]!.text = "Lit enemies move slowly. Keep your lantern between you and the dark, and never, ever answer the reeds.";
+    },
+    want: [
+      { code: "text.goal_vague", path: "text.goal" },
+      { code: "text.shop_vague", path: /^dialogues\[\d\]$/ },
+      { code: "text.filler_line", path: /^dialogues\[\d\]\.nodes\[\d\]\.text$/ },
+      { code: "text.no_verb", path: "quests[0].stages[1].text" },
+      { code: "text.region_intro", path: "regions[1].intro" },
+      { code: "text.wordy", path: "rules[2].do[0].text" },
+    ],
+  },
+  {
+    name: "no goal sentence; a quest-giver who never names the place", fixture: L,
+    mutate: (s) => { s.text.goal = ""; },
+    want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],
+  },
 
   /* ------------------------------------------------------------- checklist */
   {

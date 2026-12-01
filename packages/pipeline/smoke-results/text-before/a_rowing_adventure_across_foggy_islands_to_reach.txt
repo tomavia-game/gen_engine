@@ -1,0 +1,122 @@
+Prompt: a rowing adventure across foggy islands to reach the last lighthouse
+Verified: no (failed verification; text shown anyway)
+Comprehension first: FAIL; answered goal="Row through the fog, wake the dark islands, and light the last lighthouse.", first step="Take Ilse's letter at the cottage", where="the cottage", confusing="Ilse calls you 'little gull' and you call her 'Gran', and the letter is for 'the keeper' with no keeper named; also 'Pell' is mentioned to help with the oars but never appears on screen."
+Text issues: 15 before, 15 after
+
+# The Last Lamp
+Tagline: Row through the fog, wake the dark islands, and light the last lighthouse.
+Synopsis: A stubborn ferryman's daughter rows a patched skiff into a fog-drowned sea to rekindle the lighthouse everyone gave up on. Each lantern buoy she lights peels back the darkness and reveals what hides beneath it.
+Goal: (none)
+
+## Intro
+- Your grandmother still watches the sea for a light that went out years ago.
+- Ilse gives you a letter for the keeper and a mended oar. Row out, light the buoys, and find the last lamp.
+- The fog hides more than rocks. Light the way and it shows you what waits.
+
+## Quests
+* The Last Lamp (main) (starts by itself): Row through the fog and relight the last lighthouse.
+    1. Take Ilse's letter at the cottage    [talk ilse]
+    2. Light the First Buoy in the shallows    [activate first_buoy_torch]
+    3. Defeat the Tidewarden    [defeat tidewarden]
+    4. Reach the Bell Pit in the chapel    [reach bell_pit]
+    5. Defeat Tollmaw in the Drowned Chapel    [defeat tollmaw]
+    6. Light the last lamp    [activate lamp_altar]
+
+## Regions
+* Banner: Drowned Chapel: The chapel sleeps beneath the tide.
+
+## Conversations
+### Ilse (mentor, Drowned Chapel)
+  entry [quest last_lamp done] -> ilse_after
+  entry [flag met_ilse is] -> ilse_repeat
+  entry [default] -> ilse_first
+  ilse_first: Ilse: There you are, little gull. The tide's turned. Fog sits where the light used to be.
+  ilse_two: Ilse: Take this letter. It is for the keeper. Do not read it. ... Well. That is your own business.
+      {give_item ilses_letter}
+  ilse_three: Nell: Pell can help with the oars. I'll bring the light back, Gran.
+      {advance_quest last_lamp}
+  ilse_repeat: Ilse: Mind the fog, little gull. It listens. And it remembers who left it be.
+  ilse_after: Ilse: I saw the lamp from the window. ... Thank you, little gull. Come, sit. Tell me everything.
+### Pell (shopkeeper, Drowned Chapel) sells: Kelp Bun 3, Pearl Heart 12
+  entry [flag met_pell is] -> pell_repeat
+  entry [default] -> pell_first
+  pell_first: Pell: Captain! Patches, pearls, buns, I mend anything. Boats, nets, nerves. Not mine, mind. Ha.
+  pell_two: Pell: Sea glass buys kelp buns and a pearl heart. Out there? Open water? Wouldn't catch me. Busy here. Very busy.
+  pell_repeat: Pell: Back already, captain? Bring glass and I'll bring buns. Tell me the sea's not too big. Lie if you must.
+### Wren (quest giver, Drowned Chapel)
+  entry [default] -> wren_done
+  entry [flag met_wren is] -> wren_repeat
+  entry [default] -> wren_first
+  wren_first: Wren: Rower? You're real? I saw eyes in the fog. Lantern eyes. Watching, and then... gone.
+  wren_two: Wren: My boat sank. Sea glass could buy me a ride home. Pell takes it, he'd... would you...
+  wren_repeat: Wren: Sea glass, rower. A few pieces. They glint... in the fog... that's how I know it's not the eyes.
+  wren_done: Wren: Thank you, rower. The eyes... I hope you find them first. Then they won't find me.
+### Keeper Aldo (mystery, Drowned Chapel)
+  entry [flag letter_resolved is] -> aldo_after
+  entry [default] -> aldo_first
+  aldo_first: Keeper Aldo: Child of the tide... the lamp wants oil. The stair is long. Have you brought... a word?
+  aldo_choice: Nell: I carry Ilse's letter. What do I do with it?
+      > "Read it aloud to him." {set_flag chose_read_letter, set_flag letter_resolved, take_item ilses_letter}
+      > "Keep it sealed. Not mine to share." {set_flag chose_keep_sealed, set_flag letter_resolved}
+  aldo_read: Keeper Aldo: Sister... you kept the window lit. I let it die. Forgiven, forgiven... the stair is short now. Go, child.
+      {heal}
+  aldo_seal: Keeper Aldo: Sealed... then I wait. The lamp will burn, still. Go, child of the tide. Light it.
+  aldo_after: Keeper Aldo: The light is near, child of the tide. Do not let it gutter.
+
+## Items
+- Mended Oars (ability): Ilse's patched oars. They let the skiff row open water and swim beyond the shallows.
+- Patched Sail (ability): Pell's stitched canvas. It catches the wind and beats the fast current to the chapel.
+- Storm Lantern (ability): A brass lamp that burns through the black fog bank and shows what the dark was hiding.
+- Chapel Key (key): Cold iron worn smooth by hands. It opens the drowned chapel's bell door.
+- Sea Glass (currency): Green and frosted shards worth buns and gear at Pell's stall.
+- Kelp Bun (heal): A warm, salty bun wrapped in leaf. Restores a heart when the sea has been unkind.
+- Ilse's Letter (quest): Ilse's last words to the keeper, sealed in wax. Reading it may stir a long silence.
+- Pearl Heart (upgrade): A pearl that hums softly against your chest. Adds maximum health for the long rows ahead.
+- Boathook (weapon): (no description)
+
+## Upgrades
+- Pearl Heart: A pearl of warmth. More health.
+
+## Bosses
+* Tollmaw, Bell of the Drowned
+    intro: The bell tolls once. Fog pours from its cracked lip.
+    phase 1 (fan, summon, aimed_burst): Toll, toll. Turn back, little rower.
+    phase 2 (shield_phase, ring, slam): Light the pylons? The dark is all I know.
+    defeat: The bell cracks and falls silent. The fog sighs away.
+
+## Toasts, banners and hints from rules and quests
+- [rule interact first_buoy_torch] banner: The fog pulls back
+- [rule enter_region drowned_chapel] banner: The Drowned Chapel
+- [rule flag_set chose_read_letter] toast: Aldo's whisper settles. He is free.
+- [last_lamp rewards] win: The lamp burns, and the sea remembers the way home.
+
+## Hints
+- move: Pull steady strokes across the swell. Heavy water slows the skiff, so keep the bow pointed true.
+- attack: Swing the oar in a wide arc to knock sea creatures off your boat before they latch on.
+- interact: Touch a buoy to light its lantern. Where the lamp burns, the fog pulls back and secrets surface.
+- dash: A quick burst of rowing shoves the boat clear of lunges and bad water. Use it before the wave hits.
+- mended_oars: With the oars mended, the skiff can row open water and cross the deep sea between islands.
+- patched_sail: The patched sail catches the wind and lets you sprint against the fast current toward the chapel.
+- storm_lantern: The storm lantern cuts through the black fog bank and lights rooms that have never seen day.
+- boathook: Thrust the boathook forward to crack a shell from behind, where its armour is weakest.
+
+## Endings
+Win: The lamp swings awake and its beam sweeps the fog clean. Far off, a small figure on the shore lifts a lantern in answer.
+Lose: The fog closes over the skiff and the sea goes quiet. Somewhere, a light still waits to be lit.
+
+## What the comprehension tester saw
+Title screen: "The Last Lamp" - Row through the fog, wake the dark islands, and light the last lighthouse.
+
+Opening lines:
+- Your grandmother still watches the sea for a light that went out years ago.
+- Ilse gives you a letter for the keeper and a mended oar. Row out, light the buoys, and find the last lamp.
+- The fog hides more than rocks. Light the way and it shows you what waits.
+
+Quest log: "The Last Lamp"
+- step 1: Take Ilse's letter at the cottage
+- step 2: Light the First Buoy in the shallows
+
+Your first conversation (with Ilse):
+Ilse: There you are, little gull. The tide's turned. Fog sits where the light used to be.
+Ilse: Take this letter. It is for the keeper. Do not read it. ... Well. That is your own business.
+You: Pell can help with the oars. I'll bring the light back, Gran.

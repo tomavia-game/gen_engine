@@ -42,6 +42,7 @@ export class ScriptedSim {
       flags: {}, vars: {}, wave: null, lighting: area.lighting, weather: area.weather, music: "explore", timeScale: 1,
       stats: { ticks: 0, deaths: 0, kills: 0, damageDealt: 0, damageTaken: 0, itemsCollected: 0, secretsFound: 0 },
       timeLeft: -1,
+    guide: null,
     };
     this.populate();
   }

@@ -1,0 +1,1963 @@
+{
+ "prompt": "a paper boat saves the books of a library that is slowly flooding",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T09:40:42.768Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small paper boat rescues books from a library that keeps filling with water, moving them to high shelves before they are lost.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What should saving the books feel like?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Dash through the flood",
+      "hint": "Run, jump and glide across rising water to reach each book."
+     },
+     {
+      "id": "collectathon",
+      "label": "Gather every lost book",
+      "hint": "Explore flooded rooms and find every book hidden in them."
+     },
+     {
+      "id": "story_adventure",
+      "label": "Help the library's people",
+      "hint": "Meet the library's keepers and choose which books to save first."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "tone",
+    "text": "Should the flooding library feel calm or urgent?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Calm and gentle",
+      "hint": "Soft colours and slow water that rises only a little at a time."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and urgent",
+      "hint": "Fast rising water and a clock that pushes you to hurry."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet mood where every saved book feels precious."
+     }
+    ],
+    "default": "cozy"
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     }
+    ],
+    "default": "connected"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7594,
+   "tokensOut": 760,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "none",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:298:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:213:19)\n    at async Promise.all (index 0)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:210:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Paper Boat Rescue",
+   "tagline": "Sail, hop and glide a paper boat through a flooding library to save its books.",
+   "synopsis": "You are Folio, a small folded paper boat. Dash and hop over puddles to rescue floating books and carry them to Mira's Dry Shelf. Each book teaches you a new fold, so you can reach higher ledges and swim through drowned shelves to climb the Great Dome.",
+   "seed": 143776,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm and cosy, gentle and wistful, with a soft rising urgency as the water",
+   "minutes": 12,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Dash and hop over puddles and drips to reach floating books, then carry them to Mira's Dry Shelf for new folds.",
+   "fantasy": "You are a brave folded paper boat, small but quick, carrying the library's stories to safety.",
+   "twist": "Every book you rescue teaches your paper boat a new fold, opening flooded paths you passed before.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "Folio has no weapon; the game is about movement, not fighting.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_glide",
+     "text": "Folio earns glide from the Book of Wings at the top of the Bell Tower.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Delivering 3 Rescued Books to the Dry Shelf grants swim and opens the Sunken Stacks.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_uses_layout_side_hub",
+     "text": "The Reading Room is a connected hub where new folds open old paths.",
+     "check": "uses_layout",
+     "ref": "side_hub",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "At least five regions from the Reading Room to the Great Dome.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Find 5 Lost Pages for Mira to earn an extra heart.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Pip's Cart sells Tea Biscuits and upgrades for Dry Stamps.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "serene",
+    "combat": "adventurous",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Folio",
+   "look": {
+    "tags": "small folded paper boat, cream paper with faint ink lines, tiny red ribbon sail, two dot eyes"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "stomp"
+   ],
+   "primary": "no_weapon",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "no_weapon",
+    "name": "No Weapon",
+    "kind": "none",
+    "look": {
+     "tags": "no weapon, empty hands"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "ink_blot",
+    "name": "Ink Blot",
+    "archetype": "walker",
+    "look": {
+     "tags": "slow round black ink puddle, glossy, two small white eyes, wobbly edges"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dry_stamp",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "paper_moth",
+    "name": "Paper Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "fluttering moth made of pale tan paper, soft wings with script lines, tiny antennae"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dry_stamp",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drip_spout",
+    "name": "Drip Spout",
+    "archetype": "turret",
+    "look": {
+     "tags": "leaky brass pipe on a stone wall, blue water drops, green patina"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 2,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "inkfish",
+    "name": "Inkfish",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "small dark navy fish with sharp teeth, hides in green kelp, glowing yellow eye"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "tea_biscuit",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rain_cloud",
+    "name": "Rain Cloud",
+    "archetype": "lobber",
+    "look": {
+     "tags": "grumpy small grey storm cloud, frowning face, blue raindrops falling, white edges"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "electric",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "tea_biscuit",
+      "chance": 0.3
+     },
+     {
+      "item": "dry_stamp",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "mira",
+    "name": "Mira",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "kind old librarian, round glasses, grey bun, green cardigan, ink-stained fingers, paper scraps in pocket"
+    },
+    "bible": {
+     "personality": "Warm, patient and a little worried about her books. Proud of Folio.",
+     "voice": "Soft, calm sentences. Says 'dear' to the player. Gives the task first, then a kind word.",
+     "wants": "Bring 3 Rescued Books to her Dry Shelf and find 5 Lost Pages so the library is saved."
+    },
+    "dialogue": "mira_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": "dry_shelf"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small brown mouse, tiny apron, crumb-stuffed cheeks, wooden cart with biscuit tins"
+    },
+    "bible": {
+     "personality": "Thrifty and chatty. Secretly hoards crumbs but is kind underneath.",
+     "voice": "Quick, bouncy lines. Counts prices out loud. Calls the player 'captain'.",
+     "wants": "Earn Dry Stamps and keep his crumb stash safe from the flood."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "tea_biscuit",
+      "price": 3
+     },
+     {
+      "item": "spare_sail",
+      "price": 8
+     },
+     {
+      "item": "wind_fold",
+      "price": 8
+     }
+    ],
+    "region": "reading_room",
+    "at": "pips_cart"
+   },
+   {
+    "id": "old_hoot",
+    "name": "Old Hoot",
+    "role": "guide",
+    "look": {
+     "tags": "round grey owl with clock-face chest, brass gear wings, sleepy half-closed eyes"
+    },
+    "bible": {
+     "personality": "Sleepy, wise and kind. Knows the tower's timing by heart.",
+     "voice": "Slow, short sentences. Counts beats out loud. Calls the player 'little sailor'.",
+     "wants": "Help Folio climb safely and keep the tower clock ticking."
+    },
+    "dialogue": "old_hoot_talk",
+    "shop": [],
+    "region": "reading_room",
+    "at": ""
+   }
+  ],
+  "items": [
+   {
+    "id": "book_of_leaps",
+    "name": "Book of Leaps",
+    "kind": "ability",
+    "look": {
+     "tags": "small blue book with gold spring emblem, glowing edges"
+    },
+    "desc": "Grants double jump, so you can reach the Bell Tower. Found in Glass Atrium.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "book_of_wings",
+    "name": "Book of Wings",
+    "kind": "ability",
+    "look": {
+     "tags": "small white book with feather emblem, soft glow"
+    },
+    "desc": "Grants glide, so you can float across long gaps. Found at the top of the Bell Tower.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "rescued_book",
+    "name": "Rescued Book",
+    "kind": "quest",
+    "look": {
+     "tags": "damp red storybook with curled pages, tied with string"
+    },
+    "desc": "Bring 3 to Dry Shelf at Dry Shelf to earn swim. Each one is a book saved from the water.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_bell_key",
+    "name": "Brass Bell Key",
+    "kind": "key",
+    "look": {
+     "tags": "small brass key shaped like a bell, green tarnish"
+    },
+    "desc": "Opens the dome_door to Great Dome. Found in Sunken Stacks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lost_page",
+    "name": "Lost Page",
+    "kind": "collectible",
+    "look": {
+     "tags": "single cream page with ink drawings, folded corner"
+    },
+    "desc": "Find 5 and bring them to Mira for an extra heart. Hidden in every region.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "dry_stamp",
+    "name": "Dry Stamp",
+    "kind": "currency",
+    "look": {
+     "tags": "round brass stamp with a small dry-drop mark"
+    },
+    "desc": "Spend at Pip's Cart in Reading Room on small upgrades.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "tea_biscuit",
+    "name": "Tea Biscuit",
+    "kind": "heal",
+    "look": {
+     "tags": "round golden biscuit with a bite-sized corner, steam curl"
+    },
+    "desc": "Restores your health right away. Buy it from Pip.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "book_of_waves",
+    "name": "Book of Waves",
+    "kind": "ability",
+    "look": {
+     "tags": "teal book with wave emblem, damp shimmering cover"
+    },
+    "desc": "",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "spare_sail",
+    "name": "Spare Sail",
+    "kind": "upgrade",
+    "look": {
+     "tags": "tiny red cloth sail folded neatly, thread bow"
+    },
+    "desc": "",
+    "ref": "spare_sail_up",
+    "n": 0
+   },
+   {
+    "id": "wind_fold",
+    "name": "Wind Fold",
+    "kind": "upgrade",
+    "look": {
+     "tags": "pale blue paper fold shaped like a swirl of wind"
+    },
+    "desc": "",
+    "ref": "wind_fold_up",
+    "n": 0
+   },
+   {
+    "id": "page_heart",
+    "name": "Page Heart",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red heart folded from paper, gold edge"
+    },
+    "desc": "",
+    "ref": "page_heart_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "spare_sail_up",
+    "name": "Spare Sail",
+    "desc": "Adds one extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   },
+   {
+    "id": "wind_fold_up",
+    "name": "Wind Fold",
+    "desc": "You move faster.",
+    "stat": "move_speed",
+    "amount": 15,
+    "maxStacks": 1
+   },
+   {
+    "id": "page_heart_up",
+    "name": "Page Heart",
+    "desc": "Adds one extra heart. Mira's reward for 5 Lost Pages.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "dry_shelf_altar",
+    "type": "altar",
+    "name": "Dry Shelf",
+    "look": {
+     "tags": "tall oak shelf with dry cream books, warm lamp glow, small ribbon bookmark"
+    },
+    "region": "reading_room",
+    "at": "dry_shelf",
+    "item": "",
+    "flag": "swim_granted",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "reading_sign",
+    "type": "sign",
+    "name": "Reading Room Sign",
+    "look": {
+     "tags": "small wooden signpost with paper arrow tags, brown ink lettering"
+    },
+    "region": "reading_room",
+    "at": "flooded_floor",
+    "item": "",
+    "flag": "",
+    "text": "Bring 3 Rescued Books to the Dry Shelf. Door east: Glass Atrium. The Bell Tower needs Double Jump.",
+    "hidden": false
+   },
+   {
+    "id": "atrium_portal",
+    "type": "portal",
+    "name": "Atrium Door",
+    "look": {
+     "tags": "round green glass door with fern frame, light shining through"
+    },
+    "region": "reading_room",
+    "at": "flooded_floor",
+    "item": "",
+    "flag": "",
+    "text": "glass_atrium",
+    "hidden": false
+   },
+   {
+    "id": "leaps_chest",
+    "type": "chest",
+    "name": "Leaps Chest",
+    "look": {
+     "tags": "small wooden chest wrapped in vines, brass latch, glowing blue book inside"
+    },
+    "region": "glass_atrium",
+    "at": "fern_arch",
+    "item": "book_of_leaps",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "atrium_book_pickup",
+    "type": "pickup",
+    "name": "Rescued Book (Atrium)",
+    "look": {
+     "tags": "floating green book with cream pages, damp edges, tiny gold clasp"
+    },
+    "region": "glass_atrium",
+    "at": "lily_pond",
+    "item": "rescued_book",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_door",
+    "type": "door",
+    "name": "Tower Door",
+    "look": {
+     "tags": "arched stone door with iron clock hands carved in it"
+    },
+    "region": "reading_room",
+    "at": "flooded_floor",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "wings_chest",
+    "type": "chest",
+    "name": "Wings Chest",
+    "look": {
+     "tags": "small gilded chest with feather carvings, soft white glow"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "book_of_wings",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_book_pickup",
+    "type": "pickup",
+    "name": "Rescued Book (Tower)",
+    "look": {
+     "tags": "floating red book with cream pages, damp edges, tiny gold clasp"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "rescued_book",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stacks_book_pickup",
+    "type": "pickup",
+    "name": "Rescued Book (Stacks)",
+    "look": {
+     "tags": "floating blue book with cream pages, damp edges, tiny gold clasp"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "rescued_book",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "key_chest",
+    "type": "chest",
+    "name": "Bell Key Chest",
+    "look": {
+     "tags": "small brass chest with bell engraving, green kelp draped on it"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "brass_bell_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "dome_door",
+    "type": "door",
+    "name": "Great Dome Door",
+    "look": {
+     "tags": "tall brass door with bell-shaped lock, round window above"
+    },
+    "region": "reading_room",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "reading_room",
+    "name": "Reading Room",
+    "biome": "library",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "library_candle",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_hoot"
+     },
+     {
+      "beat": "npc",
+      "ref": "mira"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lost_page"
+     },
+     {
+      "beat": "shop",
+      "ref": "pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "dry_shelf"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_page"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_page"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_page"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ink_blot",
+      "weight": 3
+     },
+     {
+      "enemy": "drip_spout",
+      "weight": 1
+     },
+     {
+      "enemy": "inkfish",
+      "weight": 1
+     },
+     {
+      "enemy": "rain_cloud",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "dry_shelf",
+      "name": "Dry Shelf",
+      "tags": "tall dry wooden shelf with a brass nameplate, glowing lamp, stacked cream books"
+     },
+     {
+      "id": "pips_cart",
+      "name": "Pip's Cart",
+      "tags": "small wooden cart with striped awning, biscuit tins, tiny cheese-wedge sign"
+     },
+     {
+      "id": "flooded_floor",
+      "name": "Flooded Floor",
+      "tags": "library floor under shallow blue water, floating paper scraps, ripples"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_atrium"
+     }
+    ],
+    "intro": "Reading Room: Mira waits by the Dry Shelf. Ink Blots wobble on the floor."
+   },
+   {
+    "id": "glass_atrium",
+    "name": "Glass Atrium",
+    "biome": "forest",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lost_page"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lily_pond"
+     },
+     {
+      "beat": "treasure",
+      "ref": "book_of_leaps"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "paper_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "ink_blot",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "lily_pond",
+      "name": "Lily Pond",
+      "tags": "round indoor pond, big green lily pads, glass roof overhead, pink blossoms"
+     },
+     {
+      "id": "fern_arch",
+      "name": "Fern Arch",
+      "tags": "curved stone archway draped in green ferns and glowing vines"
+     }
+    ],
+    "connections": [
+     {
+      "to": "reading_room"
+     }
+    ],
+    "intro": "Glass Atrium: Paper Moths drift over the ponds. Find the Book of Leaps."
+   }
+  ],
+  "start": "reading_room",
+  "quests": [
+   {
+    "id": "save_the_books",
+    "title": "Ring the Great Bell",
+    "desc": "The library is flooding, and only the Great Bell can call the sun back.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Mira in the Reading Room",
+      "objective": {
+       "type": "talk",
+       "ref": "mira",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Book of Leaps in the Glass Atrium",
+      "objective": {
+       "type": "collect",
+       "ref": "book_of_leaps",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "grant_ability",
+        "ref": "double_jump",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "open",
+        "ref": "tower_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Double Jump. The Bell Tower is open."
+       }
+      ]
+     },
+     {
+      "text": "Find the Book of Wings at the Bell Tower top",
+      "objective": {
+       "type": "collect",
+       "ref": "book_of_wings",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "grant_ability",
+        "ref": "glide",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Glide. Find Rescued Books to learn Swim."
+       }
+      ]
+     },
+     {
+      "text": "Bring 3 Rescued Books to the Dry Shelf",
+      "objective": {
+       "type": "deliver",
+       "ref": "rescued_book",
+       "to": "dry_shelf_altar",
+       "n": 3
+      },
+      "then": [
+       {
+        "do": "grant_ability",
+        "ref": "swim",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Swim. Dive into the Sunken Stacks."
+       }
+      ]
+     },
+     {
+      "text": "Find the Brass Bell Key in the Sunken Stacks",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_bell_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Take the key to the Great Dome Door."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The bell rings, the sun returns and the books are safe."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mira_talk",
+    "starts": [
+     {
+      "node": "mira_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "save_the_books",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mira_pages_done",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "pages_rewarded",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mira_pages",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "lost_page",
+        "op": "ge",
+        "n": 5
+       },
+       {
+        "test": "flag",
+        "ref": "pages_rewarded",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mira_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_mira",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mira_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "mira_first",
+      "who": "mira",
+      "text": "Find the Book of Leaps in Glass Atrium, dear. Then bring 3 Rescued Books to my Dry Shelf. Also find 5 Lost Pages for me.",
+      "emote": "worried",
+      "next": "mira_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_mira",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "save_the_books",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "mira_two",
+      "who": "mira",
+      "text": "The Glass Atrium is through the portal. The Book of Leaps teaches you to double jump. I folded you well, I'm proud of you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mira_repeat",
+      "who": "mira",
+      "text": "Find the Book of Leaps in Glass Atrium, dear. Rescued Books go on my Dry Shelf. Bring Lost Pages here too.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mira_pages",
+      "who": "mira",
+      "text": "You found 5 Lost Pages, dear! Here is an extra heart as thanks.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "take_item",
+        "ref": "lost_page",
+        "n": 5,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "grant_upgrade",
+        "ref": "page_heart_up",
+        "n": 0,
+        "at": "",
+        "text": "Extra heart"
+       },
+       {
+        "do": "set_flag",
+        "ref": "pages_rewarded",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "mira_pages_done",
+      "who": "mira",
+      "text": "Keep going, dear. Find books, then ring the Great Bell in the Great Dome. The Lost Pages are safe with me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mira_after",
+      "who": "mira",
+      "text": "You rang the Great Bell, dear. The books are safe and dry. Thank you, brave Folio.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "pip_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pip_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pip_first",
+      "who": "pip",
+      "text": "Captain! Tea Biscuit heals you. Spare Sail makes you stronger. Wind Fold makes you stronger too. Pay in Dry Stamps. You keep only one upgrade.",
+      "emote": "happy",
+      "next": "pip_choice",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pip_choice",
+      "who": "pip",
+      "text": "So, captain, what will it be?",
+      "emote": "smug",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take the Spare Sail (extra heart)",
+        "next": "pip_sail",
+        "if": [
+         {
+          "test": "flag",
+          "ref": "chose_wind_fold",
+          "op": "not",
+          "n": 0
+         },
+         {
+          "test": "flag",
+          "ref": "chose_spare_sail",
+          "op": "not",
+          "n": 0
+         }
+        ],
+        "do": [
+         {
+          "do": "give_item",
+          "ref": "spare_sail",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_spare_sail",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Take the Wind Fold (move faster)",
+        "next": "pip_wind",
+        "if": [
+         {
+          "test": "flag",
+          "ref": "chose_wind_fold",
+          "op": "not",
+          "n": 0
+         },
+         {
+          "test": "flag",
+          "ref": "chose_spare_sail",
+          "op": "not",
+          "n": 0
+         }
+        ],
+        "do": [
+         {
+          "do": "give_item",
+          "ref": "wind_fold",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_wind_fold",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Just a Tea Biscuit for now",
+        "next": "pip_bye",
+        "if": [],
+        "do": [
+         {
+          "do": "give_item",
+          "ref": "tea_biscuit",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "pip_sail",
+      "who": "pip",
+      "text": "One Spare Sail, captain! It makes you tougher. Come back for Tea Biscuits.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_wind",
+      "who": "pip",
+      "text": "One Wind Fold, captain! You move faster now. Come back for Tea Biscuits.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_bye",
+      "who": "pip",
+      "text": "One Tea Biscuit, captain. It heals you right away. Please don't tell anyone about my crumbs.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pip_repeat",
+      "who": "pip",
+      "text": "Captain! Tea Biscuits heal you. Spare Sail or Wind Fold, only one. Collect Dry Stamps in the library and come back.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "old_hoot_talk",
+    "starts": [
+     {
+      "node": "hoot_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_hoot",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hoot_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hoot_first",
+      "who": "old_hoot",
+      "text": "Little sailor, Drip Spouts fire on a beat. Count one, two, three, then jump past after a drop. Head on to Sunken Stacks next.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_hoot",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "hoot_repeat",
+      "who": "old_hoot",
+      "text": "Wait for a drop to fall, little sailor. Then climb. Reach Tower Top for the Book of Wings.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "swim_fold_learned",
+    "on": "flag_set",
+    "ref": "swim_granted",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_ability",
+      "ref": "swim",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Swim. Dive into the Sunken Stacks."
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "leaps_learned",
+    "on": "item_collected",
+    "ref": "book_of_leaps",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Double Jump. Climb the Bell Tower."
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "wings_learned",
+    "on": "item_collected",
+    "ref": "book_of_wings",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Glide. Hold jump while falling."
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "choice_spare_sail",
+    "on": "flag_set",
+    "ref": "chose_spare_sail",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Spare Sail added. You have an extra heart."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "choice_wind_fold",
+    "on": "flag_set",
+    "ref": "chose_wind_fold",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Wind Fold added. You move faster."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "dry_stamp",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_books",
+   "n": 0,
+   "text": "You rang the Great Bell in Great Dome. The water drains from the Reading Room and every book is safe."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The flood pulled Folio under. Wait for the Drip Spout beat in Bell Tower before you climb, and try again."
+  },
+  "text": {
+   "goal": "Reach the Great Bell in Great Dome and ring it to save the library.",
+   "intro": [
+    "The library is flooding. Reach the Great Bell in Great Dome and ring it to save the books.",
+    "Start in Reading Room. Talk to Mira at Dry Shelf.",
+    "Without the Great Bell, the water will not drain."
+   ],
+   "hints": []
+  }
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Reach the Great Bell in Great Dome and ring it to save the library.",
+     "firstStep": "Talk to Mira at Dry Shelf.",
+     "where": "Dry Shelf, in the Reading Room",
+     "confusing": "Mira asks for 3 Rescued Books and 5 Lost Pages, but the quest log lists neither, and the screens never say how the Great Bell connects to the steps shown."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 92.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 7594,
+   "tokensOut": 760,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 41,
+   "stop": "end_turn",
+   "tokensIn": 18951,
+   "tokensOut": 3987,
+   "cachedIn": 15052,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.1019
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 11249,
+   "tokensOut": 418,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.011
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 18390,
+   "tokensOut": 493,
+   "cachedIn": 12313,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0402
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.2,
+   "stop": "end_turn",
+   "tokensIn": 22482,
+   "tokensOut": 914,
+   "cachedIn": 15648,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0261
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 21422,
+   "tokensOut": 1591,
+   "cachedIn": 14578,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0328
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "end_turn",
+   "tokensIn": 21748,
+   "tokensOut": 2358,
+   "cachedIn": 14877,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0406
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.8,
+   "stop": "end_turn",
+   "tokensIn": 22968,
+   "tokensOut": 2417,
+   "cachedIn": 16111,
+   "cacheWrite": 3523,
+   "images": 0,
+   "usd": 0.0413
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.4,
+   "stop": "end_turn",
+   "tokensIn": 9057,
+   "tokensOut": 925,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 19814,
+   "tokensOut": 679,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.019
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 13821,
+   "tokensOut": 844,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.8,
+   "stop": "end_turn",
+   "tokensIn": 14781,
+   "tokensOut": 2304,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.035
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.5,
+   "stop": "end_turn",
+   "tokensIn": 853,
+   "tokensOut": 474,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 21986,
+   "tokensOut": 979,
+   "cachedIn": 13966,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0272
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.7,
+   "stop": "end_turn",
+   "tokensIn": 20618,
+   "tokensOut": 1331,
+   "cachedIn": 14113,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0277
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 31325,
+   "tokensOut": 3003,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0032,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37341,
+   "tokensOut": 4480,
+   "cachedIn": 27365,
+   "cacheWrite": 7046,
+   "usd": 0.1421,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 177068,
+   "tokensOut": 12991,
+   "cachedIn": 121268,
+   "cacheWrite": 14092,
+   "usd": 0.2607,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed after last resort (playtest.softlock, inject.quest_stage)"
+ ],
+ "usd": 0.4059,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3934,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3934,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 44934,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 44935,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 49732,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 58775,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 58775,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 58775,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 71569,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 71569,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 74093,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 74110,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 75528,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 76794,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 78130,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 78958,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 79912,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 91918,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}

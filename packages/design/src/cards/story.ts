@@ -16,7 +16,7 @@ export const STORY_CARDS: readonly PatternCard[] = [
     principle:
       "A delivery is a chore when the item is just an item and the recipient just a target. It becomes a story when the thing carried means something to both people, each hand-off reveals a little about someone, and the route takes the player somewhere they have not been.",
     apply:
-      "Shape: a `talk` stage with the giver, a `deliver` stage (ref the `quest` item, to the recipient NPC), and a final `talk` back or a reward. Give the item a name and description with emotional weight ('Letter for Fen: her sister's handwriting'). Place the recipient in a region the player has not visited, behind at least one `ambush`, `puzzle` or `platforming` beat. On delivery, run actions that change something: `give_item` of a key or currency, `set_flag` that alters another NPC's dialogue, or `start_quest` of the next errand. Write stage text as a concrete verb plus a name ('Deliver Fen's letter'), never 'Go to location'.",
+      "Shape: a `talk` stage with the giver, a `deliver` stage (ref the `quest` item, to the recipient NPC), and a final `talk` back or a reward. Give the item a plain name and a description that says who it is for and where they are, then the weight ('Letter for Fen. Bring it to her bakery in Lowmarsh. It is in her sister's handwriting.'). Place the recipient in a region the player has not visited, behind at least one `ambush`, `puzzle` or `platforming` beat. On delivery, run actions that change something: `give_item` of a key or currency, `set_flag` that alters another NPC's dialogue, or `start_quest` of the next errand. Write stage text as a concrete verb plus a name ('Deliver Fen's letter'), never 'Go to location'.",
     avoid:
       "Collect-ten-of-something errands with no person attached, and deliveries to NPCs standing next to the giver.",
   }),
@@ -52,17 +52,17 @@ export const STORY_CARDS: readonly PatternCard[] = [
   /* -------------------------------------------------------------- dialogue */
   card({
     id: "voice_in_few_words",
-    title: "A character in three lines",
+    title: "A useful character in three lines",
     learnedFrom: ["Hades", "Undertale", "Celeste", "Night in the Woods"],
     genres: ["story_adventure", "cozy_exploration", "top_down_adventure", "action_platformer", "metroidvania_lite", "dungeon_crawler"],
     tags: ["dialogue", "writing", "character", "npcs", "core"],
     view: "any",
     principle:
-      "Players remember characters by how they talk, not by how much. A verbal habit, a clear want and one unexpected detail make a character in three short lines. Brevity also respects the player's time and keeps the game moving.",
+      "Players talk to characters to find out what to do. The best characters give that information first and plainly, then add one touch of personality: a verbal habit or a want, in a short clause at the end. Brevity respects the player's time; clarity respects their attention.",
     apply:
-      "In each NPC bible, give the voice a concrete habit (a catchphrase, a nickname for the hero, a sentence length, a hedge like 'Hm.') and a want that the player can help or hinder. Keep nodes under about 140 characters, two to five nodes per conversation, and at most one choice per conversation. Use emotes to carry tone so the words can be fewer (`smug` for teasing, `worried` for warnings, `thinking` for advice). End a conversation by doing something rather than saying goodbye: `give_item`, `start_quest` or `set_flag` on the last node. Use narrator lines only for physical action or reveal moments, and keep the intro text to three lines or fewer.",
+      "In each NPC bible, give the voice one concrete habit (a nickname for the hero, a favourite word, short or long sentences) and a want that the player can help or hinder, but never a habit that replaces information (no stammering, trailing off or a catchphrase as a whole line). The first line of every conversation says the ask, the place and the reason with the game's exact names; personality follows in one short clause. Keep nodes under about 140 characters, two to five nodes per conversation, and at most one choice per conversation. Use emotes to carry tone (`smug` for teasing, `worried` for warnings, `thinking` for advice). End a conversation by doing something: `give_item`, `start_quest` or `set_flag` on the last node. Use narrator lines only for physical action or reveal moments, and keep the intro text to three lines or fewer.",
     avoid:
-      "Exposition dumps, characters who all sound alike, and lore that does not touch what the player is doing.",
+      "Exposition dumps, riddles in place of instructions, characters who all sound alike, and lore that does not touch what the player is doing.",
   }),
   card({
     id: "dialogue_carries_the_hint",
@@ -74,7 +74,7 @@ export const STORY_CARDS: readonly PatternCard[] = [
     principle:
       "Advice from a character is information and characterisation at once. A tip about the next danger, delivered in someone's voice, makes the danger feel real and the character feel useful.",
     apply:
-      "Give each major NPC an optional 'advice' choice that names one enemy tell, one hidden path or one boss weakness, and set a flag on it (`set_flag`). A rule can use that flag later: a `toast` near the relevant spot, or a `boss_phase` rule that shows a `banner` reminding the player. Keep advice concrete ('the boars charge in straight lines').",
+      "Give each NPC who is not giving a quest or selling something one piece of advice that names a specific enemy tell, a hidden path or a boss weakness and what to do about it, and set a flag on it (`set_flag`). A rule can use that flag later: a `toast` near the relevant spot, or a `boss_phase` rule that shows a `banner` reminding the player. Keep advice concrete ('the boars charge in straight lines').",
     avoid:
       "Vague advice ('be careful out there') that teaches nothing.",
   }),
@@ -194,7 +194,7 @@ export const STORY_CARDS: readonly PatternCard[] = [
     principle:
       "Returning to the opening place or line at the end lets the player measure the journey. The same village at dawn instead of dusk, the same character now smiling: bookends make a short game feel whole.",
     apply:
-      "Write intro text whose last line is a question or a lack ('The beacon has stood dark for nine nights.') and win text that answers it. If the game starts in a `top_town` or hub, end the main quest with a `reach` or `talk` stage back there after the boss, with a `teleport` action on boss defeat if travel would be long. Give the starting NPC an after-victory dialogue entry with emote `happy`.",
+      "Write intro text that states the goal and the first step plainly, with one last line of stakes ('The beacon has stood dark for nine nights.'), and win text that names what the player changed. If the game starts in a `top_town` or hub, end the main quest with a `reach` or `talk` stage back there after the boss, with a `teleport` action on boss defeat if travel would be long. Give the starting NPC an after-victory dialogue entry with emote `happy`.",
     avoid:
       "An ending that never refers back to the opening premise.",
   }),

@@ -61,7 +61,7 @@ export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skelet
     behaviors: [],
   };
   const tables: TablesOut = {
-    tagline: spec.meta.tagline, synopsis: spec.meta.synopsis, intro: spec.text.intro, hints: spec.text.hints,
+    goal: spec.text.goal, tagline: spec.meta.tagline, synopsis: spec.meta.synopsis, intro: spec.text.intro,
     items: spec.items.map((i) => ({ id: i.id, desc: i.desc })), winText: spec.win.text, loseText: spec.lose.text,
     look: { treatment: spec.look.treatment, uiTheme: spec.look.uiTheme, sfxKit: spec.look.sfxKit, health: spec.look.health, music: spec.look.music },
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),

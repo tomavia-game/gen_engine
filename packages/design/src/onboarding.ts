@@ -169,7 +169,7 @@ export const ONBOARDING_AXES: readonly OnboardingAxis[] = [
   {
     id: "tone",
     question: "What should it feel like?",
-    why: "Sets look and sound: treatment, palettes, UI theme, sound kit and music. Usually readable from the prompt's nouns and adjectives; ask only when the prompt is neutral.",
+    why: "Sets look and sound (treatment, palettes, UI theme, sound kit and music) and the mood of the wording. It never makes game text vaguer: a mysterious game still says plainly what to do. Usually readable from the prompt's nouns and adjectives; ask only when the prompt is neutral.",
     impact: 3,
     fallback: "heroic",
     options: [

@@ -59,6 +59,7 @@ export function GamePlayer(props: GamePlayerProps) {
           onRestart={ctrl.restart}
           onVolume={ctrl.setVolume}
           onSound={ctrl.sound}
+          project={ctrl.project}
         />
       )}
       {status.s === "loading" && <Notice title="Loading" body="" subtle />}

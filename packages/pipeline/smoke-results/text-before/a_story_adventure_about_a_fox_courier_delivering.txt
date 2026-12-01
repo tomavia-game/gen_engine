@@ -1,0 +1,141 @@
+Prompt: a story adventure about a fox courier delivering the last letters through a haunted marsh
+Verified: no (failed verification; text shown anyway)
+Comprehension first: FAIL; answered goal="Deliver all three letters from the satchel before the marsh swallows the last light.", first step="Speak with Hollis at the post office.", where="The post office", confusing="The third letter's address is withheld until you reach it, and the quest log only lists two steps (speak with Hollis, deliver Maud's letter), so the path for the third letter is not shown."
+Text issues: 19 before, 19 after
+
+# The Last Post
+Tagline: One fox, one satchel, and letters for those the marsh never gave back.
+Synopsis: Ashby, a young fox courier, takes the last satchel of a drowned marsh and sets out to deliver three letters addressed to the dead. Each delivery lights a grave-lantern and pushes the dark back, until the final address reveals a truth no one wanted to read.
+Goal: (none)
+
+## Intro
+- The post office lamp is lit, and the satchel is heavy with letters for the dead.
+- Old Hollis asked you to empty it. Deliver all three before the marsh swallows the last light.
+- Wade the fen, wake the grave-lanterns, and carry each word home.
+
+## Quests
+* The Last Post (main) (starts by itself): Empty the satchel. Three letters, all for the dead.
+    1. Speak with Hollis at the post office    [talk hollis]
+    2. Deliver Maud's letter to her reed grave    [deliver letter_for_maud -> maud_grave_post]
+    3. Find Little Moth in the Sunken Abbey    [reach moths_candle_nook]
+    4. Sing Moth's lullaby: deliver her letter    [deliver letter_for_little_moth -> moth_grave_post]
+    5. Cross the Lantern Causeway to the sorting office    [reach drowned_sorting_office]
+    6. Defeat the Warden    [defeat the_warden]
+    7. Reach Hollis's Window    [reach holliss_window]
+
+## Regions
+* Banner: Fenwick Post: The last post office keeps one lamp lit.
+* Banner: Weeping Fen: The marsh whispers names. Keep walking.
+* Banner: Sunken Abbey: Candles burn under the water. Someone is giggling.
+* Banner: Warden's Mere: The mere keeps every letter it ever swallowed.
+
+## Conversations
+### Hollis (mentor and quest giver, Fenwick Post)
+  entry [quest last_post done] -> h_after
+  entry [flag met_hollis is] -> h_again
+  entry [default] -> h_first
+  h_first: Hollis: There you are, little runner. One satchel left. Three letters. Every one of them for the dead.
+  h_2: Ashby: The dead don't read, Hollis.
+  h_3: Hollis: They listen. Take the chest by the door. Maud first, out in the fen. Dash if anything grabs you.
+      {advance_quest last_post}
+  h_4: Hollis: *clears throat* The third letter. Read the address when you get there. Not before.
+  h_again: Hollis: Still here, little runner? The satchel won't empty itself. Mind the lamps. Keep to them.
+  h_after: Hollis: *clears throat* He's quiet now. I can hear it. Thank you, little runner. Sit. The lamp is lit.
+### Bramble (shopkeeper, Fenwick Post) sells: Bramble Tea 3
+  entry [flag met_bramble is] -> b_again
+  entry [default] -> b_first
+  b_first: Bramble: Dear heart! Tea? Bramble tea, hot as... hmm, hmm, hmm... oh. You can see me, yes?
+  b_c: Ashby: ...
+      > "Plain as day, Bramble."
+      > "Barely. Tea first."
+  b_kind: Bramble: Oh, that's... hmm hmm hmm. Lovely. Stay for a cup, dear heart? Stamps work. Collect a few out in the fen.
+  b_tea: Bramble: Ha! Cheeky. Stamps on the counter, dear heart, and I'll... hmm hmm... what was I saying?
+  b_again: Bramble: Back, dear heart! Warm hands, good. Ghosts never have warm hands. You can see me, yes? Hmm hmm.
+### Oake (ferryman and choice giver, Weeping Fen)
+  entry [flag chose_burn_letter is] -> o_after
+  entry [flag letter_kept is] -> o_after2
+  entry [default] -> o_first
+  o_first: Oake: Small post... Ferry's sunk. Not that I'd cross. Not since...
+  o_2: Oake: I ferried him. The Warden. Last night he lived. Rain... I should've turned back.
+  o_3: Oake: His letter. Burn it, small post. Wax and flame. Hit him hard. End it... or keep it. Let him rest.
+  o_c: Ashby: ...
+      > "I'll burn it for flare fire." {set_flag chose_burn_letter}
+      > "I'll keep it. He should rest." {set_flag letter_kept, set_flag chose_keep_letter}
+      > "Not yet. Let me think."
+  o_burn: Oake: ...Fire. Yes. Bright. Go.
+  o_keep: Oake: ...Rest. Yes. Small post... thank you. Take this.
+      {grant_upgrade heartwood_charm_up}
+  o_after: Oake: Burned bright... I hope that's enough. Go on, small post.
+  o_after2: Oake: Kept. Good... A little lighter. The water's lighter too.
+### Little Moth (lost ghost child, Sunken Abbey)
+  entry [flag moth_delivered is] -> m_after
+  entry [default] -> m_first
+  m_first: Little Moth: Hee! Mister Fox, Mister Fox, behind the wax, I'm hiding where the candles sit.
+  m_2: Little Moth: I know every hall. I forget why I wait, though. Something about a song...
+  m_3: Ashby: I have a letter. A lullaby, from your mother.
+  m_4: Little Moth: Oh. Put it on the post, Mister Fox. Quick, quick, before I hide again.
+  m_after: Little Moth: I remember! Mama sang it. Go on, Mister Fox, the light is yours. Hee... bye.
+
+## Items
+- Letter for Maud (quest): A widow's apology, sealed with wet wax. Deliver it to the reed grave and it will be answered.
+- Letter for Little Moth (quest): A mother's lullaby, written in careful loops. Little Moth should hear it before the candles go out.
+- Letter for the Warden (quest): Hollis's last words to her drowned son. Its address is one you will not want to read aloud.
+- Reed Cloak (ability): Woven reeds that keep a courier afloat. Swim through the deep marsh water with it on.
+- Grave Lantern (ability): A small lantern that burns with a ghost's patience. It shows the way across the black mere.
+- Postage Stamps (currency): Faded stamps worth a cup of tea and a kind word at Bramble's stall.
+- Bramble Tea (heal): Hot, sweet and bitter with bramble leaves. Restores a heart when the cold creeps in.
+- Heartwood Charm (upgrade): A ferryman's thanks, carved from old heartwood. Grants one more heart to carry.
+- Sealing Wax Flare (weapon): (no description)
+
+## Upgrades
+- Heartwood Charm: Oake's thanks. One more heart.
+- Warm Lining: A thicker coat softens every blow.
+- Waxed Staff: A waxed staff hits harder.
+
+## Bosses
+* The Warden, Postmaster of the Drowned
+    intro: No post leaves this office, little courier. No one need ever know.
+    phase 1 (fan, summon, aimed_burst): Soggy words for a soggy fool!
+    phase 2 (ring, leap, rain): Stamped, sorted, sunk. All of it!
+    phase 3 (wall, teleport_strike, fan): Just one more letter... please, stop.
+    defeat: Oh. It was only ever meant for me. Tell her I read it.
+
+## Toasts, banners and hints from rules and quests
+- [rule interact maud_grave_post] banner: Maud's lantern burns
+- [rule interact maud_grave_post] toast: The dark pulls back from the reeds.
+- [rule interact moth_grave_post] banner: A lullaby is answered
+- [rule enter_region wardens_mere] banner: Warden's Mere
+- [rule boss_phase the_warden] toast: The Warden slows, listening for his mother's words.
+- [last_post stage 2] toast: A path opens past the ferry.
+- [last_post stage 4] banner: The last address is read
+
+## Hints
+- move: Your paws know these boggy paths better than the mud does. Keep to the reed tracks.
+- jump: Hop the black pools; the marsh doesn't forgive a wet fox twice.
+- attack: Swing the Courier's Staff in a wide arc. Ghosts recoil from honest wood.
+- interact: Press near a grave-post to leave a letter and watch its candle wake.
+- dash: A quick dash slips you past lurkers and wisps. Use it before the mud grabs your boots.
+- swim: The Reed Cloak lets you wade deep water. Hold your satchel high and keep moving.
+- light: The Grave Lantern pushes back the mere's darkness. Carry it across the causeway.
+
+## Endings
+Win: The last satchel is empty and the mere is quiet. At her window, Hollis finally breathes out, and the lamp burns steady.
+Lose: The mud closes over the satchel and the lanterns gutter out. Somewhere a letter waits, unread, for another courier.
+
+## What the comprehension tester saw
+Title screen: "The Last Post" - One fox, one satchel, and letters for those the marsh never gave back.
+
+Opening lines:
+- The post office lamp is lit, and the satchel is heavy with letters for the dead.
+- Old Hollis asked you to empty it. Deliver all three before the marsh swallows the last light.
+- Wade the fen, wake the grave-lanterns, and carry each word home.
+
+Quest log: "The Last Post"
+- step 1: Speak with Hollis at the post office
+- step 2: Deliver Maud's letter to her reed grave
+
+Your first conversation (with Hollis):
+Hollis: There you are, little runner. One satchel left. Three letters. Every one of them for the dead.
+You: The dead don't read, Hollis.
+Hollis: They listen. Take the chest by the door. Maud first, out in the fen. Dash if anything grabs you.
+Hollis: *clears throat* The third letter. Read the address when you get there. Not before.

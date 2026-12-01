@@ -1,0 +1,145 @@
+Prompt: a dungeon crawler where you are a goblin accountant auditing a dragon's hoard
+Verified: no (failed verification; text shown anyway)
+Comprehension first: FAIL; answered goal="Find 4 Forged Coins and open the Galleries to balance the books", first step="Take the audit contract", where="unknown", confusing="Old Ledra says four forged coins open the Galleries, but it is unclear where the audit contract is taken or where the forged coins are hidden, and the quest log does not name a location."
+Text issues: 13 before, 13 after
+
+# Dragon Ledger
+Tagline: Every coin counted. Every guardian billed. One very cross dragon.
+Synopsis: Pennick Quillgrit, a nitpicking goblin auditor, is sent to balance a dragon's books. Smash pots, toss coins and hunt the forged coins hidden in the hoard. Each fake you expose opens a deeper vault and proves who skimmed the gold.
+Goal: (none)
+
+## Intro
+- Ledra hands you the dragon's audit contract and a grudge.
+- The hoard is short, and somebody has been forging the coins.
+- Find the forgeries, open the vaults, and make the books balance in fire.
+
+## Quests
+* Balance the Books (main) (starts by itself): Find the forged coins, expose the skimmer and face the dragon.
+    1. Take the audit contract    [talk old_ledra]
+    2. Find 4 Forged Coins    [collect forged_coin x4]
+    3. Enter the Glittering Galleries    [reach glittering_galleries]
+    4. Defeat Steward Brassjaw    [defeat brassjaw]
+    5. Break the dragon's scales    [defeat vessaline]
+
+## Regions
+* Banner: Coin Cellars: The Coin Cellars. Dusty, damp, and suspiciously shiny.
+    sign: Audits taken here. Dragon's hoard: one hundred percent unbalanced. Bring your spike.
+* Banner: Glittering Galleries. Not everything shiny is honest.
+
+## Conversations
+### Old Ledra (mentor, Coin Cellars)
+  entry [quest balance_books done] -> l_done
+  entry [flag met_ledra is] -> l_repeat
+  entry [default] -> l_first
+  l_first: Old Ledra: Ah. My best pupil. Sit. The dragon's hoard is short by a sum that will not settle, and she wants an auditor. You.
+  l_two: Old Ledra: Forged coins are hiding among the honest gold. Find them. Four open the Galleries. Fennig sells gear, but count your change.
+  l_three: Pennick Quillgrit: Any sum I should know about before I go?
+  l_four: Old Ledra: *sighs* None. None at all. Go, and bring back every fake you find. Every single one. Purely for the books.
+      {advance_quest balance_books}
+  l_repeat: Old Ledra: Columns first, courage second, my best pupil. Bring forged coins. If one happens to be, ah, old-looking, I might inspect it personally.
+  l_done: Old Ledra: Balanced. Every column. My best pupil. And my pension... never mind that. The sum is fine. Entirely fine.
+### Fennig (shopkeeper, Coin Cellars) sells: Ink Tonic 15, Armor Plating 60, Sharpened Spike 70, Gold Tooth Charm 45
+  entry [flag met_fennig is] -> f_repeat
+  entry [default] -> f_first
+  f_first: Fennig: Boss! Chief! Fennig's the name, bargains the game! Tonics, plating, spikes so keen. Best prices this side of the seam!
+  f_two: Pennick Quillgrit: Your coins feel light. Where do they come from?
+  f_three: Fennig: Me? Never! Ask the Steward. Up in the Galleries. Fancy purse, loud jaw. Not that I said. Anything else? Shopping?
+  f_repeat: Fennig: Back again, chief! Tonic for your tum, plating for your plums! Spend gold, ask no more about the fakes. Deal?
+### Steward Brassjaw (rival, Glittering Galleries)
+  entry [flag chose_bribe is] -> b_after
+  entry [flag chose_expose is] -> b_after_x
+  entry [default] -> b_first
+  b_first: Steward Brassjaw: Little clerk! What a splendid surprise, how very unwise of the dragon to send one so small into such a large and complicated vault.
+  b_two: Steward Brassjaw: Let us be sensible. Fifty gold, a keener spike, and your quill stays dry. Or... otherwise.
+  b_choice: Pennick Quillgrit: Your move, Steward. My books are open.
+      > "Take the bribe: 50 gold and a keener spike." {set_flag chose_bribe, give_item gold_coin, grant_upgrade damage_up}
+      > "Refuse. Expose him." {set_flag chose_expose, give_item stewards_ledger, grant_upgrade armor_up}
+  b_bribed: Steward Brassjaw: Pleasure, little clerk. Keep your eyes on the ceiling and your pockets heavy. Now, shall we pretend this never happened?
+  b_exposed: Steward Brassjaw: You... you would... Guards! Ledgers! Anything! Then you leave me no choice.
+  b_after: Steward Brassjaw: We have an understanding, little clerk. Do not make me regret my generosity.
+  b_after_x: Steward Brassjaw: Little... clerk. It was a loan. A creative loan.
+### Vessaline (mystery, Coin Cellars)
+  entry [flag chose_expose is] -> v_exposed
+  entry [default] -> v_first
+  v_first: Vessaline: Accountant. My hoard is short, and someone will burn for it. Tell me: is it you?
+  v_two: Vessaline: *whisper* Bring proof. Spare me excuses. Then we shall see whose sums tip true.
+  v_exposed: Vessaline: Accountant. You carry the Steward's own ledger. Hm. Perhaps you are not the thief. Prove it on my scales anyway.
+
+## Items
+- Gold Coin (currency): Honest currency. Spend it at Fennig's stall on armor, damage or a tonic.
+- Forged Coin (collectible): Evidence of skimming. Count enough of them and the vault doors will open.
+- Cellar Key (key): Heavy iron teeth and a tag reading STRONGROOM. Opens the Coin Cellars.
+- Gallery Key (key): Gilded and suspiciously light. It opens the stair to the Hoard Heart.
+- Brass Abacus (ability): Clacks with every blow. Lets you shield-block and bounce coins back at the thrower.
+- Lodestone Purse (ability): A purse that sings to metal. Drags loose coins toward you with a magnetic pull.
+- Steward's Ledger (quest): Columns of numbers that do not add up. Proof of who has been skimming the hoard.
+- Ink Tonic (heal): Bitter, blue and bracing. Restores your health after a bad audit.
+- Tax Bomb (weapon): (no description)
+- Armor Plating (upgrade): (no description)
+- Sharpened Spike (upgrade): (no description)
+- Gold Tooth Charm (upgrade): (no description)
+- Vault Pouch (upgrade): (no description)
+
+## Upgrades
+- Padded Waistcoat: Take less damage from every hit.
+- Keen Spike: Your strikes and tosses hit harder.
+- Lucky Tooth: Guardians and pots drop better loot.
+- Thicker Ledger: More health to survive the audit.
+
+## Bosses
+* Brassjaw, Steward of Skimmed Sums
+    intro: Auditor? In MY gallery? Every sum here balances. Mostly. Shut up.
+    phase 1 (aimed_burst, summon, sweep_melee): Receipts, darling. Piles of them!
+    phase 2 (fan, dash_combo, enrage): You cannot prove a thing!
+    defeat: Fine! I skimmed it! Take the ledger and spare my desk!
+* Vessaline, Keeper of the Uncounted
+    intro: My hoard is short, little auditor. Someone will burn for it.
+    phase 1 (sweep_melee, fan, ring): Let us begin the audit. In fire.
+    phase 2 (ring, summon, aimed_burst): My scales are sound! Prove otherwise!
+    phase 3 (slam, bomb_lob, laser_sweep, enrage): Everything balances in ash!
+    defeat: The scales tip true. Hm. Perhaps I miscounted. Do not tell anyone.
+
+## Toasts, banners and hints from rules and quests
+- [rule enter_region coin_cellars] banner: The Coin Cellars
+- [rule enter_region coin_cellars] hint: Smash pots to find Forged Coins. Evidence opens deeper vaults.
+- [rule enter_region glittering_galleries] banner: The Glittering Galleries
+- [rule enter_region glittering_galleries] toast: Never trust a purse that smiles back.
+- [rule item_collected forged_coin] toast: Evidence logged. The books look worse already.
+- [rule flag_set chose_bribe] toast: Fifty gold, and a sharper spike. Your conscience is lighter too, somehow.
+- [rule flag_set chose_expose] toast: Brassjaw exposed. The ledger is yours, and the truth is armour enough.
+- [balance_books stage 1] hint: Smash pots in the cellars to find forged coins.
+- [balance_books stage 2] toast: Four forgeries. The Galleries will open to you.
+- [balance_books stage 4] toast: The ledger proves it. Brassjaw skimmed.
+- [balance_books rewards] banner: The books balance.
+
+## Hints
+- move: Your boots are sensible and your temper is not. Walk with purpose, auditor.
+- jump: Hop the loose coin stacks. Gravity is an accountant too, and it always collects.
+- attack: The Audit Spike is for things that owe you money. Thrust hard and keep your guard up.
+- dash: A quick dash keeps your ledger clean when the mites come nibbling.
+- interact: Press to inspect the pot, the lock or the suspicious coin. Every ledger needs a closer look.
+- coin_toss: Flick a Gold Coin at distant pests. Kobold Tellers hate being out-counted.
+- light: Raise your lantern. Forgeries hide best where the candle does not reach.
+- shield_block: The Brass Abacus bounces coins straight back at whoever threw them. Bookkeeping at its finest.
+
+## Endings
+Win: The scales tip true and the hoard is counted to the last coin. Vessaline grumbles, Tallytown cheers, and Pennick pockets a fair fee.
+Lose: The dragon's books still do not balance and neither do you. Ledra will be disappointed. Try the audit again, auditor.
+
+## What the comprehension tester saw
+Title screen: "Dragon Ledger" - Every coin counted. Every guardian billed. One very cross dragon.
+
+Opening lines:
+- Ledra hands you the dragon's audit contract and a grudge.
+- The hoard is short, and somebody has been forging the coins.
+- Find the forgeries, open the vaults, and make the books balance in fire.
+
+Quest log: "Balance the Books"
+- step 1: Take the audit contract
+- step 2: Find 4 Forged Coins
+
+Your first conversation (with Old Ledra):
+Old Ledra: Ah. My best pupil. Sit. The dragon's hoard is short by a sum that will not settle, and she wants an auditor. You.
+Old Ledra: Forged coins are hiding among the honest gold. Find them. Four open the Galleries. Fennig sells gear, but count your change.
+You: Any sum I should know about before I go?
+Old Ledra: *sighs* None. None at all. Go, and bring back every fake you find. Every single one. Purely for the books.

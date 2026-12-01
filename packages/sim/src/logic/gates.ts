@@ -2,6 +2,7 @@
 import type { Entity } from "../entity";
 import { Team } from "../entity";
 import type { Game } from "../game";
+import { lockedText } from "../guide/hints";
 
 export interface GateSpec {
   kind: string;
@@ -57,21 +58,7 @@ export function gateConsume(g: Game, gate: GateSpec | undefined | null): void {
   if (gate) GATE_IMPLS[gate.kind]?.consume?.(g, gate);
 }
 
-/** Short player-facing reason a gate is shut. */
-export function gateNeed(g: Game, gate: GateSpec): string {
-  const name = (id: string) => g.spec.items.find((i) => i.id === id)?.name ?? id.replace(/_/g, " ");
-  switch (gate.kind) {
-    case "key":
-      return `Needs ${name(gate.ref)}.`;
-    case "items":
-      return `Needs ${gate.n} ${name(gate.ref)}.`;
-    case "ability":
-      return "You need a new ability to pass.";
-    case "boss":
-      return "Sealed by a powerful presence.";
-    case "clear":
-      return "Defeat the enemies nearby.";
-    default:
-      return "It won't open yet.";
-  }
+/** Short player-facing reason a gate is shut: "This door needs the Beacon Key." */
+export function gateNeed(g: Game, gate: GateSpec, subject = "This way"): string {
+  return lockedText(g, gate, subject);
 }

@@ -1,0 +1,1999 @@
+{
+ "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+ "images": false,
+ "env": {
+  "PIPELINE_TEXT_PASS": "measure"
+ },
+ "startedAt": "2026-12-01T09:32:44.364Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small boat crosses a fog-bound archipelago, visiting islands to reach a distant lighthouse before the light goes out.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "top_down_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "Will your rowing trip meet any trouble on the water, or is it all about finding the way?",
+    "options": [
+     {
+      "id": "none",
+      "label": "Just finding the way",
+      "hint": "No fights; fog, currents and puzzles are the challenge."
+     },
+     {
+      "id": "close",
+      "label": "Fend off sea creatures",
+      "hint": "Strike back at creatures that wander too close to the boat."
+     },
+     {
+      "id": "ranged",
+      "label": "Fire flares at foes",
+      "hint": "Use flares to drive off shapes lurking in the mist."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "progression",
+    "text": "How should your boat grow more capable as you travel?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "Find new boat gear",
+      "hint": "Oars, sails or lanterns unlock new waters and paths."
+     },
+     {
+      "id": "collection",
+      "label": "Gather lost lanterns",
+      "hint": "Hidden lanterns on islands open the way to the light."
+     },
+     {
+      "id": "story",
+      "label": "Help islanders along",
+      "hint": "Good deeds earn passage from the people you meet."
+     }
+    ],
+    "default": "abilities"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7498,
+   "tokensOut": 775,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "close",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:298:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:213:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:210:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Last Lamp",
+   "tagline": "Row through the fog, wake the dark islands, and light the last lighthouse.",
+   "synopsis": "A stubborn ferryman's daughter rows a patched skiff into a fog-drowned sea to rekindle the lighthouse everyone gave up on. Each lantern buoy she lights peels back the darkness and reveals what hides beneath it.",
+   "seed": 143776,
+   "view": "top",
+   "render": "2d",
+   "tone": "Mysterious and hushed, misty and lonely, with a hopeful pull toward a distant",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Row between islands, swat sea creatures off your boat with an oar, and light lantern buoys that push the fog back. Each boat part you find opens new water.",
+   "fantasy": "You are a young rower braving a fog-drowned sea to rekindle the lighthouse everyone gave up on.",
+   "twist": "The fog is real darkness: every lantern buoy you light peels it back and shows hidden routes and hiding creatures.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "The player rows open water by earning swim from the Mended Oars.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_ambusher",
+     "text": "Sea creatures hide in the fog shallows and lunge at the boat.",
+     "check": "uses_archetype",
+     "ref": "ambusher",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "The Oar is a close-up swinging weapon for fending off creatures.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Storm Lantern grants light to cross the black fog bank.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_tollmaw",
+     "text": "The Murk, Mother of the Fog, fights in three phases atop the lighthouse.",
+     "check": "boss_min_phases",
+     "ref": "tollmaw",
+     "n": 3
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The journey spans a village, foggy islands, a drowned chapel and the lighthouse.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Nell chooses to read or keep sealed Ilse's letter, changing the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "melancholy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nell",
+   "look": {
+    "tags": "small girl in yellow oilskin coat and knit cap, rowing a patched wooden skiff, holding a long oar"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "oar",
+   "secondary": "",
+   "special": "",
+   "items": [
+    {
+     "item": "ilses_letter",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "oar",
+    "name": "Oar",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long weathered wooden oar with a pale flat blade, salt-stained"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "boathook",
+    "name": "Boathook",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long ash pole with a curved iron hook, rope-wrapped grip"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "fog_eel",
+    "name": "Fog Eel",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "slick grey eel with pale glowing eyes, ragged fins, lunging from dark water"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gullwraith",
+    "name": "Gullwraith",
+    "archetype": "flyer",
+    "look": {
+     "tags": "translucent pale gull spirit, tattered wings, hollow blue eyes, mist trail"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.35
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shell_crab",
+    "name": "Shell Crab",
+    "archetype": "shielded",
+    "look": {
+     "tags": "big crab with barnacled grey shell, mossy claws, small red eyes"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bell_jelly",
+    "name": "Bell Jelly",
+    "archetype": "splitter",
+    "look": {
+     "tags": "glowing teal bell-shaped jellyfish, trailing tendrils, soft inner light"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "electric",
+    "flying": false,
+    "minion": "fog_eel",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.4
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "kelp_lobber",
+    "name": "Kelp Lobber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "hunched heap of dark green kelp and rope, two glowing eyes, dripping clumps"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "kelp_bun",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "tidewarden",
+    "name": "Tidewarden",
+    "archetype": "brute",
+    "look": {
+     "tags": "hulking drowned sailor, barnacle-crusted coat, seaweed beard, huge rusted anchor"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 1
+     },
+     {
+      "item": "pearl_heart",
+      "chance": 1
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "tollmaw",
+    "name": "Tollmaw",
+    "title": "Bell of the Drowned",
+    "look": {
+     "tags": "huge cracked bronze chapel bell, green verdigris, fog seeping from cracks, glowing eyes",
+     "scale": 1.6
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "bell_jelly"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Toll, toll. Turn back, little rower."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "bell_jelly"
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Light the pylons? The dark is all I know."
+     }
+    ],
+    "intro": "The bell tolls once. Fog pours from its cracked lip.",
+    "defeat": "The bell cracks and falls silent. The fog sighs away.",
+    "drops": [
+     {
+      "item": "pearl_heart",
+      "chance": 1
+     },
+     {
+      "item": "sea_glass",
+      "chance": 0.8
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "ilse",
+    "name": "Ilse",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly woman in grey shawl, white braid, net needle in hand, warm lantern at her side"
+    },
+    "bible": {
+     "personality": "Gentle and sharp-tongued, hides an old guilt about her brother's dead lamp.",
+     "voice": "Soft, dry, short sentences with a pause before the hard truths. Calls the player 'little gull'.",
+     "wants": "To get her letter to the keeper before she runs out of years, without saying what it holds."
+    },
+    "dialogue": "ilse_talk",
+    "shop": [],
+    "region": "drowned_chapel",
+    "at": ""
+   },
+   {
+    "id": "pell",
+    "name": "Pell",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round cheerful man in patched coat hung with pots and rope, stall with striped awning"
+    },
+    "bible": {
+     "personality": "Chatty patch-trader who mends anything and secretly dreads open water.",
+     "voice": "Quick, bubbly, full of trade-talk and nervous jokes. Calls the player 'captain'.",
+     "wants": "To keep selling to brave sailors so he never has to leave the dock himself."
+    },
+    "dialogue": "pell_talk",
+    "shop": [
+     {
+      "item": "kelp_bun",
+      "price": 3
+     },
+     {
+      "item": "pearl_heart",
+      "price": 12
+     }
+    ],
+    "region": "drowned_chapel",
+    "at": ""
+   },
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "quest giver",
+    "look": {
+     "tags": "thin fisher boy in oversized wool jumper, bare feet, shivering on a mossy rock with a torn sail"
+    },
+    "bible": {
+     "personality": "Scared but stubborn, sure he saw lantern eyes in the fog.",
+     "voice": "Whispery, breathless, trails off mid-thought. Calls the player 'rower'.",
+     "wants": "To be rescued and to see the fog-shape that watched him banished."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "drowned_chapel",
+    "at": ""
+   },
+   {
+    "id": "keeper_aldo",
+    "name": "Keeper Aldo",
+    "role": "mystery",
+    "look": {
+     "tags": "pale translucent old man in keeper's coat, drifting glow like lamp light, hollow kind eyes"
+    },
+    "bible": {
+     "personality": "Weary, patient and sorrowful, waiting for forgiveness.",
+     "voice": "Slow and echoing, speaks in half-remembered lamp-room phrases. Calls the player 'child of the tide'.",
+     "wants": "To hear his sister's words and rest at last."
+    },
+    "dialogue": "aldo_talk",
+    "shop": [],
+    "region": "drowned_chapel",
+    "at": ""
+   }
+  ],
+  "items": [
+   {
+    "id": "mended_oars",
+    "name": "Mended Oars",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of freshly mended wooden oars with brass fittings"
+    },
+    "desc": "Ilse's patched oars. They let the skiff row open water and swim beyond the shallows.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "patched_sail",
+    "name": "Patched Sail",
+    "kind": "ability",
+    "look": {
+     "tags": "folded patchwork canvas sail in cream and blue scraps"
+    },
+    "desc": "Pell's stitched canvas. It catches the wind and beats the fast current to the chapel.",
+    "ref": "sprint",
+    "n": 0
+   },
+   {
+    "id": "storm_lantern",
+    "name": "Storm Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "battered brass lantern with a warm gold flame behind glass"
+    },
+    "desc": "A brass lamp that burns through the black fog bank and shows what the dark was hiding.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "chapel_key",
+    "name": "Chapel Key",
+    "kind": "key",
+    "look": {
+     "tags": "green-crusted iron key shaped like a small bell"
+    },
+    "desc": "Cold iron worn smooth by hands. It opens the drowned chapel's bell door.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sea_glass",
+    "name": "Sea Glass",
+    "kind": "currency",
+    "look": {
+     "tags": "small frosted teal glass shard, smooth and glinting"
+    },
+    "desc": "Green and frosted shards worth buns and gear at Pell's stall.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "kelp_bun",
+    "name": "Kelp Bun",
+    "kind": "heal",
+    "look": {
+     "tags": "round green-flecked steamed bun in paper"
+    },
+    "desc": "A warm, salty bun wrapped in leaf. Restores a heart when the sea has been unkind.",
+    "ref": "",
+    "n": 35
+   },
+   {
+    "id": "ilses_letter",
+    "name": "Ilse's Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "sealed cream envelope with faded blue wax and shaky handwriting"
+    },
+    "desc": "Ilse's last words to the keeper, sealed in wax. Reading it may stir a long silence.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pearl_heart",
+    "name": "Pearl Heart",
+    "kind": "upgrade",
+    "look": {
+     "tags": "heart-shaped pearl glowing pink-white on a thin chain"
+    },
+    "desc": "A pearl that hums softly against your chest. Adds maximum health for the long rows ahead.",
+    "ref": "hearty_pearl",
+    "n": 0
+   },
+   {
+    "id": "boathook",
+    "name": "Boathook",
+    "kind": "weapon",
+    "look": {
+     "tags": "long wooden pole with a curved iron hook tip"
+    },
+    "desc": "",
+    "ref": "boathook",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hearty_pearl",
+    "name": "Pearl Heart",
+    "desc": "A pearl of warmth. More health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "ilse_letter_pickup",
+    "type": "pickup",
+    "name": "Ilse's Letter",
+    "look": {
+     "tags": "folded cream letter sealed with blue wax, tied with fishing twine"
+    },
+    "region": "drowned_chapel",
+    "at": "",
+    "item": "ilses_letter",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "oars_chest",
+    "type": "chest",
+    "name": "Mended Oars Chest",
+    "look": {
+     "tags": "small driftwood chest with brass bands, smelling of tar, holding two mended oars"
+    },
+    "region": "drowned_chapel",
+    "at": "",
+    "item": "mended_oars",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "first_buoy_torch",
+    "type": "torch",
+    "name": "First Buoy",
+    "look": {
+     "tags": "red-painted round buoy with an unlit glass lantern on top, rusty chain"
+    },
+    "region": "drowned_chapel",
+    "at": "",
+    "item": "",
+    "flag": "first_buoy_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shallows_hidden_chest",
+    "type": "chest",
+    "name": "Mast Chest",
+    "look": {
+     "tags": "barnacled sea chest wedged against a broken mast, green with algae"
+    },
+    "region": "drowned_chapel",
+    "at": "",
+    "item": "pearl_heart",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "sail_chest",
+    "type": "chest",
+    "name": "Patched Sail Chest",
+    "look": {
+     "tags": "waterlogged canvas bundle tied with rope on a rock ledge, patched sailcloth"
+    },
+    "region": "drowned_chapel",
+    "at": "",
+    "item": "patched_sail",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chapel_key_chest",
+    "type": "chest",
+    "name": "Bell Key Chest",
+    "look": {
+     "tags": "mossy stone coffer with a bell carved on the lid, glinting green"
+    },
+    "region": "drowned_chapel",
+    "at": "flooded_nave",
+    "item": "chapel_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Storm Lantern Chest",
+    "look": {
+     "tags": "iron-bound chest glowing gold at the seams, holding a brass storm lantern"
+    },
+    "region": "drowned_chapel",
+    "at": "flooded_nave",
+    "item": "storm_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bell_door",
+    "type": "door",
+    "name": "Bell Door",
+    "look": {
+     "tags": "heavy oak door with a cast bronze bell relief, green verdigris, iron studs"
+    },
+    "region": "drowned_chapel",
+    "at": "bell_pit",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lamp_altar",
+    "type": "altar",
+    "name": "Lamp",
+    "look": {
+     "tags": "great dead lamp of cracked glass and black brass, wreathed in grey fog"
+    },
+    "region": "drowned_chapel",
+    "at": "",
+    "item": "",
+    "flag": "lamp_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "drowned_chapel",
+    "name": "Drowned Chapel",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "L",
+    "difficulty": 6,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "keeper_aldo"
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "shop",
+      "ref": "pell"
+     },
+     {
+      "beat": "npc",
+      "ref": "ilse"
+     },
+     {
+      "beat": "landmark",
+      "ref": "flooded_nave"
+     },
+     {
+      "beat": "treasure",
+      "ref": "storm_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "chapel_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "bell_door"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_pit"
+     },
+     {
+      "beat": "boss",
+      "ref": "tollmaw"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "shell_crab",
+      "weight": 3
+     },
+     {
+      "enemy": "bell_jelly",
+      "weight": 3
+     },
+     {
+      "enemy": "fog_eel",
+      "weight": 1.5
+     },
+     {
+      "enemy": "gullwraith",
+      "weight": 1
+     },
+     {
+      "enemy": "kelp_lobber",
+      "weight": 1
+     },
+     {
+      "enemy": "tidewarden",
+      "weight": 1
+     }
+    ],
+    "boss": "tollmaw",
+    "landmarks": [
+     {
+      "id": "flooded_nave",
+      "name": "Flooded Nave",
+      "tags": "half-sunken chapel hall, knee-deep black water, broken pews, pale candles"
+     },
+     {
+      "id": "bell_pit",
+      "name": "Bell Pit",
+      "tags": "round stone pit under a cracked bronze bell, green fog curling, chains"
+     }
+    ],
+    "connections": [],
+    "intro": "Drowned Chapel: The chapel sleeps beneath the tide."
+   }
+  ],
+  "start": "drowned_chapel",
+  "quests": [
+   {
+    "id": "last_lamp",
+    "title": "The Last Lamp",
+    "desc": "Row through the fog and relight the last lighthouse.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Take Ilse's letter at the cottage",
+      "objective": {
+       "type": "talk",
+       "ref": "ilse",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the First Buoy in the shallows",
+      "objective": {
+       "type": "activate",
+       "ref": "first_buoy_torch",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "reveal",
+        "ref": "shallows_hidden_chest",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "reveal",
+        "ref": "sail_chest",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Tidewarden",
+      "objective": {
+       "type": "defeat",
+       "ref": "tidewarden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Bell Pit in the chapel",
+      "objective": {
+       "type": "reach",
+       "ref": "bell_pit",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Tollmaw in the Drowned Chapel",
+      "objective": {
+       "type": "defeat",
+       "ref": "tollmaw",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the last lamp",
+      "objective": {
+       "type": "activate",
+       "ref": "lamp_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The lamp burns, and the sea remembers the way home."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "ilse_talk",
+    "starts": [
+     {
+      "node": "ilse_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_lamp",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ilse_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_ilse",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "ilse_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "ilse_first",
+      "who": "ilse",
+      "text": "There you are, little gull. The tide's turned. Fog sits where the light used to be.",
+      "emote": "neutral",
+      "next": "ilse_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_ilse",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ilse_two",
+      "who": "ilse",
+      "text": "Take this letter. It is for the keeper. Do not read it. ... Well. That is your own business.",
+      "emote": "worried",
+      "next": "ilse_three",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "ilses_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ilse_three",
+      "who": "player",
+      "text": "Pell can help with the oars. I'll bring the light back, Gran.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "last_lamp",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ilse_repeat",
+      "who": "ilse",
+      "text": "Mind the fog, little gull. It listens. And it remembers who left it be.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ilse_after",
+      "who": "ilse",
+      "text": "I saw the lamp from the window. ... Thank you, little gull. Come, sit. Tell me everything.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pell_talk",
+    "starts": [
+     {
+      "node": "pell_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pell_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pell_first",
+      "who": "pell",
+      "text": "Captain! Patches, pearls, buns, I mend anything. Boats, nets, nerves. Not mine, mind. Ha.",
+      "emote": "happy",
+      "next": "pell_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pell_two",
+      "who": "pell",
+      "text": "Sea glass buys kelp buns and a pearl heart. Out there? Open water? Wouldn't catch me. Busy here. Very busy.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pell_repeat",
+      "who": "pell",
+      "text": "Back already, captain? Bring glass and I'll bring buns. Tell me the sea's not too big. Lie if you must.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "wren_done",
+      "if": []
+     },
+     {
+      "node": "wren_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_wren",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "wren_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wren_first",
+      "who": "wren",
+      "text": "Rower? You're real? I saw eyes in the fog. Lantern eyes. Watching, and then... gone.",
+      "emote": "worried",
+      "next": "wren_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_wren",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "wren_two",
+      "who": "wren",
+      "text": "My boat sank. Sea glass could buy me a ride home. Pell takes it, he'd... would you...",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_repeat",
+      "who": "wren",
+      "text": "Sea glass, rower. A few pieces. They glint... in the fog... that's how I know it's not the eyes.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_done",
+      "who": "wren",
+      "text": "Thank you, rower. The eyes... I hope you find them first. Then they won't find me.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "aldo_talk",
+    "starts": [
+     {
+      "node": "aldo_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "letter_resolved",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "aldo_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "aldo_first",
+      "who": "keeper_aldo",
+      "text": "Child of the tide... the lamp wants oil. The stair is long. Have you brought... a word?",
+      "emote": "sad",
+      "next": "aldo_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "aldo_choice",
+      "who": "player",
+      "text": "I carry Ilse's letter. What do I do with it?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Read it aloud to him.",
+        "next": "aldo_read",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "ilses_letter",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_read_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "letter_resolved",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "take_item",
+          "ref": "ilses_letter",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it sealed. Not mine to share.",
+        "next": "aldo_seal",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_sealed",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "letter_resolved",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "aldo_read",
+      "who": "keeper_aldo",
+      "text": "Sister... you kept the window lit. I let it die. Forgiven, forgiven... the stair is short now. Go, child.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "heal",
+        "ref": "",
+        "n": 100,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "aldo_seal",
+      "who": "keeper_aldo",
+      "text": "Sealed... then I wait. The lamp will burn, still. Go, child of the tide. Light it.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "aldo_after",
+      "who": "keeper_aldo",
+      "text": "The light is near, child of the tide. Do not let it gutter.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "first_buoy_lit_peel_fog",
+    "on": "interact",
+    "ref": "first_buoy_torch",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "reveal",
+      "ref": "shallows_hidden_chest",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "fog_eel",
+      "n": 2,
+      "at": "first_buoy_torch",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The fog pulls back"
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enter_chapel_banner",
+    "on": "enter_region",
+    "ref": "drowned_chapel",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Drowned Chapel"
+     },
+     {
+      "do": "set_music",
+      "ref": "eerie",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "letter_read_freed",
+    "on": "flag_set",
+    "ref": "chose_read_letter",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Aldo's whisper settles. He is free."
+     },
+     {
+      "do": "set_music",
+      "ref": "serene",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "sea_glass",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_lamp",
+   "n": 0,
+   "text": "The lamp swings awake and its beam sweeps the fog clean. Far off, a small figure on the shore lifts a lantern in answer."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The fog closes over the skiff and the sea goes quiet. Somewhere, a light still waits to be lit."
+  },
+  "text": {
+   "goal": "",
+   "intro": [
+    "Your grandmother still watches the sea for a light that went out years ago.",
+    "Ilse gives you a letter for the keeper and a mended oar. Row out, light the buoys, and find the last lamp.",
+    "The fog hides more than rocks. Light the way and it shows you what waits."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Pull steady strokes across the swell. Heavy water slows the skiff, so keep the bow pointed true."
+    },
+    {
+     "about": "attack",
+     "text": "Swing the oar in a wide arc to knock sea creatures off your boat before they latch on."
+    },
+    {
+     "about": "interact",
+     "text": "Touch a buoy to light its lantern. Where the lamp burns, the fog pulls back and secrets surface."
+    },
+    {
+     "about": "dash",
+     "text": "A quick burst of rowing shoves the boat clear of lunges and bad water. Use it before the wave hits."
+    },
+    {
+     "about": "mended_oars",
+     "text": "With the oars mended, the skiff can row open water and cross the deep sea between islands."
+    },
+    {
+     "about": "patched_sail",
+     "text": "The patched sail catches the wind and lets you sprint against the fast current toward the chapel."
+    },
+    {
+     "about": "storm_lantern",
+     "text": "The storm lantern cuts through the black fog bank and lights rooms that have never seen day."
+    },
+    {
+     "about": "boathook",
+     "text": "Thrust the boathook forward to crack a shell from behind, where its armour is weakest."
+    }
+   ]
+  }
+ },
+ "notes": [
+  "comprehension: first FAIL (goal no, first step ok, place ok)",
+  "text checks: 15 problems before (measure only)"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[1].title",
+   "text.no_verb quests[2].title",
+   "text.quest_giver_vague dialogues[0]",
+   "text.filler_line dialogues[0].nodes[1].text",
+   "text.filler_line dialogues[0].nodes[4].text",
+   "text.quest_giver_vague dialogues[2]",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[1].text",
+   "text.filler_line dialogues[2].nodes[2].text",
+   "text.filler_line dialogues[2].nodes[3].text",
+   "text.filler_line dialogues[3].nodes[0].text",
+   "text.filler_line dialogues[3].nodes[2].text",
+   "text.filler_line dialogues[3].nodes[3].text"
+  ],
+  "issuesAfter": [
+   "text.goal_missing text.goal",
+   "text.no_verb quests[0].title",
+   "text.no_verb quests[1].title",
+   "text.no_verb quests[2].title",
+   "text.quest_giver_vague dialogues[0]",
+   "text.filler_line dialogues[0].nodes[1].text",
+   "text.filler_line dialogues[0].nodes[4].text",
+   "text.quest_giver_vague dialogues[2]",
+   "text.filler_line dialogues[2].nodes[0].text",
+   "text.filler_line dialogues[2].nodes[1].text",
+   "text.filler_line dialogues[2].nodes[2].text",
+   "text.filler_line dialogues[2].nodes[3].text",
+   "text.filler_line dialogues[3].nodes[0].text",
+   "text.filler_line dialogues[3].nodes[2].text",
+   "text.filler_line dialogues[3].nodes[3].text"
+  ],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": false,
+    "goal": false,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Row through the fog, wake the dark islands, and light the last lighthouse.",
+     "firstStep": "Take Ilse's letter at the cottage",
+     "where": "the cottage",
+     "confusing": "Ilse calls you 'little gull' and you call her 'Gran', and the letter is for 'the keeper' with no keeper named; also 'Pell' is mentioned to help with the oars but never appears on screen."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 96.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.8,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 7498,
+   "tokensOut": 775,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 44.8,
+   "stop": "end_turn",
+   "tokensIn": 15676,
+   "tokensOut": 4220,
+   "cachedIn": 12147,
+   "cacheWrite": 3126,
+   "images": 0,
+   "usd": 0.1041
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 15452,
+   "tokensOut": 490,
+   "cachedIn": 9476,
+   "cacheWrite": 3126,
+   "images": 0,
+   "usd": 0.0387
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 7238,
+   "tokensOut": 1223,
+   "cachedIn": 3897,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.2,
+   "stop": "end_turn",
+   "tokensIn": 8371,
+   "tokensOut": 1298,
+   "cachedIn": 5023,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0202
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.2,
+   "stop": "end_turn",
+   "tokensIn": 18837,
+   "tokensOut": 1489,
+   "cachedIn": 12033,
+   "cacheWrite": 3126,
+   "images": 0,
+   "usd": 0.0313
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 18095,
+   "tokensOut": 1943,
+   "cachedIn": 11254,
+   "cacheWrite": 3126,
+   "images": 0,
+   "usd": 0.0358
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.9,
+   "stop": "end_turn",
+   "tokensIn": 17800,
+   "tokensOut": 1491,
+   "cachedIn": 10986,
+   "cacheWrite": 3126,
+   "images": 0,
+   "usd": 0.0312
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 19226,
+   "tokensOut": 2384,
+   "cachedIn": 12399,
+   "cacheWrite": 3126,
+   "images": 0,
+   "usd": 0.0403
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 11665,
+   "tokensOut": 1123,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0017
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 16755,
+   "tokensOut": 776,
+   "cachedIn": 10832,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0207
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.4,
+   "stop": "end_turn",
+   "tokensIn": 11026,
+   "tokensOut": 2316,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0353
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 802,
+   "tokensOut": 141,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 16981,
+   "tokensOut": 1037,
+   "cachedIn": 9814,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0257
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.3,
+   "stop": "end_turn",
+   "tokensIn": 18035,
+   "tokensOut": 983,
+   "cachedIn": 9724,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0274
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 27203,
+   "tokensOut": 3262,
+   "cachedIn": 11962,
+   "cacheWrite": 0,
+   "usd": 0.0034,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 31128,
+   "tokensOut": 4710,
+   "cachedIn": 21623,
+   "cacheWrite": 6252,
+   "usd": 0.1428,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 145126,
+   "tokensOut": 13717,
+   "cachedIn": 87306,
+   "cacheWrite": 12504,
+   "usd": 0.2679,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: fail",
+  "verification: failed after last resort (playtest.timeout, inject.quest_stage)"
+ ],
+ "usd": 0.4139,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3979,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3979,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 48829,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 48830,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 54074,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 62946,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 62946,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 62946,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 78387,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 78387,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 79803,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 80016,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 81496,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 82430,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 83562,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 84585,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 85651,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 93897,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}

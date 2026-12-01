@@ -14,7 +14,7 @@ import { checkDialogue, fixDialogue } from "./dialogue";
 import { checkFairness, fixBossPhases } from "./fairness";
 import { checkQuests } from "./quests";
 import { checkRules } from "./rules";
-import { checkTextRules } from "./text";
+import { checkPlainTextRules, checkTextRules } from "./text";
 import { checkProgress } from "./progress";
 import { checkWinLose } from "./winlose";
 import { evaluateChecklist } from "./checklist";
@@ -46,6 +46,8 @@ export const CHECK_PASSES: Pass[] = [
   { name: "winlose", run: checkWinLose },
   { name: "progress", run: checkProgress },
   { name: "checklist", run: checklistIssues },
+  // Last, so its warnings on stage text never stand in for a progress finding on the same stage.
+  { name: "plain_text", run: checkPlainTextRules },
 ];
 
 /** Run the static passes and return the context (spec, issues and notes such as the search result). */

@@ -1,0 +1,129 @@
+Prompt: a rowing adventure across foggy islands to reach the last lighthouse
+Verified: yes
+Comprehension first: PASS; answered goal="Defeat Crab King in Fog Shallows, then defeat Fog Mother in Last Lighthouse to relight the Last Lighthouse.", first step="Talk to Old Bram at Bram's Dock.", where="Bram's Dock", confusing="The opening lines say to relight the lighthouse by defeating the Fog Mother at the top, but Old Bram says to give the Letter for Odile to her at the Last Lighthouse, and it is not shown how Odile relates to defeating the Fog Mother."
+Text issues: 0 before, 0 after
+
+# The Last Lighthouse
+Tagline: Row through foggy islands, beat sea creatures, and light the way to the Last Lighthouse.
+Synopsis: You are Rowan, a young ferry rower whose boat lost its oars in the fog. Row between islands, swat sea creatures with your Oar Swing, and find the Boat Hook and Boat Lantern to open new waters. Use your light to steer through the dark and defeat the Fog Mother.
+Goal: Defeat Crab King in Fog Shallows, then defeat Fog Mother in Last Lighthouse to relight the Last Lighthouse.
+
+## Intro
+- The Last Lighthouse has gone dark. Relight it by defeating the Fog Mother at the top.
+- Start in Gull Rock. Talk to Old Bram at Bram's Dock.
+- Without the light, ships cannot find the way home.
+
+## Quests
+* Relight the Last Lighthouse (main) (starts by itself): The Last Lighthouse is dark and the fog is growing, so you must bring the light back.
+    1. Talk to Old Bram at Bram's Dock    [talk old_bram]
+    2. Reach Fog Shallows    [reach fog_shallows]
+    3. Defeat the Crab King at Crab King's Sandbar    [defeat crab_king]
+    4. Find the Boat Lantern in Drowned Pier    [collect boat_lantern]
+    5. Reach the Last Lighthouse    [reach last_lighthouse]
+    6. Bring the Letter to Odile at Keeper's Dock    [deliver letter_for_odile -> odile]
+    7. Defeat the Fog Mother at the Great Lamp    [defeat fog_mother]
+* Help Wren Row Ahead (starts by itself): Wren is stranded and wants your Fog Pearl to fix her boat.
+    1. Decide about the Fog Pearl with Wren at Wren's Wreck    [choice wren_fire]
+
+## Regions
+* Banner: Gull Rock: Talk to Old Bram at Bram's Dock to get the Spare Oars.
+    sign: Talk to Old Bram at Bram's Dock. He has Spare Oars for you.
+* Banner: Fog Shallows
+    sign: East: Crab King's Sandbar. Beat the Crab King to win the Boat Hook.
+* Banner: Drowned Pier
+* Banner: Last Lighthouse
+
+## Conversations
+### Old Bram (mentor, Gull Rock)
+  entry [has_ability swim is] -> bram_after
+  entry [default] -> bram_first
+  bram_first: Old Bram: Rowan, take the Spare Oars from the chest at Bram's Dock. Then row to Fog Shallows. Also take this Letter for Odile. Give it to her at the Last Lighthouse.
+      {give_item letter_for_odile}
+  bram_first2: Old Bram: Odile keeps the Last Lighthouse. Don't lose the letter, lad.
+      {advance_quest relight_last_lighthouse}
+  bram_after: Old Bram: Your step now: row to Fog Shallows with the Spare Oars. Keep the Letter for Odile safe, lad.
+### Pell (shopkeeper, Gull Rock) sells: Fish Pie 3
+  entry [flag met_pell is] -> pell_repeat
+  entry [default] -> pell_first
+  pell_first: Pell: Welcome, friend! I sell Fish Pie for 3 Sea Glass. Eat one to heal when you are hurt. Watch for Mist Eels near the water.
+  pell_repeat: Pell: Fish Pie is still 3 Sea Glass, my dear rower. It heals you. Your next step is Fog Shallows. Row safe!
+      > "Buy a Fish Pie (3 Sea Glass)" {take_item sea_glass, give_item fish_pie}
+      > "Leave the shop"
+### Wren (quest giver, Fog Shallows)
+  entry [quest wren_pearl_choice done] -> wren_after
+  entry [default] -> wren_first
+  wren_first: Wren: Rowan, head on to Drowned Pier next. You need the Boat Hook to get through. Barnacle Guards there block the front, so hit them from behind.
+  wren_ask: Wren: Can you give me your Fog Pearl? I will fix my skiff and light a rest point at Keeper's Dock.
+      > "Give Wren the Fog Pearl (she lights a rest point at Keeper's Dock)" {take_item fog_pearl, set_flag chose_give_pearl, set_flag wren_fire}
+      > "Keep the Pearl (you get one more heart)" {set_flag chose_keep_pearl, set_flag wren_fire, grant_upgrade max_hp_pearl}
+  wren_thanks: Wren: Thank you, Rowan. I will wait at Keeper's Dock with a fire.
+  wren_keep: Wren: Fair enough, Rowan. Keep it and stay strong.
+  wren_after: Wren: Your next step is Drowned Pier. You need the Boat Hook. Hit Barnacle Guards from behind.
+### Odile (mystery, Last Lighthouse)
+  entry [flag met_odile is] -> odile_repeat
+  entry [default] -> odile_first
+  odile_first: Odile: Young rower, the Fog Mother waits here in Last Lighthouse. Be ready. Climb to the Great Lamp and smash her mirrors.
+  odile_letter: Odile: Is that a letter from Bram? Thank you. I will read it. Now go up.
+      {take_item letter_for_odile}
+  odile_repeat: Odile: Climb to the Great Lamp, young rower. Smash the Fog Mother's mirrors and light the lamp.
+
+## Items
+- Spare Oars (ability): Lets you swim so you can row across water to new islands. Found in the chest at Gull Rock.
+- Boat Hook (weapon): Throw to hit enemies from afar; it flies out and returns. Opens Drowned Pier after the Crab King.
+- Boat Lantern (ability): Lets you light the dark so you can see and steer through fog. Needed for the Last Lighthouse.
+- Pier Key (key): Opens the locked gate inside Drowned Pier.
+- Sea Glass (currency): Spend it at Pell's Stall in Gull Rock to buy Fish Pie.
+- Fish Pie (consumable): Heals you when eaten. Buy it from Pell for Sea Glass.
+- Fog Pearl (upgrade): Raises your max health by one heart. Wren wants it to fix her skiff.
+- Letter for Odile (quest): Bram's letter. Bring it to Odile at Keeper's Dock in the Last Lighthouse.
+- Sea Snack (heal): Heals you a little when eaten.
+
+## Upgrades
+- Fog Pearl Heart: Gives you one more heart.
+
+## Bosses
+* Crab King, Lord of the Sandbar
+    intro: I am the Crab King. My claws guard this sandbar. Turn back, rower!
+    phase 1 (charge, aimed_burst): I charge in a straight line. Step to the side when I stop to aim!
+    phase 2 (slam, summon, charge): My slam shakes the sand. Dash over the rings when I rise!
+    phase 3 (slam, charge, aimed_burst): Enough! My claws are faster now, so keep moving!
+    defeat: The Crab King falls. You take the Boat Hook. Throw it and it flies back to you.
+* Fog Mother, Keeper of the Grey Fog
+    intro: I am the Fog Mother. The Great Lamp stays dark. Smash my mirrors if you can.
+    phase 1 (fan, ring, summon): My fog shots come in a fan. Slip between them or dash through a gap!
+    phase 2 (shield_phase, spiral, rain): My mirrors shield me. Break every mirror pylon with your Boat Hook!
+    phase 3 (wall, teleport_strike, ring, enrage): The fog closes in! Stay near your Lantern light and watch for my wall.
+    defeat: The Fog Mother fades. The Great Lamp burns again and the fog lifts.
+
+## Toasts, banners and hints from rules and quests
+- [rule item_collected boat_hook] toast: You got the Boat Hook. Drowned Pier is now open.
+- [rule item_collected boat_lantern] toast: You learned Light. Go to the Last Lighthouse.
+- [rule flag_set chose_give_pearl] toast: Wren lit a rest point at Keeper's Dock.
+- [rule boss_phase fog_mother] banner: Break the mirror Pylons to hurt the Fog Mother.
+- [rule boss_phase fog_mother] banner: The Fog Mother is enraged. Keep moving.
+- [relight_last_lighthouse stage 1] hint: Open the Oar Chest at Bram's Dock to get the Spare Oars.
+- [relight_last_lighthouse stage 3] toast: Open the Hook Chest to get the Boat Hook.
+- [relight_last_lighthouse rewards] win: The Great Lamp burns. The fog lifts and Rowan rows home.
+- [wren_pearl_choice rewards] toast: Wren rows off. Your choice is made.
+
+## Endings
+Win: You defeated the Fog Mother and relit the Great Lamp in the Last Lighthouse. The fog lifts over the sea.
+Lose: The fog wore you down before the Fog Mother fell. Keep your Boat Lantern lit and dodge her wall attacks, then try again.
+
+## What the comprehension tester saw
+Title screen: "The Last Lighthouse" - Row through foggy islands, beat sea creatures, and light the way to the Last Lighthouse.
+
+Goal shown on the title screen: Defeat Crab King in Fog Shallows, then defeat Fog Mother in Last Lighthouse to relight the Last Lighthouse.
+
+Opening lines:
+- The Last Lighthouse has gone dark. Relight it by defeating the Fog Mother at the top.
+- Start in Gull Rock. Talk to Old Bram at Bram's Dock.
+- Without the light, ships cannot find the way home.
+
+Quest log: "Relight the Last Lighthouse"
+- step 1: Talk to Old Bram at Bram's Dock
+- step 2: Reach Fog Shallows
+
+Your first conversation (with Old Bram):
+Old Bram: Rowan, take the Spare Oars from the chest at Bram's Dock. Then row to Fog Shallows. Also take this Letter for Odile. Give it to her at the Last Lighthouse.
+Old Bram: Odile keeps the Last Lighthouse. Don't lose the letter, lad.

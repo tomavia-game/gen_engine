@@ -5,45 +5,71 @@ import { useHud } from "../context";
 import { Glyph, type GlyphAction } from "../Glyph";
 import { Icon, weaponKindIcon, type IconName } from "../icons";
 import { formatTime, interactTarget } from "../labels";
+import { activeQuests, nextStep, questLine } from "../objectives";
 import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { ItemIcon } from "./Status";
 
 /* ------------------------------------------------------------------ quests */
 
-/** Main quest first, then the side quest that changed most recently. At most two lines of tracking. */
-export function pickQuests(quests: readonly QuestView[], flash: Record<string, number>): QuestView[] {
-  const active = quests.filter((q) => q.state === "active");
-  const main = active.find((q) => q.main);
-  const side = active
-    .filter((q) => q !== main)
-    .sort((a, b) => (flash[b.id] ?? 0) - (flash[a.id] ?? 0));
-  return [main, side[0]].filter((q): q is QuestView => !!q);
+/** Main quest first, then the side quests that changed most recently. */
+export function pickQuests(quests: readonly QuestView[], flash: Record<string, number>, sides = 2): QuestView[] {
+  const all = activeQuests(quests, flash);
+  const main = all.filter((q) => q.main).slice(0, 1);
+  return [...main, ...all.filter((q) => !q.main).slice(0, sides)];
+}
+
+function Progress({ q }: { q: QuestView }): ReactElement | null {
+  if (q.goal <= 1) return null;
+  const n = Math.min(q.progress, q.goal);
+  return (
+    <div className="gx-quest-prog" aria-label={`${n} of ${q.goal}`}>
+      <div className="gx-bar"><div className="gx-bar-fill" style={{ width: `${Math.min(100, (n / q.goal) * 100)}%` }} /></div>
+      <span>{n}/{q.goal}</span>
+    </div>
+  );
+}
+
+/** The highlighted "Next" step when something stands between the player and the quest stage. */
+function NextLine({ instruction, reason }: { instruction: string; reason: string }): ReactElement {
+  return (
+    <div className="gx-next">
+      <span className="gx-next-k"><Icon name="crit" />Next</span>
+      <span className="gx-next-text">{instruction}</span>
+      {reason ? <span className="gx-next-why">{reason}</span> : null}
+    </div>
+  );
 }
 
 export function QuestTracker(): ReactElement | null {
   const { state, notices } = useHud();
   const shown = pickQuests(state.quests, notices.questFlash);
-  if (!shown.length) return null;
+  const step = nextStep(state);
+  if (!shown.length && !step) return null;
   const now = performance.now();
+  const hasMain = shown.some((q) => q.main);
   return (
-    <div className="gx-quests" aria-label="Quests">
+    <div className="gx-quests" aria-label="Objectives" role="region">
+      {!hasMain && step ? (
+        <div className="gx-chip gx-quest is-main">
+          <div className="gx-quest-title"><Icon name="flag" />Next</div>
+          <div className="gx-quest-text">{step.instruction}</div>
+          {step.reason ? <div className="gx-next-why">{step.reason}</div> : null}
+        </div>
+      ) : null}
       {shown.map((q) => {
         const at = notices.questFlash[q.id] ?? 0;
         const flash = at > 0 && now - at < 2000;
+        const detour = q.main && step?.detour;
         return (
           <div
             key={`${q.id}:${flash ? at : 0}`}
-            className={`gx-chip gx-quest${q.main ? " is-main" : " is-side"}${flash ? " is-flash" : ""}`}
+            className={`gx-chip gx-quest${q.main ? " is-main" : " is-side"}${flash ? " is-flash" : ""}${detour ? " is-blocked" : ""}`}
           >
-            <div className="gx-quest-title"><Icon name={q.main ? "flag" : "scroll"} />{q.title}</div>
-            <div className="gx-quest-text">{q.text}</div>
-            {q.goal > 1 ? (
-              <div className="gx-quest-prog">
-                <div className="gx-bar"><div className="gx-bar-fill" style={{ width: `${Math.min(100, (q.progress / q.goal) * 100)}%` }} /></div>
-                <span>{Math.min(q.progress, q.goal)}/{q.goal}</span>
-              </div>
-            ) : null}
+            <div className="gx-quest-title"><Icon name={q.main ? "flag" : "scroll"} /><span>{q.title}</span></div>
+            <div className="gx-quest-text">{questLine(q)}</div>
+            <Progress q={q} />
+            {detour && step ? <NextLine instruction={step.instruction} reason={step.reason} /> : null}
           </div>
         );
       })}
@@ -112,10 +138,9 @@ export function InteractPrompt(): ReactElement | null {
   const target = interactTarget(state, spec);
   if (!target) return null;
   return (
-    <div className="gx-chip gx-interact" key={`${target.verb}:${target.name}`}>
+    <div className="gx-chip gx-interact" key={target.phrase} role="status">
       <Glyph action="interact" />
-      <span>{target.verb}</span>
-      <small>{target.name}</small>
+      <span>{target.phrase}</span>
     </div>
   );
 }

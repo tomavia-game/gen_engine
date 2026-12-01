@@ -59,7 +59,8 @@ import { asciiWorld, run } from "@gen/sim/testing";
    10. `logicTick`: quick item, exits, landmarks, polled rule triggers, waves,
        quest timers and objectives, level-up drafts, win and lose.
    11. Camera target and bounds; compact removed entities.
-3. `prevButtons = buttons`; `syncViews` (player view, cooldowns, flags).
+3. `prevButtons = buttons`; `syncViews` (player view, cooldowns, flags,
+   quest views, then `refreshGuide`, see Wayfinding).
 
 Events are pushed with `g.emit` and returned by `drainEvents()`.
 
@@ -74,6 +75,7 @@ Events are pushed with `g.emit` and returned by `drainEvents()`.
 | Bosses | `boss/machine.ts`, `boss/registry.ts`, `boss/helpers.ts`, `boss/movement.ts`, `boss/patterns/*.ts` |
 | World | `objects/index.ts` (every OBJECT_TYPES id), `logic/gates.ts`, `logic/items.ts` |
 | Logic | `logic/index.ts` (rules: triggers, conditions, actions; logicTick), `logic/quests.ts`, `logic/dialogue.ts`, `logic/shop.ts`, `logic/progression.ts`, `logic/waves.ts`, `logic/behaviors.ts`, `modes.ts`, `inject.ts` |
+| Wayfinding | `guide/index.ts` (refresh, quest instructions, the guide, no-progress hint), `guide/plan.ts` (the planner), `guide/places.ts` (liveness, routes, exits, door flood), `guide/knowledge.ts` (static index), `guide/names.ts`, `guide/words.ts`, `guide/hints.ts` |
 | Testing | `testing.ts` (`@gen/sim/testing`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` |
 
 Every vocabulary id is implemented through a table keyed by id, which the
@@ -268,3 +270,53 @@ phase 1 when the fight starts.
 - Behaviours (`logic/behaviors.ts`): interpreted with a 24-step budget per
   tick and 4 transition hops; any error disables the behaviour (warning once)
   and the archetype takes over.
+
+## Wayfinding
+
+The engine, not the model, tells the player what to do. Everything here reads
+names from the spec and positions from the built world; nothing is invented,
+and no spec id ever reaches a sentence.
+
+- **Knowledge** (`guide/knowledge.ts`), built once per Game from (spec, world)
+  and never saved: spawns by ref, which spawns hand out which item (pickups,
+  chests, breakables), which objects set which flag, every action that gives an
+  item, grants an ability, sets a flag or starts a quest (with where it runs:
+  a dialogue node or choice, a quest stage or reward, a rule), shops, drops,
+  and each area's door cells.
+- **Planner** (`guide/plan.ts`) turns a want into a `Plan` (one imperative
+  sentence plus the spot to go to). In instruction mode it describes the quest
+  stage itself; in guide mode it also works back through what is in the way:
+  a closed exit on the route (any gate kind), a locked door between the player
+  and the spot (a 0-1 flood over the area's open cells that counts doors
+  crossed, so side view finds doors without proving jumps), a gated chest or
+  altar, an item the stage needs first. Items come from loose pickups, item
+  spots, dialogue that can still reach its giving node now (conditions are
+  evaluated without consuming random numbers), shops (and the currency for
+  them), quests, boss and enemy drops, and rules (by trigger). Abilities from
+  ability items and grant actions; flags from switches, plates (with a push
+  block), torches, dialogue, quests and rules. Depth is capped at 6 and a
+  visiting set stops cycles. The innermost reason wins. When a shut way cannot
+  be opened the step is dropped and the next source is tried; with nothing at
+  all the guide falls back to the stage's own instruction.
+- **Refresh** (`guide/index.ts`): `refreshGuide` runs at the end of every step.
+  Per tick it only moves entity targets and counts the no-progress timer. It
+  recomputes instructions, quest targets and the guide when `d.guideDirty` is
+  set (any non-cosmetic event, any signal, quest progress, an injection, a
+  followed entity gone) or every 30 ticks. `guideDirty`, `guideT`, `nag`,
+  `hintQ` and `hintT` live in GameData, so a loaded save continues exactly.
+  The guide is null on the title and intro screens and after the end.
+- **Targets** are always in the current area: the spot when it is here, else
+  the first exit of the shortest open route (any route when none is open),
+  labelled "the way to <region>".
+- **Hints** (`guide/hints.ts`) are engine-written with control tokens: the
+  opening lessons (move, and jump in side view, then starting abilities) are
+  queued `HINT_GAP` seconds apart; the first enemy or boss brings the primary
+  weapon lesson and queues the secondary and special ones; something usable,
+  a new ability, a new weapon, a first consumable and low health with one in
+  the bag show at once; a locked door or exit says what it needs (hint about
+  "locked"); 45 seconds without getting closer to the guide's target (outside
+  boss fights and away from it) restates the guide once per step (about
+  "guide"). `spec.text.hints` is no longer read; the rule `hint` action still
+  shows its own text.
+- Quest events carry the new instruction; region banners carry the region's
+  name with its intro line as `sub` when that says something else.

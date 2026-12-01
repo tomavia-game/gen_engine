@@ -10,6 +10,9 @@ import type { HudStore } from "../src/contracts";
 
 export const SCENARIOS = [
   "title", "intro", "playing", "boss", "busy", "dialogue", "choices", "shop", "levelup", "dead", "won", "lost", "pause", "transition",
+  // Guidance: a blocked step with an edge arrow, an on-screen marker, the opening briefing, the help panel,
+  // objective cards, an objective that changes during a conversation, and hints with control tokens.
+  "guide", "marker", "briefing", "help", "objective", "dlgquest", "hints",
 ] as const;
 export type Scenario = (typeof SCENARIOS)[number];
 
@@ -65,16 +68,54 @@ function entity(partial: Partial<EntityView>): EntityView {
   };
 }
 
+/** What the engine would write for each fixture quest stage (the sim fills these for real games). */
+const INSTRUCTIONS: Record<string, string[]> = {
+  wake_the_flame: [
+    "Climb the Frozen Stair from the east end of the Pinewood.",
+    "Find the Beacon Key on the Frozen Stair.",
+    "Defeat the Rime Warden at Beacon Summit.",
+    "Light the Beacon at the top of Beacon Summit.",
+  ],
+  old_flames: ["Collect 5 Ember Shards in the Pinewood"],
+  the_route: [
+    "Talk to Postmaster Ode at the post office in Lowmarsh Village.",
+    "Bring Fen's letter to Fen at the bakery in Lowmarsh Village.",
+    "Bring Sedge's letter to Sedge on the Marsh Road.",
+    "Go down into the Mill Cellars beneath the old mill.",
+    "Bring the unaddressed letter to the Miller in the Mill Cellars.",
+    "Defeat the Unread in the Mill Cellars.",
+  ],
+};
+
+/** Where the player stands in the mock world; main.tsx projects around this point. */
+export const PLAYER_AT = { x: 20, y: 10 };
+
+/** Mock world points that land on props drawn by Scene.tsx (see main.tsx's projection). */
+export const SPOTS = {
+  side: { chest: { x: 24, y: 10 }, far: { x: 47, y: 4 } },
+  top: { fen: { x: 12.1, y: 6.7 }, far: { x: 31, y: 24 } },
+};
+
 function questViews(spec: GameSpec, progress: Record<string, { stage: number; progress?: number }>): QuestView[] {
   return spec.quests.map((q) => {
     const p = progress[q.id];
-    const st = p ? q.stages[Math.min(p.stage, q.stages.length - 1)]! : q.stages[0]!;
+    const stage = Math.min(p?.stage ?? 0, q.stages.length - 1);
+    const st = q.stages[stage]!;
+    const n = p?.progress ?? 0;
+    const base = INSTRUCTIONS[q.id]?.[stage] ?? st.text;
     return {
-      id: q.id, title: q.title, state: p ? "active" : q.auto ? "active" : "inactive", stage: p?.stage ?? 0,
-      text: st.text, progress: p?.progress ?? 0, goal: st.objective.n, main: q.main,
+      id: q.id, title: q.title, state: p ? "active" : q.auto ? "active" : "inactive", stage,
+      text: st.text, progress: n, goal: st.objective.n, main: q.main,
+      instruction: st.objective.n > 1 ? base + " (" + n + " of " + st.objective.n + ")." : base,
+      target: null,
     };
   });
 }
+
+const GOALS: Record<string, string> = {
+  side: "Climb to Beacon Summit, defeat the Rime Warden and relight the beacon before the frost takes the valley.",
+  top: "Deliver every letter on the Lantern Route, then find out what waits beneath the old mill.",
+};
 
 /** Extra upgrades so the side fixture has a real draft to show. */
 export function withDevUpgrades(spec: GameSpec): GameSpec {
@@ -91,12 +132,26 @@ export function withDevUpgrades(spec: GameSpec): GameSpec {
 
 export function baseState(spec: GameSpec): SimState {
   const side = spec.meta.view === "side";
+  const quests = side
+    ? questViews(spec, { wake_the_flame: { stage: 2 }, old_flames: { stage: 0, progress: 2 } })
+    : [
+      ...questViews(spec, { the_route: { stage: 1 } }),
+      {
+        id: "lost_pages", title: "Lost Pages", state: "active" as const, stage: 0, text: "Return the lost pages", progress: 1, goal: 3, main: false,
+        instruction: "Bring 3 Lost Pages to Pell in the Drowned Stacks (1 of 3).", target: null,
+      },
+    ];
+  const main = quests.find((q) => q.main)!;
+  const area = spec.start;
+  main.target = side
+    ? { area, x: SPOTS.side.far.x, y: SPOTS.side.far.y, label: "the way to Beacon Summit" }
+    : { area, x: SPOTS.top.fen.x, y: SPOTS.top.fen.y, entity: 7, label: "Fen" };
   return {
     tick: 60 * 312,
     mode: "playing",
     areaId: spec.start,
     roomId: "",
-    entities: [],
+    entities: [entity({ id: 1, kind: "player", ref: "player", x: PLAYER_AT.x, y: PLAYER_AT.y, h: side ? 1.5 : 1 })],
     player: {
       entity: 1,
       hp: 70,
@@ -111,9 +166,7 @@ export function baseState(spec: GameSpec): SimState {
       upgrades: {},
       quickItem: side ? "warm_tea" : "heart_bun",
     },
-    quests: side
-      ? questViews(spec, { wake_the_flame: { stage: 2 }, old_flames: { stage: 0, progress: 2 } })
-      : questViews(spec, { the_route: { stage: 1 } }),
+    quests,
     dialogue: null,
     draft: [],
     shop: null,
@@ -128,6 +181,7 @@ export function baseState(spec: GameSpec): SimState {
     timeScale: 1,
     stats: { ticks: 60 * 754, deaths: 3, kills: 87, damageDealt: 4321, damageTaken: 655, itemsCollected: 24, secretsFound: 2 },
     timeLeft: -1,
+    guide: { instruction: main.instruction, reason: "", target: main.target },
   };
 }
 
@@ -141,17 +195,42 @@ export interface ScenarioSetup {
 export function scenario(specIn: GameSpec, name: Scenario): ScenarioSetup {
   let spec = withDevUpgrades(specIn);
   const side = spec.meta.view === "side";
+  if (!spec.text.goal) spec = { ...spec, text: { ...spec.text, goal: GOALS[spec.meta.view] ?? "" } };
   const s = baseState(spec);
+  const npcEntity = () => entity({
+    id: 7, kind: "npc", ref: side ? "old_tamsin" : "baker_fen", flags: Flag.Interactable,
+    x: side ? PLAYER_AT.x + 1.2 : SPOTS.top.fen.x, y: side ? PLAYER_AT.y : SPOTS.top.fen.y,
+  });
+  /** The blocked step: the main stage needs a place behind a gate, so the guide sends the player for the key. */
+  const detour = () => {
+    const far = side ? SPOTS.side.far : SPOTS.top.far;
+    s.guide = side
+      ? {
+        instruction: "Open the chest on the Frozen Stair to get the Beacon Key.",
+        reason: "The Summit Gate to Beacon Summit needs the Beacon Key.",
+        target: { area: spec.start, x: far.x, y: far.y, label: "the way to the Frozen Stair" },
+      }
+      : {
+        instruction: "Open the chest on the Marsh Road to get the Cellar Key.",
+        reason: "The Mill Cellar Door needs the Cellar Key.",
+        target: { area: spec.start, x: far.x, y: far.y, label: "the way to the Marsh Road" },
+      };
+    if (!side) {
+      const main = s.quests.find((q) => q.main)!;
+      main.stage = 3;
+      main.text = "Find who the unaddressed letter is for";
+      main.instruction = INSTRUCTIONS.the_route![3]!;
+    }
+  };
   const events: SimEvent[] = [];
   let paused = false;
-  const npcId = side ? "old_tamsin" : "baker_fen";
   switch (name) {
     case "title":
     case "intro":
       s.mode = name;
       break;
     case "playing":
-      s.entities = [entity({ id: 7, kind: "npc", ref: npcId, flags: Flag.Interactable })];
+      s.entities.push(npcEntity());
       events.push(
         { t: "hint", about: "dash", text: side ? "The Ember Boots let you dash through the air." : "Dodge through danger. You cannot be hurt mid-roll." },
         { t: "pickup", item: side ? "heart_berry" : "heart_bun", n: 1, x: 0, y: 0 },
@@ -174,7 +253,7 @@ export function scenario(specIn: GameSpec, name: Scenario): ScenarioSetup {
       s.boss = side
         ? { ref: "rime_warden", name: "The Rime Warden", title: "Keeper of the Long Night", hp: 900, maxHp: 1000, phase: 0, phases: 2 }
         : null;
-      s.entities = [entity({ id: 9, kind: "object", ref: "chest", flags: Flag.Interactable })];
+      s.entities.push(entity({ id: 9, kind: "object", ref: "chest", flags: Flag.Interactable }));
       events.push(
         { t: "wave", n: 3, of: 10, state: "start" },
         { t: "banner", text: "Something waits in the cold.", sub: "" },
@@ -233,6 +312,53 @@ export function scenario(specIn: GameSpec, name: Scenario): ScenarioSetup {
       break;
     case "transition":
       s.mode = "transition";
+      break;
+    case "guide":
+    case "help":
+      detour();
+      break;
+    case "marker": {
+      const spot = side ? SPOTS.side.chest : SPOTS.top.fen;
+      if (side) {
+        s.guide = {
+          instruction: "Open the chest by the old pines to get the Beacon Key.", reason: "The Summit Gate to Beacon Summit needs the Beacon Key.",
+          target: { area: spec.start, x: spot.x, y: spot.y, label: "the chest" },
+        };
+      } else {
+        s.entities.push(entity({ id: 7, kind: "npc", ref: "baker_fen", x: spot.x, y: spot.y }));
+      }
+      break;
+    }
+    case "briefing":
+      // No intro lines: the intro screen starts play at once, as a fresh game does.
+      s.mode = "intro";
+      spec = { ...spec, text: { ...spec.text, intro: [] } };
+      break;
+    case "objective": {
+      const main = s.quests.find((q) => q.main)!;
+      const other = s.quests.find((q) => !q.main && q.state === "active")!;
+      events.push(
+        { t: "quest", quest: other.id, state: "done", text: side ? "You gathered 5 Ember Shards for Old Tamsin." : "You returned all 3 Lost Pages to Pell." },
+        { t: "quest", quest: main.id, state: "advanced", text: main.instruction },
+      );
+      break;
+    }
+    case "dlgquest": {
+      s.mode = "dialogue";
+      const d = side ? spec.dialogues.find((x) => x.id === "tamsin_talk")! : spec.dialogues.find((x) => x.id === "fen_talk")!;
+      s.dialogue = dialogueView(spec, d.id, d.starts[d.starts.length - 1]!.node, {});
+      const main = s.quests.find((q) => q.main)!;
+      events.push({ t: "quest", quest: main.id, state: "advanced", text: main.instruction });
+      break;
+    }
+    case "hints":
+      s.entities.push(npcEntity());
+      events.push({
+        t: "hint", about: side ? "jump" : "interact",
+        text: side
+          ? "Press {jump} to leap the gap, then {dash} in mid-air to cross it. {Climb} the vines with {move}."
+          : "Press {interact} to hand Fen the letter. Swing at anything that rustles with {attack}.",
+      });
       break;
   }
   return { spec, state: s, events, paused };
@@ -339,9 +465,14 @@ export class MockSim {
       const d = s.dialogue ? this.spec.dialogues.find((x) => x.id === s.dialogue!.id) : undefined;
       const node = d?.nodes.find((n) => n.id === this.node);
       switch (ui.type) {
-        case "start":
-          this.set({ mode: s.mode === "title" && this.spec.text.intro.length ? "intro" : "playing" });
+        case "start": {
+          const mode = s.mode === "title" && this.spec.text.intro.length ? "intro" : "playing";
+          this.set({ mode });
+          // A fresh game opens its main quest as play begins.
+          const main = s.quests.find((q) => q.main);
+          if (mode === "playing" && main) this.emit({ t: "quest", quest: main.id, state: "started", text: main.instruction });
           break;
+        }
         case "dialogue_advance":
           if (node) this.goto(node.next);
           break;

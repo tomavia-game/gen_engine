@@ -1,0 +1,112 @@
+Prompt: a metroidvania-lite in a sunken clockwork city
+Verified: no (failed verification; text shown anyway)
+Comprehension first: PASS; answered goal="Restart the Great Clock by defeating Pump Warden in Drowned Canals, then defeating Stopped Heart in Clock Heart.", first step="Talk to Tick in Clock Plaza.", where="Clock Plaza", confusing="Tick's dialogue says to bring 3 Brass Gears to the Great Clock and to set the Gears in the Great Clock, but the title screen goal and opening lines only mention defeating enemies, and it is unclear how the Gears relate to defeating Pump Warden and Stopped Heart."
+Text issues: 2 before, 0 after
+
+# Brasswater
+Tagline: Dive, climb and smash through a flooded clockwork city to restart its Great Clock.
+Synopsis: You are Pip, a tiny clockwork diver who wakes in a drowned city. Swing your Wrench, toss your Cog, and dash across gaps to find Diving Valves, Climbing Claws and Piston Boots. Set 3 Brass Gears in the Great Clock to open the Clock Heart and stop the Stopped Heart.
+Goal: Defeat Pump Warden in Drowned Canals, then defeat Stopped Heart in Clock Heart.
+
+## Intro
+- The Great Clock is stopped. Restart it by defeating the Stopped Heart in Clock Heart.
+- Start in Clock Plaza. Talk to Tick at Great Clock.
+- Without the Great Clock, the whole city stays underwater.
+
+## Quests
+* Use 3 Great Clocks at Great Clock (main) (starts by itself): The drowned city sleeps until the Great Clock ticks again.
+    1. Talk to Tick in Clock Plaza    [talk tick]
+    2. Find the Diving Valve in Clock Plaza    [collect diving_valve]
+    3. Defeat the Pump Warden in Drowned Canals    [defeat pump_warden]
+    4. Use 3 Great Clocks at Great Clock    [activate great_clock_altar x3]
+
+## Regions
+* Banner: Clock Plaza: Tick and Marla wait here. Gear Crabs patrol the ruins.
+    sign: Canal Gate needs the Diving Valve. Put 3 Brass Gears in the Great Clock.
+
+## Conversations
+### Tick (mentor, Clock Plaza)
+  entry [flag chose_take_spring is] -> after_choice_spring
+  entry [flag chose_keep_tick is] -> after_choice_keep
+  entry [quest restart_great_clock active & has_item brass_gear ge 1] -> repeat
+  entry [flag tick_met is] -> repeat
+  entry [default] -> first
+  first: Tick: Find the Diving Valve in Clock Plaza. Then bring 3 Brass Gears to the Great Clock. Welcome, little diver.
+  why: Tick: The Valve is in the chest here in the plaza. It lets you swim into the Drowned Canals. Each Gear restarts part of the city.
+  offer: Tick: My last spring is nearly spent. You can take it for a Spring Coil, but I will go dark and stop giving hints.
+      > "Take the spring (get a Spring Coil, Tick goes dark)" {set_flag chose_take_spring, give_item spring_coil}
+      > "Keep it (Tick stays and keeps helping)" {set_flag chose_keep_tick}
+  took: Tick: Thank you, little diver. Set the 3 Brass Gears in the Great Clock. Tick.
+  kept: Tick: Then I will keep watch, little diver. Find the Diving Valve in Clock Plaza first.
+  repeat: Tick: Find the Diving Valve in Clock Plaza, then collect 3 Brass Gears. Set them in the Great Clock to open the Clock Heart.
+  after_choice_keep: Tick: Bring the Brass Gears to the Great Clock, little diver. Gears are in the Drowned Canals, Gear Spire and under the Cracked Floor.
+  after_choice_spring: Tick: Tick is dark. The lamp does not answer.
+### Marla (shopkeeper, Clock Plaza) sells: Oil Can 10, Spring Coil 40
+  entry [flag marla_met is] -> repeat
+  entry [default] -> first
+  first: Marla: I sell Oil Cans, which heal you, and Spring Coils, which add max health. Pay in Brass Bits, customer!
+  warn: Marla: Shell Guards in Gear Spire block hits from the front. Ground pound them or dash behind them.
+  repeat: Marla: Oil Cans heal you and Spring Coils add max health. Next, find the Diving Valve in Clock Plaza, customer.
+### Gauge (mystery, Clock Plaza)
+  entry [flag gauge_met is] -> repeat
+  entry [default] -> first
+  first: Gauge: Reading: head on to Gear Spire next. Climb with the Climbing Claws from the Pump Warden room.
+  turret: Gauge: Reading: Rivet Turrets fire on a rhythm. Wait for a pause, then hit them with Cog Toss, diver.
+  repeat: Gauge: Reading: beat the Pump Warden, take the Climbing Claws, then go to Gear Spire. Cog Toss hits Rivet Turrets.
+
+## Items
+- Diving Valve (ability): Lets you swim through flooded tunnels. Found in Clock Plaza and needed to enter Drowned Canals.
+- Climbing Claws (ability): Lets you wall jump up the Gear Spire. Won from the Pump Warden in Drowned Canals.
+- Piston Boots (ability): Lets you ground pound to break weak floors and Shell Guard shields. Found at the top of Gear Spire.
+- Brass Gear (quest): Bring 3 to Great Clock at Great Clock to open Clock Heart. Find them in Drowned Canals, Gear Spire and Cracked Floor.
+- Brass Bits (currency): Spend them at Marla's shop in Clock Plaza. You earn them by beating enemies.
+- Oil Can (heal): Restores your health. Buy it from Marla in Clock Plaza.
+- Spring Coil (upgrade): Adds max health for the rest of your trip. Buy it from Marla in Clock Plaza.
+
+## Upgrades
+- Spring Coil: Adds one more heart of health.
+- Sharp Wrench: Your attacks deal more damage.
+- Quick Dash: Your dash is ready sooner.
+- Brass Plating: You take less damage from hits.
+
+## Bosses
+* Pump Warden, Guard of the Floodgates
+    intro: I am the Pump Warden. I guard the floodgates. Dash sideways when I charge, then hit me from behind.
+    phase 1 (charge, aimed_burst): I charge in a straight line. Dash to the side when I flash!
+    phase 2 (summon, charge, aimed_burst): Bolt Fish, come out! Hit them with your Cog Toss.
+    phase 3 (charge, aimed_burst, summon, leap): The floodgates shake! I charge faster now.
+    defeat: The pumps stop. The Climbing Claws and a Brass Gear are yours. Now you can wall jump.
+
+## Toasts, banners and hints from rules and quests
+- [rule interact great_clock_altar] toast: Brass Gear set. Clock Plaza has light again.
+- [rule var_reached gears_set] banner: The Clock Heart is open. Go in and defeat the Stopped Heart.
+- [rule flag_set chose_take_spring] toast: Tick went dark. You got a Spring Coil and gained max health.
+- [rule boss_defeated pump_warden] toast: The Pump Warden is down. Take the Climbing Claws to Gear Spire.
+- [restart_great_clock stage 2] toast: You can swim now. The Canal Gate takes you to Drowned Canals.
+- [restart_great_clock stage 4] banner: The Heart Door is open.
+- [restart_great_clock rewards] win: The Great Clock ticks again. Brasswater wakes.
+
+## Endings
+Win: You defeated the Stopped Heart in Clock Heart. The Great Clock ticks again and the city is free.
+Lose: The Stopped Heart knocked you out. Dodge its slam by jumping, and try again.
+
+## What the comprehension tester saw
+Title screen: "Brasswater" - Dive, climb and smash through a flooded clockwork city to restart its Great Clock.
+
+Goal shown on the title screen: Defeat Pump Warden in Drowned Canals, then defeat Stopped Heart in Clock Heart.
+
+Opening lines:
+- The Great Clock is stopped. Restart it by defeating the Stopped Heart in Clock Heart.
+- Start in Clock Plaza. Talk to Tick at Great Clock.
+- Without the Great Clock, the whole city stays underwater.
+
+Quest log: "Use 3 Great Clocks at Great Clock"
+- step 1: Talk to Tick in Clock Plaza
+- step 2: Find the Diving Valve in Clock Plaza
+
+Your first conversation (with Tick):
+Tick: Find the Diving Valve in Clock Plaza. Then bring 3 Brass Gears to the Great Clock. Welcome, little diver.
+Tick: The Valve is in the chest here in the plaza. It lets you swim into the Drowned Canals. Each Gear restarts part of the city.
+Tick: My last spring is nearly spent. You can take it for a Spring Coil, but I will go dark and stop giving hints.
+(Your choices: "Take the spring (get a Spring Coil, Tick goes dark)" / "Keep it (Tick stays and keeps helping)")
+Tick: Thank you, little diver. Set the 3 Brass Gears in the Great Clock. Tick.

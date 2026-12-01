@@ -10,6 +10,7 @@ import { FEEL } from "./feel";
 import type { Game } from "./game";
 import { memory, spawnFrom } from "./area";
 import { setDoorSealed } from "./objects";
+import { queueHint } from "./guide/hints";
 
 function findRoom(g: Game, id: string): Room | undefined {
   return id ? g.area.rooms.find((r) => r.id === id) : undefined;
@@ -133,9 +134,11 @@ export function updateRooms(g: Game): void {
     else if (e.ai.boss) e.active = true;
     else if (e.kind === "object" && e.obj?.always) e.active = true;
     else e.active = locked ? e.room === roomId || (e.room === "" && near) : near || (e.room !== "" && e.room === roomId);
-    if (!d.seenEnemy && e.kind === "enemy" && e.active && Math.abs(e.x - p.x) < 9 && Math.abs(e.y - p.y) < 6) {
+    if (!d.seenEnemy && (e.kind === "enemy" || e.kind === "boss") && e.active && Math.abs(e.x - p.x) < 9 && Math.abs(e.y - p.y) < 6) {
       d.seenEnemy = true;
       g.hint("attack");
+      queueHint(g, "secondary");
+      queueHint(g, "special");
     }
   }
   // Unseal cleared rooms.

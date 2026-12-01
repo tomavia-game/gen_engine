@@ -339,7 +339,7 @@ export function compile(a: Authoring): CompileResult {
       landmarks,
       connections: [],
       ...(int(er.waveCount, 0, 0, 30) > 0 ? { waves: { count: int(er.waveCount, 5, 1, 30), seconds: int(er.waveSeconds, 30, 5, 120) } } : {}),
-      intro: clip(r.intro || r.name || "", 80),
+      intro: regionBanner(clip(r.name || titleCase(id), 40), str(r.intro)),
     };
   });
   const regionById = new Map(regions.map((r) => [r.id, r]));
@@ -876,6 +876,7 @@ export function compile(a: Authoring): CompileResult {
     win: { kind: winKind, ref: winRef, n: winN, text: winText || clip(`${title}: complete.`, 240) },
     lose: { death: o(sk.lose).death === "permadeath" ? "permadeath" : "respawn", timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
     text: {
+      goal: clip(tab.goal, 200),
       intro: arr(tab.intro).map((x) => clip(x, 200)).filter(Boolean).slice(0, 4),
       hints: list(tab.hints).map((h) => ({ about: slug(h.about, "move"), text: clip(h.text, 120) })).filter((h) => h.text).slice(0, 8),
     },
@@ -951,6 +952,19 @@ function orBrief(fromSkeleton: Rec[], fromBrief: Rec[], map: (x: Rec, i: number)
 function dedupeBy<T>(xs: T[], key: (x: T) => string): T[] {
   const seen = new Set<string>();
   return xs.filter((x) => (seen.has(key(x)) ? false : (seen.add(key(x)), true)));
+}
+
+/**
+ * A region's entry banner: its name, plus at most one plain line about what
+ * is there ("Cold Caves: the Frost Key is inside."). Models write only the
+ * line; a line that already starts with the name is kept as is.
+ */
+export function regionBanner(name: string, line: string): string {
+  const l = line.replace(/\s+/g, " ").trim();
+  if (!l || l.toLowerCase() === name.toLowerCase()) return name;
+  if (l.toLowerCase().startsWith(name.toLowerCase())) return clip(l, 80);
+  const full = `${name}: ${l}`;
+  return full.length <= 80 ? full : name;
 }
 
 function defaultStageText(o: { type: string; ref: string }, ctx: Ctx): string {

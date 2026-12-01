@@ -1,0 +1,114 @@
+Prompt: a paper boat saves the books of a library that is slowly flooding
+Verified: no (failed verification; text shown anyway)
+Comprehension first: PASS; answered goal="Reach the Great Bell in Great Dome and ring it to save the library.", first step="Talk to Mira at Dry Shelf.", where="Dry Shelf, in the Reading Room", confusing="Mira asks for 3 Rescued Books and 5 Lost Pages, but the quest log lists neither, and the screens never say how the Great Bell connects to the steps shown."
+Text issues: 0 before, 0 after
+
+# Paper Boat Rescue
+Tagline: Sail, hop and glide a paper boat through a flooding library to save its books.
+Synopsis: You are Folio, a small folded paper boat. Dash and hop over puddles to rescue floating books and carry them to Mira's Dry Shelf. Each book teaches you a new fold, so you can reach higher ledges and swim through drowned shelves to climb the Great Dome.
+Goal: Reach the Great Bell in Great Dome and ring it to save the library.
+
+## Intro
+- The library is flooding. Reach the Great Bell in Great Dome and ring it to save the books.
+- Start in Reading Room. Talk to Mira at Dry Shelf.
+- Without the Great Bell, the water will not drain.
+
+## Quests
+* Ring the Great Bell (main) (starts by itself): The library is flooding, and only the Great Bell can call the sun back.
+    1. Talk to Mira in the Reading Room    [talk mira]
+    2. Find the Book of Leaps in the Glass Atrium    [collect book_of_leaps]
+    3. Find the Book of Wings at the Bell Tower top    [collect book_of_wings]
+    4. Bring 3 Rescued Books to the Dry Shelf    [deliver rescued_book -> dry_shelf_altar x3]
+    5. Find the Brass Bell Key in the Sunken Stacks    [collect brass_bell_key]
+
+## Regions
+* Banner: Reading Room: Mira waits by the Dry Shelf. Ink Blots wobble on the floor.
+    sign: Bring 3 Rescued Books to the Dry Shelf. Door east: Glass Atrium. The Bell Tower needs Double Jump.
+* Banner: Glass Atrium: Paper Moths drift over the ponds. Find the Book of Leaps.
+
+## Conversations
+### Mira (mentor and quest giver, Reading Room)
+  entry [quest save_the_books done] -> mira_after
+  entry [flag pages_rewarded is] -> mira_pages_done
+  entry [has_item lost_page ge 5 & flag pages_rewarded not] -> mira_pages
+  entry [flag met_mira is] -> mira_repeat
+  entry [default] -> mira_first
+  mira_first: Mira: Find the Book of Leaps in Glass Atrium, dear. Then bring 3 Rescued Books to my Dry Shelf. Also find 5 Lost Pages for me.
+      {advance_quest save_the_books}
+  mira_two: Mira: The Glass Atrium is through the portal. The Book of Leaps teaches you to double jump. I folded you well, I'm proud of you.
+  mira_repeat: Mira: Find the Book of Leaps in Glass Atrium, dear. Rescued Books go on my Dry Shelf. Bring Lost Pages here too.
+  mira_pages: Mira: You found 5 Lost Pages, dear! Here is an extra heart as thanks.
+      {take_item lost_page, grant_upgrade page_heart_up "Extra heart"}
+  mira_pages_done: Mira: Keep going, dear. Find books, then ring the Great Bell in the Great Dome. The Lost Pages are safe with me.
+  mira_after: Mira: You rang the Great Bell, dear. The books are safe and dry. Thank you, brave Folio.
+### Pip (shopkeeper, Reading Room) sells: Tea Biscuit 3, Spare Sail 8, Wind Fold 8
+  entry [flag met_pip is] -> pip_repeat
+  entry [default] -> pip_first
+  pip_first: Pip: Captain! Tea Biscuit heals you. Spare Sail makes you stronger. Wind Fold makes you stronger too. Pay in Dry Stamps. You keep only one upgrade.
+  pip_choice: Pip: So, captain, what will it be?
+      > "Take the Spare Sail (extra heart)" {give_item spare_sail, set_flag chose_spare_sail}
+      > "Take the Wind Fold (move faster)" {give_item wind_fold, set_flag chose_wind_fold}
+      > "Just a Tea Biscuit for now" {give_item tea_biscuit}
+  pip_sail: Pip: One Spare Sail, captain! It makes you tougher. Come back for Tea Biscuits.
+  pip_wind: Pip: One Wind Fold, captain! You move faster now. Come back for Tea Biscuits.
+  pip_bye: Pip: One Tea Biscuit, captain. It heals you right away. Please don't tell anyone about my crumbs.
+  pip_repeat: Pip: Captain! Tea Biscuits heal you. Spare Sail or Wind Fold, only one. Collect Dry Stamps in the library and come back.
+### Old Hoot (guide, Reading Room)
+  entry [flag met_hoot is] -> hoot_repeat
+  entry [default] -> hoot_first
+  hoot_first: Old Hoot: Little sailor, Drip Spouts fire on a beat. Count one, two, three, then jump past after a drop. Head on to Sunken Stacks next.
+  hoot_repeat: Old Hoot: Wait for a drop to fall, little sailor. Then climb. Reach Tower Top for the Book of Wings.
+
+## Items
+- Book of Leaps (ability): Grants double jump, so you can reach the Bell Tower. Found in Glass Atrium.
+- Book of Wings (ability): Grants glide, so you can float across long gaps. Found at the top of the Bell Tower.
+- Rescued Book (quest): Bring 3 to Dry Shelf at Dry Shelf to earn swim. Each one is a book saved from the water.
+- Brass Bell Key (key): Opens the dome_door to Great Dome. Found in Sunken Stacks.
+- Lost Page (collectible): Find 5 and bring them to Mira for an extra heart. Hidden in every region.
+- Dry Stamp (currency): Spend at Pip's Cart in Reading Room on small upgrades.
+- Tea Biscuit (heal): Restores your health right away. Buy it from Pip.
+- Book of Waves (ability): (no description)
+- Spare Sail (upgrade): (no description)
+- Wind Fold (upgrade): (no description)
+- Page Heart (upgrade): (no description)
+
+## Upgrades
+- Spare Sail: Adds one extra heart.
+- Wind Fold: You move faster.
+- Page Heart: Adds one extra heart. Mira's reward for 5 Lost Pages.
+
+## Bosses
+
+## Toasts, banners and hints from rules and quests
+- [rule flag_set swim_granted] banner: You learned Swim. Dive into the Sunken Stacks.
+- [rule item_collected book_of_leaps] toast: You learned Double Jump. Climb the Bell Tower.
+- [rule item_collected book_of_wings] toast: You learned Glide. Hold jump while falling.
+- [rule flag_set chose_spare_sail] toast: Spare Sail added. You have an extra heart.
+- [rule flag_set chose_wind_fold] toast: Wind Fold added. You move faster.
+- [save_the_books stage 2] toast: You learned Double Jump. The Bell Tower is open.
+- [save_the_books stage 3] toast: You learned Glide. Find Rescued Books to learn Swim.
+- [save_the_books stage 4] toast: You learned Swim. Dive into the Sunken Stacks.
+- [save_the_books stage 5] toast: Take the key to the Great Dome Door.
+- [save_the_books rewards] win: The bell rings, the sun returns and the books are safe.
+
+## Endings
+Win: You rang the Great Bell in Great Dome. The water drains from the Reading Room and every book is safe.
+Lose: The flood pulled Folio under. Wait for the Drip Spout beat in Bell Tower before you climb, and try again.
+
+## What the comprehension tester saw
+Title screen: "Paper Boat Rescue" - Sail, hop and glide a paper boat through a flooding library to save its books.
+
+Goal shown on the title screen: Reach the Great Bell in Great Dome and ring it to save the library.
+
+Opening lines:
+- The library is flooding. Reach the Great Bell in Great Dome and ring it to save the books.
+- Start in Reading Room. Talk to Mira at Dry Shelf.
+- Without the Great Bell, the water will not drain.
+
+Quest log: "Ring the Great Bell"
+- step 1: Talk to Mira in the Reading Room
+- step 2: Find the Book of Leaps in the Glass Atrium
+
+Your first conversation (with Mira):
+Mira: Find the Book of Leaps in Glass Atrium, dear. Then bring 3 Rescued Books to my Dry Shelf. Also find 5 Lost Pages for me.
+Mira: The Glass Atrium is through the portal. The Book of Leaps teaches you to double jump. I folded you well, I'm proud of you.

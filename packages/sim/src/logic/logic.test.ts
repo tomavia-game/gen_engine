@@ -332,7 +332,7 @@ describe("progression", () => {
 });
 
 describe("modes and hints", () => {
-  it("title goes straight to playing without intro lines; hints fire for movement and a first enemy", () => {
+  it("title goes straight to playing without intro lines; engine-written hints fire for movement and a first enemy", () => {
     const spec = bareSpec("top", (s) => {
       s.text.hints = [{ about: "move", text: "Walk!" }, { about: "attack", text: "Swing!" }, { about: "interact", text: "Talk!" }];
     });
@@ -340,9 +340,9 @@ describe("modes and hints", () => {
     expect(g.state.mode).toBe("title");
     const ev = run(g, 1, { buttons: Button.Jump });
     expect(g.state.mode).toBe("playing");
-    expect(has(ev, (e) => e.t === "hint" && e.about === "move" && e.text === "Walk!")).toBe(true);
+    expect(has(ev, (e) => e.t === "hint" && e.about === "move" && e.text === "Use {move} to walk.")).toBe(true);
     spawnEnemy(g, "mill_rat", g.player.x + 4, g.player.y, false);
-    expect(has(run(g, 2), (e) => e.t === "hint" && e.about === "attack" && e.text === "Swing!")).toBe(true);
+    expect(has(run(g, 2), (e) => e.t === "hint" && e.about === "attack" && e.text === "Press {attack} to swing the Lantern. Press it twice in a row for a combo.")).toBe(true);
   });
 
   it("a time limit counts down and loses", () => {
