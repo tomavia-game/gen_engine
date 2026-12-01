@@ -1,0 +1,261 @@
+{
+ "at": "2026-12-01T09:44:15.864Z",
+ "runs": [
+  {
+   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "ok": false,
+   "seconds": 120.5,
+   "usd": 1.051,
+   "axes": {
+    "genre": "metroidvania_lite",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "metroidvania_lite",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Restart the Great Clock by defeating Pump Warden in Drowned Canals, then defeating Stopped Heart in Clock Heart.",
+      "firstStep": "Talk to Tick in Clock Plaza.",
+      "where": "Clock Plaza",
+      "confusing": "Tick's dialogue says to bring 3 Brass Gears to the Great Clock and to set the Gears in the Great Clock, but the title screen goal and opening lines only mention defeating enemies, and it is unclear how the Gears relate to defeating Pump Warden and Stopped Heart."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a story adventure about a fox courier delivering the last letters through a haunted marsh",
+   "ok": false,
+   "seconds": 127.2,
+   "usd": 0.9666,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Postwarden in Drowned Chapel and deliver the Last Letter.",
+      "firstStep": "Talk to Mara at the Post Office in Willowmere.",
+      "where": "Post Office",
+      "confusing": "Mara's line says to bring the Letter for Hal to \"First Ghost Lamp at First Ghost Lamp in Fogmoor Marsh,\" which is garbled and conflicts with quest log step 2, which says to bring it to Hal at the Ferry Dock."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+   "ok": false,
+   "seconds": 98.3,
+   "usd": 0.4373,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "hands_free",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "hands_free",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Relight the Great Beacon (the title screen says to defeat Glacier Ram in Icefall Cliffs first, then use the Great Beacon at Great Beacon)",
+      "firstStep": "Talk to Grandma Tallow in Pinefoot Village",
+      "where": "Tallow's Candle Shop",
+      "confusing": "Grandma Tallow asks you to light the Village Torch first and bring her 5 Sun Coals, but the quest log only lists talking to her and finding the Wind Charm, and the screens don't say where to find Sun Coals or how to light the Village Torch."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a paper boat saves the books of a library that is slowly flooding",
+   "ok": false,
+   "seconds": 92.5,
+   "usd": 0.4059,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "none",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "none",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "cozy",
+     "length": "standard",
+     "difficulty": "relaxed"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Reach the Great Bell in Great Dome and ring it to save the library.",
+      "firstStep": "Talk to Mira at Dry Shelf.",
+      "where": "Dry Shelf, in the Reading Room",
+      "confusing": "Mira asks for 3 Rescued Books and 5 Lost Pages, but the quest log lists neither, and the screens never say how the Great Bell connects to the steps shown."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a rowing adventure across foggy islands to reach the last lighthouse",
+   "ok": true,
+   "seconds": 83.5,
+   "usd": 0.3578,
+   "axes": {
+    "genre": "top_down_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "top_down_adventure",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 37.2,
+    "brief_extras": 5.4,
+    "skeleton_fighters": 8.7,
+    "encounters": 9.1,
+    "skeleton_people": 10.8,
+    "skeleton_regions": 11.3,
+    "skeleton_logic": 16.5,
+    "skeleton": 16.5,
+    "tables": 4.3,
+    "asset_match": 4.5,
+    "rules": 4.6,
+    "narrative": 12.4,
+    "comprehension": 1.2,
+    "verify_static": 0,
+    "verify_full": 12
+   },
+   "headline": {
+    "title": "The Last Lighthouse",
+    "view": "top",
+    "regions": 4,
+    "enemies": 5,
+    "bosses": 2,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 13,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Crab King in Fog Shallows, then defeat Fog Mother in Last Lighthouse to relight the Last Lighthouse.",
+      "firstStep": "Talk to Old Bram at Bram's Dock.",
+      "where": "Bram's Dock",
+      "confusing": "The opening lines say to relight the lighthouse by defeating the Fog Mother at the top, but Old Bram says to give the Letter for Odile to her at the Last Lighthouse, and it is not shown how Odile relates to defeating the Fog Mother."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a dungeon crawler where you are a goblin accountant auditing a dragon's hoard",
+   "ok": false,
+   "seconds": 121.5,
+   "usd": 0.5278,
+   "axes": {
+    "genre": "dungeon_crawler",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "dungeon_crawler",
+     "combat": "mixed",
+     "structure": "town_and_dungeons",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Chest Warden in Coin Halls, then defeat Skimwick in Dragon's Hoard.",
+      "firstStep": "Talk to Old Tallow at Tallow's Office.",
+      "where": "Tallow's Office",
+      "confusing": "Old Tallow says to defeat the Chest Warden in the Coin Halls, but the quest log's step 1 is to talk to him first, and the title says to stab guards, flick coins and count chests; it is unclear how the Coin Magnet relates to the goal."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  }
+ ]
+}

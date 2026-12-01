@@ -1,0 +1,2398 @@
+{
+ "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T09:40:36.063Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small ember spirit climbs a frozen mountain carrying fire to relight a great beacon.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "How should the ember spirit's climb feel on the mountain?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Climb and clash with frost foes",
+      "hint": "Stages of jumps with enemies and a guardian at each summit."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tight, tricky climb",
+      "hint": "Hard jumps on icy ledges with quick retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected mountain",
+      "hint": "Find new powers that open older paths back down the slope."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "Does the spirit fight the cold, or just keep its flame alive?",
+    "options": [
+     {
+      "id": "hands_free",
+      "label": "Flame fires on its own",
+      "hint": "Your flame blasts frost creatures automatically while you climb."
+     },
+     {
+      "id": "close",
+      "label": "Strike up close",
+      "hint": "Swing your ember at foes and dodge their attacks."
+     },
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Dodge the cold and solve the climb without enemies."
+     }
+    ],
+    "default": "hands_free"
+   },
+   {
+    "id": "tone",
+    "text": "Should the climb feel warm and gentle, or wild and icy?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and gentle",
+      "hint": "Soft colours and kind music, with friendly mountain folk."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet and mysterious",
+      "hint": "Fog, ruins and hidden secrets along the ice."
+     },
+     {
+      "id": "intense",
+      "label": "Fierce and wild",
+      "hint": "Pounding music and storms that test you."
+     }
+    ],
+    "default": "cozy"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7601,
+   "tokensOut": 795,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "hands_free",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "hands_free",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:298:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:139:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:125:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:213:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:210:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Ember on the Peak",
+   "tagline": "Climb a frozen mountain as a tiny ember spirit and relight the Great Beacon.",
+   "synopsis": "You are Kindle, a tiny ember spirit. Climb from Pinefoot Village up the icy cliffs, wall jump, dash and double jump past frost foes, and light Torches to thaw the blizzard. Beat Glacier Ram and Hoarfrost to relight the Great Beacon on Frostpeak.",
+   "seed": 143776,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm and hopeful, with a cold, windswept edge; kind mountain folk and soft fire",
+   "minutes": 12,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Jump and wall jump up icy stages while your flame shoots frost foes by itself; light each Torch to thaw the stage.",
+   "fantasy": "You are Kindle, a tiny ember spirit whose own flame warms a freezing mountain back to life.",
+   "twist": "You are the fire: every Torch you light melts the blizzard, opens the way and saves your progress.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_auto_shot",
+     "text": "Kindle's Ember Spark fires at frost foes automatically.",
+     "check": "uses_weapon_kind",
+     "ref": "auto_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_dash",
+     "text": "Kindle earns the dash from the Wind Charm to climb Icefall Cliffs.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Kindle earns the double jump from the Cloud Boots to cross Frozen Pass.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_vertical",
+     "text": "Icefall Cliffs is a vertical climb up the frozen mountain.",
+     "check": "uses_layout",
+     "ref": "side_vertical",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_hoarfrost",
+     "text": "Hoarfrost guards the Great Beacon with three phases.",
+     "check": "boss_min_phases",
+     "ref": "hoarfrost",
+     "n": 3
+    },
+    {
+     "id": "c_manual_5",
+     "text": "Lighting a Torch clears the blizzard, opens the way and saves your progress.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "At Pip's Frozen Hut you choose to share your spark or keep it.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "serene",
+    "explore": "adventurous",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Kindle",
+   "look": {
+    "tags": "tiny round flame spirit, orange and gold glow, ember eyes, wispy flame tail, little spark trail"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "auto",
+   "abilities": [
+    "wall_jump"
+   ],
+   "primary": "ember_spark",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "ember_spark",
+    "name": "Ember Spark",
+    "kind": "auto_shot",
+    "look": {
+     "tags": "small glowing orange fire spark, golden trail, round and bright"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 2,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "cinder_ring",
+    "name": "Cinder Ring",
+    "kind": "orbit",
+    "look": {
+     "tags": "ring of small fire orbs circling the player, orange and red flames, glowing cinders"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "fire",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "frost_mite",
+    "name": "Frost Mite",
+    "archetype": "walker",
+    "look": {
+     "tags": "small pale blue ice bug, round shell, tiny legs, white frost spots"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_bead",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snow_bat",
+    "name": "Snow Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "fluffy white bat, round body, wide pale blue wings, dark beady eyes"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_bead",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "icicle_ram",
+    "name": "Icicle Ram",
+    "archetype": "charger",
+    "look": {
+     "tags": "horned goat made of ice, curled crystal horns, pale blue body, white fur tufts"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 2,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_bead",
+      "chance": 0.5
+     },
+     {
+      "item": "hot_cocoa",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "frost_archer",
+    "name": "Frost Archer",
+    "archetype": "shooter",
+    "look": {
+     "tags": "small snowman, stick arms, carrot nose, coal eyes, holds an ice bow"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_bead",
+      "chance": 0.5
+     },
+     {
+      "item": "hot_cocoa",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snow_brute",
+    "name": "Snow Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "big hulking snow troll, white shaggy fur, grey stone fists, icy blue tusks"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_bead",
+      "chance": 0.7
+     },
+     {
+      "item": "hot_cocoa",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "sleet_lobber",
+    "name": "Sleet Lobber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "small grey storm cloud imp, pointed ears, sly grin, holds a snowball"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_bead",
+      "chance": 0.5
+     },
+     {
+      "item": "hot_cocoa",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "glacier_ram",
+    "name": "Glacier Ram",
+    "title": "Guard of the Cliffs",
+    "look": {
+     "tags": "giant ice ram, huge spiral crystal horns, blue glacier body, frosty breath",
+     "scale": 1.5
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 50,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "I stamp, then charge. Dash through me when I glow, or jump the shockwaves!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Icy spikes pop up where the ground cracks. Move before they rise!"
+     }
+    ],
+    "intro": "I am the Glacier Ram. I guard the Cloud Boots. Watch my horns: I charge in a straight line. Dash through me!",
+    "defeat": "You win! The Cloud Boots are yours. Now you can double jump over wide gaps in the Frozen Pass.",
+    "drops": [
+     {
+      "item": "cloud_boots",
+      "chance": 1
+     },
+     {
+      "item": "amber_bead",
+      "chance": 0.8
+     }
+    ]
+   },
+   {
+    "id": "hoarfrost",
+    "name": "Hoarfrost",
+    "title": "Keeper of the Long Winter",
+    "look": {
+     "tags": "great frost owl, wide white wings, pale blue feathers, glowing icy eyes, snow cloak",
+     "scale": 2
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "My wings sweep wide. Jump back or dash past before the swing lands!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "snow_bat"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Snow marks the ground before it falls. Step out of the marked spots!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "The blizzard is mine! Keep moving and watch the shadow before I leap!"
+     }
+    ],
+    "intro": "I am Hoarfrost, Keeper of the Long Winter. Your little flame will go out. Jump my slams and dash my charges!",
+    "defeat": "The Long Winter ends. Hoarfrost fades. Light the Great Beacon to thaw the whole mountain.",
+    "drops": [
+     {
+      "item": "hot_cocoa",
+      "chance": 1
+     },
+     {
+      "item": "amber_bead",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "grandma_tallow",
+    "name": "Grandma Tallow",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly woman, round glasses, patched red shawl, white bun, holding a lit candle, warm orange glow"
+    },
+    "bible": {
+     "personality": "Cheerful, kind and a little sly. She secretly lit the Great Beacon last time and is proud of it.",
+     "voice": "Warm, short sentences. Calls the player 'little spark'. Ends with a gentle tip. Chuckles in words, never trails off.",
+     "wants": "To see the Great Beacon burn again and to get 5 Sun Coals for her candle shop."
+    },
+    "dialogue": "grandma_tallow_talk",
+    "shop": [],
+    "region": "pinefoot_village",
+    "at": "tallows_candle_shop"
+   },
+   {
+    "id": "sela",
+    "name": "Sela",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "young trader, teal scarf, fur hat, big backpack with jars, market stall with cocoa pots"
+    },
+    "bible": {
+     "personality": "Chatty, upbeat and honest about prices. Loves a good deal and tells everyone about it.",
+     "voice": "Quick and bubbly. Lists her goods plainly. Calls the player 'Kindle, friend'.",
+     "wants": "Amber Beads, and a warm mountain so more travelers can visit her stall."
+    },
+    "dialogue": "sela_talk",
+    "shop": [
+     {
+      "item": "hot_cocoa",
+      "price": 3
+     },
+     {
+      "item": "cinder_ring",
+      "price": 8
+     }
+    ],
+    "region": "pinefoot_village",
+    "at": ""
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "quest giver",
+    "look": {
+     "tags": "small goat herder, woolly hat with ear flaps, blue coat, wooden crook, shivering, frosted beard"
+    },
+    "bible": {
+     "personality": "Brave but cold and worried about his goats. Grateful and easy to talk to.",
+     "voice": "Plain and friendly. Shivers in word choice, not stammers. Calls the player 'Ember'.",
+     "wants": "A spark of warmth for his frozen hut and safety from the Icicle Rams."
+    },
+    "dialogue": "pip_talk",
+    "shop": [],
+    "region": "icefall_cliffs",
+    "at": "pips_frozen_hut"
+   },
+   {
+    "id": "old_bram",
+    "name": "Old Bram",
+    "role": "guide",
+    "look": {
+     "tags": "retired beacon keeper, tall, grey beard, heavy brown cloak, brass lantern, walking stick"
+    },
+    "bible": {
+     "personality": "Calm, wise and dry. Has watched Hoarfrost for years and knows its habits.",
+     "voice": "Slow, steady, clear instructions. Calls the player 'young flame'. One dry joke at the end.",
+     "wants": "To see the Great Beacon lit once more before he retires."
+    },
+    "dialogue": "old_bram_talk",
+    "shop": [],
+    "region": "frozen_pass",
+    "at": "brams_lookout"
+   }
+  ],
+  "items": [
+   {
+    "id": "wind_charm",
+    "name": "Wind Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "small silver charm, swirl of wind, blue ribbon, glowing"
+    },
+    "desc": "Gives you the dash. Use it to get through Icefall Cliffs. Found in the Bell Tower chest in Pinefoot Village.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "cloud_boots",
+    "name": "Cloud Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of fluffy white boots, tiny wings, soft glow"
+    },
+    "desc": "Gives you the double jump. Use it to cross the wide gaps in Frozen Pass. Dropped by Glacier Ram.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "frost_key",
+    "name": "Frost Key",
+    "kind": "key",
+    "look": {
+     "tags": "ice-blue key, crystal teeth, frosty shine, orange spark inside"
+    },
+    "desc": "Opens the Pass Gate to Beacon Summit. Found in the chest in Frozen Pass.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sun_coal",
+    "name": "Sun Coal",
+    "kind": "collectible",
+    "look": {
+     "tags": "small black coal lump, glowing orange cracks, warm light"
+    },
+    "desc": "Bring 5 to Grandma Tallow for more health. Found in hidden spots across the mountain.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "cinder_ring",
+    "name": "Cinder Ring",
+    "kind": "weapon",
+    "look": {
+     "tags": "ring of small fire orbs, orange and gold, circling flames"
+    },
+    "desc": "Fire orbs circle you and burn foes. Buy it from Sela for Amber Beads.",
+    "ref": "cinder_ring",
+    "n": 0
+   },
+   {
+    "id": "hot_cocoa",
+    "name": "Hot Cocoa",
+    "kind": "heal",
+    "look": {
+     "tags": "brown steaming mug, marshmallow on top, red handle"
+    },
+    "desc": "Restores your health. Buy it from Sela for Amber Beads.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "amber_bead",
+    "name": "Amber Bead",
+    "kind": "currency",
+    "look": {
+     "tags": "round amber bead, honey orange, glossy, tiny highlight"
+    },
+    "desc": "Spend at Sela's stall in Pinefoot Village to buy Hot Cocoa and the Cinder Ring.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "warm_spark",
+    "name": "Warm Spark",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small floating golden spark, soft glow"
+    },
+    "desc": "Raises your max health. Gained by sharing your spark with Pip at Pip's Frozen Hut.",
+    "ref": "sun_heart",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sun_heart",
+    "name": "Sun Heart",
+    "desc": "Gain more max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "hot_flame",
+    "name": "Hotter Flame",
+    "desc": "Your flame hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_spark",
+    "name": "Quick Spark",
+    "desc": "Your flame shoots faster.",
+    "stat": "attack_speed",
+    "amount": 12,
+    "maxStacks": 3
+   },
+   {
+    "id": "twin_flame",
+    "name": "Twin Flame",
+    "desc": "Shoot one extra spark.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 2
+   },
+   {
+    "id": "wide_glow",
+    "name": "Wide Glow",
+    "desc": "Your fire reaches farther.",
+    "stat": "area",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "swift_ember",
+    "name": "Swift Ember",
+    "desc": "Run faster.",
+    "stat": "move_speed",
+    "amount": 8,
+    "maxStacks": 3
+   },
+   {
+    "id": "warm_heart",
+    "name": "Warm Heart",
+    "desc": "Slowly heal over time.",
+    "stat": "regen",
+    "amount": 1,
+    "maxStacks": 2
+   },
+   {
+    "id": "bead_magnet",
+    "name": "Bead Finder",
+    "desc": "Pick up things from farther away.",
+    "stat": "pickup_range",
+    "amount": 30,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "village_torch_obj",
+    "type": "torch",
+    "name": "Village Torch",
+    "look": {
+     "tags": "stone brazier with unlit wood, cold grey ash, small iron stand"
+    },
+    "region": "pinefoot_village",
+    "at": "village_torch",
+    "item": "",
+    "flag": "village_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bell_tower_chest",
+    "type": "chest",
+    "name": "Bell Tower Chest",
+    "look": {
+     "tags": "small wooden chest with brass bands, frost on the lid"
+    },
+    "region": "pinefoot_village",
+    "at": "bell_tower",
+    "item": "wind_charm",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "village_checkpoint",
+    "type": "checkpoint",
+    "name": "Village Hearth",
+    "look": {
+     "tags": "small stone hearth with warm orange fire and a wooden sign"
+    },
+    "region": "pinefoot_village",
+    "at": "tallows_candle_shop",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_torch_obj",
+    "type": "torch",
+    "name": "Cliff Torch",
+    "look": {
+     "tags": "iron torch on an icy rock ledge, unlit, blue frost crust"
+    },
+    "region": "icefall_cliffs",
+    "at": "cliff_torch",
+    "item": "",
+    "flag": "cliff_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pips_hut_door",
+    "type": "door",
+    "name": "Frozen Hut Door",
+    "look": {
+     "tags": "small wooden door sealed in thick blue ice"
+    },
+    "region": "icefall_cliffs",
+    "at": "pips_frozen_hut",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pass_torch_obj",
+    "type": "torch",
+    "name": "Pass Torch",
+    "look": {
+     "tags": "tall iron torch in the snow, unlit, white frost on the bowl"
+    },
+    "region": "frozen_pass",
+    "at": "brams_lookout",
+    "item": "",
+    "flag": "pass_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "frost_key_chest",
+    "type": "chest",
+    "name": "Frost Key Chest",
+    "look": {
+     "tags": "icy blue chest with silver trim and a glowing keyhole"
+    },
+    "region": "frozen_pass",
+    "at": "brams_lookout",
+    "item": "frost_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pass_gate_door",
+    "type": "door",
+    "name": "Pass Gate",
+    "look": {
+     "tags": "tall iron gate with frosted bars and a silver lock"
+    },
+    "region": "frozen_pass",
+    "at": "pass_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "summit_campfire_obj",
+    "type": "campfire",
+    "name": "Summit Campfire",
+    "look": {
+     "tags": "ring of dark stones around a bright orange fire"
+    },
+    "region": "beacon_summit",
+    "at": "summit_campfire",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "great_beacon_obj",
+    "type": "altar",
+    "name": "Great Beacon",
+    "look": {
+     "tags": "tall stone tower bowl, cold and unlit, iron rim, ice at the base"
+    },
+    "region": "beacon_summit",
+    "at": "great_beacon",
+    "gate": {
+     "kind": "boss",
+     "ref": "hoarfrost",
+     "n": 1
+    },
+    "item": "",
+    "flag": "beacon_lit",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "pinefoot_village",
+    "name": "Pinefoot Village",
+    "biome": "village",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "grandma_tallow"
+     },
+     {
+      "beat": "landmark",
+      "ref": "village_torch"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "sela"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "sun_coal"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "wind_charm"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "treasure",
+      "ref": "sun_coal"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "frost_mite",
+      "weight": 4
+     },
+     {
+      "enemy": "snow_bat",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "tallows_candle_shop",
+      "name": "Tallow's Candle Shop",
+      "tags": "small timber cottage, glowing round windows, candles in rows, snow on the roof"
+     },
+     {
+      "id": "village_torch",
+      "name": "Village Torch",
+      "tags": "iron torch post, unlit, frosted bowl, brass stand, orange glow when lit"
+     },
+     {
+      "id": "bell_tower",
+      "name": "Bell Tower",
+      "tags": "tall wooden bell tower, bronze bell, snowy shingles, red ropes"
+     }
+    ],
+    "connections": [
+     {
+      "to": "icefall_cliffs"
+     }
+    ],
+    "intro": "Pinefoot Village: Frost Mites and Snow Bats roam the snowy lanes."
+   },
+   {
+    "id": "icefall_cliffs",
+    "name": "Icefall Cliffs",
+    "biome": "mountain",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "frost_moon",
+    "lighting": "day",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pips_frozen_hut"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cliff_torch"
+     },
+     {
+      "beat": "secret",
+      "ref": "sun_coal"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ram_ledge"
+     },
+     {
+      "beat": "treasure",
+      "ref": "sun_coal"
+     },
+     {
+      "beat": "boss",
+      "ref": "glacier_ram"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "icicle_ram",
+      "weight": 3
+     },
+     {
+      "enemy": "snow_bat",
+      "weight": 2.5
+     },
+     {
+      "enemy": "frost_mite",
+      "weight": 1.5
+     }
+    ],
+    "boss": "glacier_ram",
+    "landmarks": [
+     {
+      "id": "pips_frozen_hut",
+      "name": "Pip's Frozen Hut",
+      "tags": "small stone hut, thick icicles on the roof, blue frost on the door, goat pen"
+     },
+     {
+      "id": "cliff_torch",
+      "name": "Cliff Torch",
+      "tags": "stone brazier on a cliff ledge, unlit, icy rim, carved with flame marks"
+     },
+     {
+      "id": "ram_ledge",
+      "name": "Ram Ledge",
+      "tags": "wide icy ledge, cracked blue ice, scattered horns, wind-swept snow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "frozen_pass"
+     },
+     {
+      "to": "pinefoot_village"
+     }
+    ],
+    "intro": "Icefall Cliffs: Icicle Rams charge here, and the Glacier Ram guards the top."
+   },
+   {
+    "id": "frozen_pass",
+    "name": "Frozen Pass",
+    "biome": "snow",
+    "layout": "side_linear",
+    "size": "L",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "night",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_bram"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "sun_coal"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "frost_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pass_gate"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "frost_archer",
+      "weight": 3
+     },
+     {
+      "enemy": "snow_brute",
+      "weight": 2
+     },
+     {
+      "enemy": "icicle_ram",
+      "weight": 1.5
+     },
+     {
+      "enemy": "snow_bat",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "brams_lookout",
+      "name": "Bram's Lookout",
+      "tags": "wooden lookout post on a rock, blanket, old brass spyglass, lantern"
+     },
+     {
+      "id": "pass_gate",
+      "name": "Pass Gate",
+      "tags": "tall iron gate in an ice wall, frost lock, three torch sockets"
+     }
+    ],
+    "connections": [
+     {
+      "to": "beacon_summit"
+     },
+     {
+      "to": "icefall_cliffs"
+     }
+    ],
+    "intro": "Frozen Pass: Frost Archers and Snow Brutes block the Pass. Light 3 Torches."
+   },
+   {
+    "id": "beacon_summit",
+    "name": "Beacon Summit",
+    "biome": "mountain",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "starfield",
+    "lighting": "dusk",
+    "weather": "snow",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "summit_campfire"
+     },
+     {
+      "beat": "boss",
+      "ref": "hoarfrost"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_beacon"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "sleet_lobber",
+      "weight": 3
+     },
+     {
+      "enemy": "frost_archer",
+      "weight": 2
+     },
+     {
+      "enemy": "snow_brute",
+      "weight": 1.5
+     },
+     {
+      "enemy": "snow_bat",
+      "weight": 1.5
+     }
+    ],
+    "boss": "hoarfrost",
+    "landmarks": [
+     {
+      "id": "summit_campfire",
+      "name": "Summit Campfire",
+      "tags": "small stone ring campfire, warm orange flames, logs, snowy boulders"
+     },
+     {
+      "id": "great_beacon",
+      "name": "Great Beacon",
+      "tags": "huge stone beacon bowl on a tall tower, unlit, frost-covered, golden runes"
+     }
+    ],
+    "connections": [],
+    "intro": "Beacon Summit: Hoarfrost the frost owl waits by the Great Beacon."
+   }
+  ],
+  "start": "pinefoot_village",
+  "quests": [
+   {
+    "id": "relight_great_beacon",
+    "title": "Relight the Great Beacon",
+    "desc": "The mountain is freezing, and only your flame can light the Great Beacon.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Grandma Tallow in Pinefoot Village",
+      "objective": {
+       "type": "talk",
+       "ref": "grandma_tallow",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Wind Charm in the Bell Tower",
+      "objective": {
+       "type": "collect",
+       "ref": "wind_charm",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You can dash now. Climb Icefall Cliffs."
+       }
+      ]
+     },
+     {
+      "text": "Light the Cliff Torch on Icefall Cliffs",
+      "objective": {
+       "type": "activate",
+       "ref": "cliff_torch_obj",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Glacier Ram on Icefall Cliffs",
+      "objective": {
+       "type": "defeat",
+       "ref": "glacier_ram",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "cloud_boots",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You got Cloud Boots. Jump twice in the air."
+       }
+      ]
+     },
+     {
+      "text": "Find the Frost Key in Frozen Pass",
+      "objective": {
+       "type": "collect",
+       "ref": "frost_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Great Beacon on Beacon Summit",
+      "objective": {
+       "type": "reach",
+       "ref": "great_beacon",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Hoarfrost at Beacon Summit",
+      "objective": {
+       "type": "defeat",
+       "ref": "hoarfrost",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Great Beacon on Beacon Summit",
+      "objective": {
+       "type": "activate",
+       "ref": "great_beacon_obj",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Great Beacon burns. The mountain is warm again."
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "grandma_tallow_talk",
+    "starts": [
+     {
+      "node": "after_coal",
+      "if": []
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_tallow",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "grandma_tallow",
+      "text": "Little spark, find the Wind Charm in Pinefoot Village. It is in the chest in the Bell Tower. Then light the Great Beacon on the peak.",
+      "emote": "happy",
+      "next": "second",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_tallow",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "relight_great_beacon",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "who": "grandma_tallow",
+      "text": "Light the Village Torch first to melt the snow. Also, bring me 5 Sun Coals for my candle shop. I will make you stronger.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "grandma_tallow",
+      "text": "Find the Wind Charm in the Bell Tower chest in Pinefoot Village. Bring me 5 Sun Coals when you can. Keep your flame warm, little spark.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_coal",
+      "who": "grandma_tallow",
+      "text": "Thank you for the 5 Sun Coals, little spark. Now climb Frostpeak and light the Great Beacon. I may know a bit about how it burns.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "sela_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_sela",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "sela",
+      "text": "Kindle, friend! I sell Hot Cocoa, which heals you, and the Cinder Ring, a new weapon with fire orbs that circle you. Pay in Amber Beads.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_sela",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "sela",
+      "text": "Kindle, friend, Hot Cocoa heals you and the Cinder Ring burns foes near you. Pay in Amber Beads. Then climb to Icefall Cliffs after you find the Wind Charm.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Ember, my hut is frozen and Icicle Rams charge here. Dash through a Ram as it charges. Can you spare a spark to warm my hut?",
+      "emote": "worried",
+      "next": "pick",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pick",
+      "who": "pip",
+      "text": "Choose well, Ember.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Share a spark (warms Pip, you gain max health)",
+        "next": "shared",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_share_spark",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "sun_heart",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep your spark (you gain damage)",
+        "next": "kept",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_spark",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "hot_flame",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "shared",
+      "who": "pip",
+      "text": "Thank you, Ember! My hut is warm. Head on to Frozen Pass next, after you beat the Glacier Ram.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "kept",
+      "who": "pip",
+      "text": "I understand, Ember. Light the Cliff Torch to thaw the way. Head on to Frozen Pass next, after you beat the Glacier Ram.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "pip",
+      "text": "Beat the Glacier Ram on Ram Ledge, then head on to Frozen Pass next. Dash through Icicle Rams when they charge.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "old_bram_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_bram",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_bram",
+      "text": "Young flame, head on to Beacon Summit next. You need the Frost Key to get through the Pass Gate. Light all 3 Torches to clear the storm.",
+      "emote": "neutral",
+      "next": "second",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_bram",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "who": "old_bram",
+      "text": "Hoarfrost slams the ground and sends waves. Jump over the waves, then hit it. I have seen worse, mostly my cooking.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_bram",
+      "text": "Young flame, take the Frost Key from the chest and open the Pass Gate to Beacon Summit. Jump the waves when Hoarfrost slams.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "village_torch_thaws",
+    "on": "interact",
+    "ref": "village_torch_obj",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Village Torch lit. The snow stops and your progress is saved."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "cliff_torch_thaws",
+    "on": "interact",
+    "ref": "cliff_torch_obj",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "pips_hut_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Cliff Torch lit. Pip's hut door is open. Progress saved."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "pass_torch_thaws",
+    "on": "interact",
+    "ref": "pass_torch_obj",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "none",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_checkpoint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pass Torch lit. The blizzard is gone. Find the Frost Key."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "hoarfrost_enrage",
+    "on": "boss_phase",
+    "ref": "hoarfrost",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Hoarfrost is enraged. Dodge the rain and jump the spikes."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "share_spark_reward",
+    "on": "flag_set",
+    "ref": "chose_share_spark",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "grant_upgrade",
+      "ref": "sun_heart",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You shared a spark with Pip. Your max health goes up."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "amber_bead",
+   "xp": true,
+   "draft": [
+    "sun_heart",
+    "hot_flame",
+    "quick_spark",
+    "twin_flame",
+    "wide_glow",
+    "swift_ember",
+    "warm_heart",
+    "bead_magnet"
+   ]
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_great_beacon",
+   "n": 0,
+   "text": "You defeated Hoarfrost and used the Great Beacon at Great Beacon. The mountain thaws and Pinefoot Village is warm again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Your flame went out. Glacier Ram charges in straight lines, so dash out of its path and strike when it stops, then try again."
+  },
+  "text": {
+   "goal": "Defeat Glacier Ram in Icefall Cliffs, then use the Great Beacon at Great Beacon.",
+   "intro": [
+    "The Great Beacon on Frostpeak is out. Relight it to warm the mountain.",
+    "Start in Pinefoot Village. Talk to Grandma Tallow at Tallow's Candle Shop.",
+    "Without the Beacon, the whole mountain stays frozen."
+   ],
+   "hints": []
+  }
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Relight the Great Beacon (the title screen says to defeat Glacier Ram in Icefall Cliffs first, then use the Great Beacon at Great Beacon)",
+     "firstStep": "Talk to Grandma Tallow in Pinefoot Village",
+     "where": "Tallow's Candle Shop",
+     "confusing": "Grandma Tallow asks you to light the Village Torch first and bring her 5 Sun Coals, but the quest log only lists talking to her and finding the Wind Charm, and the screens don't say where to find Sun Coals or how to light the Village Torch."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 98.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.7,
+   "stop": "end_turn",
+   "tokensIn": 7601,
+   "tokensOut": 795,
+   "cachedIn": 7558,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.6,
+   "stop": "end_turn",
+   "tokensIn": 19086,
+   "tokensOut": 3522,
+   "cachedIn": 15052,
+   "cacheWrite": 3576,
+   "images": 0,
+   "usd": 0.0932
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 18764,
+   "tokensOut": 542,
+   "cachedIn": 12313,
+   "cacheWrite": 3576,
+   "images": 0,
+   "usd": 0.0427
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 22934,
+   "tokensOut": 1478,
+   "cachedIn": 15648,
+   "cacheWrite": 3576,
+   "images": 0,
+   "usd": 0.0327
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 11612,
+   "tokensOut": 1504,
+   "cachedIn": 8277,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0225
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.9,
+   "stop": "end_turn",
+   "tokensIn": 22200,
+   "tokensOut": 1957,
+   "cachedIn": 14877,
+   "cacheWrite": 3576,
+   "images": 0,
+   "usd": 0.0375
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 21874,
+   "tokensOut": 1902,
+   "cachedIn": 14578,
+   "cacheWrite": 3576,
+   "images": 0,
+   "usd": 0.0369
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.9,
+   "stop": "end_turn",
+   "tokensIn": 23420,
+   "tokensOut": 2324,
+   "cachedIn": 16111,
+   "cacheWrite": 3576,
+   "images": 0,
+   "usd": 0.0413
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 12040,
+   "tokensOut": 1223,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 14457,
+   "tokensOut": 987,
+   "cachedIn": 8074,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 20398,
+   "tokensOut": 909,
+   "cachedIn": 14424,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0225
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.2,
+   "stop": "end_turn",
+   "tokensIn": 15457,
+   "tokensOut": 2085,
+   "cachedIn": 9274,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0341
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 901,
+   "tokensOut": 604,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.9,
+   "stop": "end_turn",
+   "tokensIn": 21566,
+   "tokensOut": 1473,
+   "cachedIn": 14113,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.031
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 22579,
+   "tokensOut": 2049,
+   "cachedIn": 13966,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0391
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 34999,
+   "tokensOut": 3609,
+   "cachedIn": 16238,
+   "cacheWrite": 0,
+   "usd": 0.0039,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 37850,
+   "tokensOut": 4064,
+   "cachedIn": 27365,
+   "cacheWrite": 7152,
+   "usd": 0.1359,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 182040,
+   "tokensOut": 15681,
+   "cachedIn": 121268,
+   "cacheWrite": 14304,
+   "usd": 0.2976,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: failed after last resort (playtest.softlock, inject.quest_stage, inject.quest_stage)"
+ ],
+ "usd": 0.4373,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 6713,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 6713,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 41347,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 41348,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 46809,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 55225,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 55225,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 55226,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 67496,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 67496,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 71171,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 71402,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 73341,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 74499,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 75073,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 75822,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 76772,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 87959,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying to a sure path"
+  }
+ ]
+}
