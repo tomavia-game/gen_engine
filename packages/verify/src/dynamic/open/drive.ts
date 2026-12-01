@@ -1,0 +1,291 @@
+/**
+ * Driving and escaping (docs/OPENWORLD.md, "Playtest bots": driving, escaping pursuit).
+ *
+ * - Board the nearest suitable vehicle when the target is more than `driveOver`
+ *   tiles away by road: owned first, then parked, then traffic (needs `hotwire`).
+ * - Steer toward a look-ahead point along the car route (6 tiles plus a share of the
+ *   speed); ease off when the route turns sharper than 50 degrees ahead.
+ * - When the vehicle stops making headway for a second, reverse for one second;
+ *   after three reverses without progress, get out and walk.
+ * - Get out near targets that need feet (the body asks).
+ * - Escaping: drive (or run) along roads away from the search centre and the
+ *   pursuers until outside the search circle and out of sight; a garage that
+ *   clears the wanted level is used when it is nearer and affordable.
+ *
+ * The sim's driving model is direction steering: the stick is a world direction and
+ * its magnitude the throttle; pointing far behind reverses (packages/sim, vehicles).
+ */
+import { Button, Flag, NO_INPUT, WANTED, type EntityView, type InputFrame } from "@gen/spec";
+import type { OpenBot } from "./bot";
+import { along, project, RoadMap, type Route } from "./roads";
+
+const SHARP = (50 * Math.PI) / 180;
+/** Walking distance a bot will go to fetch a vehicle. */
+const FETCH = 14;
+
+export class Driver {
+  private route: Route | null = null;
+  private routeGoal = { x: NaN, y: NaN };
+  private routeT = -999;
+  private lastPos = { x: 0, y: 0, t: 0 };
+  private reverseUntil = -1;
+  private reverses = 0;
+  private noDriveUntil = -1;
+  private exitT = -999;
+  private boardT = -999;
+  private escapeGoal: { x: number; y: number; t: number } | null = null;
+  private roadCache: { area: string; map: RoadMap } | null = null;
+
+  constructor(readonly bot: OpenBot) {}
+
+  onRetry(): void {
+    this.route = null;
+    this.reverses = 0;
+    this.noDriveUntil = -1;
+    this.escapeGoal = null;
+  }
+
+  private roads(): RoadMap | null {
+    const a = this.bot.area();
+    if (!a.open) return null;
+    if (this.roadCache?.area !== a.id) this.roadCache = { area: a.id, map: this.bot.nav().roads ?? new RoadMap(a) };
+    return this.roadCache.map;
+  }
+
+  private vehicleView(): EntityView | undefined {
+    const v = this.bot.state.open?.vehicle;
+    return v ? this.bot.state.entities.find((e) => e.id === v.entity) : undefined;
+  }
+
+  /** A vehicle the bot may take, near enough to fetch, best first. */
+  candidate(): EntityView | null {
+    const st = this.bot.state;
+    const p = this.bot.me();
+    const hot = st.player.abilities.includes("hotwire");
+    let best: EntityView | null = null;
+    let bs = Infinity;
+    for (const e of st.entities) {
+      if (e.kind !== "vehicle" || e.hp <= 0 || (e.flags & Flag.Wrecking)) continue;
+      const def = this.bot.spec.vehicles?.find((v) => v.id === e.ref);
+      if (!def || def.kind === "boat") continue;
+      const owned = !!(e.flags & Flag.Owned);
+      if (!owned && !hot) continue;
+      // Pursuers and mission targets are not rides.
+      if (e.flags & Flag.Pursuing) continue;
+      const d = Math.hypot(e.x - p.x, e.y - p.y);
+      if (d > FETCH) continue;
+      const moving = Math.hypot(e.vx, e.vy) > 1;
+      const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0);
+      if (score < bs || (score === bs && best && e.id < best.id)) {
+        bs = score;
+        best = e;
+      }
+    }
+    return best;
+  }
+
+  /** Is it worth driving to (x, y)? */
+  wantsToDrive(x: number, y: number, r: number): boolean {
+    const bot = this.bot;
+    if (!bot.area().open || bot.opts.driveOver === Infinity) return false;
+    if (bot.tick < this.noDriveUntil) return false;
+    const p = bot.me();
+    const straight = Math.hypot(p.x - x, p.y - y);
+    if (bot.driving()) return straight > Math.max(6, r + 2);
+    if (straight < bot.opts.driveOver * 0.6) return false;
+    const roads = this.roads();
+    const dist = roads ? roads.distance(p.x, p.y, x, y, "car") : straight;
+    if (dist < bot.opts.driveOver) return false;
+    return !!this.candidate();
+  }
+
+  /** One tick toward (x, y) by vehicle. Returns null when it stepped the sim, "walk" when walking is better. */
+  driveTo(x: number, y: number, r: number): null | "walk" {
+    const bot = this.bot;
+    if (!bot.driving()) {
+      const c = this.candidate();
+      if (!c) return "walk";
+      return this.board(c);
+    }
+    const v = this.vehicleView();
+    if (!v) return "walk";
+    const t = bot.tick;
+    const route = this.routeFor(v, x, y);
+    if (!route) return "walk";
+    // Headway check once a second.
+    if (t - this.lastPos.t >= 60) {
+      const moved = Math.hypot(v.x - this.lastPos.x, v.y - this.lastPos.y);
+      this.lastPos = { x: v.x, y: v.y, t };
+      if (moved < 1.5 && t >= this.reverseUntil) {
+        this.reverses++;
+        if (this.reverses > 3) {
+          bot.say("vehicle stuck: getting out to walk");
+          this.noDriveUntil = t + 20 * 60;
+          this.reverses = 0;
+          this.getOut();
+          return null;
+        }
+        this.reverseUntil = t + 60;
+        this.route = null;
+      } else if (moved >= 4) this.reverses = 0;
+    }
+    const speed = Math.hypot(v.vx, v.vy);
+    const at = project(route.points, v.x, v.y).at;
+    const look = along(route.points, at + 6 + speed * 0.35);
+    let dx = look.x - v.x;
+    let dy = look.y - v.y;
+    let mag = 1;
+    if (t < this.reverseUntil) {
+      // Reverse: point the stick behind the heading, turning away from the look-ahead.
+      const hx = Math.cos(v.dir);
+      const hy = Math.sin(v.dir);
+      dx = -hx;
+      dy = -hy;
+      mag = 0.8;
+    } else {
+      const far = along(route.points, at + 14 + speed * 0.5);
+      const a1 = Math.atan2(look.y - v.y, look.x - v.x);
+      const a2 = Math.atan2(far.y - look.y, far.x - look.x);
+      const turn = Math.abs(angle(a2 - a1));
+      if (turn > SHARP && speed > 7) mag = 0.35;
+      const left = Math.hypot(x - v.x, y - v.y);
+      if (left < 10 + speed * 0.5) mag = Math.min(mag, 0.45);
+    }
+    const n = Math.hypot(dx, dy) || 1;
+    const input: InputFrame = { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
+    bot.step(input);
+    return null;
+  }
+
+  private routeFor(v: EntityView, x: number, y: number): Route | null {
+    const t = this.bot.tick;
+    const stale = !this.route || Math.hypot(this.routeGoal.x - x, this.routeGoal.y - y) > 3 || t - this.routeT > 300 || project(this.route.points, v.x, v.y).off > 8;
+    if (stale) {
+      const roads = this.roads();
+      this.route = roads ? roads.route(v.x, v.y, x, y, "car") : { points: [{ x: v.x, y: v.y }, { x, y }], length: Math.hypot(x - v.x, y - v.y) };
+      this.routeGoal = { x, y };
+      this.routeT = t;
+    }
+    return this.route;
+  }
+
+  /** Walk to a vehicle and get in. */
+  private board(c: EntityView): null | "walk" {
+    const bot = this.bot;
+    const p = bot.me();
+    const d = Math.max(0, Math.hypot(c.x - p.x, c.y - p.y) - Math.max(c.w, c.h) / 2);
+    if (d < 1.4) {
+      if (bot.tick - this.boardT > 40) {
+        this.boardT = bot.tick;
+        bot.say(`board ${c.ref}`);
+        bot.step({ ...NO_INPUT, buttons: Button.Interact });
+      } else bot.step(NO_INPUT);
+      return null;
+    }
+    const res = bot.nav().drive(c.x, c.y, 1.0 + Math.max(c.w, c.h) / 2);
+    if (res.kind === "move") {
+      bot.step(res.input);
+      return null;
+    }
+    if (res.kind === "arrived") {
+      bot.step({ ...NO_INPUT, buttons: Button.Interact });
+      return null;
+    }
+    this.noDriveUntil = bot.tick + 10 * 60;
+    return "walk";
+  }
+
+  /** Get out (press Interact once the vehicle has nearly stopped). */
+  getOut(): void {
+    const bot = this.bot;
+    const v = this.vehicleView();
+    const slow = !v || Math.hypot(v.vx, v.vy) < 2;
+    if (slow && bot.tick - this.exitT > 40) {
+      this.exitT = bot.tick;
+      bot.step({ ...NO_INPUT, buttons: Button.Interact });
+      return;
+    }
+    // Brake: point the stick backwards gently, without reversing for long.
+    if (v && !slow) bot.step({ ...NO_INPUT, buttons: Button.Dash });
+    else bot.step(NO_INPUT);
+  }
+
+  /* --------------------------------------------------------------- escape */
+
+  /**
+   * Lose the wanted level: head away from the search centre and the pursuers until
+   * outside the circle (the sim drops stars while unseen there).
+   */
+  escape(): void {
+    const bot = this.bot;
+    const w = bot.state.open?.wanted;
+    if (!w || w.level <= 0) {
+      bot.idle();
+      return;
+    }
+    const p = bot.me();
+    const t = bot.tick;
+    const radius = w.search?.r ?? WANTED.searchRadius[Math.min(5, w.level)] ?? 40;
+    const cx = w.search?.x ?? p.x;
+    const cy = w.search?.y ?? p.y;
+    const outside = Math.hypot(p.x - cx, p.y - cy) > radius + 6;
+    const pursuers = bot.state.entities.filter((e) => e.flags & Flag.Pursuing);
+    const seen = !w.searching;
+    if (outside && !seen) {
+      // Out of the circle and out of sight: wait in a quiet spot, defending.
+      bot.idle();
+      return;
+    }
+    const g = this.escapeGoal;
+    if (!g || t - g.t > 8 * 60 || Math.hypot(p.x - g.x, p.y - g.y) < 8) {
+      this.escapeGoal = this.pickEscape(cx, cy, radius, pursuers);
+      bot.say(`escape toward ${this.escapeGoal.x.toFixed(0)},${this.escapeGoal.y.toFixed(0)} (circle ${cx.toFixed(0)},${cy.toFixed(0)} r${radius})`);
+    }
+    const e = this.escapeGoal!;
+    if (bot.driving() || this.candidate()) {
+      if (this.driveTo(e.x, e.y, 4) === null) return;
+    }
+    const res = bot.nav().drive(e.x, e.y, 4);
+    if (res.kind === "move") {
+      bot.step({ ...res.input, buttons: res.input.buttons | (bot.state.player.abilities.includes("sprint") ? Button.Dash : 0) });
+    } else {
+      this.escapeGoal = null;
+      bot.idle();
+    }
+  }
+
+  /** A road node outside the search circle, far from pursuers, not too far by road. */
+  private pickEscape(cx: number, cy: number, radius: number, pursuers: EntityView[]): { x: number; y: number; t: number } {
+    const bot = this.bot;
+    const p = bot.me();
+    const roads = this.roads();
+    const t = bot.tick;
+    if (!roads) return { x: p.x + (p.x - cx), y: p.y + (p.y - cy), t };
+    let best = { x: p.x, y: p.y, t };
+    let bs = -Infinity;
+    // Deterministic order: node index; jitter from the bot's seeded RNG breaks ties between retries.
+    roads.nodes.forEach((n, i) => {
+      if (!roads.adj[i]!.some((a) => a.kind !== "water")) return;
+      const fromC = Math.hypot(n.x - cx, n.y - cy);
+      if (fromC < radius + 10) return;
+      const fromMe = Math.hypot(n.x - p.x, n.y - p.y);
+      if (fromMe > radius * 2.5 + 40) return;
+      let near = Infinity;
+      for (const e of pursuers) near = Math.min(near, Math.hypot(e.x - n.x, e.y - n.y));
+      // Going toward the pursuers is worse than a longer way round.
+      const dirOk = (n.x - p.x) * (p.x - cx) + (n.y - p.y) * (p.y - cy) >= 0 ? 10 : 0;
+      const score = Math.min(near, 60) * 0.6 - fromMe * 0.5 + dirOk + bot.body.rng.next() * 4;
+      if (score > bs) {
+        bs = score;
+        best = { x: n.x, y: n.y, t };
+      }
+    });
+    return best;
+  }
+}
+
+function angle(a: number): number {
+  while (a > Math.PI) a -= 2 * Math.PI;
+  while (a < -Math.PI) a += 2 * Math.PI;
+  return a;
+}

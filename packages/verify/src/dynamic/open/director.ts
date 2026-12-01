@@ -1,0 +1,121 @@
+/**
+ * Directors: what the open-world bot does next.
+ *
+ * `guideGoal` reads only what a player sees: the engine's guide line and its target
+ * (an entity to follow, a point, or "the way to" an exit). Following it, and doing the
+ * obvious thing on arrival, is the bot's first choice everywhere, so every run also
+ * tests the guide's truthfulness. `missionDirector` wraps it for one mission: take the
+ * offer from the giver, follow the guide through the stages, and fall back to the
+ * bot's own skills only where the guide has no single place to point at (escape,
+ * gather, craft, build).
+ */
+import { Flag, type GameSpec, type Objective, type SimState } from "@gen/spec";
+import type { Director, OpenBot } from "./bot";
+import type { Goal } from "./types";
+import { skillGoal } from "./skills";
+
+/** The obvious goal for where the guide points, or null when it points nowhere. */
+export function guideGoal(bot: OpenBot): Goal | null {
+  const st = bot.state;
+  const g = st.guide;
+  if (!g) return null;
+  const why = `guide: ${g.instruction}`;
+  const t = g.target;
+  if (!t) return null;
+  const e = t.entity !== undefined ? st.entities.find((x) => x.id === t.entity) : undefined;
+  if (e) {
+    switch (e.kind) {
+      case "npc": return { kind: "talk", area: st.areaId, npc: e.ref, x: e.x, y: e.y, why };
+      case "boss": return { kind: "boss", area: st.areaId, ref: e.ref, x: e.x, y: e.y, why };
+      case "enemy": return { kind: "hunt", area: st.areaId, refs: [e.ref], x: e.x, y: e.y, why };
+      case "pickup": return { kind: "go", area: st.areaId, x: e.x, y: e.y, r: 0.4, why, feet: true };
+      case "vehicle": {
+        const mine = st.open?.vehicle?.entity === e.id;
+        if (mine) break;
+        if (/^(Wreck|Destroy|Smash|Stop|Catch|Ram)/i.test(g.instruction)) return { kind: "smash", area: st.areaId, entity: e.id, x: e.x, y: e.y, why };
+        return { kind: "board", area: st.areaId, entity: e.id, x: e.x, y: e.y, why };
+      }
+      case "object": {
+        if (/^(Smash|Break|Destroy|Wreck)/i.test(g.instruction) || e.variant === "breakable") return { kind: "smash", area: st.areaId, entity: e.id, x: e.x, y: e.y, why };
+        return { kind: "use", area: st.areaId, ref: e.ref, entity: e.id, x: e.x, y: e.y, why };
+      }
+      default: break;
+    }
+  }
+  if (t.label.startsWith("the way to ") || /^Leave /.test(g.instruction)) return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why, exit: true };
+  return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 1.5, why };
+}
+
+/** Follow the guide, and stand still (defending) when it has nothing to say. */
+export const guideDirector: Director = (bot) => {
+  const goal = guideGoal(bot) ?? { kind: "hold", area: bot.state.areaId, x: bot.me().x, y: bot.me().y, why: "the guide is silent" };
+  return { goal, label: "guide" };
+};
+
+/** The objective of a quest's current stage. */
+export function stageObjective(spec: GameSpec, st: SimState, quest: string): { o: Objective; stage: number; text: string } | null {
+  const q = st.quests.find((x) => x.id === quest);
+  const def = spec.quests.find((x) => x.id === quest);
+  if (!q || !def || q.state !== "active") return null;
+  const s = def.stages[q.stage];
+  return s ? { o: s.objective, stage: q.stage, text: s.text } : null;
+}
+
+/** Where a mission is taken: its giver NPC (by placement) or its place (a landmark anchor). */
+export function missionOrigin(bot: OpenBot, quest: string): { area: string; x: number; y: number; npc?: string } | null {
+  const m = bot.spec.quests.find((q) => q.id === quest)?.mission;
+  if (!m) return null;
+  if (m.giver) {
+    const pl = bot.body.know.placements(m.giver, "npc")[0];
+    if (pl) return { area: pl.area, x: pl.spawn.x, y: pl.spawn.y, npc: m.giver };
+  }
+  if (m.at) {
+    const a = bot.body.know.anchor(m.at)[0] ?? bot.body.know.anchor(`door:${m.at}`)[0];
+    if (a) return a;
+  }
+  return null;
+}
+
+/**
+ * Play one mission: take it from its giver, then follow the guide through its stages.
+ * The label names the mission and stage for reports.
+ */
+export function missionDirector(quest: string): Director {
+  return (bot) => {
+    const st = bot.state;
+    const q = st.quests.find((x) => x.id === quest);
+    const title = bot.spec.quests.find((x) => x.id === quest)?.title ?? quest;
+    if (!q) return { goal: { kind: "stuck", why: `mission ${quest}`, note: `The game has no quest ${quest}.` }, label: quest };
+    if (q.state !== "active") {
+      const label = `${quest} (${title}): take the mission`;
+      // Another mission running blocks this one; the bot never starts one, so this is a leftover.
+      const g = guideGoal(bot);
+      const o = missionOrigin(bot, quest);
+      if (!o) return { goal: { kind: "stuck", why: `take ${title}`, note: `Mission ${quest} has no giver or place in the built world.` }, label };
+      // The guide's own pointer is preferred when it leads to this giver.
+      if (g && g.kind === "talk" && o.npc && g.npc === o.npc) return { goal: g, label };
+      if (g && g.kind === "go" && g.exit && o.area !== st.areaId) return { goal: g, label };
+      if (o.npc) return { goal: { kind: "talk", area: o.area, npc: o.npc, x: o.x, y: o.y, why: `take ${title} from ${o.npc}` }, label };
+      return { goal: { kind: "go", area: o.area, x: o.x, y: o.y, r: 0.8, why: `take ${title} at its start`, feet: true }, label };
+    }
+    const so = stageObjective(bot.spec, st, quest);
+    const label = `${quest} stage ${(so?.stage ?? 0) + 1} (${so?.text ?? ""})`;
+    const own = so ? skillGoal(bot, quest, so.o) : null;
+    if (own) return { goal: own, label };
+    const g = guideGoal(bot);
+    if (g) return { goal: g, label };
+    const qv = st.quests.find((x) => x.id === quest);
+    if (qv?.target) {
+      const t = qv.target;
+      return { goal: { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 1.5, why: `quest target: ${qv.instruction}` }, label };
+    }
+    // No place to go: stand and defend (a timer, a wave, something that comes to the player).
+    const me = bot.me();
+    return { goal: { kind: "hold", area: st.areaId, x: me.x, y: me.y, why: qv?.instruction || "nothing to point at" }, label };
+  };
+}
+
+/** Is any hostile pursuing the player? */
+export function pursued(st: SimState): boolean {
+  return st.entities.some((e) => (e.flags & Flag.Pursuing) !== 0);
+}

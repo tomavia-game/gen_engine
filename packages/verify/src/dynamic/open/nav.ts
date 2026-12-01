@@ -1,0 +1,218 @@
+/**
+ * On-foot navigation across an open world: a road route for the long way (roads.ts),
+ * grid A* in a window around the bot for the next stretch (window.ts), string-pulled
+ * steering along it, and recovery when the body stops moving (avoid the cell, replan,
+ * swing at what is in the way). Works the same in interiors and special regions,
+ * where the window covers the whole area and there are no roads.
+ */
+import { Button, NO_INPUT, type Area, type InputFrame, type Sim } from "@gen/spec";
+import { along, project, RoadMap, type Route } from "./roads";
+import { WIN, Window, windowPath } from "./window";
+
+export interface NavHost {
+  readonly sim: Sim;
+  readonly tick: number;
+  me(): { x: number; y: number };
+  hasAbility(a: string): boolean;
+  canFight(): boolean;
+}
+
+export type NavResult =
+  | { kind: "move"; input: InputFrame }
+  | { kind: "arrived" }
+  | { kind: "unreachable"; note: string };
+
+const BODY = 0.33;
+/** How far along the road route the local goal sits. */
+const LOOKAHEAD = 34;
+
+export class OpenNav {
+  roads: RoadMap | null;
+  private win: Window | null = null;
+  private path: { x: number; y: number }[] = [];
+  private idx = 0;
+  private complete = false;
+  private goal = { x: NaN, y: NaN, r: 0 };
+  private route: Route | null = null;
+  private routeT = -999;
+  private planT = -999;
+  private last = { x: 0, y: 0, t: 0 };
+  private stuckN = 0;
+  private avoid = new Map<number, number>();
+  private sig = "";
+  private failT = -1;
+  lastNote = "";
+  /** Last local goal (for logs). */
+  sub = { x: 0, y: 0 };
+
+  constructor(readonly host: NavHost, readonly area: Area) {
+    this.roads = area.open ? new RoadMap(area) : null;
+  }
+
+  /** The current road route (for driving and reports). */
+  get currentRoute(): Route | null {
+    return this.route;
+  }
+
+  /** Forget the plan (something changed: a door opened, a block was mined). */
+  invalidate(): void {
+    this.win = null;
+    this.planT = -999;
+  }
+
+  private window(p: { x: number; y: number }, t: number): Window {
+    const w = this.win;
+    const drift = w ? Math.hypot(p.x - (w.ox + w.w / 2), p.y - (w.oy + w.h / 2)) : Infinity;
+    const small = this.area.w <= WIN && this.area.h <= WIN;
+    if (!w || (!small && drift > 18) || t - w.builtAt > 240) {
+      this.win = new Window(this.area, this.host.sim, p.x, p.y, t, { swim: this.host.hasAbility("swim"), breakable: this.host.canFight() });
+    }
+    return this.win!;
+  }
+
+  /** The road route from here to the goal, refreshed when the goal moves or the bot strays from it. */
+  routeTo(x: number, y: number, force = false): Route | null {
+    if (!this.roads) return null;
+    const p = this.host.me();
+    const t = this.host.tick;
+    const r = this.route;
+    const end = r?.points[r.points.length - 1];
+    const stale = !r || !end || Math.hypot(end.x - x, end.y - y) > 3 || t - this.routeT > 600 || project(r.points, p.x, p.y).off > 14;
+    if (force || stale) {
+      this.route = this.roads.route(p.x, p.y, x, y, "foot");
+      this.routeT = t;
+    }
+    return this.route;
+  }
+
+  /** Where the window planner aims: the goal itself when it is near, else a point some way along the road route. */
+  private localGoal(x: number, y: number, win: Window): { x: number; y: number; final: boolean } {
+    if (win.inside(x, y, 2)) return { x, y, final: true };
+    const p = this.host.me();
+    const route = this.routeTo(x, y);
+    if (!route) return { x, y, final: false };
+    const at = project(route.points, p.x, p.y).at;
+    for (let ahead = LOOKAHEAD; ahead >= 6; ahead -= 4) {
+      const q = along(route.points, at + ahead);
+      if (win.inside(q.x, q.y, 3)) return { ...q, final: false };
+    }
+    return { ...along(route.points, at + 6), final: false };
+  }
+
+  private plan(x: number, y: number, r: number): string {
+    const p = this.host.me();
+    const t = this.host.tick;
+    const win = this.window(p, t);
+    const lg = this.localGoal(x, y, win);
+    this.sub = { x: lg.x, y: lg.y };
+    const extra = (i: number) => {
+      const pt = win.point(i);
+      return this.avoid.has(Math.floor(pt.y) * this.area.w + Math.floor(pt.x)) ? 30 : 0;
+    };
+    let res = windowPath(win, p.x, p.y, lg.x, lg.y, lg.final ? r : 2.5, extra);
+    if (!res && !lg.final) {
+      // The road stretch is blocked: aim straight at the goal instead.
+      res = windowPath(win, p.x, p.y, x, y, r, extra);
+    }
+    this.planT = t;
+    if (!res) {
+      this.path = [];
+      return `no walkable path from ${p.x.toFixed(1)},${p.y.toFixed(1)} toward ${x.toFixed(1)},${y.toFixed(1)} in ${this.area.id}`;
+    }
+    this.path = res.points;
+    this.idx = 0;
+    this.complete = res.complete && lg.final;
+    return "";
+  }
+
+  /** Steer toward (x, y) in the current area until within r. */
+  drive(x: number, y: number, r: number): NavResult {
+    const p = this.host.me();
+    const t = this.host.tick;
+    const dist = Math.hypot(p.x - x, p.y - y);
+    if (dist <= r) return { kind: "arrived" };
+    const sig = this.host.sim.state.open?.edits.rev ?? 0;
+    if (`${sig}` !== this.sig) {
+      this.sig = `${sig}`;
+      this.win = null;
+    }
+    const moved = Math.abs(x - this.goal.x) > 1 || Math.abs(y - this.goal.y) > 1;
+    // A goal that just proved unreachable is not planned again every tick.
+    if (!moved && this.failT >= 0 && t - this.failT < 45) {
+      return dist < 1.8 ? { kind: "move", input: toward(p, x, y) } : { kind: "unreachable", note: this.lastNote };
+    }
+    if (moved || t - this.planT > 50 || this.idx >= this.path.length) {
+      this.goal = { x, y, r };
+      const why = this.plan(x, y, r);
+      this.failT = why ? t : -1;
+      if (why) {
+        this.lastNote = why;
+        // Rebuild the window next time: a live change (a door) may be the reason.
+        this.win = null;
+        if (dist < 1.8) return { kind: "move", input: toward(p, x, y) };
+        return { kind: "unreachable", note: why };
+      }
+    }
+    // Stuck: not moving for half a second.
+    if (t - this.last.t >= 30) {
+      const m = Math.hypot(p.x - this.last.x, p.y - this.last.y);
+      this.last = { x: p.x, y: p.y, t };
+      if (m < 0.2) {
+        this.stuckN++;
+        const next = this.path[Math.min(this.idx + 1, this.path.length - 1)];
+        if (next) this.avoid.set(Math.floor(next.y) * this.area.w + Math.floor(next.x), t);
+        if (this.stuckN > 2) this.win = null;
+        this.planT = -999;
+      } else this.stuckN = 0;
+    }
+    for (const [c, at] of this.avoid) if (t - at > 900) this.avoid.delete(c);
+    while (this.idx < this.path.length - 1 && Math.hypot(this.path[this.idx]!.x - p.x, this.path[this.idx]!.y - p.y) < 0.4) this.idx++;
+    let k = this.idx;
+    for (let j = Math.min(this.path.length - 1, this.idx + 10); j > this.idx; j--) {
+      if (this.clear(p, this.path[j]!)) {
+        k = j;
+        break;
+      }
+    }
+    this.idx = k;
+    const last = this.idx >= this.path.length - 1;
+    const wp = last && this.complete ? { x, y } : this.path[k] ?? { x, y };
+    const input = toward(p, wp.x, wp.y);
+    // Running is free in these games (sprint is held on Dash only where the player has it).
+    if (this.stuckN > 1) {
+      input.aimX = wp.x - p.x;
+      input.aimY = wp.y - p.y;
+      if ((t & 15) === 0) input.buttons |= Button.Attack;
+      if ((t & 31) === 8) input.buttons |= Button.Interact;
+    }
+    this.lastNote = "";
+    return { kind: "move", input };
+  }
+
+  /** Is the straight move between two points clear for the body, at walk cost? */
+  private clear(a: { x: number; y: number }, b: { x: number; y: number }): boolean {
+    const win = this.win;
+    if (!win) return false;
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    const n = Math.ceil(d / 0.3);
+    for (let i = 1; i <= n; i++) {
+      const x = a.x + ((b.x - a.x) * i) / n;
+      const y = a.y + ((b.y - a.y) * i) / n;
+      for (const [ox, oy] of [[-BODY, -BODY], [BODY, -BODY], [-BODY, BODY], [BODY, BODY]] as const) {
+        const c = win.cell(x + ox, y + oy);
+        if (c < 0 || win.at(c) > 1) return false;
+        const pt = win.point(c);
+        if (this.avoid.has(Math.floor(pt.y) * this.area.w + Math.floor(pt.x))) return false;
+      }
+    }
+    return true;
+  }
+}
+
+export function toward(p: { x: number; y: number }, x: number, y: number): InputFrame {
+  const dx = x - p.x;
+  const dy = y - p.y;
+  const d = Math.hypot(dx, dy) || 1;
+  const s = d < 0.3 ? d / 0.3 : 1;
+  return { ...NO_INPUT, moveX: (dx / d) * s, moveY: (dy / d) * s, buttons: 0 };
+}

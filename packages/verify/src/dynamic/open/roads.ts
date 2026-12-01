@@ -1,0 +1,183 @@
+/**
+ * Long-range routes over an open area's road graph (`OpenArea.roads`): the map a
+ * player reads from the minimap. The graph is one connected component and every
+ * point-of-interest door is a node (packages/worldgen/README.md), so a route from
+ * anywhere to anywhere is: walk to a nearby node, follow edges, walk off at the node
+ * nearest the goal. Routes are only a guide for where to head; the local navigator
+ * proves every step with the live collision.
+ */
+import type { Area, RoadEdge, RoadGraph, Vec2 } from "@gen/spec";
+import { AStar } from "../grid";
+
+/** Who travels: on foot every edge but water lanes; a car prefers streets and avenues; a boat only water. */
+export type Mover = "foot" | "car" | "boat";
+
+export interface Route {
+  /** Points from the start to the goal (the start and goal themselves included). */
+  points: Vec2[];
+  /** Length in tiles along the points. */
+  length: number;
+}
+
+interface Adj {
+  to: number;
+  len: number;
+  kind: RoadEdge["kind"];
+  w: number;
+}
+
+const BUCKET = 16;
+
+export class RoadMap {
+  readonly nodes: Vec2[];
+  readonly adj: Adj[][];
+  private astar: AStar;
+  private buckets = new Map<number, number[]>();
+  private cols: number;
+
+  constructor(readonly area: Area, graph: RoadGraph = area.open!.roads) {
+    this.nodes = graph.nodes.map((n) => ({ x: n.x, y: n.y }));
+    this.adj = this.nodes.map(() => []);
+    for (const e of graph.edges) {
+      const a = this.nodes[e.a];
+      const b = this.nodes[e.b];
+      if (!a || !b || e.a === e.b) continue;
+      const len = Math.hypot(a.x - b.x, a.y - b.y);
+      this.adj[e.a]!.push({ to: e.b, len, kind: e.kind, w: e.w });
+      this.adj[e.b]!.push({ to: e.a, len, kind: e.kind, w: e.w });
+    }
+    this.cols = Math.ceil(area.w / BUCKET);
+    this.nodes.forEach((n, i) => {
+      const k = Math.floor(n.y / BUCKET) * this.cols + Math.floor(n.x / BUCKET);
+      const l = this.buckets.get(k);
+      if (l) l.push(i);
+      else this.buckets.set(k, [i]);
+    });
+    this.astar = new AStar(Math.max(1, this.nodes.length));
+  }
+
+  /** Up to `k` nodes nearest a point (straight-line), nearest first, usable by the mover. */
+  nearest(x: number, y: number, k = 4, mover: Mover = "foot"): number[] {
+    const out: { i: number; d: number }[] = [];
+    const bx = Math.floor(x / BUCKET);
+    const by = Math.floor(y / BUCKET);
+    const maxR = Math.ceil(Math.max(this.area.w, this.area.h) / BUCKET);
+    for (let r = 0; r <= maxR; r++) {
+      for (let dy = -r; dy <= r; dy++)
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          for (const i of this.buckets.get((by + dy) * this.cols + (bx + dx)) ?? []) {
+            if (bx + dx < 0 || bx + dx >= this.cols) continue;
+            if (!this.adj[i]!.some((a) => usable(a.kind, mover))) continue;
+            const n = this.nodes[i]!;
+            out.push({ i, d: Math.hypot(n.x - x, n.y - y) });
+          }
+        }
+      // Every node within r buckets is found once the ring beyond the k-th is searched.
+      if (out.length >= k && r >= 1) {
+        out.sort((a, b) => a.d - b.d || a.i - b.i);
+        if (out[k - 1]!.d <= r * BUCKET) break;
+      }
+    }
+    out.sort((a, b) => a.d - b.d || a.i - b.i);
+    return out.slice(0, k).map((o) => o.i);
+  }
+
+  /**
+   * Shortest route by road from (ax, ay) to (bx, by). Walking onto and off the graph
+   * counts at a penalty (open ground is slower and may be blocked), so the route uses
+   * roads wherever they help. Null when the graph has no usable nodes.
+   */
+  route(ax: number, ay: number, bx: number, by: number, mover: Mover = "foot"): Route | null {
+    const direct = Math.hypot(bx - ax, by - ay);
+    const starts = this.nearest(ax, ay, 4, mover);
+    const goals = this.nearest(bx, by, 4, mover);
+    if (!starts.length || !goals.length) return null;
+    const offRoad = mover === "foot" ? 1.3 : 2.5;
+    const goalCost = new Map<number, number>();
+    for (const g of goals) goalCost.set(g, Math.hypot(this.nodes[g]!.x - bx, this.nodes[g]!.y - by) * offRoad);
+    // A virtual start: node costs are seeded through a first relax from a dummy index.
+    const n = this.nodes.length;
+    let best: { path: number[]; cost: number } | null = null;
+    for (const s of starts) {
+      const sNode = this.nodes[s]!;
+      const access = Math.hypot(sNode.x - ax, sNode.y - ay) * offRoad;
+      const path = this.astar.search(s, (i) => goalCost.has(i), (i, push) => {
+        for (const a of this.adj[i]!) {
+          if (!usable(a.kind, mover)) continue;
+          push(a.to, a.len * edgeCost(a, mover));
+        }
+      }, (i) => Math.hypot(this.nodes[i]!.x - bx, this.nodes[i]!.y - by) * 0.7, n * 4);
+      if (!path) continue;
+      const end = path[path.length - 1]!;
+      const cost = access + this.astar.cost(end) + goalCost.get(end)!;
+      if (!best || cost < best.cost) best = { path, cost };
+    }
+    if (!best) return null;
+    // Walking straight is better than a detour by road when the goal is close.
+    if (direct * offRoad <= best.cost * 0.8 && direct < 40) return { points: [{ x: ax, y: ay }, { x: bx, y: by }], length: direct };
+    const points: Vec2[] = [{ x: ax, y: ay }, ...best.path.map((i) => ({ ...this.nodes[i]! })), { x: bx, y: by }];
+    return { points: simplify(points), length: polyLength(points) };
+  }
+
+  /** Road distance between two points (tiles), Infinity when no route exists. */
+  distance(ax: number, ay: number, bx: number, by: number, mover: Mover = "foot"): number {
+    return this.route(ax, ay, bx, by, mover)?.length ?? Infinity;
+  }
+}
+
+const usable = (kind: RoadEdge["kind"], mover: Mover): boolean => (mover === "boat" ? kind === "water" : kind !== "water");
+
+function edgeCost(a: Adj, mover: Mover): number {
+  if (mover !== "car") return 1;
+  // Cars are faster on wide roads; paths are narrow and slow.
+  return a.kind === "path" ? 2.2 : a.kind === "avenue" ? 0.9 : 1;
+}
+
+export function polyLength(p: readonly Vec2[]): number {
+  let s = 0;
+  for (let i = 1; i < p.length; i++) s += Math.hypot(p[i]!.x - p[i - 1]!.x, p[i]!.y - p[i - 1]!.y);
+  return s;
+}
+
+/** Drop repeated points. */
+function simplify(p: Vec2[]): Vec2[] {
+  const out: Vec2[] = [];
+  for (const q of p) {
+    const l = out[out.length - 1];
+    if (l && Math.abs(l.x - q.x) < 0.01 && Math.abs(l.y - q.y) < 0.01) continue;
+    out.push(q);
+  }
+  return out;
+}
+
+/** The point `dist` tiles along a polyline from its start (its end when shorter). */
+export function along(p: readonly Vec2[], dist: number): Vec2 {
+  let left = dist;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1]!;
+    const b = p[i]!;
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d >= left && d > 0) return { x: a.x + ((b.x - a.x) * left) / d, y: a.y + ((b.y - a.y) * left) / d };
+    left -= d;
+  }
+  return { ...p[p.length - 1]! };
+}
+
+/** Distance along a polyline of the point on it nearest to (x, y), and how far off it that point is. */
+export function project(p: readonly Vec2[], x: number, y: number): { at: number; off: number } {
+  let best = { at: 0, off: Infinity };
+  let acc = 0;
+  for (let i = 1; i < p.length; i++) {
+    const a = p[i - 1]!;
+    const b = p[i]!;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const l2 = dx * dx + dy * dy;
+    const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2)) : 0;
+    const off = Math.hypot(a.x + dx * t - x, a.y + dy * t - y);
+    if (off < best.off) best = { at: acc + Math.sqrt(l2) * t, off };
+    acc += Math.sqrt(l2);
+  }
+  return best;
+}

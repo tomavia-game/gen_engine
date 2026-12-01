@@ -1,0 +1,221 @@
+/**
+ * Open-world playtests (docs/OPENWORLD.md, "Proving completable within the time
+ * budget"):
+ *
+ * 1. Per-mission runs: for each mission on the static solver's winning path
+ *    (`missionPlan`), story missions and the finale first, inject the state the plan
+ *    predicts at its start (items, tools, flags, missions done, money, hour 10), put
+ *    the bot beside the giver and play the mission to completion within a cap of
+ *    simulated seconds. Activities and side missions follow while the budget allows;
+ *    the rest are reported as checked statically only.
+ * 2. The survival ladder (games with blocks): one run from a fresh start until the
+ *    last tool tier is crafted (ladder.ts).
+ *
+ * Every run is independent (its own sim from an injection), so runs can be spread
+ * over workers; here they run in order within a wall-clock budget.
+ */
+import { Tile, type Area, type BuiltWorld, type GameSpec, type Injection, type Issue, type PlaytestResult } from "@gen/spec";
+import { createSim } from "@gen/sim";
+import type { MissionPlan, MissionStart } from "../../open/plan";
+import { missionPlan } from "../../open/plan";
+import { issue } from "../shared";
+import { OpenBot, type OpenBotOptions } from "./bot";
+import { missionDirector } from "./director";
+import { ladderIssues, runLadder, type LadderRun } from "./ladder";
+import type { OpenRunResult } from "./types";
+
+/** Simulated-second caps per run (docs/OPENWORLD.md). */
+export const OPEN_CAPS = { story: 240, side: 240, activity: 240, finale: 360, ladder: 1800 } as const;
+
+export interface MissionRun extends OpenRunResult {
+  quest: string;
+  kind: MissionStart["kind"];
+  order: number;
+  seed: number;
+}
+
+/** A free walkable tile next to a point (not the point's own cell), for placing the bot beside a giver. */
+export function besidePoint(area: Area, x: number, y: number): { x: number; y: number } {
+  const free = (cx: number, cy: number) => cx >= 0 && cy >= 0 && cx < area.w && cy < area.h && area.tiles[cy * area.w + cx] === Tile.Empty;
+  const x0 = Math.floor(x);
+  const y0 = Math.floor(y);
+  for (let r = 1; r <= 4; r++) {
+    // Prefer straight neighbours (south first: doors face the street), then diagonals.
+    for (const [dx, dy] of [[0, r], [0, -r], [r, 0], [-r, 0], [r, r], [-r, r], [r, -r], [-r, -r]] as const) {
+      if (free(x0 + dx, y0 + dy)) return { x: x0 + dx + 0.5, y: y0 + dy + 0.5 };
+    }
+  }
+  return { x, y };
+}
+
+/** Where a mission's start is placed: beside its giver, or on its place. */
+export function startPlacement(spec: GameSpec, world: BuiltWorld, start: MissionStart): { area: string; pos: { x: number; y: number } } | null {
+  for (const [id, a] of Object.entries(world.areas)) {
+    if (start.giver) {
+      const s = a.spawns.find((sp) => sp.kind === "npc" && sp.ref === start.giver);
+      if (s) return { area: id, pos: besidePoint(a, s.x, s.y) };
+    }
+  }
+  if (start.at) {
+    for (const [id, a] of Object.entries(world.areas)) {
+      const p = a.anchors[start.at] ?? a.anchors[`door:${start.at}`];
+      if (p) return { area: id, pos: besidePoint(a, p.x, p.y + 2) };
+    }
+  }
+  void spec;
+  return null;
+}
+
+export interface MissionRunOptions extends Partial<OpenBotOptions> {
+  /** Override the cap (simulated seconds). */
+  cap?: number;
+}
+
+/** Play one mission from its injected start. */
+export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, start: MissionStart, o: MissionRunOptions = {}): { bot: OpenBot; run: MissionRun } {
+  const sim = createSim({ spec, world, seed, autostart: true });
+  const place = startPlacement(spec, world, start);
+  const inj: Injection = { ...start.injection };
+  if (place) {
+    inj.area = place.area;
+    inj.pos = place.pos;
+  }
+  sim.inject(inj);
+  sim.drainEvents();
+  const bot = new OpenBot(sim, spec, { seed, ...o });
+  bot.director = missionDirector(start.quest);
+  bot.accept = (q) => q === start.quest;
+  const cap = o.cap ?? OPEN_CAPS[start.kind];
+  const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
+  const res = place ? bot.run(done, cap) : {
+    outcome: "softlock" as const, seconds: 0, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [],
+    stuck: { area: "", x: 0, y: 0, district: "", objective: `${start.quest}: take the mission`, note: `neither the giver ${start.giver || "-"} nor the place ${start.at || "-"} is in the built world` },
+  };
+  // Finishing the finale wins the game; that is the mission passing.
+  const outcome = res.outcome === "won" && done() ? "done" : res.outcome;
+  return { bot, run: { ...res, outcome, quest: start.quest, kind: start.kind, order: start.order, seed } };
+}
+
+export interface OpenPlaytestOptions {
+  seeds: number[];
+  /** Wall-clock budget for all runs (ms); missions not reached in time are reported as static-only. */
+  budgetMs?: number;
+  /** Play side missions and activities too when the budget allows (default true). */
+  extras?: boolean;
+  plan?: MissionPlan;
+  bot?: Partial<OpenBotOptions>;
+  /** Run the survival ladder from a fresh start (games with blocks; default true). */
+  ladder?: boolean;
+}
+
+export interface OpenPlaytestReport {
+  runs: MissionRun[];
+  /** Missions on the plan not played for lack of time. */
+  skipped: string[];
+  ladder?: LadderRun;
+  cpuMs: number;
+  simSeconds: number;
+  wallMs: number;
+}
+
+/** The order runs are made in: story and finale missions by plan order, then the rest. */
+export function runOrder(plan: MissionPlan): MissionStart[] {
+  const main = plan.missions.filter((m) => m.kind === "story" || m.kind === "finale");
+  const rest = plan.missions.filter((m) => m.kind !== "story" && m.kind !== "finale");
+  return [...main, ...rest];
+}
+
+/** Every open-world playtest of one verify run. */
+export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltWorld, o: OpenPlaytestOptions): OpenPlaytestReport {
+  const t0 = performance.now();
+  const plan = o.plan ?? missionPlan(spec);
+  const budget = o.budgetMs ?? Infinity;
+  const out: OpenPlaytestReport = { runs: [], skipped: [], cpuMs: 0, simSeconds: 0, wallMs: 0 };
+  const order = runOrder(plan);
+  const seeds = o.seeds.length ? o.seeds : [spec.meta.seed];
+  for (const seed of seeds) {
+    const world = worldFor(seed);
+    for (const m of order) {
+      const main = m.kind === "story" || m.kind === "finale";
+      if (!main && o.extras === false) continue;
+      if (performance.now() - t0 > budget) {
+        if (!out.skipped.includes(m.quest)) out.skipped.push(m.quest);
+        continue;
+      }
+      const { run } = playMission(spec, world, seed, m, o.bot);
+      out.runs.push(run);
+      out.cpuMs += run.cpuMs;
+      out.simSeconds += run.seconds;
+    }
+    if (o.ladder !== false && (spec.blocks?.length ?? 0) > 0 && (spec.recipes?.length ?? 0) > 0 && performance.now() - t0 <= budget) {
+      const l = runLadder(spec, world, seed, o.bot);
+      if (l) {
+        out.ladder ??= l;
+        out.cpuMs += l.cpuMs;
+        out.simSeconds += l.seconds;
+      }
+    }
+  }
+  out.wallMs = Math.round(performance.now() - t0);
+  return out;
+}
+
+/** A mission run as a PlaytestResult row (questsDone carries the mission). */
+export function asPlaytest(run: MissionRun): PlaytestResult {
+  const r: PlaytestResult = {
+    seed: run.seed, skill: "mid", outcome: run.outcome === "done" || run.outcome === "won" ? "won" : run.outcome === "failed" ? "lost" : run.outcome,
+    seconds: run.seconds, deaths: run.deaths, kills: 0, damageTaken: 0, questsDone: run.outcome === "done" || run.outcome === "won" ? [run.quest] : [],
+    regionsVisited: [], bossFights: {},
+  };
+  if (run.stuck) r.stuck = { area: run.stuck.area, x: run.stuck.x, y: run.stuck.y, objective: run.stuck.objective, note: run.stuck.note };
+  if (run.error) r.error = run.error;
+  return r;
+}
+
+/** Spec path of a mission's current stage objective, from a stuck objective label ("m1 stage 2 (...)"). */
+function stagePath(spec: GameSpec, quest: string, objective: string): string {
+  const qi = spec.quests.findIndex((q) => q.id === quest);
+  if (qi < 0) return "";
+  const m = new RegExp(`^${quest} stage (\\d+)`).exec(objective);
+  return m ? `quests[${qi}].stages[${Number(m[1]) - 1}]` : `quests[${qi}]`;
+}
+
+/** Issues for one mission run, written for repair: which mission, which stage, what the bot tried and where it got stuck. */
+export function missionIssues(spec: GameSpec, run: MissionRun): Issue[] {
+  if (run.outcome === "done" || run.outcome === "won") return [];
+  const q = spec.quests.find((x) => x.id === run.quest);
+  const title = q?.title ?? run.quest;
+  const st = run.stuck;
+  const path = stagePath(spec, run.quest, st?.objective ?? "");
+  const where = st ? `${st.district ? `${spec.regions.find((r) => r.id === st.district)?.name ?? st.district} ` : ""}(${st.area} at x ${st.x}, y ${st.y})` : "an unknown place";
+  const doing = st?.objective ?? "";
+  const tag = `Mission "${title}" (${run.quest}, ${run.kind}, seed ${run.seed})`;
+  const main = run.kind === "story" || run.kind === "finale";
+  const sev = main ? undefined : "warn";
+  switch (run.outcome) {
+    case "error":
+      return [issue("playtest.open_bot_error", path, `${tag}: the playtest crashed: ${(run.error ?? "").split("\n")[0]}.`, "This is an engine bug, not a spec problem; report it.")];
+    case "failed":
+      return [issue("playtest.open_mission_failed", path, `${tag} failed even after a retry, at ${where}, while working on ${doing}: ${st?.note ?? ""}.`,
+        "Give the stage more time (a higher timer tier), a shorter route, or a fail condition the player can avoid; check that what the stage needs (a vehicle, an escort's path) is near its start.", sev)];
+    case "timeout":
+      return [issue("playtest.open_mission_timeout", path, `${tag} was not finished within ${run.seconds}s of play; the bot was at ${where}, working on ${doing}: ${st?.note ?? ""}.`,
+        "Shorten the mission (fewer or closer stages, a giver nearer its first target) or make its next step clearer.", sev)];
+    case "lost":
+      return [issue("playtest.open_mission_lost", path, `${tag}: the game was lost at ${where} while working on ${doing}.`, "Lower the danger on the way (enemy toughness, wanted stars a stage adds).", sev)];
+    default:
+      return [issue("playtest.open_mission_stuck", path, `${tag} is stuck at ${where} on ${doing}: ${st?.note ?? "no progress"}.`,
+        "Make sure what this stage needs is reachable from where it starts: its target place in an open district, the vehicle or item it names spawned there, any crossing it needs already open.", sev)];
+  }
+}
+
+/** Issues for the whole open playtest: failed runs, skipped missions, the ladder. */
+export function openIssues(spec: GameSpec, rep: OpenPlaytestReport): Issue[] {
+  const out: Issue[] = [];
+  for (const r of rep.runs) out.push(...missionIssues(spec, r));
+  if (rep.skipped.length) {
+    out.push(issue("playtest.open_static_only", "", `Not played for lack of time (checked statically only): ${rep.skipped.join(", ")}.`));
+  }
+  if (rep.ladder) out.push(...ladderIssues(spec, rep.ladder));
+  return out;
+}
