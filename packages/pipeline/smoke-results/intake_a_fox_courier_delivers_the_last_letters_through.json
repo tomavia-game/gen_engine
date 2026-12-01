@@ -2,82 +2,82 @@
  "prompt": "a fox courier delivers the last letters through a haunted marsh at night",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T06:19:02.890Z",
+ "startedAt": "2026-12-01T06:20:26.089Z",
  "intake": {
   "ok": true,
-  "summary": "A fox courier carries the final letters across a haunted marsh at night, braving spirits and fog to get each one delivered.",
+  "summary": "A fox courier crosses a haunted marsh at night, delivering the last letters while dodging spirits and mire.",
   "questions": [
    {
-    "id": "combat",
-    "text": "How does the fox deal with the marsh spirits?",
+    "id": "genre",
+    "text": "What kind of night run should the fox make through the marsh?",
     "options": [
      {
-      "id": "none",
-      "label": "Slip past them",
-      "hint": "Sneak around spirits with lantern light and timing, no fighting."
+      "id": "top_down_adventure",
+      "label": "Wander and deliver",
+      "hint": "Roam the marsh village to village, with a dungeon of ruins at the end."
      },
      {
-      "id": "close",
-      "label": "Swat them with a lantern",
-      "hint": "Short-range swings to drive off spirits up close."
+      "id": "story_adventure",
+      "label": "Letters and choices",
+      "hint": "Meet the people on your route and choose which letters matter most."
      },
+     {
+      "id": "stealth_puzzle",
+      "label": "Sneak past spirits",
+      "hint": "Slip between wisp patrols and solve the lantern puzzles without a fight."
+     }
+    ],
+    "default": "top_down_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "How should the fox handle the things lurking in the reeds?",
+    "options": [
      {
       "id": "mixed",
-      "label": "Lantern and thrown charms",
-      "hint": "Close swings plus charms thrown at spirits from a distance."
+      "label": "Swat and toss",
+      "hint": "A quick close swipe plus thrown charms to scare off spirits."
+     },
+     {
+      "id": "none",
+      "label": "Sneak and soothe",
+      "hint": "No fighting; calm the spirits and slip past them."
+     },
+     {
+      "id": "hands_free",
+      "label": "Charms fire themselves",
+      "hint": "Your charms strike automatically while you focus on the path."
      }
     ],
     "default": "mixed"
    },
    {
-    "id": "progression",
-    "text": "How does the fox grow stronger for the marsh crossing?",
+    "id": "tone",
+    "text": "How eerie should the marsh feel at night?",
     "options": [
      {
-      "id": "abilities",
-      "label": "Find new gear for paths",
-      "hint": "Boots or tools unlock shortcuts and blocked marsh paths."
+      "id": "spooky",
+      "label": "Creepy and tense",
+      "hint": "Lanterns in the dark, creaking ruins and things that go bump."
      },
      {
-      "id": "story",
-      "label": "Earn trust from the locals",
-      "hint": "Helping marsh folk unlocks passage and favours."
+      "id": "mysterious",
+      "label": "Foggy and quiet",
+      "hint": "Mist, old ruins and quiet places that hide secrets."
      },
      {
-      "id": "collection",
-      "label": "Gather lost trinkets",
-      "hint": "Hidden trinkets open the way through the fog."
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A lonely journey with a warm, hopeful ending."
      }
     ],
-    "default": "abilities"
-   },
-   {
-    "id": "length",
-    "text": "How long should one playthrough be?",
-    "options": [
-     {
-      "id": "standard",
-      "label": "An evening snack",
-      "hint": "About ten to fifteen minutes with a proper ending."
-     },
-     {
-      "id": "quick",
-      "label": "A quick game",
-      "hint": "About five to eight minutes: a coffee-break adventure."
-     },
-     {
-      "id": "long",
-      "label": "Something to sink into",
-      "hint": "Twenty to thirty minutes with more places and secrets."
-     }
-    ],
-    "default": "standard"
+    "default": "spooky"
    }
   ],
   "cost": {
-   "usd": 0.0005,
-   "tokensIn": 7336,
-   "tokensOut": 804,
+   "usd": 0.0013,
+   "tokensIn": 7497,
+   "tokensOut": 803,
    "images": 0
   }
  },
@@ -90,7 +90,7 @@
    "genre": "top_down_adventure",
    "combat": "mixed",
    "structure": "connected",
-   "progression": "abilities",
+   "progression": "story",
    "narrative": "some",
    "tone": "spooky",
    "length": "standard",
@@ -98,14 +98,14 @@
   }
  },
  "ok": true,
- "seconds": 4.5,
+ "seconds": 4.4,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.5,
+   "seconds": 0.3,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -118,14 +118,14 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 4.5,
+   "seconds": 4.4,
    "stop": "end_turn",
-   "tokensIn": 7336,
-   "tokensOut": 804,
-   "cachedIn": 7298,
-   "cacheWrite": 0,
+   "tokensIn": 7497,
+   "tokensOut": 803,
+   "cachedIn": 0,
+   "cacheWrite": 7459,
    "images": 0,
-   "usd": 0.0005
+   "usd": 0.0013
   }
  ],
  "byModel": {
@@ -140,25 +140,25 @@
   },
   "anthropic:claude-haiku-5-5": {
    "calls": 1,
-   "tokensIn": 7336,
-   "tokensOut": 804,
-   "cachedIn": 7298,
-   "cacheWrite": 0,
-   "usd": 0.0005,
+   "tokensIn": 7497,
+   "tokensOut": 803,
+   "cachedIn": 0,
+   "cacheWrite": 7459,
+   "usd": 0.0013,
    "images": 0
   }
  },
  "meterNotes": [],
- "usd": 0.0005,
+ "usd": 0.0013,
  "progress": [
   {
-   "t": 4,
+   "t": 2,
    "stage": "intake",
    "status": "running",
    "pct": 1
   },
   {
-   "t": 4509,
+   "t": 4404,
    "stage": "intake",
    "status": "done",
    "pct": 5

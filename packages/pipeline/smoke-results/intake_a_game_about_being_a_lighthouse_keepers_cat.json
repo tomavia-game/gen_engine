@@ -2,110 +2,105 @@
  "prompt": "a game about being a lighthouse keeper's cat",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T06:19:15.508Z",
+ "startedAt": "2026-12-01T06:20:39.263Z",
  "intake": {
   "ok": true,
-  "summary": "A cat who lives with a lighthouse keeper explores the rocky coast and the lighthouse itself, helping the keeper through the night.",
+  "summary": "A cat who keeps watch over a lighthouse at night, roaming the rocky island and its tower to help the keeper.",
   "questions": [
    {
     "id": "genre",
-    "text": "What should the cat's night be like?",
+    "text": "What should the cat's night on the lighthouse island be like?",
     "options": [
      {
-      "id": "cozy_exploration",
-      "label": "Gentle wandering and helping",
-      "hint": "Relaxed rounds of the coast, meeting friendly creatures and finding small treasures."
+      "id": "action_platformer",
+      "label": "Leaping across rocks and rooftops",
+      "hint": "Bouncy jumps and dashes across stages with a boss at the top."
      },
      {
-      "id": "stealth_puzzle",
-      "label": "Sneaking past the storm",
-      "hint": "Slip past gulls and wind gusts while solving switch puzzles that keep the lamp lit."
+      "id": "metroidvania_lite",
+      "label": "Exploring a connected island",
+      "hint": "Find new moves that open paths you saw earlier."
      },
      {
       "id": "collectathon",
-      "label": "Hunting shiny treasures",
-      "hint": "Stages full of trinkets to find, with a collection to fill by dawn."
+      "label": "Hunting lost treasures",
+      "hint": "Stages packed with things to find and a full collection to complete."
      }
     ],
-    "default": "cozy_exploration"
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "Should the cat ever have to fight off anything?",
+    "options": [
+     {
+      "id": "none",
+      "label": "No, just sneak and explore",
+      "hint": "The night is calm; obstacles are puzzles, not enemies."
+     },
+     {
+      "id": "close",
+      "label": "Swat at shadowy creatures",
+      "hint": "Short swipes against small night creatures."
+     }
+    ],
+    "default": "close"
    },
    {
     "id": "tone",
-    "text": "What should it feel like?",
+    "text": "Should the night feel calm and wistful or full of eerie mystery?",
     "options": [
-     {
-      "id": "cozy",
-      "label": "Warm and cosy",
-      "hint": "Soft colours, gentle music and friendly faces."
-     },
-     {
-      "id": "heroic",
-      "label": "Bright and heroic",
-      "hint": "Sunny skies, brave music and a big adventure."
-     },
-     {
-      "id": "playful",
-      "label": "Silly and playful",
-      "hint": "Bouncy music, bold colours and things that make you smile."
-     },
      {
       "id": "mysterious",
-      "label": "Mysterious",
-      "hint": "Fog, ruins and quiet places that hide secrets."
-     }
-    ],
-    "default": "cozy"
-   },
-   {
-    "id": "view",
-    "text": "How should we look at the world?",
-    "options": [
-     {
-      "id": "top",
-      "label": "From above",
-      "hint": "Roam in every direction through towns, fields and dungeons."
+      "label": "Foggy and quietly mysterious",
+      "hint": "Fog, ruins and hidden corners with soft lantern light."
      },
      {
-      "id": "side",
-      "label": "From the side",
-      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+      "id": "cozy",
+      "label": "Warm and gentle",
+      "hint": "Soft colours and friendly faces all the way through."
+     },
+     {
+      "id": "spooky",
+      "label": "Eerie and creepy",
+      "hint": "Lanterns in the dark and things that go bump."
      }
     ],
-    "default": "top"
+    "default": "mysterious"
    }
   ],
   "cost": {
-   "usd": 0.0004,
-   "tokensIn": 7330,
-   "tokensOut": 617,
+   "usd": 0.0005,
+   "tokensIn": 7491,
+   "tokensOut": 760,
    "images": 0
   }
  },
  "axes": {
-  "genre": "cozy_exploration",
-  "view": "top",
-  "combat": "none",
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
   "choice": {
-   "view": "top",
-   "genre": "cozy_exploration",
-   "combat": "none",
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
    "structure": "connected",
-   "progression": "collection",
+   "progression": "abilities",
    "narrative": "some",
-   "tone": "cozy",
+   "tone": "mysterious",
    "length": "standard",
    "difficulty": "relaxed"
   }
  },
  "ok": true,
- "seconds": 3.6,
+ "seconds": 3.9,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -118,14 +113,14 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 3.6,
+   "seconds": 3.9,
    "stop": "end_turn",
-   "tokensIn": 7330,
-   "tokensOut": 617,
-   "cachedIn": 7298,
+   "tokensIn": 7491,
+   "tokensOut": 760,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0004
+   "usd": 0.0005
   }
  ],
  "byModel": {
@@ -140,16 +135,16 @@
   },
   "anthropic:claude-haiku-5-5": {
    "calls": 1,
-   "tokensIn": 7330,
-   "tokensOut": 617,
-   "cachedIn": 7298,
+   "tokensIn": 7491,
+   "tokensOut": 760,
+   "cachedIn": 7459,
    "cacheWrite": 0,
-   "usd": 0.0004,
+   "usd": 0.0005,
    "images": 0
   }
  },
  "meterNotes": [],
- "usd": 0.0004,
+ "usd": 0.0005,
  "progress": [
   {
    "t": 1,
@@ -158,7 +153,7 @@
    "pct": 1
   },
   {
-   "t": 3588,
+   "t": 3907,
    "stage": "intake",
    "status": "done",
    "pct": 5

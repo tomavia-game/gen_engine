@@ -1,57 +1,110 @@
 {
-  "ok": true,
-  "issues": [
-    {
-      "code": "pipeline.note",
-      "severity": "info",
-      "path": "",
-      "message": "verified with static checks only (@gen/verify not available)"
-    },
-    {
-      "code": "pipeline.note",
-      "severity": "info",
-      "path": "",
-      "message": "visual check skipped: no screenshots"
-    }
-  ],
-  "playtests": [],
-  "balance": {},
-  "checklist": [
-    {
-      "id": "c_min_regions_4",
-      "pass": true,
-      "note": "4 regions"
-    },
-    {
-      "id": "c_manual_1",
-      "pass": true,
-      "note": "not machine-checked"
-    },
-    {
-      "id": "c_has_ability_swim",
-      "pass": true,
-      "note": "swim is obtainable"
-    },
-    {
-      "id": "c_has_ability_dash",
-      "pass": true,
-      "note": "dash is obtainable"
-    },
-    {
-      "id": "c_has_item_kind_collectible",
-      "pass": true,
-      "note": "item kind collectible"
-    },
-    {
-      "id": "c_has_choice_5",
-      "pass": true,
-      "note": "1 choices with consequences"
-    },
-    {
-      "id": "c_boss_min_phases_last_minute",
-      "pass": true,
-      "note": "last_minute has 3 phases"
-    }
-  ],
-  "ms": 3
+ "ok": false,
+ "issues": [
+  {
+   "code": "flag.unused",
+   "severity": "warn",
+   "path": "quests[1].rewards[1]",
+   "message": "Flag \"marrow_freed\" is set but nothing reads it, so it has no effect.",
+   "hint": "Use it in a dialogue start or choice condition, a gate or a rule, or remove the set_flag."
+  },
+  {
+   "code": "quest.item_unobtainable",
+   "severity": "warn",
+   "path": "quests[2].stages[0].objective.n",
+   "message": "Quest pearl_hunt needs 5 × brass_pearl, but only 4 can ever be obtained.",
+   "hint": "Add more brass_pearl sources (treasure or secret beats, drops) or lower n to 4."
+  },
+  {
+   "code": "boss.too_tough",
+   "severity": "warn",
+   "path": "bosses[0].toughness",
+   "message": "the_regent takes about 143 of the player's best hits to defeat.",
+   "hint": "Lower the boss's toughness or raise the player's weapon damage."
+  },
+  {
+   "code": "progress.softlock",
+   "severity": "error",
+   "path": "win",
+   "message": "The game can become unwinnable: after use altar heart_altar_obj → use altar heart_altar_obj → use altar heart_altar_obj → use altar heart_altar_obj → use altar heart_altar_obj, stage 4 of wind_the_heart (collect mainspring) is never completed ← only 2 of the 3 mainspring needed can be obtained.",
+   "hint": "Make sure no choice or order of play destroys something the win needs (a consumed item, an exclusive choice, a missed one-time event)."
+  },
+  {
+   "code": "rule.never_fires",
+   "severity": "warn",
+   "path": "rules[4]",
+   "message": "Rule marrow_freed never fires in any order of play: rule marrow_freed must fire (on quest_done free_marrow).",
+   "hint": "Check its trigger (quest_done free_marrow) and conditions."
+  },
+  {
+   "code": "verify.playtests_skipped",
+   "severity": "info",
+   "path": "",
+   "message": "No playtest stage ran, so ok reflects static checks only."
+  },
+  {
+   "code": "compile.repair",
+   "severity": "info",
+   "path": "",
+   "message": "boss the_regent had no arena; placed in pump_core",
+   "fixed": true
+  },
+  {
+   "code": "pipeline.note",
+   "severity": "info",
+   "path": "",
+   "message": "verified with static checks only (no playtest stage registered)"
+  },
+  {
+   "code": "pipeline.note",
+   "severity": "info",
+   "path": "",
+   "message": "visual check skipped: no screenshots"
+  }
+ ],
+ "playtests": [],
+ "balance": {},
+ "checklist": [
+  {
+   "id": "c_uses_layout_side_hub",
+   "pass": true,
+   "note": "3 side_hub regions (need 1)"
+  },
+  {
+   "id": "c_has_ability_wall_jump",
+   "pass": true,
+   "note": "wall_jump is available"
+  },
+  {
+   "id": "c_has_ability_swim",
+   "pass": true,
+   "note": "swim is available"
+  },
+  {
+   "id": "c_has_ability_ground_pound",
+   "pass": true,
+   "note": "ground_pound is available"
+  },
+  {
+   "id": "c_boss_min_phases_the_regent",
+   "pass": true,
+   "note": "3 phases (need 3)"
+  },
+  {
+   "id": "c_uses_weapon_kind_boomerang",
+   "pass": true,
+   "note": "1 boomerang weapon the player can use (need 1)"
+  },
+  {
+   "id": "c_has_choice_6",
+   "pass": true,
+   "note": "2 dialogue node with a choices (need 1)"
+  },
+  {
+   "id": "c_engaging_enemies",
+   "pass": true,
+   "note": "7 enemy types (need 3)"
+  }
+ ],
+ "ms": 53.91969400004018
 }

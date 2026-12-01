@@ -2,49 +2,54 @@
  "prompt": "a mushroom village getting ready for its festival",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T06:19:07.400Z",
+ "startedAt": "2026-12-01T06:20:30.494Z",
  "intake": {
   "ok": true,
-  "summary": "A cosy mushroom village prepares for its festival by gathering things for the celebration.",
+  "summary": "A mushroom village prepares for its festival, gathering things and helping neighbours before the celebration.",
   "questions": [
    {
     "id": "genre",
-    "text": "What kind of festival prep sounds right for your village?",
+    "text": "What kind of game should the village festival be?",
     "options": [
      {
+      "id": "top_down_adventure",
+      "label": "Wander and help villagers",
+      "hint": "Roam the village and nearby woods, helping folk prepare for the festival."
+     },
+     {
       "id": "cozy_exploration",
-      "label": "Gentle wander and helping",
-      "hint": "Roam the village and nearby meadows, helping neighbours get ready at your own pace."
+      "label": "Gentle wander, no pressure",
+      "hint": "A slow, relaxed stroll gathering festival decorations and little treasures."
      },
      {
       "id": "collectathon",
       "label": "Gather festival treasures",
-      "hint": "Hunt across the land for lanterns, mushrooms and decorations to complete the festival."
-     },
-     {
-      "id": "story_adventure",
-      "label": "Choices shape the festival",
-      "hint": "Help villagers with problems, and your choices decide how the festival turns out."
+      "hint": "Hunt through stages for lanterns, ribbons and treats to complete the celebration."
      }
     ],
-    "default": "cozy_exploration"
+    "default": "top_down_adventure"
    },
    {
     "id": "combat",
-    "text": "Should anything in the wild push back against your village?",
+    "text": "Should anything in the village need defending, or is it all peaceful?",
     "options": [
      {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
       "id": "none",
-      "label": "No fighting at all",
-      "hint": "Pure gathering and helping; the wilds hold only puzzles and friendly critters."
+      "label": "Completely peaceful",
+      "hint": "No fighting; just helping and gathering."
      },
      {
       "id": "mixed",
-      "label": "Light defence now and then",
-      "hint": "Shoo away the odd pesky beetle with a quick swat or a thrown spore."
+      "label": "Shoo off some pests",
+      "hint": "A light close-range swat against mushroom-munching critters in the woods."
      }
     ],
-    "default": "none"
+    "default": "close"
    },
    {
     "id": "tone",
@@ -76,19 +81,19 @@
   ],
   "cost": {
    "usd": 0.0004,
-   "tokensIn": 7328,
-   "tokensOut": 738,
+   "tokensIn": 7489,
+   "tokensOut": 590,
    "images": 0
   }
  },
  "axes": {
-  "genre": "cozy_exploration",
+  "genre": "top_down_adventure",
   "view": "top",
-  "combat": "none",
+  "combat": "close",
   "choice": {
    "view": "top",
-   "genre": "cozy_exploration",
-   "combat": "none",
+   "genre": "top_down_adventure",
+   "combat": "close",
    "structure": "town_and_dungeons",
    "progression": "story",
    "narrative": "some",
@@ -98,14 +103,14 @@
   }
  },
  "ok": true,
- "seconds": 4.4,
+ "seconds": 3.7,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.7,
+   "seconds": 0.5,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -118,11 +123,11 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 4.4,
+   "seconds": 3.7,
    "stop": "end_turn",
-   "tokensIn": 7328,
-   "tokensOut": 738,
-   "cachedIn": 7298,
+   "tokensIn": 7489,
+   "tokensOut": 590,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
    "usd": 0.0004
@@ -140,9 +145,9 @@
   },
   "anthropic:claude-haiku-5-5": {
    "calls": 1,
-   "tokensIn": 7328,
-   "tokensOut": 738,
-   "cachedIn": 7298,
+   "tokensIn": 7489,
+   "tokensOut": 590,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "usd": 0.0004,
    "images": 0
@@ -158,7 +163,7 @@
    "pct": 1
   },
   {
-   "t": 4376,
+   "t": 3674,
    "stage": "intake",
    "status": "done",
    "pct": 5

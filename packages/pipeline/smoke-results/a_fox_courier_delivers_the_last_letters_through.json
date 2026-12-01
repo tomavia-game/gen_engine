@@ -1,0 +1,2430 @@
+{
+ "prompt": "a fox courier delivers the last letters through a haunted marsh at night",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:20:43.015Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier crosses a haunted marsh at night, delivering the last letters before dawn.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "top_down_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "Should the fox be able to fight off the marsh's creatures?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Light fight, plus a throw",
+      "hint": "A quick snap attack and a thrown charm to scare off lurkers."
+     },
+     {
+      "id": "none",
+      "label": "No fighting, just sneaking",
+      "hint": "Slip past spirits and hide in the reeds instead of fighting."
+     },
+     {
+      "id": "close",
+      "label": "Close-range fighting",
+      "hint": "Strike back up close when the marsh creatures get too near."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "tone",
+    "text": "How spooky should the night feel?",
+    "options": [
+     {
+      "id": "spooky",
+      "label": "Creepy and tense",
+      "hint": "Lanterns in the dark, creaking ruins and things that go bump."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and mysterious",
+      "hint": "Quiet fog and hidden places that keep their secrets."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A lonely journey with a gentle, hopeful dawn ending."
+     }
+    ],
+    "default": "spooky"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7497,
+   "tokensOut": 744,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "some",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Last Post",
+  "view": "top",
+  "regions": 3,
+  "enemies": 5,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 21,
+  "rules": 5,
+  "checklist": "8/8"
+ },
+ "timings": {
+  "brief": 34.5,
+  "brief_extras": 5.2,
+  "encounters": 6.2,
+  "tables": 6.5,
+  "skeleton_fighters": 8.6,
+  "skeleton_regions": 9.2,
+  "skeleton_people": 14.6,
+  "skeleton_logic": 16.1,
+  "skeleton": 16.1,
+  "asset_match": 4.2,
+  "rules": 5.2,
+  "narrative": 15.2,
+  "verify": 0.2
+ },
+ "pipelineSeconds": 66.3,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": []
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 0,
+  "errors": [],
+  "warns": [
+   "text.hint_about text.hints[5].about",
+   "text.hint_about text.hints[6].about",
+   "flag.unused quests[0].stages[5].then[0]",
+   "flag.unused dialogues[1].nodes[2].choices[0].do[1]",
+   "flag.unused dialogues[3].nodes[2].choices[1].do[0]",
+   "win.bypass rules"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_thrown_bomb",
+    "pass": true,
+    "note": "1 thrown_bomb weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "2 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_boss_min_phases_corvin",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_min_regions_3",
+    "pass": true,
+    "note": "3 regions (need 3)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "5 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "verified with static checks only (no playtest stage registered)",
+  "visual check skipped: no screenshots"
+ ],
+ "cost": {
+  "usd": 0.3916,
+  "tokensIn": 155867,
+  "tokensOut": 17214,
+  "images": 0
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Last Post",
+   "tagline": "Three letters, one lantern, and a marsh that does not want them delivered.",
+   "synopsis": "Pip, the last courier fox, carries the final letters of the dead into a haunted marsh. Snap at lurkers, throw charms, and light the graves so the ghosts can receive what was promised to them.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Creepy and tense, lonely lantern-light with a warm, stubborn heart",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Snap at lurkers, throw charms, and push lantern-light into the dark toward glowing graves. Each delivered letter lights the way onward.",
+   "fantasy": "You are the last courier fox, carrying the final letters into a haunted marsh no one else dares cross.",
+   "twist": "The recipients are ghosts, and each delivered letter lights a grave-lantern that pushes back the marsh's darkness.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Pip snaps at lurkers with a quick melee swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_thrown_bomb",
+     "text": "Ward Charms are thrown to flush out reed lurkers.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Three ghost letters are delivered to graves in the marsh.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_ability_light",
+     "text": "The Hollow Lantern grants light to cross the dark reeds.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_corvin",
+     "text": "Corvin, Keeper of Unsent Mail, fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "corvin",
+     "n": 3
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Reading Wren's letter or keeping it sealed changes the finale.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_3",
+     "text": "Lanternfall, Hollow Marsh and the Drowned Belfry form the journey.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "melancholy",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "slim red fox, patched blue courier coat, leather satchel, brass bell charm, small oil lantern",
+    "asset": "chr_fox_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "snap",
+   "secondary": "ward_charm",
+   "special": "",
+   "items": [
+    {
+     "item": "honey_bun",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "snap",
+    "name": "Snap",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "quick fox bite arc, pale white slash with a faint lantern glow",
+     "asset": "wpn_dagger"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "ward_charm",
+    "name": "Ward Charm",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "small knotted straw charm with brass bell, bursts in pale blue light",
+     "asset": "wpn_oak_staff"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "arcane",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "bog_hopper",
+    "name": "Bog Hopper",
+    "archetype": "hopper",
+    "look": {
+     "tags": "bloated olive toad, yellow eyes, mud-caked warty skin, glistening belly",
+     "asset": "enm_bog_frog"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "reed_lurker",
+    "name": "Reed Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "pale long-fingered hand rising from reeds, grey slimy skin, green reed strands",
+     "asset": "enm_vine_lurker"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "will_wisp",
+    "name": "Will Wisp",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small greenish flame orb, trailing wisp tail, hollow glowing eyes",
+     "asset": "enm_ghost_flicker"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "toll_bell",
+    "name": "Toll Bell",
+    "archetype": "spawner",
+    "look": {
+     "tags": "cracked bronze hanging bell, green verdigris, rusted chain, faint green glow inside",
+     "asset": "enm_bone_pile"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "will_wisp",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.7
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drowned_ringer",
+    "name": "Drowned Ringer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "hooded grey bellringer, waterlogged robe, dented bell lid as shield, dripping rope belt",
+     "asset": "enm_skeleton_soldier"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "ice",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "moth_coin",
+      "chance": 0.6
+     },
+     {
+      "item": "honey_bun",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "corvin",
+    "name": "Corvin",
+    "title": "Keeper of Unsent Mail",
+    "look": {
+     "tags": "tall drowned crow-like courier, tattered black coat, dripping satchel of soggy letters, glowing pale eyes, bell on belt",
+     "scale": 1.5,
+     "asset": "bos_void_eye"
+    },
+    "toughness": 4,
+    "movement": "hover",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "will_wisp"
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Soggy words for a soggy fox!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 3,
+        "speed": 2,
+        "element": "arcane",
+        "minion": "drowned_ringer"
+       },
+       {
+        "pattern": "ring",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 3,
+        "speed": 3,
+        "element": "poison",
+        "minion": ""
+       }
+      ],
+      "bark": "Ring, bells! Drown every flame!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 4,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "teleport_strike",
+        "power": 4,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 4,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 3,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I never came home. Neither will you!"
+     }
+    ],
+    "intro": "Another letter? Nothing leaves this marsh. Not mail, not couriers, not light.",
+    "defeat": "Sister's hand... the route is done. Ring no more. Let the lanterns burn.",
+    "drops": [
+     {
+      "item": "heart_stamp",
+      "chance": 1
+     },
+     {
+      "item": "moth_coin",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "frail grey heron in a moth-eaten postmistress shawl, long beak, round spectacles, ink-stained feathers",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Dry, brittle and stubborn. Hides grief behind duty. Fiercely proud of the post and secretly guilty about a brother she lost.",
+     "voice": "Short clipped sentences, sighs before bad news, taps her beak on the counter. Calls the player 'little post'.",
+     "wants": "Every letter delivered, and her last sealed letter to reach her lost brother without having to say his name."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "lanternfall",
+    "at": "post_office_porch"
+   },
+   {
+    "id": "tobble",
+    "name": "Tobble",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round badger baker, flour-dusted apron, striped snout, lantern on a pole, stall piled with buns",
+     "asset": "npc_baker"
+    },
+    "bible": {
+     "personality": "Nervous, warm and chatty. Jumps at shadows. Ashamed that he has never visited his mother's grave in the marsh.",
+     "voice": "Fast, stammering, trails off mid-thought, hushes his voice at spooky words. Calls the player 'Courier, dear'.",
+     "wants": "To send his mother a bun and a few words through Pip, since he cannot face the marsh himself."
+    },
+    "dialogue": "tobble_talk",
+    "shop": [
+     {
+      "item": "honey_bun",
+      "price": 3
+     },
+     {
+      "item": "ward_charm_pouch",
+      "price": 5
+     },
+     {
+      "item": "marsh_tonic",
+      "price": 8
+     }
+    ],
+    "region": "lanternfall",
+    "at": "tobbles_bun_stall"
+   },
+   {
+    "id": "ilse",
+    "name": "Ilse",
+    "role": "mystery",
+    "look": {
+     "tags": "translucent drowned widow ghost, pale blue shawl, dripping hair, soft teal glow, holding a dead reed lamp",
+     "asset": "npc_ghost_lady"
+    },
+    "bible": {
+     "personality": "Gentle, patient and sad. Has waited a long time. Knows more about the bell than she first admits.",
+     "voice": "Slow, soft, with long pauses like water dripping. Speaks in half-remembered phrases. Calls the player 'small messenger'.",
+     "wants": "Her letter read aloud, and for the bell that drowns the lights to stop ringing."
+    },
+    "dialogue": "ilse_talk",
+    "shop": [],
+    "region": "hollow_marsh",
+    "at": "widows_jetty"
+   },
+   {
+    "id": "corvin",
+    "name": "Corvin",
+    "role": "antagonist",
+    "look": {
+     "tags": "drowned courier ghost, tattered grey coat, waterlogged satchel spilling letters, hollow eyes, kelp-draped cap",
+     "asset": "npc_ghost_sailor"
+    },
+    "bible": {
+     "personality": "Bitter, obsessive and lonely. Hoards unsent mail because he never finished his route. Longs to be forgiven.",
+     "voice": "Hoarse echoing mutters, repeats addresses like a litany, snaps when interrupted. Calls the player 'rival'.",
+     "wants": "To finish his last delivery, and to stop the lights that remind him he failed."
+    },
+    "dialogue": "corvin_talk",
+    "shop": [],
+    "region": "drowned_belfry",
+    "at": "bell_tower_top"
+   }
+  ],
+  "items": [
+   {
+    "id": "ghost_letter",
+    "name": "Ghost Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "yellowed sealed envelope, faint teal glow, black wax seal, wet corners",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "A sealed letter for one of the marsh dead. Deliver all three to open the road to the Belfry.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "hollow_lantern",
+    "name": "Hollow Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small tarnished brass lantern, pale blue flame, cracked glass",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "A lantern that burns through the black reeds, revealing paths the marsh had hidden.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "oilskin_cape",
+    "name": "Oilskin Cape",
+    "kind": "ability",
+    "look": {
+     "tags": "folded yellow oilskin cape, glossy waterproof cloth, brass clasp",
+     "asset": "itm_glider_cape"
+    },
+    "desc": "A waxed cape that keeps you afloat and moving through the Belfry's flooded halls.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "belfry_key",
+    "name": "Belfry Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy bronze key shaped like a bell, green verdigris, frayed cord",
+     "asset": "itm_boss_key"
+    },
+    "desc": "Iron key worn smooth by a drowned hand. It opens the bell tower stair.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "wrens_letter",
+    "name": "Wren's Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "cream envelope, shaky handwriting, red wax seal, heron feather tucked in",
+     "asset": "itm_feather_quill"
+    },
+    "desc": "The last letter, addressed in a shaky hand to the courier who never came home.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "moth_coin",
+    "name": "Moth Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small silver coin stamped with a moth, dull shine",
+     "asset": "itm_silver_coin"
+    },
+    "desc": "A thin brass coin with a moth stamped on it. Tobble will trade buns and charms for these.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "honey_bun",
+    "name": "Honey Bun",
+    "kind": "heal",
+    "look": {
+     "tags": "golden glazed round bun, drizzle of honey, paper wrap",
+     "asset": "itm_honey_jar"
+    },
+    "desc": "A warm, sticky bun from Tobble's stall. Restores one heart.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "heart_stamp",
+    "name": "Heart Stamp",
+    "kind": "upgrade",
+    "look": {
+     "tags": "red postage stamp with a glowing heart, ghostly shimmer",
+     "asset": "itm_heart_container"
+    },
+    "desc": "A ghost's gift pressed in red wax. Grants one more heart to carry the route.",
+    "ref": "heart_up",
+    "n": 0
+   },
+   {
+    "id": "ward_charm_pouch",
+    "name": "Ward Charm Pouch",
+    "kind": "consumable",
+    "look": {
+     "tags": "small linen pouch of tied herbs and bells, green thread",
+     "asset": "itm_shield_charm"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "marsh_tonic",
+    "name": "Marsh Tonic",
+    "kind": "consumable",
+    "look": {
+     "tags": "stoppered green glass bottle, glowing amber liquid, cork stopper",
+     "asset": "itm_green_potion"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 60
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heart_up",
+    "name": "Heart Stamp",
+    "desc": "A ghost's thanks: one more heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_snap",
+    "name": "Sharper Snap",
+    "desc": "Your bite hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "oilcoat",
+    "name": "Oiled Coat",
+    "desc": "Damp and spectral hits sting less.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "post_porch_sign",
+    "type": "sign",
+    "name": "Post Office Notice",
+    "look": {
+     "tags": "weathered wooden signpost, hanging brass bell, peeling paper notices, warm lantern glow",
+     "asset": "prop_village_notice_board"
+    },
+    "region": "lanternfall",
+    "at": "post_office_porch",
+    "item": "",
+    "flag": "",
+    "text": "LAST POST: three letters for the marsh dead. Follow the lanterns. Come home.",
+    "hidden": false
+   },
+   {
+    "id": "town_checkpoint",
+    "type": "checkpoint",
+    "name": "Porch Lantern",
+    "look": {
+     "tags": "iron lamp post, warm amber flame, moths circling, village cobbles",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "lanternfall",
+    "at": "tobbles_bun_stall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "marsh_portal",
+    "type": "portal",
+    "name": "Marsh Path",
+    "look": {
+     "tags": "muddy path between twisted black trees, drifting violet fog, faint green glow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "lanternfall",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "hollow_marsh",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Lamplighter's Chest",
+    "look": {
+     "tags": "small sodden wooden chest, rusty bands, lantern glass poking from lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "hollow_marsh",
+    "at": "lamplighters_hut",
+    "item": "hollow_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ilse_grave",
+    "type": "altar",
+    "name": "Ilse's Grave",
+    "look": {
+     "tags": "mossy headstone on a wooden jetty, unlit glass lantern, pale blue mist",
+     "asset": "obj_altar_wood"
+    },
+    "region": "hollow_marsh",
+    "at": "widows_jetty",
+    "item": "",
+    "flag": "grave_one_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grave_two",
+    "type": "altar",
+    "name": "Miller's Grave",
+    "look": {
+     "tags": "leaning stone slab, cracked, unlit lantern, ivy and reeds",
+     "asset": "obj_altar_wood"
+    },
+    "region": "hollow_marsh",
+    "at": "sunken_grave_row",
+    "gate": {
+     "kind": "flag",
+     "ref": "grave_one_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "grave_two_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grave_three",
+    "type": "altar",
+    "name": "Lamplighter's Grave",
+    "look": {
+     "tags": "small cairn of stones, rusted lamp pole, unlit lantern, black reeds",
+     "asset": "obj_altar_wood"
+    },
+    "region": "hollow_marsh",
+    "at": "lamplighters_hut",
+    "gate": {
+     "kind": "flag",
+     "ref": "grave_two_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "grave_three_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "belfry_door",
+    "type": "door",
+    "name": "Belfry Gate",
+    "look": {
+     "tags": "huge arched oak door, iron studs, dripping moss, three lantern sockets",
+     "asset": "obj_door_wood"
+    },
+    "region": "hollow_marsh",
+    "at": "",
+    "gate": {
+     "kind": "items",
+     "ref": "ghost_letter",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "belfry_portal",
+    "type": "portal",
+    "name": "Belfry Stair",
+    "look": {
+     "tags": "crumbling stone archway, black water below, distant bell toll",
+     "asset": "obj_portal_wood"
+    },
+    "region": "hollow_marsh",
+    "at": "",
+    "gate": {
+     "kind": "flag",
+     "ref": "grave_three_lit",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "drowned_belfry",
+    "hidden": false
+   },
+   {
+    "id": "cape_chest",
+    "type": "chest",
+    "name": "Cape Chest",
+    "look": {
+     "tags": "barnacled sea chest, green verdigris clasp, oilskin cloth hanging out",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "drowned_belfry",
+    "at": "flooded_nave",
+    "item": "oilskin_cape",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_altar",
+    "type": "altar",
+    "name": "Corvin's Perch",
+    "look": {
+     "tags": "cracked stone bell base, heaped soggy mail sacks, cold blue light",
+     "asset": "obj_altar_crypt"
+    },
+    "region": "drowned_belfry",
+    "at": "bell_tower_top",
+    "gate": {
+     "kind": "boss",
+     "ref": "corvin",
+     "n": 1
+    },
+    "item": "",
+    "flag": "bell_silenced",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lanternfall",
+    "name": "Lanternfall",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "post_office_porch"
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tobbles_bun_stall"
+     },
+     {
+      "beat": "shop",
+      "ref": "tobble"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "post_office_porch",
+      "name": "Post Office Porch",
+      "tags": "wooden porch with a hanging lantern, crooked mailbox, stacked parcels, heron-sized chair"
+     },
+     {
+      "id": "tobbles_bun_stall",
+      "name": "Tobble's Bun Stall",
+      "tags": "striped awning market stall, warm glowing oven, baskets of golden buns, flour sacks"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hollow_marsh"
+     }
+    ],
+    "intro": "Lanternfall. The last post of the night."
+   },
+   {
+    "id": "hollow_marsh",
+    "name": "Hollow Marsh",
+    "biome": "swamp",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "haunted_violet",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "widows_jetty"
+     },
+     {
+      "beat": "npc",
+      "ref": "ilse"
+     },
+     {
+      "beat": "secret",
+      "ref": "heart_stamp"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunken_grave_row"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lamplighters_hut"
+     },
+     {
+      "beat": "treasure",
+      "ref": "hollow_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_hopper",
+      "weight": 3
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 2.5
+     },
+     {
+      "enemy": "will_wisp",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "widows_jetty",
+      "name": "Widow's Jetty",
+      "tags": "rotting wooden jetty over black water, a single pale lantern post, mooring ropes"
+     },
+     {
+      "id": "sunken_grave_row",
+      "name": "Sunken Grave Row",
+      "tags": "leaning gravestones half in murky water, unlit grave-lanterns, glowing green moss"
+     },
+     {
+      "id": "lamplighters_hut",
+      "name": "Lamplighter's Hut",
+      "tags": "tiny stilted reed hut, cracked lantern glass heaped by the door, thatched roof"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lanternfall"
+     },
+     {
+      "to": "drowned_belfry",
+      "gate": {
+       "kind": "items",
+       "ref": "ghost_letter",
+       "n": 3
+      }
+     }
+    ],
+    "intro": "The marsh is silent. Keep your lantern close."
+   },
+   {
+    "id": "drowned_belfry",
+    "name": "Drowned Belfry",
+    "biome": "crypt",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 7,
+    "palette": "deep_cave",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "corvin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "flooded_nave"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "oilskin_cape"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "belfry_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bell_tower_top"
+     },
+     {
+      "beat": "boss",
+      "ref": "corvin"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drowned_ringer",
+      "weight": 3
+     },
+     {
+      "enemy": "toll_bell",
+      "weight": 1.5
+     },
+     {
+      "enemy": "will_wisp",
+      "weight": 2
+     },
+     {
+      "enemy": "reed_lurker",
+      "weight": 1
+     }
+    ],
+    "boss": "corvin",
+    "landmarks": [
+     {
+      "id": "flooded_nave",
+      "name": "Flooded Nave",
+      "tags": "half-sunk chapel hall, knee-deep black water, broken pews, drifting soggy letters"
+     },
+     {
+      "id": "bell_tower_top",
+      "name": "Bell Tower Top",
+      "tags": "open stone belfry, huge cracked bronze bells, heaps of undelivered mail, pale moon"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hollow_marsh"
+     }
+    ],
+    "intro": "Somewhere above, a bell tolls for you."
+   }
+  ],
+  "start": "lanternfall",
+  "quests": [
+   {
+    "id": "last_post",
+    "title": "The Last Post",
+    "desc": "Carry the final letters through the marsh and bring the dark to an end.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Take the letters from Wren",
+      "objective": {
+       "type": "talk",
+       "ref": "wren",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "ghost_letter",
+        "n": 3,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Three letters in the satchel."
+       }
+      ]
+     },
+     {
+      "text": "Enter the Hollow Marsh",
+      "objective": {
+       "type": "reach",
+       "ref": "hollow_marsh",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Deliver a letter to Ilse's grave",
+      "objective": {
+       "type": "deliver",
+       "ref": "ghost_letter",
+       "to": "ilse",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "grave_one_lit",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "A grave-lantern flares. The dark backs away."
+       }
+      ]
+     },
+     {
+      "text": "Light the last two graves",
+      "objective": {
+       "type": "activate",
+       "ref": "grave_two",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Drowned Belfry",
+      "objective": {
+       "type": "reach",
+       "ref": "drowned_belfry",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "wrens_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Face Corvin, Keeper of Unsent Mail",
+      "objective": {
+       "type": "defeat",
+       "ref": "corvin",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "bell_silenced",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Return to Wren with the dawn",
+      "objective": {
+       "type": "talk",
+       "ref": "wren",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The last post is delivered."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "tobbles_errand",
+    "title": "A Bun for Mother",
+    "desc": "Tobble is too frightened to visit his mother's grave.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Take Tobble's bun to Sunken Grave Row",
+      "objective": {
+       "type": "deliver",
+       "ref": "honey_bun",
+       "to": "grave_two",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Tell Tobble she heard him",
+      "objective": {
+       "type": "talk",
+       "ref": "tobble",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "grant_upgrade",
+      "ref": "heart_up",
+      "n": 1,
+      "at": "",
+      "text": "One more heart."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "w_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "last_post",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "w_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "wren_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "w_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "w_first",
+      "who": "wren",
+      "text": "You came. Good. The marsh has swallowed every courier but you, little post.",
+      "emote": "neutral",
+      "next": "w_2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_2",
+      "who": "wren",
+      "text": "Three letters. Three graves. Deliver them. The dead are patient, but not forever.",
+      "emote": "worried",
+      "next": "w_3",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "ghost_letter",
+        "n": 3,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "wren_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "last_post",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "w_3",
+      "who": "wren",
+      "text": "*sigh* There is a fourth. Sealed. Keep it dry. Do not ask whose it is.",
+      "emote": "sad",
+      "next": "w_4",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "wrens_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "w_4",
+      "who": "player",
+      "text": "Every letter will arrive. I promised.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_repeat",
+      "who": "wren",
+      "text": "Still here? Light the graves, little post. Tap, tap. Time is wasting.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_after",
+      "who": "wren",
+      "text": "Dawn on every lantern. He rang no more, did he. ... Thank you, little post. The post is open again.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tobble_talk",
+    "starts": [
+     {
+      "node": "t_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "tobble_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "t_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "t_first",
+      "who": "tobble",
+      "text": "Courier, dear! Oh, you startled me. Buns? Charms? Anything to, to keep the shadows... away.",
+      "emote": "worried",
+      "next": "t_2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "tobble_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "t_2",
+      "who": "tobble",
+      "text": "Would you... my mother's grave is in the marsh. Take her a bun? Tell her... tell her I'm trying.",
+      "emote": "sad",
+      "next": "t_3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "t_3",
+      "who": "tobble",
+      "text": "...",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "I'll take the bun.",
+        "next": "t_yes",
+        "if": [],
+        "do": [
+         {
+          "do": "give_item",
+          "ref": "honey_bun",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_carry_bun",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Just the shop, please.",
+        "next": "t_no",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "t_yes",
+      "who": "tobble",
+      "text": "Bless you, Courier, dear. Warm still, I hope. Mind the reeds. They... listen.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "t_no",
+      "who": "tobble",
+      "text": "Of course! Of course. Buns, charms. Safe things.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "t_repeat",
+      "who": "tobble",
+      "text": "Courier, dear! Buns are fresh. Charms too. Don't tell me about the marsh. Please.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ilse_talk",
+    "starts": [
+     {
+      "node": "i_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "grave_one_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "i_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "i_first",
+      "who": "ilse",
+      "text": "Small messenger... you carry a light. It has been... so long since anyone did.",
+      "emote": "sad",
+      "next": "i_2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "i_2",
+      "who": "ilse",
+      "text": "My letter... read it to me? ... No. Set it on the stone. The lantern will read it.",
+      "emote": "neutral",
+      "next": "i_3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "i_3",
+      "who": "ilse",
+      "text": "Beware the bell. Someone rings... to drown the lights. A courier, once. He never... finished.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "i_after",
+      "who": "ilse",
+      "text": "Warm. It is warm now. Small messenger... the ringer is lonely, not cruel. Remember that.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "corvin_talk",
+    "starts": [
+     {
+      "node": "c_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "c_first",
+      "who": "corvin",
+      "text": "Mill Lane. Number nine. Reed Row. Undelivered... undelivered. Rival. You smell of lamp oil.",
+      "emote": "angry",
+      "next": "c_2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "c_2",
+      "who": "corvin",
+      "text": "Lights remind me. I did not finish. I did not... Do not interrupt!",
+      "emote": "sad",
+      "next": "c_3",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "c_3",
+      "who": "corvin",
+      "text": "...",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Wren sent a letter. For you.",
+        "next": "c_read",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "wrens_letter",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_read_letter",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it sealed. Fight him.",
+        "next": "c_seal",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_sealed",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "c_read",
+      "who": "corvin",
+      "text": "Wren... little Wren? Read it. Read it slow. ... I never forgot the route home.",
+      "emote": "surprised",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "c_seal",
+      "who": "corvin",
+      "text": "Then ring. Ring! Every light, drowned!",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "marsh_banner",
+    "on": "enter_region",
+    "ref": "hollow_marsh",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Hollow Marsh"
+     },
+     {
+      "do": "set_music",
+      "ref": "eerie",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Deliver each letter to a grave. Lanterns push the dark back."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "grave_one_light",
+    "on": "interact",
+    "ref": "ilse_grave",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "grave_one_lit",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A grave-lantern flickers awake."
+     },
+     {
+      "do": "set_lighting",
+      "ref": "eerie",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "belfry_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "belfry_banner",
+    "on": "enter_region",
+    "ref": "drowned_belfry",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Drowned Belfry"
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "corvin_phase_three",
+    "on": "boss_phase",
+    "ref": "corvin",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_read_letter",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pip reads the letter aloud. The bell falters."
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 30,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "melancholy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The bell falls silent. Dawn lights every lantern in Lanternfall."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "corvin_enrage",
+    "on": "boss_phase",
+    "ref": "corvin",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_read_letter",
+      "op": "not",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 25,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "moth_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "last_post",
+   "n": 0,
+   "text": "The bell goes quiet and dawn lights every lantern in Lanternfall. Pip has kept the promise, and the letters are finally home."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The marsh keeps the satchel and the lights go out one by one. Wren waits at the porch, lantern in hand, for a courier who may yet come back."
+  },
+  "text": {
+   "intro": [
+    "Wren hands you the last satchel. Three letters for the marsh dead, and no courier has come back from the water.",
+    "Every letter you deliver lights a grave-lantern and pushes the dark back across the reeds.",
+    "Somewhere in the Belfry, a bell is ringing to drown the lights. Find out who, and deliver what is owed."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Pads on wet stone are quiet, so keep your steps light and your lantern steady."
+    },
+    {
+     "about": "jump",
+     "text": "Hop the mud ripples before they settle; the marsh rewards a clean landing."
+    },
+    {
+     "about": "attack",
+     "text": "Snap is quick and short. Bite when the lurker shows its pale hand, not before."
+    },
+    {
+     "about": "dash",
+     "text": "A dash carries you clear of a lunge or a shockwave. Save it for the moment it matters."
+    },
+    {
+     "about": "interact",
+     "text": "Press near a grave or altar to deliver a letter. The stone glows gratefully when it is read."
+    },
+    {
+     "about": "hollow_lantern",
+     "text": "The Hollow Lantern pushes your light into the black reeds, showing the paths the marsh hid."
+    },
+    {
+     "about": "oilskin_cape",
+     "text": "With the Oilskin Cape you can swim the flooded halls. Hold your breath and keep moving."
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 113,
+  "generated": 0
+ },
+ "seconds": 70.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 7497,
+   "tokensOut": 744,
+   "cachedIn": 7459,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.5,
+   "stop": "end_turn",
+   "tokensIn": 15794,
+   "tokensOut": 3381,
+   "cachedIn": 0,
+   "cacheWrite": 15385,
+   "images": 0,
+   "usd": 0.1462
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 15339,
+   "tokensOut": 480,
+   "cachedIn": 9494,
+   "cacheWrite": 3220,
+   "images": 0,
+   "usd": 0.0381
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.2,
+   "stop": "end_turn",
+   "tokensIn": 7967,
+   "tokensOut": 845,
+   "cachedIn": 4964,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.015
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.5,
+   "stop": "end_turn",
+   "tokensIn": 6917,
+   "tokensOut": 1158,
+   "cachedIn": 3921,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.6,
+   "stop": "end_turn",
+   "tokensIn": 18439,
+   "tokensOut": 1234,
+   "cachedIn": 11875,
+   "cacheWrite": 3220,
+   "images": 0,
+   "usd": 0.0283
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.2,
+   "stop": "end_turn",
+   "tokensIn": 17697,
+   "tokensOut": 1508,
+   "cachedIn": 11096,
+   "cacheWrite": 3220,
+   "images": 0,
+   "usd": 0.031
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.6,
+   "stop": "end_turn",
+   "tokensIn": 17402,
+   "tokensOut": 1912,
+   "cachedIn": 10828,
+   "cacheWrite": 3220,
+   "images": 0,
+   "usd": 0.035
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.1,
+   "stop": "end_turn",
+   "tokensIn": 18828,
+   "tokensOut": 2460,
+   "cachedIn": 12241,
+   "cacheWrite": 3220,
+   "images": 0,
+   "usd": 0.0406
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 10765,
+   "tokensOut": 1046,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 16145,
+   "tokensOut": 869,
+   "cachedIn": 10674,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0207
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.2,
+   "stop": "end_turn",
+   "tokensIn": 10574,
+   "tokensOut": 2321,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0344
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 3,
+   "tokensIn": 25179,
+   "tokensOut": 2948,
+   "cachedIn": 11986,
+   "cacheWrite": 0,
+   "usd": 0.0029,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 31133,
+   "tokensOut": 3861,
+   "cachedIn": 9494,
+   "cacheWrite": 18605,
+   "usd": 0.1843,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 107052,
+   "tokensOut": 11149,
+   "cachedIn": 66919,
+   "cacheWrite": 12880,
+   "usd": 0.205,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.3921,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4151,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4152,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 38662,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 38664,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 43893,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 54818,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 54818,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 54818,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 70105,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 70120,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 70361,
+   "stage": "verify",
+   "status": "done",
+   "pct": 86,
+   "note": "All checks passed"
+  },
+  {
+   "t": 70470,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 70470,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 70470,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

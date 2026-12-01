@@ -2,98 +2,93 @@
  "prompt": "a deep sea diver searching for a sunken bell",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T06:19:13.762Z",
+ "startedAt": "2026-12-01T06:20:38.468Z",
  "intake": {
   "ok": true,
-  "summary": "A deep sea diver explores a dark, sunken ocean to find a legendary bell.",
+  "summary": "A deep sea diver explores a dark ocean floor to find a sunken bell that still rings.",
   "questions": [
    {
     "id": "genre",
-    "text": "How should the dive feel: a slow mystery to unravel, or a hunt through a wide ocean?",
+    "text": "How should the dive feel: a slow hunt through a connected sea, a run of stages down into the trench, or a treasure hunt with things to find?",
     "options": [
      {
       "id": "metroidvania_lite",
-      "label": "Unlock the deep",
-      "hint": "Find dive gear and tools that open new trenches and wrecks."
+      "label": "Connected sea to explore",
+      "hint": "Find diving gear that opens deeper, sealed areas you saw earlier."
      },
      {
-      "id": "cozy_exploration",
-      "label": "Gentle wander",
-      "hint": "Drift calmly through the sea with no pressure and few dangers."
+      "id": "action_platformer",
+      "label": "Stages down the trench",
+      "hint": "A run of bright, handmade depth stages, each ending in a guardian."
      },
      {
       "id": "collectathon",
-      "label": "Treasure hunt",
-      "hint": "Scatter the sea with relics to find before the bell can be reached."
+      "label": "Treasure hunt for relics",
+      "hint": "Stages packed with relics to gather before the bell can be reached."
      }
     ],
     "default": "metroidvania_lite"
    },
    {
     "id": "combat",
-    "text": "Will the diver face anything hostile in the deep?",
+    "text": "How does the diver deal with the creatures of the deep?",
     "options": [
      {
-      "id": "none",
-      "label": "Stealth and calm",
-      "hint": "Avoid creatures with light and timing; no weapons needed."
-     },
-     {
-      "id": "close",
-      "label": "Harpoon up close",
-      "hint": "A short-range harpoon for stubborn creatures and barriers."
+      "id": "mixed",
+      "label": "Harpoon and a short blade",
+      "hint": "Close strikes plus a harpoon thrown at range."
      },
      {
       "id": "ranged",
-      "label": "Stun gun at range",
-      "hint": "A ranged pulse to hold back predators from a distance."
+      "label": "Harpoon gun only",
+      "hint": "Keep your distance and aim every shot."
+     },
+     {
+      "id": "none",
+      "label": "Hide and slip past",
+      "hint": "No fighting; sneak past creatures and use the currents."
      }
     ],
-    "default": "none"
+    "default": "mixed"
    },
    {
     "id": "tone",
-    "text": "What should it feel like?",
+    "text": "Should the deep feel eerie and lonely, or warm and adventurous?",
     "options": [
      {
       "id": "mysterious",
-      "label": "Mysterious",
-      "hint": "Fog, ruins and quiet places that hide secrets."
+      "label": "Lonely and mysterious",
+      "hint": "Fog, drowned ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "spooky",
+      "label": "Eerie and creaking",
+      "hint": "Lanterns in the dark and things that move in the murk."
      },
      {
       "id": "heroic",
-      "label": "Bright and heroic",
-      "hint": "Sunny skies, brave music and a big adventure."
-     },
-     {
-      "id": "cozy",
-      "label": "Warm and cosy",
-      "hint": "Soft colours, gentle music and friendly faces."
-     },
-     {
-      "id": "playful",
-      "label": "Silly and playful",
-      "hint": "Bouncy music, bold colours and things that make you smile."
+      "label": "Bright and brave",
+      "hint": "Sunlit shallows giving way to a big, bold descent."
      }
     ],
     "default": "mysterious"
    }
   ],
   "cost": {
-   "usd": 0.0004,
-   "tokensIn": 7330,
-   "tokensOut": 642,
+   "usd": 0.0005,
+   "tokensIn": 7491,
+   "tokensOut": 830,
    "images": 0
   }
  },
  "axes": {
   "genre": "metroidvania_lite",
   "view": "side",
-  "combat": "none",
+  "combat": "mixed",
   "choice": {
    "view": "side",
    "genre": "metroidvania_lite",
-   "combat": "none",
+   "combat": "mixed",
    "structure": "connected",
    "progression": "abilities",
    "narrative": "some",
@@ -103,14 +98,14 @@
   }
  },
  "ok": true,
- "seconds": 3.8,
+ "seconds": 4.5,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -123,14 +118,14 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 3.8,
+   "seconds": 4.5,
    "stop": "end_turn",
-   "tokensIn": 7330,
-   "tokensOut": 642,
-   "cachedIn": 7298,
+   "tokensIn": 7491,
+   "tokensOut": 830,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
-   "usd": 0.0004
+   "usd": 0.0005
   }
  ],
  "byModel": {
@@ -145,25 +140,25 @@
   },
   "anthropic:claude-haiku-5-5": {
    "calls": 1,
-   "tokensIn": 7330,
-   "tokensOut": 642,
-   "cachedIn": 7298,
+   "tokensIn": 7491,
+   "tokensOut": 830,
+   "cachedIn": 7459,
    "cacheWrite": 0,
-   "usd": 0.0004,
+   "usd": 0.0005,
    "images": 0
   }
  },
  "meterNotes": [],
- "usd": 0.0004,
+ "usd": 0.0005,
  "progress": [
   {
-   "t": 1,
+   "t": 0,
    "stage": "intake",
    "status": "running",
    "pct": 1
   },
   {
-   "t": 3782,
+   "t": 4546,
    "stage": "intake",
    "status": "done",
    "pct": 5

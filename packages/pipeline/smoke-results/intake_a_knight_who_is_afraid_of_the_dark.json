@@ -2,78 +2,73 @@
  "prompt": "a knight who is afraid of the dark",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T06:19:06.173Z",
+ "startedAt": "2026-12-01T06:20:30.424Z",
  "intake": {
   "ok": true,
-  "summary": "A brave but nervous knight must push through dark places, using lantern light and courage to face what hides in the shadows.",
+  "summary": "A brave but frightened knight must push through dark places, facing fears and foes to prove courage.",
   "questions": [
    {
     "id": "genre",
-    "text": "What kind of game should it be?",
+    "text": "How should the knight's fear of the dark shape the journey?",
     "options": [
      {
       "id": "top_down_adventure",
-      "label": "Classic adventure",
-      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+      "label": "Wander dark lands by lantern",
+      "hint": "Roam a village and wilds, with dark dungeons to face."
      },
      {
-      "id": "action_platformer",
-      "label": "Run, jump and fight",
-      "hint": "Bright stages, satisfying jumps and a boss at the top."
+      "id": "dungeon_crawler",
+      "label": "Delve deeper into the dark",
+      "hint": "Descend through locked, trapped halls, hunting keys and treasure."
      },
      {
-      "id": "precision_platformer",
-      "label": "Tricky jumping challenge",
-      "hint": "Tight, tough jumps with instant retries and a summit to reach."
-     },
-     {
-      "id": "metroidvania_lite",
-      "label": "Explore a connected world",
-      "hint": "Find new powers that open paths you saw earlier."
+      "id": "stealth_puzzle",
+      "label": "Sneak through the shadows",
+      "hint": "Slip past creatures in the dark and solve light-and-switch rooms."
      }
     ],
     "default": "top_down_adventure"
    },
    {
     "id": "combat",
-    "text": "How should the knight deal with the things lurking in the dark?",
+    "text": "How does the knight stand up to what lurks in the dark?",
     "options": [
      {
       "id": "close",
-      "label": "Sword up close",
-      "hint": "Strike and dodge at short range, facing fears head on."
+      "label": "Sword and shield up close",
+      "hint": "Strike and dodge foes that loom out of the gloom."
+     },
+     {
+      "id": "ranged",
+      "label": "Lantern light and thrown flares",
+      "hint": "Keep distance and drive shadows back with light."
      },
      {
       "id": "mixed",
-      "label": "Sword plus throwing light",
-      "hint": "Close strikes plus a lantern or flask to throw at shadows."
-     },
-     {
-      "id": "none",
-      "label": "Sneak and avoid",
-      "hint": "Slip past monsters using light and quiet, with no fighting."
+      "label": "Blade plus a throwable light",
+      "hint": "Close strikes with a flare or torch for distant threats."
      }
     ],
     "default": "close"
    },
    {
     "id": "tone",
-    "text": "Should the dark feel creepy and tense, or more like a gentle, playful scare?",
+    "text": "Should the dark feel creepy or comforting?",
     "options": [
      {
       "id": "spooky",
-      "label": "Creepy and tense",
-      "hint": "Creaking crypts and shadows that move, with a real chill."
-     },
-     {
-      "id": "playful",
-      "label": "Silly and playful",
-      "hint": "Bouncy music and goofy monsters that make the fear easy to laugh at."
+      "label": "Creaking, eerie and tense",
+      "hint": "Lanterns in the dark and things that go bump."
      },
      {
       "id": "mysterious",
-      "label": "Quiet and mysterious",
-      "hint": "Fog, ruins and hidden secrets rather than jump scares."
+      "label": "Foggy and quietly secret",
+      "hint": "Fog, ruins and hidden places that stir curiosity."
+     },
+     {
+      "id": "heroic",
+      "label": "Brave and bright",
+      "hint": "Dark moments framed as a bold, sunny adventure."
      }
     ],
     "default": "spooky"
@@ -81,8 +76,8 @@
   ],
   "cost": {
    "usd": 0.0005,
-   "tokensIn": 7326,
-   "tokensOut": 787,
+   "tokensIn": 7487,
+   "tokensOut": 815,
    "images": 0
   }
  },
@@ -103,14 +98,14 @@
   }
  },
  "ok": true,
- "seconds": 4,
+ "seconds": 4.3,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.1,
+   "seconds": 0.2,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -123,11 +118,11 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 4,
+   "seconds": 4.3,
    "stop": "end_turn",
-   "tokensIn": 7326,
-   "tokensOut": 787,
-   "cachedIn": 7298,
+   "tokensIn": 7487,
+   "tokensOut": 815,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "images": 0,
    "usd": 0.0005
@@ -145,9 +140,9 @@
   },
   "anthropic:claude-haiku-5-5": {
    "calls": 1,
-   "tokensIn": 7326,
-   "tokensOut": 787,
-   "cachedIn": 7298,
+   "tokensIn": 7487,
+   "tokensOut": 815,
+   "cachedIn": 7459,
    "cacheWrite": 0,
    "usd": 0.0005,
    "images": 0
@@ -157,13 +152,13 @@
  "usd": 0.0005,
  "progress": [
   {
-   "t": 1,
+   "t": 0,
    "stage": "intake",
    "status": "running",
    "pct": 1
   },
   {
-   "t": 4016,
+   "t": 4321,
    "stage": "intake",
    "status": "done",
    "pct": 5

@@ -2,110 +2,115 @@
  "prompt": "a game about a robot gardener on the moon",
  "images": false,
  "env": {},
- "startedAt": "2026-12-01T06:19:02.894Z",
+ "startedAt": "2026-12-01T06:20:26.091Z",
  "intake": {
   "ok": true,
-  "summary": "A small robot tends a moonlight garden, growing plants in low gravity and restoring life to a dim lunar base.",
+  "summary": "A robot gardener tends plants in moon domes, fending off harsh lunar weather and wandering critters while restoring a lost garden.",
   "questions": [
    {
     "id": "genre",
-    "text": "What kind of game should it be?",
+    "text": "What should the robot's days on the moon feel like?",
     "options": [
      {
-      "id": "cozy_exploration",
-      "label": "Cosy wander",
-      "hint": "No pressure: explore, help people and find little treasures."
-     },
-     {
-      "id": "action_platformer",
-      "label": "Run, jump and fight",
-      "hint": "Bright stages, satisfying jumps and a boss at the top."
-     },
-     {
-      "id": "precision_platformer",
-      "label": "Tricky jumping challenge",
-      "hint": "Tight, tough jumps with instant retries and a summit to reach."
-     },
-     {
       "id": "metroidvania_lite",
-      "label": "Explore a connected world",
-      "hint": "Find new powers that open paths you saw earlier."
+      "label": "Explore connected domes",
+      "hint": "Find new tools that open old paths across the moon base."
+     },
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle garden wander",
+      "hint": "Tend plants and explore at your own pace with no pressure."
+     },
+     {
+      "id": "survivor_arena",
+      "label": "Survive the lunar storms",
+      "hint": "Plants and the robot hold out against waves of storms and critters."
      }
     ],
-    "default": "cozy_exploration"
+    "default": "metroidvania_lite"
+   },
+   {
+    "id": "combat",
+    "text": "How should the gardener deal with the creatures and storms?",
+    "options": [
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Sneak, herd and tend plants instead of battling."
+     },
+     {
+      "id": "mixed",
+      "label": "Spray and swat",
+      "hint": "A close tool plus a watering spray to push critters back."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic defence",
+      "hint": "Your gardening tools fire on their own while you move and plan."
+     }
+    ],
+    "default": "mixed"
    },
    {
     "id": "tone",
-    "text": "Should the moon feel calm and cosy or a little lonely and wistful?",
+    "text": "What should it feel like?",
     "options": [
-     {
-      "id": "cozy",
-      "label": "Warm and cosy",
-      "hint": "Soft glowing domes, friendly sounds and gentle music."
-     },
-     {
-      "id": "bittersweet",
-      "label": "Quiet and wistful",
-      "hint": "A lonely base slowly coming back to life with a hopeful ending."
-     },
      {
       "id": "retro_scifi",
       "label": "Neon sci-fi",
-      "hint": "Glowing domes and synth music under a bright Earthrise."
+      "hint": "Glowing cities, space stations and synth music."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
      }
     ],
     "default": "retro_scifi"
-   },
-   {
-    "id": "view",
-    "text": "How should we look at the moon garden?",
-    "options": [
-     {
-      "id": "top",
-      "label": "From above, roaming",
-      "hint": "Wander freely across domes, craters and greenhouses."
-     },
-     {
-      "id": "side",
-      "label": "From the side, hopping",
-      "hint": "Hop between planter ledges and crater platforms."
-     }
-    ],
-    "default": "top"
    }
   ],
   "cost": {
-   "usd": 0.0004,
-   "tokensIn": 7327,
-   "tokensOut": 578,
+   "usd": 0.0013,
+   "tokensIn": 7488,
+   "tokensOut": 743,
    "images": 0
   }
  },
  "axes": {
-  "genre": "cozy_exploration",
-  "view": "top",
-  "combat": "none",
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "mixed",
   "choice": {
-   "view": "top",
-   "genre": "cozy_exploration",
-   "combat": "none",
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "mixed",
    "structure": "connected",
    "progression": "abilities",
    "narrative": "some",
    "tone": "retro_scifi",
    "length": "standard",
-   "difficulty": "relaxed"
+   "difficulty": "standard"
   }
  },
  "ok": true,
- "seconds": 3.3,
+ "seconds": 4.3,
  "calls": [
   {
    "label": "moderation",
    "model": "omni-moderation-latest",
    "kind": "moderation",
    "ok": true,
-   "seconds": 0.5,
+   "seconds": 0.6,
    "tokensIn": 0,
    "tokensOut": 0,
    "cachedIn": 0,
@@ -118,14 +123,14 @@
    "model": "anthropic:claude-haiku-5-5",
    "kind": "text",
    "ok": true,
-   "seconds": 3.3,
+   "seconds": 4.3,
    "stop": "end_turn",
-   "tokensIn": 7327,
-   "tokensOut": 578,
-   "cachedIn": 7298,
-   "cacheWrite": 0,
+   "tokensIn": 7488,
+   "tokensOut": 743,
+   "cachedIn": 0,
+   "cacheWrite": 7459,
    "images": 0,
-   "usd": 0.0004
+   "usd": 0.0013
   }
  ],
  "byModel": {
@@ -140,16 +145,16 @@
   },
   "anthropic:claude-haiku-5-5": {
    "calls": 1,
-   "tokensIn": 7327,
-   "tokensOut": 578,
-   "cachedIn": 7298,
-   "cacheWrite": 0,
-   "usd": 0.0004,
+   "tokensIn": 7488,
+   "tokensOut": 743,
+   "cachedIn": 0,
+   "cacheWrite": 7459,
+   "usd": 0.0013,
    "images": 0
   }
  },
  "meterNotes": [],
- "usd": 0.0004,
+ "usd": 0.0013,
  "progress": [
   {
    "t": 1,
@@ -158,7 +163,7 @@
    "pct": 1
   },
   {
-   "t": 3277,
+   "t": 4331,
    "stage": "intake",
    "status": "done",
    "pct": 5

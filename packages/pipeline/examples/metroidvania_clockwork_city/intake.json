@@ -1,224 +1,88 @@
 {
-  "ok": true,
-  "summary": "Explore a drowned clockwork city, unlocking routes and restoring its ancient mechanisms.",
-  "questions": [
+ "ok": true,
+ "summary": "A small connected world of flooded clockwork ruins where new tools unlock old paths, with light combat and a quiet hunt for the city's heart.",
+ "questions": [
+  {
+   "id": "combat",
+   "text": "How should your diver defend the sunken city?",
+   "options": [
     {
-      "id": "citys_main_twist",
-      "text": "What should make exploring the flooded city feel special?",
-      "options": [
-        {
-          "id": "turn_the_tides",
-          "label": "Shift the tides",
-          "hint": "Raise and lower water to open paths and change encounters."
-        },
-        {
-          "id": "rewind_mechanisms",
-          "label": "Rewind machinery",
-          "hint": "Reverse clockwork hazards and platforms to reshape routes."
-        },
-        {
-          "id": "find_hidden_passages",
-          "label": "Seek secret routes",
-          "hint": "Focus on clever shortcuts and tucked-away discoveries."
-        }
-      ],
-      "default": "turn_the_tides"
+     "id": "close",
+     "label": "Up close with a wrench",
+     "hint": "Short melee strikes against clockwork guardians."
     },
     {
-      "id": "exploration_shape",
-      "text": "How should the city open up?",
-      "options": [
-        {
-          "id": "interconnected_districts",
-          "label": "Linked districts",
-          "hint": "Looping routes and ability gates reward revisiting old places."
-        },
-        {
-          "id": "guided_descent",
-          "label": "Guided descent",
-          "hint": "A clearer route leads steadily deeper into the city."
-        }
-      ],
-      "default": "interconnected_districts"
+     "id": "mixed",
+     "label": "Wrench plus a gear launcher",
+     "hint": "Close strikes and a ranged throw for tougher machines."
     },
     {
-      "id": "story_depth",
-      "text": "How much should you learn about the city's past?",
-      "options": [
-        {
-          "id": "scattered_clues",
-          "label": "Scattered clues",
-          "hint": "Brief discoveries leave room for mystery."
-        },
-        {
-          "id": "personal_journey",
-          "label": "Personal journey",
-          "hint": "More characters and revelations shape the expedition."
-        },
-        {
-          "id": "quiet_exploration",
-          "label": "Quiet exploration",
-          "hint": "Let the machinery and scenery tell most of the story."
-        }
-      ],
-      "default": "scattered_clues"
+     "id": "ranged",
+     "label": "Gear launcher only",
+     "hint": "Keep distance and aim at every gear-driven foe."
+    },
+    {
+     "id": "none",
+     "label": "Sneak and solve only",
+     "hint": "No fighting; slip past automatons and work the mechanisms."
     }
-  ],
-  "state": {
-    "v": 1,
-    "axes": {
-      "view": "side",
-      "genre": "metroidvania",
-      "secondaryGenre": "exploration",
-      "combat": "light",
-      "structure": "open",
-      "progression": "abilities",
-      "narrative": "light",
-      "tone": "mysterious and wistful",
-      "length": "medium",
-      "difficulty": "standard",
-      "tags": [
-        "ability_gates",
-        "backtracking",
-        "underwater",
-        "environmental_puzzles",
-        "melee_combat",
-        "interconnected_map"
-      ],
-      "references": []
-    },
-    "summary": "Explore a drowned clockwork city, unlocking routes and restoring its ancient mechanisms.",
-    "questions": [
-      {
-        "id": "citys_main_twist",
-        "text": "What should make exploring the flooded city feel special?",
-        "options": [
-          {
-            "id": "turn_the_tides",
-            "label": "Shift the tides",
-            "hint": "Raise and lower water to open paths and change encounters."
-          },
-          {
-            "id": "rewind_mechanisms",
-            "label": "Rewind machinery",
-            "hint": "Reverse clockwork hazards and platforms to reshape routes."
-          },
-          {
-            "id": "find_hidden_passages",
-            "label": "Seek secret routes",
-            "hint": "Focus on clever shortcuts and tucked-away discoveries."
-          }
-        ],
-        "default": "turn_the_tides"
-      },
-      {
-        "id": "exploration_shape",
-        "text": "How should the city open up?",
-        "options": [
-          {
-            "id": "interconnected_districts",
-            "label": "Linked districts",
-            "hint": "Looping routes and ability gates reward revisiting old places."
-          },
-          {
-            "id": "guided_descent",
-            "label": "Guided descent",
-            "hint": "A clearer route leads steadily deeper into the city."
-          }
-        ],
-        "default": "interconnected_districts"
-      },
-      {
-        "id": "story_depth",
-        "text": "How much should you learn about the city's past?",
-        "options": [
-          {
-            "id": "scattered_clues",
-            "label": "Scattered clues",
-            "hint": "Brief discoveries leave room for mystery."
-          },
-          {
-            "id": "personal_journey",
-            "label": "Personal journey",
-            "hint": "More characters and revelations shape the expedition."
-          },
-          {
-            "id": "quiet_exploration",
-            "label": "Quiet exploration",
-            "hint": "Let the machinery and scenery tell most of the story."
-          }
-        ],
-        "default": "scattered_clues"
-      }
-    ],
-    "effects": [
-      {
-        "question": "citys_main_twist",
-        "option": "turn_the_tides",
-        "label": "Shift the tides",
-        "axis": "none",
-        "value": ""
-      },
-      {
-        "question": "citys_main_twist",
-        "option": "rewind_mechanisms",
-        "label": "Rewind machinery",
-        "axis": "none",
-        "value": ""
-      },
-      {
-        "question": "citys_main_twist",
-        "option": "find_hidden_passages",
-        "label": "Seek secret routes",
-        "axis": "none",
-        "value": ""
-      },
-      {
-        "question": "exploration_shape",
-        "option": "interconnected_districts",
-        "label": "Linked districts",
-        "axis": "structure",
-        "value": "open"
-      },
-      {
-        "question": "exploration_shape",
-        "option": "guided_descent",
-        "label": "Guided descent",
-        "axis": "structure",
-        "value": "linear"
-      },
-      {
-        "question": "story_depth",
-        "option": "scattered_clues",
-        "label": "Scattered clues",
-        "axis": "narrative",
-        "value": "light"
-      },
-      {
-        "question": "story_depth",
-        "option": "personal_journey",
-        "label": "Personal journey",
-        "axis": "narrative",
-        "value": "rich"
-      },
-      {
-        "question": "story_depth",
-        "option": "quiet_exploration",
-        "label": "Quiet exploration",
-        "axis": "narrative",
-        "value": "minimal"
-      }
-    ]
+   ],
+   "default": "mixed"
   },
-  "cost": {
-    "usd": 0.0004,
-    "tokensIn": 1436,
-    "tokensOut": 579,
-    "images": 0,
-    "notes": [
-      "No ANTHROPIC_API_KEY: small role ran on openai:gpt-6-luna instead of anthropic:claude-haiku-5-5.",
-      "No ANTHROPIC_API_KEY: mid role ran on openai:gpt-6.2-sol instead of anthropic:claude-sonnet-5-5.",
-      "No ANTHROPIC_API_KEY: top role ran on openai:gpt-6.2-astra instead of anthropic:claude-opus-5-5."
-    ]
+  {
+   "id": "narrative",
+   "text": "How much story do you want?",
+   "options": [
+    {
+     "id": "some",
+     "label": "A little story",
+     "hint": "A few characters, a goal worth caring about and a satisfying ending."
+    },
+    {
+     "id": "light",
+     "label": "Just the action",
+     "hint": "A line or two to set the scene, then straight to playing."
+    },
+    {
+     "id": "rich",
+     "label": "Story first",
+     "hint": "Memorable characters, side quests and a choice that changes the ending."
+    }
+   ],
+   "default": "some"
+  },
+  {
+   "id": "tone",
+   "text": "What should the sunken city feel like?",
+   "options": [
+    {
+     "id": "mysterious",
+     "label": "Fog, ruins and hidden secrets",
+     "hint": "Quiet flooded halls that hide their secrets."
+    },
+    {
+     "id": "spooky",
+     "label": "Creaking crypts and dread",
+     "hint": "Lanterns in the dark and things that go bump."
+    },
+    {
+     "id": "bittersweet",
+     "label": "Wistful and hopeful",
+     "hint": "A quiet, melancholy journey with a hopeful ending."
+    },
+    {
+     "id": "retro_scifi",
+     "label": "Glowing brass and neon",
+     "hint": "Bright gear-lit machinery with synth music."
+    }
+   ],
+   "default": "mysterious"
   }
+ ],
+ "cost": {
+  "usd": 0.0005,
+  "tokensIn": 7494,
+  "tokensOut": 927,
+  "images": 0
+ }
 }
