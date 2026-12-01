@@ -7,7 +7,7 @@ import { openSunderedVale } from "./open_sundered_vale";
 /**
  * Open-world reference games (docs/OPENWORLD.md): a city sandbox and a survival
  * sandbox. The bots play every story mission and the finale of both to the end on
- * seeds 1 to 3 (packages/verify, open-world acceptance), so they are also in FIXTURES;
+ * seeds 1 to 5 (packages/verify, open-world acceptance), so they are also in FIXTURES;
  * this map stays for code that wants only the open worlds.
  */
 export const OPEN_FIXTURES: Record<string, GameSpec> = {

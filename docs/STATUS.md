@@ -35,7 +35,7 @@ Design and contracts: [OPENWORLD.md](OPENWORLD.md) (its Status table records wha
 
 ### Proven
 
-- **Both reference games are won by the bot.** `open_saltmarrow` (city) and `open_sundered_vale` (survival): every story mission and the finale, chained, on seeds 1 to 3, with the boss fights auto-balanced (`GEN_OPEN_ACCEPTANCE=1`, see CLAUDE.md). Both are in `FIXTURES`, so every package's fixture tests cover them.
+- **Both reference games are won by the bot.** `open_saltmarrow` (city) and `open_sundered_vale` (survival): every story mission and the finale, chained, on seeds 1 to 5, with the boss fights auto-balanced (`GEN_OPEN_ACCEPTANCE=1`, see CLAUDE.md). Both are in `FIXTURES`, so every package's fixture tests cover them.
 - **The first ten minutes were played beat by beat in the real 3D player** on both (`packages/runtime/scripts/open-shell.mjs --beats`): title, walking to the giver, the offer card, accepting, the route, stealing the van, the pursuit and losing it, the map; chopping, crafting, the build ghost, torches, dusk, night, sleeping. A model-generated city and forest were played the same way for the first beats.
 - **The web flow** (create, 18+ checkbox, progress, play page, content notice, the 3D player with its HUD) works in the Next.js app with the fixture pipeline (`PIPELINE=fake`, answer "A big open world").
 - **Renderer cost** at low quality in headless Chromium: city 62 draw calls, 25k triangles, 36 MB of textures; vale 52 calls, 41k triangles, 18 MB.
