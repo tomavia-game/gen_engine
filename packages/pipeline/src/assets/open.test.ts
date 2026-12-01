@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { OPEN_FIXTURES, REGIONAL_FIXTURES } from "@gen/spec/fixtures";
 import type { AssetManifest, GameSpec } from "@gen/spec";
 import { allNeeds, paintShift, resolveAssetsOffline } from "./offline";
 import { openNeeds, paintHue, wreckSlot } from "./open";
@@ -30,7 +30,7 @@ describe("open-world slots", () => {
   }
 
   it("lists nothing new for games that are not open worlds", () => {
-    for (const spec of Object.values(FIXTURES) as GameSpec[]) expect(openNeeds(spec)).toEqual([]);
+    for (const spec of Object.values(REGIONAL_FIXTURES) as GameSpec[]) expect(openNeeds(spec)).toEqual([]);
   });
 
   it("vehicles get a directional set of their kind, never a wreck, painted toward the look", () => {

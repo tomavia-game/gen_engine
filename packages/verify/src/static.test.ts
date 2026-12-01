@@ -14,6 +14,9 @@ import { describeIssues, errors, fixture } from "./testkit";
  * appears here later is a change in what we report.
  */
 const KNOWN_WARNINGS: Record<string, string[]> = {
+  // The open-world reference games pass with no warnings at all.
+  open_saltmarrow: [],
+  open_sundered_vale: [],
   side_emberwake: [
     "text.no_verb quests[1].title",
     "text.quest_giver_vague dialogues[0]",

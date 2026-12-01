@@ -90,7 +90,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       toughness: 3,
       movement: "patrol",
       phases: [
-        { untilHpPct: 60, attacks: [{ pattern: "aimed_burst", power: 2, speed: 3 }, { pattern: "summon", minion: "nightjar_shooter" }, { pattern: "sweep_melee", power: 3, speed: 2 }], bark: "You drove all the way up here to pay me? How sweet." },
+        { untilHpPct: 60, attacks: [{ pattern: "aimed_burst", power: 2, speed: 3 }, { pattern: "summon", minion: "nightjar_thug" }, { pattern: "sweep_melee", power: 3, speed: 2 }], bark: "You drove all the way up here to pay me? How sweet." },
         { untilHpPct: 25, attacks: [{ pattern: "fan", power: 3, speed: 3 }, { pattern: "dash_combo", power: 3, speed: 3 }, { pattern: "shield_phase", minion: "tower_guard" }], bark: "Guards! Earn your wages!" },
         { untilHpPct: 0, attacks: [{ pattern: "laser_sweep", power: 3, speed: 3 }, { pattern: "aimed_burst", power: 3, speed: 4 }, { pattern: "enrage" }], bark: "Then the whole tower comes down with us." },
       ],
@@ -151,7 +151,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
   ],
   items: [
     { id: "chits", name: "Chits", kind: "currency", look: { tags: "roll of paper banknotes" }, n: 1 },
-    { id: "medkit", name: "Medkit", kind: "heal", look: { tags: "white first aid box with a red cross" }, n: 50 },
+    { id: "medkit", name: "Medkit", kind: "consumable", look: { tags: "white first aid box with a red cross" }, n: 50, desc: "Carry it and use it when you are hurt." },
     { id: "pistol_item", name: "Pistol", kind: "weapon", look: { tags: "compact black pistol" }, ref: "pistol", desc: "Adds the pistol to your weapon wheel." },
     { id: "smg_item", name: "Machine Pistol", kind: "weapon", look: { tags: "small boxy machine pistol" }, ref: "smg", desc: "Fires while you hold attack." },
     { id: "shotgun_item", name: "Shotgun", kind: "weapon", look: { tags: "pump shotgun" }, ref: "shotgun", desc: "Five pellets, short range." },

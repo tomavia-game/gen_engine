@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { plainTextIssues } from "@gen/verify";
 import { applyTextFixes, getText, keyForPath, pathForKey } from "./keys";
@@ -45,6 +45,11 @@ describe("templates", () => {
   it("leave no plain-text issue on the fixtures, and keep them valid", () => {
     for (const name of Object.keys(FIXTURES)) {
       const s = copy(name);
+      // The open-world reference games were written clean; the regional ones keep a few issues on purpose.
+      if (name in OPEN_FIXTURES) {
+        expect(plainTextIssues(s).map((i) => `${i.code} ${i.path}`)).toEqual([]);
+        continue;
+      }
       expect(plainTextIssues(s).length).toBeGreaterThan(0);
       const { rewrites } = enforcePlainText(s);
       expect(rewrites.length).toBeGreaterThan(0);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { REGIONAL_FIXTURES as FIXTURES } from "@gen/spec/fixtures";
 import { parseSpec, type GameSpec } from "@gen/spec";
 import { compile, type Authoring } from "./compile";
 import { decompile } from "./decompile";

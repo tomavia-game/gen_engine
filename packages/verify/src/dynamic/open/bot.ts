@@ -23,8 +23,9 @@ import { Driver } from "./drive";
 import { crossingNote } from "./explain";
 import { Survival } from "./survival";
 import { planDodge } from "../dodge";
-import { bestWeapon, type Purchase } from "./arms";
+import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
+import { pushStep } from "../push";
 import type { FightSample } from "../balance";
 
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
@@ -109,6 +110,10 @@ export class OpenBot {
   private bossT0 = 0;
   private bossDmg0 = 0;
   private dodgePlans = 0;
+  /** Side-step spots tried for an interaction that something nearer would take. */
+  private spotBump = 0;
+  private sideFor = { key: "", t: 0 };
+  private clearing: { until: number; x: number; y: number } | null = null;
   private nextDodge = 0;
   /** The seal tile the guide last pointed at (see play()). */
   private lastSeal: { area: string; x: number; y: number } | null = null;
@@ -142,7 +147,7 @@ export class OpenBot {
       solidAt: (x, y) => real.solidAt(x, y),
       blockAt: real.blockAt ? (x, y) => real.blockAt!(x, y) : undefined,
     };
-    this.body = new Bot(this.sim, spec, { seed: opts.seed, skill: "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9 });
+    this.body = new Bot(this.sim, spec, { seed: opts.seed, skill: "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9, gunner: true });
     this.driver = new Driver(this);
     this.chaser = new Chaser(this);
     this.survival = (spec.blocks?.length ?? 0) > 0 ? new Survival(this) : null;
@@ -445,7 +450,8 @@ export class OpenBot {
     // Hold the strongest weapon that can fire (also at the wheel in a chase: guns fire from vehicles).
     if ((!this.driving() || this.goal.kind === "chase") && st.open?.arsenal && st.tick - this.armT > 30) {
       this.armT = st.tick;
-      const w = bestWeapon(this.spec, st);
+      // Rounds are kept for a boss stage still ahead in this mission (a person would not spend them on the guards).
+      const w = bestWeapon(this.spec, st, !st.boss && bossAhead(this.spec, st, this.quest));
       if (w) {
         this.say(`select weapon ${w}`);
         this.step({ ...NO_INPUT, ui: { type: "select_weapon", weapon: w } });
@@ -493,6 +499,24 @@ export class OpenBot {
       this.step({ ...NO_INPUT, ui: { type: "build", item: "" } });
       return null;
     }
+    // Moving a parked vehicle out of the way: drive it a few tiles off the spot it blocked, then get out.
+    if (this.clearing) {
+      const c = this.clearing;
+      const v = this.driving() ? st.entities.find((x) => x.id === st.open?.vehicle?.entity) : undefined;
+      if (v && Math.hypot(v.x - c.x, v.y - c.y) < 7 && st.tick < c.until) {
+        const ax = v.x - c.x;
+        const ay = v.y - c.y;
+        const al = Math.hypot(ax, ay) || 1;
+        // Straight away from the spot (reversing when that points behind: the stick picks it).
+        this.step({ ...NO_INPUT, moveX: ax / al, moveY: ay / al });
+        return null;
+      }
+      if (v) {
+        this.driver.getOut();
+        return null;
+      }
+      if (st.tick >= c.until) this.clearing = null;
+    }
     if (g.kind === "craft") return this.doCraft(g);
     if (g.kind === "chase" && g.area === st.areaId) return this.chaser.step(g.entity, g.why);
     // Not in the goal's area: the next exit of the route there.
@@ -524,6 +548,17 @@ export class OpenBot {
         if (d < reach && e && g.kind !== "board" && !this.driving()) {
           const other = this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
           if (other) {
+            const key = goalKey(g);
+            if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
+            // A parked vehicle in the way for long (the target stands in a nook beside it): move it, as a person
+            // would: get in, drive it off a few tiles, get out.
+            if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing)) {
+              this.sideFor = { key, t: st.tick };
+              this.clearing = { until: st.tick + 6 * 60, x: e.x, y: e.y };
+              this.say(`moving ${other.ref} out of the way of ${e.ref}`);
+              this.step({ ...NO_INPUT, buttons: Button.Interact });
+              return null;
+            }
             const ax = e.x - other.x;
             const ay = e.y - other.y;
             const al = Math.hypot(ax, ay) || 1;
@@ -531,9 +566,16 @@ export class OpenBot {
             const sy = e.y + (ay / al) * 1.1;
             // Blocked there (a wall behind the target): try the two sides at right angles instead.
             const side = (k: number) => ({ x: e.x + (-ay / al) * 1.1 * k, y: e.y + (ax / al) * 1.1 * k });
-            const spots = [{ x: sx, y: sy }, side(1), side(-1)].filter((q) => !this.sim.solidAt(q.x, q.y));
-            const q = spots[Math.floor(st.tick / 180) % Math.max(1, spots.length)] ?? { x: sx, y: sy };
-            this.walkTo(q.x, q.y);
+            // Close in on the target's far side as well (touching it, the target is nearest whatever stands behind).
+            const touch = { x: e.x + (ax / al) * 0.55, y: e.y + (ay / al) * 0.55 };
+            const spots = [{ x: sx, y: sy }, side(1), side(-1), touch].filter((q) => !this.sim.solidAt(q.x, q.y));
+            // A spot reached where the other thing is still nearer is no good: the next one.
+            const cur = spots[(Math.floor(st.tick / 180) + this.spotBump) % Math.max(1, spots.length)] ?? { x: sx, y: sy };
+            if (Math.hypot(p.x - cur.x, p.y - cur.y) < 0.3) this.spotBump++;
+            const q = spots[(Math.floor(st.tick / 180) + this.spotBump) % Math.max(1, spots.length)] ?? cur;
+            const nr = this.nav().drive(q.x, q.y, 0.2);
+            if (nr.kind === "move") this.step(nr.input);
+            else this.walkTo(q.x, q.y);
             return null;
           }
         }
@@ -559,7 +601,9 @@ export class OpenBot {
         const x = e?.x ?? g.x;
         const y = e?.y ?? g.y;
         const d = Math.hypot(p.x - x, p.y - y) - (e ? Math.max(e.w, e.h) / 2 : 0.5);
-        const reach = Math.max(1, this.body.meleeReach() * 0.85);
+        // A gun reaches far, but not through a fence or a wall: without a clear line, close in as for a swing.
+        let reach = Math.max(1, this.body.meleeReach() * 0.85);
+        if (reach > 2 && !this.lineClear(p.x, p.y, x, y)) reach = 1.2;
         this.track(Math.hypot(p.x - x, p.y - y));
         if (d < reach) {
           if (this.driving()) {
@@ -572,6 +616,29 @@ export class OpenBot {
           return null;
         }
         return this.travel(x, y, reach * 0.8, g.why, false);
+      }
+      case "push": {
+        // The regional solver plans the pushes (a small search over block cells) and plays one per call,
+        // blind to foes while it walks and pushes: the room's foes are dealt with first, as a person would.
+        const f = this.body.combat.update(null, { engageR: 14 });
+        if (f.engaged) {
+          if (f.dodging || f.dist < 3.2) this.fight(f);
+          else {
+            const foe = this.body.combat.target!;
+            return this.travel(foe.x, foe.y, 1.2, `${g.why}: clear the way first`, true, f);
+          }
+          return null;
+        }
+        this.body.syncArea();
+        const before = this.state.entities.find((e) => e.variant === "push_block" && Math.hypot(e.x - g.block.x, e.y - g.block.y) < 1.5);
+        if (!pushStep(this.body, { kind: "push", area: g.area, plate: g.plate, block: g.block, why: g.why })) {
+          this.failed.set(goalKey(g), this.tick);
+          return this.travelFailed(`${g.why}: the push-block puzzle has no solution the bot can find`);
+        }
+        const after = before ? this.state.entities.find((e) => e.id === before.id) : undefined;
+        if (after && (Math.floor(after.x) !== Math.floor(before!.x) || Math.floor(after.y) !== Math.floor(before!.y))) this.progress();
+        this.dirty = true;
+        return null;
       }
       case "mine":
         return this.doMine(g);
@@ -776,6 +843,9 @@ export class OpenBot {
         return null;
       }
       if (this.driver.driveTo(x, y, r) === null) return null;
+    } else if (g.kind === "go" && g.drive && !this.driving() && this.driver.candidate({ mustDrive: true })) {
+      // The vehicle itself must arrive: get (back) into one rather than walk there.
+      if (this.driver.driveTo(x, y, r, { mustDrive: true }) === null) return null;
     } else if (!feet && this.driver.wantsToDrive(x, y, r)) {
       const res = this.driver.driveTo(x, y, r);
       if (res === null) return null;
@@ -790,6 +860,16 @@ export class OpenBot {
       return null;
     }
     const nav = this.nav();
+    if (nav.stuck > 4 && !this.clearing) {
+      const p0 = this.me();
+      const blocker = this.state.entities.find((e) => e.kind === "vehicle" && e.hp > 0 && Math.hypot(e.vx, e.vy) < 0.5 && !(e.flags & Flag.Pursuing) && Math.hypot(e.x - p0.x, e.y - p0.y) < Math.max(e.w, e.h) / 2 + 1.2);
+      if (blocker) {
+        this.clearing = { until: this.tick + 6 * 60, x: blocker.x, y: blocker.y };
+        this.say(`moving ${blocker.ref} out of the way`);
+        this.step({ ...NO_INPUT, buttons: Button.Interact });
+        return null;
+      }
+    }
     const res: NavResult = nav.drive(x, y, r);
     switch (res.kind) {
       case "move":
@@ -917,6 +997,14 @@ export class OpenBot {
     }
     input = Combat.merge(input, f, false);
     this.step(input);
+  }
+
+  /** Is the straight line between two points free of solid tiles (a shot along it reaches the end)? */
+  private lineClear(ax: number, ay: number, bx: number, by: number): boolean {
+    const d = Math.hypot(bx - ax, by - ay);
+    const n = Math.ceil(d / 0.25);
+    for (let i = 1; i < n - 1; i++) if (this.real.solidAt(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n)) return false;
+    return true;
   }
 
   /** Walk straight (used by skills for the last step onto something). */

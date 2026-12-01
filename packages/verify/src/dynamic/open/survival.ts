@@ -220,19 +220,32 @@ export class Survival {
    * The next goal toward holding `n` of `item` (null when held). `depth` stops loops.
    * `seen` collects items already being worked on up the tree.
    */
-  need(item: string, n: number, why: string, depth = 0, seen = new Set<string>()): Goal | null {
+  need(item: string, n: number, why: string, depth = 0, seen = new Set<string>(), extra?: Map<string, number>): Goal | null {
     if (this.have(item) >= n) return null;
     if (depth > 8 || seen.has(item)) return { kind: "stuck", why, note: `no way to make ${item} without needing it first` };
     seen.add(item);
     const r = this.recipeFor(item);
-    if (r) return this.make(r, Math.ceil((n - this.have(item)) / Math.max(1, r.n ?? 1)), why, depth, seen);
+    if (r) return this.make(r, Math.ceil((n - this.have(item)) / Math.max(1, r.n ?? 1)), why, depth, seen, extra);
     return this.mineFor(item, why, depth, seen);
   }
 
-  /** Crafting a recipe `times` times: inputs first, then the station, then the craft itself. */
-  make(r: Recipe, times: number, why: string, depth = 0, seen = new Set<string>()): Goal | null {
+  /**
+   * Crafting a recipe `times` times: a missing station first (made and placed), then the inputs, then the
+   * craft. Station first, because the station is often made of the same inputs (an anvil of the ingots an
+   * iron pick needs): gathering the inputs first would have the station eat them.
+   */
+  make(r: Recipe, times: number, why: string, depth = 0, seen = new Set<string>(), extra?: Map<string, number>): Goal | null {
+    if (r.station && !this.stations(r.station).length) {
+      const sb = this.blocks.get(r.station);
+      const sitem = sb?.item ?? "";
+      if (!sitem) return { kind: "stuck", why, note: `the station ${r.station} has no item to place` };
+      // Gather for the station and for this recipe in one go: inputs they share are fetched once, in one trip.
+      const after = new Map(r.inputs.map((i) => [i.item, i.n * Math.max(1, times)] as const));
+      if (this.have(sitem) < 1) return this.need(sitem, 1, `${why}: a ${r.station} to craft at`, depth + 1, new Set(seen), after);
+      return this.placeGoal(sitem, `${why}: place a ${r.station} at home`);
+    }
     for (const inp of r.inputs) {
-      const want = inp.n * Math.max(1, times);
+      const want = inp.n * Math.max(1, times) + (extra?.get(inp.item) ?? 0);
       if (this.have(inp.item) < want) {
         const g = this.need(inp.item, want, `${why}: ${want} ${inp.item} for ${r.id}`, depth + 1, new Set(seen));
         if (g) return g;

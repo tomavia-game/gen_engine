@@ -117,6 +117,20 @@ export function closeSandbox(oc: OpenCtx, ctx: Ctx, s: Spec, fix: (m: string) =>
   }
 }
 
+/**
+ * Heals sold in an open world's shops are carried (kind consumable, used with the item
+ * button), not used up on purchase (kind heal): a player buys them before a fight, at
+ * full health, and a heal that vanishes at the counter is a trap.
+ */
+export function carryShopHeals(s: Pick<GameSpec, "items" | "npcs">, fix: (m: string) => void): void {
+  const sold = new Set(s.npcs.flatMap((n) => n.shop.map((x) => x.item)));
+  for (const it of s.items) {
+    if (it.kind !== "heal" || !sold.has(it.id)) continue;
+    it.kind = "consumable";
+    fix(`item ${it.id}: a heal sold in a shop is carried and used when hurt (consumable)`);
+  }
+}
+
 /* -------------------------------------------------------------- survival */
 
 export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: string, kind: Item["kind"], ref: string, tags: string) => string, fix: (m: string) => void): void {
@@ -155,6 +169,40 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
       newRecipe(item, [{ item: firstWood(), n: 4 }], "");
       fix(`station ${st.id}: added a recipe for it from ${firstWood() || "nothing"}`);
     }
+  }
+
+  // Blocks a player builds (walls, lights, beds, and any block a build stage names) have an item that places
+  // them, and that item a source. A same-named item written as a material is that placing item (a recipe
+  // "bedroll" making a material "bedroll" next to a built block "bedroll"); otherwise one is made, crafted
+  // from the material the block is named after (a plank wall from planks) or the first wood.
+  const builds = new Set(s.quests.flatMap((q) => q.stages.filter((st) => st.objective.type === "build").map((st) => st.objective.ref)));
+  const given0 = new Set<string>([...s.player.items.map((i) => i.item), ...s.npcs.flatMap((n) => n.shop.map((x) => x.item))]);
+  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...st.then, ...(st.begin ?? [])])]) if (a.do === "give_item" || a.do === "spawn_item") given0.add(a.ref);
+  for (const b of s.blocks) {
+    if (!(b.kind === "built" || b.kind === "light" || builds.has(b.id))) continue;
+    if (b.kind === "station" || b.kind === "seal") continue;
+    if (s.items.some((i) => i.kind === "block" && i.ref === b.id)) {
+      if (!b.item || !has(b.item)) b.item = s.items.find((i) => i.kind === "block" && i.ref === b.id)!.id;
+    } else {
+      const same = s.items.find((i) => (i.id === b.id || i.name.toLowerCase() === b.name.toLowerCase()) && (i.kind === "material" || i.kind === "quest" || i.kind === "collectible"));
+      if (same) {
+        same.kind = "block";
+        same.ref = b.id;
+        b.item = same.id;
+        if (!b.drops.length) b.drops = [{ item: same.id, n: 1 }];
+        fix(`block ${b.id}: item ${same.id} places it`);
+      } else {
+        placer(b);
+        fix(`block ${b.id}: added the item that places it`);
+      }
+    }
+    const item = b.item;
+    if (given0.has(item) || s.recipes.some((r) => r.item === item)) continue;
+    const words = b.id.split("_");
+    const named = s.items.find((i) => i.kind === "material" && words.includes(i.id));
+    const mat = named?.id ?? firstWood();
+    newRecipe(item, [{ item: mat, n: 1 }], "");
+    fix(`block ${b.id}: its item is crafted from ${mat || "nothing"}`);
   }
 
   // Tool gates: a tool item of that kind and tier, a recipe or source for it, and a seal block.

@@ -12,7 +12,7 @@ import { missionPlan } from "../../open/plan";
 import { RoadMap } from "./roads";
 import { Window, windowPath } from "./window";
 import { ladderTools } from "./ladder";
-import { missionIssues, playMission, startInjection, type MissionRun } from "./playtest";
+import { missionIssues, openPlaytests, playMission, startInjection, type MissionRun } from "./playtest";
 
 const fixture = (n: string): GameSpec => parseSpec(OPEN_FIXTURES[n]);
 
@@ -97,6 +97,15 @@ describe("missions played for real", () => {
     const { run } = playMission(spec, buildWorld(spec, 1), 1, m);
     expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
     expect(run.seconds).toBeLessThan(120);
+  }, 120_000);
+
+  it("a survival chain cut short without failing (no winning plan, or no time) is no ladder verdict", () => {
+    const spec = fixture("open_sundered_vale");
+    const full = missionPlan(spec);
+    const plan = { ...full, won: false, missions: full.missions.filter((m) => m.quest === "q1_first_light") };
+    const rep = openPlaytests(spec, (s) => buildWorld(spec, s), { seeds: [1], plan, extras: false, balance: false });
+    expect(rep.runs.map((r) => r.outcome)).toEqual(["done"]);
+    expect(rep.ladder).toBeUndefined();
   }, 120_000);
 
   it("escorts the witness across the city", () => {

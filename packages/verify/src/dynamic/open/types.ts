@@ -24,6 +24,8 @@ export type Goal =
   | { kind: "chase"; area: string; entity: number; x: number; y: number; why: string }
   /** Lose the pursuit: get out of sight and out of the search circle. */
   | { kind: "escape"; why: string }
+  /** Push a block onto a pressure plate (a puzzle in a special region): the regional push solver plays it. */
+  | { kind: "push"; area: string; plate: { x: number; y: number }; block: { x: number; y: number }; why: string }
   /** Mine the block on this tile (stand next to it and swing). */
   | { kind: "mine"; area: string; x: number; y: number; why: string }
   /** Craft a recipe n times (at its station when it has one: the station block's tile is x, y). */
@@ -47,6 +49,8 @@ export const goalKey = (g: Goal): string => {
     case "skill": return `skill:${g.name}:${g.why}`;
     case "craft": return `craft:${g.recipe}`;
     case "place": return `place:${g.item}:${Math.floor(g.x)},${Math.floor(g.y)}`;
+    case "push":
+      return `push:${g.area}:${Math.floor(g.plate.x)},${Math.floor(g.plate.y)}`;
     case "mine": return `mine:${Math.floor(g.x)},${Math.floor(g.y)}`;
     case "stuck": return `stuck:${g.why}`;
     default: return `${g.kind}:${g.area}:${Math.round(g.x)},${Math.round(g.y)}`;

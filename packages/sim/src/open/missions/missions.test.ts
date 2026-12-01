@@ -296,6 +296,17 @@ describe("chase", () => {
     expect(g.state.mode).toBe("playing");
   });
 
+  it("taken just inside chaseEscape of a waiting target, stepping back does not fail the chase (armed only from chaseStart)", () => {
+    const g = game(CITY, [chase()]);
+    const plaza = lm(g, "glass_plaza");
+    start(g, "m", { x: plaza.x - MISSION.chaseEscape + 1, y: plaza.y });
+    run(g, 5);
+    place(g, plaza.x - MISSION.chaseEscape - 2, plaza.y);
+    run(g, 5);
+    expect(g.state.open!.failed).toBeFalsy();
+    expect(qstate(g, "m").state).toBe("active");
+  });
+
   it("a chased vehicle waits until the player comes within chaseStart, then runs for its destination", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "chase", ref: "runner_car", to: "lighthouse_point" }, begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "glass_plaza", text: "syndicate_driver" }], fail: [{ kind: "target_escapes", ref: "runner_car" }] }])]);
     const plaza = lm(g, "glass_plaza");

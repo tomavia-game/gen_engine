@@ -246,8 +246,12 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
         }
       }
     }
-    // A ladder with no mission run (nothing on the plan) is not a ladder result: the missions say why.
-    if (ladder && !out.ladder && ladder.last) {
+    // A ladder with no mission run (nothing on the plan) is not a ladder result: the missions say why. Nor is a
+    // chain that was cut short without failing: story missions skipped for lack of time (reported static-only)
+    // or a plan with no winning path (its static errors say why). Only a chain that played every story mission
+    // of a winning plan, or failed on the way, is a ladder verdict.
+    const cutShort = !!ladder && ladder.unbroken && ladder.reached.length < tiers.length && (!plan.won || order.some((m) => (m.kind === "story" || m.kind === "finale") && out.skipped.includes(m.quest)));
+    if (ladder && !out.ladder && ladder.last && !cutShort) {
       const last = ladder.last;
       const done = ladder.reached.length === tiers.length;
       const seconds = done ? Math.max(...Object.values(ladder.at)) : (last ? Object.values(ladder.at).reduce((a, b) => Math.max(a, b), 0) : 0);

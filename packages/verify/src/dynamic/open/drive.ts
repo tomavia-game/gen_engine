@@ -28,17 +28,21 @@ export const DISMOUNT = 14;
 export interface DriveOpts {
   /** Never get out when stuck (a chase: reverse and try again). */
   stay?: boolean;
+  /** The objective needs the vehicle to arrive (drive, deliver it, race, escort by car): ride whatever is near. */
+  mustDrive?: boolean;
   /** Do not ease off near the point (a moving target). */
   full?: boolean;
   /** Prefer any other vehicle to a bike when boarding (a chase: bikes throw their rider when they ram). */
   noBike?: boolean;
+  /** How far to walk to a ride (tiles); default FETCH. A long way to go is worth a longer walk to a car. */
+  fetch?: number;
 }
 
 export class Driver {
   route: Route | null = null;
   private routeGoal = { x: NaN, y: NaN };
   private routeT = -999;
-  private lastPos = { x: 0, y: 0, t: 0 };
+  private lastPos = { x: 0, y: 0, t: 0, sp: 0 };
   private reverseUntil = -1;
   private reverses = 0;
   /** The vehicle last left wedged: not taken again for a while. */
@@ -91,11 +95,11 @@ export class Driver {
       if (!owned && !hot) continue;
       // Pursuers and mission targets are not rides; nor the one just left wedged.
       if (e.flags & Flag.Pursuing) continue;
-      if (e.id === this.wedged.id && st.tick - this.wedged.t < 30 * 60) continue;
+      if (e.id === this.wedged.id && st.tick - this.wedged.t < (o.mustDrive ? 4 : 30) * 60) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
-      if (d > FETCH) continue;
+      if (d > (o.fetch ?? FETCH)) continue;
       const moving = Math.hypot(e.vx, e.vy) > 1;
-      const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0);
+      const score = d + (owned ? -6 : 0) + (e.flags & Flag.Driving || moving ? 8 : 0) + (o.noBike && def.kind === "bike" ? 12 : 0) + (o.noBike && (def.kind === "heavy" || def.kind === "cart") ? 30 : 0);
       if (score < bs || (score === bs && best && e.id < best.id)) {
         bs = score;
         best = e;
@@ -116,14 +120,17 @@ export class Driver {
     const roads = this.roads();
     const dist = roads ? roads.distance(p.x, p.y, x, y, "car") : straight;
     if (dist < bot.opts.driveOver) return false;
-    return !!this.candidate();
+    this.fetchFor = Math.min(30, Math.max(FETCH, dist / 5));
+    return !!this.candidate({ fetch: this.fetchFor });
   }
+  /** The fetch distance wantsToDrive judged worth it for the current trip. */
+  private fetchFor = FETCH;
 
   /** One tick toward (x, y) by vehicle. Returns null when it stepped the sim, "walk" when walking is better. */
   driveTo(x: number, y: number, r: number, o: DriveOpts = {}): null | "walk" {
     const bot = this.bot;
     if (!bot.driving()) {
-      const c = this.candidate(o);
+      const c = this.candidate({ fetch: this.fetchFor, ...o });
       if (!c) return "walk";
       return this.board(c);
     }
@@ -162,8 +169,14 @@ export class Driver {
     const t = bot.tick;
     if (t - this.lastPos.t < 60) return null;
     const moved = Math.hypot(v.x - this.lastPos.x, v.y - this.lastPos.y);
-    this.lastPos = { x: v.x, y: v.y, t };
-    if (moved < 1.5 && t >= this.reverseUntil) {
+    const sp = Math.hypot(v.vx, v.vy);
+    // Still gathering speed (a heavy van takes seconds to reach top speed): that is headway too.
+    const gaining = sp > this.lastPos.sp + 0.6 && sp > 1;
+    this.lastPos = { x: v.x, y: v.y, t, sp };
+    // Stuck: barely moved, or slow and not speeding up. A heavy van turning a corner covers little ground
+    // in a second while still rolling: that is not stuck (reversing it then is what wedges it).
+    const stuck = moved < 0.5 || (moved < 1.5 && sp < 1 && !gaining);
+    if (stuck && t >= this.reverseUntil) {
       if (bot.opts.debug) bot.say(`no headway at ${v.x.toFixed(1)},${v.y.toFixed(1)} dir ${v.dir.toFixed(2)} speed ${Math.hypot(v.vx, v.vy).toFixed(1)} route ${JSON.stringify(this.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))} reverses ${this.reverses}`);
       this.reverses++;
       if (this.reverses > 3 && !stay) {
@@ -216,10 +229,37 @@ export class Driver {
       if (this.backT > 120 || t < this.turnUntil) {
         if (this.backT > 120) (this.turnUntil = t + 120), (this.backT = 0);
         [dx, dy] = uTurn(v.dir, dx, dy);
-      }
+      } else [dx, dy] = this.roundParked(v, dx, dy);
     }
     const n = Math.hypot(dx, dy) || 1;
     return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
+  }
+
+  /**
+   * A parked or wrecked vehicle on the lane ahead (they stand on roads): steer past its side, as a driver
+   * would, instead of into it. (dx, dy) is the wanted direction; returns it bent sideways when needed.
+   */
+  private roundParked(v: EntityView, dx: number, dy: number): [number, number] {
+    const n = Math.hypot(dx, dy) || 1;
+    const ux = dx / n;
+    const uy = dy / n;
+    let best: { along: number; side: number; half: number } | null = null;
+    for (const e of this.bot.state.entities) {
+      if (e.kind !== "vehicle" || e.id === v.id || Math.hypot(e.vx, e.vy) > 0.5) continue;
+      const rx = e.x - v.x;
+      const ry = e.y - v.y;
+      const along = rx * ux + ry * uy;
+      if (along <= 0 || along > 7) continue;
+      const side = -rx * uy + ry * ux;
+      const half = (Math.max(e.w, e.h) + Math.max(v.w, v.h)) / 2 + 0.3;
+      if (Math.abs(side) >= half) continue;
+      if (!best || along < best.along) best = { along, side, half };
+    }
+    if (!best) return [dx, dy];
+    // Pass on the side away from its centre, by the clearance still missing.
+    const s = best.side >= 0 ? -1 : 1;
+    const need = (best.half - Math.abs(best.side)) / Math.max(1.5, best.along);
+    return [ux + -uy * s * Math.min(2, need * 2), uy + ux * s * Math.min(2, need * 2)];
   }
 
   private routeFor(v: EntityView, x: number, y: number): Route | null {
@@ -227,7 +267,9 @@ export class Driver {
     const stale = !this.route || Math.hypot(this.routeGoal.x - x, this.routeGoal.y - y) > 3 || t - this.routeT > 300 || project(this.route.points, v.x, v.y).off > 8;
     if (stale) {
       const roads = this.roads();
-      this.route = roads ? roads.route(v.x, v.y, x, y, "car") : { points: [{ x: v.x, y: v.y }, { x, y }], length: Math.hypot(x - v.x, y - v.y) };
+      // A hover vehicle crosses water as well as land; everything else on wheels or legs keeps to dry edges.
+      const kind = this.bot.spec.vehicles?.find((d) => d.id === v.ref)?.kind;
+      this.route = roads ? roads.route(v.x, v.y, x, y, kind === "hover" ? "hover" : "car") : { points: [{ x: v.x, y: v.y }, { x, y }], length: Math.hypot(x - v.x, y - v.y) };
       this.routeGoal = { x, y };
       this.routeT = t;
     }

@@ -36,7 +36,9 @@ export function specialDoors(g: OpenGen): SpecialDoor[] {
       const words = new Set(`${r.id.replace(/_/g, " ")} ${r.name}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && w !== "the"));
       let host: Landmark | undefined, bs = 1.5;
       for (const l of d.region.landmarks) {
-        if (used.has(l.id) || l.id === g.spec.open?.home) continue;
+        // A landmark with its own interior keeps its door for that interior: one door cannot lead to two places
+        // (a warehouse hosting the way into the office tower had every visit end inside the warehouse).
+        if (used.has(l.id) || l.id === g.spec.open?.home || l.interior) continue;
         const lw = landmarkWords(l).split(/[^a-z]+/);
         let s = lw.filter((w) => words.has(w)).length * 3;
         if (l.poi === "lair" && r.boss) s += 2;

@@ -66,6 +66,39 @@ describe("open-world ladder steps", () => {
     expect(r.spec.quests.some((q) => q.id === "m1_wheels")).toBe(true);
   });
 
+  it("a mission stuck on the way somewhere is not cut, and its boss is not softened", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const route: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}].stages[1]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at the tower on m6_finale stage 2: no progress for 60s; last route problem: exit toward open: no headway for 20s` };
+    const r = openStep(s, report([], [route]), new Map([["m6_finale", 1]]));
+    expect(r.spec.bosses).toEqual(s.bosses);
+    const q4 = s.quests.findIndex((q) => q.id === "m4_witness");
+    const r4 = openStep(s, report([], [{ ...route, path: `quests[${q4}].stages[1]`, message: route.message.replace(/m6_finale, finale/, "m4_witness, story") }]), new Map([["m4_witness", 3]]));
+    expect(r4.spec.quests.some((q) => q.id === "m4_witness")).toBe(true);
+  });
+
+  it("a mission stuck on the way to its giver keeps its stages (nothing in them is at fault)", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m5_relays");
+    const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}]`, message: `Mission "Cut the Wires" (m5_relays, story, seed 1) is stuck at Harbor Row (open at x 1, y 2) on m5_relays (Cut the Wires): take the mission: guide: Talk to Captain Marrow: no progress for 60s.` };
+    const r = openStep(s, report([], [i]), new Map([["m5_relays", 0]]));
+    expect(r.kind).toBe("none");
+    expect(r.spec.quests.find((q) => q.id === "m5_relays")).toEqual(s.quests.find((q) => q.id === "m5_relays"));
+  });
+
+  it("never loses what opens a district: a cut mission's flag moves to the one before it", () => {
+    let s = city();
+    // m5 sets tower_open, which the Glass Mile's crossing into the tower needs.
+    const tried = new Map<string, number>([["m5_relays", 3]]);
+    const qi = s.quests.findIndex((q) => q.id === "m5_relays");
+    const i: Issue = { code: "playtest.open_mission_timeout", severity: "error", path: `quests[${qi}].stages[0]`, message: "(m5_relays, story, seed 1)" };
+    const r = openStep(s, report([], [i]), tried);
+    expect(r.kind).toBe("cut_story");
+    s = r.spec;
+    expect(s.quests.some((q) => q.id === "m5_relays")).toBe(false);
+    expect(s.quests.find((q) => q.id === "m4_witness")!.rewards.some((a) => a.do === "set_flag" && a.ref === "tower_open")).toBe(true);
+  });
+
   it("a lost boss fight softens the boss of the mission", () => {
     const s = city();
     const bi = s.bosses.findIndex((b) => b.id === "glass_queen");

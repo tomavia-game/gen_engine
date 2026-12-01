@@ -5,7 +5,7 @@
  * swing at what is in the way). Works the same in interiors and special regions,
  * where the window covers the whole area and there are no roads.
  */
-import { Button, NO_INPUT, type Area, type InputFrame, type Sim } from "@gen/spec";
+import { Button, NO_INPUT, districtAt, type Area, type InputFrame, type Sim } from "@gen/spec";
 import { along, project, RoadMap, type Route } from "./roads";
 import { WIN, Window, windowPath } from "./window";
 
@@ -38,6 +38,10 @@ export class OpenNav {
   private planT = -999;
   private last = { x: 0, y: 0, t: 0 };
   private stuckN = 0;
+  /** Half-seconds in a row the walker has not moved (0 when moving). */
+  get stuck(): number {
+    return this.stuckN;
+  }
   private avoid = new Map<number, number>();
   private sig = "";
   private failT = -1;
@@ -48,6 +52,23 @@ export class OpenNav {
   constructor(readonly host: NavHost, readonly area: Area) {
     this.roads = area.open ? new RoadMap(area) : null;
   }
+
+  /**
+   * Cells of this area's exits (building doors, region entrances) other than the one the goal is on: stepping
+   * on one takes the player into that place, so a path to somewhere else never crosses one (a warehouse door
+   * beside the way to the docks had the bot walking in and out of it).
+   */
+  private doorsBut(x: number, y: number): Set<number> {
+    const out = new Set<number>();
+    const w = this.area.w;
+    for (const ex of this.area.exits) {
+      const r = ex.rect;
+      if (x >= r.x - 1.5 && x <= r.x + r.w + 1.5 && y >= r.y - 1.5 && y <= r.y + r.h + 1.5) continue;
+      for (let cy = Math.floor(r.y); cy < Math.ceil(r.y + r.h); cy++) for (let cx = Math.floor(r.x); cx < Math.ceil(r.x + r.w); cx++) out.add(cy * w + cx);
+    }
+    return out;
+  }
+  private doors = new Set<number>();
 
   /** The current road route (for driving and reports). */
   get currentRoute(): Route | null {
@@ -105,13 +126,16 @@ export class OpenNav {
     const win = this.window(p, t);
     const lg = this.localGoal(x, y, win);
     this.sub = { x: lg.x, y: lg.y };
+    this.doors = this.doorsBut(x, y);
     const extra = (i: number) => {
       const pt = win.point(i);
-      return this.avoid.has(Math.floor(pt.y) * this.area.w + Math.floor(pt.x)) ? 30 : 0;
+      const c = Math.floor(pt.y) * this.area.w + Math.floor(pt.x);
+      return this.doors.has(c) ? 1e6 : this.avoid.has(c) ? 30 : 0;
     };
     let res = windowPath(win, p.x, p.y, lg.x, lg.y, lg.final ? r : 2.5, extra);
-    if (!res && !lg.final) {
-      // The road stretch is blocked: aim straight at the goal instead.
+    if (!res && !lg.final && (!this.area.open || districtAt(this.area, p.x, p.y) === districtAt(this.area, x, y))) {
+      // The road stretch is blocked: aim straight at the goal instead, within one district only (across a
+      // district border the straight line leads to a river or a wall, never to the crossing).
       res = windowPath(win, p.x, p.y, x, y, r, extra);
     }
     if (lg.final && (!res || !res.complete) && this.roads && Math.hypot(p.x - x, p.y - y) > 6) {
@@ -236,7 +260,9 @@ export class OpenNav {
       input.aimX = wp.x - p.x;
       input.aimY = wp.y - p.y;
       if ((t & 15) === 0) input.buttons |= Button.Attack;
-      if ((t & 31) === 8) input.buttons |= Button.Interact;
+      // A door or a switch in the way opens with Interact; next to a vehicle the press would board it instead.
+      const veh = (this.host.sim.state?.entities ?? []).some((e) => e.kind === "vehicle" && Math.hypot(e.x - p.x, e.y - p.y) < 2.6);
+      if ((t & 31) === 8 && !veh) input.buttons |= Button.Interact;
     }
     this.lastNote = "";
     return { kind: "move", input };
@@ -255,7 +281,8 @@ export class OpenNav {
         const c = win.cell(x + ox, y + oy);
         if (c < 0 || win.at(c) > 1) return false;
         const pt = win.point(c);
-        if (this.avoid.has(Math.floor(pt.y) * this.area.w + Math.floor(pt.x))) return false;
+        const ac = Math.floor(pt.y) * this.area.w + Math.floor(pt.x);
+        if (this.avoid.has(ac) || this.doors.has(ac)) return false;
       }
     }
     return true;

@@ -166,6 +166,24 @@ describe("city fixture", () => {
   });
 });
 
+describe("doors", () => {
+  it("never lead to two places: a landmark with its own interior does not host a special region's door", () => {
+    // A Glass Mile landmark named for the tower, with an interior: the tower's door must go elsewhere.
+    const spec = JSON.parse(JSON.stringify(OPEN_FIXTURES.open_saltmarrow!)) as GameSpec;
+    spec.regions.find((r) => r.id === "glass_mile")!.landmarks.push({ id: "nightjar_lobby", name: "Nightjar Tower Lobby", tags: "lobby of the nightjar tower", poi: "hangout", interior: true } as GameSpec["regions"][number]["landmarks"][number]);
+    for (const seed of [1, 2, 3]) {
+      const open = buildWorld(spec, seed).areas.open!;
+      const seen = new Map<string, string>();
+      for (const e of open.exits) {
+        const k = `${e.rect.x},${e.rect.y}`;
+        expect(seen.get(k), `seed ${seed}: exits to ${seen.get(k)} and ${e.toArea} share ${k}`).toBeUndefined();
+        seen.set(k, e.toArea);
+      }
+      expect(open.exits.some((e) => e.toArea === "nightjar_tower")).toBe(true);
+    }
+  });
+});
+
 describe("survival fixture", () => {
   const spec = OPEN_FIXTURES.open_sundered_vale!;
   const world = buildWorld(spec, 1);

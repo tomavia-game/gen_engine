@@ -40,6 +40,13 @@ export interface BotOptions {
   fearless?: boolean;
   /** Cap on forward-model dodge plans per run (wall-clock bound); the heuristic planner takes over after. 0 disables them (invulnerable checks). */
   maxDodges?: number;
+  /**
+   * Fight like a person holding a gun (the open-world arsenal, where the wheel weapon is
+   * the primary): keep a distance inside the gun's range and keep firing while a boss
+   * telegraphs, instead of the melee rhythm of closing in during recoveries and backing
+   * off after every hit. Off for regional games, whose bot is unchanged.
+   */
+  gunner?: boolean;
 }
 
 export interface PlaytestRun {
@@ -130,7 +137,7 @@ export class Bot {
   constructor(readonly sim: Sim, readonly spec: GameSpec, opts: BotOptions) {
     this.opts = {
       seed: opts.seed, skill: opts.skill ?? "mid", maxSeconds: opts.maxSeconds ?? 1800, softlockSeconds: opts.softlockSeconds ?? 90,
-      trace: opts.trace ?? false, maxTrials: opts.maxTrials ?? 6000, hints: opts.hints, debug: opts.debug ?? false, maxBossAttempts: opts.maxBossAttempts ?? 6, maxDodges: opts.maxDodges ?? 1500, fearless: opts.fearless ?? false,
+      trace: opts.trace ?? false, maxTrials: opts.maxTrials ?? 6000, hints: opts.hints, debug: opts.debug ?? false, maxBossAttempts: opts.maxBossAttempts ?? 6, maxDodges: opts.maxDodges ?? 1500, fearless: opts.fearless ?? false, gunner: opts.gunner ?? false,
     };
     this.know = new WorldKnowledge(spec, sim.world);
     this.skill = SKILLS[this.opts.skill];
@@ -163,6 +170,11 @@ export class Bot {
   hasSecondary(): boolean {
     const id = this.sim.state.player.weapons.secondary;
     return !!id && this.spec.weapons.some((w) => w.id === id);
+  }
+  /** Is the primary weapon a gun (ranged shots on the attack button)? */
+  primaryRanged(): boolean {
+    const w = this.spec.weapons.find((x) => x.id === this.sim.state.player.weapons.primary);
+    return !!w && w.kind.startsWith("ranged");
   }
   meleeReach(): number {
     const w = this.spec.weapons.find((x) => x.id === this.sim.state.player.weapons.primary);
@@ -579,6 +591,12 @@ export class Bot {
         this.step(NO_INPUT);
         return null;
     }
+  }
+
+  /** Bring the area and local navigation up to date with the sim (for drivers other than this bot's own loop). */
+  syncArea(): void {
+    const st = this.sim.state;
+    if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
   }
 
   private enterArea(): void {
