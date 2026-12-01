@@ -59,6 +59,14 @@ The state of gen_engine on the `v1` branch as of 2026-12-01, written for whoever
 >
 > A 3D renderer for top-view games is being built on branch `v1-render3d` in `packages/runtime/src/render3d` and is not merged into `v1`. It is a diorama: the same top-view simulation rendered with three.js, a third-person follow camera, extruded terrain and walls, real lights, and the painted library sprites drawn as billboards, so one library serves both renderers. It implements the existing `Renderer` contract, and the player shell picks it when `spec.meta.render` is `"3d"`. The spec already has that field, verify already resets `3d` to `2d` for side-view games, but `compile()` always writes `"2d"`, so nothing in the pipeline produces a 3D game yet.
 
+## In progress: open worlds
+
+> **Lead: update this section as the open-world work packages merge.**
+>
+> Open-world games are designed in [OPENWORLD.md](OPENWORLD.md) (art list in [OPENWORLD-ASSETS.md](OPENWORLD-ASSETS.md)). The contracts, two reference games (`OPEN_FIXTURES`), the simulation seam (`packages/sim/src/open/`) and stubs are on branch `openworld-arch`; every open-world vocabulary id is disabled until its work package implements it, so nothing changes for existing games. The 14 work packages and their status are listed in OPENWORLD.md.
+>
+> Known on that branch's base (`openworld`, 2da2fcb): three tests in `packages/verify/src/dynamic/world.test.ts` (the world stage's item-count cases on the post office and clockwork city samples) fail before any open-world change.
+
 ## In progress: balance
 
 > **Lead: update this section when the rebalancing work merges.**

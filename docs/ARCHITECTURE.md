@@ -49,7 +49,10 @@ No logic beyond schema parsing and a few pure helpers. Every other package depen
 | `verify.ts` | `Issue`, `PlaytestResult`, `VerifyReport`, `Verify`. |
 | `api.ts` | HTTP types: `Job`, `StageStatus`, `GameRecord`, `GameBundle`, `Shot`. |
 | `pipeline.ts` | `PipelineHost`, `RunIntake`, `RunPipeline`: the seam between the pipeline and whatever hosts it. |
-| `fixtures/` | Two hand-written reference games, `side_emberwake` and `top_lanternfox`, that every package tests against. |
+| `content.ts` | `CONTENT_LIMITS`: the four limits every game keeps, mature or not. |
+| `fixtures/` | Two hand-written reference games, `side_emberwake` and `top_lanternfox`, that every package tests against, and two open-world ones (`OPEN_FIXTURES`) for the open-world work. |
+
+Open worlds (one seamless world, missions, vehicles, wanted level, crafting and building) are designed in [OPENWORLD.md](OPENWORLD.md); their contracts are in the files above, behind `spec.open`.
 
 ### `@gen/design`: curated creative data
 

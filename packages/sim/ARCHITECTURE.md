@@ -84,6 +84,22 @@ coverage test (`coverage.test.ts`) checks against `vocab.ts`:
 `ITEM_KIND_IMPLS`, `UPGRADE_STAT_IMPLS`, `ARCHETYPES`, `BOSS_PATTERN_IMPLS`,
 `BOSS_MOVES`.
 
+## Open-world seam
+
+Open-world systems (docs/OPENWORLD.md) never edit the kernel. `src/open/systems.ts`
+defines `OpenSystem` hooks that `game.ts` and `area.ts` call only when
+`spec.open` is set: `load` (after an area loads, also after `load()`),
+`prePlayer` (return true to skip the on-foot controller and interact pass, for
+driving), `entity` (kinds the core does not update: `vehicle`, `ped`), `world`
+(after contact damage, before `logicTick`), `sync` (fill `state.open`), `ui`
+(consume UI commands) and `inject`. Each system keeps plain data under
+`g.d.ow[<id>]` (`owData`), registers itself from its own `register.ts`
+(imported by `src/open/register.ts`), adds ids to the core `*_IMPLS` tables
+with `Object.assign`, and fills its table in `src/open/impls.ts` for the new
+vocabulary tables, which `coverage.test.ts` already checks. An area with an
+`open` block spawns nothing on load: the core system streams its spawns by
+distance.
+
 ## Collision
 
 `moveBody(grid, platforms, e, dx, dy, cornerCorrection)` sweeps in sub-steps of
