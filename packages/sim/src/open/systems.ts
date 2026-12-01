@@ -53,6 +53,11 @@ export interface OpenSystem {
   stage?(g: Game, q: QuestData): void;
   /** Every logic signal (trigger type, ref, n), before quests re-evaluate on it (S5: counters, givers). */
   signal?(g: Game, type: string, ref: string, n: number): void;
+  /**
+   * Sim.blockAt: the block id at a tile of the current area after edits, "" for none.
+   * Return undefined to let a later system answer (S4 survival owns the block layer).
+   */
+  blockAt?(g: Game, x: number, y: number): string | undefined;
 }
 
 export const OPEN_SYSTEMS: OpenSystem[] = [];
@@ -122,4 +127,14 @@ export function openStage(g: Game, q: QuestData): void {
 export function openSignal(g: Game, type: string, ref: string, n: number): void {
   if (!g.spec.open) return;
   for (const s of OPEN_SYSTEMS) s.signal?.(g, type, ref, n);
+}
+
+/** Sim.blockAt for open worlds: the first system that answers; "" when none does or the game has no open world. */
+export function openBlockAt(g: Game, x: number, y: number): string {
+  if (!g.spec.open) return "";
+  for (const s of OPEN_SYSTEMS) {
+    const b = s.blockAt?.(g, x, y);
+    if (b !== undefined) return b;
+  }
+  return "";
 }
