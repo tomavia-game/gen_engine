@@ -13,7 +13,7 @@
  * cannot finish ends with a stuck report saying where, on what, and why.
  */
 import {
-  Button, Flag, NO_INPUT, districtAt, type Area, type EntityView, type GameSpec, type InputFrame, type Sim, type SimEvent,
+  BLOCKS, Button, Flag, NO_INPUT, districtAt, type Area, type EntityView, type GameSpec, type InputFrame, type Sim, type SimEvent,
 } from "@gen/spec";
 import { Bot } from "../bot";
 import { Combat, type CombatOut } from "../combat";
@@ -21,6 +21,11 @@ import { OpenNav, toward, type NavResult } from "./nav";
 import { goalKey, type Goal, type OpenRunResult, type OpenStuck } from "./types";
 import { Driver } from "./drive";
 import { crossingNote } from "./explain";
+import { Survival } from "./survival";
+import { planDodge } from "../dodge";
+
+/** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
+const MAX_DODGES = 600;
 
 export interface OpenBotOptions {
   seed: number;
@@ -43,6 +48,8 @@ export class OpenBot {
   readonly opts: Required<OpenBotOptions>;
   readonly log: string[] = [];
   readonly driver: Driver;
+  /** Gathering, crafting and building knowledge (games with blocks). */
+  readonly survival: Survival | null;
   /** Events of the last committed step. */
   events: SimEvent[] = [];
   /** Listeners on every event (skills, the orchestrator). */
@@ -65,6 +72,16 @@ export class OpenBot {
   private pressT = new Map<string, number>();
   private unreachableSince = -1;
   private stuckSince = -1;
+  /** Last block hit (tile), for noticing swings that land nowhere. */
+  private lastHit = { x: -1, y: -1, t: -1 };
+  private swingStart = -1;
+  private craftTries = 0;
+  private override: Goal | null = null;
+  private inTrial = false;
+  private dodgePlans = 0;
+  private nextDodge = 0;
+  /** The last reason travel failed (for stuck reports). */
+  failNote = "";
 
   constructor(readonly real: Sim, readonly spec: GameSpec, opts: OpenBotOptions) {
     this.opts = { seed: opts.seed, softlockSeconds: opts.softlockSeconds ?? 60, maxRetries: opts.maxRetries ?? 1, debug: opts.debug ?? false, driveOver: opts.driveOver ?? 48 };
@@ -78,6 +95,8 @@ export class OpenBot {
       step: (i) => real.step(i),
       drainEvents() {
         const ev = real.drainEvents();
+        // Events of a forward-model trial (a dodge plan) may be rolled back: not ours to see.
+        if (self.inTrial) return ev;
         self.events = ev;
         for (const e of ev) {
           self.onEvent(e);
@@ -93,6 +112,7 @@ export class OpenBot {
     };
     this.body = new Bot(this.sim, spec, { seed: opts.seed, skill: "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9 });
     this.driver = new Driver(this);
+    this.survival = (spec.blocks?.length ?? 0) > 0 ? new Survival(this) : null;
   }
 
   /* -------------------------------------------------------------- queries */
@@ -157,6 +177,8 @@ export class OpenBot {
         break;
       case "block":
         if (e.state !== "hit") this.progress();
+        else this.lastHit = { x: e.x, y: e.y, t: this.tick };
+        if (e.state === "placed") this.say(`placed ${e.block} at ${e.x},${e.y}`);
         break;
       case "vehicle":
         if (e.state === "enter" || e.state === "exit") {
@@ -261,7 +283,8 @@ export class OpenBot {
     const g = this.goal;
     const nav = this.nav();
     const what = g.kind === "stuck" ? `${g.why}${g.note ? ` (${g.note})` : ""}` : g.why;
-    let extra = nav.lastNote && /^no progress|^time cap/.test(note) ? `; last route problem: ${nav.lastNote}` : "";
+    const last = this.failNote || nav.lastNote;
+    let extra = last && /^no progress|^time cap/.test(note) ? `; last route problem: ${last}` : "";
     if (/no walkable path|cannot reach|no progress/.test(note + extra) && "x" in g && g.area === a.id) {
       const why = crossingNote(this.spec, a, this.state, p.x, p.y, g.x, g.y);
       if (why) extra += `; ${why}`;
@@ -320,7 +343,11 @@ export class OpenBot {
     const st = this.state;
     if (this.dirty || st.tick - this.decideT > 30) {
       const prev = goalKey(this.goal);
-      const n = this.director(this);
+      let n = this.director(this);
+      // A seal being broken through stays the goal until it is gone.
+      const o = this.override;
+      if (o && o.kind === "mine" && this.survival?.blockAt(o.x, o.y) && o.area === st.areaId) n = { goal: o, label: n.label };
+      else this.override = null;
       this.goal = n.goal;
       this.label = n.label;
       this.dirty = false;
@@ -333,6 +360,21 @@ export class OpenBot {
       }
     }
     if (this.driving()) this.drove += 1 / 60;
+    // Long without progress toward a place: a seal several blocks thick may be in the way.
+    if (this.survival && !this.override && st.tick % 120 === 0 && st.tick - this.progressT > 12 * 60) {
+      const g0 = this.goal;
+      if ("x" in g0 && g0.area === st.areaId) {
+        const p0 = this.me();
+        if (Math.hypot(p0.x - g0.x, p0.y - g0.y) > 4) {
+          const seal = this.survival.sealNear(g0.x, g0.y);
+          if (seal) {
+            this.override = { kind: "mine", area: st.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
+            this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
+            this.dirty = true;
+          }
+        }
+      }
+    }
     const g = this.goal;
     if (g.kind === "stuck") {
       if (this.stuckSince < 0) this.stuckSince = st.tick;
@@ -350,6 +392,12 @@ export class OpenBot {
       this.driver.escape();
       return null;
     }
+    // Build mode is only for placing; leave it otherwise (weapons and mining swings need it off).
+    if (st.open?.build && g.kind !== "place") {
+      this.step({ ...NO_INPUT, ui: { type: "build", item: "" } });
+      return null;
+    }
+    if (g.kind === "craft") return this.doCraft(g);
     // Not in the goal's area: the next exit of the route there.
     if (g.area !== st.areaId) {
       const ex = this.exitToward(g.area);
@@ -409,12 +457,41 @@ export class OpenBot {
         }
         return this.travel(x, y, reach * 0.8, g.why, false);
       }
+      case "mine":
+        return this.doMine(g);
+      case "place":
+        return this.doPlace(g);
+      case "sleep": {
+        const d = Math.hypot(p.x - g.x, p.y - g.y);
+        if (d < 1.6) {
+          const k = goalKey(g);
+          if (st.tick - (this.pressT.get(k) ?? -999) > 40) {
+            this.pressT.set(k, st.tick);
+            this.step({ ...NO_INPUT, buttons: Button.Interact });
+          } else this.idle();
+          return null;
+        }
+        return this.travel(g.x, g.y, 1.2, g.why, true);
+      }
       case "hunt":
       case "boss": {
         const f = this.body.combat.update(null, { boss: g.kind === "boss" ? g.ref : undefined, huntRefs: g.kind === "hunt" ? g.refs : undefined, engageR: 14 });
         if (f.engaged && this.driving()) {
           this.driver.getOut();
           return null;
+        }
+        // Boss fights (small areas, so the forward model is cheap): test short dodges like the regional bot.
+        if (g.kind === "boss" && f.threat > 0 && f.residual > 0 && this.dodgePlans < MAX_DODGES && st.tick >= this.nextDodge && !this.area().open) {
+          this.dodgePlans++;
+          this.inTrial = true;
+          let ok = false;
+          try {
+            ok = planDodge(this.body, f);
+          } finally {
+            this.inTrial = false;
+          }
+          if (ok) return null;
+          this.nextDodge = st.tick + 8;
         }
         if (f.engaged && (f.dodging || f.dist < 3.2)) {
           this.progressT = Math.max(this.progressT, st.tick - 30 * 60);
@@ -427,6 +504,121 @@ export class OpenBot {
         return this.travel(tx, ty, 1.2, g.why, f.engaged, f);
       }
     }
+    return null;
+  }
+
+  /** Stand next to a block and swing at it until it breaks. */
+  private doMine(g: Extract<Goal, { kind: "mine" }>): string | null {
+    const p = this.me();
+    const d = Math.hypot(p.x - g.x, p.y - g.y);
+    const reach = BLOCKS.reach - 0.5;
+    if (d > reach) {
+      this.swingStart = -1;
+      if (this.driving()) {
+        const r = this.travel(g.x, g.y, 4, g.why, false);
+        return r;
+      }
+      return this.travel(g.x, g.y, reach - 0.3, g.why, true);
+    }
+    if (this.driving()) {
+      this.driver.getOut();
+      return null;
+    }
+    if (this.swingStart < 0) this.swingStart = this.tick;
+    const hitHere = Math.floor(this.lastHit.x) === Math.floor(g.x) && Math.floor(this.lastHit.y) === Math.floor(g.y) && this.tick - this.lastHit.t < 4 * 60;
+    if (hitHere) this.progressT = Math.max(this.progressT, this.tick - 20 * 60);
+    // Swinging for a while without a single hit landing on this block: it cannot be mined from here.
+    if (!hitHere && this.tick - this.swingStart > 6 * 60) {
+      const area = this.area();
+      this.survival?.bad.set(Math.floor(g.y) * area.w + Math.floor(g.x), this.tick);
+      this.say(`no hit lands on the block at ${g.x},${g.y}; trying another`);
+      this.swingStart = -1;
+      this.dirty = true;
+      this.idle();
+      return null;
+    }
+    const f = this.body.combat.update(null, {});
+    if (f.engaged && (f.dodging || f.dist < 2.2)) {
+      this.fight(f);
+      return null;
+    }
+    const input: InputFrame = { ...NO_INPUT, aimX: g.x - p.x, aimY: g.y - p.y, cursor: { x: g.x, y: g.y } };
+    // Face the block: a nudge toward it when far enough not to bump.
+    if (d > 1.2) {
+      input.moveX = ((g.x - p.x) / d) * 0.25;
+      input.moveY = ((g.y - p.y) / d) * 0.25;
+    }
+    if (this.tick % 10 === 0) input.buttons = Button.Attack;
+    this.step(input);
+    return null;
+  }
+
+  /** Craft at the station (walk there first) or anywhere. */
+  private doCraft(g: Extract<Goal, { kind: "craft" }>): string | null {
+    const st = this.state;
+    if (g.station) {
+      const area = Object.values(this.real.world.areas).find((a) => a.open);
+      if (area && st.areaId !== area.id) {
+        const ex = this.exitToward(area.id);
+        if (!ex) return this.travelFailed(`no way back to the open area to reach a station`);
+        return this.travel(ex.x, ex.y, 0, "back outside to the station", true);
+      }
+      const p = this.me();
+      if (Math.hypot(p.x - g.station.x, p.y - g.station.y) > BLOCKS.stationReach - 0.8) return this.travel(g.station.x, g.station.y, BLOCKS.stationReach - 1, g.why, true);
+    }
+    const rv = st.open?.recipes.find((r) => r.id === g.recipe);
+    if (rv && (!rv.can || (rv.station && !rv.near))) {
+      this.craftTries++;
+      if (this.craftTries > 30) {
+        this.failed.set(goalKey(g), this.tick);
+        this.craftTries = 0;
+        return `cannot craft ${g.recipe}: ${!rv.can ? "inputs missing" : `no ${rv.station} in reach`}`;
+      }
+      this.dirty = true;
+      this.idle();
+      return null;
+    }
+    this.craftTries = 0;
+    this.say(`craft ${g.recipe} x${g.n}`);
+    this.step({ ...NO_INPUT, ui: { type: "craft", recipe: g.recipe, n: g.n } });
+    this.dirty = true;
+    return null;
+  }
+
+  /** Walk near the tile, enter build mode with the item and place it there. */
+  private doPlace(g: Extract<Goal, { kind: "place" }>): string | null {
+    const st = this.state;
+    const p = this.me();
+    const d = Math.hypot(p.x - g.x, p.y - g.y);
+    if (d > BLOCKS.reach - 0.5 || d < 1.1) {
+      if (d < 1.1) {
+        // Standing on it: step off.
+        this.step({ ...NO_INPUT, moveX: p.x - g.x || 1, moveY: p.y - g.y });
+        return null;
+      }
+      return this.travel(g.x, g.y, BLOCKS.reach - 0.8, g.why, true);
+    }
+    if (this.driving()) {
+      this.driver.getOut();
+      return null;
+    }
+    const b = st.open?.build;
+    if (!b || b.item !== g.item) {
+      this.step({ ...NO_INPUT, ui: { type: "build", item: g.item } });
+      return null;
+    }
+    const at = Math.floor(b.x) === Math.floor(g.x) && Math.floor(b.y) === Math.floor(g.y);
+    if (at && !b.ok) {
+      const area = this.area();
+      this.survival?.badPlace.set(Math.floor(g.y) * area.w + Math.floor(g.x), this.tick);
+      this.say(`cannot place ${g.item} at ${g.x},${g.y}: ${b.why}`);
+      this.dirty = true;
+      this.step({ ...NO_INPUT, cursor: { x: g.x, y: g.y } });
+      return null;
+    }
+    const input: InputFrame = { ...NO_INPUT, cursor: { x: g.x, y: g.y } };
+    if (at && b.ok && this.tick % 12 === 0) input.buttons = Button.Attack;
+    this.step(input);
     return null;
   }
 
@@ -474,12 +666,33 @@ export class OpenBot {
         return null;
       case "unreachable":
         return this.travelFailed(`${why}: ${res.note}`);
+      default:
+        return null;
     }
   }
 
   private travelFailed(note: string): string | null {
     if (this.unreachableSince < 0) this.unreachableSince = this.tick;
-    this.nav().lastNote = note;
+    this.failNote = note;
+    const g = this.goal;
+    // A seal block in the way (a tool crossing several blocks thick): break through it.
+    if (this.survival && "x" in g && g.area === this.state.areaId && !this.override) {
+      const seal = this.survival.sealNear(g.x, g.y);
+      if (seal && !(g.kind === "mine" && Math.floor(g.x) === Math.floor(seal.x) && Math.floor(g.y) === Math.floor(seal.y))) {
+        this.override = { kind: "mine", area: this.state.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
+        this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
+        this.unreachableSince = -1;
+        this.dirty = true;
+        this.idle();
+        return null;
+      }
+    }
+    // A block that cannot be reached is not worth waiting for: pick another.
+    if (g.kind === "mine" && this.survival) {
+      const a = this.area();
+      this.survival.bad.set(Math.floor(g.y) * a.w + Math.floor(g.x), this.tick);
+      this.dirty = true;
+    }
     if (this.tick - this.unreachableSince > 6 * 60) {
       this.failed.set(goalKey(this.goal), this.tick);
       this.dirty = true;

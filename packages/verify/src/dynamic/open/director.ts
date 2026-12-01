@@ -43,6 +43,13 @@ export function guideGoal(bot: OpenBot): Goal | null {
     }
   }
   if (t.label.startsWith("the way to ") || /^Leave /.test(g.instruction)) return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why, exit: true };
+  // A block on the target tile (a tree to chop, a seal to break): mine it.
+  const s = bot.survival;
+  const blk = s?.blockAt(t.x, t.y) ?? "";
+  if (s && blk) {
+    const b = s.blocks.get(blk);
+    if (b && b.kind !== "station" && b.kind !== "built" && s.canMine(b)) return { kind: "mine", area: st.areaId, x: Math.floor(t.x) + 0.5, y: Math.floor(t.y) + 0.5, why };
+  }
   return { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 1.5, why };
 }
 

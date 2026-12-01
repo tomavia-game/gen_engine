@@ -125,6 +125,45 @@ export class OpenNav {
     return "";
   }
 
+  /**
+   * Cells of the window the bot can walk to now (flood from its cell), as a test on
+   * area points. Rebuilt with the window.
+   */
+  reachable(): (x: number, y: number) => boolean {
+    const p = this.host.me();
+    const win = this.window(p, this.host.tick);
+    const seen = new Uint8Array(win.w * win.h);
+    let start = win.cell(p.x, p.y);
+    if (start >= 0 && win.at(start) === Infinity) start = win.nearestFree(p.x, p.y, 2);
+    if (start >= 0) {
+      const q = [start];
+      seen[start] = 1;
+      while (q.length) {
+        const i = q.pop()!;
+        const x = i % win.w;
+        const y = (i - x) / win.w;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= win.w || ny >= win.h) continue;
+          const j = ny * win.w + nx;
+          if (seen[j] || win.at(j) === Infinity) continue;
+          seen[j] = 1;
+          q.push(j);
+        }
+      }
+    }
+    return (x, y) => {
+      const c = win.cell(x, y);
+      return c >= 0 && seen[c] === 1;
+    };
+  }
+
+  /** Is a point inside the current planning window (where reachable() knows the answer)? */
+  inWindow(x: number, y: number): boolean {
+    return !!this.win && this.win.inside(x, y);
+  }
+
   /** Steer toward (x, y) in the current area until within r. */
   drive(x: number, y: number, r: number): NavResult {
     const p = this.host.me();

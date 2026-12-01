@@ -14,7 +14,7 @@
  * Every run is independent (its own sim from an injection), so runs can be spread
  * over workers; here they run in order within a wall-clock budget.
  */
-import { Tile, type Area, type BuiltWorld, type GameSpec, type Injection, type Issue, type PlaytestResult } from "@gen/spec";
+import { Tile, type Area, type BuiltWorld, type GameSpec, type Injection, type Issue, type PlaytestResult, type Sim } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import type { MissionPlan, MissionStart } from "../../open/plan";
 import { missionPlan } from "../../open/plan";
@@ -28,6 +28,8 @@ import type { OpenRunResult } from "./types";
 export const OPEN_CAPS = { story: 240, side: 240, activity: 240, finale: 360, ladder: 1800 } as const;
 
 export interface MissionRun extends OpenRunResult {
+  /** Continued from the previous mission's end state instead of the plan's injection. */
+  chained?: boolean;
   quest: string;
   kind: MissionStart["kind"];
   order: number;
@@ -66,21 +68,46 @@ export function startPlacement(spec: GameSpec, world: BuiltWorld, start: Mission
   return null;
 }
 
+/**
+ * The plan's injection, plus one of every renewable key: `missionPlan` injects
+ * renewable items only when they are tools, stations or vehicles, so a key crafted
+ * from mined materials (the survival fixture's Sunkey) would be missing from the
+ * finale's start although the plan holds it.
+ */
+export function startInjection(spec: GameSpec, start: MissionStart): Injection {
+  const inj: Injection = { ...start.injection, items: { ...(start.injection.items ?? {}) } };
+  const gated = new Set<string>();
+  for (const r of spec.regions) for (const c of r.connections) if (c.gate && (c.gate.kind === "key" || c.gate.kind === "items")) gated.add(c.gate.ref ?? "");
+  for (const o of spec.objects) if (o.gate && (o.gate.kind === "key" || o.gate.kind === "items")) gated.add(o.gate.ref ?? "");
+  for (const id of start.renewable) {
+    const it = spec.items.find((i) => i.id === id);
+    if (!it || inj.items![id]) continue;
+    if (it.kind === "key" || gated.has(id)) inj.items![id] = 1;
+  }
+  return inj;
+}
+
 export interface MissionRunOptions extends Partial<OpenBotOptions> {
   /** Override the cap (simulated seconds). */
   cap?: number;
 }
 
-/** Play one mission from its injected start. */
-export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, start: MissionStart, o: MissionRunOptions = {}): { bot: OpenBot; run: MissionRun } {
-  const sim = createSim({ spec, world, seed, autostart: true });
-  const place = startPlacement(spec, world, start);
-  const inj: Injection = { ...start.injection };
-  if (place) {
-    inj.area = place.area;
-    inj.pos = place.pos;
+/**
+ * Play one mission from its injected start, or (with `from`) continuing the sim a
+ * previous mission run ended in: the player then walks to the giver themselves and
+ * keeps what that run left (mined seals, leftover materials, placed stations, money).
+ */
+export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, start: MissionStart, o: MissionRunOptions = {}, from?: Sim): { bot: OpenBot; run: MissionRun; sim: Sim } {
+  const sim = from ?? createSim({ spec, world, seed, autostart: true });
+  const place = from ? { area: sim.state.areaId, pos: { x: 0, y: 0 } } : startPlacement(spec, world, start);
+  if (!from) {
+    const inj = startInjection(spec, start);
+    if (place) {
+      inj.area = place.area;
+      inj.pos = place.pos;
+    }
+    sim.inject(inj);
   }
-  sim.inject(inj);
   sim.drainEvents();
   const bot = new OpenBot(sim, spec, { seed, ...o });
   bot.director = missionDirector(start.quest);
@@ -93,7 +120,7 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   };
   // Finishing the finale wins the game; that is the mission passing.
   const outcome = res.outcome === "won" && done() ? "done" : res.outcome;
-  return { bot, run: { ...res, outcome, quest: start.quest, kind: start.kind, order: start.order, seed } };
+  return { bot, sim, run: { ...res, outcome, quest: start.quest, kind: start.kind, order: start.order, seed, chained: !!from } };
 }
 
 export interface OpenPlaytestOptions {
@@ -106,6 +133,13 @@ export interface OpenPlaytestOptions {
   bot?: Partial<OpenBotOptions>;
   /** Run the survival ladder from a fresh start (games with blocks; default true). */
   ladder?: boolean;
+  /**
+   * Continue each story mission from the end of the one before when that one passed
+   * (default true): world edits, leftovers and stations carry over as they would for
+   * a player. A mission after a failed one starts from the plan's injection, so one
+   * failure never hides the rest.
+   */
+  chain?: boolean;
 }
 
 export interface OpenPlaytestReport {
@@ -135,6 +169,7 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
   const seeds = o.seeds.length ? o.seeds : [spec.meta.seed];
   for (const seed of seeds) {
     const world = worldFor(seed);
+    let prev: Sim | undefined;
     for (const m of order) {
       const main = m.kind === "story" || m.kind === "finale";
       if (!main && o.extras === false) continue;
@@ -142,7 +177,9 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
         if (!out.skipped.includes(m.quest)) out.skipped.push(m.quest);
         continue;
       }
-      const { run } = playMission(spec, world, seed, m, o.bot);
+      const from = main && o.chain !== false && prev && prev.state.mode !== "won" ? prev : undefined;
+      const { run, sim } = playMission(spec, world, seed, m, o.bot, from);
+      prev = main && run.outcome === "done" ? sim : undefined;
       out.runs.push(run);
       out.cpuMs += run.cpuMs;
       out.simSeconds += run.seconds;
