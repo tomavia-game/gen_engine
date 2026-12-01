@@ -1,0 +1,119 @@
+{
+ "job": "chr_snow_scout",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_snow_scout",
+   "kind": "character",
+   "name": "Snow Scout",
+   "tags": [
+    "snow",
+    "scout",
+    "hero",
+    "player",
+    "winter",
+    "explorer",
+    "humanoid",
+    "melee",
+    "boy",
+    "tan",
+    "skin",
+    "fur",
+    "lined",
+    "parka",
+    "chibi"
+   ],
+   "desc": "Playable hero: a boy with tan skin in a fur-lined parka and goggles holding an ice axe.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "character/chr_snow_scout.webp",
+   "w": 1665,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 254,
+      "h": 320,
+      "px": 126,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 256,
+      "y": 9,
+      "w": 254,
+      "h": 311,
+      "px": 123,
+      "py": 311
+     },
+     {
+      "x": 512,
+      "y": 9,
+      "w": 257,
+      "h": 311,
+      "px": 128,
+      "py": 311
+     }
+    ],
+    "jump": [
+     {
+      "x": 771,
+      "y": 54,
+      "w": 281,
+      "h": 266,
+      "px": 125,
+      "py": 266
+     }
+    ],
+    "attack": [
+     {
+      "x": 1054,
+      "y": 44,
+      "w": 333,
+      "h": 276,
+      "px": 112,
+      "py": 276
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1389,
+      "y": 23,
+      "w": 276,
+      "h": 297,
+      "px": 168,
+      "py": 297
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.793,
+   "colors": [
+    "#583a27",
+    "#392517",
+    "#875a36",
+    "#e6c699",
+    "#a88766"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_snow_scout#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:58.799Z"
+}

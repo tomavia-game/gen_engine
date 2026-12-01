@@ -1,0 +1,123 @@
+{
+ "job": "chr_ranger_girl",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_ranger_girl",
+   "kind": "character",
+   "name": "Ranger Girl",
+   "tags": [
+    "ranger",
+    "girl",
+    "hero",
+    "player",
+    "fantasy",
+    "forest",
+    "archer",
+    "humanoid",
+    "ranged",
+    "green",
+    "brown",
+    "dark",
+    "braided",
+    "hair",
+    "chibi"
+   ],
+   "desc": "Playable hero: a girl ranger with dark braided hair, brown skin, a green hooded cloak and a wooden bow.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "character/chr_ranger_girl.webp",
+   "w": 1535,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 320,
+      "px": 118,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 211,
+      "y": 4,
+      "w": 234,
+      "h": 316,
+      "px": 140,
+      "py": 316
+     },
+     {
+      "x": 447,
+      "y": 5,
+      "w": 220,
+      "h": 315,
+      "px": 128,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 669,
+      "y": 49,
+      "w": 248,
+      "h": 271,
+      "px": 126,
+      "py": 271
+     }
+    ],
+    "attack": [
+     {
+      "x": 919,
+      "y": 19,
+      "w": 330,
+      "h": 301,
+      "px": 158,
+      "py": 301
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1251,
+      "y": 21,
+      "w": 284,
+      "h": 299,
+      "px": 203,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.552,
+   "colors": [
+    "#372519",
+    "#766a35",
+    "#663b25",
+    "#180c09",
+    "#d38857"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_ranger_girl#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:42.222Z"
+}

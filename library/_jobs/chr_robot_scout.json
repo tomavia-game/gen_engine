@@ -1,0 +1,116 @@
+{
+ "job": "chr_robot_scout",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_robot_scout",
+   "kind": "character",
+   "name": "Robot Scout",
+   "tags": [
+    "robot",
+    "scout",
+    "hero",
+    "player",
+    "scifi",
+    "tech",
+    "ranged",
+    "cyan",
+    "white",
+    "round",
+    "single",
+    "eye",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a small round white robot with a single cyan eye, stubby legs and a blaster arm.",
+   "biomes": [],
+   "file": "character/chr_robot_scout.webp",
+   "w": 1777,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 272,
+      "h": 320,
+      "px": 106,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 274,
+      "y": 19,
+      "w": 271,
+      "h": 309,
+      "px": 104,
+      "py": 309
+     },
+     {
+      "x": 547,
+      "y": 17,
+      "w": 269,
+      "h": 311,
+      "px": 114,
+      "py": 311
+     }
+    ],
+    "jump": [
+     {
+      "x": 818,
+      "y": 30,
+      "w": 272,
+      "h": 298,
+      "px": 112,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 1092,
+      "y": 28,
+      "w": 411,
+      "h": 300,
+      "px": 104,
+      "py": 300
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1505,
+      "y": 0,
+      "w": 272,
+      "h": 328,
+      "px": 144,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.79,
+   "colors": [
+    "#e8c6a9",
+    "#39230b",
+    "#564a48",
+    "#b99687",
+    "#d56a39"
+   ],
+   "roles": [
+    "hero",
+    "robot",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_robot_scout#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:35.525Z"
+}

@@ -1,0 +1,527 @@
+{
+ "job": "snow_clutter",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_snow_snow_lantern",
+   "kind": "prop",
+   "name": "Snow Lantern",
+   "tags": [
+    "snow",
+    "lantern",
+    "light",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "glowing",
+    "stone",
+    "topped"
+   ],
+   "desc": "A stone lantern topped with snow, a light prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snow_lantern.webp",
+   "w": 227,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 322,
+      "px": 114,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.335,
+   "colors": [
+    "#f4ebea",
+    "#b8b9d6",
+    "#382518",
+    "#585658",
+    "#a79888"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd9a0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_ice_crystal_lamp",
+   "kind": "prop",
+   "name": "Ice Crystal Lamp",
+   "tags": [
+    "ice",
+    "crystal",
+    "lamp",
+    "snow",
+    "light",
+    "winter",
+    "cold",
+    "blue",
+    "glowing",
+    "hushed"
+   ],
+   "desc": "A glowing blue ice crystal, a light prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_ice_crystal_lamp.webp",
+   "w": 292,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 292,
+      "h": 324,
+      "px": 146,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 207,
+   "hueShare": 0.57,
+   "colors": [
+    "#faf7f6",
+    "#d8d6e7",
+    "#b6bad9",
+    "#68a8d6",
+    "#4779b7"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a8e0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_torch",
+   "kind": "prop",
+   "name": "Torch",
+   "tags": [
+    "torch",
+    "snow",
+    "light",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "glowing",
+    "wooden",
+    "warm",
+    "flame"
+   ],
+   "desc": "A wooden torch with a warm flame, a light prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_torch.webp",
+   "w": 161,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 161,
+      "h": 337,
+      "px": 81,
+      "py": 337
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.779,
+   "colors": [
+    "#472719",
+    "#774a35",
+    "#986646",
+    "#f56726",
+    "#fc9835"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd9a0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_frozen_crate",
+   "kind": "prop",
+   "name": "Frozen Crate",
+   "tags": [
+    "frozen",
+    "crate",
+    "snow",
+    "container",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "breakable",
+    "frost"
+   ],
+   "desc": "A crate with frost, a container prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_frozen_crate.webp",
+   "w": 275,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 275,
+      "h": 263,
+      "px": 138,
+      "py": 263
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.491,
+   "colors": [
+    "#f4ebea",
+    "#a87758",
+    "#c9c6d8",
+    "#775857",
+    "#573a37"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_firewood_pile",
+   "kind": "prop",
+   "name": "Firewood Pile",
+   "tags": [
+    "firewood",
+    "pile",
+    "snow",
+    "container",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "breakable",
+    "stack"
+   ],
+   "desc": "A stack of firewood, a container prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_firewood_pile.webp",
+   "w": 326,
+   "h": 250,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 326,
+      "h": 250,
+      "px": 163,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.557,
+   "colors": [
+    "#d9a676",
+    "#c68a57",
+    "#c9c4d9",
+    "#ece3e8",
+    "#a7a8c9"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_sled_with_sacks",
+   "kind": "prop",
+   "name": "Sled With Sacks",
+   "tags": [
+    "sled",
+    "sacks",
+    "snow",
+    "container",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "breakable"
+   ],
+   "desc": "A small sled with sacks, a container prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_sled_with_sacks.webp",
+   "w": 332,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 275,
+      "px": 166,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.75,
+   "colors": [
+    "#986549",
+    "#774a37",
+    "#472719",
+    "#b68967",
+    "#c9c5d8"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_snowy_signpost",
+   "kind": "prop",
+   "name": "Snowy Signpost",
+   "tags": [
+    "snowy",
+    "signpost",
+    "snow",
+    "sign",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "marker"
+   ],
+   "desc": "A signpost with snow, a sign prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snowy_signpost.webp",
+   "w": 244,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 244,
+      "h": 337,
+      "px": 122,
+      "py": 337
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.64,
+   "colors": [
+    "#b7855a",
+    "#f4eaea",
+    "#986847",
+    "#c9c5d8",
+    "#46281a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_ice_marker",
+   "kind": "prop",
+   "name": "Ice Marker",
+   "tags": [
+    "ice",
+    "marker",
+    "snow",
+    "sign",
+    "winter",
+    "cold",
+    "hushed",
+    "carved"
+   ],
+   "desc": "A carved ice marker, a sign prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_ice_marker.webp",
+   "w": 280,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 321,
+      "px": 140,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 212,
+   "hueShare": 0.6,
+   "colors": [
+    "#d7d8e8",
+    "#a7b9d8",
+    "#79a5c9",
+    "#5887b7",
+    "#f9f6f6"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_frozen_garland",
+   "kind": "prop",
+   "name": "Frozen Garland",
+   "tags": [
+    "frozen",
+    "garland",
+    "snow",
+    "hanging",
+    "winter",
+    "ice",
+    "cold",
+    "red",
+    "hushed",
+    "ceiling",
+    "pine",
+    "berries"
+   ],
+   "desc": "A garland of pine and red berries with frost, a hanging prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_frozen_garland.webp",
+   "w": 402,
+   "h": 204,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 204,
+      "px": 201,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 7,
+   "hueShare": 0.331,
+   "colors": [
+    "#383827",
+    "#565946",
+    "#c65846",
+    "#872a27",
+    "#c8c9d7"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_clutter#0",
+    "batch": "biome:snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:17.263Z"
+}

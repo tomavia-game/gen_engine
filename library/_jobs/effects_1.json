@@ -1,0 +1,898 @@
+{
+ "job": "effects_1",
+ "group": "fx",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "fx_slash_arc",
+   "kind": "effect",
+   "name": "Slash Arc",
+   "tags": [
+    "slash",
+    "arc",
+    "effect",
+    "physical",
+    "white",
+    "curved",
+    "sword",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A white curved sword slash arc.",
+   "biomes": [],
+   "file": "effect/fx_slash_arc.webp",
+   "w": 239,
+   "h": 200,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 239,
+      "h": 200,
+      "px": 120,
+      "py": 100
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.101,
+   "colors": [
+    "#faf3ea",
+    "#e7d8c9",
+    "#b7bbc5",
+    "#6a5548",
+    "#767885"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_fire_slash",
+   "kind": "effect",
+   "name": "Fire Slash",
+   "tags": [
+    "fire",
+    "slash",
+    "effect",
+    "orange",
+    "flame",
+    "arc",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "An orange flame slash arc.",
+   "biomes": [],
+   "file": "effect/fx_fire_slash.webp",
+   "w": 247,
+   "h": 231,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 247,
+      "h": 231,
+      "px": 124,
+      "py": 116
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.837,
+   "colors": [
+    "#e65915",
+    "#f9870a",
+    "#972a07",
+    "#fdb719",
+    "#fdeda7"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "effect",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_ice_slash",
+   "kind": "effect",
+   "name": "Ice Slash",
+   "tags": [
+    "ice",
+    "slash",
+    "effect",
+    "blue",
+    "pale",
+    "frost",
+    "arc",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A pale blue frost slash arc.",
+   "biomes": [],
+   "file": "effect/fx_ice_slash.webp",
+   "w": 253,
+   "h": 238,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 238,
+      "px": 127,
+      "py": 119
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 205,
+   "hueShare": 0.677,
+   "colors": [
+    "#f6f7f4",
+    "#485a76",
+    "#86bad7",
+    "#b7d9e6",
+    "#577897"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#a0e0ff"
+   },
+   "roles": [
+    "effect",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_impact_burst",
+   "kind": "effect",
+   "name": "Impact Burst",
+   "tags": [
+    "impact",
+    "burst",
+    "effect",
+    "physical",
+    "white",
+    "star",
+    "vfx",
+    "combat"
+   ],
+   "desc": "A white star-shaped impact burst.",
+   "biomes": [],
+   "file": "effect/fx_impact_burst.webp",
+   "w": 232,
+   "h": 224,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 224,
+      "px": 116,
+      "py": 112
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.588,
+   "colors": [
+    "#fbf5eb",
+    "#86592a",
+    "#e7c799",
+    "#a47948",
+    "#f6e2bc"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_hit_spark",
+   "kind": "effect",
+   "name": "Hit Spark",
+   "tags": [
+    "hit",
+    "spark",
+    "effect",
+    "physical",
+    "yellow",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A small yellow hit spark.",
+   "biomes": [],
+   "file": "effect/fx_hit_spark.webp",
+   "w": 139,
+   "h": 160,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 160,
+      "px": 70,
+      "py": 80
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.923,
+   "colors": [
+    "#a6580a",
+    "#fcc727",
+    "#fdf4ca",
+    "#c8780b",
+    "#e69a17"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_explosion",
+   "kind": "effect",
+   "name": "Explosion",
+   "tags": [
+    "explosion",
+    "effect",
+    "fire",
+    "orange",
+    "cartoon",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A big orange cartoon explosion.",
+   "biomes": [],
+   "file": "effect/fx_explosion.webp",
+   "w": 288,
+   "h": 234,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 234,
+      "px": 144,
+      "py": 117
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.762,
+   "colors": [
+    "#f7870a",
+    "#d74a16",
+    "#fceca8",
+    "#fbb718",
+    "#962a07"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "effect",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_small_explosion",
+   "kind": "effect",
+   "name": "Small Explosion",
+   "tags": [
+    "explosion",
+    "effect",
+    "fire",
+    "puff",
+    "vfx",
+    "combat",
+    "burst",
+    "storybook"
+   ],
+   "desc": "A small puff explosion.",
+   "biomes": [],
+   "file": "effect/fx_small_explosion.webp",
+   "w": 169,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 157,
+      "px": 85,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.998,
+   "colors": [
+    "#fdeaa8",
+    "#96390a",
+    "#f7c767",
+    "#e89629",
+    "#c76717"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "effect",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_smoke_puff",
+   "kind": "effect",
+   "name": "Smoke Puff",
+   "tags": [
+    "smoke",
+    "puff",
+    "effect",
+    "physical",
+    "grey",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A grey smoke puff.",
+   "biomes": [],
+   "file": "effect/fx_smoke_puff.webp",
+   "w": 215,
+   "h": 201,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 201,
+      "px": 108,
+      "py": 101
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.087,
+   "colors": [
+    "#d5c6b9",
+    "#a89a96",
+    "#78747b",
+    "#57453b",
+    "#715d53"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_dust_cloud",
+   "kind": "effect",
+   "name": "Dust Cloud",
+   "tags": [
+    "dust",
+    "cloud",
+    "effect",
+    "physical",
+    "brown",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A brown dust cloud.",
+   "biomes": [],
+   "file": "effect/fx_dust_cloud.webp",
+   "w": 246,
+   "h": 169,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 246,
+      "h": 169,
+      "px": 123,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 1,
+   "colors": [
+    "#c99559",
+    "#a97747",
+    "#edcb96",
+    "#784b23",
+    "#deb275"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_heal_sparkle",
+   "kind": "effect",
+   "name": "Heal Sparkle",
+   "tags": [
+    "heal",
+    "sparkle",
+    "effect",
+    "physical",
+    "green",
+    "healing",
+    "sparkles",
+    "plus",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "Green healing sparkles with a plus.",
+   "biomes": [],
+   "file": "effect/fx_heal_sparkle.webp",
+   "w": 209,
+   "h": 196,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 196,
+      "px": 105,
+      "py": 98
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 74,
+   "hueShare": 0.827,
+   "colors": [
+    "#fcfae8",
+    "#577717",
+    "#96b62a",
+    "#c4d949",
+    "#f4f6b9"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_level_up_burst",
+   "kind": "effect",
+   "name": "Level Up Burst",
+   "tags": [
+    "level",
+    "burst",
+    "effect",
+    "physical",
+    "gold",
+    "golden",
+    "ring",
+    "stars",
+    "vfx",
+    "combat"
+   ],
+   "desc": "A golden ring burst with stars.",
+   "biomes": [],
+   "file": "effect/fx_level_up_burst.webp",
+   "w": 248,
+   "h": 203,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 248,
+      "h": 203,
+      "px": 124,
+      "py": 102
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.965,
+   "colors": [
+    "#f9c638",
+    "#fdf5c8",
+    "#eba518",
+    "#fdea98",
+    "#fbda67"
+   ],
+   "roles": [
+    "effect",
+    "none"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_magic_circle",
+   "kind": "effect",
+   "name": "Magic Circle",
+   "tags": [
+    "magic",
+    "circle",
+    "effect",
+    "arcane",
+    "blue",
+    "glowing",
+    "seen",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A glowing blue magic circle seen at an angle.",
+   "biomes": [],
+   "file": "effect/fx_magic_circle.webp",
+   "w": 248,
+   "h": 166,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 248,
+      "h": 166,
+      "px": 124,
+      "py": 83
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 207,
+   "hueShare": 0.825,
+   "colors": [
+    "#e8f9f9",
+    "#4576ba",
+    "#3899d6",
+    "#455a84",
+    "#55b9e6"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#c090ff"
+   },
+   "roles": [
+    "effect",
+    "arcane"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_lightning_strike",
+   "kind": "effect",
+   "name": "Lightning Strike",
+   "tags": [
+    "lightning",
+    "strike",
+    "effect",
+    "electric",
+    "jagged",
+    "bolt",
+    "vfx",
+    "combat",
+    "burst"
+   ],
+   "desc": "A jagged lightning bolt.",
+   "biomes": [],
+   "file": "effect/fx_lightning_strike.webp",
+   "w": 192,
+   "h": 240,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 240,
+      "px": 96,
+      "py": 120
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 49,
+   "hueShare": 0.991,
+   "colors": [
+    "#f9c916",
+    "#fdf6c5",
+    "#796814",
+    "#fee348",
+    "#9a8216"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff070"
+   },
+   "roles": [
+    "effect",
+    "electric"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_poison_cloud",
+   "kind": "effect",
+   "name": "Poison Cloud",
+   "tags": [
+    "poison",
+    "cloud",
+    "effect",
+    "green",
+    "vfx",
+    "combat",
+    "burst",
+    "storybook"
+   ],
+   "desc": "A green poison cloud.",
+   "biomes": [],
+   "file": "effect/fx_poison_cloud.webp",
+   "w": 248,
+   "h": 216,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 248,
+      "h": 216,
+      "px": 124,
+      "py": 108
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 70,
+   "hueShare": 0.996,
+   "colors": [
+    "#96aa28",
+    "#b9c635",
+    "#698628",
+    "#495614",
+    "#dae04b"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#90ff70"
+   },
+   "roles": [
+    "effect",
+    "poison"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_ice_burst",
+   "kind": "effect",
+   "name": "Ice Burst",
+   "tags": [
+    "ice",
+    "burst",
+    "effect",
+    "crystal",
+    "vfx",
+    "combat",
+    "storybook",
+    "painted"
+   ],
+   "desc": "An ice crystal burst.",
+   "biomes": [],
+   "file": "effect/fx_ice_burst.webp",
+   "w": 243,
+   "h": 217,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 243,
+      "h": 217,
+      "px": 122,
+      "py": 109
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 204,
+   "hueShare": 0.8,
+   "colors": [
+    "#f7f8f6",
+    "#a8d7eb",
+    "#66aad7",
+    "#496488",
+    "#4889c6"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#a0e0ff"
+   },
+   "roles": [
+    "effect",
+    "ice"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  },
+  {
+   "id": "fx_fire_burst",
+   "kind": "effect",
+   "name": "Fire Burst",
+   "tags": [
+    "fire",
+    "burst",
+    "effect",
+    "flames",
+    "vfx",
+    "combat",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A burst of flames.",
+   "biomes": [],
+   "file": "effect/fx_fire_burst.webp",
+   "w": 243,
+   "h": 227,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 243,
+      "h": 227,
+      "px": 122,
+      "py": 114
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.824,
+   "colors": [
+    "#e85809",
+    "#fa8807",
+    "#982704",
+    "#fdb914",
+    "#fdec98"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ff9040"
+   },
+   "roles": [
+    "effect",
+    "fire"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "effects_1#0",
+    "batch": "fx"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:43:58.127Z"
+}

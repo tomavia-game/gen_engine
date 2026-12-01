@@ -1,0 +1,332 @@
+{
+ "job": "weapons_v_2",
+ "group": "weapons",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_katana",
+   "kind": "weapon",
+   "name": "Katana",
+   "tags": [
+    "katana",
+    "weapon",
+    "held",
+    "vertical",
+    "black",
+    "wrapped",
+    "grip",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a katana with a black wrapped grip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_katana.webp",
+   "w": 67,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 67,
+      "h": 384,
+      "px": 34,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.479,
+   "colors": [
+    "#e8d6c6",
+    "#8a8588",
+    "#381b07",
+    "#56463b",
+    "#c8b5a9"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_2#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_pirate_cutlass",
+   "kind": "weapon",
+   "name": "Pirate Cutlass",
+   "tags": [
+    "pirate",
+    "cutlass",
+    "weapon",
+    "held",
+    "vertical",
+    "gold",
+    "curved",
+    "guard",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a curved cutlass with a gold guard, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_pirate_cutlass.webp",
+   "w": 93,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 93,
+      "h": 384,
+      "px": 47,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.562,
+   "colors": [
+    "#391a08",
+    "#8a8485",
+    "#dac5b5",
+    "#593526",
+    "#b87627"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_2#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_greatsword",
+   "kind": "weapon",
+   "name": "Greatsword",
+   "tags": [
+    "greatsword",
+    "weapon",
+    "held",
+    "vertical",
+    "huge",
+    "broad",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a huge broad greatsword, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_greatsword.webp",
+   "w": 118,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 118,
+      "h": 384,
+      "px": 59,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.413,
+   "colors": [
+    "#55535c",
+    "#897876",
+    "#371b09",
+    "#e4cbb4",
+    "#a8948b"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_2#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_laser_sword",
+   "kind": "weapon",
+   "name": "Laser Sword",
+   "tags": [
+    "laser",
+    "sword",
+    "weapon",
+    "held",
+    "vertical",
+    "cyan",
+    "glowing",
+    "blade",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a laser sword with a glowing cyan blade, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_laser_sword.webp",
+   "w": 37,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 37,
+      "h": 384,
+      "px": 19,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 176,
+   "hueShare": 0.435,
+   "colors": [
+    "#f3fcf7",
+    "#c7f9f2",
+    "#17e4db",
+    "#057c74",
+    "#78f3ea"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_2#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_scimitar",
+   "kind": "weapon",
+   "name": "Scimitar",
+   "tags": [
+    "scimitar",
+    "weapon",
+    "held",
+    "vertical",
+    "curved",
+    "desert",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a curved desert scimitar, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_scimitar.webp",
+   "w": 86,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 86,
+      "h": 384,
+      "px": 43,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.899,
+   "colors": [
+    "#ca9667",
+    "#f8d8a7",
+    "#3a1806",
+    "#e7b986",
+    "#965a27"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_2#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_dagger",
+   "kind": "weapon",
+   "name": "Dagger",
+   "tags": [
+    "dagger",
+    "weapon",
+    "held",
+    "vertical",
+    "short",
+    "equipment",
+    "melee",
+    "storybook"
+   ],
+   "desc": "Held weapon sprite: a short dagger, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_dagger.webp",
+   "w": 137,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 137,
+      "h": 384,
+      "px": 69,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.6,
+   "colors": [
+    "#371a09",
+    "#583626",
+    "#dac5b8",
+    "#978a88",
+    "#885739"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_2#0",
+    "batch": "weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:43:48.336Z"
+}

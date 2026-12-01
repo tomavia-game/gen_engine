@@ -1,0 +1,133 @@
+{
+ "job": "snow_structures_a",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_snow_log_cabin",
+   "kind": "prop",
+   "name": "Log Cabin",
+   "tags": [
+    "log",
+    "cabin",
+    "snow",
+    "structure",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "building",
+    "landmark",
+    "large",
+    "snowy",
+    "smoke"
+   ],
+   "desc": "A snowy log cabin with smoke, a structure prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_log_cabin.webp",
+   "w": 635,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 635,
+      "h": 768,
+      "px": 318,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.501,
+   "colors": [
+    "#fae9d6",
+    "#683827",
+    "#d7c7cb",
+    "#a7aac6",
+    "#985635"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_structures_a#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_igloo",
+   "kind": "prop",
+   "name": "Igloo",
+   "tags": [
+    "igloo",
+    "snow",
+    "structure",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "building",
+    "landmark",
+    "large",
+    "rounded"
+   ],
+   "desc": "A rounded igloo, a structure prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_igloo.webp",
+   "w": 768,
+   "h": 641,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 768,
+      "h": 641,
+      "px": 384,
+      "py": 641
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 212,
+   "hueShare": 0.479,
+   "colors": [
+    "#f8e8d9",
+    "#88a6c8",
+    "#b8c6d5",
+    "#668bb7",
+    "#366898"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_structures_a#0",
+    "batch": "biome:snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:20.969Z"
+}

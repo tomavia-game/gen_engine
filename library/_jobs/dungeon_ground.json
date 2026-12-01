@@ -1,0 +1,530 @@
+{
+ "job": "dungeon_ground",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_dungeon_cave_fungus",
+   "kind": "prop",
+   "name": "Cave Fungus",
+   "tags": [
+    "cave",
+    "fungus",
+    "dungeon",
+    "bush",
+    "prison",
+    "dark",
+    "stone",
+    "pale",
+    "grim",
+    "foliage",
+    "growing",
+    "stones"
+   ],
+   "desc": "Pale fungus growing on stones, a bush prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_cave_fungus.webp",
+   "w": 291,
+   "h": 245,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 291,
+      "h": 245,
+      "px": 146,
+      "py": 245
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.895,
+   "colors": [
+    "#675748",
+    "#987857",
+    "#382715",
+    "#f8e8c8",
+    "#b69878"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_damp_moss",
+   "kind": "prop",
+   "name": "Damp Moss",
+   "tags": [
+    "damp",
+    "moss",
+    "dungeon",
+    "bush",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "foliage",
+    "clump"
+   ],
+   "desc": "A clump of dark damp moss on bricks, a bush prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_damp_moss.webp",
+   "w": 288,
+   "h": 231,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 231,
+      "px": 144,
+      "py": 231
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.915,
+   "colors": [
+    "#564927",
+    "#382715",
+    "#785945",
+    "#a87657",
+    "#998735"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_dungeon_weeds",
+   "kind": "prop",
+   "name": "Dungeon Weeds",
+   "tags": [
+    "dungeon",
+    "weeds",
+    "bush",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "foliage",
+    "growing",
+    "through",
+    "broken"
+   ],
+   "desc": "Weeds growing through broken flagstones, a bush prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_dungeon_weeds.webp",
+   "w": 314,
+   "h": 270,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 270,
+      "px": 157,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.934,
+   "colors": [
+    "#c6a689",
+    "#a78b75",
+    "#553917",
+    "#776829",
+    "#876a56"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_brick_rubble",
+   "kind": "prop",
+   "name": "Brick Rubble",
+   "tags": [
+    "brick",
+    "rubble",
+    "dungeon",
+    "rock",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "obstacle",
+    "solid",
+    "pile",
+    "broken",
+    "bricks"
+   ],
+   "desc": "A pile of broken bricks, a rock prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_brick_rubble.webp",
+   "w": 332,
+   "h": 234,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 234,
+      "px": 166,
+      "py": 234
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.986,
+   "colors": [
+    "#774937",
+    "#a86547",
+    "#482716",
+    "#c98865",
+    "#c8a588"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_stone_block",
+   "kind": "prop",
+   "name": "Stone Block",
+   "tags": [
+    "stone",
+    "block",
+    "dungeon",
+    "rock",
+    "prison",
+    "dark",
+    "grim",
+    "obstacle",
+    "solid",
+    "heavy",
+    "ring"
+   ],
+   "desc": "A heavy stone block with a ring, a rock prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_stone_block.webp",
+   "w": 263,
+   "h": 267,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 263,
+      "h": 267,
+      "px": 132,
+      "py": 267
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.942,
+   "colors": [
+    "#8a7665",
+    "#493627",
+    "#685647",
+    "#28160a",
+    "#c6a78a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_skull_pile",
+   "kind": "prop",
+   "name": "Skull Pile",
+   "tags": [
+    "skull",
+    "pile",
+    "dungeon",
+    "rock",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "obstacle",
+    "solid",
+    "skulls"
+   ],
+   "desc": "A small pile of skulls, a rock prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_skull_pile.webp",
+   "w": 339,
+   "h": 249,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 339,
+      "h": 249,
+      "px": 170,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.978,
+   "colors": [
+    "#472a17",
+    "#e7c59a",
+    "#c9a47a",
+    "#896646",
+    "#674529"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_bones",
+   "kind": "prop",
+   "name": "Bones",
+   "tags": [
+    "bones",
+    "dungeon",
+    "small",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "detail",
+    "ground",
+    "scattered"
+   ],
+   "desc": "A few scattered bones, a small prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_bones.webp",
+   "w": 301,
+   "h": 208,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 208,
+      "px": 151,
+      "py": 208
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.996,
+   "colors": [
+    "#886748",
+    "#daba95",
+    "#472a14",
+    "#a98766",
+    "#67462a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_rat",
+   "kind": "prop",
+   "name": "Rat",
+   "tags": [
+    "rat",
+    "dungeon",
+    "small",
+    "prison",
+    "dark",
+    "stone",
+    "grey",
+    "grim",
+    "detail",
+    "ground"
+   ],
+   "desc": "A grey rat, a small prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_rat.webp",
+   "w": 306,
+   "h": 221,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 221,
+      "px": 153,
+      "py": 221
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.983,
+   "colors": [
+    "#786558",
+    "#472816",
+    "#a68b77",
+    "#584539",
+    "#a6674a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_straw_pile",
+   "kind": "prop",
+   "name": "Straw Pile",
+   "tags": [
+    "straw",
+    "pile",
+    "dungeon",
+    "small",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "detail",
+    "ground"
+   ],
+   "desc": "A little pile of straw, a small prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_straw_pile.webp",
+   "w": 336,
+   "h": 179,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 179,
+      "px": 168,
+      "py": 179
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 1,
+   "colors": [
+    "#c89748",
+    "#865a26",
+    "#a87836",
+    "#e5b867",
+    "#643d16"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_ground#0",
+    "batch": "biome:dungeon"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:46:09.899Z"
+}

@@ -1,0 +1,727 @@
+{
+ "job": "objects_tech_static",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_push_block_tech",
+   "kind": "prop",
+   "name": "Metal Push Block",
+   "tags": [
+    "push block",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "push",
+    "block",
+    "heavy",
+    "cargo",
+    "hazard"
+   ],
+   "desc": "Push Block object in the metal and tech family: a heavy metal cargo block with hazard stripes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_push_block_tech.webp",
+   "w": 297,
+   "h": 281,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 297,
+      "h": 281,
+      "px": 149,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.729,
+   "colors": [
+    "#58453a",
+    "#887976",
+    "#f7b436",
+    "#361b0c",
+    "#c6ab95"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "push_block",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_breakable_tech",
+   "kind": "prop",
+   "name": "Metal Breakable",
+   "tags": [
+    "breakable",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "glass",
+    "canister"
+   ],
+   "desc": "Breakable object in the metal and tech family: a breakable glass canister.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_breakable_tech.webp",
+   "w": 222,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 314,
+      "px": 111,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.431,
+   "colors": [
+    "#371b0c",
+    "#675958",
+    "#a8d5ca",
+    "#88b8b8",
+    "#b79a86"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.9
+   },
+   "roles": [
+    "object",
+    "breakable",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_sign_tech",
+   "kind": "prop",
+   "name": "Metal Sign",
+   "tags": [
+    "sign",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "screen",
+    "post"
+   ],
+   "desc": "Sign object in the metal and tech family: a small screen sign on a post.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_sign_tech.webp",
+   "w": 234,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 234,
+      "h": 304,
+      "px": 117,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.447,
+   "colors": [
+    "#88746a",
+    "#53b6aa",
+    "#371b0b",
+    "#685a58",
+    "#4c958b"
+   ],
+   "roles": [
+    "object",
+    "sign",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pickup_tech",
+   "kind": "prop",
+   "name": "Metal Pickup",
+   "tags": [
+    "pickup",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "glowing",
+    "supply",
+    "capsule"
+   ],
+   "desc": "Pickup object in the metal and tech family: a glowing supply capsule.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_pickup_tech.webp",
+   "w": 222,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 222,
+      "h": 314,
+      "px": 111,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.85,
+   "colors": [
+    "#38190a",
+    "#f7a728",
+    "#a88677",
+    "#e5ba96",
+    "#876758"
+   ],
+   "roles": [
+    "object",
+    "pickup",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_altar_tech",
+   "kind": "prop",
+   "name": "Metal Altar",
+   "tags": [
+    "altar",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "pedestal",
+    "empty",
+    "slot"
+   ],
+   "desc": "Altar object in the metal and tech family: a metal pedestal with an empty slot.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_altar_tech.webp",
+   "w": 262,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 262,
+      "h": 280,
+      "px": 131,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.527,
+   "colors": [
+    "#776968",
+    "#564948",
+    "#c7aa95",
+    "#371a0a",
+    "#48332a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.6
+   },
+   "roles": [
+    "object",
+    "altar",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_spikes_tech",
+   "kind": "prop",
+   "name": "Metal Spikes",
+   "tags": [
+    "spikes",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "row",
+    "steel",
+    "floor"
+   ],
+   "desc": "Spikes object in the metal and tech family: a row of steel floor spikes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_spikes_tech.webp",
+   "w": 341,
+   "h": 154,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 341,
+      "h": 154,
+      "px": 171,
+      "py": 154
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.58,
+   "colors": [
+    "#786868",
+    "#361a0b",
+    "#d9b598",
+    "#a68979",
+    "#584949"
+   ],
+   "roles": [
+    "object",
+    "spikes",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_saw_tech",
+   "kind": "prop",
+   "name": "Metal Saw",
+   "tags": [
+    "saw",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "spinning",
+    "circular",
+    "blade",
+    "teeth"
+   ],
+   "desc": "Saw object in the metal and tech family: a spinning circular saw blade with teeth.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_saw_tech.webp",
+   "w": 294,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 287,
+      "px": 147,
+      "py": 144
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.491,
+   "colors": [
+    "#877879",
+    "#a9948a",
+    "#371a0c",
+    "#d7b599",
+    "#d66a28"
+   ],
+   "roles": [
+    "object",
+    "saw",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_crusher_tech",
+   "kind": "prop",
+   "name": "Metal Crusher",
+   "tags": [
+    "crusher",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "heavy",
+    "hydraulic",
+    "piston"
+   ],
+   "desc": "Crusher object in the metal and tech family: a heavy hydraulic piston crusher.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_crusher_tech.webp",
+   "w": 325,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 310,
+      "px": 163,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.712,
+   "colors": [
+    "#786868",
+    "#361a0b",
+    "#584846",
+    "#e9a52b",
+    "#9a8379"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "crusher",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_moving_platform_tech",
+   "kind": "prop",
+   "name": "Metal Moving Platform",
+   "tags": [
+    "moving platform",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "moving",
+    "platform",
+    "hovering",
+    "thrusters"
+   ],
+   "desc": "Moving Platform object in the metal and tech family: a hovering metal platform with thrusters.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_moving_platform_tech.webp",
+   "w": 374,
+   "h": 215,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 374,
+      "h": 215,
+      "px": 187,
+      "py": 215
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.706,
+   "colors": [
+    "#c8a58b",
+    "#796968",
+    "#361a0b",
+    "#473936",
+    "#c97736"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 0.5
+   },
+   "roles": [
+    "object",
+    "moving_platform",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_falling_platform_tech",
+   "kind": "prop",
+   "name": "Metal Falling Platform",
+   "tags": [
+    "falling platform",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "falling",
+    "platform",
+    "flimsy",
+    "grating"
+   ],
+   "desc": "Falling Platform object in the metal and tech family: a flimsy grating platform.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_falling_platform_tech.webp",
+   "w": 370,
+   "h": 159,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 370,
+      "h": 159,
+      "px": 185,
+      "py": 159
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.896,
+   "colors": [
+    "#462817",
+    "#786965",
+    "#c7a58a",
+    "#a68a78",
+    "#674938"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 0.5
+   },
+   "roles": [
+    "object",
+    "falling_platform",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_ladder_tech",
+   "kind": "prop",
+   "name": "Metal Ladder",
+   "tags": [
+    "ladder",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "storybook"
+   ],
+   "desc": "Ladder object in the metal and tech family: a metal ladder.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_ladder_tech.webp",
+   "w": 201,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 201,
+      "h": 295,
+      "px": 101,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.679,
+   "colors": [
+    "#371a0b",
+    "#665858",
+    "#887975",
+    "#b79a85",
+    "#d77829"
+   ],
+   "roles": [
+    "object",
+    "ladder",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_static#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:21.087Z"
+}

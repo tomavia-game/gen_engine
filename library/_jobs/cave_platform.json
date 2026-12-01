@@ -1,0 +1,65 @@
+{
+ "job": "cave_platform",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_cave",
+   "kind": "texture",
+   "name": "Cave Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "cave",
+    "underground",
+    "rock",
+    "dark",
+    "rough",
+    "stone",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for cave: a rough stone ledge platform.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "texture/cave/plat_cave.webp",
+   "w": 1024,
+   "h": 105,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 105,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.961,
+   "colors": [
+    "#8a745a",
+    "#675748",
+    "#493518",
+    "#e6c689",
+    "#b69669"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_platform#0",
+    "batch": "biome:cave"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:52.840Z"
+}

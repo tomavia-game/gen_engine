@@ -1,0 +1,247 @@
+{
+ "job": "village_tall",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_village_village_oak",
+   "kind": "prop",
+   "name": "Village Oak",
+   "tags": [
+    "village",
+    "oak",
+    "tall",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "scenery",
+    "leafy",
+    "tree"
+   ],
+   "desc": "A big leafy village oak tree, a tall prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_village_oak.webp",
+   "w": 336,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 512,
+      "px": 168,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 44,
+   "hueShare": 0.617,
+   "colors": [
+    "#d6ca35",
+    "#496637",
+    "#a8a829",
+    "#875827",
+    "#77882a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_tall#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_maypole",
+   "kind": "prop",
+   "name": "Maypole",
+   "tags": [
+    "maypole",
+    "village",
+    "tall",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "scenery",
+    "colourful",
+    "ribbons"
+   ],
+   "desc": "A maypole with colourful ribbons, a tall prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_maypole.webp",
+   "w": 215,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 512,
+      "px": 108,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.562,
+   "colors": [
+    "#472808",
+    "#e79808",
+    "#687627",
+    "#d8563a",
+    "#4a5519"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_tall#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_lamp_tree",
+   "kind": "prop",
+   "name": "Lamp Tree",
+   "tags": [
+    "lamp",
+    "tree",
+    "village",
+    "tall",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "scenery",
+    "slender",
+    "fruit",
+    "lanterns"
+   ],
+   "desc": "A slender fruit tree with small lanterns hung on it, a tall prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_lamp_tree.webp",
+   "w": 250,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 250,
+      "h": 512,
+      "px": 125,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.793,
+   "colors": [
+    "#493707",
+    "#885826",
+    "#878819",
+    "#a8a625",
+    "#5b6618"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_tall#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_bunting",
+   "kind": "prop",
+   "name": "Bunting",
+   "tags": [
+    "bunting",
+    "village",
+    "hanging",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "ceiling",
+    "string",
+    "colourful",
+    "triangle"
+   ],
+   "desc": "A string of colourful triangle bunting flags, a hanging prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_bunting.webp",
+   "w": 377,
+   "h": 186,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 377,
+      "h": 186,
+      "px": 189,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.729,
+   "colors": [
+    "#562809",
+    "#e66845",
+    "#fcc747",
+    "#6797b8",
+    "#98a739"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_tall#0",
+    "batch": "biome:village"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:20.863Z"
+}

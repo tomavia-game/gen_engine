@@ -1,0 +1,68 @@
+{
+ "job": "dungeon_tex_ground",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_dungeon_ground",
+   "kind": "texture",
+   "name": "Dungeon Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "dungeon",
+    "prison",
+    "dark",
+    "stone",
+    "foundation",
+    "blocks",
+    "side view",
+    "grim"
+   ],
+   "desc": "Seamless ground texture for dungeon: dark stone foundation blocks.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "texture/dungeon/tex_dungeon_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.04,
+   "colors": [
+    "#3a3736",
+    "#58524c",
+    "#746c63",
+    "#1e1d1d",
+    "#938677"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "dungeon_tex_ground#0",
+    "batch": "biome:dungeon"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:40:47.045Z"
+}

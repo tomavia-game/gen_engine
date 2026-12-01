@@ -1,0 +1,119 @@
+{
+ "job": "npc_blacksmith",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_blacksmith",
+   "kind": "character",
+   "name": "Blacksmith",
+   "tags": [
+    "blacksmith",
+    "npc",
+    "villager",
+    "village",
+    "smith",
+    "craft",
+    "humanoid",
+    "merchant",
+    "brown",
+    "burly",
+    "woman",
+    "skin",
+    "leather",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a burly blacksmith woman with brown skin, a leather apron and a hammer.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_blacksmith.webp",
+   "w": 1400,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 320,
+      "px": 118,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 220,
+      "y": 5,
+      "w": 211,
+      "h": 315,
+      "px": 116,
+      "py": 315
+     },
+     {
+      "x": 433,
+      "y": 8,
+      "w": 223,
+      "h": 312,
+      "px": 118,
+      "py": 312
+     }
+    ],
+    "jump": [
+     {
+      "x": 658,
+      "y": 27,
+      "w": 230,
+      "h": 293,
+      "px": 126,
+      "py": 293
+     }
+    ],
+    "cast": [
+     {
+      "x": 890,
+      "y": 1,
+      "w": 239,
+      "h": 319,
+      "px": 120,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1131,
+      "y": 5,
+      "w": 269,
+      "h": 315,
+      "px": 184,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.93,
+   "colors": [
+    "#673a25",
+    "#36180b",
+    "#c8763c",
+    "#985528",
+    "#f2cb94"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_blacksmith#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:42:13.553Z"
+}

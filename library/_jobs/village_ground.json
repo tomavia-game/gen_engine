@@ -1,0 +1,527 @@
+{
+ "job": "village_ground",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_village_cottage_hedge",
+   "kind": "prop",
+   "name": "Cottage Hedge",
+   "tags": [
+    "cottage",
+    "hedge",
+    "village",
+    "bush",
+    "town",
+    "cozy",
+    "rustic",
+    "green",
+    "homely",
+    "foliage",
+    "neat"
+   ],
+   "desc": "A neat green hedge, a bush prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_cottage_hedge.webp",
+   "w": 314,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 187,
+      "px": 157,
+      "py": 187
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.787,
+   "colors": [
+    "#465927",
+    "#677727",
+    "#a7a729",
+    "#d6c938",
+    "#49350b"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_flower_bed",
+   "kind": "prop",
+   "name": "Flower Bed",
+   "tags": [
+    "flower",
+    "bed",
+    "village",
+    "bush",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "foliage",
+    "tulips"
+   ],
+   "desc": "A flower bed with tulips, a bush prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_flower_bed.webp",
+   "w": 303,
+   "h": 222,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 222,
+      "px": 152,
+      "py": 222
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 41,
+   "hueShare": 0.687,
+   "colors": [
+    "#47290a",
+    "#697628",
+    "#979829",
+    "#b78858",
+    "#896846"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_vegetable_patch",
+   "kind": "prop",
+   "name": "Vegetable Patch",
+   "tags": [
+    "vegetable",
+    "patch",
+    "village",
+    "bush",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "foliage",
+    "cabbages",
+    "carrots"
+   ],
+   "desc": "A little patch of cabbages and carrots, a bush prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_vegetable_patch.webp",
+   "w": 328,
+   "h": 213,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 328,
+      "h": 213,
+      "px": 164,
+      "py": 213
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.49,
+   "colors": [
+    "#774626",
+    "#492a14",
+    "#979827",
+    "#a86535",
+    "#485936"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_hay_cart",
+   "kind": "prop",
+   "name": "Hay Cart",
+   "tags": [
+    "hay",
+    "cart",
+    "village",
+    "rock",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "obstacle",
+    "solid",
+    "wooden"
+   ],
+   "desc": "A wooden hay cart, a rock prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_hay_cart.webp",
+   "w": 322,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 322,
+      "h": 266,
+      "px": 161,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.999,
+   "colors": [
+    "#975928",
+    "#b87539",
+    "#49250b",
+    "#fac549",
+    "#78441b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_woodpile",
+   "kind": "prop",
+   "name": "Woodpile",
+   "tags": [
+    "woodpile",
+    "village",
+    "rock",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "obstacle",
+    "solid",
+    "stacked"
+   ],
+   "desc": "A stacked woodpile, a rock prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_woodpile.webp",
+   "w": 316,
+   "h": 251,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 251,
+      "px": 158,
+      "py": 251
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.997,
+   "colors": [
+    "#e9a658",
+    "#482914",
+    "#c57a39",
+    "#975829",
+    "#753c17"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_millstone",
+   "kind": "prop",
+   "name": "Millstone",
+   "tags": [
+    "millstone",
+    "village",
+    "rock",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "obstacle",
+    "solid",
+    "round",
+    "leaning"
+   ],
+   "desc": "A round millstone leaning on a rock, a rock prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_millstone.webp",
+   "w": 320,
+   "h": 247,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 247,
+      "px": 160,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.959,
+   "colors": [
+    "#caa479",
+    "#796449",
+    "#e8c697",
+    "#a98966",
+    "#664829"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_chicken",
+   "kind": "prop",
+   "name": "Chicken",
+   "tags": [
+    "chicken",
+    "village",
+    "small",
+    "town",
+    "cozy",
+    "rustic",
+    "white",
+    "homely",
+    "detail",
+    "ground"
+   ],
+   "desc": "A little white chicken, a small prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_chicken.webp",
+   "w": 223,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 280,
+      "px": 112,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.899,
+   "colors": [
+    "#fce9c7",
+    "#eac797",
+    "#d6aa78",
+    "#552a0a",
+    "#e65738"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_flower_pot",
+   "kind": "prop",
+   "name": "Flower Pot",
+   "tags": [
+    "flower",
+    "pot",
+    "village",
+    "small",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "detail",
+    "ground",
+    "daisies"
+   ],
+   "desc": "A pot of daisies, a small prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_flower_pot.webp",
+   "w": 260,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 260,
+      "h": 293,
+      "px": 130,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.705,
+   "colors": [
+    "#fae7c7",
+    "#d57939",
+    "#a75729",
+    "#48280b",
+    "#565818"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_bucket",
+   "kind": "prop",
+   "name": "Bucket",
+   "tags": [
+    "bucket",
+    "village",
+    "small",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "detail",
+    "ground",
+    "wooden"
+   ],
+   "desc": "A wooden bucket, a small prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_bucket.webp",
+   "w": 245,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 287,
+      "px": 123,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.999,
+   "colors": [
+    "#965928",
+    "#da9548",
+    "#b97536",
+    "#47240c",
+    "#68452a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_ground#0",
+    "batch": "biome:village"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:40:43.414Z"
+}

@@ -1,0 +1,117 @@
+{
+ "job": "npc_child",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_child",
+   "kind": "character",
+   "name": "Village Child",
+   "tags": [
+    "village",
+    "child",
+    "npc",
+    "villager",
+    "playful",
+    "humanoid",
+    "red",
+    "cap",
+    "holding",
+    "paper",
+    "windmill",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a little child with a red cap holding a paper windmill.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_child.webp",
+   "w": 1310,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 193,
+      "h": 320,
+      "px": 94,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 195,
+      "y": 26,
+      "w": 195,
+      "h": 305,
+      "px": 88,
+      "py": 305
+     },
+     {
+      "x": 392,
+      "y": 28,
+      "w": 195,
+      "h": 303,
+      "px": 90,
+      "py": 303
+     }
+    ],
+    "jump": [
+     {
+      "x": 589,
+      "y": 0,
+      "w": 213,
+      "h": 331,
+      "px": 96,
+      "py": 331
+     }
+    ],
+    "cast": [
+     {
+      "x": 804,
+      "y": 3,
+      "w": 274,
+      "h": 328,
+      "px": 159,
+      "py": 328
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1080,
+      "y": 10,
+      "w": 230,
+      "h": 321,
+      "px": 148,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.968,
+   "colors": [
+    "#774629",
+    "#f8c894",
+    "#482817",
+    "#d6573b",
+    "#a86737"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "child"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_child#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:42:13.282Z"
+}

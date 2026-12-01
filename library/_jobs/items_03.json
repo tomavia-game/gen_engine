@@ -1,0 +1,859 @@
+{
+ "job": "items_03",
+ "group": "items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_glider_cape",
+   "kind": "item",
+   "name": "Glider Cape",
+   "tags": [
+    "glider",
+    "cape",
+    "item",
+    "icon",
+    "ability",
+    "blue",
+    "frame",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A blue cape with a glider frame, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_glider_cape.webp",
+   "w": 192,
+   "h": 168,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 168,
+      "px": 96,
+      "py": 84
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.469,
+   "colors": [
+    "#263958",
+    "#ecc895",
+    "#5878a8",
+    "#d6a977",
+    "#482918"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_attack_speed_token",
+   "kind": "item",
+   "name": "Attack Speed Token",
+   "tags": [
+    "attack",
+    "speed",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "orange",
+    "crossed",
+    "swords",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "An orange token with crossed swords, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_attack_speed_token.webp",
+   "w": 192,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.995,
+   "colors": [
+    "#d86815",
+    "#973a09",
+    "#f28a26",
+    "#672909",
+    "#e6a967"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_battle_axe",
+   "kind": "item",
+   "name": "Battle Axe",
+   "tags": [
+    "battle",
+    "axe",
+    "item",
+    "icon",
+    "weapon",
+    "double",
+    "headed",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A double-headed battle axe, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_battle_axe.webp",
+   "w": 161,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 161,
+      "h": 192,
+      "px": 81,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.671,
+   "colors": [
+    "#d8b797",
+    "#6a6568",
+    "#472a16",
+    "#4a4546",
+    "#684627"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_butterfly",
+   "kind": "item",
+   "name": "Butterfly",
+   "tags": [
+    "butterfly",
+    "item",
+    "icon",
+    "collectible",
+    "blue",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A blue butterfly, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_butterfly.webp",
+   "w": 192,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 187,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 216,
+   "hueShare": 0.752,
+   "colors": [
+    "#3a4567",
+    "#38251a",
+    "#68b6ea",
+    "#4a87d6",
+    "#375798"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_crystal_key",
+   "kind": "item",
+   "name": "Crystal Key",
+   "tags": [
+    "crystal",
+    "key",
+    "item",
+    "icon",
+    "blue",
+    "carved",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A key carved from blue crystal, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_crystal_key.webp",
+   "w": 153,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 153,
+      "h": 192,
+      "px": 77,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 215,
+   "hueShare": 0.664,
+   "colors": [
+    "#362a28",
+    "#4866aa",
+    "#59a6e6",
+    "#87b7e7",
+    "#c6d8e8"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_yellow_tonic",
+   "kind": "item",
+   "name": "Yellow Tonic",
+   "tags": [
+    "yellow",
+    "tonic",
+    "item",
+    "icon",
+    "consumable",
+    "vial",
+    "speed",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small vial of yellow speed tonic, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_yellow_tonic.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.903,
+   "colors": [
+    "#995528",
+    "#f4a904",
+    "#48240c",
+    "#e9a656",
+    "#da8705"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_green_apple",
+   "kind": "item",
+   "name": "Green Apple",
+   "tags": [
+    "green",
+    "apple",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A green apple, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_green_apple.webp",
+   "w": 184,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 192,
+      "px": 92,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 64,
+   "hueShare": 0.894,
+   "colors": [
+    "#667816",
+    "#a7aa19",
+    "#393704",
+    "#c7c429",
+    "#567647"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_coin_pouch",
+   "kind": "item",
+   "name": "Coin Pouch",
+   "tags": [
+    "coin",
+    "pouch",
+    "item",
+    "icon",
+    "currency",
+    "leather",
+    "coins",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A leather pouch of coins, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_coin_pouch.webp",
+   "w": 192,
+   "h": 184,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 184,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.989,
+   "colors": [
+    "#67371a",
+    "#985629",
+    "#c77739",
+    "#381b0b",
+    "#e69955"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_crystal_orb",
+   "kind": "item",
+   "name": "Crystal Orb",
+   "tags": [
+    "crystal",
+    "orb",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "glowing",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A glowing crystal orb, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_crystal_orb.webp",
+   "w": 168,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 168,
+      "h": 192,
+      "px": 84,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.269,
+   "colors": [
+    "#482816",
+    "#a66727",
+    "#774825",
+    "#f9fbf6",
+    "#b7c7f7"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_climbing_gloves",
+   "kind": "item",
+   "name": "Climbing Gloves",
+   "tags": [
+    "climbing",
+    "gloves",
+    "item",
+    "icon",
+    "ability",
+    "leather",
+    "claws",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "Leather climbing gloves with claws, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_climbing_gloves.webp",
+   "w": 192,
+   "h": 188,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 188,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.911,
+   "colors": [
+    "#472918",
+    "#885637",
+    "#b87747",
+    "#d99559",
+    "#655a58"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_critical_token",
+   "kind": "item",
+   "name": "Critical Token",
+   "tags": [
+    "critical",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "target",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A token with a target, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_critical_token.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#c94a28",
+    "#f5cc95",
+    "#db7725",
+    "#894419",
+    "#57270a"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_war_hammer",
+   "kind": "item",
+   "name": "War Hammer",
+   "tags": [
+    "war",
+    "hammer",
+    "item",
+    "icon",
+    "weapon",
+    "heavy",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A heavy war hammer, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_war_hammer.webp",
+   "w": 169,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.661,
+   "colors": [
+    "#472916",
+    "#877976",
+    "#494347",
+    "#684527",
+    "#b78749"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_seashell",
+   "kind": "item",
+   "name": "Seashell",
+   "tags": [
+    "seashell",
+    "item",
+    "icon",
+    "collectible",
+    "spiral",
+    "pickup",
+    "inventory",
+    "storybook"
+   ],
+   "desc": "A spiral seashell, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_seashell.webp",
+   "w": 192,
+   "h": 166,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 166,
+      "px": 96,
+      "py": 83
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.978,
+   "colors": [
+    "#f8d6a8",
+    "#a87558",
+    "#e9b887",
+    "#d79967",
+    "#774629"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_boss_key",
+   "kind": "item",
+   "name": "Boss Key",
+   "tags": [
+    "boss",
+    "key",
+    "item",
+    "icon",
+    "dark",
+    "heavy",
+    "iron",
+    "skull",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A big heavy dark iron key with a skull bow, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_boss_key.webp",
+   "w": 169,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 169,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.341,
+   "colors": [
+    "#776a68",
+    "#453a38",
+    "#392418",
+    "#97847a",
+    "#b8a496"
+   ],
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_antidote",
+   "kind": "item",
+   "name": "Antidote",
+   "tags": [
+    "antidote",
+    "item",
+    "icon",
+    "consumable",
+    "pale",
+    "bottle",
+    "leaf",
+    "label",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small bottle of pale antidote with a leaf label, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_antidote.webp",
+   "w": 144,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 192,
+      "px": 72,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.646,
+   "colors": [
+    "#eab878",
+    "#d5cc96",
+    "#494628",
+    "#bbb676",
+    "#d99549"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_bread_loaf",
+   "kind": "item",
+   "name": "Bread Loaf",
+   "tags": [
+    "bread",
+    "loaf",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "crusty",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A crusty bread loaf, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_bread_loaf.webp",
+   "w": 192,
+   "h": 139,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 139,
+      "px": 96,
+      "py": 70
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.981,
+   "colors": [
+    "#985628",
+    "#d57a26",
+    "#773b18",
+    "#fae7c7",
+    "#56280d"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_03#0",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:43:35.545Z"
+}

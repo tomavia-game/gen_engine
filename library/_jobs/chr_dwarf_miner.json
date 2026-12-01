@@ -1,0 +1,122 @@
+{
+ "job": "chr_dwarf_miner",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_dwarf_miner",
+   "kind": "character",
+   "name": "Dwarf Miner",
+   "tags": [
+    "dwarf",
+    "miner",
+    "hero",
+    "player",
+    "fantasy",
+    "mine",
+    "cave",
+    "humanoid",
+    "melee",
+    "red",
+    "stout",
+    "beard",
+    "helmet",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a stout dwarf miner with a red beard, a helmet lamp and a pickaxe.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "character/chr_dwarf_miner.webp",
+   "w": 1783,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 320,
+      "px": 120,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 272,
+      "y": 7,
+      "w": 276,
+      "h": 313,
+      "px": 116,
+      "py": 313
+     },
+     {
+      "x": 550,
+      "y": 4,
+      "w": 268,
+      "h": 316,
+      "px": 113,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 820,
+      "y": 27,
+      "w": 280,
+      "h": 293,
+      "px": 130,
+      "py": 293
+     }
+    ],
+    "attack": [
+     {
+      "x": 1102,
+      "y": 22,
+      "w": 385,
+      "h": 298,
+      "px": 115,
+      "py": 298
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1489,
+      "y": 1,
+      "w": 294,
+      "h": 319,
+      "px": 141,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.923,
+   "colors": [
+    "#975829",
+    "#472915",
+    "#c8571a",
+    "#6a4425",
+    "#f9c489"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_dwarf_miner#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:44.764Z"
+}

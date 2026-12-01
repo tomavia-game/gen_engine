@@ -1,0 +1,540 @@
+{
+ "job": "forest_clutter",
+ "group": "biome:forest",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_forest_lantern_post",
+   "kind": "prop",
+   "name": "Lantern Post",
+   "tags": [
+    "lantern",
+    "post",
+    "forest",
+    "light",
+    "woodland",
+    "green",
+    "nature",
+    "glowing",
+    "calm",
+    "wooden",
+    "hanging"
+   ],
+   "desc": "A wooden post with a hanging glowing iron lantern, a light prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_lantern_post.webp",
+   "w": 228,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 331,
+      "px": 114,
+      "py": 331
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.798,
+   "colors": [
+    "#b77945",
+    "#875837",
+    "#492716",
+    "#788738",
+    "#d69657"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_glow_mushrooms",
+   "kind": "prop",
+   "name": "Glow Mushrooms",
+   "tags": [
+    "glow",
+    "mushrooms",
+    "forest",
+    "light",
+    "woodland",
+    "green",
+    "nature",
+    "blue",
+    "pale",
+    "glowing",
+    "calm",
+    "cluster",
+    "softly"
+   ],
+   "desc": "A cluster of softly glowing pale blue mushrooms, a light prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_glow_mushrooms.webp",
+   "w": 263,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 263,
+      "h": 280,
+      "px": 132,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.358,
+   "colors": [
+    "#8799b7",
+    "#97c7d8",
+    "#564817",
+    "#a7b797",
+    "#777827"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fd8ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_firefly_jar",
+   "kind": "prop",
+   "name": "Firefly Jar",
+   "tags": [
+    "firefly",
+    "jar",
+    "forest",
+    "light",
+    "woodland",
+    "green",
+    "nature",
+    "yellow",
+    "glowing",
+    "calm",
+    "glass"
+   ],
+   "desc": "A glass jar of glowing yellow fireflies, a light prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_firefly_jar.webp",
+   "w": 213,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 293,
+      "px": 107,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 56,
+   "hueShare": 0.717,
+   "colors": [
+    "#87885a",
+    "#482a14",
+    "#b7a755",
+    "#6a6648",
+    "#a76936"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_wooden_crate",
+   "kind": "prop",
+   "name": "Wooden Crate",
+   "tags": [
+    "wooden",
+    "crate",
+    "forest",
+    "container",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "breakable",
+    "sturdy",
+    "iron"
+   ],
+   "desc": "A sturdy wooden crate with iron corners, a container prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_wooden_crate.webp",
+   "w": 294,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 294,
+      "h": 274,
+      "px": 147,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.933,
+   "colors": [
+    "#b87846",
+    "#875836",
+    "#472717",
+    "#d79559",
+    "#5a433a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_oak_barrel",
+   "kind": "prop",
+   "name": "Oak Barrel",
+   "tags": [
+    "oak",
+    "barrel",
+    "forest",
+    "container",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "breakable",
+    "iron",
+    "hoops"
+   ],
+   "desc": "An oak barrel with iron hoops, a container prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_oak_barrel.webp",
+   "w": 280,
+   "h": 284,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 284,
+      "px": 140,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.861,
+   "colors": [
+    "#885736",
+    "#c8854a",
+    "#472816",
+    "#5a433a",
+    "#e7a766"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_apple_basket",
+   "kind": "prop",
+   "name": "Apple Basket",
+   "tags": [
+    "apple",
+    "basket",
+    "forest",
+    "container",
+    "woodland",
+    "green",
+    "nature",
+    "red",
+    "calm",
+    "breakable",
+    "woven",
+    "wicker"
+   ],
+   "desc": "A woven wicker basket of red apples, a container prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_apple_basket.webp",
+   "w": 270,
+   "h": 283,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 283,
+      "px": 135,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.943,
+   "colors": [
+    "#a76936",
+    "#67391a",
+    "#c88647",
+    "#e9a965",
+    "#e8c59a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_wooden_signpost",
+   "kind": "prop",
+   "name": "Wooden Signpost",
+   "tags": [
+    "wooden",
+    "signpost",
+    "forest",
+    "sign",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "marker",
+    "arrow",
+    "boards"
+   ],
+   "desc": "A wooden signpost with two arrow boards, a sign prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_wooden_signpost.webp",
+   "w": 279,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 279,
+      "h": 337,
+      "px": 140,
+      "py": 337
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.802,
+   "colors": [
+    "#b77947",
+    "#875836",
+    "#482814",
+    "#d59559",
+    "#665818"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_trail_marker",
+   "kind": "prop",
+   "name": "Trail Marker",
+   "tags": [
+    "trail",
+    "marker",
+    "forest",
+    "sign",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "short",
+    "wooden",
+    "stake",
+    "carved"
+   ],
+   "desc": "A short wooden stake with a carved leaf and a tied ribbon, a sign prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_trail_marker.webp",
+   "w": 209,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 209,
+      "h": 329,
+      "px": 105,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.735,
+   "colors": [
+    "#b77945",
+    "#885835",
+    "#878828",
+    "#584816",
+    "#d79658"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_hanging_moss",
+   "kind": "prop",
+   "name": "Hanging Moss",
+   "tags": [
+    "hanging",
+    "moss",
+    "forest",
+    "woodland",
+    "green",
+    "nature",
+    "grey",
+    "calm",
+    "ceiling",
+    "strands"
+   ],
+   "desc": "Hanging strands of grey-green moss with a tiny bird nest, a hanging prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_hanging_moss.webp",
+   "w": 349,
+   "h": 334,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 349,
+      "h": 334,
+      "px": 175,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 46,
+   "hueShare": 0.939,
+   "colors": [
+    "#9a9567",
+    "#786a45",
+    "#594828",
+    "#b5a987",
+    "#878827"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_clutter#0",
+    "batch": "biome:forest"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:09.220Z"
+}

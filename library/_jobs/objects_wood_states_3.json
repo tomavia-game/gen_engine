@@ -1,0 +1,405 @@
+{
+ "job": "objects_wood_states_3",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_flame_jet_wood",
+   "kind": "prop",
+   "name": "Wood Flame Jet",
+   "tags": [
+    "flame jet",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "flame",
+    "jet",
+    "dark",
+    "floor",
+    "nozzle",
+    "vent",
+    "off",
+    "on"
+   ],
+   "desc": "Flame Jet object in the wood and stone family: a stone floor nozzle with a dark vent.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_flame_jet_wood.webp",
+   "w": 610,
+   "h": 513,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 314,
+      "w": 303,
+      "h": 199,
+      "px": 152,
+      "py": 199
+     }
+    ],
+    "on": [
+     {
+      "x": 305,
+      "y": 0,
+      "w": 305,
+      "h": 513,
+      "px": 153,
+      "py": 513
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 314,
+      "w": 303,
+      "h": 199,
+      "px": 152,
+      "py": 199
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.896,
+   "colors": [
+    "#e7590b",
+    "#fa8715",
+    "#87664a",
+    "#e4bc96",
+    "#665918"
+   ],
+   "roles": [
+    "object",
+    "flame_jet",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_laser_gate_wood",
+   "kind": "prop",
+   "name": "Wood Laser Gate",
+   "tags": [
+    "laser gate",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "laser",
+    "gate",
+    "dark",
+    "carved",
+    "posts",
+    "crystals",
+    "off",
+    "on"
+   ],
+   "desc": "Laser Gate object in the wood and stone family: two carved stone posts with dark crystals.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_laser_gate_wood.webp",
+   "w": 762,
+   "h": 318,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 31,
+      "w": 380,
+      "h": 287,
+      "px": 190,
+      "py": 287
+     }
+    ],
+    "on": [
+     {
+      "x": 382,
+      "y": 0,
+      "w": 380,
+      "h": 318,
+      "px": 190,
+      "py": 318
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 31,
+      "w": 380,
+      "h": 287,
+      "px": 190,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.739,
+   "colors": [
+    "#997757",
+    "#77563a",
+    "#ba936b",
+    "#3a230a",
+    "#483846"
+   ],
+   "roles": [
+    "object",
+    "laser_gate",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pylon_wood",
+   "kind": "prop",
+   "name": "Wood Pylon",
+   "tags": [
+    "pylon",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "blue",
+    "glowing",
+    "obelisk",
+    "on",
+    "off"
+   ],
+   "desc": "Pylon object in the wood and stone family: a stone obelisk pylon with a glowing blue crystal.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_pylon_wood.webp",
+   "w": 553,
+   "h": 418,
+   "frames": {
+    "on": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 274,
+      "h": 390,
+      "px": 137,
+      "py": 390
+     }
+    ],
+    "off": [
+     {
+      "x": 276,
+      "y": 0,
+      "w": 277,
+      "h": 418,
+      "px": 139,
+      "py": 418
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 274,
+      "h": 390,
+      "px": 137,
+      "py": 390
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.868,
+   "colors": [
+    "#9a7557",
+    "#d5a879",
+    "#775739",
+    "#3b240b",
+    "#f7d4a9"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#80d0ff"
+   },
+   "roles": [
+    "object",
+    "pylon",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_bounce_pad_wood",
+   "kind": "prop",
+   "name": "Wood Bounce Pad",
+   "tags": [
+    "bounce pad",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "bounce",
+    "pad",
+    "mushroom",
+    "squashed",
+    "cap",
+    "off",
+    "on"
+   ],
+   "desc": "Bounce Pad object in the wood and stone family: a mushroom bounce pad with a squashed cap.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_bounce_pad_wood.webp",
+   "w": 636,
+   "h": 353,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 172,
+      "w": 304,
+      "h": 181,
+      "px": 152,
+      "py": 181
+     }
+    ],
+    "on": [
+     {
+      "x": 306,
+      "y": 0,
+      "w": 330,
+      "h": 353,
+      "px": 165,
+      "py": 353
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 172,
+      "w": 304,
+      "h": 181,
+      "px": 152,
+      "py": 181
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.87,
+   "colors": [
+    "#fcd7a7",
+    "#d85736",
+    "#983928",
+    "#45260b",
+    "#d8a56a"
+   ],
+   "roles": [
+    "object",
+    "bounce_pad",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_3#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:01.114Z"
+}

@@ -1,0 +1,246 @@
+{
+ "job": "dungeon_tall",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_dungeon_dungeon_pillar",
+   "kind": "prop",
+   "name": "Dungeon Pillar",
+   "tags": [
+    "dungeon",
+    "pillar",
+    "tall",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "scenery",
+    "thick",
+    "cracked",
+    "brick"
+   ],
+   "desc": "A thick cracked brick pillar, a tall prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_dungeon_pillar.webp",
+   "w": 173,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 512,
+      "px": 87,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.985,
+   "colors": [
+    "#774938",
+    "#a95536",
+    "#472618",
+    "#a97556",
+    "#d68a55"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_tall#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_hanging_cage",
+   "kind": "prop",
+   "name": "Hanging Cage",
+   "tags": [
+    "hanging",
+    "cage",
+    "dungeon",
+    "tall",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "scenery",
+    "iron",
+    "gibbet"
+   ],
+   "desc": "An iron gibbet cage on a tall post, a tall prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_hanging_cage.webp",
+   "w": 208,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 512,
+      "px": 104,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.927,
+   "colors": [
+    "#2a150b",
+    "#49332a",
+    "#895537",
+    "#a77857",
+    "#c79569"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_tall#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_iron_maiden",
+   "kind": "prop",
+   "name": "Iron Maiden",
+   "tags": [
+    "iron",
+    "maiden",
+    "dungeon",
+    "tall",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "scenery",
+    "closed"
+   ],
+   "desc": "A closed iron maiden, a tall prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_iron_maiden.webp",
+   "w": 195,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 195,
+      "h": 512,
+      "px": 98,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.933,
+   "colors": [
+    "#674738",
+    "#27150b",
+    "#976749",
+    "#452d24",
+    "#b78a66"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_tall#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_hanging_chains",
+   "kind": "prop",
+   "name": "Hanging Chains",
+   "tags": [
+    "hanging",
+    "chains",
+    "dungeon",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "ceiling",
+    "heavy",
+    "hooks"
+   ],
+   "desc": "Heavy hanging chains with hooks, a hanging prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_hanging_chains.webp",
+   "w": 166,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 512,
+      "px": 83,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.911,
+   "colors": [
+    "#2a150a",
+    "#674738",
+    "#976748",
+    "#442d24",
+    "#a98467"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_tall#0",
+    "batch": "biome:dungeon"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:40:44.853Z"
+}

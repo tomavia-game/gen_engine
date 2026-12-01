@@ -1,0 +1,106 @@
+{
+ "job": "bos_goblin_chief",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_goblin_chief",
+   "kind": "boss",
+   "name": "Goblin Chief",
+   "tags": [
+    "goblin",
+    "chief",
+    "boss",
+    "forest",
+    "humanoid",
+    "mounted",
+    "charge",
+    "summon",
+    "bomb lob",
+    "fat",
+    "bone",
+    "giant",
+    "monster"
+   ],
+   "desc": "A forest boss, a fat goblin chief with a bone crown riding a war boar; suits charge, summon, bomb_lob attack patterns.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "boss/bos_goblin_chief.webp",
+   "w": 1832,
+   "h": 970,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 502,
+      "h": 482,
+      "px": 228,
+      "py": 482
+     }
+    ],
+    "tell": [
+     {
+      "x": 504,
+      "y": 10,
+      "w": 612,
+      "h": 472,
+      "px": 288,
+      "py": 472
+     }
+    ],
+    "attack": [
+     {
+      "x": 1118,
+      "y": 28,
+      "w": 714,
+      "h": 454,
+      "px": 339,
+      "py": 454
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 484,
+      "w": 606,
+      "h": 486,
+      "px": 344,
+      "py": 486
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.794,
+   "colors": [
+    "#573a35",
+    "#875749",
+    "#38251c",
+    "#967a36",
+    "#c8a955"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "mounted",
+    "charge",
+    "summon",
+    "bomb_lob"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_goblin_chief#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:25.322Z"
+}

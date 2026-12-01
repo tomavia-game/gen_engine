@@ -1,0 +1,356 @@
+{
+ "job": "forest_interior",
+ "group": "biome:forest",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_forest_bark_window",
+   "kind": "prop",
+   "name": "Bark Window",
+   "tags": [
+    "bark",
+    "window",
+    "forest",
+    "wall",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "wall decoration",
+    "interior",
+    "round",
+    "framed"
+   ],
+   "desc": "A round window framed in bark with green shutters, a wall prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_bark_window.webp",
+   "w": 480,
+   "h": 461,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 461,
+      "px": 240,
+      "py": 461
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.547,
+   "colors": [
+    "#798447",
+    "#774928",
+    "#3a2409",
+    "#a76837",
+    "#596639"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_interior#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_antler_plaque",
+   "kind": "prop",
+   "name": "Antler Plaque",
+   "tags": [
+    "antler",
+    "plaque",
+    "forest",
+    "wall",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "wall decoration",
+    "interior",
+    "wooden",
+    "antlers",
+    "hanging"
+   ],
+   "desc": "A wooden plaque with small antlers and a hanging satchel, a wall prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_antler_plaque.webp",
+   "w": 417,
+   "h": 470,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 417,
+      "h": 470,
+      "px": 209,
+      "py": 470
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.881,
+   "colors": [
+    "#a96734",
+    "#381906",
+    "#874a25",
+    "#c98446",
+    "#5a3419"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_interior#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_log_bench",
+   "kind": "prop",
+   "name": "Log Bench",
+   "tags": [
+    "log",
+    "bench",
+    "forest",
+    "furniture",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "interior",
+    "split"
+   ],
+   "desc": "A bench made of a split log, a furniture prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_log_bench.webp",
+   "w": 512,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 326,
+      "px": 256,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.886,
+   "colors": [
+    "#d59957",
+    "#875935",
+    "#b77b45",
+    "#e9b776",
+    "#351b06"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_interior#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_stump_table",
+   "kind": "prop",
+   "name": "Stump Table",
+   "tags": [
+    "stump",
+    "table",
+    "forest",
+    "furniture",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "interior",
+    "tree",
+    "cloth"
+   ],
+   "desc": "A tree-stump table with a cloth and a teapot, a furniture prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_stump_table.webp",
+   "w": 507,
+   "h": 458,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 507,
+      "h": 458,
+      "px": 254,
+      "py": 458
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.908,
+   "colors": [
+    "#684529",
+    "#e6c698",
+    "#472a15",
+    "#fae4b9",
+    "#976a45"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_interior#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_cattail_reeds",
+   "kind": "prop",
+   "name": "Cattail Reeds",
+   "tags": [
+    "cattail",
+    "reeds",
+    "forest",
+    "water",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "shore",
+    "clump",
+    "tall"
+   ],
+   "desc": "A clump of tall cattail reeds, a water prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_cattail_reeds.webp",
+   "w": 396,
+   "h": 462,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 396,
+      "h": 462,
+      "px": 198,
+      "py": 462
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.68,
+   "colors": [
+    "#382905",
+    "#777928",
+    "#47582a",
+    "#b8a637",
+    "#783a17"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_interior#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_lily_pads",
+   "kind": "prop",
+   "name": "Lily Pads",
+   "tags": [
+    "lily",
+    "pads",
+    "forest",
+    "water",
+    "woodland",
+    "green",
+    "nature",
+    "pink",
+    "calm",
+    "shore",
+    "group",
+    "floating"
+   ],
+   "desc": "A small group of floating lily pads with one pink flower, a water prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_lily_pads.webp",
+   "w": 488,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 488,
+      "h": 280,
+      "px": 244,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.75,
+   "colors": [
+    "#979936",
+    "#392605",
+    "#b8b449",
+    "#69782b",
+    "#f4b8a6"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_interior#0",
+    "batch": "biome:forest"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:10.612Z"
+}

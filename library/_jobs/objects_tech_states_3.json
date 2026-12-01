@@ -1,0 +1,357 @@
+{
+ "job": "objects_tech_states_3",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_flame_jet_tech",
+   "kind": "prop",
+   "name": "Metal Flame Jet",
+   "tags": [
+    "flame jet",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "flame",
+    "jet",
+    "flamethrower",
+    "vent",
+    "off",
+    "on"
+   ],
+   "desc": "Flame Jet object in the metal and tech family: a metal flamethrower vent.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_flame_jet_tech.webp",
+   "w": 617,
+   "h": 509,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 288,
+      "w": 307,
+      "h": 221,
+      "px": 154,
+      "py": 221
+     }
+    ],
+    "on": [
+     {
+      "x": 309,
+      "y": 0,
+      "w": 308,
+      "h": 509,
+      "px": 154,
+      "py": 509
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 288,
+      "w": 307,
+      "h": 221,
+      "px": 154,
+      "py": 221
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.749,
+   "colors": [
+    "#584746",
+    "#876858",
+    "#e74907",
+    "#371709",
+    "#fc780a"
+   ],
+   "roles": [
+    "object",
+    "flame_jet",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_laser_gate_tech",
+   "kind": "prop",
+   "name": "Metal Laser Gate",
+   "tags": [
+    "laser gate",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "laser",
+    "gate",
+    "emitter",
+    "posts",
+    "switched",
+    "off",
+    "on"
+   ],
+   "desc": "Laser Gate object in the metal and tech family: two metal emitter posts switched off.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_laser_gate_tech.webp",
+   "w": 776,
+   "h": 297,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 387,
+      "h": 295,
+      "px": 194,
+      "py": 295
+     }
+    ],
+    "on": [
+     {
+      "x": 389,
+      "y": 0,
+      "w": 387,
+      "h": 297,
+      "px": 194,
+      "py": 297
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 387,
+      "h": 295,
+      "px": 194,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.834,
+   "colors": [
+    "#584945",
+    "#381808",
+    "#796557",
+    "#c76648",
+    "#a78769"
+   ],
+   "roles": [
+    "object",
+    "laser_gate",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pylon_tech",
+   "kind": "prop",
+   "name": "Metal Pylon",
+   "tags": [
+    "pylon",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "glowing",
+    "energy",
+    "coils",
+    "on",
+    "off"
+   ],
+   "desc": "Pylon object in the metal and tech family: a metal energy pylon with glowing coils.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_pylon_tech.webp",
+   "w": 609,
+   "h": 519,
+   "frames": {
+    "on": [
+     {
+      "x": 0,
+      "y": 111,
+      "w": 304,
+      "h": 408,
+      "px": 152,
+      "py": 408
+     }
+    ],
+    "off": [
+     {
+      "x": 306,
+      "y": 0,
+      "w": 303,
+      "h": 519,
+      "px": 152,
+      "py": 519
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 111,
+      "w": 304,
+      "h": 408,
+      "px": 152,
+      "py": 408
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.583,
+   "colors": [
+    "#786657",
+    "#574b46",
+    "#381908",
+    "#a78768",
+    "#b5a599"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#80d0ff"
+   },
+   "roles": [
+    "object",
+    "pylon",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_bounce_pad_tech",
+   "kind": "prop",
+   "name": "Metal Bounce Pad",
+   "tags": [
+    "bounce pad",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "bounce",
+    "pad",
+    "spring",
+    "compressed",
+    "off",
+    "on"
+   ],
+   "desc": "Bounce Pad object in the metal and tech family: a metal spring pad compressed.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_bounce_pad_tech.webp",
+   "w": 649,
+   "h": 307,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 148,
+      "w": 324,
+      "h": 159,
+      "px": 162,
+      "py": 159
+     }
+    ],
+    "on": [
+     {
+      "x": 326,
+      "y": 0,
+      "w": 323,
+      "h": 307,
+      "px": 162,
+      "py": 307
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 148,
+      "w": 324,
+      "h": 159,
+      "px": 162,
+      "py": 159
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.883,
+   "colors": [
+    "#876956",
+    "#381708",
+    "#a68569",
+    "#584845",
+    "#984837"
+   ],
+   "roles": [
+    "object",
+    "bounce_pad",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_3#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:19.523Z"
+}

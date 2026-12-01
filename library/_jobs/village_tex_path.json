@@ -1,0 +1,68 @@
+{
+ "job": "village_tex_path",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_village_path",
+   "kind": "texture",
+   "name": "Village Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "village",
+    "town",
+    "cozy",
+    "rustic",
+    "cobbled",
+    "street",
+    "top view",
+    "homely"
+   ],
+   "desc": "Seamless path texture for village: cobbled village street.",
+   "biomes": [
+    "village"
+   ],
+   "file": "texture/village/tex_village_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.734,
+   "colors": [
+    "#b79878",
+    "#897657",
+    "#8b8784",
+    "#67593a",
+    "#ccb295"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "village_tex_path#0",
+    "batch": "biome:village"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:40:52.137Z"
+}

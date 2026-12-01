@@ -1,0 +1,118 @@
+{
+ "job": "enm_gem_bat",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_gem_bat",
+   "kind": "enemy",
+   "name": "Gem Bat",
+   "tags": [
+    "gem",
+    "bat",
+    "enemy",
+    "cave",
+    "flyer",
+    "swarm",
+    "flying",
+    "crystal",
+    "studded",
+    "wings",
+    "monster"
+   ],
+   "desc": "A cave enemy, a bat with crystal-studded wings; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_gem_bat.webp",
+   "w": 1768,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 223,
+      "px": 148,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 274,
+      "y": 63,
+      "w": 354,
+      "h": 160,
+      "px": 170,
+      "py": 160
+     },
+     {
+      "x": 630,
+      "y": 6,
+      "w": 274,
+      "h": 217,
+      "px": 142,
+      "py": 217
+     }
+    ],
+    "tell": [
+     {
+      "x": 906,
+      "y": 18,
+      "w": 282,
+      "h": 205,
+      "px": 136,
+      "py": 205
+     }
+    ],
+    "attack": [
+     {
+      "x": 1190,
+      "y": 1,
+      "w": 280,
+      "h": 222,
+      "px": 229,
+      "py": 222
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1472,
+      "y": 20,
+      "w": 296,
+      "h": 203,
+      "px": 140,
+      "py": 203
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 333,
+   "hueShare": 0.602,
+   "colors": [
+    "#885a75",
+    "#472926",
+    "#5a3a55",
+    "#a77589",
+    "#b96469"
+   ],
+   "roles": [
+    "flying",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_gem_bat#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:58.341Z"
+}

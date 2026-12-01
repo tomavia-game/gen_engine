@@ -1,0 +1,69 @@
+{
+ "job": "snow_bg_mid",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_snow_mid",
+   "kind": "backdrop",
+   "name": "Snow Mid Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "mid",
+    "snow",
+    "winter",
+    "ice",
+    "cold",
+    "snowy",
+    "pine",
+    "forest",
+    "hills",
+    "silhouette",
+    "hushed"
+   ],
+   "desc": "Mid parallax layer for snow: snowy pine forest on hills.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "backdrop/snow/bg_snow_mid.webp",
+   "w": 1536,
+   "h": 586,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 586,
+      "px": 768,
+      "py": 586
+     }
+    ]
+   },
+   "tiles": 7,
+   "facing": "none",
+   "hue": 185,
+   "hueShare": 0.424,
+   "colors": [
+    "#96a8ab",
+    "#587677",
+    "#c7c6ba",
+    "#435d58",
+    "#738d95"
+   ],
+   "roles": [
+    "mid",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_bg_mid#0",
+    "batch": "biome:snow"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:30.041Z"
+}

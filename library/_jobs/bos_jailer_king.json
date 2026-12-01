@@ -1,0 +1,105 @@
+{
+ "job": "bos_jailer_king",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_jailer_king",
+   "kind": "boss",
+   "name": "Jailer King",
+   "tags": [
+    "jailer",
+    "king",
+    "boss",
+    "castle",
+    "humanoid",
+    "giant",
+    "slam",
+    "sweep melee",
+    "summon",
+    "gigantic",
+    "armoured",
+    "chains",
+    "monster"
+   ],
+   "desc": "A castle boss, a gigantic armoured jailer with chains and a huge key flail; suits slam, sweep_melee, summon attack patterns.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "boss/bos_jailer_king.webp",
+   "w": 1924,
+   "h": 977,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 590,
+      "h": 498,
+      "px": 289,
+      "py": 498
+     }
+    ],
+    "tell": [
+     {
+      "x": 592,
+      "y": 2,
+      "w": 541,
+      "h": 496,
+      "px": 278,
+      "py": 496
+     }
+    ],
+    "attack": [
+     {
+      "x": 1135,
+      "y": 10,
+      "w": 789,
+      "h": 488,
+      "px": 263,
+      "py": 488
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 500,
+      "w": 640,
+      "h": 477,
+      "px": 316,
+      "py": 477
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.98,
+   "colors": [
+    "#462b26",
+    "#684946",
+    "#976858",
+    "#a84943",
+    "#b98469"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "giant",
+    "slam",
+    "sweep_melee",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_jailer_king#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:43:35.382Z"
+}

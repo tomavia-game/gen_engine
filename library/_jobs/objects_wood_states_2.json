@@ -1,0 +1,411 @@
+{
+ "job": "objects_wood_states_2",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_checkpoint_wood",
+   "kind": "prop",
+   "name": "Wood Checkpoint",
+   "tags": [
+    "checkpoint",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "dark",
+    "unlit",
+    "shrine",
+    "off",
+    "on"
+   ],
+   "desc": "Checkpoint object in the wood and stone family: an unlit stone checkpoint shrine with a dark crystal.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_checkpoint_wood.webp",
+   "w": 753,
+   "h": 450,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 376,
+      "h": 446,
+      "px": 188,
+      "py": 446
+     }
+    ],
+    "on": [
+     {
+      "x": 378,
+      "y": 0,
+      "w": 375,
+      "h": 450,
+      "px": 188,
+      "py": 450
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 376,
+      "h": 446,
+      "px": 188,
+      "py": 446
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.907,
+   "colors": [
+    "#997557",
+    "#382617",
+    "#5a4538",
+    "#ba936a",
+    "#766826"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd070"
+   },
+   "roles": [
+    "object",
+    "checkpoint",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_torch_wood",
+   "kind": "prop",
+   "name": "Wood Torch",
+   "tags": [
+    "torch",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "unlit",
+    "wooden",
+    "iron",
+    "stand",
+    "off",
+    "on"
+   ],
+   "desc": "Torch object in the wood and stone family: an unlit wooden torch on an iron stand.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_torch_wood.webp",
+   "w": 294,
+   "h": 370,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 145,
+      "h": 320,
+      "px": 73,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 147,
+      "y": 0,
+      "w": 147,
+      "h": 370,
+      "px": 74,
+      "py": 370
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 145,
+      "h": 320,
+      "px": 73,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.861,
+   "colors": [
+    "#2a1b13",
+    "#47352b",
+    "#664a38",
+    "#886548",
+    "#f6770c"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "object",
+    "torch",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_campfire_wood",
+   "kind": "prop",
+   "name": "Wood Campfire",
+   "tags": [
+    "campfire",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "unlit",
+    "logs",
+    "ring",
+    "stones",
+    "off",
+    "on"
+   ],
+   "desc": "Campfire object in the wood and stone family: an unlit campfire of logs in a ring of stones.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_campfire_wood.webp",
+   "w": 743,
+   "h": 331,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 83,
+      "w": 371,
+      "h": 248,
+      "px": 186,
+      "py": 248
+     }
+    ],
+    "on": [
+     {
+      "x": 373,
+      "y": 0,
+      "w": 370,
+      "h": 331,
+      "px": 185,
+      "py": 331
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 83,
+      "w": 371,
+      "h": 248,
+      "px": 186,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.976,
+   "colors": [
+    "#786656",
+    "#c8aa86",
+    "#462a17",
+    "#a78768",
+    "#784528"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff9030"
+   },
+   "roles": [
+    "object",
+    "campfire",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_portal_wood",
+   "kind": "prop",
+   "name": "Wood Portal",
+   "tags": [
+    "portal",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "empty",
+    "ring",
+    "runes",
+    "off",
+    "on"
+   ],
+   "desc": "Portal object in the wood and stone family: an empty stone ring portal with runes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_portal_wood.webp",
+   "w": 838,
+   "h": 439,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 418,
+      "h": 437,
+      "px": 209,
+      "py": 437
+     }
+    ],
+    "on": [
+     {
+      "x": 420,
+      "y": 0,
+      "w": 418,
+      "h": 439,
+      "px": 209,
+      "py": 439
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 418,
+      "h": 437,
+      "px": 209,
+      "py": 437
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.666,
+   "colors": [
+    "#aa8468",
+    "#886856",
+    "#654a49",
+    "#3a2619",
+    "#673aa7"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a080ff"
+   },
+   "roles": [
+    "object",
+    "portal",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_2#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:00.462Z"
+}

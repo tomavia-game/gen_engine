@@ -1,0 +1,67 @@
+{
+ "job": "forest_platform",
+ "group": "biome:forest",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_forest",
+   "kind": "texture",
+   "name": "Forest Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "forest",
+    "woodland",
+    "green",
+    "nature",
+    "mossy",
+    "wooden",
+    "plank",
+    "rope",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for forest: a mossy wooden plank platform with rope bindings and a thick edge.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "texture/forest/plat_forest.webp",
+   "w": 1024,
+   "h": 92,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 92,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.917,
+   "colors": [
+    "#975628",
+    "#683519",
+    "#371808",
+    "#e6aa56",
+    "#b77538"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_platform#0",
+    "batch": "biome:forest"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:38:58.202Z"
+}

@@ -1,0 +1,135 @@
+{
+ "job": "village_structures_b",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_village_market_stall",
+   "kind": "prop",
+   "name": "Market Stall",
+   "tags": [
+    "market",
+    "stall",
+    "village",
+    "structure",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "building",
+    "landmark",
+    "large",
+    "striped",
+    "awning"
+   ],
+   "desc": "A market stall with a striped awning, a structure prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_market_stall.webp",
+   "w": 681,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 681,
+      "h": 768,
+      "px": 341,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.927,
+   "colors": [
+    "#f9d6a8",
+    "#e8b987",
+    "#d86649",
+    "#683718",
+    "#985629"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_structures_b#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_village_tavern",
+   "kind": "prop",
+   "name": "Village Tavern",
+   "tags": [
+    "village",
+    "tavern",
+    "structure",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "building",
+    "landmark",
+    "large",
+    "storey",
+    "hanging",
+    "sign"
+   ],
+   "desc": "A two-storey tavern with a hanging sign, a structure prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_village_tavern.webp",
+   "w": 663,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 663,
+      "h": 768,
+      "px": 332,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.941,
+   "colors": [
+    "#98562b",
+    "#673719",
+    "#b78a68",
+    "#c45c39",
+    "#f9d4a5"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_structures_b#0",
+    "batch": "biome:village"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:05.355Z"
+}

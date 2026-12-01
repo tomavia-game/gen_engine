@@ -1,0 +1,352 @@
+{
+ "job": "village_interior",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_village_shop_sign_bracket",
+   "kind": "prop",
+   "name": "Shop Sign Bracket",
+   "tags": [
+    "shop",
+    "sign",
+    "bracket",
+    "village",
+    "wall",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "wall decoration",
+    "interior",
+    "hanging",
+    "bakery",
+    "bread"
+   ],
+   "desc": "A hanging bakery sign with a bread shape, a wall prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_shop_sign_bracket.webp",
+   "w": 431,
+   "h": 461,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 431,
+      "h": 461,
+      "px": 216,
+      "py": 461
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.999,
+   "colors": [
+    "#f9d498",
+    "#b76a34",
+    "#472914",
+    "#874a25",
+    "#d58a46"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_interior#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_cottage_window",
+   "kind": "prop",
+   "name": "Cottage Window",
+   "tags": [
+    "cottage",
+    "window",
+    "village",
+    "wall",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "wall decoration",
+    "interior",
+    "shutters",
+    "flowers"
+   ],
+   "desc": "A cottage window with shutters and flowers, a wall prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_cottage_window.webp",
+   "w": 452,
+   "h": 454,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 452,
+      "h": 454,
+      "px": 226,
+      "py": 454
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.809,
+   "colors": [
+    "#472914",
+    "#e5bb87",
+    "#c65b36",
+    "#884924",
+    "#886649"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_interior#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_market_bench",
+   "kind": "prop",
+   "name": "Market Bench",
+   "tags": [
+    "market",
+    "bench",
+    "village",
+    "furniture",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "interior",
+    "wooden"
+   ],
+   "desc": "A wooden bench, a furniture prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_market_bench.webp",
+   "w": 475,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 475,
+      "h": 337,
+      "px": 238,
+      "py": 337
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#b76b33",
+    "#46240d",
+    "#d58845",
+    "#874a24",
+    "#eba559"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_interior#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_tavern_table",
+   "kind": "prop",
+   "name": "Tavern Table",
+   "tags": [
+    "tavern",
+    "table",
+    "village",
+    "furniture",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "interior",
+    "mugs"
+   ],
+   "desc": "A tavern table with mugs, a furniture prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_tavern_table.webp",
+   "w": 468,
+   "h": 454,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 468,
+      "h": 454,
+      "px": 234,
+      "py": 454
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.956,
+   "colors": [
+    "#985526",
+    "#683718",
+    "#c67937",
+    "#e5974a",
+    "#f4c788"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_interior#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_village_well",
+   "kind": "prop",
+   "name": "Village Well",
+   "tags": [
+    "village",
+    "well",
+    "water",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "shore",
+    "stone"
+   ],
+   "desc": "A stone village well, a water prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_village_well.webp",
+   "w": 427,
+   "h": 475,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 427,
+      "h": 475,
+      "px": 214,
+      "py": 475
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.943,
+   "colors": [
+    "#e67944",
+    "#683618",
+    "#977858",
+    "#c9a479",
+    "#984527"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_interior#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_duck_pond_reeds",
+   "kind": "prop",
+   "name": "Duck Pond Reeds",
+   "tags": [
+    "duck",
+    "pond",
+    "reeds",
+    "village",
+    "water",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "shore"
+   ],
+   "desc": "Reeds with a little duck, a water prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_duck_pond_reeds.webp",
+   "w": 476,
+   "h": 454,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 476,
+      "h": 454,
+      "px": 238,
+      "py": 454
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 56,
+   "hueShare": 0.789,
+   "colors": [
+    "#443b0c",
+    "#a79727",
+    "#787626",
+    "#555b27",
+    "#f5d7a9"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_interior#0",
+    "batch": "biome:village"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:40:47.046Z"
+}

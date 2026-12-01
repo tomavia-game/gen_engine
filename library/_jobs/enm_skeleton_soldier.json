@@ -1,0 +1,122 @@
+{
+ "job": "enm_skeleton_soldier",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_skeleton_soldier",
+   "kind": "enemy",
+   "name": "Skeleton Soldier",
+   "tags": [
+    "skeleton",
+    "soldier",
+    "enemy",
+    "undead",
+    "shielded",
+    "guard",
+    "walker",
+    "humanoid",
+    "rusty",
+    "sword",
+    "round",
+    "shield",
+    "monster"
+   ],
+   "desc": "A undead enemy, a skeleton with a rusty sword and a round shield; suits the shielded, guard, walker archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_skeleton_soldier.webp",
+   "w": 1441,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 30,
+      "w": 193,
+      "h": 259,
+      "px": 97,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 195,
+      "y": 38,
+      "w": 217,
+      "h": 251,
+      "px": 118,
+      "py": 251
+     },
+     {
+      "x": 414,
+      "y": 44,
+      "w": 223,
+      "h": 245,
+      "px": 120,
+      "py": 245
+     }
+    ],
+    "tell": [
+     {
+      "x": 639,
+      "y": 0,
+      "w": 223,
+      "h": 289,
+      "px": 108,
+      "py": 289
+     }
+    ],
+    "attack": [
+     {
+      "x": 864,
+      "y": 53,
+      "w": 328,
+      "h": 236,
+      "px": 95,
+      "py": 236
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1194,
+      "y": 45,
+      "w": 247,
+      "h": 244,
+      "px": 156,
+      "py": 244
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.96,
+   "colors": [
+    "#573829",
+    "#78543a",
+    "#351d14",
+    "#a65b45",
+    "#e7c9a6"
+   ],
+   "roles": [
+    "undead",
+    "humanoid",
+    "shielded",
+    "guard",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_skeleton_soldier#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:45:01.021Z"
+}

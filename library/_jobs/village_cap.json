@@ -1,0 +1,68 @@
+{
+ "job": "village_cap",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_village",
+   "kind": "cap",
+   "name": "Village Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "village",
+    "town",
+    "cozy",
+    "rustic",
+    "green",
+    "neat",
+    "grass",
+    "fringe",
+    "flowers"
+   ],
+   "desc": "Top-edge strip for village terrain: neat green grass fringe with small flowers, its bottom edge straight.",
+   "biomes": [
+    "village"
+   ],
+   "file": "cap/village/cap_village.webp",
+   "w": 1024,
+   "h": 81,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 81,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 74,
+   "hueShare": 0.718,
+   "colors": [
+    "#497725",
+    "#87a817",
+    "#b7c719",
+    "#482902",
+    "#d7d936"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_cap#0",
+    "batch": "biome:village"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:50.703Z"
+}

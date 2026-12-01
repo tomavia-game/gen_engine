@@ -1,0 +1,71 @@
+{
+ "job": "village_tex_floor",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [
+  "seams x 0.91 y 3.93"
+ ],
+ "assets": [
+  {
+   "id": "tex_village_floor",
+   "kind": "texture",
+   "name": "Village Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "village",
+    "town",
+    "cozy",
+    "rustic",
+    "warm",
+    "wooden",
+    "floorboards",
+    "top view",
+    "homely"
+   ],
+   "desc": "Seamless floor texture for village: warm wooden floorboards.",
+   "biomes": [
+    "village"
+   ],
+   "file": "texture/village/tex_village_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 1,
+   "colors": [
+    "#d98439",
+    "#b86c32",
+    "#784723",
+    "#f5a34b",
+    "#542e15"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "village_tex_floor#0",
+    "batch": "biome:village"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:32.488Z"
+}

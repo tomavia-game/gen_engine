@@ -1,0 +1,848 @@
+{
+ "job": "objects_wood_static",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_push_block_wood",
+   "kind": "prop",
+   "name": "Wood Push Block",
+   "tags": [
+    "push block",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "push",
+    "block",
+    "heavy",
+    "square"
+   ],
+   "desc": "Push Block object in the wood and stone family: a heavy square stone push block with a carved arrow.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_push_block_wood.webp",
+   "w": 284,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 284,
+      "h": 310,
+      "px": 142,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.77,
+   "colors": [
+    "#988677",
+    "#776759",
+    "#442a18",
+    "#cbb596",
+    "#584c45"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "push_block",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_breakable_wood",
+   "kind": "prop",
+   "name": "Wood Breakable",
+   "tags": [
+    "breakable",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "clay",
+    "pot"
+   ],
+   "desc": "Breakable object in the wood and stone family: a breakable clay pot.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_breakable_wood.webp",
+   "w": 270,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 289,
+      "px": 135,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.997,
+   "colors": [
+    "#c66a38",
+    "#964a2b",
+    "#e68848",
+    "#57250b",
+    "#f7c888"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.9
+   },
+   "roles": [
+    "object",
+    "breakable",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_sign_wood",
+   "kind": "prop",
+   "name": "Wood Sign",
+   "tags": [
+    "sign",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "wooden",
+    "signboard",
+    "post"
+   ],
+   "desc": "Sign object in the wood and stone family: a wooden signboard on a post.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_sign_wood.webp",
+   "w": 301,
+   "h": 315,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 315,
+      "px": 151,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.998,
+   "colors": [
+    "#ba7539",
+    "#56290a",
+    "#97592a",
+    "#da9448",
+    "#f8c878"
+   ],
+   "roles": [
+    "object",
+    "sign",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pickup_wood",
+   "kind": "prop",
+   "name": "Wood Pickup",
+   "tags": [
+    "pickup",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "sack",
+    "sparkle"
+   ],
+   "desc": "Pickup object in the wood and stone family: a little sack with a sparkle.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_pickup_wood.webp",
+   "w": 267,
+   "h": 292,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 267,
+      "h": 292,
+      "px": 134,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.994,
+   "colors": [
+    "#e8b977",
+    "#b88856",
+    "#57270c",
+    "#f8d697",
+    "#976b45"
+   ],
+   "roles": [
+    "object",
+    "pickup",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_altar_wood",
+   "kind": "prop",
+   "name": "Wood Altar",
+   "tags": [
+    "altar",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "carved",
+    "empty",
+    "socket"
+   ],
+   "desc": "Altar object in the wood and stone family: a carved stone altar with an empty socket.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_altar_wood.webp",
+   "w": 325,
+   "h": 254,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 254,
+      "px": 163,
+      "py": 254
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.864,
+   "colors": [
+    "#887668",
+    "#675649",
+    "#d5bb97",
+    "#452a17",
+    "#a99479"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.6
+   },
+   "roles": [
+    "object",
+    "altar",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_spikes_wood",
+   "kind": "prop",
+   "name": "Wood Spikes",
+   "tags": [
+    "spikes",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "row",
+    "sharp",
+    "wooden",
+    "stakes"
+   ],
+   "desc": "Spikes object in the wood and stone family: a row of sharp wooden stakes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_spikes_wood.webp",
+   "w": 321,
+   "h": 233,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 233,
+      "px": 161,
+      "py": 233
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.998,
+   "colors": [
+    "#784527",
+    "#a86835",
+    "#49230b",
+    "#c98745",
+    "#f8c678"
+   ],
+   "roles": [
+    "object",
+    "spikes",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_saw_wood",
+   "kind": "prop",
+   "name": "Wood Saw",
+   "tags": [
+    "saw",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "round",
+    "steel",
+    "blade"
+   ],
+   "desc": "Saw object in the wood and stone family: a round steel saw blade.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_saw_wood.webp",
+   "w": 280,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 277,
+      "px": 140,
+      "py": 139
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.341,
+   "colors": [
+    "#867a76",
+    "#462a18",
+    "#a6978a",
+    "#675b57",
+    "#c6b8a8"
+   ],
+   "roles": [
+    "object",
+    "saw",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_crusher_wood",
+   "kind": "prop",
+   "name": "Wood Crusher",
+   "tags": [
+    "crusher",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "heavy",
+    "block",
+    "spikes"
+   ],
+   "desc": "Crusher object in the wood and stone family: a heavy stone crusher block with spikes on the bottom.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_crusher_wood.webp",
+   "w": 309,
+   "h": 306,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 309,
+      "h": 306,
+      "px": 155,
+      "py": 306
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.744,
+   "colors": [
+    "#978578",
+    "#685a56",
+    "#452917",
+    "#c6a988",
+    "#f7e7c8"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "crusher",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_moving_platform_wood",
+   "kind": "prop",
+   "name": "Wood Moving Platform",
+   "tags": [
+    "moving platform",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "moving",
+    "platform",
+    "floating",
+    "wooden",
+    "plank"
+   ],
+   "desc": "Moving Platform object in the wood and stone family: a floating wooden plank platform.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_moving_platform_wood.webp",
+   "w": 355,
+   "h": 164,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 355,
+      "h": 164,
+      "px": 178,
+      "py": 164
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.999,
+   "colors": [
+    "#a76636",
+    "#eaa655",
+    "#4a230b",
+    "#784527",
+    "#d6883c"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 0.5
+   },
+   "roles": [
+    "object",
+    "moving_platform",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_falling_platform_wood",
+   "kind": "prop",
+   "name": "Wood Falling Platform",
+   "tags": [
+    "falling platform",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "falling",
+    "platform",
+    "cracked",
+    "crumbling"
+   ],
+   "desc": "Falling Platform object in the wood and stone family: a cracked crumbling stone platform.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_falling_platform_wood.webp",
+   "w": 350,
+   "h": 212,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 350,
+      "h": 212,
+      "px": 175,
+      "py": 212
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.881,
+   "colors": [
+    "#c6ab88",
+    "#462b19",
+    "#796559",
+    "#5a4b46",
+    "#988575"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 0.5
+   },
+   "roles": [
+    "object",
+    "falling_platform",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_ladder_wood",
+   "kind": "prop",
+   "name": "Wood Ladder",
+   "tags": [
+    "ladder",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "wooden"
+   ],
+   "desc": "Ladder object in the wood and stone family: a wooden ladder.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_ladder_wood.webp",
+   "w": 193,
+   "h": 297,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 193,
+      "h": 297,
+      "px": 97,
+      "py": 297
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#56280c",
+    "#985728",
+    "#c57a37",
+    "#e8a657",
+    "#f7c678"
+   ],
+   "roles": [
+    "object",
+    "ladder",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_static#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:00.170Z"
+}

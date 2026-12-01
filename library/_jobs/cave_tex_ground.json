@@ -1,0 +1,67 @@
+{
+ "job": "cave_tex_ground",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_cave_ground",
+   "kind": "texture",
+   "name": "Cave Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "cave",
+    "underground",
+    "rock",
+    "dark",
+    "layered",
+    "side view",
+    "dim"
+   ],
+   "desc": "Seamless ground texture for cave: dark layered cave rock.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "texture/cave/tex_cave_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.297,
+   "colors": [
+    "#3b3634",
+    "#5b524b",
+    "#786c62",
+    "#211e1d",
+    "#948475"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cave_tex_ground#0",
+    "batch": "biome:cave"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:37.237Z"
+}

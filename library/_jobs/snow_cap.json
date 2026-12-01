@@ -1,0 +1,66 @@
+{
+ "job": "snow_cap",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_snow",
+   "kind": "cap",
+   "name": "Snow Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "snow",
+    "winter",
+    "ice",
+    "cold",
+    "white",
+    "soft",
+    "icicles"
+   ],
+   "desc": "Top-edge strip for snow terrain: soft white snow cap with a few icicles, its bottom edge straight.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "cap/snow/cap_snow.webp",
+   "w": 1024,
+   "h": 105,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 105,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.126,
+   "colors": [
+    "#faf2e9",
+    "#d8dae4",
+    "#a8b6d6",
+    "#542a0d",
+    "#7989b5"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_cap#0",
+    "batch": "biome:snow"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:25.603Z"
+}

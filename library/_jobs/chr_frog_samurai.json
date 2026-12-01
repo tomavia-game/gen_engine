@@ -1,0 +1,121 @@
+{
+ "job": "chr_frog_samurai",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_frog_samurai",
+   "kind": "character",
+   "name": "Frog Samurai",
+   "tags": [
+    "frog",
+    "samurai",
+    "hero",
+    "player",
+    "animal",
+    "swamp",
+    "humanoid",
+    "melee",
+    "red",
+    "green",
+    "lacquered",
+    "armour",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a green frog samurai in red lacquered armour with a katana.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "character/chr_frog_samurai.webp",
+   "w": 1480,
+   "h": 322,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 206,
+      "h": 320,
+      "px": 106,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 208,
+      "y": 5,
+      "w": 207,
+      "h": 317,
+      "px": 107,
+      "py": 317
+     },
+     {
+      "x": 417,
+      "y": 4,
+      "w": 206,
+      "h": 318,
+      "px": 110,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 625,
+      "y": 38,
+      "w": 214,
+      "h": 284,
+      "px": 111,
+      "py": 284
+     }
+    ],
+    "attack": [
+     {
+      "x": 841,
+      "y": 29,
+      "w": 367,
+      "h": 293,
+      "px": 105,
+      "py": 293
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1210,
+      "y": 0,
+      "w": 270,
+      "h": 322,
+      "px": 166,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.656,
+   "colors": [
+    "#371909",
+    "#a7a646",
+    "#983627",
+    "#f5daa8",
+    "#c44b35"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_frog_samurai#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:54.025Z"
+}

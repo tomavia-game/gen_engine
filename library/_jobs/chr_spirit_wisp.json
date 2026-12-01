@@ -1,0 +1,122 @@
+{
+ "job": "chr_spirit_wisp",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_spirit_wisp",
+   "kind": "character",
+   "name": "Spirit Child",
+   "tags": [
+    "spirit",
+    "child",
+    "hero",
+    "player",
+    "magic",
+    "ghostly",
+    "gentle",
+    "floating",
+    "caster",
+    "blue",
+    "pale",
+    "glowing",
+    "light",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a small glowing spirit child made of pale blue light with a leaf crown.",
+   "biomes": [],
+   "file": "character/chr_spirit_wisp.webp",
+   "w": 1672,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 238,
+      "h": 320,
+      "px": 146,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 240,
+      "y": 4,
+      "w": 238,
+      "h": 317,
+      "px": 135,
+      "py": 317
+     },
+     {
+      "x": 480,
+      "y": 5,
+      "w": 238,
+      "h": 316,
+      "px": 139,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 720,
+      "y": 28,
+      "w": 239,
+      "h": 293,
+      "px": 123,
+      "py": 293
+     }
+    ],
+    "attack": [
+     {
+      "x": 961,
+      "y": 24,
+      "w": 405,
+      "h": 297,
+      "px": 115,
+      "py": 297
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1368,
+      "y": 0,
+      "w": 304,
+      "h": 321,
+      "px": 207,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 196,
+   "hueShare": 0.444,
+   "colors": [
+    "#c7e8ea",
+    "#393428",
+    "#99d5e7",
+    "#78b8d5",
+    "#f9fcf8"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#bfe6ff"
+   },
+   "roles": [
+    "hero",
+    "spirit",
+    "floating",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_spirit_wisp#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:51.103Z"
+}

@@ -1,0 +1,339 @@
+{
+ "job": "weapons_v_1",
+ "group": "weapons",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_steel_shortsword",
+   "kind": "weapon",
+   "name": "Steel Shortsword",
+   "tags": [
+    "steel",
+    "shortsword",
+    "weapon",
+    "held",
+    "vertical",
+    "brown",
+    "short",
+    "sword",
+    "leather",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a short steel sword with a brown leather grip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_steel_shortsword.webp",
+   "w": 101,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 101,
+      "h": 384,
+      "px": 51,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.363,
+   "colors": [
+    "#888688",
+    "#d6c9b9",
+    "#fbf4e7",
+    "#3a2418",
+    "#b6a79a"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_knight_longsword",
+   "kind": "weapon",
+   "name": "Knight Longsword",
+   "tags": [
+    "knight",
+    "longsword",
+    "weapon",
+    "held",
+    "vertical",
+    "blue",
+    "long",
+    "sword",
+    "cross",
+    "guard",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a long sword with a cross guard and blue grip, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_knight_longsword.webp",
+   "w": 110,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 110,
+      "h": 384,
+      "px": 55,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.362,
+   "colors": [
+    "#d7c8b8",
+    "#97959a",
+    "#fcf5e8",
+    "#4a3428",
+    "#3a3b57"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_wooden_sword",
+   "kind": "weapon",
+   "name": "Wooden Sword",
+   "tags": [
+    "wooden",
+    "sword",
+    "weapon",
+    "held",
+    "vertical",
+    "practice",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a wooden practice sword, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_wooden_sword.webp",
+   "w": 91,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 91,
+      "h": 384,
+      "px": 46,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.998,
+   "colors": [
+    "#da9657",
+    "#a86639",
+    "#472919",
+    "#ecb575",
+    "#e9c9a7"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_flame_sword",
+   "kind": "weapon",
+   "name": "Flame Sword",
+   "tags": [
+    "flame",
+    "sword",
+    "weapon",
+    "held",
+    "vertical",
+    "red",
+    "burning",
+    "blade",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a sword with a burning red blade, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_flame_sword.webp",
+   "w": 99,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 99,
+      "h": 384,
+      "px": 50,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 13,
+   "hueShare": 0.879,
+   "colors": [
+    "#472719",
+    "#d8371a",
+    "#f6581b",
+    "#fc9826",
+    "#982619"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_ice_sword",
+   "kind": "weapon",
+   "name": "Ice Sword",
+   "tags": [
+    "ice",
+    "sword",
+    "weapon",
+    "held",
+    "vertical",
+    "blue",
+    "pale",
+    "blade",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a sword with a pale blue ice blade, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_ice_sword.webp",
+   "w": 95,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 95,
+      "h": 384,
+      "px": 48,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 210,
+   "hueShare": 0.685,
+   "colors": [
+    "#c7e8f6",
+    "#385987",
+    "#f8faf8",
+    "#88b7e9",
+    "#383945"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_1#0",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_crystal_blade",
+   "kind": "weapon",
+   "name": "Crystal Blade",
+   "tags": [
+    "crystal",
+    "blade",
+    "weapon",
+    "held",
+    "vertical",
+    "purple",
+    "sword",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a sword with a purple crystal blade, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_crystal_blade.webp",
+   "w": 94,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 94,
+      "h": 384,
+      "px": 47,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 275,
+   "hueShare": 0.519,
+   "colors": [
+    "#f8c7f5",
+    "#b768d7",
+    "#462b26",
+    "#572989",
+    "#e897e8"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_1#0",
+    "batch": "weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:43:32.812Z"
+}

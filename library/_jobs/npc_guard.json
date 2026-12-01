@@ -1,0 +1,117 @@
+{
+ "job": "npc_guard",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_guard",
+   "kind": "character",
+   "name": "Town Guard",
+   "tags": [
+    "town",
+    "guard",
+    "npc",
+    "villager",
+    "village",
+    "soldier",
+    "humanoid",
+    "blue",
+    "tabard",
+    "helmet",
+    "spear",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a town guard in blue tabard and helmet with a spear.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_guard.webp",
+   "w": 1382,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 320,
+      "px": 123,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 217,
+      "y": 2,
+      "w": 211,
+      "h": 318,
+      "px": 112,
+      "py": 318
+     },
+     {
+      "x": 430,
+      "y": 4,
+      "w": 210,
+      "h": 316,
+      "px": 120,
+      "py": 316
+     }
+    ],
+    "jump": [
+     {
+      "x": 642,
+      "y": 23,
+      "w": 261,
+      "h": 297,
+      "px": 115,
+      "py": 297
+     }
+    ],
+    "cast": [
+     {
+      "x": 905,
+      "y": 4,
+      "w": 234,
+      "h": 316,
+      "px": 112,
+      "py": 316
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1141,
+      "y": 11,
+      "w": 241,
+      "h": 309,
+      "px": 162,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.756,
+   "colors": [
+    "#885738",
+    "#462818",
+    "#fac798",
+    "#485778",
+    "#aa9686"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_guard#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:42:12.636Z"
+}

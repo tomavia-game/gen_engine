@@ -1,0 +1,117 @@
+{
+ "job": "npc_merchant",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_merchant",
+   "kind": "character",
+   "name": "Merchant",
+   "tags": [
+    "merchant",
+    "npc",
+    "villager",
+    "village",
+    "shop",
+    "humanoid",
+    "plump",
+    "backpack",
+    "goods",
+    "coin",
+    "purse",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a plump merchant with a big backpack of goods and a coin purse.",
+   "biomes": [
+    "village"
+   ],
+   "file": "character/npc_merchant.webp",
+   "w": 1598,
+   "h": 336,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 233,
+      "h": 320,
+      "px": 139,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 235,
+      "y": 18,
+      "w": 258,
+      "h": 318,
+      "px": 148,
+      "py": 318
+     },
+     {
+      "x": 495,
+      "y": 18,
+      "w": 251,
+      "h": 318,
+      "px": 153,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 748,
+      "y": 16,
+      "w": 248,
+      "h": 320,
+      "px": 138,
+      "py": 320
+     }
+    ],
+    "cast": [
+     {
+      "x": 998,
+      "y": 2,
+      "w": 300,
+      "h": 334,
+      "px": 148,
+      "py": 334
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1300,
+      "y": 0,
+      "w": 298,
+      "h": 336,
+      "px": 197,
+      "py": 336
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.905,
+   "colors": [
+    "#593725",
+    "#f6b67b",
+    "#b95437",
+    "#351b0c",
+    "#87562a"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_merchant#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:42:06.487Z"
+}

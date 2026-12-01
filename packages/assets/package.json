@@ -10,7 +10,9 @@
     "./*": "./src/*.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "gen": "tsx scripts/gen-library.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@gen/spec": "workspace:*",

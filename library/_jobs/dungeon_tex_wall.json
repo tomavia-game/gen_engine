@@ -1,0 +1,66 @@
+{
+ "job": "dungeon_tex_wall",
+ "group": "biome:dungeon",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_dungeon_wall",
+   "kind": "texture",
+   "name": "Dungeon Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "dungeon",
+    "prison",
+    "dark",
+    "stone",
+    "brick",
+    "side view",
+    "grim"
+   ],
+   "desc": "Seamless wall texture for dungeon: dark brick dungeon wall.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "texture/dungeon/tex_dungeon_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 9,
+   "hueShare": 0.048,
+   "colors": [
+    "#3b3439",
+    "#665757",
+    "#231d1e",
+    "#857675"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "dungeon_tex_wall#1",
+    "batch": "biome:dungeon"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:16.975Z"
+}

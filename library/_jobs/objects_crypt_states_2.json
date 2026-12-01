@@ -1,0 +1,357 @@
+{
+ "job": "objects_crypt_states_2",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_checkpoint_crypt",
+   "kind": "prop",
+   "name": "Bone Checkpoint",
+   "tags": [
+    "checkpoint",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "unlit",
+    "gravestone",
+    "empty",
+    "candle",
+    "off",
+    "on"
+   ],
+   "desc": "Checkpoint object in the bone and crypt family: an unlit gravestone checkpoint with an empty candle.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_checkpoint_crypt.webp",
+   "w": 638,
+   "h": 418,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 418,
+      "px": 159,
+      "py": 418
+     }
+    ],
+    "on": [
+     {
+      "x": 320,
+      "y": 1,
+      "w": 318,
+      "h": 417,
+      "px": 159,
+      "py": 417
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 418,
+      "px": 159,
+      "py": 418
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.635,
+   "colors": [
+    "#786757",
+    "#382516",
+    "#99846a",
+    "#574c44",
+    "#59551a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd070"
+   },
+   "roles": [
+    "object",
+    "checkpoint",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_torch_crypt",
+   "kind": "prop",
+   "name": "Bone Torch",
+   "tags": [
+    "torch",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "unlit",
+    "skull",
+    "brazier",
+    "off",
+    "on"
+   ],
+   "desc": "Torch object in the bone and crypt family: an unlit skull brazier.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_torch_crypt.webp",
+   "w": 590,
+   "h": 373,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 53,
+      "w": 294,
+      "h": 320,
+      "px": 147,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 296,
+      "y": 0,
+      "w": 294,
+      "h": 373,
+      "px": 147,
+      "py": 373
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 53,
+      "w": 294,
+      "h": 320,
+      "px": 147,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.752,
+   "colors": [
+    "#392514",
+    "#e8c996",
+    "#584738",
+    "#b68958",
+    "#886648"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "object",
+    "torch",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_campfire_crypt",
+   "kind": "prop",
+   "name": "Bone Campfire",
+   "tags": [
+    "campfire",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "cold",
+    "fire",
+    "pit",
+    "off",
+    "on"
+   ],
+   "desc": "Campfire object in the bone and crypt family: a cold bone fire pit.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_campfire_crypt.webp",
+   "w": 744,
+   "h": 331,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 51,
+      "w": 371,
+      "h": 280,
+      "px": 186,
+      "py": 280
+     }
+    ],
+    "on": [
+     {
+      "x": 373,
+      "y": 0,
+      "w": 371,
+      "h": 331,
+      "px": 186,
+      "py": 331
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 51,
+      "w": 371,
+      "h": 280,
+      "px": 186,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.672,
+   "colors": [
+    "#392416",
+    "#e7c897",
+    "#685648",
+    "#463b35",
+    "#c59a68"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff9030"
+   },
+   "roles": [
+    "object",
+    "campfire",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_portal_crypt",
+   "kind": "prop",
+   "name": "Bone Portal",
+   "tags": [
+    "portal",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "empty",
+    "archway",
+    "off",
+    "on"
+   ],
+   "desc": "Portal object in the bone and crypt family: an empty bone archway.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_portal_crypt.webp",
+   "w": 844,
+   "h": 419,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 421,
+      "h": 419,
+      "px": 211,
+      "py": 419
+     }
+    ],
+    "on": [
+     {
+      "x": 423,
+      "y": 2,
+      "w": 421,
+      "h": 417,
+      "px": 211,
+      "py": 417
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 421,
+      "h": 419,
+      "px": 211,
+      "py": 419
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.607,
+   "colors": [
+    "#392515",
+    "#e8c997",
+    "#28774c",
+    "#c59967",
+    "#796756"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a080ff"
+   },
+   "roles": [
+    "object",
+    "portal",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_2#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:44:24.306Z"
+}

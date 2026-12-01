@@ -1,0 +1,242 @@
+{
+ "job": "cave_tall",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_cave_stalagmite",
+   "kind": "prop",
+   "name": "Stalagmite",
+   "tags": [
+    "stalagmite",
+    "cave",
+    "tall",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "scenery",
+    "stone"
+   ],
+   "desc": "A tall stone stalagmite, a tall prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_stalagmite.webp",
+   "w": 208,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 512,
+      "px": 104,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.729,
+   "colors": [
+    "#685756",
+    "#977966",
+    "#462916",
+    "#d7a878",
+    "#453d44"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_tall#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_giant_mushroom",
+   "kind": "prop",
+   "name": "Giant Mushroom",
+   "tags": [
+    "giant",
+    "mushroom",
+    "cave",
+    "tall",
+    "underground",
+    "rock",
+    "dark",
+    "pale",
+    "dim",
+    "scenery"
+   ],
+   "desc": "A giant cave mushroom with a pale cap, a tall prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_giant_mushroom.webp",
+   "w": 337,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 337,
+      "h": 512,
+      "px": 169,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.521,
+   "colors": [
+    "#e7caa6",
+    "#482a17",
+    "#c8a887",
+    "#877876",
+    "#fae8c4"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_tall#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_rock_column",
+   "kind": "prop",
+   "name": "Rock Column",
+   "tags": [
+    "rock",
+    "column",
+    "cave",
+    "tall",
+    "underground",
+    "dark",
+    "dim",
+    "scenery",
+    "joining",
+    "floor"
+   ],
+   "desc": "A rock column joining floor and ceiling, a tall prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_rock_column.webp",
+   "w": 245,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 512,
+      "px": 123,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.783,
+   "colors": [
+    "#695557",
+    "#987666",
+    "#462817",
+    "#c79a75",
+    "#e4b988"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_tall#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_stalactites",
+   "kind": "prop",
+   "name": "Stalactites",
+   "tags": [
+    "stalactites",
+    "cave",
+    "hanging",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "ceiling",
+    "cluster"
+   ],
+   "desc": "A cluster of hanging stalactites, a hanging prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_stalactites.webp",
+   "w": 301,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 512,
+      "px": 151,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.778,
+   "colors": [
+    "#462816",
+    "#87665a",
+    "#b6896a",
+    "#594647",
+    "#d5a67a"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_tall#0",
+    "batch": "biome:cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:38.408Z"
+}

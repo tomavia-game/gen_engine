@@ -1,0 +1,67 @@
+{
+ "job": "village_platform",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_village",
+   "kind": "texture",
+   "name": "Village Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "village",
+    "town",
+    "cozy",
+    "rustic",
+    "wooden",
+    "plank",
+    "support",
+    "beam",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for village: a wooden plank platform with a support beam.",
+   "biomes": [
+    "village"
+   ],
+   "file": "texture/village/plat_village.webp",
+   "w": 1024,
+   "h": 83,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 83,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.938,
+   "colors": [
+    "#a6572c",
+    "#381305",
+    "#582615",
+    "#c67838",
+    "#793a22"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_platform#0",
+    "batch": "biome:village"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:06.280Z"
+}

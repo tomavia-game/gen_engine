@@ -1,0 +1,133 @@
+{
+ "job": "village_structures_a",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_village_thatched_cottage",
+   "kind": "prop",
+   "name": "Thatched Cottage",
+   "tags": [
+    "thatched",
+    "cottage",
+    "village",
+    "structure",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "building",
+    "landmark",
+    "large",
+    "chimney"
+   ],
+   "desc": "A thatched cottage with a chimney, a structure prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_thatched_cottage.webp",
+   "w": 642,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 642,
+      "h": 768,
+      "px": 321,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.926,
+   "colors": [
+    "#fac45a",
+    "#b76728",
+    "#673818",
+    "#d6882a",
+    "#b98657"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_structures_a#0",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_bakery",
+   "kind": "prop",
+   "name": "Bakery",
+   "tags": [
+    "bakery",
+    "village",
+    "structure",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "building",
+    "landmark",
+    "large",
+    "timber",
+    "frame"
+   ],
+   "desc": "A timber-frame bakery, a structure prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_bakery.webp",
+   "w": 623,
+   "h": 768,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 623,
+      "h": 768,
+      "px": 312,
+      "py": 768
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.938,
+   "colors": [
+    "#a65b28",
+    "#673618",
+    "#391a08",
+    "#fad9a7",
+    "#d86839"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_structures_a#0",
+    "batch": "biome:village"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:05.945Z"
+}

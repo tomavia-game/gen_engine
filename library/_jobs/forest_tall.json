@@ -1,0 +1,248 @@
+{
+ "job": "forest_tall",
+ "group": "biome:forest",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_forest_oak_tree",
+   "kind": "prop",
+   "name": "Oak Tree",
+   "tags": [
+    "oak",
+    "tree",
+    "forest",
+    "tall",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "scenery",
+    "broad",
+    "gnarled"
+   ],
+   "desc": "A broad oak tree with a gnarled trunk and a round leafy green crown, a tall prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_oak_tree.webp",
+   "w": 318,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 512,
+      "px": 159,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.548,
+   "colors": [
+    "#473719",
+    "#674929",
+    "#667a37",
+    "#889737",
+    "#976839"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_tall#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_pine_tree",
+   "kind": "prop",
+   "name": "Pine Tree",
+   "tags": [
+    "pine",
+    "tree",
+    "forest",
+    "tall",
+    "woodland",
+    "green",
+    "nature",
+    "dark",
+    "calm",
+    "scenery"
+   ],
+   "desc": "A tall dark green pine tree with layered boughs, a tall prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_pine_tree.webp",
+   "w": 220,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 220,
+      "h": 512,
+      "px": 110,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 75,
+   "hueShare": 0.533,
+   "colors": [
+    "#364936",
+    "#566937",
+    "#282b17",
+    "#778738",
+    "#98a545"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_tall#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_birch_tree",
+   "kind": "prop",
+   "name": "Birch Tree",
+   "tags": [
+    "birch",
+    "tree",
+    "forest",
+    "tall",
+    "woodland",
+    "green",
+    "nature",
+    "white",
+    "dark",
+    "calm",
+    "scenery",
+    "slender"
+   ],
+   "desc": "A slender white birch tree with dark bark marks and light green leaves, a tall prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_birch_tree.webp",
+   "w": 201,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 201,
+      "h": 512,
+      "px": 101,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.768,
+   "colors": [
+    "#778936",
+    "#595718",
+    "#b7b838",
+    "#f7e9c8",
+    "#d9d557"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_tall#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_ivy_vines",
+   "kind": "prop",
+   "name": "Ivy Vines",
+   "tags": [
+    "ivy",
+    "vines",
+    "forest",
+    "hanging",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "ceiling",
+    "long",
+    "curtain"
+   ],
+   "desc": "A long curtain of hanging green ivy vines, a hanging prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_ivy_vines.webp",
+   "w": 176,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 512,
+      "px": 88,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.838,
+   "colors": [
+    "#564916",
+    "#667928",
+    "#879836",
+    "#aab338",
+    "#2d3616"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_tall#0",
+    "batch": "biome:forest"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:37:01.980Z"
+}

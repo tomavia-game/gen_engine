@@ -1,0 +1,121 @@
+{
+ "job": "enm_mushroom_spore",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_mushroom_spore",
+   "kind": "enemy",
+   "name": "Spore Shroom",
+   "tags": [
+    "spore",
+    "shroom",
+    "enemy",
+    "forest",
+    "lobber",
+    "turret",
+    "plant",
+    "red",
+    "walking",
+    "mushroom",
+    "puffs",
+    "spores",
+    "monster"
+   ],
+   "desc": "A forest enemy, a walking red mushroom that puffs spores; suits the lobber, turret archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_mushroom_spore.webp",
+   "w": 1621,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 242,
+      "h": 259,
+      "px": 125,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 244,
+      "y": 0,
+      "w": 239,
+      "h": 262,
+      "px": 105,
+      "py": 262
+     },
+     {
+      "x": 485,
+      "y": 2,
+      "w": 238,
+      "h": 260,
+      "px": 117,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 725,
+      "y": 2,
+      "w": 268,
+      "h": 260,
+      "px": 137,
+      "py": 260
+     }
+    ],
+    "attack": [
+     {
+      "x": 995,
+      "y": 14,
+      "w": 349,
+      "h": 248,
+      "px": 106,
+      "py": 248
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1346,
+      "y": 5,
+      "w": 275,
+      "h": 257,
+      "px": 170,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.915,
+   "colors": [
+    "#391a09",
+    "#f6d49a",
+    "#685725",
+    "#d75837",
+    "#a77a55"
+   ],
+   "roles": [
+    "plant",
+    "lobber",
+    "turret"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_mushroom_spore#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:42:24.042Z"
+}

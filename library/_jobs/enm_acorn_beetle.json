@@ -1,0 +1,118 @@
+{
+ "job": "enm_acorn_beetle",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_acorn_beetle",
+   "kind": "enemy",
+   "name": "Acorn Beetle",
+   "tags": [
+    "acorn",
+    "beetle",
+    "enemy",
+    "forest",
+    "walker",
+    "charger",
+    "insect",
+    "cap",
+    "shell",
+    "monster"
+   ],
+   "desc": "A forest enemy, a beetle with an acorn-cap shell; suits the walker, charger archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_acorn_beetle.webp",
+   "w": 1805,
+   "h": 273,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 292,
+      "h": 259,
+      "px": 115,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 294,
+      "y": 14,
+      "w": 296,
+      "h": 259,
+      "px": 106,
+      "py": 259
+     },
+     {
+      "x": 592,
+      "y": 15,
+      "w": 295,
+      "h": 258,
+      "px": 116,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 889,
+      "y": 0,
+      "w": 277,
+      "h": 273,
+      "px": 104,
+      "py": 273
+     }
+    ],
+    "attack": [
+     {
+      "x": 1168,
+      "y": 23,
+      "w": 348,
+      "h": 250,
+      "px": 157,
+      "py": 250
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1518,
+      "y": 19,
+      "w": 287,
+      "h": 254,
+      "px": 164,
+      "py": 254
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.829,
+   "colors": [
+    "#684438",
+    "#b66835",
+    "#372418",
+    "#954c2a",
+    "#89752c"
+   ],
+   "roles": [
+    "insect",
+    "walker",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_acorn_beetle#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:42:16.764Z"
+}

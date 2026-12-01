@@ -1,0 +1,526 @@
+{
+ "job": "snow_ground",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_snow_snowy_bush",
+   "kind": "prop",
+   "name": "Snowy Bush",
+   "tags": [
+    "snowy",
+    "bush",
+    "snow",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "foliage",
+    "round",
+    "covered"
+   ],
+   "desc": "A round bush covered in snow, a bush prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snowy_bush.webp",
+   "w": 303,
+   "h": 260,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 260,
+      "px": 152,
+      "py": 260
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.135,
+   "colors": [
+    "#fbf3e7",
+    "#c7c9d6",
+    "#374837",
+    "#99a7c6",
+    "#576638"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_holly_bush",
+   "kind": "prop",
+   "name": "Holly Bush",
+   "tags": [
+    "holly",
+    "bush",
+    "snow",
+    "winter",
+    "ice",
+    "cold",
+    "red",
+    "hushed",
+    "foliage",
+    "berries"
+   ],
+   "desc": "A holly bush with red berries and snow, a bush prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_holly_bush.webp",
+   "w": 322,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 322,
+      "h": 262,
+      "px": 161,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.241,
+   "colors": [
+    "#465837",
+    "#e6dad7",
+    "#b7b9ca",
+    "#2b3728",
+    "#687538"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_frozen_shrub",
+   "kind": "prop",
+   "name": "Frozen Shrub",
+   "tags": [
+    "frozen",
+    "shrub",
+    "snow",
+    "bush",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "foliage",
+    "coated"
+   ],
+   "desc": "A shrub coated in ice, a bush prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_frozen_shrub.webp",
+   "w": 312,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 271,
+      "px": 156,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 213,
+   "hueShare": 0.233,
+   "colors": [
+    "#a8b5ca",
+    "#765947",
+    "#d9d5d7",
+    "#879ab7",
+    "#faf4e9"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_snow_boulder",
+   "kind": "prop",
+   "name": "Snow Boulder",
+   "tags": [
+    "snow",
+    "boulder",
+    "rock",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "obstacle",
+    "solid",
+    "cap"
+   ],
+   "desc": "A boulder with a snow cap, a rock prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snow_boulder.webp",
+   "w": 314,
+   "h": 253,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 253,
+      "px": 157,
+      "py": 253
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.178,
+   "colors": [
+    "#fbf3e6",
+    "#c7c9d7",
+    "#696568",
+    "#564a47",
+    "#a5acc6"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_ice_block",
+   "kind": "prop",
+   "name": "Ice Block",
+   "tags": [
+    "ice",
+    "block",
+    "snow",
+    "rock",
+    "winter",
+    "cold",
+    "blue",
+    "hushed",
+    "obstacle",
+    "solid",
+    "clear"
+   ],
+   "desc": "A clear blue ice block, a rock prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_ice_block.webp",
+   "w": 320,
+   "h": 255,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 255,
+      "px": 160,
+      "py": 255
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 202,
+   "hueShare": 0.547,
+   "colors": [
+    "#f9f4eb",
+    "#a7c9d9",
+    "#68a7c8",
+    "#d7d7db",
+    "#4889b7"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_snowman",
+   "kind": "prop",
+   "name": "Snowman",
+   "tags": [
+    "snowman",
+    "snow",
+    "rock",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "obstacle",
+    "solid",
+    "friendly"
+   ],
+   "desc": "A small friendly snowman, a rock prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snowman.webp",
+   "w": 295,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 311,
+      "px": 148,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.413,
+   "colors": [
+    "#f6e8da",
+    "#b7b8c9",
+    "#8999b9",
+    "#d66848",
+    "#492819"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_snow_tufts",
+   "kind": "prop",
+   "name": "Snow Tufts",
+   "tags": [
+    "snow",
+    "tufts",
+    "small",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "detail",
+    "ground",
+    "grass",
+    "poking",
+    "through"
+   ],
+   "desc": "Small tufts of grass poking through snow, a small prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snow_tufts.webp",
+   "w": 308,
+   "h": 200,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 200,
+      "px": 154,
+      "py": 200
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 54,
+   "hueShare": 0.218,
+   "colors": [
+    "#d9d4d8",
+    "#a8b4cb",
+    "#fbf3e7",
+    "#787739",
+    "#898589"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_frost_flowers",
+   "kind": "prop",
+   "name": "Frost Flowers",
+   "tags": [
+    "frost",
+    "flowers",
+    "snow",
+    "small",
+    "winter",
+    "ice",
+    "cold",
+    "blue",
+    "hushed",
+    "detail",
+    "ground"
+   ],
+   "desc": "Little blue frost flowers, a small prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_frost_flowers.webp",
+   "w": 289,
+   "h": 250,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 250,
+      "px": 145,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 218,
+   "hueShare": 0.26,
+   "colors": [
+    "#c7c9d6",
+    "#98a9c8",
+    "#e9e5e6",
+    "#685956",
+    "#688ac7"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_snowy_pebbles",
+   "kind": "prop",
+   "name": "Snowy Pebbles",
+   "tags": [
+    "snowy",
+    "pebbles",
+    "snow",
+    "small",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "detail",
+    "ground"
+   ],
+   "desc": "Pebbles with snow, a small prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snowy_pebbles.webp",
+   "w": 332,
+   "h": 179,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 179,
+      "px": 166,
+      "py": 179
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.238,
+   "colors": [
+    "#e6dad6",
+    "#b8b9ca",
+    "#696566",
+    "#988776",
+    "#574b47"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_ground#0",
+    "batch": "biome:snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:14.820Z"
+}

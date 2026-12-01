@@ -1,0 +1,124 @@
+{
+ "job": "chr_fox_courier",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_fox_courier",
+   "kind": "character",
+   "name": "Fox Courier",
+   "tags": [
+    "fox",
+    "courier",
+    "hero",
+    "player",
+    "animal",
+    "adventure",
+    "forest",
+    "humanoid",
+    "melee",
+    "orange",
+    "blue",
+    "scarf",
+    "satchel",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: an orange fox courier with a blue scarf and a satchel, holding a short staff.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "character/chr_fox_courier.webp",
+   "w": 1952,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 320,
+      "px": 162,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 290,
+      "y": 2,
+      "w": 295,
+      "h": 318,
+      "px": 162,
+      "py": 318
+     },
+     {
+      "x": 587,
+      "y": 2,
+      "w": 296,
+      "h": 318,
+      "px": 163,
+      "py": 318
+     }
+    ],
+    "jump": [
+     {
+      "x": 885,
+      "y": 39,
+      "w": 295,
+      "h": 281,
+      "px": 108,
+      "py": 281
+     }
+    ],
+    "attack": [
+     {
+      "x": 1182,
+      "y": 22,
+      "w": 451,
+      "h": 298,
+      "px": 157,
+      "py": 298
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1635,
+      "y": 19,
+      "w": 317,
+      "h": 301,
+      "px": 157,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.845,
+   "colors": [
+    "#e58839",
+    "#f6d4ab",
+    "#77472a",
+    "#472815",
+    "#b76734"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_fox_courier#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:41:29.774Z"
+}

@@ -1,0 +1,113 @@
+{
+ "job": "enm_frost_mite",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_frost_mite",
+   "kind": "enemy",
+   "name": "Frost Mite",
+   "tags": [
+    "frost",
+    "mite",
+    "enemy",
+    "ice",
+    "walker",
+    "insect",
+    "blue",
+    "beetle",
+    "monster"
+   ],
+   "desc": "A ice enemy, a small blue ice beetle; suits the walker archetype.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_frost_mite.webp",
+   "w": 1987,
+   "h": 312,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 53,
+      "w": 317,
+      "h": 259,
+      "px": 124,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 319,
+      "y": 53,
+      "w": 319,
+      "h": 259,
+      "px": 130,
+      "py": 259
+     },
+     {
+      "x": 640,
+      "y": 55,
+      "w": 317,
+      "h": 257,
+      "px": 130,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 959,
+      "y": 60,
+      "w": 337,
+      "h": 252,
+      "px": 161,
+      "py": 252
+     }
+    ],
+    "attack": [
+     {
+      "x": 1298,
+      "y": 69,
+      "w": 384,
+      "h": 243,
+      "px": 129,
+      "py": 243
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1684,
+      "y": 0,
+      "w": 303,
+      "h": 312,
+      "px": 120,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 213,
+   "hueShare": 0.637,
+   "colors": [
+    "#36251b",
+    "#4778b7",
+    "#a8c8d9",
+    "#d9e4e7",
+    "#78a7c8"
+   ],
+   "roles": [
+    "insect",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_frost_mite#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:43:13.502Z"
+}

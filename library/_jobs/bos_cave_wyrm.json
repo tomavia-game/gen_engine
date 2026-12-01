@@ -1,0 +1,102 @@
+{
+ "job": "bos_cave_wyrm",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_cave_wyrm",
+   "kind": "boss",
+   "name": "Cave Wyrm",
+   "tags": [
+    "cave",
+    "wyrm",
+    "boss",
+    "serpent",
+    "giant",
+    "charge",
+    "rain",
+    "spikes",
+    "rocky",
+    "monster"
+   ],
+   "desc": "A cave boss, a giant rocky serpent wyrm with crystal spines; suits charge, rain, spikes attack patterns.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "boss/bos_cave_wyrm.webp",
+   "w": 1396,
+   "h": 934,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 29,
+      "w": 680,
+      "h": 449,
+      "px": 368,
+      "py": 449
+     }
+    ],
+    "tell": [
+     {
+      "x": 682,
+      "y": 0,
+      "w": 669,
+      "h": 478,
+      "px": 282,
+      "py": 478
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 505,
+      "w": 799,
+      "h": 429,
+      "px": 342,
+      "py": 429
+     }
+    ],
+    "hurt": [
+     {
+      "x": 801,
+      "y": 480,
+      "w": 595,
+      "h": 454,
+      "px": 307,
+      "py": 454
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.614,
+   "colors": [
+    "#654a49",
+    "#876768",
+    "#3a2726",
+    "#b68a76",
+    "#d5a988"
+   ],
+   "roles": [
+    "boss",
+    "serpent",
+    "giant",
+    "charge",
+    "rain",
+    "spikes"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_cave_wyrm#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:43:35.909Z"
+}

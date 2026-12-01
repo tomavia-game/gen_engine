@@ -1,0 +1,524 @@
+{
+ "job": "cave_clutter",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_cave_glowing_mushrooms",
+   "kind": "prop",
+   "name": "Glowing Mushrooms",
+   "tags": [
+    "glowing",
+    "mushrooms",
+    "cave",
+    "light",
+    "underground",
+    "rock",
+    "dark",
+    "blue",
+    "dim",
+    "cluster"
+   ],
+   "desc": "A cluster of glowing blue mushrooms, a light prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_glowing_mushrooms.webp",
+   "w": 271,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 288,
+      "px": 136,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 205,
+   "hueShare": 0.445,
+   "colors": [
+    "#492816",
+    "#475688",
+    "#57473a",
+    "#6886b6",
+    "#38b7e8"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#7fd0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_mining_lantern",
+   "kind": "prop",
+   "name": "Mining Lantern",
+   "tags": [
+    "mining",
+    "lantern",
+    "cave",
+    "light",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "glowing",
+    "hanging",
+    "post"
+   ],
+   "desc": "A lantern hanging on a post, a light prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_mining_lantern.webp",
+   "w": 260,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 260,
+      "h": 309,
+      "px": 130,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.954,
+   "colors": [
+    "#572b14",
+    "#b66a36",
+    "#674738",
+    "#876658",
+    "#884519"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb060"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_glow_crystal",
+   "kind": "prop",
+   "name": "Glow Crystal",
+   "tags": [
+    "glow",
+    "crystal",
+    "cave",
+    "light",
+    "underground",
+    "rock",
+    "dark",
+    "glowing",
+    "amber",
+    "dim"
+   ],
+   "desc": "A glowing amber crystal, a light prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_glow_crystal.webp",
+   "w": 271,
+   "h": 298,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 298,
+      "px": 136,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.951,
+   "colors": [
+    "#e87709",
+    "#c75809",
+    "#fca717",
+    "#67473a",
+    "#76350b"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb060"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_ore_crate",
+   "kind": "prop",
+   "name": "Ore Crate",
+   "tags": [
+    "ore",
+    "crate",
+    "cave",
+    "container",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "breakable"
+   ],
+   "desc": "A crate of ore, a container prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_ore_crate.webp",
+   "w": 290,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 288,
+      "px": 145,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.909,
+   "colors": [
+    "#a96437",
+    "#482818",
+    "#874b2a",
+    "#574846",
+    "#866659"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_powder_barrel",
+   "kind": "prop",
+   "name": "Powder Barrel",
+   "tags": [
+    "powder",
+    "barrel",
+    "cave",
+    "container",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "breakable"
+   ],
+   "desc": "A barrel, a container prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_powder_barrel.webp",
+   "w": 260,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 260,
+      "h": 290,
+      "px": 130,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.97,
+   "colors": [
+    "#673b26",
+    "#b76a36",
+    "#775649",
+    "#d58848",
+    "#392319"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_sack",
+   "kind": "prop",
+   "name": "Sack",
+   "tags": [
+    "sack",
+    "cave",
+    "container",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "breakable",
+    "supplies"
+   ],
+   "desc": "A sack of supplies, a container prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_sack.webp",
+   "w": 298,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 298,
+      "h": 295,
+      "px": 149,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.995,
+   "colors": [
+    "#976847",
+    "#ba8556",
+    "#d8a46a",
+    "#684839",
+    "#482716"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_mine_sign",
+   "kind": "prop",
+   "name": "Mine Sign",
+   "tags": [
+    "mine",
+    "sign",
+    "cave",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "marker",
+    "wooden"
+   ],
+   "desc": "A wooden mine sign, a sign prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_mine_sign.webp",
+   "w": 299,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 299,
+      "h": 291,
+      "px": 150,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.995,
+   "colors": [
+    "#975935",
+    "#583728",
+    "#d7aa85",
+    "#b98966",
+    "#69534a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_chalk_marker",
+   "kind": "prop",
+   "name": "Chalk Marker",
+   "tags": [
+    "chalk",
+    "marker",
+    "cave",
+    "sign",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "stone",
+    "marks"
+   ],
+   "desc": "A stone with chalk marks, a sign prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_chalk_marker.webp",
+   "w": 313,
+   "h": 285,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 285,
+      "px": 157,
+      "py": 285
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.588,
+   "colors": [
+    "#675a56",
+    "#473b36",
+    "#897467",
+    "#dac5b6",
+    "#382418"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_cave_roots",
+   "kind": "prop",
+   "name": "Cave Roots",
+   "tags": [
+    "cave",
+    "roots",
+    "hanging",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "ceiling",
+    "dangling"
+   ],
+   "desc": "Roots dangling from the ceiling, a hanging prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_cave_roots.webp",
+   "w": 319,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 309,
+      "px": 160,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.951,
+   "colors": [
+    "#482818",
+    "#784426",
+    "#584a44",
+    "#886649",
+    "#a88566"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_clutter#0",
+    "batch": "biome:cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T04:39:40.352Z"
+}
