@@ -270,7 +270,7 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
         if (band.nook?.item) kit.chest(mid, F, band.nook.item);
         else if (band.nook?.flag) kit.object("switch", mid, F, { flag: band.nook.flag });
         else kit.chest(mid, F, c.treasureItem(band.beat));
-        if (band.nook) kit.enemies(Math.max(1, c.count(1.5)), IN0, IN1);
+        if (band.nook) kit.enemies(Math.max(1, c.count(1.5)), IN0, IN1, { y0: T + 1, y1: F + 1 });
       } else if (bt === "secret") {
         // A breakable patch in the side wall hides a nook.
         const wx = from === "L" ? 0 : W - WALL;
@@ -293,7 +293,7 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
     case "climb": {
       if (band.beat.beat === "teach" && band.beat.ref && teachVertical(kit, band.beat.ref, j, F, T, from, to)) break;
       ledges(kit, j, F, T, from, to);
-      kit.enemies(c.count(1.2), IN0, IN1, { pick: (e) => e.flying || ["turret", "shooter", "sniper", "flyer", "swarm"].includes(e.archetype) });
+      kit.enemies(c.count(1.2), IN0, IN1, { pick: (e) => e.flying || ["turret", "shooter", "sniper", "flyer", "swarm"].includes(e.archetype), y0: T + 1, y1: F + 1 });
       break;
     }
     case "hazard": {
@@ -312,7 +312,7 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
       b.fill(to === "L" ? IN0 : IN1 - 3, T, 3, 1, Tile.OneWay);
       b.waypoint(px + (to === "L" ? -1.5 : 1.5), F);
       b.waypoint(px + (to === "L" ? -1.5 : 1.5), T);
-      kit.enemies(c.count(0.8), IN0, IN1, { pick: (e) => e.flying });
+      kit.enemies(c.count(0.8), IN0, IN1, { pick: (e) => e.flying, y0: T + 1, y1: F + 1 });
       break;
     }
     case "lift": {
@@ -323,7 +323,7 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
       b.waypoint(lx, T);
       const perch = to === "L" ? IN1 - 5 : IN0 + 1;
       b.fill(perch, T + Math.floor((F - T) / 2), 4, 1, Tile.Solid);
-      kit.enemies(c.count(1), perch, perch + 4, { pick: (e) => !e.flying });
+      kit.enemies(c.count(1), perch, perch + 4, { pick: (e) => !e.flying, y0: T + 1, y1: F + 1 });
       break;
     }
     case "gate": {
@@ -367,16 +367,16 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
         b.anchor("boss", bx, F);
       } else if (bt === "miniboss") {
         const e = c.toughest();
-        if (e) { const s = kit.placeEnemy(e, ax0 + 6, ax1 - 3, [], { room }); if (s) b.anchor("miniboss", s.x, s.y); }
+        if (e) { const s = kit.placeEnemy(e, ax0 + 2, ax1 - 2, [], { room, y0: T + 1, y1: F + 1 }); if (s) b.anchor("miniboss", s.x, s.y); }
       } else if (bt === "waves") {
         const w = kit.plan.region.waves ?? { count: 3, seconds: 30 };
         for (let i = 1; i <= Math.min(12, w.count); i++) {
-          const list = kit.enemies(Math.min(8, 1 + c.count(2) + Math.floor(i / 2)), ax0 + 1, ax1 - 1, { dormant: true, room });
+          const list = kit.enemies(Math.min(8, 1 + c.count(2) + Math.floor(i / 2)), ax0 + 1, ax1 - 1, { dormant: true, room, y0: T + 1, y1: F + 1 });
           for (const s of list) s.uid = `w${i}_${s.uid}`;
         }
         b.anchor("waves", (ax0 + ax1) / 2, F);
         [ax0 + 1.5, ax1 - 1.5].forEach((x, i) => b.anchor(`wave_spawn:${i}`, x, F));
-      } else kit.enemies(Math.max(2, c.count(3.5)), ax0 + 1, ax1 - 1, { dormant: bt === "ambush", room });
+      } else kit.enemies(Math.max(2, c.count(3.5)), ax0 + 1, ax1 - 1, { dormant: bt === "ambush", room, y0: T + 1, y1: F + 1 });
       host((ax0 + ax1) / 2, F);
       b.waypoint(px + 0.5, F);
       ledges(kit, j, F, T, other(to), to, to === "L" ? IN0 : px + 1, to === "L" ? px : IN1);

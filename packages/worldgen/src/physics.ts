@@ -53,6 +53,8 @@ export interface ArcOpts {
   delay: number;
   /** Fraction of full jump height when jump is released early (short hop). */
   cut?: number;
+  /** Fire the dash this many seconds after take-off instead of at the apex (a low dash). */
+  dashAt?: number;
 }
 
 /** Points along an arc as (dx, rise) pairs, sampled about every `step` tiles of travel, until `maxT` seconds. */
@@ -68,6 +70,7 @@ export function arc(j: Jumper, o: ArcOpts, maxT = 1.6, step = 0.2): { x: number;
   const glide = o.glide && j.has("glide") ? SIDE.glideFallSpeed / j.scale : Infinity;
   let lastX = -1, lastH = -1;
   while (t < maxT) {
+    if (phase === "rise" && dashLeft > 0 && o.dashAt !== undefined && t >= o.dashAt) { phase = "dash"; vy = 0; }
     if (phase === "rise" || phase === "rise2") {
       vy -= j.g * dt;
       if (vy <= 0) {
@@ -107,6 +110,10 @@ export function arcOptions(j: Jumper): ArcOpts[] {
   // Rise first, then steer: how a player climbs onto a ledge right in front of them.
   for (const delay of [0.15, 0.3, 0.45])
     for (const vx of [1, 0.6, 0.35]) for (const d of dbl) out.push({ vx, double: d, dash: false, glide: false, delay });
+  // Double jump to the top of the arc, then drift onto a ledge or through a doorway.
+  if (j.has("double_jump")) for (const delay of [0.65, 0.8, 0.95]) for (const vx of [1, 0.6]) out.push({ vx, double: true, dash: false, glide: false, delay });
+  // A low dash through a doorway.
+  if (j.has("dash")) for (const dashAt of [0.06, 0.12, 0.2]) for (const vx of [1, 0.7]) out.push({ vx, double: false, dash: true, glide: false, delay: 0, dashAt });
   // Short hops under low ceilings.
   for (const cut of [0.8, 0.6, 0.45, 0.3]) for (const vx of [1, 0.8, 0.6, 0.4]) out.push({ vx, double: false, dash: false, glide: false, delay: 0, cut });
   return out;

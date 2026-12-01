@@ -9,6 +9,7 @@
  * met), doors whose gate is now satisfied open, repeat until nothing changes.
  */
 import type { Area, BuiltWorld, GameSpec, Spawn } from "@gen/spec";
+import { isFlying } from "../content";
 import { jumper } from "../physics";
 import { planWorld, type RegionPlan } from "../plan";
 import { sideInSolid, sideReach, sideTouch, type Reach } from "./side";
@@ -67,7 +68,7 @@ export function checkArea(spec: GameSpec, world: BuiltWorld, area: Area, rp: Reg
   if (!arrival) { add("missing_anchor", "arrival"); return issues; }
 
   const solved = solve(spec, area, rp, arrival);
-  const flyingIds = new Set(spec.enemies.filter((e) => e.flying || e.archetype === "flyer" || e.archetype === "swarm").map((e) => e.id));
+  const flyingIds = new Set(spec.enemies.filter(isFlying).map((e) => e.id));
   for (const s of area.spawns) {
     const far = (s.kind === "enemy" && flyingIds.has(s.ref)) || s.kind === "boss";
     if (!solved.touch(s.x, s.y, far)) add("unreachable", `${s.kind} ${s.ref} (${s.uid}${s.objectType ? " " + s.objectType : ""}) at ${s.x},${s.y}`);

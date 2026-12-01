@@ -63,7 +63,26 @@ function surfaces(kit: SideKit): { x: number; gy: number; kind: number }[] {
   return out;
 }
 
+/**
+ * Safety net after all geometry: anything standing inside terrain (a host
+ * dropped onto a step, a boss onto a dais) is lifted onto the surface above.
+ */
+export function settleSpawns(kit: SideKit): void {
+  const b = kit.b;
+  const blocked = (x: number, y: number) => { const t = b.get(x, y); return t === Tile.Solid || t === Tile.Breakable; };
+  const lift = (p: { x: number; y: number }) => {
+    const x = Math.floor(p.x);
+    let y = Math.round(p.y);
+    if (!blocked(x, y - 1)) return;
+    for (let k = 0; k < 6 && blocked(x, y - 1); k++) y--;
+    if (!blocked(x, y - 1) && !blocked(x, y - 2)) p.y = y;
+  };
+  for (const s of b.spawns) if (!s.props?.path && s.kind !== "boss" || s.kind === "boss") lift(s);
+  for (const k of Object.keys(b.anchors)) lift(b.anchors[k]!);
+}
+
 export function decorateSide(kit: SideKit): void {
+  settleSpawns(kit);
   const b = kit.b;
   const rng = kit.rng.fork("decor");
   const organic = ORGANIC.has(b.biome);

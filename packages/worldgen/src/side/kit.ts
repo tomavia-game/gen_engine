@@ -138,7 +138,7 @@ export class SideKit {
    * archetype makes sense: flyers in the air, turrets and snipers on the
    * highest ledges, ambushers beside cover, walkers on runs of ground.
    */
-  enemies(n: number, x0: number, x1: number, opts: { dormant?: boolean; room?: string; pick?: (e: Enemy) => boolean } = {}): Spawn[] {
+  enemies(n: number, x0: number, x1: number, opts: { dormant?: boolean; room?: string; pick?: (e: Enemy) => boolean; y0?: number; y1?: number } = {}): Spawn[] {
     const out: Spawn[] = [];
     const used: number[] = [];
     for (let i = 0; i < n; i++) {
@@ -150,8 +150,8 @@ export class SideKit {
     return out;
   }
 
-  placeEnemy(e: Enemy, x0: number, x1: number, used: number[], opts: { dormant?: boolean; room?: string } = {}): Spawn | undefined {
-    const spots = this.surfaces(x0, x1).filter((s) => this.isSafe(s.x + 0.5, s.gy) && !used.some((u) => Math.abs(u - (s.x + 0.5)) < 2.5));
+  placeEnemy(e: Enemy, x0: number, x1: number, used: number[], opts: { dormant?: boolean; room?: string; y0?: number; y1?: number } = {}): Spawn | undefined {
+    const spots = this.surfaces(x0, x1, opts.y0, opts.y1).filter((s) => this.isSafe(s.x + 0.5, s.gy) && !used.some((u) => Math.abs(u - (s.x + 0.5)) < 2.5));
     if (!spots.length) return undefined;
     const extra: Partial<Spawn> = {};
     if (opts.dormant) extra.dormant = true;
@@ -182,10 +182,10 @@ export class SideKit {
   }
 
   /** Every standable cell in a column range, as (column, surface row). */
-  surfaces(x0: number, x1: number): { x: number; gy: number }[] {
+  surfaces(x0: number, x1: number, y0 = 3, y1 = this.H - 1): { x: number; gy: number }[] {
     const out: { x: number; gy: number }[] = [];
     for (let x = Math.max(1, x0); x < Math.min(this.b.w - 1, x1); x++)
-      for (let gy = 3; gy < this.H - 1; gy++) if (this.standable(x, gy)) out.push({ x, gy });
+      for (let gy = Math.max(3, y0); gy < Math.min(this.H - 1, y1); gy++) if (this.standable(x, gy)) out.push({ x, gy });
     return out;
   }
 

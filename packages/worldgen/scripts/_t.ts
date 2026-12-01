@@ -1,15 +1,8 @@
-import { FIXTURES } from "@gen/spec/fixtures";
-import { Tile, type Area } from "@gen/spec";
-import { jumper, maxGapAt, maxRise, canJump } from "../src/physics";
-import { sideReach } from "../src/check/side";
-const spec = FIXTURES.side_emberwake!;
-const j = jumper(spec.player, ["dash", "wall_jump"]);
-console.log("rise", maxRise(j, 2), "gap@2", maxGapAt(j, 2), canJump(j, 4, 2));
-const w = 20, h = 12;
-const tiles = new Array(w * h).fill(0);
-for (let x = 0; x < w; x++) tiles[11 * w + x] = Tile.Solid;
-for (let x = 10; x < 14; x++) tiles[9 * w + x] = Tile.OneWay; // ledge A at row 9
-for (let x = 3; x < 7; x++) tiles[7 * w + x] = Tile.OneWay; // ledge B at row 7, gap 3
-const area = { w, h, tiles, spawns: [] } as unknown as Area;
-const r = sideReach(area, j, { abilities: new Set(["dash", "wall_jump"]), closed: new Set() }, { x: 12.5, y: 9 });
-for (let y = 0; y < h; y++) { let s = ""; for (let x = 0; x < w; x++) s += r.stand.has(y * w + x) ? "S" : tiles[y * w + x] ? "#" : "."; console.log(s); }
+import { buildWorld } from "../src/index";
+import { syntheticSpec } from "../src/synthetic";
+const [layout = "side_hub", seed = "9", area = "main"] = process.argv.slice(2);
+const spec = syntheticSpec({ layout, seed: Number(seed), size: "M", difficulty: 5 });
+const w = buildWorld(spec);
+const a = w.areas[area]!;
+console.log(spec.regions[0]!.beats.map((b) => b.beat + (b.ref ? ":" + b.ref : "")).join(" "), "| abil", spec.player.abilities.join(","), "| conn", JSON.stringify(spec.regions[0]!.connections));
+for (const s of a.spawns) if (s.props?.gate || s.props?.flag || s.props?.item || s.kind === "pickup") console.log(s.uid, s.kind, s.objectType ?? s.ref, s.x, s.y, JSON.stringify(s.props ?? {}));
