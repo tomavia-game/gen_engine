@@ -25,6 +25,7 @@ import type { Run, Sections } from "./stages/context";
 import { Deadline, realClock, type Clock } from "./util/clock";
 import { RefusalError } from "./util/retry";
 import { clip } from "./util/text";
+import { PipelineError } from "./errors";
 
 export const DEFAULT_DEADLINE_MS = 170_000;
 
@@ -42,19 +43,13 @@ export interface PipelineDebug {
   sections: Sections;
   routing: ReturnType<Models["routing"]>;
   breakdown: ReturnType<CostMeter["breakdown"]>;
-  repair: Pick<RepairResult, "rounds" | "degraded" | "compileRepairs">;
+  repair: Pick<RepairResult, "rounds" | "degraded" | "compileRepairs" | "ladder">;
   visual: VisualResult;
   worldSlots: string;
   totalMs: number;
 }
 
-/** Player-facing failure (refusals, and the rare case where no design could be produced). */
-export class PipelineError extends Error {
-  constructor(message: string, readonly playerFacing = true) {
-    super(message);
-    this.name = "PipelineError";
-  }
-}
+export { PipelineError };
 
 export async function runPipelineDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
   const clock = deps.clock ?? realClock;
@@ -155,7 +150,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     output,
     debug: {
       timings: run.timings, notes: run.notes, sections: rr.sections, routing: models.routing(), breakdown: meter.breakdown(),
-      repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs }, visual, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
+      repair: { rounds: rr.rounds, degraded: rr.degraded, compileRepairs: rr.compileRepairs, ladder: rr.ladder }, visual, worldSlots: fin.worldError ? `unavailable: ${fin.worldError}` : "worldgen",
       totalMs: deadline.elapsed(),
     },
   };
