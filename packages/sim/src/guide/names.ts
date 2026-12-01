@@ -30,8 +30,13 @@ export function itemName(k: Knowledge, id: string): string {
 /** Currency named by a mass noun ("Glim", "Gold") reads "20 Glim"; countable ones read "20 Coins". */
 function isMass(k: Knowledge, id: string): boolean {
   const it = k.items.get(id);
-  return !!it && it.kind === "currency" && !COUNTABLE.test(it.name.trim());
+  if (!it) return false;
+  // Open-world materials named by a substance read "14 Stone", "8 Coal", "8 Iron Ore".
+  if (it.kind === "material") return MASS_MATERIAL.test(it.name.trim());
+  return it.kind === "currency" && !COUNTABLE.test(it.name.trim());
 }
+
+const MASS_MATERIAL = /(stone|coal|ore|fib(er|re)|wood|clay|sand|cloth|leather|metal|iron|steel|gold|silver|copper|salt|wool|silk|flint|resin|sap|scrap|dust|ash)$/i;
 
 /** One of an item: "the Beacon Key" for unique things, "a Heart Bun" for common ones. */
 export function itemOne(k: Knowledge, id: string): string {
@@ -59,8 +64,14 @@ export function enemyCount(k: Knowledge, id: string, n: number): string {
   return count(n, enemyName(k, id));
 }
 
+/**
+ * A landmark inside a sentence: "the Old Mill". Open worlds name their points of interest
+ * like places on a map ("Pier Four", "Gull Hall", "the Glass Plaza"), so there the place
+ * rule decides the article.
+ */
 export function landmarkName(k: Knowledge, id: string): string {
-  return definite(k.landmarks.get(id)?.name || readable(id));
+  const name = k.landmarks.get(id)?.name || readable(id);
+  return k.spec.open ? placeInSentence(name) : definite(name);
 }
 
 export function questName(k: Knowledge, id: string): string {

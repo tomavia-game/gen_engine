@@ -436,6 +436,11 @@ export interface OpenView {
   build: BuildView | null;
   /** Known recipes; empty in games without recipes. */
   recipes: RecipeView[];
+  /**
+   * S4: contents of the storage box the player opened (shown with menu "inventory"), item id
+   * to count; null or absent when no box is open. The `storage` UI command moves items.
+   */
+  storage?: Record<string, number> | null;
   menu: OpenMenu | null;
   markers: MapMarker[];
   waypoint: { x: number; y: number } | null;

@@ -16,7 +16,9 @@ export class Spatial {
   constructor(w: number, h: number) {
     this.cw = Math.max(1, Math.ceil(w / CELL));
     this.ch = Math.max(1, Math.ceil(h / CELL));
-    this.head = new Int32Array(this.cw * this.ch);
+    // Empty until the first rebuild: a query before it (during an area load) finds nothing
+    // instead of following the zero-filled lists forever.
+    this.head = new Int32Array(this.cw * this.ch).fill(-1);
     this.next = new Int32Array(256);
   }
 

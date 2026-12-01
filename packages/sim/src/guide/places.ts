@@ -4,7 +4,7 @@
  * words for where something is ("in the Mill Cellars", "Take the north exit
  * from the Marsh Road").
  */
-import { Tile, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
+import { Tile, districtAt, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { gateOpen, type GateSpec } from "../logic/gates";
@@ -26,8 +26,9 @@ export class Ctx {
     for (const e of g.d.state.entities as Entity[]) if (e.uid && !e.gone) this.live.set(e.uid, e);
   }
 
+  /** The region the player is in: the district under them in an open area. */
   get region(): string {
-    return this.g.area.regionId;
+    return this.regionAt(this.area, { x: this.px, y: this.py });
   }
 
   inv(item: string): number {
@@ -38,9 +39,30 @@ export class Ctx {
     return this.k.regionName(region);
   }
 
-  /** "in the Mill Cellars" for the region an area belongs to. */
-  where(area: string): string {
-    return inPlace(this.k.regionName(this.k.regionOf(area)));
+  /** The region of a point: the district under it in an open area, else its area's region. */
+  regionAt(area: string, at?: Vec2): string {
+    const a = this.g.world.areas[area];
+    if (a?.open && at) return districtAt(a, at.x, at.y);
+    return this.k.regionOf(area);
+  }
+
+  /** The region a placement's spawn point lies in. */
+  regionOfPlacement(p: Placement): string {
+    return this.regionAt(p.area, p.spawn);
+  }
+
+  /**
+   * "in the Mill Cellars" for the region an area belongs to. In an open area, the district
+   * at the point; inside a building of an open world, the building and its district.
+   */
+  where(area: string, at?: Vec2): string {
+    const a = this.g.world.areas[area];
+    if (a?.parent && this.g.spec.open) {
+      const host = this.g.world.areas[a.parent];
+      const poi = host?.open?.pois.find((p) => p.interior === area);
+      if (host && poi) return `${inPlace(poi.name)} ${inPlace(this.k.regionName(districtAt(host, poi.x, poi.y)))}`;
+    }
+    return inPlace(this.k.regionName(this.regionAt(area, at)));
   }
 
   /** Saved per-spawn object state of a non-current area. */
@@ -61,7 +83,8 @@ export class Ctx {
   /** Is this spawn still there to be used, collected, talked to or fought? */
   alive(p: Placement): boolean {
     const s = p.spawn;
-    if (p.area === this.area) {
+    const streamed = !!this.g.world.areas[p.area]?.open;
+    if (p.area === this.area && (!streamed || this.live.has(s.uid))) {
       const e = this.live.get(s.uid);
       if (!e) {
         // Dormant spawns (ambushes, waves) appear later unless already used up.
@@ -217,6 +240,10 @@ export class Ctx {
    * it does not prove jumps). `reach` is false when no way exists even through doors.
    */
   doorBetween(area: string, from: Vec2, to: Vec2): { reach: boolean; door: Placement | null; gate: GateSpec | null } {
+    // An open area's shut ways are its gated district crossings, which the planner's route
+    // guides read from the district graph; flooding a world of 65,000 tiles every refresh
+    // would be the guide's largest cost for nothing.
+    if (this.g.world.areas[area]?.open) return { reach: true, door: null, gate: null };
     const grid = this.k.doorGrid(area, this.g.side);
     const a = this.g.world.areas[area]!;
     const W = a.w;
@@ -344,4 +371,40 @@ export function doorCells(s: Spawn, side: boolean, w: number, h: number): number
 export function doorPhrase(k: Knowledge, p: Placement): string {
   const def = k.objects.get(p.spawn.ref);
   return def?.name ? definite(def.name) : "a locked door";
+}
+
+/**
+ * The open area that holds a district, and the walkable cell of that district closest to
+ * a point (the player when they are in that area, else the district's centre). Null when
+ * the region is not a district of an open area.
+ */
+export function districtSpot(g: Game, region: string, px: number, py: number): { area: string; x: number; y: number } | null {
+  for (const id in g.world.areas) {
+    const a = g.world.areas[id]!;
+    const o = a.open;
+    const di = o ? o.districts.findIndex((d) => d.regionId === region) : -1;
+    if (!o || di < 0) continue;
+    const d = o.districts[di]!;
+    const here = g.area.id === id;
+    const fx = here ? px : d.center.x;
+    const fy = here ? py : d.center.y;
+    const cell = o.districtCell;
+    const cols = Math.ceil(a.w / cell);
+    let best = -1;
+    let bd = Infinity;
+    for (let i = 0; i < o.districtMap.length; i++) {
+      if (o.districtMap[i] !== di) continue;
+      const x = (i % cols) * cell + cell / 2;
+      const y = Math.floor(i / cols) * cell + cell / 2;
+      if (a.tiles[Math.floor(y) * a.w + Math.floor(x)] === Tile.Solid) continue;
+      const dd = (x - fx) ** 2 + (y - fy) ** 2;
+      if (dd < bd) {
+        bd = dd;
+        best = i;
+      }
+    }
+    if (best < 0) return { area: id, x: d.center.x, y: d.center.y };
+    return { area: id, x: (best % cols) * cell + cell / 2, y: Math.floor(best / cols) * cell + cell / 2 };
+  }
+  return null;
 }
