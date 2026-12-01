@@ -66,7 +66,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   let state: IntakeState;
   if (isIntakeState(input.intake)) state = input.intake;
   else {
-    const i = await intake(input.prompt, host, { models, meter, clock });
+    // Intake cost is the host's to account for (the server adds it separately), so it gets its own meter.
+    const i = await intake(input.prompt, host, { clock });
     if (!i.ok) throw new PipelineError(i.refusal ?? "This idea can't be made into a game.");
     state = i.state as IntakeState;
   }

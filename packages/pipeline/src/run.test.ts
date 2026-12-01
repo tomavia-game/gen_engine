@@ -26,7 +26,11 @@ describe("runPipeline with a fake model layer", () => {
     expect(tone.options.map((o) => o.id)).toEqual(["heroic", "spooky"]);
     expect(tone.default).toBe("heroic");
     expect(() => parseSpec(output.bundle.spec)).not.toThrow();
-    expect(output.thumbUrl).toContain("titlecard.webp");
+    expect(output.thumbUrl).toContain("titlecard.jpg");
+    // The server treats every cost it receives as the running total: non-decreasing, ending at the output's.
+    const costs = h.progress.filter((p) => p.cost && p.stage !== "intake").map((p) => p.cost!.usd);
+    expect([...costs].sort((a, b) => a - b)).toEqual(costs);
+    expect(costs[costs.length - 1]).toBeCloseTo(output.cost.usd, 6);
     expect(output.bundle.assets.slots.titlecard?.url).toBe(output.thumbUrl);
     expect(output.bundle.spec.look.titleCard).toBe("gen:titlecard");
     // Empty library: hero, final boss and top enemies get custom sprites within the cap of 4 images.
@@ -82,6 +86,12 @@ describe("runPipeline with a fake model layer", () => {
     expect(models.calls).toContain("visual");
     expect(output.bundle.spec.regions.find((r) => r.id === "mill_cellars")!.lighting).toBe("night");
     expect(output.bundle.spec.regions.find((r) => r.id === "lowmarsh")!.palette).toBe("golden_hour");
+  });
+
+  it("skips the visual check cleanly when the client could not render", async () => {
+    const { debug, models } = await runWith(FIXTURES.side_emberwake!, {}, { shots: [] });
+    expect(debug.visual.skipped).toBe("no screenshots");
+    expect(models.calls).not.toContain("visual");
   });
 
   it("refuses when the intake model says so", async () => {

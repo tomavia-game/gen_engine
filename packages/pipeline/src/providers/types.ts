@@ -46,8 +46,9 @@ export interface ImageRequest {
   size: "1024x1024" | "1536x1024" | "1024x1536";
   quality: "low" | "medium" | "high";
   transparent: boolean;
-  format: "png" | "webp";
-  /** 0-100 for webp output; lower is smaller. */
+  /** jpeg for opaque images that must decode everywhere (the title card doubles as the share image). */
+  format: "png" | "webp" | "jpeg";
+  /** 0-100 for webp and jpeg output; lower is smaller. */
   compression?: number;
   timeoutMs: number;
 }

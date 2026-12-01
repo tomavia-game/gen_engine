@@ -83,7 +83,7 @@ export class OpenAIProvider {
         size: req.size,
         quality: req.quality,
         output_format: req.format,
-        ...(req.compression !== undefined && req.format === "webp" ? { output_compression: req.compression } : {}),
+        ...(req.compression !== undefined && req.format !== "png" ? { output_compression: req.compression } : {}),
         ...(req.transparent ? { background: "transparent" } : {}),
         n: 1,
       } as unknown as OpenAI.Images.ImageGenerateParamsNonStreaming;
@@ -99,7 +99,7 @@ export class OpenAIProvider {
         cacheWrite: 0,
         images: 1,
       };
-      return { result: { bytes: new Uint8Array(Buffer.from(b64, "base64")), mime: req.format === "png" ? "image/png" : "image/webp" }, usage };
+      return { result: { bytes: new Uint8Array(Buffer.from(b64, "base64")), mime: `image/${req.format}` }, usage };
     } finally {
       clearTimeout(timer);
     }

@@ -1955,7 +1955,7 @@
       },
       "titlecard": {
         "asset": "gen:titlecard",
-        "url": "assets/titlecard.webp"
+        "url": "assets/titlecard.jpg"
       }
     },
     "assets": {
@@ -2109,7 +2109,7 @@
         ],
         "desc": "Generated title card",
         "biomes": [],
-        "file": "assets/titlecard.webp",
+        "file": "assets/titlecard.jpg",
         "w": 1536,
         "h": 1024,
         "frames": {
