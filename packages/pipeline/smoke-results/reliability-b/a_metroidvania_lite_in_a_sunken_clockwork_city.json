@@ -1,0 +1,1878 @@
+{
+ "prompt": "a metroidvania-lite in a sunken clockwork city",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T12:36:14.660Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small connected world under the sea where you find new tools that open old paths.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your hero deal with the clockwork guardians in the sunken city?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Sword plus a thrown gear",
+      "hint": "A close strike and a ranged throw, so you choose how to handle each guardian."
+     },
+     {
+      "id": "close",
+      "label": "Up close only",
+      "hint": "Strike and dodge at short range, with no ranged attack."
+     },
+     {
+      "id": "ranged",
+      "label": "Keep your distance",
+      "hint": "Shoot or throw from afar and avoid the guardians' reach."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "tone",
+    "text": "Should the sunken city feel calm and mysterious, or dangerous and tense?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Quiet ruins and secrets",
+      "hint": "Fog, old machines and hidden corners to uncover."
+     },
+     {
+      "id": "intense",
+      "label": "Danger everywhere",
+      "hint": "Pounding music and fights that test you at every turn."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Wistful and hopeful",
+      "hint": "A quiet journey toward a hopeful ending."
+     }
+    ],
+    "default": "mysterious"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7593,
+   "tokensOut": 636,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "metroidvania_lite",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "metroidvania_lite",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "The Drowned Clock",
+  "view": "side",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 9,
+  "rules": 0,
+  "checklist": "6/9"
+ },
+ "timings": {
+  "brief": 40.3,
+  "brief_extras": 5.4,
+  "skeleton_fighters": 10.8,
+  "skeleton_people": 11,
+  "encounters": 11.3,
+  "skeleton_regions": 12.2,
+  "skeleton_logic": 13.4,
+  "skeleton": 13.4,
+  "tables": 4,
+  "asset_match": 4,
+  "rules": 5.3,
+  "narrative": 10.4,
+  "comprehension": 4.6,
+  "text_repair": 4.2,
+  "verify_static": 0.9,
+  "repair_skeleton": 24.8,
+  "verify_full": 53.6
+ },
+ "pipelineSeconds": 152.8,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "text template: quests[0].title: quest title as an instruction",
+   "text template: rules[5].do[0].text: shortened"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 17,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "simplify:tidewater_archive: region tidewater_archive: side_linear, 1 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "simplify:brass_plaza,tidewater_archive: region brass_plaza: side_linear, 0 optional beats dropped, soft gates opened; region tidewater_archive: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+1: world seed 1234 -> 9153",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: tocks_leg",
+    "open: 3 gates opened",
+    "layouts: region brass_plaza: size M; region drowned_foundry: side_hub -> side_linear; region clock_spire: side_vertical -> side_linear",
+    "softer: boss foundry_warden: toughness 1, attacks one tier softer, 2 phases; boss ink_keeper: toughness 1, attacks one tier softer, 2 phases; boss the_tidewarden: toughness 1, attacks one tier softer, 3 phases",
+    "bare:brass_plaza: region brass_plaza: 2 beats cut",
+    "spine: spine only: brass_plaza -> great_clock; regions cut: drowned_foundry, tidewater_archive, clock_spire; main quest talk -> defeat"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "id.ambiguous",
+    "inject.boss_phase",
+    "inject.gate_leaks",
+    "inject.gate_open",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.softlock",
+    "playtest.timeout",
+    "progress.teach_order",
+    "region.layout_beats",
+    "rule.never_fires",
+    "text.quest_giver_vague",
+    "world.count_short",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 5.1s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region brass_plaza at x 100.8, y 39.0 while working on \"restart_the_clock stage 2: Bring a Mainspri | inject.gate_leaks The flag gate (tidewater_archive_short_0) door tidewater_archive_door_o1 in tidewater_archive let the player through without tidewater_archi | inject.gate_leaks The ability gate (wall_jump) door tidewater_archive_door_o3 in tidewater_archive let the player through without wall_jump.",
+    "simplify:tidewater_archive+counts: 2.8s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region brass_plaza at x 100.8, y 39.0 while working on \"restart_the_clock stage 2: Bring a Mainspri | inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Bring a Mainspring to the Plaza Clock Altar\") did not complete: time; the",
+    "simplify:brass_plaza,tidewater_archive: 2.5s, playtests softlock, fail: world.count_short The door great_clock_door in brass_plaza needs 3 × mainspring; the built world places 3 (brass_plaza 2, clock_spire 1) and the spec gives 2  | world.count_short Quest tocks_leg stage 1 (\"Bring the Spare Spring to Tock at Tock's Stall\") needs 1 × spare_spring delivered; the built world places 1 (brass | playtest.softlock Playtest (seed 1234) made no progress at region brass_plaza at x 118.7, y 22.0 while working on \"restart_the_clock stage 2: Bring a Mainspri",
+    "seed+1: 1.6s, playtests softlock, fail: world.count_short The door great_clock_door in brass_plaza needs 3 × mainspring; the built world places 3 (brass_plaza 2, clock_spire 1) and the spec gives 2  | world.count_short Quest tocks_leg stage 1 (\"Bring the Spare Spring to Tock at Tock's Stall\") needs 1 × spare_spring delivered; the built world places 1 (brass | playtest.softlock Playtest (seed 9153) made no progress at region brass_plaza at x 66.7, y 30.0 while working on \"restart_the_clock stage 2: Bring a Mainsprin",
+    "seed+2: 2.1s, playtests softlock, fail: world.count_short The door great_clock_door in brass_plaza needs 3 × mainspring; the built world places 3 (brass_plaza 2, clock_spire 1) and the spec gives 2  | world.count_short Quest tocks_leg stage 1 (\"Bring the Spare Spring to Tock at Tock's Stall\") needs 1 × spare_spring delivered; the built world places 1 (brass | playtest.softlock Playtest (seed 24991) made no progress at region brass_plaza at x 69.7, y 29.0 while working on \"restart_the_clock stage 2: Bring a Mainspri",
+    "seed+3: 2.4s, playtests softlock, fail: world.count_short The door great_clock_door in brass_plaza needs 3 × mainspring; the built world places 3 (brass_plaza 2, clock_spire 1) and the spec gives 2  | world.count_short Quest tocks_leg stage 1 (\"Bring the Spare Spring to Tock at Tock's Stall\") needs 1 × spare_spring delivered; the built world places 1 (brass | playtest.softlock Playtest (seed 48748) made no progress at region brass_plaza at x 110.7, y 23.0 while working on \"restart_the_clock stage 2: Bring a Mainspr",
+    "trim: 2.3s, playtests softlock, fail: world.count_short The door great_clock_door in brass_plaza needs 3 × mainspring; the built world places 3 (brass_plaza 2, clock_spire 1) and the spec gives 2  | playtest.softlock Playtest (seed 48748) made no progress at region brass_plaza at x 110.7, y 23.0 while working on \"restart_the_clock stage 2: Bring a Mainspr | inject.boss_phase Started at phase 1, the fight with the_tidewarden was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnera",
+    "trim, seed 135857: 1.5s, playtests softlock, fail: world.count_short The door great_clock_door in brass_plaza needs 3 × mainspring; the built world places 3 (brass_plaza 2, clock_spire 1) and the spec gives 2  | playtest.softlock Playtest (seed 135857) made no progress at region brass_plaza at x 69.7, y 30.0 while working on \"restart_the_clock stage 2: Bring a Mainspr | inject.gate_open Holding drowned_foundry_short_1, the player still could not get through the flag gate (drowned_foundry_short_1) door drowned_foundry_door_o4",
+    "open: 1.6s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region brass_plaza at x 110.7, y 23.0 while working on \"restart_the_clock stage 2: Bring a Mainspr | inject.boss_phase Started at phase 1, the fight with the_tidewarden was not won within 120s (time; boss at 33% health, phase 3) even with the player invulnera | inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Bring a Mainspring to the Plaza Clock Altar\") did not complete: time; the",
+    "open, seed 135857: 1.2s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region brass_plaza at x 69.7, y 30.0 while working on \"restart_the_clock stage 2: Bring a Mainspr | inject.gate_open Holding drowned_foundry_short_1, the player still could not get through the flag gate (drowned_foundry_short_1) door drowned_foundry_door_o3 | inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Bring a Mainspring to the Plaza Clock Altar\") did not complete: time; the",
+    "layouts: 1.2s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region brass_plaza at x 117.7, y 30.0 while working on \"restart_the_clock stage 2: Bring a Mainspr | inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Bring a Mainspring to the Plaza Clock Altar\") did not complete: time; the",
+    "layouts, seed 135857: 1.3s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region brass_plaza at x 105.7, y 30.0 while working on \"restart_the_clock stage 2: Bring a Mainsp | inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Bring a Mainspring to the Plaza Clock Altar\") did not complete: time; the",
+    "softer: 1.1s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region brass_plaza at x 117.7, y 30.0 while working on \"restart_the_clock stage 2: Bring a Mainspr | inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Bring a Mainspring to the Plaza Clock Altar\") did not complete: time; the",
+    "softer, seed 135857: 1.1s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region brass_plaza at x 105.7, y 30.0 while working on \"restart_the_clock stage 2: Bring a Mainsp | inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Bring a Mainspring to the Plaza Clock Altar\") did not complete: time; the",
+    "bare: 22s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1350s of play, at region brass_plaza at x 136.9, y 27.0, while working on: restart_the_clock sta | inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Bring a Mainspring to the Plaza Clock Altar\") did not complete: time; the",
+    "bare, seed 135857: 2.1s, playtests softlock, fail: playtest.softlock Playtest (seed 135857) made no progress at region drowned_foundry at x 145.2, y 28.0 while working on \"restart_the_clock stage 3: Defeat the | inject.quest_stage From the situation where it begins, stage 3 of restart_the_clock (\"Defeat the Foundry Warden in Drowned Foundry\") did not complete: time; th",
+    "spine: 1.7s, playtests won/won, pass: inject.quest_stage From the situation where it begins, stage 2 of restart_the_clock (\"Defeat The Tidewarden\") did not complete: time; the player ended at regio"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: tocks_leg",
+    "3 gates opened",
+    "region brass_plaza: size M",
+    "region drowned_foundry: side_hub -> side_linear",
+    "region clock_spire: side_vertical -> side_linear",
+    "boss foundry_warden: toughness 1, attacks one tier softer, 2 phases",
+    "boss ink_keeper: toughness 1, attacks one tier softer, 2 phases",
+    "boss the_tidewarden: toughness 1, attacks one tier softer, 3 phases",
+    "region brass_plaza: 2 beats cut",
+    "spine only: brass_plaza -> great_clock; regions cut: drowned_foundry, tidewater_archive, clock_spire; main quest talk -> defeat"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "id.ambiguous regions",
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[1].nodes[4]",
+   "flag.unused objects[0].flag",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[4]",
+   "item.unobtainable items[8]",
+   "checklist.fail brief.checklist[2]",
+   "checklist.fail brief.checklist[5]",
+   "text.quest_giver_vague dialogues[0]",
+   "inject.quest_stage quests[0].stages[1]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_has_ability_wall_jump",
+    "pass": true,
+    "note": "wall_jump is available"
+   },
+   {
+    "id": "c_uses_layout_side_hub",
+    "pass": false,
+    "note": "0 side_hub regions (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_boomerang",
+    "pass": true,
+    "note": "1 boomerang weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_the_tidewarden",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": false,
+    "note": "0 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": false,
+    "note": "4/5 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first FAIL (goal ok, first step ok, place no); after_repair FAIL (goal ok, first step ok, place no); after_fallback pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 9 lines rewritten by the model, 0 left after rewrite and templates, opening rebuilt from templates",
+  "simplified to make it playable: side quests cut: tocks_leg; 3 gates opened; region brass_plaza: size M; region drowned_foundry: side_hub -> side_linear; region clock_spire: side_vertical -> side_linear; boss foundry_warden: toughness 1, attacks one tier softer, 2 phases; boss ink_keeper: toughness 1, attacks one tier softer, 2 phases; boss the_tidewarden: toughness 1, attacks one tier softer, 3 phases; region brass_plaza: 2 beats cut; spine only: brass_plaza -> great_clock; regions cut: drowned_foundry, tidewater_archive, clock_spire; main quest talk -> defeat",
+  "text: 16 names of removed things (Drowned Foundry, Foundry Clock Altar, Furnace Hall, Tidewater Archive, Archive Clock Altar, Reading Dome); 6 lines naming them rewritten",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": false,
+    "goal": true,
+    "step": true,
+    "place": false,
+    "answer": {
+     "goal": "Defeat The Tidewarden at the Great Clock and restart the Drowned Clock.",
+     "firstStep": "Talk to Wren in Brass Plaza.",
+     "where": "Brass Plaza",
+     "confusing": "Wren says to bring the Mainspring to the Plaza Clock Altar and that it is in a chest in Brass Plaza, but the quest log step 2 says to bring a Mainspring there, and Wren also says 3 Mainsprings are needed to open the Great Clock, so it is unclear whether one or three are needed first and where the other Mainsprings come from."
+    }
+   },
+   {
+    "label": "after_repair",
+    "pass": false,
+    "goal": true,
+    "step": true,
+    "place": false,
+    "answer": {
+     "goal": "Bring 3 Mainsprings to the Clock Altars, then defeat the Tidewarden at the Great Clock.",
+     "firstStep": "Talk to Wren in Brass Plaza.",
+     "where": "Brass Plaza",
+     "confusing": "Wren says to go to the Drowned Foundry, but the quest log only lists talking to Wren and bringing a Mainspring to the Plaza Clock Altar, and the screens never say where the Drowned Foundry is or how to reach it."
+    }
+   },
+   {
+    "label": "after_fallback",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Tidewarden at the Great Clock.",
+     "firstStep": "Talk to Wren at the Great Clock.",
+     "where": "Great Clock",
+     "confusing": "The quest log says step 1 is to talk to Wren in Brass Plaza, but the opening lines say to talk to Wren at the Great Clock, so the location of Wren is unclear."
+    }
+   }
+  ],
+  "rewritten": 9,
+  "fallback": true
+ },
+ "cost": {
+  "usd": 0.8261,
+  "tokensIn": 238028,
+  "tokensOut": 21195,
+  "images": 0,
+  "notes": [
+   "comprehension: pass (first look fail)",
+   "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Drowned Clock",
+   "tagline": "Swing your blade, throw your gear, and wake a drowned clock city one district at a time.",
+   "synopsis": "You are Pip, a young clock mender who comes down to the sunken city of the Drowned Clock to learn why it stopped. Swing the Mender's Blade, throw Thrown Gear, and deliver Mainsprings to Clock Altars to wake each district. Win new moves like swim and wall jump to reach the Great Clock and defeat The Tidewarden.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Mysterious and wistful: quiet fog, rusted brass, soft ticking, small hopes.",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Swing your sword and throw your gear at clockwork guardians, find a new move, then use it to open paths you saw earlier.",
+   "fantasy": "You are the last Winder, a small mechanic who wakes a drowned brass city one district at a time.",
+   "twist": "Each Mainspring you set in a district's Clock Altar wakes it: lights come on, music changes and shortcuts swing open.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "Pip earns swim from the Diving Bell to cross flooded halls.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_wall_jump",
+     "text": "Pip earns wall_jump from the Climbing Claws to climb the Clock Spire.",
+     "check": "has_ability",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_hub",
+     "text": "The sunken city is a connected world of hub regions with gated paths.",
+     "check": "uses_layout",
+     "ref": "side_hub",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_boomerang",
+     "text": "Pip fights with a sword swing and a returning Thrown Gear.",
+     "check": "uses_weapon_kind",
+     "ref": "boomerang",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_tidewarden",
+     "text": "The Tidewarden is a three-phase final boss in the Great Clock.",
+     "check": "boss_min_phases",
+     "ref": "the_tidewarden",
+     "n": 3
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Delivering Mainsprings to Clock Altars wakes each district.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Pip chooses to give the Spare Spring to Tock or keep it.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "melancholy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "small human mechanic, brass goggles, rust-orange coat, tool belt, short sword, spinning toothed gear",
+    "asset": "chr_steam_mechanic"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "menders_blade",
+   "secondary": "thrown_gear",
+   "special": "",
+   "items": [
+    {
+     "item": "oil_flask",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "menders_blade",
+    "name": "Mender's Blade",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short steel sword, brass hilt, rust-orange cloth grip, pale arc swing",
+     "asset": "wpn_steel_shortsword"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "thrown_gear",
+    "name": "Thrown Gear",
+    "kind": "boomerang",
+    "look": {
+     "tags": "spinning brass toothed gear, worn gold edge, small and round",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "cog_crawler",
+    "name": "Cog Crawler",
+    "archetype": "walker",
+    "look": {
+     "tags": "rusty wind-up beetle, brass shell, orange rust patches, tiny key on its back",
+     "asset": "enm_acorn_beetle",
+     "hue": 10
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lamp_moth",
+    "name": "Lamp Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "brass moth, glowing lamp belly, thin copper wings, small and round",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.4
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rivet_gun",
+    "name": "Rivet Gun",
+    "archetype": "turret",
+    "look": {
+     "tags": "wall-mounted iron cannon, riveted barrel, rust streaks, red warning lamp",
+     "asset": "enm_sentry_turret"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "kelp_lurker",
+    "name": "Kelp Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "clawed green-brass machine, draped in kelp, glowing yellow eyes, pincers",
+     "asset": "enm_spider_bot",
+     "hue": -30
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.5
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shield_sentry",
+    "name": "Shield Sentry",
+    "archetype": "shielded",
+    "look": {
+     "tags": "tall brass guard, heavy door-shaped shield, dull grey helmet, spear",
+     "asset": "enm_shield_bot"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "boiler_brute",
+    "name": "Boiler Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge steam giant, round iron boiler body, venting pipes, thick rusty fists",
+     "asset": "enm_armored_jailer"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 0.8
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_tidewarden",
+    "name": "The Tidewarden",
+    "title": "Heart of the Drowned Clock",
+    "look": {
+     "tags": "towering clockwork knight, clock face chest, tarnished gold armour, glowing teal gears",
+     "scale": 2,
+     "asset": "bos_jailer_king"
+    },
+    "toughness": 1,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       }
+      ],
+      "bark": "My cleave swings wide. Dash away when I wind up."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "cog_crawler"
+       }
+      ],
+      "bark": "The floor will spike where it glows. Step off the glow fast."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 1,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "electric",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My beam sweeps across the room. Jump over it, then strike me."
+     }
+    ],
+    "intro": "I am the Tidewarden. I guard the Clock Heart. Dash through my swings and jump my shockwaves.",
+    "defeat": "The Tidewarden stops. The Great Clock ticks again and the city lights up.",
+    "drops": [
+     {
+      "item": "brass_cog",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "mentor",
+    "look": {
+     "tags": "old woman lamp keeper, patched grey coat, brass lantern on a pole, white hair in a bun, rust and brass",
+     "asset": "npc_librarian"
+    },
+    "bible": {
+     "personality": "Calm, kind and tired. She hides one big secret: she built the Tidewarden and feels guilty about it.",
+     "voice": "Short, gentle sentences. Gives the task first, then one soft remark. Calls the player 'little Winder'.",
+     "wants": "Wake the Great Clock with 3 Mainsprings and fix what she built long ago."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "brass_plaza",
+    "at": "great_clock"
+   },
+   {
+    "id": "tock",
+    "name": "Tock",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small round repair bot, brass body, one bent leg, big round eye lens, rusty oil can arm",
+     "asset": "npc_mechanic"
+    },
+    "bible": {
+     "personality": "Cheerful and chatty, proud of its stall. Hopes someone will fix its broken leg.",
+     "voice": "Quick, bouncy lines that say the price and the effect. Calls the player 'customer'. Ends with a small whirr joke.",
+     "wants": "A Spare Spring to fix its broken leg."
+    },
+    "dialogue": "tock_talk",
+    "shop": [
+     {
+      "item": "oil_flask",
+      "price": 8
+     },
+     {
+      "item": "heart_gear",
+      "price": 25
+     }
+    ],
+    "region": "brass_plaza",
+    "at": "tocks_stall"
+   }
+  ],
+  "items": [
+   {
+    "id": "mainspring",
+    "name": "Mainspring",
+    "kind": "quest",
+    "look": {
+     "tags": "large coiled brass spring, golden glow, ring of tiny teeth",
+     "asset": "itm_ancient_gear"
+    },
+    "desc": "Deliver to a Clock Altar to wake that district. Bring 3 to open the Great Clock. Found in chests.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_cog",
+    "name": "Brass Cog",
+    "kind": "currency",
+    "look": {
+     "tags": "small round brass cog, worn teeth, bright edge",
+     "asset": "itm_gear_token"
+    },
+    "desc": "Currency. Spend it at Tock's Stall in Brass Plaza.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "diving_bell",
+    "name": "Diving Bell",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass bell helmet, round glass window, blue bubbles",
+     "asset": "itm_diving_mask"
+    },
+    "desc": "",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "climbing_claws",
+    "name": "Climbing Claws",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of steel hook gloves, rust-orange straps, sharp tips",
+     "asset": "itm_climbing_gloves"
+    },
+    "desc": "",
+    "ref": "wall_jump",
+    "n": 0
+   },
+   {
+    "id": "piston_boots",
+    "name": "Piston Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "heavy brass boots, steel pistons on the heels, steam puffs",
+     "asset": "itm_iron_boots"
+    },
+    "desc": "Lets you ground pound to break weak brass floors and reach Heart Gears.",
+    "ref": "ground_pound",
+    "n": 0
+   },
+   {
+    "id": "oil_flask",
+    "name": "Oil Flask",
+    "kind": "consumable",
+    "look": {
+     "tags": "small glass flask, amber oil, cork stopper, brass cap",
+     "asset": "itm_antidote"
+    },
+    "desc": "Heals you once. Buy it from Tock at Tock's Stall.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "heart_gear",
+    "name": "Heart Gear",
+    "kind": "upgrade",
+    "look": {
+     "tags": "red-tinted brass gear shaped like a heart, soft glow",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Raises your max health.",
+    "ref": "heart_gear_up",
+    "n": 0
+   },
+   {
+    "id": "spare_spring",
+    "name": "Spare Spring",
+    "kind": "quest",
+    "look": {
+     "tags": "small silver coil spring, bright and clean, tied with red thread",
+     "asset": "itm_spring_shoes"
+    },
+    "desc": "Give to Tock in Brass Plaza for a lift to the Great Clock, or keep it for a Heart Gear.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "oil_drop",
+    "name": "Oil Drop",
+    "kind": "heal",
+    "look": {
+     "tags": "single amber oil droplet, glossy, small glow",
+     "asset": "itm_bandage_roll"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 15
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heart_gear_up",
+    "name": "Heart Gear",
+    "desc": "Raises your max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 4
+   },
+   {
+    "id": "sharp_edge",
+    "name": "Sharp Edge",
+    "desc": "Your attacks hit harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_dash",
+    "name": "Quick Dash",
+    "desc": "You can dash again sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "brass_plating",
+    "name": "Brass Plating",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "plaza_altar",
+    "type": "altar",
+    "name": "Plaza Clock Altar",
+    "look": {
+     "tags": "round brass altar with a gear socket, glowing green dial, rust streaks",
+     "asset": "obj_altar_tech"
+    },
+    "region": "brass_plaza",
+    "at": "plaza_clock_altar",
+    "item": "",
+    "flag": "plaza_awake",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "plaza_spring_chest",
+    "type": "chest",
+    "name": "Plaza Mainspring Chest",
+    "look": {
+     "tags": "small brass chest with a coiled spring badge, green patina",
+     "asset": "obj_chest_tech"
+    },
+    "region": "brass_plaza",
+    "at": "great_clock",
+    "item": "mainspring",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "plaza_sign",
+    "type": "sign",
+    "name": "Plaza Sign",
+    "look": {
+     "tags": "rusty iron signpost with painted arrows, flaking orange paint",
+     "asset": "prop_city_street_sign"
+    },
+    "region": "brass_plaza",
+    "at": "tocks_stall",
+    "item": "",
+    "flag": "",
+    "text": "Flooded doors need the Diving Bell.",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "brass_plaza",
+    "name": "Brass Plaza",
+    "biome": "city",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "shop",
+      "ref": "tock"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "plaza_clock_altar"
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_clock"
+     },
+     {
+      "beat": "treasure",
+      "ref": "mainspring"
+     },
+     {
+      "beat": "treasure",
+      "ref": "spare_spring"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cog_crawler",
+      "weight": 4
+     },
+     {
+      "enemy": "lamp_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "great_clock",
+      "name": "Great Clock",
+      "tags": "huge stopped brass clock face, rusted hands, towering over the plaza, green verdigris"
+     },
+     {
+      "id": "tocks_stall",
+      "name": "Tock's Stall",
+      "tags": "small wooden market stall, brass lamps, tool racks, patched awning"
+     },
+     {
+      "id": "plaza_clock_altar",
+      "name": "Plaza Clock Altar",
+      "tags": "round brass altar with gear-shaped socket, dull rust, small dial"
+     }
+    ],
+    "connections": [
+     {
+      "to": "great_clock"
+     }
+    ],
+    "intro": "Brass Plaza: Wren waits here. Cog Crawlers and Lamp Moths roam the streets."
+   },
+   {
+    "id": "great_clock",
+    "name": "Great Clock",
+    "biome": "temple",
+    "layout": "side_arena",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "crystal_glow",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "clock_heart"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_tidewarden"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "shield_sentry",
+      "weight": 2
+     },
+     {
+      "enemy": "boiler_brute",
+      "weight": 2
+     },
+     {
+      "enemy": "lamp_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "the_tidewarden",
+    "landmarks": [
+     {
+      "id": "clock_heart",
+      "name": "Clock Heart",
+      "tags": "giant glowing brass gear core, turning wheels, golden light, steam"
+     }
+    ],
+    "connections": [
+     {
+      "to": "brass_plaza"
+     }
+    ],
+    "intro": "Great Clock: The Tidewarden waits at the Clock Heart."
+   }
+  ],
+  "start": "brass_plaza",
+  "quests": [
+   {
+    "id": "restart_the_clock",
+    "title": "Defeat The Tidewarden",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Wren",
+      "objective": {
+       "type": "talk",
+       "ref": "wren",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat The Tidewarden",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_tidewarden",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Clock ticks. The city lights up."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "wren_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "wren_first",
+      "who": "wren",
+      "text": "Defeat the Tidewarden at the Great Clock. Find a Mainspring in a chest in Brass Plaza. Bring it to the Plaza Clock Altar.",
+      "emote": "neutral",
+      "next": "wren_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_two",
+      "who": "wren",
+      "text": "Each Clock Altar needs 1 Mainspring. Collect 3 in all to open the Great Clock. I hope the city wakes again.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_repeat",
+      "who": "wren",
+      "text": "Open the chest in Brass Plaza. Put the Mainspring in the Plaza Clock Altar.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "wren_done",
+      "who": "wren",
+      "text": "Bring all 3 Mainsprings to the Great Clock, little Winder. Then reach the Clock Heart. Be careful in there.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "tock_talk",
+    "starts": [
+     {
+      "node": "tock_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tock_first",
+      "who": "tock",
+      "text": "Welcome, customer! I sell Oil Flasks, which heal you once, and Heart Gears, which raise your max health. Pay in Brass Cogs. Whirr, I am a bargain!",
+      "emote": "happy",
+      "next": "tock_ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tock_ask",
+      "who": "tock",
+      "text": "Also, my leg is broken. A Spare Spring would fix it. What will you do with yours?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give Tock the Spare Spring (opens the lift to the Great Clock)",
+        "next": "tock_give",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Keep the Spare Spring (you can use it for health)",
+        "next": "tock_keep",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Just shop for now",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "tock_give",
+      "who": "tock",
+      "text": "Thank you, customer! The lift to the Great Clock is open. Whirr, I am walking tall now!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tock_keep",
+      "who": "tock",
+      "text": "Fine, customer. Keep it safe. Whirr, my leg can wait.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tock_repeat",
+      "who": "tock",
+      "text": "Oil Flasks heal you once. Heart Gears raise your max health. Pay in Brass Cogs. A Spare Spring fixes my leg. Whirr!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "brass_cog",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "restart_the_clock",
+   "n": 0,
+   "text": "You defeated The Tidewarden and restarted the Great Clock. The Drowned Clock is awake again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Tidewarden knocked you down. Watch for its slam and jump over the spikes, then try again."
+  },
+  "text": {
+   "goal": "Defeat the Tidewarden at the Great Clock.",
+   "intro": [
+    "Your goal: defeat the Tidewarden at the Great Clock.",
+    "First, talk to Wren at the Great Clock.",
+    "The Great Clock has stopped. Wake each district with a Mainspring, then defeat the Tidewarden at the Great Clock."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 71,
+  "generated": 0
+ },
+ "seconds": 156.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.8,
+   "stop": "end_turn",
+   "tokensIn": 7593,
+   "tokensOut": 636,
+   "cachedIn": 0,
+   "cacheWrite": 7558,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.3,
+   "stop": "end_turn",
+   "tokensIn": 19081,
+   "tokensOut": 3924,
+   "cachedIn": 0,
+   "cacheWrite": 18632,
+   "images": 0,
+   "usd": 0.1734
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 18981,
+   "tokensOut": 512,
+   "cachedIn": 0,
+   "cacheWrite": 15893,
+   "images": 0,
+   "usd": 0.1021
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "end_turn",
+   "tokensIn": 23194,
+   "tokensOut": 1608,
+   "cachedIn": 0,
+   "cacheWrite": 19228,
+   "images": 0,
+   "usd": 0.0721
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 22134,
+   "tokensOut": 1513,
+   "cachedIn": 0,
+   "cacheWrite": 18158,
+   "images": 0,
+   "usd": 0.0685
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 11874,
+   "tokensOut": 1917,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0471
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.2,
+   "stop": "end_turn",
+   "tokensIn": 22460,
+   "tokensOut": 2199,
+   "cachedIn": 0,
+   "cacheWrite": 18457,
+   "images": 0,
+   "usd": 0.0761
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.4,
+   "stop": "end_turn",
+   "tokensIn": 23680,
+   "tokensOut": 2178,
+   "cachedIn": 0,
+   "cacheWrite": 19691,
+   "images": 0,
+   "usd": 0.079
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 14646,
+   "tokensOut": 932,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0021
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 12386,
+   "tokensOut": 1230,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 20587,
+   "tokensOut": 804,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0564
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.4,
+   "stop": "end_turn",
+   "tokensIn": 15546,
+   "tokensOut": 1716,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0529
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.7,
+   "stop": "end_turn",
+   "tokensIn": 853,
+   "tokensOut": 197,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 9999,
+   "tokensOut": 546,
+   "cachedIn": 0,
+   "cacheWrite": 7955,
+   "images": 0,
+   "usd": 0.0294
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2,
+   "stop": "end_turn",
+   "tokensIn": 911,
+   "tokensOut": 167,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 0.9,
+   "stop": "end_turn",
+   "tokensIn": 870,
+   "tokensOut": 128,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 24.8,
+   "stop": "end_turn",
+   "tokensIn": 20826,
+   "tokensOut": 1624,
+   "cachedIn": 0,
+   "cacheWrite": 13544,
+   "images": 0,
+   "usd": 0.0647
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 6,
+   "tokensIn": 37259,
+   "tokensOut": 3290,
+   "cachedIn": 606,
+   "cacheWrite": 15632,
+   "usd": 0.0058,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 38062,
+   "tokensOut": 4436,
+   "cachedIn": 0,
+   "cacheWrite": 34525,
+   "usd": 0.2755,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 170300,
+   "tokensOut": 14105,
+   "cachedIn": 0,
+   "cacheWrite": 129008,
+   "usd": 0.5462,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass (first look fail)",
+  "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 0.8274,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3782,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 3783,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 44101,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 44102,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 49454,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 57464,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 57464,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 57464,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 67906,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 67906,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 76705,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 77287,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 2 problems (round 1)"
+  },
+  {
+   "t": 102491,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 107892,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 110680,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 113193,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 114825,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 116955,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 119325,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 123117,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 125972,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 128578,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 130745,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 154830,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 156521,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 156556,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 156556,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 156557,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
