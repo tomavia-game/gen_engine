@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { OPEN_FIXTURES, REGIONAL_FIXTURES } from "@gen/spec/fixtures";
 import { ECONOMY, parseSpec, type Block, type GameSpec } from "@gen/spec";
 import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
@@ -52,7 +52,7 @@ describe("open-world round trip", () => {
   }
 
   it("keeps every regional game exactly as before (no open block, 2D)", () => {
-    for (const spec of Object.values(FIXTURES)) {
+    for (const spec of Object.values(REGIONAL_FIXTURES)) {
       const d = decompile(spec);
       expect(d.open).toBeUndefined();
       const out = compile({ seed: spec.meta.seed, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables }).spec;

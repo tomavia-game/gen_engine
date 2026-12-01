@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BEATS, LAYOUTS, available, parseSpec, type GameSpec } from "@gen/spec";
-import { FIXTURES } from "@gen/spec/fixtures";
+import { FIXTURES, REGIONAL_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkWorld, listSlots } from "./index";
 import { sideReach } from "./check/side";
 import { jumper } from "./physics";
@@ -30,6 +30,9 @@ describe("fixtures", () => {
       }
     });
 
+    // Regional games build one area per region; open worlds build one open area for all districts plus
+    // interiors (their shape is checked in src/open/open.test.ts).
+    if (!(name in REGIONAL_FIXTURES)) continue;
     it(`${name}: one area per region with anchors and exits wired`, () => {
       const world = buildWorld(spec);
       expect(Object.keys(world.areas).sort()).toEqual(spec.regions.map((r) => r.id).sort());
@@ -52,7 +55,8 @@ describe("fixtures", () => {
 });
 
 describe("beats produce something recognisable", () => {
-  for (const [name, spec] of Object.entries(FIXTURES)) {
+  // Regional games: one area per region (open worlds place landmarks as sites; src/open/open.test.ts).
+  for (const [name, spec] of Object.entries(REGIONAL_FIXTURES)) {
     it(name, () => {
       const world = buildWorld(spec);
       for (const r of spec.regions) {
