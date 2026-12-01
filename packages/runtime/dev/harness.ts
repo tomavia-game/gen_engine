@@ -11,9 +11,10 @@
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Area, BuiltWorld, GameSpec, ResolvedAssets } from "@gen/spec";
 import { Renderer2D } from "../src/render2d/Renderer2D";
+import * as decorModule from "../src/render2d/decor";
 import { worldFor } from "./worlds";
 import { resolveBuildWorld, resolveCreateSim } from "../src/player/deps";
-import { scriptedInput } from "../src/player/shots";
+import { inFight, scriptedInput } from "../src/player/shots";
 import type { SimEvent, SimState } from "@gen/spec";
 
 /** What the harness steps: the scripted stand-in or the real sim with scripted input. */
@@ -91,13 +92,19 @@ async function main(): Promise<void> {
     const createSim = resolveCreateSim();
     if (!createSim) throw new Error("createSim is not available");
     const s = createSim({ spec, world, seed: Number(q.get("seed") ?? "1"), autostart: true });
-    if (q.get("area") && s.state.areaId !== area.id) s.inject({ area: area.id, anchor: Object.keys(area.anchors)[0] });
+    if (q.get("area") && s.state.areaId !== area.id) s.inject({ area: area.id, anchor: q.get("anchor") ?? Object.keys(area.anchors)[0] });
+    else if (q.get("anchor")) s.inject({ anchor: q.get("anchor")! });
+    if (q.get("god")) s.inject({ godMode: true });
+    const pos = q.get("pos")?.split(",").map(Number);
+    if (pos) s.inject({ pos: { x: pos[0]!, y: pos[1]! } });
     let tick = 0;
     const side = area.view === "side";
     sim = { get state() { return s.state; }, step: () => s.step(scriptedInput(tick++, s.state, side)), drainEvents: () => s.drainEvents() };
   } else sim = new ScriptedSim(area);
   const t = Number(q.get("t") ?? "3");
   for (let i = Math.round(Math.max(0, t - 1.5) * 60); i > 0; i--) sim.step();
+  // until=fight: keep playing (up to 60 s more) until a fight is on screen.
+  if (q.get("until") === "fight") for (let i = 0; i < 3600 && !inFight(sim.state); i++) sim.step();
   sim.drainEvents();
   const resize = () => r.resize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio || 1);
   resize();
@@ -123,6 +130,7 @@ async function main(): Promise<void> {
     times.sort((a, b) => a - b);
     window.__perf = { avg: times.reduce((s, x) => s + x, 0) / n, p50: times[n >> 1]!, p95: times[Math.floor(n * 0.95)]!, max: times[n - 1]!, particles: r.stats.particles };
   }
+  (window as unknown as { __decor: unknown }).__decor = decorModule.lastPlanStats;
   window.__ready = true;
   if (q.get("freeze") === "1") return;
   let last = performance.now();

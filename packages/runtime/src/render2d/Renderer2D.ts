@@ -285,6 +285,7 @@ export class Renderer2D implements Renderer {
   }
 
   private configurePost(ctx: SceneCtx): void {
+    this.lights.setSilhouette(this.treatment === "silhouette");
     if (!this.post || this.debugOff.has("post")) {
       this.scene.filters = [];
       return;
@@ -436,7 +437,7 @@ export class Renderer2D implements Renderer {
     for (const l of this.fx.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 1 - l.life / l.max, 0, 1);
     this.lights.end(this.cam, this.cssW, this.cssH);
     this.skyDim.tint = mix(this.lights.ambient, 0xffffff, 0.45);
-    this.skyDim.visible = this.lights.active;
+    this.skyDim.visible = this.lights.active && !this.lights.silhouette;
     this.lightApply.enabled = this.lights.active && !this.debugOff.has("lights");
 
     this.particles.update(animDt);

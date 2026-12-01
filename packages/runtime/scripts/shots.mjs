@@ -73,7 +73,7 @@ export async function shoot(list = SHOTS) {
     const err = await page.evaluate(() => window.__error);
     const file = join(out, `${name}.png`);
     await page.screenshot({ path: file });
-    const perf = await page.evaluate(() => window.__perf);
+    const perf = await page.evaluate(() => window.__perf || window.__decor);
     console.log(`${file} ${Date.now() - t0}ms${err ? " ERROR " + err.split("\n")[0] : ""}${perf ? " perf " + JSON.stringify(perf) : ""}`);
     for (const l of logs.slice(0, 6)) console.log("   ", l);
   }
