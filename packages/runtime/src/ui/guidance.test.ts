@@ -265,8 +265,9 @@ describe("objectives", () => {
   });
 
   it("uses the written goal, else the synopsis", () => {
-    expect(goalText(side)).toBe(side.meta.synopsis);
+    expect(goalText({ ...side, text: { ...side.text, goal: "" } })).toBe(side.meta.synopsis);
     expect(goalText({ ...side, text: { ...side.text, goal: "Relight the beacon." } })).toBe("Relight the beacon.");
+    expect(goalText(side)).toBe(side.text.goal);
   });
 });
 

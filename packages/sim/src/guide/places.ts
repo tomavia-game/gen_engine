@@ -4,12 +4,12 @@
  * words for where something is ("in the Mill Cellars", "Take the north exit
  * from the Marsh Road").
  */
-import { Tile, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
+import { Tile, placeInSentence, type Exit, type ObjectiveTarget, type Spawn, type Vec2 } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { gateOpen, type GateSpec } from "../logic/gates";
 import type { Knowledge, Placement } from "./knowledge";
-import { compass, definite, fromPlace, inPlace, proper } from "./words";
+import { compass, definite, fromPlace, inPlace } from "./words";
 
 /** Everything one recompute needs, gathered once. */
 export class Ctx {
@@ -168,9 +168,9 @@ export class Ctx {
       const v = ny < -0.4 ? "top" : ny > 0.4 ? "bottom" : "";
       // A side view has no compass on screen: say left and right, which the player can see.
       const h = nx < -0.4 ? "left" : nx > 0.4 ? "right" : "";
-      if (v && h) return `Take the exit at the ${v} ${h} of ${proper(from)}.`;
-      if (v) return `Take the exit at the ${v} of ${proper(from)}.`;
-      return `Take the exit at the ${h || (nx < 0 ? "left" : "right")} end of ${proper(from)}.`;
+      if (v && h) return `Take the exit at the ${v} ${h} of ${placeInSentence(from)}.`;
+      if (v) return `Take the exit at the ${v} of ${placeInSentence(from)}.`;
+      return `Take the exit at the ${h || (nx < 0 ? "left" : "right")} end of ${placeInSentence(from)}.`;
     }
     // Snap to the four main directions unless the exit really sits in a corner.
     let dx = nx;
@@ -182,7 +182,7 @@ export class Ctx {
 
   /** The target an exit makes in the current area. */
   exitTarget(ex: Exit, towardRegion: string): ObjectiveTarget {
-    return { area: this.area, x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2, label: `the way to ${proper(this.k.regionName(towardRegion))}` };
+    return { area: this.area, x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2, label: `the way to ${placeInSentence(this.k.regionName(towardRegion))}` };
   }
 
   /** The point where the player arrives in an area through an exit, or a fallback. */
