@@ -6,17 +6,15 @@
  * the brief's names, which roughly halves the stage's latency. compile()
  * reconciles any reference that still differs (aliases and nearest match).
  */
-import { selectCards, genreRecipe } from "../adapters/design";
 import { BRIEF_EXTRA_KEYS, SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
-import { briefExtrasUser, briefSystem, briefUser, cardsText, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
+import { briefExtrasUser, briefSystem, briefUser, designKnowledge, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
 import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
-  const cards = selectCards({ view: run.axes.view, genres, tags: run.axes.tags }, 6);
-  return cardsText(cards, genreRecipe(run.axes.genre), run.axes.genre);
+  return designKnowledge(run.axes.view, genres, run.axes.tags, 6);
 }
 
 /** The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras. */

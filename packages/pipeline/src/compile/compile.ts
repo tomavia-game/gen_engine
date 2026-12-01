@@ -166,7 +166,8 @@ export function compile(a: Authoring): CompileResult {
   let primary = t.weapon.resolve(rp.primary);
   if (!primary && combatOn) {
     if (!weapons.length) {
-      const kind = a.axes.combat === "ranged" || a.axes.combat === "bullet_heavy" || a.axes.genre === "twin_stick_shooter" || a.axes.genre === "survivor" ? (a.axes.genre === "survivor" ? "auto_shot" : "ranged_shot") : "melee_swing";
+      // The combat answer's implied weapons (design onboarding) pick the default kind.
+      const kind = vocab(WEAPON_KINDS, (a.axes.implies?.weapons ?? []).find((w) => w !== "none"), "melee_swing");
       const id = t.weapon.add("trusty_weapon", "Trusty Weapon");
       weapons.push({ id, name: kind === "melee_swing" ? "Trusty Blade" : "Trusty Shot", kind, look: { tags: kind === "melee_swing" ? "short sword" : "glowing bolt" }, damage: 3, speed: 3, range: 3, knockback: 2, element: "none", count: kind === "melee_swing" ? 2 : 1, spread: 0, pierce: 0, bounce: 0, homing: false, arc: false });
       fix("no weapons authored for a combat game; added a default weapon");
@@ -463,7 +464,7 @@ export function compile(a: Authoring): CompileResult {
     for (const e of enemies.slice(0, 3)) if (e.drops.length < 3) e.drops.push({ item: currency, chance: 0.5 });
     fix(`currency ${currency} had no source; common enemies now drop it`);
   }
-  let xp = bool(rprog.xp) || a.axes.progression === "upgrades_xp" || a.axes.genre === "survivor";
+  let xp = bool(rprog.xp) || !!a.axes.implies?.xp;
   let draft = uniq(arr(rprog.draft).map((x) => t.upgrade.resolve(x)).filter(Boolean));
   if (xp && !draft.length) draft = upgrades.map((u) => u.id);
   if (xp && draft.length < 3) {
@@ -564,7 +565,7 @@ export function compile(a: Authoring): CompileResult {
   // Waves beats need wave settings.
   for (const r of regions) {
     if (r.beats.some((b) => b.beat === "waves") && !r.waves) {
-      r.waves = { count: a.axes.length === "long" ? 10 : a.axes.length === "medium" ? 7 : 5, seconds: 30 };
+      r.waves = { count: a.axes.length === "long" ? 10 : a.axes.length === "standard" ? 7 : 5, seconds: 30 };
     }
     if (r.waves && !r.beats.some((b) => b.beat === "waves")) {
       const at = r.beats.findIndex((b) => b.beat === "boss" || b.beat === "exit");
@@ -611,7 +612,7 @@ export function compile(a: Authoring): CompileResult {
   }
   if (winKind === "survive") {
     winRef = "";
-    winN = clamp(num(rwin.n, 0) || (a.axes.length === "long" ? 600 : a.axes.length === "medium" ? 420 : 300), 30, 3600);
+    winN = clamp(num(rwin.n, 0) || (a.axes.length === "long" ? 600 : a.axes.length === "standard" ? 420 : 300), 30, 3600);
   }
   const mainQuest = winKind === "quest" ? quests.find((q) => q.id === winRef) : undefined;
   if (mainQuest) {
@@ -720,7 +721,7 @@ export function compile(a: Authoring): CompileResult {
       view,
       render: "2d",
       tone: clip(brief.tone || a.axes.tone, 80),
-      minutes: clamp(num(brief.minutes, 0) || (a.axes.length === "long" ? 25 : a.axes.length === "medium" ? 15 : 8), 2, 60),
+      minutes: clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60),
       difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"],
     },
     brief: {
@@ -1019,7 +1020,7 @@ function normCheck(c: Rec, ctx: Ctx, bosses: Boss[]): Omit<ChecklistItem, "id"> 
 }
 
 function normLook(x: Rec, axes: Axes): Look {
-  const d = defaultLook(axes.tone, axes.genre);
+  const d = defaultLook(`${axes.tone} ${axes.mood}`, axes.genre, axes.implies);
   const m = o(x.music);
   return {
     treatment: vocab(TREATMENTS, x.treatment, d.treatment),

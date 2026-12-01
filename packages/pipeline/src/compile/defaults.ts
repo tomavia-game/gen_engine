@@ -1,6 +1,6 @@
 /** Code defaults used when a section is missing or a value is unusable. */
 import type { BossAttack, Look } from "@gen/spec";
-import { PALETTE_IDS } from "@gen/design";
+import { PALETTE_IDS, recipeFor, type Implies } from "@gen/design";
 import { hash } from "../util/text";
 
 const BIOME_PALETTE: Record<string, string> = {
@@ -22,7 +22,26 @@ export function paletteFor(biome: string, lighting: string): string {
   return PALETTE_IDS.includes(p) ? p : PALETTE_IDS[0]!;
 }
 
-export function defaultLook(tone: string, genre: string): Look {
+/**
+ * Look defaults when the tables stage gave none: the genre recipe's music and
+ * health display, the mood answer's treatment, UI theme and sound kit
+ * (design onboarding implications), and a keyword heuristic for the rest.
+ */
+export function defaultLook(tone: string, genre: string, implies?: Implies): Look {
+  const d = heuristicLook(tone, genre);
+  const r = recipeFor(genre);
+  if (r) {
+    d.health = r.health;
+    d.music = { ...r.music };
+  }
+  if (implies?.treatment?.[0]) d.treatment = implies.treatment[0];
+  if (implies?.uiTheme?.[0]) d.uiTheme = implies.uiTheme[0];
+  if (implies?.sfxKit?.[0]) d.sfxKit = implies.sfxKit[0];
+  if (implies?.music?.[0]) d.music.title = implies.music[0];
+  return d;
+}
+
+function heuristicLook(tone: string, genre: string): Look {
   const t = `${tone} ${genre}`.toLowerCase();
   const spooky = /horror|eerie|spooky|haunt|dark|grim|creep/.test(t);
   const cozy = /cozy|cosy|gentle|warm|wholesome|calm|relax/.test(t);

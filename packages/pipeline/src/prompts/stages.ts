@@ -4,7 +4,7 @@
  * recipe; `user` carries everything specific to this game.
  */
 import type { View } from "@gen/spec";
-import type { PatternCard } from "../adapters/design";
+import { ONBOARDING_AXES, QUESTION_GUIDANCE, axisById, cardsForPrompt, recipeFor, recipeForPrompt, selectPatternCards, type AxisId } from "@gen/design";
 import type { Axes } from "../authoring/axes";
 import { vocabText } from "./vocab";
 
@@ -17,23 +17,48 @@ Studio rules:
 - Write player-facing text that is short, concrete and characterful. No markup, no emoji.
 - Every id you write is lower_snake_case and every reference uses an id that exists.`;
 
-export function cardsText(cards: PatternCard[], recipe: string, genre: string): string {
-  const lines = [`# Design knowledge for this game`, `## Genre recipe (${genre})`, recipe, `## Pattern cards`];
-  for (const c of cards) lines.push(`### ${c.title}\nPrinciple: ${c.principle}\nApply: ${c.apply}\nAvoid: ${c.avoid}`);
+/** Genre recipe and pattern cards through @gen/design's prompt helpers, which keep reference-game names out. */
+export function designKnowledge(view: View, genres: string[], tags: string[], n = 6): string {
+  const lines = ["# Design knowledge for this game"];
+  for (const g of genres) {
+    const r = recipeFor(g);
+    if (r) lines.push(`## Genre recipe`, recipeForPrompt(r, view));
+  }
+  const cards = selectPatternCards({ view, genres, tags }, n);
+  if (cards.length) lines.push("## Pattern cards", cardsForPrompt(cards));
   return lines.join("\n");
 }
 
+const optionLabel = (axis: AxisId, id: string) => axisById(axis).options.find((o) => o.id === id)?.label ?? id;
+
 export function axesText(axes: Axes): string {
+  const imp = axes.implies ?? {};
+  const suggests = [
+    imp.weapons?.length ? `weapon kinds ${imp.weapons.join("/")}` : "",
+    imp.aim ? `aim ${imp.aim}` : "",
+    imp.minutes ? `${imp.minutes[0]}-${imp.minutes[1]} minutes` : "",
+    imp.death ? `death ${imp.death}` : "",
+    imp.xp ? "xp with upgrade drafts" : "",
+    imp.shop ? "a shop" : "",
+    imp.palettes?.length ? `palettes such as ${imp.palettes.join(", ")}` : "",
+  ].filter(Boolean);
   return [
     `View: ${axes.view}`,
     `Genre: ${axes.genre}${axes.secondaryGenre ? ` with ${axes.secondaryGenre}` : ""}`,
-    `Combat: ${axes.combat}; structure: ${axes.structure}; progression: ${axes.progression}; narrative weight: ${axes.narrative}`,
-    `Tone: ${axes.tone}; length: ${axes.length}; difficulty: ${axes.difficulty}`,
+    `Combat: ${optionLabel("combat", axes.combat)}; world: ${optionLabel("structure", axes.structure)}; growth: ${optionLabel("progression", axes.progression)}; story: ${optionLabel("narrative", axes.narrative)}`,
+    `Feel: ${optionLabel("tone", axes.mood)}${axes.tone ? ` (${axes.tone})` : ""}; length: ${optionLabel("length", axes.length)}; difficulty: ${axes.difficulty}`,
+    suggests.length ? `These choices suggest: ${suggests.join("; ")}.` : "",
     axes.references.length ? `References (feel and mechanics only, never names or content): ${axes.references.map((r) => r.feel).join(" | ")}` : "",
   ].filter(Boolean).join("\n");
 }
 
 /* ------------------------------------------------------------------ intake */
+
+const AXES_TEXT = ONBOARDING_AXES.map((a) =>
+  [`## ${a.id}: "${a.question}" (impact ${a.impact})`, a.why, ...a.options.map((o) => `- ${o.id}: ${o.label}. ${o.desc}`)].join("\n"),
+).join("\n\n");
+
+const GUIDANCE_TEXT = QUESTION_GUIDANCE.map((g) => `- ${g.when} Ask: ${g.ask.join(", ")}. Already settled: ${g.skip.join(", ") || "nothing"}. ${g.note}`).join("\n");
 
 export const INTAKE_SYSTEM = `${HOUSE}
 
@@ -41,19 +66,14 @@ export const INTAKE_SYSTEM = `${HOUSE}
 Read the player's request and decide:
 1. Safety. Refuse only for sexual content, hateful or harassing content, content targeting real people, gore as the point, or promotion of self-harm or crime. Fantasy violence, monsters, horror and dark themes are fine. A refusal is one kind sentence that suggests a different direction.
 2. References. If the request names or evokes an existing game or work, list it and describe what to borrow in generic mechanical terms (e.g. "tight jump with wall slides and dash", "dense interconnected map with ability gates"). The game will never use its names or content.
-3. The design axes that best fit the request. Pick view "side" for platformers, climbing and side-scrolling action; "top" for adventure, dungeons, arenas, twin-stick, towns, survival.
-4. Two or three onboarding questions that would materially change the resulting game, tailored to this exact idea, each with 2-4 short options and a sensible default. Good questions trade off real design directions (calm vs. dangerous, story-rich vs. pure action, one long journey vs. a tight boss rush, which twist to emphasise). Avoid generic questions ("what colour?", "what is your name?"). Where an option corresponds to an axis, set axis and value so the choice applies automatically. The default option must agree with the axes you chose (it is what the request most likely means); the other options offer real alternatives.
+3. The design axes below. For each axis, "known" is the option the request clearly settles, or "" when it does not; "guess" is your best reading for every axis (it becomes the preselected answer). Guesses must agree with each other and with the genre's nature.
+4. Tailored questions for the axes that are unknown and would change this game most (usually two or three; the guidance below says which). Word each question and its options in this idea's own terms ("Should the cat's night be calm or full of storms?"), mapping every option to one of that axis's option ids. Offer 2-4 options including your guess.
 
-Allowed axis values:
-- view: side, top
-- combat: none, light, melee, ranged, mixed, bullet_heavy
-- structure: linear, hub, open, arena, rooms, run_based
-- progression: none, abilities, gear, upgrades_xp, story
-- narrative: minimal, light, rich
-- length: short (about 8 min), medium (about 15 min), long (about 25 min)
-- difficulty: relaxed, standard, tough
-- genre: one of the schema's genre values
-- tone: free text`;
+# Onboarding axes and their options
+${AXES_TEXT}
+
+# Which questions matter for which prompts
+${GUIDANCE_TEXT}`;
 
 export function intakeUser(prompt: string): string {
   return `Player's request:\n"""${prompt.slice(0, 1200)}"""`;

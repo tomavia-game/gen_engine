@@ -4,7 +4,7 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { runPipelineDetailed } from "./run";
 import { intake } from "./stages/intake";
 import { CostMeter } from "./providers/cost";
-import { FakeModels, VirtualClock, fakeHost, type FakeOptions } from "./testing/fake";
+import { FakeModels, VirtualClock, fakeHost, fakeIntake, type FakeOptions } from "./testing/fake";
 import { decompile } from "./compile/decompile";
 
 async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}) {
@@ -22,7 +22,9 @@ describe("runPipeline with a fake model layer", () => {
   it("produces a valid bundle, title card and sprites when on schedule", async () => {
     const { output, models, h, intake: i } = await runWith(FIXTURES.side_emberwake!, {});
     expect(i.ok).toBe(true);
-    expect(i.questions[0]!.options.map((o) => o.id)).toEqual(["calm", "wild"]);
+    const tone = i.questions.find((q) => q.id === "tone")!;
+    expect(tone.options.map((o) => o.id)).toEqual(["heroic", "spooky"]);
+    expect(tone.default).toBe("heroic");
     expect(() => parseSpec(output.bundle.spec)).not.toThrow();
     expect(output.thumbUrl).toContain("titlecard.webp");
     expect(output.bundle.assets.slots.titlecard?.url).toBe(output.thumbUrl);
@@ -98,8 +100,5 @@ describe("runPipeline with a fake model layer", () => {
 });
 
 function baseIntake() {
-  return {
-    safety: "ok", refusal: "", summary: "", references: [], view: "side", genre: "adventure", secondaryGenre: "none", combat: "melee",
-    structure: "linear", progression: "abilities", narrative: "light", tone: "", length: "short", difficulty: "standard", tags: [], questions: [],
-  };
+  return fakeIntake("side");
 }

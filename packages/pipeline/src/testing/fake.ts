@@ -71,11 +71,7 @@ export class FakeModels implements Models {
     if (custom) return custom(req) as T;
     const d = decompile(this.spec);
     const byLabel: Record<string, unknown> = {
-      intake: {
-        safety: "ok", refusal: "", summary: "A test game.", references: [], view: this.spec.meta.view, genre: "adventure", secondaryGenre: "none",
-        combat: "melee", structure: "linear", progression: "abilities", narrative: "light", tone: "hopeful", length: "short", difficulty: "standard",
-        tags: ["dash"], questions: [{ id: "pace", text: "How fast?", default: "calm", options: [{ id: "calm", label: "Calm", hint: "", axis: "difficulty", value: "relaxed" }, { id: "wild", label: "Wild", hint: "", axis: "difficulty", value: "tough" }] }],
-      },
+      intake: fakeIntake(this.spec.meta.view),
       brief: d.brief,
       brief_extras: { checklist: d.brief.checklist, designNotes: ["A note."], titleCard: "A scene." },
       skeleton_cast: d.skeleton,
@@ -132,4 +128,16 @@ export function fakeHost(opts: { env?: Record<string, string>; shots?: Shot[] | 
     requestShots: async () => opts.shots ?? null,
   };
   return { host, progress, stored };
+}
+
+/** An intake answer in the current schema: view and genre known, the rest guessed. */
+export function fakeIntake(view: "side" | "top", over: Record<string, unknown> = {}) {
+  const genre = view === "side" ? "action_platformer" : "top_down_adventure";
+  return {
+    safety: "ok", refusal: "", summary: "A test game.", references: [], secondaryGenre: "none", toneWords: "hopeful", tags: ["boss"],
+    known: { view, genre, combat: "", structure: "", progression: "", narrative: "", tone: "", length: "", difficulty: "" },
+    guess: { view, genre, combat: "close", structure: "stages", progression: "abilities", narrative: "some", tone: "heroic", length: "standard", difficulty: "standard" },
+    questions: [{ axis: "tone", text: "How should it feel?", options: [{ option: "heroic", label: "Bright", hint: "" }, { option: "spooky", label: "Spooky", hint: "" }] }],
+    ...over,
+  };
 }

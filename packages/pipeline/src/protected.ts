@@ -4,7 +4,7 @@
  * same name always becomes the same invented word, preserving capitalisation).
  */
 import type { GameSpec } from "@gen/spec";
-import { findProtected } from "./adapters/design";
+import { CASE_SENSITIVE_NAMES, findProtectedNames } from "@gen/design";
 import { hash } from "./util/text";
 
 /** Keys whose string values are player-facing or feed image prompts. Ids and refs are never touched. */
@@ -38,7 +38,18 @@ export interface RenameResult {
   renamed: { from: string; to: string; path: string }[];
 }
 
-export function renameProtected(spec: GameSpec, find: (t: string) => string[] = findProtected): RenameResult {
+/** Regex matching a protected name in running text, tolerant of case (unless the name is case-sensitive) and separators. */
+export function nameRegex(name: string): RegExp {
+  const parts = name.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return new RegExp(`(?<![\\p{L}\\p{N}])${parts.join("[^\\p{L}\\p{N}]*")}(?![\\p{L}\\p{N}])`, CASE_SENSITIVE_NAMES.includes(name) ? "gu" : "giu");
+}
+
+/** Replace every protected name in a string with its invented stand-in. */
+export function scrubText(s: string, find: (t: string) => string[] = findProtectedNames): string {
+  return find(s).reduce((acc, n) => acc.replace(nameRegex(n), inventName(n)), s);
+}
+
+export function renameProtected(spec: GameSpec, find: (t: string) => string[] = findProtectedNames): RenameResult {
   const renamed: RenameResult["renamed"] = [];
   const map = new Map<string, string>();
   const replaceIn = (s: string, path: string): string => {
@@ -49,7 +60,7 @@ export function renameProtected(spec: GameSpec, find: (t: string) => string[] = 
       const key = h.toLowerCase();
       if (!map.has(key)) map.set(key, inventName(h));
       const to = map.get(key)!;
-      out = out.split(h).join(to);
+      out = out.replace(nameRegex(h), to);
       renamed.push({ from: h, to, path });
     }
     return out;

@@ -4,16 +4,15 @@
  * layer, and handy for turning a hand-written spec into repair-prompt context.
  */
 import type { GameSpec, Gate } from "@gen/spec";
-import type { Axes } from "../authoring/axes";
+import { defaultAxes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 
 const g = (x?: Gate) => (x ? { kind: x.kind, ref: x.ref, n: x.n } : { kind: "none", ref: "", n: 0 });
 
 export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skeleton: SkeletonOut; narrative: NarrativeOut; encounters: EncountersOut; tables: TablesOut } {
   const axes: Axes = {
-    view: spec.meta.view, genre: spec.meta.view === "side" ? "action_platformer" : "adventure", secondaryGenre: "", combat: "mixed",
-    structure: "linear", progression: "abilities", narrative: "light", tone: spec.meta.tone, length: "medium",
-    difficulty: spec.meta.difficulty, tags: [], references: [],
+    ...defaultAxes(spec.meta.view, { genre: spec.meta.view === "side" ? "action_platformer" : "top_down_adventure", combat: "mixed", difficulty: spec.meta.difficulty }),
+    tone: spec.meta.tone,
   };
   const brief: BriefOut = {
     title: spec.meta.title, tagline: spec.meta.tagline, tone: spec.meta.tone, minutes: spec.meta.minutes, difficulty: spec.meta.difficulty,
