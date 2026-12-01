@@ -1,0 +1,109 @@
+/**
+ * Where the windows are on a library facade, found once when its art loads, so
+ * the world shader lights panes at night and nothing else. Painted facades
+ * differ (red brick with blue glass, blue siding with green glass, concrete
+ * with glass curtain walls, corrugated sheds with none), so a colour rule per
+ * pixel (dark and cool) both missed windows and lit stray pixels of wall,
+ * which sparkled. Here a facade's wall colour is its median; window cells are
+ * the coarse cells far from it that are neither frame white nor shadow black
+ * (or, on a curtain wall where glass is the median, the cells that are not the
+ * warmer, lighter concrete); a majority filter removes speckle and fills
+ * mullions; and a facade whose window share is implausible (under 3% or over
+ * 75%) gets no windows at all.
+ *
+ * The mask is written into the layer's alpha: 250 wall, 205 glass (art layers
+ * are all below 255, which is how the shader tells art from the procedural
+ * fallback). Mipmapping blends it, so panes light softly.
+ */
+
+/** Coarse grid the mask is found on. */
+const G = 64;
+export const ALPHA_WALL = 250;
+export const ALPHA_GLASS = 205;
+
+/** Glass mask of an RGBA image `size` pixels square, G x G cells (1 glass), or null when it has no windows. */
+export function glassMask(px: Uint8ClampedArray | Uint8Array, size: number): Uint8Array | null {
+  const cell = size / G;
+  const rgb = new Float32Array(G * G * 3);
+  for (let cy = 0; cy < G; cy++)
+    for (let cx = 0; cx < G; cx++) {
+      let r = 0, g = 0, b = 0, n = 0;
+      // A few samples per cell are enough for its mean colour.
+      for (let sy = 0; sy < 3; sy++)
+        for (let sx = 0; sx < 3; sx++) {
+          const x = Math.min(size - 1, Math.floor((cx + (sx + 0.5) / 3) * cell)), y = Math.min(size - 1, Math.floor((cy + (sy + 0.5) / 3) * cell));
+          const k = (y * size + x) * 4;
+          r += px[k]!;
+          g += px[k + 1]!;
+          b += px[k + 2]!;
+          n++;
+        }
+      const o = (cy * G + cx) * 3;
+      rgb[o] = r / n;
+      rgb[o + 1] = g / n;
+      rgb[o + 2] = b / n;
+    }
+  const median = (c: number) => {
+    const v: number[] = [];
+    for (let i = 0; i < G * G; i++) v.push(rgb[i * 3 + c]!);
+    v.sort((a, b) => a - b);
+    return v[v.length >> 1]!;
+  };
+  const wr = median(0), wg = median(1), wb = median(2);
+  let m: Uint8Array = new Uint8Array(G * G);
+  const frame = new Uint8Array(G * G);
+  const lumOf = (i: number) => 0.299 * rgb[i * 3]! + 0.587 * rgb[i * 3 + 1]! + 0.114 * rgb[i * 3 + 2]!;
+  for (let i = 0; i < G * G; i++) {
+    const r = rgb[i * 3]!, g = rgb[i * 3 + 1]!, b = rgb[i * 3 + 2]!;
+    const lum = lumOf(i);
+    const sat = Math.max(r, g, b) - Math.min(r, g, b);
+    const d = Math.hypot(r - wr, g - wg, b - wb);
+    // Frames and sills are pale and grey; deep shadow is not glass either.
+    frame[i] = lum > 200 && sat < 40 ? 1 : 0;
+    m[i] = d > 48 && !frame[i] && lum > 22 ? 1 : 0;
+  }
+  m = majority(majority(m));
+  // A glass curtain wall makes glass the median: what stands out is then the warmer, lighter
+  // concrete between the panes, so take the rest instead.
+  let ca = 0, cb = 0, la = 0, lb = 0, na = 0;
+  for (let i = 0; i < G * G; i++) {
+    const cool = rgb[i * 3 + 2]! - rgb[i * 3]!;
+    if (m[i]) (ca += cool), (la += lumOf(i)), na++;
+    else (cb += cool), (lb += lumOf(i));
+  }
+  const nb = G * G - na;
+  if (na && nb && ca / na < cb / nb - 10 && la / na > lb / nb) {
+    const inv = new Uint8Array(G * G);
+    for (let i = 0; i < G * G; i++) inv[i] = m[i] || frame[i] ? 0 : 1;
+    m = majority(majority(inv));
+  }
+  let share = 0;
+  for (let i = 0; i < G * G; i++) share += m[i]!;
+  share /= G * G;
+  return share < 0.03 || share > 0.75 ? null : m;
+}
+
+/** Majority filter on the wrapping grid: speckle goes, mullions between panes fill in. */
+function majority(m: Uint8Array): Uint8Array {
+  const n = new Uint8Array(G * G);
+  for (let y = 0; y < G; y++)
+    for (let x = 0; x < G; x++) {
+      let c = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) c += m[((y + dy + G) % G) * G + ((x + dx + G) % G)]!;
+      n[y * G + x] = c >= 5 ? 1 : 0;
+    }
+  return n;
+}
+
+/** Write the mask (or none) into an RGBA image's alpha: ALPHA_GLASS on windows, ALPHA_WALL elsewhere. */
+export function writeGlassAlpha(px: Uint8ClampedArray | Uint8Array, size: number, mask: Uint8Array | null): void {
+  const cell = size / G;
+  for (let y = 0; y < size; y++) {
+    const row = Math.min(G - 1, Math.floor(y / cell)) * G;
+    for (let x = 0; x < size; x++) {
+      const k = (y * size + x) * 4 + 3;
+      const glass = mask ? mask[row + Math.min(G - 1, Math.floor(x / cell))]! : 0;
+      px[k] = Math.min(px[k]!, glass ? ALPHA_GLASS : ALPHA_WALL);
+    }
+  }
+}

@@ -31,7 +31,7 @@ import type { Fx3 } from "../fx";
 import type { Lighting } from "../lighting";
 import type { TexBridge } from "../textures";
 import { BuildFx } from "./build";
-import { buildChunk, CUBE_KINDS, FLOOR_H, facadeVariant, roadDecals, type ChunkEnv, type Decal } from "./chunk";
+import { buildChunk, CUBE_KINDS, FLOOR_H, facadeVariant, roadDecals, roofRise, type ChunkEnv, type Decal } from "./chunk";
 import { Cutaway, focusSamples, occluders, type CutBox, type P3 } from "./cutaway";
 import { DynCards, Peds3 } from "./crowd";
 import { PoiFronts, planFronts } from "./poiFronts";
@@ -75,6 +75,9 @@ interface ChunkEntry {
  * each copy spans two tiles of wall to keep windows in proportion.
  */
 const FACADE_REPEAT = FACADE_W / 2;
+
+/** Tallest a landmark card in the open is drawn, tiles (about two storeys). */
+const LANDMARK_MAX_H = 4.2;
 
 /** Draw radius in tiles by quality (docs/OPENWORLD.md "Streaming in the renderers"). */
 export const DRAW_RADIUS = { high: 96, low: 64 } as const;
@@ -294,15 +297,21 @@ export class OpenWorld3D {
     const E = 900;
     const rects: [number, number, number, number][] = [[-E, -E, a.w + 2 * E, E], [-E, a.h, a.w + 2 * E, E], [-E, 0, E, a.h], [a.w, 0, E, a.h]];
     const look = openLook(this.o.area.biome);
+    // One mesh for the four strips: one draw call, not four.
+    const pos: number[] = [], nrm: number[] = [];
     for (const [x, y, w, h] of rects) {
-      const g = new THREE.PlaneGeometry(w, h).rotateX(-Math.PI / 2).translate(x + w / 2, 0, y + h / 2);
-      const m = sea ? new THREE.Mesh(g, this.waterMat) : new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: mix(look.floor, 0x3a3a30, 0.2) }));
-      m.position.y = sea ? this.heights.waterAt(0, 0) : this.heights.at(1, 1) - 0.3;
-      m.renderOrder = sea ? 2 : 0;
-      m.frustumCulled = false;
-      this.skirt.push(m);
-      this.group.add(m);
+      const q = [[x, y], [x, y + h], [x + w, y + h], [x, y], [x + w, y + h], [x + w, y]];
+      for (const [px, pz] of q) pos.push(px!, 0, pz!), nrm.push(0, 1, 0);
     }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
+    const m = sea ? new THREE.Mesh(g, this.waterMat) : new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: mix(look.floor, 0x3a3a30, 0.2) }));
+    m.position.y = sea ? this.heights.waterAt(0, 0) : this.heights.at(1, 1) - 0.3;
+    m.renderOrder = sea ? 2 : 0;
+    m.frustumCulled = false;
+    this.skirt.push(m);
+    this.group.add(m);
   }
 
   /** Recompute overrides from the sim's edit list; mark touched chunks dirty. */
@@ -355,7 +364,8 @@ export class OpenWorld3D {
       const v = lib.visual(d.key, `prop:${biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), hx, hy, lamp);
       const f = tex.frames(v, d.key, hx, hy).idle?.[0];
       if (!f) return;
-      const h = v.tiles * v.scale * (d.scale || 1);
+      // A landmark in the open stands out but never towers over its clearing (or the player at its door).
+      const h = Math.min(v.tiles * v.scale * (d.scale || 1), d.key.startsWith("landmark:") ? LANDMARK_MAX_H : Infinity);
       const z = this.heights.at(d.x, d.y);
       coll.add(f.tex, { x: d.x, y: d.y, z, w: (h * f.w) / f.h, h, uv: f.uv, ax: f.ax, ay: f.ay, flip: d.flip, sway: d.sway || cat === "tall" || cat === "bush" ? (cat === "tall" ? 0.012 : 0.03) : 0, color: col(v.tint, white) });
       const light = d.light ?? v.light;
@@ -635,7 +645,7 @@ export class OpenWorld3D {
       const bd = this.o.area.open!.buildings[bi]!;
       const { x, y, w, h } = bd.rect;
       const r = this.heights.range(x, y, w, h);
-      const top = r.hi + Math.max(1, bd.floors) * FLOOR_H + (bd.floors >= 3 ? 2.2 : 0.5);
+      const top = r.hi + Math.max(1, bd.floors) * FLOOR_H + Math.max(bd.floors >= 3 ? 2.2 : 0.5, roofRise(bd));
       this.cutBoxes.set(bi, (b = { x0: x - 0.15, z0: y - 0.15, x1: x + w + 0.15, z1: y + h + 0.15, lo: r.lo - 0.6, top }));
     }
     return b;

@@ -286,6 +286,20 @@ function cube(g: Geo, env: ChunkEnv, x: number, y: number, def: Block, cls: (x: 
   span(bot);
 }
 
+/** Biomes whose buildings are flat-roofed blocks whatever their height (towers, warehouses, sheds). */
+const FLAT_BIOMES = new Set(["downtown", "factory", "harbor", "lab", "city"]);
+
+/**
+ * Rise of a building's pitched roof above its walls, 0 for a flat roof with a parapet. Low
+ * buildings outside the city centre (houses in the suburbs, cottages, barns) get hipped roofs;
+ * a flat-topped box with a parapet reads as a bunker at that size.
+ */
+export function roofRise(b: Building): number {
+  const biome = b.facade.split(":")[1] ?? "";
+  if (b.floors > 2 || FLAT_BIOMES.has(biome)) return 0;
+  return Math.min(b.rect.w, b.rect.h) * 0.42 + 0.3;
+}
+
 function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void): void {
   const H = env.heights;
   const { x, y, w, h } = b.rect;
@@ -309,6 +323,13 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
     g.quad([ax, lo - 0.6, az, u0 * 2, 0], [bx, lo - 0.6, bz, u1 * 2, 0], [bx, hi, bz, u1 * 2, 0.3], [ax, hi, az, u0 * 2, 0.3], trim, K.Trim, seed);
     g.quad([ax, hi, az, u0, 0], [bx, hi, bz, u1, 0], [bx, top, bz, u1, -b.floors], [ax, top, az, u0, -b.floors], facade, K.Facade, seed);
     along += len;
+  }
+  const rise = roofRise(b);
+  if (rise > 0) {
+    hipRoof(g, x0, z0, x1, z1, top, rise, roof, trim, seed);
+    span(lo - 0.6);
+    span(top + rise);
+    return;
   }
   // Cornice band, parapet and roof.
   const o = 0.14, ct = top + 0.42, rt = top + 0.12, ins = 0.3;
@@ -350,6 +371,47 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
   }
   span(lo - 0.6);
   span(ct);
+}
+
+/**
+ * A hipped roof over a rectangle: eaves overhanging the walls, a ridge along the long side
+ * (a pyramid on a square), a fascia band under the eaves. Roof art runs up the slopes.
+ */
+function hipRoof(g: Geo, x0: number, z0: number, x1: number, z1: number, top: number, rise: number, roof: number, trim: number, seed: number): void {
+  const o = 0.3;
+  const ex0 = x0 - o, ex1 = x1 + o, ez0 = z0 - o, ez1 = z1 + o;
+  const w = ex1 - ex0, d = ez1 - ez0;
+  const along = w >= d;
+  const half = (along ? d : w) / 2;
+  const cx = (ex0 + ex1) / 2, cz = (ez0 + ez1) / 2;
+  const rt = top + rise;
+  // Ridge ends.
+  const ra = along ? [ex0 + half, rt, cz] : [cx, rt, ez0 + half];
+  const rb = along ? [ex1 - half, rt, cz] : [cx, rt, ez1 - half];
+  const slope = Math.hypot(half, rise);
+  const RR = 2.5;
+  // Long faces as quads (counter-clockwise from outside), short faces as triangles (a degenerate quad).
+  if (along) {
+    // South (+z) and north (-z).
+    g.quad([ex0, top, ez1, 0, 0], [ex1, top, ez1, w / RR, 0], [rb[0]!, rt, cz, (rb[0]! - ex0) / RR, slope / RR], [ra[0]!, rt, cz, (ra[0]! - ex0) / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex1, top, ez0, 0, 0], [ex0, top, ez0, w / RR, 0], [ra[0]!, rt, cz, (ex1 - ra[0]!) / RR, slope / RR], [rb[0]!, rt, cz, (ex1 - rb[0]!) / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex1, top, ez1, 0, 0], [ex1, top, ez0, d / RR, 0], [rb[0]!, rt, cz, half / RR, slope / RR], [rb[0]!, rt, cz, half / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex0, top, ez0, 0, 0], [ex0, top, ez1, d / RR, 0], [ra[0]!, rt, cz, half / RR, slope / RR], [ra[0]!, rt, cz, half / RR, slope / RR], roof, K.Roof, seed);
+  } else {
+    // East (+x) and west (-x) long faces.
+    g.quad([ex1, top, ez1, 0, 0], [ex1, top, ez0, d / RR, 0], [cx, rt, ra[2]!, (ez1 - ra[2]!) / RR, slope / RR], [cx, rt, rb[2]!, (ez1 - rb[2]!) / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex0, top, ez0, 0, 0], [ex0, top, ez1, d / RR, 0], [cx, rt, rb[2]!, (rb[2]! - ez0) / RR, slope / RR], [cx, rt, ra[2]!, (ra[2]! - ez0) / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex0, top, ez1, 0, 0], [ex1, top, ez1, w / RR, 0], [cx, rt, rb[2]!, half / RR, slope / RR], [cx, rt, rb[2]!, half / RR, slope / RR], roof, K.Roof, seed);
+    g.quad([ex1, top, ez0, 0, 0], [ex0, top, ez0, w / RR, 0], [cx, rt, ra[2]!, half / RR, slope / RR], [cx, rt, ra[2]!, half / RR, slope / RR], roof, K.Roof, seed);
+  }
+  // Fascia under the eaves and the soffit closing the overhang.
+  const ring: [number, number][] = [[ex0, ez1], [ex1, ez1], [ex1, ez0], [ex0, ez0], [ex0, ez1]];
+  for (let k = 0; k < 4; k++) {
+    const [ax, az] = ring[k]!, [bx, bz] = ring[k + 1]!;
+    const len = Math.hypot(bx - ax, bz - az) / 2;
+    g.quad([ax, top - 0.22, az, 0, 0], [bx, top - 0.22, bz, len, 0], [bx, top, bz, len, 0.2], [ax, top, az, 0, 0.2], trim, K.Trim, seed);
+  }
+  g.quad([ex0, top - 0.22, ez0, 0, 0], [ex1, top - 0.22, ez0, 1, 0], [ex1, top - 0.22, ez1, 1, 1], [ex0, top - 0.22, ez1, 0, 1], trim, K.Trim, seed);
 }
 
 /** An axis-aligned box with trim on all five visible faces. */

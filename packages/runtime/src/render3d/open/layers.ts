@@ -12,6 +12,7 @@
  */
 import * as THREE from "three";
 import type { AssetLibrary } from "../../assets/library";
+import { glassMask, writeGlassAlpha } from "./glass";
 
 export interface LayerSpec {
   id: string;
@@ -20,9 +21,10 @@ export interface LayerSpec {
   /** Roles of which the art must carry one. */
   roles?: string[];
   /**
-   * Art repeats this many times across the layer (facade art is one tile wide; the facade
-   * layer spans FACADE_W tiles). Art layers with a repeat are marked by alpha 250 so the
-   * shader knows their windows are not on the fallback grid.
+   * Facade layers: the fallback spans FACADE_W tiles; library art is written once across the
+   * whole layer and the shader samples it this many times as often, so it keeps full
+   * resolution. Art layers with it are marked in alpha (250 glazed, 244 not) so the shader
+   * knows their windows are not on the fallback grid.
    */
   repeatX?: number;
   make(size: number): HTMLCanvasElement;
@@ -35,21 +37,6 @@ function imageOf(t: { source: unknown; frame: { x: number; y: number; width: num
   const res = src.resource as (CanvasImageSource & { width: number }) | undefined;
   if (!res || typeof res.width !== "number" || src.destroyed) return null;
   return { img: res, x: t.frame.x, y: t.frame.y, w: t.frame.width, h: t.frame.height };
-}
-
-/** Share of a facade's pixels that look like glass (dark and cool) for it to count as glazed. */
-export const GLASS_MIN_SHARE = 0.05;
-
-/** Share of pixels that read as window glass: dark (luma under about 0.3) and no warmer than they are blue. */
-export function glassShare(px: Uint8ClampedArray | Uint8Array): number {
-  let n = 0, g = 0;
-  for (let k = 0; k < px.length; k += 16) {
-    n++;
-    const r = px[k]!, gg = px[k + 1]!, b = px[k + 2]!;
-    const l = 0.299 * r + 0.587 * gg + 0.114 * b;
-    if (l < 78 && b + 5 >= r) g++;
-  }
-  return n ? g / n : 0;
 }
 
 export class LayerSet {
@@ -118,12 +105,8 @@ export class LayerSet {
       else this.g.drawImage(src, k * w, 0, w, s);
     }
     const px = this.g.getImageData(0, 0, s, s).data;
-    if (mark) {
-      // Library facades carry a flag in alpha for the world shader: 250 has glass windows to light at
-      // night, 244 has none worth lighting (brick, timber, metal sheds), so they never sparkle.
-      const a = glassShare(px) >= GLASS_MIN_SHARE ? 250 : 244;
-      for (let k = 3; k < px.length; k += 4) px[k] = Math.min(px[k]!, a);
-    }
+    // Library facades carry their window mask in alpha for the world shader (glass.ts).
+    if (mark) writeGlassAlpha(px, s, glassMask(px, s));
     this.data.set(px, i * s * s * 4);
   }
 
@@ -147,7 +130,8 @@ export class LayerSet {
       if (!t) return;
       const im = imageOf(t.tex as never);
       if (!im) return;
-      this.write(i, im.img, im.x, im.y, im.w, im.h, s.repeatX ?? 1, !!s.repeatX);
+      // Art is written once across the layer; the shader repeats it (worldMaterial.ts) at full resolution.
+      this.write(i, im.img, im.x, im.y, im.w, im.h, 1, !!s.repeatX);
       this.art.add(i);
       if (this.uploaded) this.tex.addLayerUpdate(i);
       changed = true;

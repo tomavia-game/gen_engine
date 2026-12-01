@@ -8,8 +8,10 @@
  *   hour=<0..24>  sweep=<hours per second>  drive=1  chase=1  build=1
  *   yaw=<degrees> turn the camera   t=<seconds of play first>   quality=low|high
  *   perf=<frames> measure frame cost and the renderer's counters   freeze=1 stop after pre-roll
+ *   crowd=<n>     add n pedestrians and cars (the game's own looks) around the player to the state the
+ *                 renderer draws, never to the sim, so draw calls can be measured at the sim's 200-odd cap
  */
-import type { BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
+import type { BuiltWorld, EntityView, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
 import { Renderer3D } from "../src/render3d";
 import { resolveCreateSim } from "../src/player/deps";
 import { scriptedInput } from "../src/player/shots";
@@ -64,6 +66,32 @@ async function main(): Promise<void> {
     state = () => mock.state;
     drain = () => mock.drainEvents();
   }
+  const crowd = num("crowd", 0);
+  if (crowd > 0) {
+    // Renderer stress only: the sim's state is copied with extra entities walking and driving in circles.
+    const base = state;
+    const peds = (spec.peds ?? []).map((p) => p.id);
+    const cars = (spec.vehicles ?? []).filter((v) => v.kind === "car" || v.kind === "bike" || v.kind === "heavy").map((v) => v.id);
+    state = () => {
+      const s = base();
+      const pe = s.entities.find((e) => e.id === s.player.entity);
+      if (!pe) return s;
+      const extra: EntityView[] = [];
+      for (let i = 0; i < crowd; i++) {
+        const car = i % 3 === 0 && cars.length > 0;
+        const ang = i * 2.399 + s.tick * (car ? 0.004 : 0.0015) * (i % 2 ? 1 : -1);
+        const rad = 4 + ((i * 7.3) % 26);
+        const x = pe.x + Math.cos(ang) * rad, y = pe.y + Math.sin(ang) * rad;
+        const dir = ang + (i % 2 ? Math.PI / 2 : -Math.PI / 2);
+        extra.push({
+          id: 900000 + i, kind: car ? "vehicle" : "ped", ref: car ? cars[i % cars.length]! : peds[i % Math.max(1, peds.length)] ?? "ped", x, y, z: 0,
+          vx: Math.cos(dir) * (car ? 6 : 1.2), vy: Math.sin(dir) * (car ? 6 : 1.2), w: 1, h: 1, facing: Math.cos(dir) < 0 ? -1 : 1, dir,
+          anim: "move", animT: s.tick, hp: 10, maxHp: 10, flags: 0, hurtT: -1, scale: 1, telegraphs: [], variant: "", light: 0,
+        });
+      }
+      return { ...s, entities: [...s.entities, ...extra] };
+    };
+  }
   if (q.has("yaw")) r.turnCameraBy((num("yaw", 0) * Math.PI) / 180);
   // The pre-roll below never yields, so let the open world's art load first (as it would during play).
   if (r.open) await Promise.race([r.open.artReady, new Promise((res) => setTimeout(res, 20000))]);
@@ -107,6 +135,8 @@ async function main(): Promise<void> {
       textures: r.info.textures,
       texMB: r.info.texMB,
       chunks: os?.chunks ?? 0,
+      ents: state().entities.length,
+      crowdDraws: os?.crowdDraws ?? 0,
       chunkTris: os?.chunkTris ?? 0,
       layers: os?.layers ?? 0,
       layerArt: os?.layerArt ?? 0,

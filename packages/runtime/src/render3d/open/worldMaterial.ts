@@ -13,6 +13,7 @@
 import * as THREE from "three";
 import { SEE_THRU_GLSL, type SharedUniforms } from "../billboard";
 import { FACADE_W, WINDOWS_PER, WIN_U0, WIN_U1, WIN_V0, WIN_V1 } from "./fallbackArt";
+import { ALPHA_GLASS, ALPHA_WALL } from "./glass";
 
 export interface WorldUniforms {
   uLayers: { value: THREE.Texture | null };
@@ -69,6 +70,9 @@ if (bld) {
         .replace(
           "#include <map_fragment>",
           `vec4 texel = texture(uLayers, vec3(vUvw, floor(vLayer + 0.5)));
+// Library facades fill their whole layer with one copy (two tiles of wall, layers.ts): twice the
+// horizontal detail of tiling copies, at no extra memory. Procedural facades span four tiles.
+if (vMeta.x > 0.5 && vMeta.x < 1.5 && texel.a < 0.995) texel = texture(uLayers, vec3(vUvw.x * ${f(FACADE_W / 2)}, vUvw.y, floor(vLayer + 0.5)));
 if (vMeta.x > 2.5 && vMeta.x < 3.5) { if (texel.a < 0.5) discard; }
 diffuseColor.rgb *= texel.rgb;
 // Large-scale tone variation so repeated ground never reads as a grid.
@@ -87,13 +91,10 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   // Library facades (alpha marked below 1) are one tile per window bay: light by bay, on the glass (dark pixels).
   bool art = texel.a < 0.995;
   if (art) {
-    cell = vec3(floor(vUvw.x * ${f(FACADE_W / 2)}), floor(s), vMeta.y);
-    // Glass reads as dark and cool; dark warm pixels (mortar, timber, shadow) stay unlit. The test runs on a
-    // blurred sample (a coarser mip) so whole panes light, not single pixels; facades without glass (alpha
-    // flag from layers.ts) never light.
-    vec4 soft = texture(uLayers, vec3(vUvw, floor(vLayer + 0.5)), 2.5);
-    float l = dot(soft.rgb, vec3(0.299, 0.587, 0.114));
-    inWin = texel.a > 0.97 ? smoothstep(0.30, 0.17, l) * smoothstep(-0.02, 0.03, soft.b - soft.r) * step(0.12, fv) * step(fv, 0.92) : 0.0;
+    // One window per tile of wall per storey; the art's own window mask is in alpha (glass.ts), so
+    // panes light and brick, siding or sheet metal never do.
+    cell = vec3(floor(vUvw.x * ${f(FACADE_W)}), floor(s), vMeta.y);
+    inWin = smoothstep(${f(ALPHA_WALL / 255 - 0.01)}, ${f(ALPHA_GLASS / 255 + 0.03)}, texel.a);
   }
   float r = hh(cell + 0.37);
   float lit = step(r, floor(s) < 0.5 ? min(0.9, uLit + 0.35) : uLit);
