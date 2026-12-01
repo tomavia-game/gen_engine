@@ -15,7 +15,7 @@
  * The sim's driving model is direction steering: the stick is a world direction and
  * its magnitude the throttle; pointing far behind reverses (packages/sim, vehicles).
  */
-import { Button, Flag, NO_INPUT, WANTED, type EntityView, type InputFrame } from "@gen/spec";
+import { Button, ECONOMY, Flag, NO_INPUT, WANTED, type EntityView, type InputFrame } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import { along, project, RoadMap, type Route } from "./roads";
 
@@ -36,6 +36,9 @@ export class Driver {
   private exitT = -999;
   private boardT = -999;
   private escapeGoal: { x: number; y: number; t: number } | null = null;
+  private escapeSince = -1;
+  private garageGoal: { x: number; y: number } | null = null;
+  private garages: { x: number; y: number }[] | null = null;
   private roadCache: { area: string; map: RoadMap } | null = null;
 
   constructor(readonly bot: OpenBot) {}
@@ -222,11 +225,34 @@ export class Driver {
     const bot = this.bot;
     const w = bot.state.open?.wanted;
     if (!w || w.level <= 0) {
+      this.escapeSince = -1;
       bot.idle();
       return;
     }
     const p = bot.me();
     const t = bot.tick;
+    if (this.escapeSince < 0) this.escapeSince = t;
+    // A garage clears the stars for a price: use it when near, or once outrunning them has failed for a while.
+    const gar = this.garage();
+    if (gar) {
+      const d = Math.hypot(gar.x - p.x, gar.y - p.y);
+      if (d < 60 || t - this.escapeSince > 25 * 60) {
+        if (this.garageGoal !== gar) bot.say(`escape through the garage at ${gar.x.toFixed(0)},${gar.y.toFixed(0)}`);
+        this.garageGoal = gar;
+        if (bot.driving() || (d > 20 && this.candidate())) {
+          if (this.driveTo(gar.x, gar.y, 1.5) === null) return;
+        }
+        if (d < 1.8) {
+          bot.step({ ...NO_INPUT, buttons: (t & 31) === 0 ? Button.Interact : 0 });
+          return;
+        }
+        const r = bot.nav().drive(gar.x, gar.y, 1.4);
+        if (r.kind === "move") {
+          bot.step(r.input);
+          return;
+        }
+      }
+    }
     const radius = w.search?.r ?? WANTED.searchRadius[Math.min(5, w.level)] ?? 40;
     const cx = w.search?.x ?? p.x;
     const cy = w.search?.y ?? p.y;
@@ -254,6 +280,27 @@ export class Driver {
       this.escapeGoal = null;
       bot.idle();
     }
+  }
+
+  /** The nearest garage object in this area when the money held pays for a visit, else null. */
+  private garage(): { x: number; y: number } | null {
+    const bot = this.bot;
+    const area = bot.area();
+    if (!area.open) return null;
+    const cur = bot.spec.progression.currency;
+    if (!cur || (bot.state.player.inventory[cur] ?? 0) < (ECONOMY.price[ECONOMY.garage] ?? Infinity)) return null;
+    this.garages ??= area.spawns.filter((s) => s.kind === "object" && bot.body.know.typeOf(s) === "garage").map((s) => ({ x: s.x, y: s.y }));
+    const p = bot.me();
+    let best: { x: number; y: number } | null = null;
+    let bd = Infinity;
+    for (const g of this.garages) {
+      const d = Math.hypot(g.x - p.x, g.y - p.y);
+      if (d < bd) {
+        bd = d;
+        best = g;
+      }
+    }
+    return best;
   }
 
   /** A road node outside the search circle, far from pursuers, not too far by road. */

@@ -27,6 +27,7 @@ export class Survival {
   private idsByIndex: string[];
   /** Cells the bot could not get at, with the tick. */
   readonly bad = new Map<number, number>();
+  private commit: { item: string; area: string; x: number; y: number; block: string } | null = null;
   /** Cells refused for placing. */
   readonly badPlace = new Map<number, number>();
 
@@ -232,12 +233,22 @@ export class Survival {
   }
 
   mineFor(item: string, why: string, depth: number, seen: Set<string>): Goal | null {
+    // Keep the block chosen for this item while it stands and is not given up on: re-picking the
+    // nearest every decision makes the bot dither between blocks as it moves.
+    const c = this.commit;
+    if (c && c.item === item && this.bot.state.areaId === c.area && this.blockAt(c.x, c.y) === c.block) {
+      const area = this.bot.area();
+      const bt = this.bad.get(Math.floor(c.y) * area.w + Math.floor(c.x));
+      if (bt === undefined || this.bot.tick - bt >= 90 * 60) return { kind: "mine", area: c.area, x: c.x, y: c.y, why: `${why}: mine ${c.block} for ${item}` };
+    }
+    this.commit = null;
     const src = this.nearestSource(item);
     if (!src) return null;
     if ("tool" in src) {
       if (!src.tool) return null;
       return this.need(src.tool, 1, `${why}: a ${src.tool} to mine ${item}`, depth + 1, seen);
     }
+    this.commit = { item, area: this.bot.state.areaId, x: src.x, y: src.y, block: src.block };
     return { kind: "mine", area: this.bot.state.areaId, x: src.x, y: src.y, why: `${why}: mine ${src.block} for ${item}` };
   }
 

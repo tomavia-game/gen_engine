@@ -179,7 +179,7 @@ export const CODES = {
   "playtest.open_mission_stuck": { severity: "error", desc: "A mission run from its injected start made no progress: the stage, target and place are named." },
   "playtest.open_mission_timeout": { severity: "error", desc: "A mission run was not finished within its cap of simulated seconds." },
   "playtest.open_mission_failed": { severity: "error", desc: "A mission stage failed (timer, wrecked vehicle, escort killed...) and failed again on the retry." },
-  "playtest.open_mission_lost": { severity: "error", desc: "The game reached its lose state during a mission run." },
+  "playtest.open_mission_lost": { severity: "error", desc: "The bot lost a mission's boss fight twice (open worlds are not auto-balanced), or the game reached its lose state." },
   "playtest.open_ladder": { severity: "error", desc: "The survival ladder run from a fresh start did not craft every tool tier within its cap." },
   "playtest.open_bot_error": { severity: "error", desc: "The open-world bot or the simulation threw during a playtest." },
   "playtest.open_static_only": { severity: "info", desc: "Missions not played for lack of time; they were checked statically only." },

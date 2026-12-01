@@ -255,8 +255,15 @@ export function missionIssues(spec: GameSpec, run: MissionRun): Issue[] {
     case "timeout":
       return [issue("playtest.open_mission_timeout", path, `${tag} was not finished within ${run.seconds}s of play; the bot was at ${where}, working on ${doing}: ${st?.note ?? ""}.`,
         "Shorten the mission (fewer or closer stages, a giver nearer its first target) or make its next step clearer.", sev)];
-    case "lost":
-      return [issue("playtest.open_mission_lost", path, `${tag}: the game was lost at ${where} while working on ${doing}.`, "Lower the danger on the way (enemy toughness, wanted stars a stage adds).", sev)];
+    case "lost": {
+      const boss = /gave up on boss (\S+)/.exec(st?.note ?? "")?.[1];
+      const bi = boss ? spec.bosses.findIndex((b) => b.id === boss) : -1;
+      if (bi >= 0) {
+        return [issue("playtest.open_mission_lost", `bosses[${bi}]`, `${tag}: the mid-skill bot lost the fight with ${spec.bosses[bi]!.name} at ${where}: ${st?.note ?? ""}.`,
+          `Lower ${spec.bosses[bi]!.name}'s toughness or attack power, or make sure the missions before it give a stronger weapon or heals; open worlds are not auto-balanced.`, sev)];
+      }
+      return [issue("playtest.open_mission_lost", path, `${tag}: the game was lost at ${where} while working on ${doing}: ${st?.note ?? ""}.`, "Lower the danger on the way (enemy toughness, wanted stars a stage adds).", sev)];
+    }
     default:
       return [issue("playtest.open_mission_stuck", path, `${tag} is stuck at ${where} on ${doing}: ${st?.note ?? "no progress"}.`,
         "Make sure what this stage needs is reachable from where it starts: its target place in an open district, the vehicle or item it names spawned there, any crossing it needs already open.", sev)];

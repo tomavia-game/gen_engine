@@ -38,6 +38,8 @@ export interface OpenBotOptions {
   debug?: boolean;
   /** Drive when the road route is longer than this (tiles); Infinity never drives. Default 48. */
   driveOver?: number;
+  /** Boss fights lost before the run gives up as lost (default 2, as for the regional bot: balance is a finding, not a grind). */
+  maxBossDeaths?: number;
 }
 
 /** What to do next, with a label for reports ("m1_wheels stage 1: ..."). */
@@ -92,7 +94,7 @@ export class OpenBot {
   failNote = "";
 
   constructor(readonly real: Sim, readonly spec: GameSpec, opts: OpenBotOptions) {
-    this.opts = { seed: opts.seed, softlockSeconds: opts.softlockSeconds ?? 60, maxRetries: opts.maxRetries ?? 1, debug: opts.debug ?? false, driveOver: opts.driveOver ?? 48 };
+    this.opts = { seed: opts.seed, softlockSeconds: opts.softlockSeconds ?? 60, maxRetries: opts.maxRetries ?? 1, debug: opts.debug ?? false, driveOver: opts.driveOver ?? 48, maxBossDeaths: opts.maxBossDeaths ?? 2 };
     // A tap on drainEvents so this loop sees what the body processes. No forward-model trials run
     // (maxTrials and maxDodges 0), so every event seen is committed.
     const self = this;
@@ -261,6 +263,12 @@ export class OpenBot {
           stuck = this.stuckInfo("the game was lost");
           break;
         }
+        const lostTo = Object.entries(this.bossFights).find(([, f]) => f.deaths >= this.opts.maxBossDeaths);
+        if (lostTo) {
+          outcome = "lost";
+          stuck = this.stuckInfo(`gave up on boss ${lostTo[0]}`);
+          break;
+        }
         if (this.tick >= end) {
           stuck = this.stuckInfo(`time cap of ${cap}s reached`);
           break;
@@ -386,7 +394,7 @@ export class OpenBot {
       const k = goalKey(this.goal);
       if (k !== prev) {
         this.say(`goal ${this.goal.kind}: ${this.goal.why}${this.goal.kind === "stuck" ? ` (${this.goal.note})` : ""}`);
-        this.best = { key: k, d: Infinity };
+        this.best = { key: "", d: Infinity };
         this.unreachableSince = -1;
       }
     }
