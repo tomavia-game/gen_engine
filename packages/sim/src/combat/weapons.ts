@@ -32,6 +32,7 @@ export interface WeaponImpl {
 }
 
 const BUTTONS = [Button.Attack, Button.Secondary, Button.Special];
+const HOLD_REPEAT = new Set(["ranged_shot", "thrown_bomb", "boomerang"]);
 const q: Entity[] = [];
 
 const chest = (g: Game) => (g.side ? g.player.y - g.player.h * 0.55 : g.player.y);
@@ -227,7 +228,7 @@ const thrownBomb: WeaponImpl = {
       if (Math.abs(Math.cos(dir)) > 0.5) a = Math.cos(dir) > 0 ? -0.65 : Math.PI + 0.65;
       spawnShot(g, { ...base, x: p.x, y: chest(g), dir: a, speed: 10, range: 0, grav: 28, fuse: 0.9 });
     } else {
-      const d = Math.min(ws.range * 0.6, g.grid.castDist(p.x, p.y, dir, ws.range * 0.6, 2 | 4 | 1));
+      const d = Math.min(ws.range * 0.4, g.grid.castDist(p.x, p.y, dir, ws.range * 0.4, 2 | 4 | 1));
       const e = spawnShot(g, { ...base, x: p.x, y: p.y, dir, speed: 12, range: 0, fuse: 1, lobX: p.x + Math.cos(dir) * d, lobY: p.y + Math.sin(dir) * d });
       e.proj!.life = e.proj!.ft + 0.4;
     }
@@ -420,6 +421,8 @@ export function updateWeapons(g: Game): void {
       slot.buf = 0;
       continue;
     }
+    // Holding the button keeps firing shots (friendlier on touch); melee needs presses for combos.
+    if (HOLD_REPEAT.has(slot.kind) && g.held(BUTTONS[i]!)) slot.buf = Math.max(slot.buf, dt);
     if (slot.buf > 0 && slot.cd <= 0 && canAct && (!P.swing || P.swing.slot === i) && (impl.ready?.(g, slot) ?? true)) {
       slot.buf = 0;
       impl.fire(g, slot, ws, i, w);

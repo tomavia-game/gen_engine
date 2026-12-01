@@ -165,7 +165,7 @@ export function updateProjectile(g: Game, e: Entity): void {
     if (hits) {
       if (p.team === Team.Player) breakAhead(g, e, vx, vy);
       if (p.kind === "bomb") {
-        e.vx = hits & (HIT_L | HIT_R) ? -vx * 0.5 : vx * 0.75;
+        e.vx = hits & (HIT_L | HIT_R) ? -vx * 0.5 : vx * 0.5;
         e.vy = hits & (HIT_U | HIT_D) ? -vy * 0.4 : vy;
         if (hits & HIT_D && Math.abs(e.vy) < 1.5) e.vy = 0;
       } else if (p.bounce > 0) {

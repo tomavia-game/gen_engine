@@ -40,7 +40,7 @@ const center = (g: Game, e: Entity) => (g.side ? e.y - e.h / 2 : e.y);
 export function damage(g: Game, t: Entity, amount: number, o: HitOpts): boolean {
   if (!t.alive || t.gone || t.spawnT > 0) return false;
   if (t.kind === "player") return hurtPlayer(g, amount, o);
-  if (t.invulnT > 0 || hasFlag(t, Flag.Invulnerable) || hasFlag(t, Flag.Hidden)) return false;
+  if (t.invulnT > 0 || hasFlag(t, Flag.Invulnerable) || hasFlag(t, Flag.Hidden) || t.boss?.invuln) return false;
   const arcane = o.element === "arcane";
   if (!arcane && (hasFlag(t, Flag.Shielded) || frontBlocked(g, t, o))) {
     g.emit({ t: "blocked", target: t.id, x: t.x, y: center(g, t) });

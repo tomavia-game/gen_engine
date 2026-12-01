@@ -250,6 +250,8 @@ export function bossDefeated(g: Game, e: Entity): void {
   for (const d of def.drops) if (g.rand() < d.chance * luck) spawnPickup(g, d.item, e.x, g.side ? e.y - 0.5 : e.y, 1);
   if (e.uid) memory(g, g.area.id).gone.push(e.uid);
   g.d.state.stats.kills++;
+  if (!g.d.bossesDown.includes(e.ref)) g.d.bossesDown.push(e.ref);
+  g.d.killsBy[e.ref] = (g.d.killsBy[e.ref] ?? 0) + 1;
   if (g.d.state.boss) g.d.state.boss.hp = 0;
   g.d.bossDoneT = 2.5;
   g.signal("boss_defeated", e.ref, 0);
