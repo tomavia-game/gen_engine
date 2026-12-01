@@ -503,7 +503,8 @@ export class Bot {
     const p = this.me();
     const t = this.task;
     const objective = t.kind === "stuck" ? `${this.taskLabel}: ${t.why}` : `${this.taskLabel}: ${t.why}`;
-    const extra = t.kind === "stuck" ? t.note : this.navNote;
+    // The navigator's last complaint only matters when the bot was stuck travelling.
+    const extra = t.kind === "stuck" ? t.note : /^no progress|^time limit/.test(note) ? this.navNote : "";
     return { area: this.sim.state.areaId, x: round1(p.x), y: round1(p.y), objective, note: extra ? `${note}; ${extra}` : note };
   }
 

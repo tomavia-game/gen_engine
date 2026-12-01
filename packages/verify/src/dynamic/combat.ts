@@ -49,6 +49,8 @@ export class Combat {
   private lastHeal = -999;
   private dodgeUntil = -1;
   private jumpUntil = -1;
+  private dashAt = -1;
+  private strafe = new WeakMap<Telegraph, number>();
   private lastDodge: Option | null = null;
   target: EntityView | null = null;
 
@@ -244,6 +246,52 @@ export class Combat {
         else want = { x: 0, y: 0 };
         if (opts.holdGround && !isBoss) want = { x: 0, y: 0 };
         if (side && dy < -1.6 && Math.abs(dx) < 3 && me.flags & Flag.Grounded && t >= this.jumpUntil) this.jumpUntil = t + 20;
+      }
+    }
+
+    // A volley being aimed (cone telegraph): circle-strafe so the lock-on point is stale when it fires.
+    if (!side) {
+      for (const d of tells) {
+        if (d.tg.shape !== "cone" || d.tg.t > 0.97) continue;
+        const rx = px - d.tg.x;
+        const ry = py - d.tg.y;
+        const dist0 = Math.hypot(rx, ry) || 1;
+        if (dist0 > 9) continue;
+        let dir = this.strafe.get(d.tg) ?? 0;
+        const tx = -ry / dist0;
+        const ty = rx / dist0;
+        if (!dir || this.blockedAt(px + tx * dir * 0.8, py + ty * dir * 0.8)) {
+          dir = !this.blockedAt(px + tx * 0.8, py + ty * 0.8) ? 1 : -1;
+          this.strafe.set(d.tg, dir);
+        }
+        // Close in a little while strafing: the cone is narrower near its origin.
+        const inward = dist0 > 2.2 ? 0.45 : dist0 < 1.4 ? -0.4 : 0;
+        out.move = { x: tx * dir - (rx / dist0) * inward, y: ty * dir - (ry / dist0) * inward };
+        out.engaged = true;
+        out.dodging = true;
+        if (d.tg.t > 0.8 && sk.dashDodge && bot.hasAbility("dash") && st.player.cooldowns.dash >= 1) out.buttons |= Button.Dash;
+        return out;
+      }
+    }
+
+    // Side view: a volley about to fire at the player is dashed through (invulnerable while dashing).
+    if (side && sk.dashDodge && bot.hasAbility("dash") && st.player.cooldowns.dash >= 1) {
+      for (const d of tells) {
+        if (d.tg.shape !== "cone" || d.tg.t < 0.8 || !this.inside(d.tg, px, py, 0.4)) continue;
+        // Time the dash to the volley's arrival: the rest of the tell plus the shots' flight.
+        const arrive = t + Math.round(((1 - d.tg.t) * 0.85 + Math.max(0, Math.hypot(px - d.tg.x, py - d.tg.y) - 0.8) / 9.5 - 0.06) * 60);
+        this.dashAt = this.dashAt > t ? Math.min(this.dashAt, arrive) : arrive;
+      }
+      if (this.dashAt >= 0 && t >= this.dashAt) {
+        this.dashAt = -1;
+        const src = target ?? me;
+        out.move = { x: Math.sign(src.x - px) || 1, y: 0 };
+        out.buttons |= Button.Dash;
+        out.engaged = true;
+        out.dodging = true;
+        this.lastDodge = { x: out.move.x, y: 0, jump: false, dash: true };
+        this.dodgeUntil = t + 10;
+        return out;
       }
     }
 
