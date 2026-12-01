@@ -698,7 +698,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const factions = buildFactions(c, ctx);
     const peds = buildPeds(c, ctx);
     const blocks = buildBlocks(c, ctx, items);
-    const recipes = buildRecipes(c, ctx, fix);
+    const recipes = buildRecipes(c, ctx, fix, blocks);
     const s = { weapons, items, enemies, npcs, regions, objects, quests, player, start, vehicles, factions, blocks, recipes };
     if (c.family !== "survival") closeSandbox(c, ctx, s, fix);
     if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);

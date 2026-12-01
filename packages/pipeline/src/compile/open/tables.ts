@@ -139,12 +139,26 @@ export function buildBlocks(oc: OpenCtx, ctx: Ctx, items: Item[]): Block[] {
   });
 }
 
-export function buildRecipes(oc: OpenCtx, ctx: Ctx, fix: (m: string) => void): Recipe[] {
+/**
+ * A recipe's output: an item named exactly, else the item that places a block named
+ * exactly ("wood_wall" is the Wood Wall block, made as its placing item), else the
+ * nearest item by name. Without the block step "wood_wall" would resolve to "wood".
+ */
+export function recipeOutput(ctx: Ctx, blocks: readonly Block[], ref: unknown): string {
+  const { t } = ctx;
+  const exact = t.item.resolve(ref, undefined, 1.01);
+  if (exact) return exact;
+  const bid = t.block.resolve(ref, undefined, 1.01);
+  const placer = bid ? blocks.find((b) => b.id === bid)?.item : "";
+  return placer || t.item.resolve(ref);
+}
+
+export function buildRecipes(oc: OpenCtx, ctx: Ctx, fix: (m: string) => void, blocks: readonly Block[] = []): Recipe[] {
   const { t } = ctx;
   const out: Recipe[] = [];
   oc.raw.recipes.forEach((r, i) => {
     const id = t.recipe.ids[i]!;
-    const item = t.item.resolve(r.item);
+    const item = recipeOutput(ctx, blocks, r.item);
     const inputs = list(r.inputs)
       .map((x) => ({ item: t.item.resolve(x.item), n: int(x.n, 1, 1, 12) }))
       .filter((x) => x.item && x.item !== item)

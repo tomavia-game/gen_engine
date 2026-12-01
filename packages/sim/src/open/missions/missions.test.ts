@@ -17,6 +17,7 @@ import { missions } from "./data";
 import { setMissionDeps } from "./deps";
 import { survivalData } from "../survival/api";
 import { landmarkPoint } from "./places";
+import { sharedName } from "./describe";
 
 /* ------------------------------------------------------------- fakes */
 
@@ -535,6 +536,15 @@ describe("returning from an interior", () => {
     expect(g.area.open).toBeDefined();
     expect(Math.hypot(g.player.x - door.x, g.player.y - door.y)).toBeLessThan(4);
     expect(g.d.state.vars.oq ?? 0).toBe(n0);
+  });
+});
+
+describe("destroy names what the objects share", () => {
+  it("lettered objects read as their common name", () => {
+    expect(sharedName(["Lamp Sorter A", "Lamp Sorter B", "Lamp Sorter C"])).toBe("Lamp Sorter");
+    expect(sharedName(["Relay Box", "Relay Box"])).toBe("Relay Box");
+    expect(sharedName(["Crate", "Barrel"])).toBe("Crate");
+    expect(sharedName(["Pump"])).toBe("Pump");
   });
 });
 
