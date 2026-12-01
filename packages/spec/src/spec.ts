@@ -67,7 +67,7 @@ export const Look = z.object({
    * Mature games only: hits draw blood-red particles instead of sparks and defeated
    * enemies leave a stain for a while. Never set unless meta.mature is true.
    */
-  gore: z.boolean().default(false),
+  gore: z.boolean().optional(),
 });
 export type Look = z.infer<typeof Look>;
 
@@ -135,9 +135,9 @@ export const Weapon = z.object({
    * Open world arsenal (S3): item id this weapon consumes, one per shot; "" means unlimited.
    * With ammo the weapon has a magazine (size tier `mag`) and reloads when it is empty.
    */
-  ammo: z.string().default(""),
+  ammo: z.string().optional(),
   /** Magazine size tier; only read when `ammo` is set. Numbers in ARSENAL (tuning.ts). */
-  mag: Tier.default(3),
+  mag: Tier.optional(),
 });
 export type Weapon = z.infer<typeof Weapon>;
 
@@ -183,7 +183,7 @@ export const Enemy = z.object({
   /** Optional custom behaviour id layered over the archetype. */
   behavior: z.string().default(""),
   /** Open world: faction id this enemy belongs to (S3). Its attitude decides whether it is hostile. */
-  faction: z.string().default(""),
+  faction: z.string().optional(),
 });
 export type Enemy = z.infer<typeof Enemy>;
 
@@ -243,7 +243,7 @@ export const Npc = z.object({
   /** Landmark id to stand at; empty lets the generator choose. */
   at: z.string().default(""),
   /** Open world: faction id (S3). Attacking a faction member costs reputation with it. */
-  faction: z.string().default(""),
+  faction: z.string().optional(),
 });
 export type Npc = z.infer<typeof Npc>;
 
@@ -300,7 +300,7 @@ export const Landmark = z.object({
   /** Open world: what kind of point of interest this is (map icon, services). Ignored outside top_open regions. */
   poi: enumOf(POI_KINDS).optional(),
   /** Open world: the landmark is a building with a small generated interior behind its door. */
-  interior: z.boolean().default(false),
+  interior: z.boolean().optional(),
 });
 export type Landmark = z.infer<typeof Landmark>;
 
@@ -354,7 +354,7 @@ export const Region = z.object({
     enemy: z.string(),
     weight: z.number().min(0.1).max(10).default(1),
     /** Open world ambient spawns: only by day, only at night, or always. */
-    when: z.enum(["any", "day", "night"]).default("any"),
+    when: z.enum(["any", "day", "night"]).optional(),
   })).default([]),
   boss: z.string().default(""),
   landmarks: z.array(Landmark).default([]),
@@ -396,11 +396,11 @@ export const QuestStage = z.object({
    * Open world: actions run when the stage begins, and again when it is retried after a
    * failure (spawn the target, give the getaway car). Must be safe to run twice.
    */
-  begin: z.array(Action).default([]),
+  begin: z.array(Action).optional(),
   /** Open world: stage timer tier, 0 none, 1 generous to 5 tight. Seconds come from the route length (MISSION in tuning.ts). */
-  timer: z.number().int().min(0).max(5).default(0),
+  timer: z.number().int().min(0).max(5).optional(),
   /** Open world: what fails this stage. A failed stage can be retried from its start. */
-  fail: z.array(MissionFailRef).max(3).default([]),
+  fail: z.array(MissionFailRef).max(3).optional(),
 });
 export type QuestStage = z.infer<typeof QuestStage>;
 
@@ -701,9 +701,9 @@ export const GameSpec = z.object({
      * The creator confirmed they are 18 or older for a prompt with mature themes, so the
      * game may depict them plainly. Four limits hold regardless (docs/OPENWORLD.md).
      */
-    mature: z.boolean().default(false),
+    mature: z.boolean().optional(),
     /** Which mature themes the game contains, shown as a content notice to players. */
-    themes: z.array(z.enum(MATURE_THEMES)).default([]),
+    themes: z.array(z.enum(MATURE_THEMES)).optional(),
   }),
   /** The design brief's core, kept for repair prompts and the share page. */
   brief: z.object({
@@ -728,12 +728,16 @@ export const GameSpec = z.object({
   dialogues: z.array(Dialogue).default([]),
   rules: z.array(Rule).default([]),
   behaviors: z.array(Behavior).default([]),
-  /** Open world tables. Empty for every other game. */
-  vehicles: z.array(Vehicle).default([]),
-  factions: z.array(Faction).default([]),
-  peds: z.array(Ped).default([]),
-  blocks: z.array(Block).default([]),
-  recipes: z.array(Recipe).default([]),
+  /**
+   * Open world tables. Absent in every other game. Fields added to existing schemas for
+   * the open world are optional rather than defaulted so stored games and code that builds
+   * specs keep their exact shape; read them through openTables() or with `?? default`.
+   */
+  vehicles: z.array(Vehicle).optional(),
+  factions: z.array(Faction).optional(),
+  peds: z.array(Ped).optional(),
+  blocks: z.array(Block).optional(),
+  recipes: z.array(Recipe).optional(),
   /** Present only on open-world games. */
   open: OpenWorld.optional(),
   progression: z.object({
@@ -780,3 +784,20 @@ export function parseSpec(json: unknown): GameSpec {
 
 /** True for open-world games. Every open-world code path is behind this check. */
 export const isOpenWorld = (spec: Pick<GameSpec, "open">): boolean => !!spec.open;
+
+/** The open-world tables with their empty defaults. */
+export function openTables(spec: Pick<GameSpec, "vehicles" | "factions" | "peds" | "blocks" | "recipes">): {
+  vehicles: Vehicle[];
+  factions: Faction[];
+  peds: Ped[];
+  blocks: Block[];
+  recipes: Recipe[];
+} {
+  return {
+    vehicles: spec.vehicles ?? [],
+    factions: spec.factions ?? [],
+    peds: spec.peds ?? [],
+    blocks: spec.blocks ?? [],
+    recipes: spec.recipes ?? [],
+  };
+}

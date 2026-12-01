@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ITEM_KINDS, WEAPON_KINDS, type SimEvent } from "@gen/spec";
+import { ITEM_KINDS, WEAPON_KINDS, available, type SimEvent } from "@gen/spec";
 import { enemy, entity, testSpec, testState } from "../testkit";
 import { EVENT_SOUNDS, EventMapper, PAN_MAX, STREAK_WINDOW } from "./mapping";
 import { SOUND_NAMES, soundDef, soundLength } from "./sounds";
@@ -36,10 +36,29 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   ambience: { t: "ambience", lighting: "day", weather: "none", music: "eerie" },
   respawn: { t: "respawn", x: 10, y: 5 },
   end: { t: "end", result: "won", text: "" },
+  // Open-world events (stubs; R2 in docs/OPENWORLD.md gives them sounds and tests).
+  vehicle: { t: "vehicle", id: 3, ref: "car", state: "enter", x: 1, y: 1 },
+  crash: { t: "crash", id: 3, x: 1, y: 1, speed: 12 },
+  wanted: { t: "wanted", level: 2, from: 1 },
+  crime: { t: "crime", crime: "theft", x: 1, y: 1 },
+  weapon: { t: "weapon", weapon: "pistol", state: "reload" },
+  money: { t: "money", n: 50, total: 120 },
+  rep: { t: "rep", faction: "f", value: 40, attitude: "friendly" },
+  mission: { t: "mission", quest: "q", state: "passed", title: "Q", text: "", reward: 50 },
+  race: { t: "race", quest: "q", i: 1, of: 6, x: 1, y: 1 },
+  clock: { t: "clock", phase: "night", day: 1 },
+  discover: { t: "discover", poi: "p", name: "P", kind: "garage" },
+  save: { t: "save", label: "Day 1" },
+  block: { t: "block", state: "mined", block: "stone_rock", x: 1, y: 1, progress: 1 },
+  craft: { t: "craft", recipe: "r", item: "plank", n: 4 },
 };
 
 /** Events that are purely visual or drive music through state. */
-const SILENT = new Set(["shake", "hitstop", "flash", "ambience"]);
+const SILENT = new Set([
+  "shake", "hitstop", "flash", "ambience",
+  // Open-world stubs: R2 (docs/OPENWORLD.md) removes these as it gives each a sound.
+  "vehicle", "crash", "wanted", "crime", "weapon", "money", "rep", "mission", "race", "clock", "discover", "save", "block", "craft",
+]);
 
 const spec = testSpec();
 const state = testState({ entities: [entity({}), enemy(2, 12), entity({ id: 7, kind: "boss", x: 14 })] });
@@ -120,10 +139,12 @@ describe("event to sound mapping", () => {
 
   it("picks a pickup sound for every item kind", () => {
     const s = testSpec();
-    s.items = Object.keys(ITEM_KINDS).map((kind) => ({ id: `it_${kind}`, name: kind, kind: kind as never, look: { tags: "" }, desc: "", ref: "", n: 1 }));
+    // Enabled kinds only: the open-world kinds share placeholder sounds until R2 (docs/OPENWORLD.md) enables them.
+    const kinds = available(ITEM_KINDS);
+    s.items = kinds.map((kind) => ({ id: `it_${kind}`, name: kind, kind: kind as never, look: { tags: "" }, desc: "", ref: "", n: 1 }));
     const m = new EventMapper(s);
-    const got = m.map(Object.keys(ITEM_KINDS).map((k) => ({ ...SAMPLES.pickup, item: `it_${k}` })), state, 0).map((c) => c.sound);
-    expect(new Set(got).size).toBe(Object.keys(ITEM_KINDS).length);
+    const got = m.map(kinds.map((k) => ({ ...SAMPLES.pickup, item: `it_${k}` })), state, 0).map((c) => c.sound);
+    expect(new Set(got).size).toBe(kinds.length);
   });
 
   it("climbs in pitch through a currency streak and resets after a pause", () => {

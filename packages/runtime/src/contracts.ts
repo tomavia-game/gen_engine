@@ -37,6 +37,12 @@ export interface Renderer {
   /** PNG or WebP of the current frame, for the visual check and thumbnails. */
   capture(maxWidth?: number): Promise<Blob>;
   destroy(): void;
+  /**
+   * Open world (R1, docs/OPENWORLD.md): the camera's heading in radians, 0 when "up" on
+   * the screen is north (-y). The input layer rotates movement and aim by it so controls
+   * are camera-relative. Absent means 0 (the 2D renderer and the fixed diorama camera).
+   */
+  view?(): { yaw: number };
 }
 
 export type InputKind = "keyboard" | "gamepad" | "touch";
@@ -98,6 +104,10 @@ export interface HudProps {
    * either renderer. Absent in harnesses that have no renderer.
    */
   project?(worldX: number, worldY: number): { x: number; y: number; visible: boolean };
+  /** Open world (U1, docs/OPENWORLD.md): the built world, for drawing the minimap and the map screen. */
+  world?: BuiltWorld;
+  /** Open world: the renderer's camera heading, so the minimap can turn with it. */
+  view?(): { yaw: number };
 }
 
 export interface GamePlayerProps {

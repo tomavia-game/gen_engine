@@ -332,7 +332,8 @@ function objectJobs(): Job[] {
 /** Every job in priority order: the vertical slice first, then everything else. */
 export function allJobs(): Job[] {
   uid = uniqueIds();
-  const biomes = Object.keys(BIOMES) as BiomeId[];
+  // Biomes with an art set; the open-world biomes join when A1 (docs/OPENWORLD-ASSETS.md) writes theirs.
+  const biomes = (Object.keys(BIOMES) as BiomeId[]).filter((b) => BIOME_ART[b]);
   const jobs = [
     ...biomes.flatMap(biomeJobs),
     ...HEROES.map((c) => characterJob(c, false)),
@@ -349,6 +350,6 @@ export function allJobs(): Job[] {
 
 export function categoriesCovered(): Record<string, DecorCategory[]> {
   const out: Record<string, DecorCategory[]> = {};
-  for (const b of Object.keys(BIOMES) as BiomeId[]) out[b] = (Object.keys(DECOR_CATEGORIES) as DecorCategory[]).filter((c) => (BIOME_ART[b][c] as string[]).length > 0);
+  for (const b of Object.keys(BIOMES) as BiomeId[]) out[b] = BIOME_ART[b] ? (Object.keys(DECOR_CATEGORIES) as DecorCategory[]).filter((c) => (BIOME_ART[b][c] as string[]).length > 0) : [];
   return out;
 }

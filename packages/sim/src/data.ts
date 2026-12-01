@@ -166,4 +166,6 @@ export interface GameData {
   wavesCleared: number;
   /** Ignore exits until the player has stepped off the one they arrived on. */
   exitGuard: boolean;
+  /** Open-world systems' saved data by system id (open/systems.ts). Absent in other games. */
+  ow?: Record<string, unknown>;
 }

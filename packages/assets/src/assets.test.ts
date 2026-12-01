@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Asset } from "@gen/spec";
-import { BIOMES, DECOR_CATEGORIES, ENEMY_ARCHETYPES, ITEM_KINDS, OBJECT_TYPES } from "@gen/spec";
+import { BIOMES, DECOR_CATEGORIES, ENEMY_ARCHETYPES, ITEM_KINDS, OBJECT_TYPES, available } from "@gen/spec";
 import { packAtlas } from "./atlas";
 import { measureColors } from "./color";
 import { contactSheet } from "./contact";
@@ -168,13 +168,14 @@ describe("taxonomy", () => {
 
   it("covers the vocabulary", () => {
     const cats = categoriesCovered();
-    for (const b of Object.keys(BIOMES)) expect(cats[b], b).toEqual(Object.keys(DECOR_CATEGORIES));
+    // Enabled vocabulary only: open-world ids need their art (docs/OPENWORLD-ASSETS.md) before they are enabled.
+    for (const b of available(BIOMES)) expect(cats[b], b).toEqual(Object.keys(DECOR_CATEGORIES));
     const roles = new Set(entries.filter((e) => e.kind === "enemy").flatMap((e) => e.roles));
-    for (const a of Object.keys(ENEMY_ARCHETYPES)) expect(roles.has(a), a).toBe(true);
+    for (const a of available(ENEMY_ARCHETYPES)) expect(roles.has(a), a).toBe(true);
     const itemRoles = new Set(entries.filter((e) => e.kind === "item").flatMap((e) => e.roles));
-    for (const k of Object.keys(ITEM_KINDS)) expect(itemRoles.has(k), k).toBe(true);
+    for (const k of available(ITEM_KINDS)) expect(itemRoles.has(k), k).toBe(true);
     const objRoles = new Set(entries.flatMap((e) => (e.roles.includes("object") ? e.roles : [])));
-    for (const o of Object.keys(OBJECT_TYPES)) expect(objRoles.has(o), o).toBe(true);
+    for (const o of available(OBJECT_TYPES)) expect(objRoles.has(o), o).toBe(true);
     expect(entries.filter((e) => e.kind === "enemy").length).toBeGreaterThanOrEqual(130);
     expect(entries.filter((e) => e.kind === "boss").length).toBeGreaterThanOrEqual(30);
     expect(entries.filter((e) => e.kind === "item").length).toBeGreaterThanOrEqual(220);

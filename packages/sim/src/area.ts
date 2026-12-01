@@ -10,6 +10,7 @@ import { Spatial } from "./world/spatial";
 import { spawnBoss } from "./boss/machine";
 import { spawnEnemy, spawnNpc, spawnPickup, spawnPlayer } from "./spawn";
 import { restoreObject, spawnObject } from "./objects";
+import { openLoad } from "./open/systems";
 
 export function memory(g: Game, areaId: string) {
   return (g.d.areas[areaId] ??= { gone: [], objs: {}, tiles: {}, visited: false });
@@ -35,6 +36,7 @@ export function loadArea(g: Game, areaId: string, anchor: string, pos: { x: numb
   if (fromSave) {
     g.platforms = list.filter((e) => e.obj?.platform);
     for (const e of list) if (e.kind === "object") restoreObject(g, e);
+    openLoad(g, true);
     return;
   }
   // Clear the previous area's entities (the player persists).
@@ -64,11 +66,15 @@ export function loadArea(g: Game, areaId: string, anchor: string, pos: { x: numb
   g.d.pl.safeX = p.x;
   g.d.pl.safeY = p.y;
 
-  for (const sp of area.spawns) {
-    if (sp.dormant || mem.gone.includes(sp.uid)) continue;
-    spawnFrom(g, sp, false);
+  // An open area streams its spawns by distance (S1 core, through openLoad); others spawn everything now.
+  if (!area.open) {
+    for (const sp of area.spawns) {
+      if (sp.dormant || mem.gone.includes(sp.uid)) continue;
+      spawnFrom(g, sp, false);
+    }
   }
   mem.visited = true;
+  openLoad(g, false);
 }
 
 /** Instantiate one world spawn. `woken` marks dormant spawns brought in by ambush, waves or rules. */

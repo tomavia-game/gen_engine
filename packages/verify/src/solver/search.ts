@@ -144,6 +144,8 @@ export class Engine {
       case "quest": { const q = this.m.ix.quests.get(g.ref); return !!q && s.quests.get(q.id) === q.stages.length; }
       case "boss": return s.bosses.has(g.ref);
       case "clear": return this.canDamage(s);
+      // Open-world gate kinds (tool, rep, vehicle): never met until V1 models them (docs/OPENWORLD.md).
+      default: return false;
     }
   }
 
@@ -224,6 +226,8 @@ export class Engine {
       }
       case "has_ability": return c.op === "not" ? !s.abilities.has(c.ref) : s.abilities.has(c.ref);
       case "hp_pct": case "chance": return true;
+      // Open-world conditions (wanted, hour, night, rep...): states the player can bring about; V1 refines them.
+      default: return true;
     }
   }
 

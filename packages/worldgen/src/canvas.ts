@@ -130,7 +130,8 @@ export class AreaBuilder {
   }
 
   spawn(kind: Spawn["kind"], ref: string, x: number, y: number, extra: Partial<Spawn> = {}): Spawn {
-    const prefix = { enemy: "e", boss: "b", npc: "n", object: "o", pickup: "p" }[kind];
+    // "v": parked vehicles of an open world (W1 places them).
+    const prefix = { enemy: "e", boss: "b", npc: "n", object: "o", pickup: "p", vehicle: "v" }[kind];
     const s: Spawn = { uid: this.uid(prefix), kind, ref, x: round2(x), y: round2(y), ...extra };
     this.spawns.push(s);
     return s;
