@@ -12,3 +12,7 @@ out/
 coverage/
 .cache/
 tmp/
+
+# Agent worktrees (local working copies of feature branches)
+.claude/worktrees/
+.data/
