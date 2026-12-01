@@ -1,0 +1,2311 @@
+{
+ "prompt": "a metroidvania-lite in a sunken clockwork city",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T05:44:39.014Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small connected world of a flooded clockwork city where new gadgets open old paths.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How should your clockwork explorer deal with the rusted machines lurking in the flooded halls?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Melee plus a throwable gear",
+      "hint": "A close swing for most fights and a thrown cog for distant switches and foes."
+     },
+     {
+      "id": "close",
+      "label": "Close swings only",
+      "hint": "A single wrench or blade; movement and timing do the rest."
+     },
+     {
+      "id": "ranged",
+      "label": "Ranged bolts",
+      "hint": "Keep your distance and shoot; enemies approach from afar."
+     },
+     {
+      "id": "none",
+      "label": "Avoid fights entirely",
+      "hint": "Sneak past machines and solve the city's gears instead."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "tone",
+    "text": "Should the sunken city feel eerie and quiet, or brighter and more adventurous?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Quiet, foggy ruins",
+      "hint": "Hushed water sounds, hidden secrets and dim lantern light."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright adventure",
+      "hint": "Sunlit flooded streets with brave music and bold colours."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon undercity",
+      "hint": "Glowing brass lamps and synth music in a drowned metropolis."
+     }
+    ],
+    "default": "mysterious"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7333,
+   "tokensOut": 711,
+   "images": 0
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Brass Under Water",
+  "view": "side",
+  "regions": 4,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 15,
+  "rules": 5,
+  "checklist": "7/7"
+ },
+ "timings": {
+  "brief": 42.8,
+  "brief_extras": 5.4,
+  "encounters": 5.8,
+  "tables": 8.2,
+  "skeleton_regions": 10.9,
+  "skeleton_logic": 15.2,
+  "skeleton_cast": 16.8,
+  "skeleton": 16.8,
+  "narrative": 13.9,
+  "verify": 0.1,
+  "repair_skeleton": 21.3
+ },
+ "pipelineSeconds": 94.9,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": []
+ },
+ "verify": {
+  "ok": false,
+  "playtests": 0,
+  "errors": [
+   "win.unreachable win: The win condition (quest wind_the_clock) can never be met: stage 6 of wind_the_clock (defeat the_regulator) is never completed ← its target is reachable, but not while this stage is active (an earlier step uses up or locks what it needs).",
+   "quest.stage_unreachable quests[0].stages[5].objective: Stage 6 of quest wind_the_clock can never be completed: stage 6 of wind_the_clock (defeat the_regulator) is never completed ← its target is reachable, but not while this stage is active (an earlier step uses up or locks what it needs)."
+  ],
+  "warns": [
+   "text.hint_about text.hints[5].about",
+   "flag.unused dialogues[0].nodes[4].choices[0].do[0]",
+   "flag.unused dialogues[0].nodes[4].choices[1].do[0]",
+   "win.bypass rules"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_wall_jump",
+    "pass": true,
+    "note": "wall_jump is available"
+   },
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_uses_layout_side_hub",
+    "pass": true,
+    "note": "2 side_hub regions (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_boomerang",
+    "pass": true,
+    "note": "1 boomerang weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_the_regulator",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "2 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   }
+  ]
+ },
+ "notes": [
+  "verified with static checks only (no playtest stage registered)",
+  "visual check skipped: no screenshots"
+ ],
+ "cost": {
+  "usd": 0.459,
+  "tokensIn": 147164,
+  "tokensOut": 18408,
+  "images": 0,
+  "notes": [
+   "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)",
+   "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Brass Under Water",
+   "tagline": "Wind the drowned clock, and the whole sunken city remembers how to breathe.",
+   "synopsis": "Tock, a lantern-headed salvage automaton, wakes after a century underwater to tend a drowned city's clocks. Recover two heart-gears, learn to climb and swim, and wind the Great Clock before the Regulator keeps the city asleep forever.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Hushed, foggy and mechanical, with dim lantern wonder and slow dripping silence.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Swing and throw your cog through rusted machines, spot paths you cannot yet reach, then return with new moves to open them.",
+   "fantasy": "You are a small clockwork diver restarting the heart of a drowned city no one else remembers.",
+   "twist": "Every heart-gear returned to the Great Clock tolls its bell, brightening the whole city, opening doors and waking machines.",
+   "checklist": [
+    {
+     "id": "c_has_ability_wall_jump",
+     "text": "Tock earns wall_jump from the Wall Clamps to reach the Archive.",
+     "check": "has_ability",
+     "ref": "wall_jump",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_swim",
+     "text": "Tock earns swim from the Diving Bellows to explore flooded halls.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_side_hub",
+     "text": "The drowned city is one connected hub world with chambers to revisit.",
+     "check": "uses_layout",
+     "ref": "side_hub",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_boomerang",
+     "text": "A close wrench swing plus a returning thrown cog.",
+     "check": "uses_weapon_kind",
+     "ref": "boomerang",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_the_regulator",
+     "text": "The Regulator fight has three phases, each testing a learned move.",
+     "check": "boss_min_phases",
+     "ref": "the_regulator",
+     "n": 3
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Heart-gears are delivered to the Great Clock altar to ring the bell.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "The ending lets the player forgive Ottilie or wind the clock alone.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "melancholy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Tock",
+   "look": {
+    "tags": "small brass robot diver, round glass lantern head, verdigris plating, wrench in hand, cog on back"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "tuning_wrench",
+   "secondary": "thrown_cog",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "tuning_wrench",
+    "name": "Tuning Wrench",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long brass wrench, worn jaw, green patina, bronze arc swing"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "thrown_cog",
+    "name": "Thrown Cog",
+    "kind": "boomerang",
+    "look": {
+     "tags": "spinning brass cog, chipped teeth, faint amber glow"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "rust_crawler",
+    "name": "Rust Crawler",
+    "archetype": "walker",
+    "look": {
+     "tags": "crab-shaped machine, barnacles, orange rust plates, tiny pincers"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lamp_moth",
+    "name": "Lamp Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "brass moth, glowing lantern abdomen, thin copper wings, fog trail"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "piston_ram",
+    "name": "Piston Ram",
+    "archetype": "charger",
+    "look": {
+     "tags": "squat steam engine on legs, iron piston head, hissing white vents"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.6
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "valve_turret",
+    "name": "Valve Turret",
+    "archetype": "turret",
+    "look": {
+     "tags": "round wall valve, red wheel, rusty pipe barrel, rivet muzzle"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "stack_lurker",
+    "name": "Stack Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "long eel automaton, dark teal scales, pale lamp eyes, book-spine fins"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bellguard",
+    "name": "Bellguard",
+    "archetype": "shielded",
+    "look": {
+     "tags": "armored diving bell knight, riveted dome helm, tower shield, dull bronze"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.7
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "tick_swarm",
+    "name": "Tick Swarm",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny ticking gears, silver teeth, flock like sparks, clattering"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_regulator",
+    "name": "The Regulator",
+    "title": "Keeper of the Stopped Hour",
+    "look": {
+     "tags": "huge brass flood-engine, clock face chest, pipe arms, dripping valves, glowing red dial",
+     "scale": 2
+    },
+    "toughness": 4,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Tide rises. You will not pass."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 4,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 3,
+        "speed": 3,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": "tick_swarm"
+       }
+      ],
+      "bark": "Pressure building. Look up, little gear."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 4,
+        "speed": 3,
+        "element": "electric",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 4,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 4,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "FLOOD. ALL. HALLS."
+     }
+    ],
+    "intro": "Order standing: keep the city under. Return to the dark, little keeper.",
+    "defeat": "Order... cancelled. The water remembers... how to rest.",
+    "drops": [
+     {
+      "item": "brass_bits",
+      "chance": 1
+     },
+     {
+      "item": "oil_flask",
+      "chance": 0.6
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "ottilie",
+    "name": "Ottilie",
+    "role": "mentor and shopkeeper",
+    "look": {
+     "tags": "weary old lamplighter, patched green coat, long pole with lantern, grey braid"
+    },
+    "bible": {
+     "personality": "Tired, kind, evasive about the past, dry humor.",
+     "voice": "Slow and soft, trailing sentences, calls Tock little spark.",
+     "wants": "To see the clock run again and be forgiven for the flood."
+    },
+    "dialogue": "ottilie_talk",
+    "shop": [
+     {
+      "item": "oil_flask",
+      "price": 10
+     },
+     {
+      "item": "spring_coil",
+      "price": 40
+     }
+    ],
+    "region": "drowned_concourse",
+    "at": "ottilies_lamp_stall"
+   },
+   {
+    "id": "pell",
+    "name": "Pell",
+    "role": "wandering companion",
+    "look": {
+     "tags": "tiny scrap-bot, tin can body, mismatched spring legs, one blinking bulb eye"
+    },
+    "bible": {
+     "personality": "Chatty, hopeful, easily distracted, always one step behind.",
+     "voice": "Fast and breathless, loves saying 'Oh! You were just here!', calls Tock boss.",
+     "wants": "To find its lost family once the city wakes."
+    },
+    "dialogue": "pell_talk",
+    "shop": [],
+    "region": "gearworks_shaft",
+    "at": "piston_stair"
+   },
+   {
+    "id": "the_archivist",
+    "name": "The Archivist",
+    "role": "mystery",
+    "look": {
+     "tags": "tall slim automaton, ink-stained brass, ledger-page cloak, single round monocle"
+    },
+    "bible": {
+     "personality": "Calm, precise, secretive, fair in trades.",
+     "voice": "Formal and clipped, speaks in short entries, calls Tock the visitor.",
+     "wants": "A heart-gear in return for the truth."
+    },
+    "dialogue": "archivist_talk",
+    "shop": [],
+    "region": "drowned_archive",
+    "at": "archivists_desk"
+   }
+  ],
+  "items": [
+   {
+    "id": "heart_gear",
+    "name": "Heart-Gear",
+    "kind": "quest",
+    "look": {
+     "tags": "large glowing brass gear shaped like a heart, warm amber light"
+    },
+    "desc": "A warm brass heart-gear. Two of them will wake the Great Clock's bell and the sleeping city.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "wall_clamps",
+    "name": "Wall Clamps",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of brass grip clamps, spring hinges, bright teeth"
+    },
+    "desc": "Spring-loaded clamps that grip stone. They let Tock climb the Concourse shafts.",
+    "ref": "wall_jump",
+    "n": 0
+   },
+   {
+    "id": "diving_bellows",
+    "name": "Diving Bellows",
+    "kind": "ability",
+    "look": {
+     "tags": "leather bellows with copper nozzle, bubbling valves"
+    },
+    "desc": "A pair of accordion bellows. Pump them and the drowned halls open to slow, bubbling swims.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "spire_key",
+    "name": "Spire Key",
+    "kind": "key",
+    "look": {
+     "tags": "tall ornate brass key, spiral bow, tiny clock face"
+    },
+    "desc": "A long key cut with spirals. It turns the lock on the Mainspring Hall's iron door.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "brass_bits",
+    "name": "Brass Bits",
+    "kind": "currency",
+    "look": {
+     "tags": "small brass coins, hole in the middle, shiny"
+    },
+    "desc": "Tarnished coins stamped with a clock face. Ottilie will trade oil and lamps for them.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "oil_flask",
+    "name": "Oil Flask",
+    "kind": "heal",
+    "look": {
+     "tags": "small glass flask of golden oil, cork stopper"
+    },
+    "desc": "A stoppered flask of warm lamp oil. Sip it to loosen seized joints and mend your plating.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "spring_coil",
+    "name": "Spring Coil",
+    "kind": "upgrade",
+    "look": {
+     "tags": "tight silver spring coil, glinting, hums softly"
+    },
+    "desc": "A tight coil hidden in a sunken alcove. Each one tightens your chassis and adds strength to your frame.",
+    "ref": "max_hp_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "max_hp_up",
+    "name": "Spring Coil",
+    "desc": "A sturdier frame. More health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "damage_up",
+    "name": "Sharpened Teeth",
+    "desc": "Your strikes bite deeper.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "dash_up",
+    "name": "Oiled Dash",
+    "desc": "Dash recovers sooner.",
+    "stat": "dash_cooldown",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "armor_up",
+    "name": "Brass Plating",
+    "desc": "Take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "great_clock_altar_obj",
+    "type": "altar",
+    "name": "Great Clock",
+    "look": {
+     "tags": "towering brass clock face, verdigris hands, two empty gear sockets, dripping pipes"
+    },
+    "region": "drowned_concourse",
+    "at": "great_clock_altar",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "concourse_lamp",
+    "type": "checkpoint",
+    "name": "Lamp Stall Rest",
+    "look": {
+     "tags": "hanging oil lanterns, small wooden stall, warm amber glow, brass kettle"
+    },
+    "region": "drowned_concourse",
+    "at": "ottilies_lamp_stall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "concourse_sign",
+    "type": "sign",
+    "name": "Tram Notice",
+    "look": {
+     "tags": "rusted enamel sign, faded painted arrows"
+    },
+    "region": "drowned_concourse",
+    "at": "sunken_tram_platform",
+    "item": "",
+    "flag": "",
+    "text": "High shafts north. Dark water south. Come back stronger.",
+    "hidden": false
+   },
+   {
+    "id": "concourse_coil_chest",
+    "type": "chest",
+    "name": "Sealed Coil Chest",
+    "look": {
+     "tags": "small brass strongbox, green corrosion, coiled spring emblem"
+    },
+    "region": "drowned_concourse",
+    "at": "sunken_tram_platform",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
+    "item": "spring_coil",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shaft_clamps_chest",
+    "type": "chest",
+    "name": "Clamp Chest",
+    "look": {
+     "tags": "iron foreman's toolbox, grease stains, brass clamps inside"
+    },
+    "region": "gearworks_shaft",
+    "at": "piston_stair",
+    "item": "wall_clamps",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "first_gear_chest",
+    "type": "chest",
+    "name": "Cradle Chest",
+    "look": {
+     "tags": "glowing red-gold gear in a cage of pipes, steam wisps"
+    },
+    "region": "gearworks_shaft",
+    "at": "foremans_cradle",
+    "item": "heart_gear",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "archive_bellows_chest",
+    "type": "chest",
+    "name": "Bellows Chest",
+    "look": {
+     "tags": "waterlogged leather case, brass bellows, shelf of wet ledgers"
+    },
+    "region": "drowned_archive",
+    "at": "archivists_desk",
+    "item": "diving_bellows",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "vault_gear_chest",
+    "type": "chest",
+    "name": "Vault Chest",
+    "look": {
+     "tags": "submerged vault box, pale glowing gear, kelp-wrapped hinges"
+    },
+    "region": "drowned_archive",
+    "at": "ledger_vault",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
+    "item": "heart_gear",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "spire_key_chest",
+    "type": "chest",
+    "name": "Spire Key Chest",
+    "look": {
+     "tags": "tall narrow brass casket, spire engraving, dripping silt"
+    },
+    "region": "drowned_archive",
+    "at": "ledger_vault",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
+    "item": "spire_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mainspring_door",
+    "type": "door",
+    "name": "Mainspring Door",
+    "look": {
+     "tags": "huge brass double door, spiral keyhole, rivets, barnacles"
+    },
+    "region": "drowned_archive",
+    "at": "archivists_desk",
+    "gate": {
+     "kind": "key",
+     "ref": "spire_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bell_shortcut_door",
+    "type": "door",
+    "name": "Bell Gate",
+    "look": {
+     "tags": "gate of brass bars, bell motif, dormant until the bell tolls"
+    },
+    "region": "drowned_concourse",
+    "at": "great_clock_altar",
+    "gate": {
+     "kind": "flag",
+     "ref": "first_bell",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "drowned_concourse",
+    "name": "Drowned Concourse",
+    "biome": "city",
+    "layout": "side_hub",
+    "size": "L",
+    "difficulty": 2,
+    "palette": "misty_morning",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "ottilie"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "shop",
+      "ref": "ottilie"
+     },
+     {
+      "beat": "secret",
+      "ref": "oil_flask"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_clock_altar"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "rust_crawler",
+      "weight": 4
+     },
+     {
+      "enemy": "lamp_moth",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "great_clock_altar",
+      "name": "Great Clock Altar",
+      "tags": "huge brass clock face half sunk in a plaza, stopped hands, verdigris gears, empty gear sockets"
+     },
+     {
+      "id": "ottilies_lamp_stall",
+      "name": "Ottilie's Lamp Stall",
+      "tags": "small wooden stall hung with glowing glass lanterns, oil flasks on a shelf, teal fog"
+     },
+     {
+      "id": "sunken_tram_platform",
+      "name": "Sunken Tram Platform",
+      "tags": "flooded tram station, rusted carriage, dark water, high shafts above"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gearworks_shaft"
+     }
+    ],
+    "intro": "Fog. Drip. A heart waits to be wound."
+   },
+   {
+    "id": "gearworks_shaft",
+    "name": "Gearworks Shaft",
+    "biome": "factory",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pell"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "piston_stair"
+     },
+     {
+      "beat": "treasure",
+      "ref": "wall_clamps"
+     },
+     {
+      "beat": "teach",
+      "ref": "wall_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "heart_gear"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "piston_ram",
+      "weight": 3
+     },
+     {
+      "enemy": "valve_turret",
+      "weight": 2.5
+     },
+     {
+      "enemy": "rust_crawler",
+      "weight": 1.5
+     },
+     {
+      "enemy": "lamp_moth",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "piston_stair",
+      "name": "Piston Stair",
+      "tags": "stacked brass pistons pumping like stairs, steam vents, grinding gears"
+     },
+     {
+      "id": "foremans_cradle",
+      "name": "Foreman's Cradle",
+      "tags": "hanging iron cage platform at the shaft top, chains, glowing heart-gear in a cradle"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_concourse"
+     },
+     {
+      "to": "drowned_archive",
+      "gate": {
+       "kind": "ability",
+       "ref": "wall_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Gears grind. Climb toward the toll."
+   },
+   {
+    "id": "drowned_archive",
+    "name": "Drowned Archive",
+    "biome": "library",
+    "layout": "side_hub",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "library_candle",
+    "lighting": "eerie",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "diving_bellows"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "npc",
+      "ref": "the_archivist"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ledger_vault"
+     },
+     {
+      "beat": "secret",
+      "ref": "spring_coil"
+     },
+     {
+      "beat": "treasure",
+      "ref": "spire_key"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "stack_lurker",
+      "weight": 3
+     },
+     {
+      "enemy": "bellguard",
+      "weight": 3
+     },
+     {
+      "enemy": "lamp_moth",
+      "weight": 1.5
+     },
+     {
+      "enemy": "piston_ram",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "ledger_vault",
+      "name": "Ledger Vault",
+      "tags": "flooded vault of iron ledger shelves, floating pages, green water glow"
+     },
+     {
+      "id": "archivists_desk",
+      "name": "Archivist's Desk",
+      "tags": "sunken desk with a dripping candle lamp, stacked ledgers, still grey automaton"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gearworks_shaft"
+     },
+     {
+      "to": "mainspring_hall",
+      "gate": {
+       "kind": "key",
+       "ref": "spire_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Ink drifts. Something waits in the stacks."
+   },
+   {
+    "id": "mainspring_hall",
+    "name": "Mainspring Hall",
+    "biome": "castle",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "mainspring_throne"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_regulator"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "tick_swarm",
+      "weight": 4
+     },
+     {
+      "enemy": "bellguard",
+      "weight": 1.5
+     }
+    ],
+    "boss": "the_regulator",
+    "landmarks": [
+     {
+      "id": "mainspring_throne",
+      "name": "Mainspring Throne",
+      "tags": "giant coiled spring seat of black iron and brass, flooded floor, pipes overhead"
+     }
+    ],
+    "connections": [
+     {
+      "to": "drowned_archive"
+     }
+    ],
+    "intro": "The Regulator keeps the hour stopped."
+   }
+  ],
+  "start": "drowned_concourse",
+  "quests": [
+   {
+    "id": "wind_the_clock",
+    "title": "Wind the Clock",
+    "desc": "Return two heart-gears to the Great Clock and stop the Regulator.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Speak with Ottilie at her lamp stall",
+      "objective": {
+       "type": "talk",
+       "ref": "ottilie",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the first heart-gear in the Gearworks Shaft",
+      "objective": {
+       "type": "collect",
+       "ref": "heart_gear",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Deliver the heart-gear to the Great Clock",
+      "objective": {
+       "type": "deliver",
+       "ref": "heart_gear",
+       "to": "great_clock_altar_obj",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "first_bell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Dive the Archive for the second heart-gear",
+      "objective": {
+       "type": "collect",
+       "ref": "heart_gear",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Deliver the second heart-gear to the Great Clock",
+      "objective": {
+       "type": "deliver",
+       "ref": "heart_gear",
+       "to": "great_clock_altar_obj",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "second_bell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "open",
+        "ref": "mainspring_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Mainspring Hall stirs. Find the Spire Key."
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Regulator in the Mainspring Hall",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_regulator",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The clock waits for one last turn."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "ottilie_talk",
+    "starts": [
+     {
+      "node": "after_boss",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "wind_the_clock",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "secret_known",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "knows_secret",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "wind_the_clock",
+        "op": "active",
+        "n": 0
+       },
+       {
+        "test": "flag",
+        "ref": "met_ottilie",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ottilie",
+      "text": "Oh... a spark still burning. Little spark, the clock needs two heart-gears. One up the shaft, one below the stacks. Take your time... there's only a century.",
+      "emote": "happy",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_ottilie",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "wind_the_clock",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "ottilie",
+      "text": "Oil's for sale, if you've bits. Mind the water by the tram. It remembers things... so do I, mostly.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "ottilie",
+      "text": "Back already, little spark? The clock's still waiting. Everything here is, really... Oil, perhaps?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "secret_known",
+      "who": "ottilie",
+      "text": "You've been to the Archive. Then you know. I built the Regulator, little spark. I only meant to keep the water calm... it never stopped.",
+      "emote": "sad",
+      "next": "ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ask",
+      "who": "player",
+      "text": "What should happen to the clock?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "You wind it, Ottilie. Raise the city.",
+        "next": "forgive",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "forgave_ottilie",
+          "n": 0,
+          "at": "",
+          "text": "Ottilie will wind the clock."
+         }
+        ]
+       },
+       {
+        "text": "I'll wind it myself.",
+        "next": "alone",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "wound_alone",
+          "n": 0,
+          "at": "",
+          "text": "Tock will wind the clock."
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "forgive",
+      "who": "ottilie",
+      "text": "Me? After everything... Then I'll turn it gently, little spark. Dawn, I think. Yes. Dawn.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "alone",
+      "who": "ottilie",
+      "text": "Dusk it is, then. I understand. Some debts aren't paid by the one who owes them... Go on, little spark.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_boss",
+      "who": "ottilie",
+      "text": "It's quiet now. The water has stopped listening to me. One last turn, little spark... and the lamps can stay lit.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pell_talk",
+    "starts": [
+     {
+      "node": "later",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pell",
+      "text": "Oh! Boss! Boss! You're awake! I was just at the stair, you were just there, weren't you? Oh, never mind!",
+      "emote": "surprised",
+      "next": "first2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "first2",
+      "who": "pell",
+      "text": "When the city wakes I'm finding my family. Tall one, two small ones, squeaky wheel. Seen them? No? Soon!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "later",
+      "who": "pell",
+      "text": "Oh! You were just here! Boss, the pistons ram after they hiss. Dash right through! I think. I hope. Go!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "archivist_talk",
+    "starts": [
+     {
+      "node": "done",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "knows_secret",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "the_archivist",
+      "text": "Entry: the visitor arrives. Ledgers hold a truth about the flood. Price: one heart-gear. Fair trade.",
+      "emote": "neutral",
+      "next": "trade",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "trade",
+      "who": "the_archivist",
+      "text": "Will the visitor trade?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Trade a heart-gear.",
+        "next": "truth",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "heart_gear",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "heart_gear",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "knows_secret",
+          "n": 0,
+          "at": "",
+          "text": "The truth is yours."
+         }
+        ]
+       },
+       {
+        "text": "Not yet.",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "truth",
+      "who": "the_archivist",
+      "text": "Entry: the Regulator was built by Ottilie, lamplighter. Order given: keep the city under. Never rescinded. Trade complete.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done",
+      "who": "the_archivist",
+      "text": "Entry closed. The visitor knows. Ledgers remain open for the visitor's judgment.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "intro_banner",
+    "on": "enter_region",
+    "ref": "drowned_concourse",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Brass Under Water"
+     },
+     {
+      "do": "set_lighting",
+      "ref": "dark",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "fog",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "first_bell_rule",
+    "on": "flag_set",
+    "ref": "first_bell",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "open",
+      "ref": "bell_shortcut_door",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 15,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The bell tolls. Machines stir."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "second_bell_rule",
+    "on": "flag_set",
+    "ref": "second_bell",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 4,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Second bell. The Spire Key fits the Mainspring Door."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "boss_music",
+    "on": "enter_region",
+    "ref": "mainspring_hall",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "boss_win",
+    "on": "boss_defeated",
+    "ref": "the_regulator",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Regulator stills. The city breathes."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "brass_bits",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "wind_the_clock",
+   "n": 0,
+   "text": "The Regulator stops, the last bell rings, and the drowned city breathes out in bubbles of light."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Your lantern gutters in the cold. The clock keeps its silence, and the fog closes over the stairs."
+  },
+  "text": {
+   "intro": [
+    "Fog. Cold water. A lantern flickers somewhere above you.",
+    "Ottilie the lamplighter says the Great Clock has stopped, and the city with it.",
+    "Find the two heart-gears, learn to climb and dive, and wake the Regulator's keeper."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Brass legs take short steps. Ease into the walk, the tide is slow to forgive haste."
+    },
+    {
+     "about": "jump",
+     "text": "A hop lifts you clear of the rust. Press again at the top of an arc to catch a little more height."
+    },
+    {
+     "about": "attack",
+     "text": "Strike with the Tuning Wrench. Three taps in rhythm loosen even the stubbornest bolts."
+    },
+    {
+     "about": "interact",
+     "text": "Press to tinker with a valve or speak to a lantern. Machines here remember kindness."
+    },
+    {
+     "about": "dash",
+     "text": "A sharp burst of pressure throws you forward and through danger. Mind the cooldown, it needs to refill."
+    },
+    {
+     "about": "thrown_cog",
+     "text": "Hurl the Thrown Cog. It curves out and comes back, so catch it on the return to keep it spinning."
+    },
+    {
+     "about": "wall_jump",
+     "text": "Wall Clamps bite into the stone. Leap off a wall to climb shafts the water has forgotten."
+    },
+    {
+     "about": "swim",
+     "text": "Diving Bellows fill your chest with air. Kick through the flooded halls and hold your breath."
+    }
+   ]
+  }
+ },
+ "seconds": 100.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 7333,
+   "tokensOut": 711,
+   "cachedIn": 0,
+   "cacheWrite": 7298,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 42.8,
+   "stop": "end_turn",
+   "tokensIn": 16116,
+   "tokensOut": 3932,
+   "cachedIn": 0,
+   "cacheWrite": 15680,
+   "images": 0,
+   "usd": 0.1588
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaUZuKwJdaPUUsgGgHmM\"}"
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaUZuMBLGu9vohEqtJSN\"}"
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 15764,
+   "tokensOut": 505,
+   "cachedIn": 9452,
+   "cacheWrite": 3503,
+   "images": 0,
+   "usd": 0.0407
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.8,
+   "stop": "end_turn",
+   "tokensIn": 8195,
+   "tokensOut": 962,
+   "cachedIn": 4964,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0166
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.2,
+   "stop": "end_turn",
+   "tokensIn": 7150,
+   "tokensOut": 1212,
+   "cachedIn": 3926,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.001
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 18336,
+   "tokensOut": 1772,
+   "cachedIn": 11217,
+   "cacheWrite": 3503,
+   "images": 0,
+   "usd": 0.0348
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.1,
+   "stop": "end_turn",
+   "tokensIn": 18975,
+   "tokensOut": 2731,
+   "cachedIn": 9409,
+   "cacheWrite": 3503,
+   "images": 0,
+   "usd": 0.0491,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.6,
+   "stop": "end_turn",
+   "tokensIn": 19031,
+   "tokensOut": 2725,
+   "cachedIn": 9409,
+   "cacheWrite": 3503,
+   "images": 0,
+   "usd": 0.0492,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.9,
+   "stop": "end_turn",
+   "tokensIn": 10637,
+   "tokensOut": 2009,
+   "cachedIn": 5214,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0315
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 16449,
+   "tokensOut": 1199,
+   "cachedIn": 0,
+   "cacheWrite": 10109,
+   "images": 0,
+   "usd": 0.0499
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.2,
+   "stop": "end_turn",
+   "tokensIn": 16511,
+   "tokensOut": 1361,
+   "cachedIn": 10109,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0274
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 2,
+   "tokensIn": 14483,
+   "tokensOut": 1923,
+   "cachedIn": 3926,
+   "cacheWrite": 7298,
+   "usd": 0.0023,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 31880,
+   "tokensOut": 4437,
+   "cachedIn": 9452,
+   "cacheWrite": 19183,
+   "usd": 0.1995,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 108134,
+   "tokensOut": 12759,
+   "cachedIn": 50322,
+   "cacheWrite": 20618,
+   "usd": 0.2585,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)",
+  "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)"
+ ],
+ "usd": 0.4603,
+ "progress": [
+  {
+   "t": 0,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 5756,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 5756,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 48519,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 48520,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 53924,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 65300,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 65300,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 65300,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 79215,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 79231,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 79277,
+   "stage": "verify",
+   "status": "done",
+   "pct": 86,
+   "note": "2 problems found"
+  },
+  {
+   "t": 79277,
+   "stage": "repair",
+   "status": "running",
+   "pct": 89,
+   "note": "Fixing 2 problems (round 1)"
+  },
+  {
+   "t": 90350,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Fixing 2 problems (round 2)"
+  },
+  {
+   "t": 100648,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Some problems remain"
+  },
+  {
+   "t": 100652,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 100652,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 100652,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

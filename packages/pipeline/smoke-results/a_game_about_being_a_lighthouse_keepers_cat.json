@@ -1,0 +1,2319 @@
+{
+ "prompt": "a game about being a lighthouse keeper's cat",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T05:44:39.012Z",
+ "intake": {
+  "ok": true,
+  "summary": "A cat looks after a lighthouse on a stormy coast, exploring its rooms and the shore to help the keeper.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of cat adventure should the lighthouse be?",
+    "options": [
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle wander with treasures",
+      "hint": "Relaxed roaming to find keepsakes and help the keeper."
+     },
+     {
+      "id": "collectathon",
+      "label": "Hunt for lost trinkets",
+      "hint": "Stages packed with things to find, with a collection to complete."
+     },
+     {
+      "id": "stealth_puzzle",
+      "label": "Sneak and solve puzzles",
+      "hint": "Slip past storm hazards and solve rooms of switches and blocks."
+     }
+    ],
+    "default": "cozy_exploration"
+   },
+   {
+    "id": "combat",
+    "text": "Should the cat ever face anything hostile?",
+    "options": [
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Pure exploration, helping and finding things."
+     },
+     {
+      "id": "hands_free",
+      "label": "Storm swats on autopilot",
+      "hint": "Your cat's swats fire automatically while you move and pick upgrades."
+     }
+    ],
+    "default": "none"
+   },
+   {
+    "id": "tone",
+    "text": "Should the night feel calm or full of storms?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Calm and warm",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and secretive",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     },
+     {
+      "id": "intense",
+      "label": "Storm-tossed and tense",
+      "hint": "Danger everywhere, pounding music and tests of nerve."
+     }
+    ],
+    "default": "cozy"
+   }
+  ],
+  "cost": {
+   "usd": 0.0013,
+   "tokensIn": 7330,
+   "tokensOut": 757,
+   "images": 0
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Whiskers and Lamplight",
+  "view": "side",
+  "regions": 4,
+  "enemies": 4,
+  "bosses": 0,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 21,
+  "rules": 5,
+  "checklist": "7/7"
+ },
+ "timings": {
+  "brief": 38.5,
+  "encounters": 5.4,
+  "brief_extras": 6.1,
+  "tables": 8.3,
+  "skeleton_regions": 13.3,
+  "skeleton_cast": 14.2,
+  "skeleton_logic": 15.5,
+  "skeleton": 15.5,
+  "narrative": 21.3,
+  "verify": 0.9,
+  "repair_skeleton": 25.5
+ },
+ "pipelineSeconds": 101.7,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": []
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 0,
+  "errors": [],
+  "warns": [
+   "flag.unused dialogues[0].nodes[2].choices[0].do[0]",
+   "flag.unused objects[0].flag",
+   "flag.unused objects[2].flag",
+   "flag.unused objects[5].flag",
+   "flag.unused objects[6].flag",
+   "flag.unused objects[10].flag",
+   "rule.never_fires rules[2]",
+   "rule.never_fires rules[3]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "1 none weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "4 NPCs (need 4)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "3 dialogue node with a choices (need 1)"
+   }
+  ]
+ },
+ "notes": [
+  "verified with static checks only (no playtest stage registered)",
+  "visual check skipped: no screenshots"
+ ],
+ "cost": {
+  "usd": 0.6007,
+  "tokensIn": 131121,
+  "tokensOut": 20864,
+  "images": 0,
+  "notes": [
+   "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)",
+   "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)",
+   "strict schema \"repair_skeleton\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Whiskers and Lamplight",
+   "tagline": "The keeper's eyes are tired tonight. Good thing the cat knows every path.",
+   "synopsis": "Tansy, a clever ginger lighthouse cat, must help sleepy Old Wren get the great lamp burning before Captain Marl sails home. Leap across tidepools, climb sea cliffs and light the shore lanterns as the evening deepens, one paw-step at a time.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm, gentle and a little whimsical, with a soft sea breeze and the faintest",
+   "minutes": 12,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Leap, climb and pad along the shore finding keepsakes and lighting lanterns, then trade finds for friendly favours that open new paths.",
+   "fantasy": "You are Tansy, the lighthouse keeper's clever cat, quietly saving the evening one paw-step at a time.",
+   "twist": "Dusk deepens as you play, and every shore lantern the cat lights pushes the night back warmer and brighter.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "The cat never fights: the only weapon is none.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Keepsakes are a counted collectible that opens the lighthouse stair.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "The Brass Bell Collar grants double jump to reach the cliffs.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "At least four regions from cove to lamp room.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "Old Wren, Bessa, Pim and Gully all appear to talk to.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Bessa's fish stall sells comforts for sardine tins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Sharing a sardine with Gully is a real choice that reveals a hidden chest.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Tansy",
+   "look": {
+    "tags": "small ginger tabby cat, white socks, green eyes, red knitted collar with tiny brass bell"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 4,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump"
+   ],
+   "primary": "paws_only",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "paws_only",
+    "name": "Paws Only",
+    "kind": "none",
+    "look": {
+     "tags": "soft ginger paws with white socks"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "sidestep_crab",
+    "name": "Sidestep Crab",
+    "archetype": "walker",
+    "look": {
+     "tags": "small round red crab, stubby claws, sideways shuffle, beady black eyes"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sardine_tin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "hermit_shell",
+    "name": "Hermit Shell",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "hermit crab in a spiral cream and pink shell, tiny orange legs"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sardine_tin",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "puffball_gull",
+    "name": "Puffball Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "plump round white gull, grey wings, yellow beak, fluffy chest"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sardine_tin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "sleepy_seal",
+    "name": "Sleepy Seal",
+    "archetype": "brute",
+    "look": {
+     "tags": "large grey-blue seal, sleepy half-closed eyes, whiskers, rounded belly"
+    },
+    "toughness": 2,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "warm_milk",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "old_wren",
+    "name": "Old Wren",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "elderly keeper, white beard, round empty glasses frame, navy coat, yellow scarf, walking stick"
+    },
+    "bible": {
+     "personality": "Kind, forgetful, quietly proud, hiding that the tower stairs are too much for him.",
+     "voice": "Slow and warm, trails off mid-thought, calls Tansy 'my dear girl'.",
+     "wants": "The great lamp lit before Captain Marl sails home, and his spectacles back."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "keepers_cove",
+    "at": "wrens_cottage"
+   },
+   {
+    "id": "bessa",
+    "name": "Bessa",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "broad cheerful woman, striped apron, rolled sleeves, red cheeks, basket of silver fish"
+    },
+    "bible": {
+     "personality": "Loud, generous, pretends not to play favourites.",
+     "voice": "Booming and cheery, teasing, calls Tansy 'little marmalade'.",
+     "wants": "Her stall busy and a letter from a faraway friend delivered."
+    },
+    "dialogue": "bessa_talk",
+    "shop": [
+     {
+      "item": "warm_milk",
+      "price": 3
+     },
+     {
+      "item": "sea_scarf",
+      "price": 5
+     },
+     {
+      "item": "lucky_whisker",
+      "price": 6
+     }
+    ],
+    "region": "keepers_cove",
+    "at": "bessas_fish_stall"
+   },
+   {
+    "id": "pim",
+    "name": "Pim",
+    "role": "side quest giver",
+    "look": {
+     "tags": "thin boy in oversized blue postboy cap, satchel, patched boots, freckles"
+    },
+    "bible": {
+     "personality": "Nervous, sweet, shy, wants to be brave.",
+     "voice": "Quick and stammering, apologises a lot, whispers.",
+     "wants": "Someone to carry his letter to Bessa."
+    },
+    "dialogue": "pim_talk",
+    "shop": [],
+    "region": "tidepool_shore",
+    "at": "upturned_rowboat"
+   },
+   {
+    "id": "gully",
+    "name": "Gully",
+    "role": "comic relief",
+    "look": {
+     "tags": "big scruffy grey gull, one bent feather, smug yellow eye, stolen shiny button"
+    },
+    "bible": {
+     "personality": "Greedy, boastful, secretly lonely, knows every ledge.",
+     "voice": "Squawky and dramatic, snack-obsessed, calls Tansy 'whiskers'.",
+     "wants": "Snacks, especially sardines, and company."
+    },
+    "dialogue": "gully_talk",
+    "shop": [],
+    "region": "gullwing_cliffs",
+    "at": "gull_roost"
+   }
+  ],
+  "items": [
+   {
+    "id": "keepsake",
+    "name": "Keepsake",
+    "kind": "collectible",
+    "look": {
+     "tags": "small shiny trinket, shell button, sea glass and brass charm"
+    },
+    "desc": "A little treasure from the shore. Eight of them will open the stair to the lamp room.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sardine_tin",
+    "name": "Sardine Tin",
+    "kind": "currency",
+    "look": {
+     "tags": "small silver tin with blue fish label"
+    },
+    "desc": "A dented tin of sardines. Bessa trades these for comforts at her fish stall.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "brass_bell_collar",
+    "name": "Brass Bell Collar",
+    "kind": "ability",
+    "look": {
+     "tags": "shiny brass collar with a bright round bell"
+    },
+    "desc": "Tansy's red collar now rings with a brass bell, granting a second leap in the air.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "glow_collar",
+    "name": "Glow Collar",
+    "kind": "ability",
+    "look": {
+     "tags": "collar studded with softly glowing amber beads"
+    },
+    "desc": "A soft lamp glow that lets Tansy see into the dark cliff caves and find what hides there.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "lucky_whisker",
+    "name": "Lucky Whisker",
+    "kind": "ability",
+    "look": {
+     "tags": "long silver whisker tied with red thread, faint sparkle"
+    },
+    "desc": "A whisker of pure luck. Sardines drift to Tansy from across the shore.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "keepers_spectacles",
+    "name": "Keeper's Spectacles",
+    "kind": "quest",
+    "look": {
+     "tags": "round wire spectacles, one cracked-edged lens, tangled in seaweed"
+    },
+    "desc": "Wren's spectacles, lost in the tidepools. Without them, the old keeper cannot read a word.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lamp_oil",
+    "name": "Lamp Oil",
+    "kind": "quest",
+    "look": {
+     "tags": "small brass oil can with a corked spout, amber glow"
+    },
+    "desc": "A heavy flask of lamp oil. The great lamp at the top of the tower is thirsty tonight.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warm_milk",
+    "name": "Warm Milk",
+    "kind": "heal",
+    "look": {
+     "tags": "steaming little saucer of white milk"
+    },
+    "desc": "A cup of warm milk, still steaming. Good for a clumsy tumble and a sleepy purr.",
+    "ref": "",
+    "n": 100
+   },
+   {
+    "id": "sea_scarf",
+    "name": "Sea Scarf",
+    "kind": "upgrade",
+    "look": {
+     "tags": "knitted blue scarf with fish pattern"
+    },
+    "desc": "",
+    "ref": "swift_paws",
+    "n": 0
+   },
+   {
+    "id": "pim_letter",
+    "name": "Pim's Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "cream envelope sealed with blue wax, wobbly handwriting"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "swift_paws",
+    "name": "Swift Paws",
+    "desc": "Tansy pads along a little faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "long_reach",
+    "name": "Long Reach",
+    "desc": "Pickups drift in from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "cove_lantern",
+    "type": "torch",
+    "name": "Harbour Lantern",
+    "look": {
+     "tags": "tall iron post lantern, cold glass, brass hood, unlit wick"
+    },
+    "region": "keepers_cove",
+    "at": "harbour_lantern_post",
+    "item": "",
+    "flag": "lantern_cove",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cove_checkpoint",
+    "type": "campfire",
+    "name": "Cottage Hearth Basket",
+    "look": {
+     "tags": "wicker basket with wool blanket, small warm fire beside it"
+    },
+    "region": "keepers_cove",
+    "at": "wrens_cottage",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shore_lantern_a",
+    "type": "torch",
+    "name": "Driftwood Lantern",
+    "look": {
+     "tags": "lantern hung on bleached driftwood, blue glass, unlit candle"
+    },
+    "region": "tidepool_shore",
+    "at": "driftwood_arch",
+    "item": "",
+    "flag": "lantern_shore",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "spectacles_pickup",
+    "type": "pickup",
+    "name": "Lost Spectacles",
+    "look": {
+     "tags": "small round wire spectacles glinting on wet sand under a rowboat"
+    },
+    "region": "tidepool_shore",
+    "at": "upturned_rowboat",
+    "item": "keepers_spectacles",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "bell_chest",
+    "type": "chest",
+    "name": "Bell Collar Chest",
+    "look": {
+     "tags": "small salt-worn sea chest with rope handles, brass clasp"
+    },
+    "region": "tidepool_shore",
+    "at": "driftwood_arch",
+    "item": "brass_bell_collar",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_lantern_a",
+    "type": "torch",
+    "name": "Roost Lantern",
+    "look": {
+     "tags": "rusty cliff lantern bolted to grey rock, unlit, gull feathers nearby"
+    },
+    "region": "gullwing_cliffs",
+    "at": "gull_roost",
+    "item": "",
+    "flag": "lantern_roost",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_lantern_b",
+    "type": "torch",
+    "name": "Grotto Lantern",
+    "look": {
+     "tags": "green glass lantern on a cave mouth, unlit, hanging chain"
+    },
+    "region": "gullwing_cliffs",
+    "at": "smugglers_grotto",
+    "item": "",
+    "flag": "lantern_grotto",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "glow_chest",
+    "type": "chest",
+    "name": "Glow Collar Chest",
+    "look": {
+     "tags": "dusty smugglers chest, dark wood, faint blue glow at the seams"
+    },
+    "region": "gullwing_cliffs",
+    "at": "smugglers_grotto",
+    "item": "glow_collar",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gully_chest",
+    "type": "chest",
+    "name": "Gully's Hidden Chest",
+    "look": {
+     "tags": "tiny chest tucked in a cliff crack, feathers and shell bits on top"
+    },
+    "region": "gullwing_cliffs",
+    "at": "gull_roost",
+    "item": "keepsake",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "oil_pickup",
+    "type": "pickup",
+    "name": "Lamp Oil Can",
+    "look": {
+     "tags": "small brass oil can with a long spout, golden drip"
+    },
+    "region": "gullwing_cliffs",
+    "at": "lamp_oil_shed",
+    "item": "lamp_oil",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "great_lamp",
+    "type": "altar",
+    "name": "Great Lamp",
+    "look": {
+     "tags": "huge brass lamp with glass lens, empty basin, ring of mirrors"
+    },
+    "region": "the_lighthouse",
+    "at": "great_lamp_room",
+    "item": "lamp_oil",
+    "flag": "great_lamp_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cove_keepsake_stall",
+    "type": "pickup",
+    "name": "Stall Keepsake",
+    "look": {
+     "tags": "small blue glass bead tucked behind a fish crate"
+    },
+    "region": "keepers_cove",
+    "at": "bessas_fish_stall",
+    "item": "keepsake",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shore_keepsake_boat",
+    "type": "pickup",
+    "name": "Boat Keepsake",
+    "look": {
+     "tags": "pearly shell button resting in the hollow under the rowboat"
+    },
+    "region": "tidepool_shore",
+    "at": "upturned_rowboat",
+    "item": "keepsake",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_keepsake_roost",
+    "type": "pickup",
+    "name": "Roost Keepsake",
+    "look": {
+     "tags": "shiny silver spoon lodged in a twig nest"
+    },
+    "region": "gullwing_cliffs",
+    "at": "gull_roost",
+    "item": "keepsake",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cliff_keepsake_shed",
+    "type": "pickup",
+    "name": "Shed Keepsake",
+    "look": {
+     "tags": "tiny brass compass resting on an oil tin"
+    },
+    "region": "gullwing_cliffs",
+    "at": "lamp_oil_shed",
+    "item": "keepsake",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "keepers_cove",
+    "name": "Keeper's Cove",
+    "biome": "village",
+    "layout": "side_hub",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_wren"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wrens_cottage"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "keepsake"
+     },
+     {
+      "beat": "shop",
+      "ref": "bessa"
+     },
+     {
+      "beat": "landmark",
+      "ref": "harbour_lantern_post"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "wrens_cottage",
+      "name": "Wren's Cottage",
+      "tags": "small whitewashed cottage, blue door, smoking chimney, lantern in the window"
+     },
+     {
+      "id": "bessas_fish_stall",
+      "name": "Bessa's Fish Stall",
+      "tags": "striped red and white awning stall, crates of silver fish, hanging scales"
+     },
+     {
+      "id": "harbour_lantern_post",
+      "name": "Harbour Lantern Post",
+      "tags": "tall black iron post with an unlit glass lantern, coiled rope at its base"
+     }
+    ],
+    "connections": [
+     {
+      "to": "tidepool_shore"
+     },
+     {
+      "to": "the_lighthouse",
+      "gate": {
+       "kind": "items",
+       "ref": "keepsake",
+       "n": 8
+      }
+     },
+     {
+      "to": "gullwing_cliffs"
+     }
+    ],
+    "intro": "Evening settles on the cove. The lamp is dark."
+   },
+   {
+    "id": "tidepool_shore",
+    "name": "Tidepool Shore",
+    "biome": "beach",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunlit_shore",
+    "lighting": "dusk",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "driftwood_arch"
+     },
+     {
+      "beat": "secret",
+      "ref": "keepsake"
+     },
+     {
+      "beat": "npc",
+      "ref": "pim"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "keepers_spectacles"
+     },
+     {
+      "beat": "landmark",
+      "ref": "upturned_rowboat"
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_bell_collar"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "sidestep_crab",
+      "weight": 4
+     },
+     {
+      "enemy": "hermit_shell",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "driftwood_arch",
+      "name": "Driftwood Arch",
+      "tags": "bleached driftwood arch over a tidepool, strung with shells and seaweed"
+     },
+     {
+      "id": "upturned_rowboat",
+      "name": "Upturned Rowboat",
+      "tags": "faded green rowboat upside down on sand, barnacled hull, small hollow beneath"
+     }
+    ],
+    "connections": [
+     {
+      "to": "keepers_cove"
+     },
+     {
+      "to": "gullwing_cliffs",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Rock pools glitter. Something shiny is hiding."
+   },
+   {
+    "id": "gullwing_cliffs",
+    "name": "Gullwing Cliffs",
+    "biome": "mountain",
+    "layout": "side_vertical",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "ember_dusk",
+    "lighting": "night",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "gully"
+     },
+     {
+      "beat": "landmark",
+      "ref": "gull_roost"
+     },
+     {
+      "beat": "treasure",
+      "ref": "glow_collar"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "secret",
+      "ref": "keepsake"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "smugglers_grotto"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lucky_whisker"
+     },
+     {
+      "beat": "teach",
+      "ref": "magnet"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "lamp_oil_shed"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lamp_oil"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "puffball_gull",
+      "weight": 3
+     },
+     {
+      "enemy": "sleepy_seal",
+      "weight": 1.5
+     },
+     {
+      "enemy": "sidestep_crab",
+      "weight": 1.5
+     },
+     {
+      "enemy": "hermit_shell",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "gull_roost",
+      "name": "Gull Roost",
+      "tags": "white-streaked cliff ledge crowded with twig nests and feathers"
+     },
+     {
+      "id": "smugglers_grotto",
+      "name": "Smugglers' Grotto",
+      "tags": "dark sea cave mouth, old barrels, glowing blue mushrooms, rope ladder"
+     },
+     {
+      "id": "lamp_oil_shed",
+      "name": "Lamp Oil Shed",
+      "tags": "tiny weathered wooden shed on the cliff top, tarred roof, stacked oil tins"
+     }
+    ],
+    "connections": [
+     {
+      "to": "tidepool_shore"
+     },
+     {
+      "to": "keepers_cove"
+     }
+    ],
+    "intro": "Stars come out as the cliffs rise above the surf."
+   },
+   {
+    "id": "the_lighthouse",
+    "name": "The Lighthouse",
+    "biome": "castle",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "starfield",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "spiral_stair"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "keepsake"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "great_lamp_room"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "puffball_gull",
+      "weight": 2
+     },
+     {
+      "enemy": "hermit_shell",
+      "weight": 2
+     },
+     {
+      "enemy": "sleepy_seal",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "spiral_stair",
+      "name": "Spiral Stair",
+      "tags": "winding iron and stone staircase, round windows showing the dark sea"
+     },
+     {
+      "id": "great_lamp_room",
+      "name": "Great Lamp Room",
+      "tags": "glass lamp room, huge brass lens, unlit wick, ring of windows over the sea"
+     }
+    ],
+    "connections": [
+     {
+      "to": "keepers_cove"
+     }
+    ],
+    "intro": "The stair spirals up. The lamp waits."
+   }
+  ],
+  "start": "keepers_cove",
+  "quests": [
+   {
+    "id": "main_lamp",
+    "title": "Light the Lamp",
+    "desc": "Captain Marl sails home tonight. The great lamp must burn.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Wren at the cottage",
+      "objective": {
+       "type": "talk",
+       "ref": "old_wren",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find Wren's spectacles on the shore",
+      "objective": {
+       "type": "collect",
+       "ref": "keepers_spectacles",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Return the spectacles to Wren",
+      "objective": {
+       "type": "deliver",
+       "ref": "keepers_spectacles",
+       "to": "old_wren",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Wren squints happily. Now, about that oil..."
+       }
+      ]
+     },
+     {
+      "text": "Fetch lamp oil from the cliff shed",
+      "objective": {
+       "type": "collect",
+       "ref": "lamp_oil",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Climb to the Great Lamp Room",
+      "objective": {
+       "type": "reach",
+       "ref": "great_lamp_room",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Pour the oil into the Great Lamp",
+      "objective": {
+       "type": "activate",
+       "ref": "great_lamp",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The lamp blazes"
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_letter",
+    "title": "Pim's Letter",
+    "desc": "Pim is too shy to hand over a letter.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Carry Pim's letter to Bessa",
+      "objective": {
+       "type": "deliver",
+       "ref": "pim_letter",
+       "to": "bessa",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "keepsake",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "sardine_tin",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "w_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "main_lamp",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "w_specs_back",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "keepers_spectacles",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "w_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_wren",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "w_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "w_first",
+      "who": "old_wren",
+      "text": "Mm? Oh, my dear girl, you're up. The lamp must burn before Captain Marl sails home. Now, where did I put my... spectacles?",
+      "emote": "thinking",
+      "next": "w_ask",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_wren",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "w_ask",
+      "who": "old_wren",
+      "text": "I fear I left them down on the tidepools. Would you look? And Bessa has sardines, if you're peckish. The stairs, well, I was just about to... trail off.",
+      "emote": "worried",
+      "next": "w_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_choice",
+      "who": "player",
+      "text": "Mew?",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "I'll find them for you.",
+        "next": "w_thanks",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "promised_wren",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Purr and rub his ankles.",
+        "next": "w_thanks",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "w_thanks",
+      "who": "old_wren",
+      "text": "Bless you. Eight keepsakes will open the tower stair, you know. The sea likes to leave little things about.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_repeat",
+      "who": "old_wren",
+      "text": "The tidepools, my dear girl. Spectacles. Round, a bit bent... where was I?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_specs_back",
+      "who": "old_wren",
+      "text": "My spectacles! There, now I see your whiskers. The lamp wants oil. Try the cliffs, in the shed. I'd go myself, but, well. My knees.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "w_after",
+      "who": "old_wren",
+      "text": "Look at that light, my dear girl. The whole sea is glowing. I may cry a little. Don't tell anyone.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bessa_talk",
+    "starts": [
+     {
+      "node": "b_letter",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "pim_letter",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "b_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_bessa",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "b_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "b_first",
+      "who": "bessa",
+      "text": "Little marmalade! Come see the stall! Not that I saved anything special for you. Entirely coincidence, that tin.",
+      "emote": "happy",
+      "next": "b_give",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_bessa",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "b_give",
+      "who": "bessa",
+      "text": "Bring sardine tins and I'll trade you milk and comforts. And if you meet a boy with a letter, send him my way!",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "sardine_tin",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "b_repeat",
+      "who": "bessa",
+      "text": "Back already, little marmalade? Spend those tins! Warm milk fixes any tumble.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "b_letter",
+      "who": "bessa",
+      "text": "A letter?! From my old friend across the water! Oh, little marmalade, you've made my whole stall glow. Here, have a tin. Don't tell the others.",
+      "emote": "surprised",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "take_item",
+        "ref": "pim_letter",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "sardine_tin",
+        "n": 2,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "advance_quest",
+        "ref": "side_letter",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "pim_talk",
+    "starts": [
+     {
+      "node": "p_after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "side_letter",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "p_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pim",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "p_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "p_first",
+      "who": "pim",
+      "text": "Oh! A cat. Hello. Sorry. I have a letter for Bessa, but she's so loud, and I'm so... would you take it? Sorry.",
+      "emote": "worried",
+      "next": "p_choice",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pim",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "p_choice",
+      "who": "player",
+      "text": "Mew.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Take the letter in your mouth.",
+        "next": "p_thanks",
+        "if": [],
+        "do": [
+         {
+          "do": "give_item",
+          "ref": "pim_letter",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Wander off.",
+        "next": "p_repeat",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "p_thanks",
+      "who": "pim",
+      "text": "Thank you! Sorry! She's in the cove, by the fish stall. Tell her... no, don't tell her anything.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "p_repeat",
+      "who": "pim",
+      "text": "Um. The letter's still here. If you... sorry. No pressure.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "p_after",
+      "who": "pim",
+      "text": "She liked it? Truly? Maybe I'll say hello next time. Maybe. Sorry.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "gully_talk",
+    "starts": [
+     {
+      "node": "g_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "shared_with_gully",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "g_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "g_first",
+      "who": "gully",
+      "text": "Whiskers! Gully, king of the cliffs! I know every ledge. Secrets for snacks. Sardines especially. I'm not begging. I'm negotiating.",
+      "emote": "smug",
+      "next": "g_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "g_choice",
+      "who": "gully",
+      "text": "Your last tin, whiskers? Pretty please? I get very lonely up here. Hungry! I mean hungry.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Share your sardine tin.",
+        "next": "g_share",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "sardine_tin",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "sardine_tin",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "shared_with_gully",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "reveal",
+          "ref": "gully_chest",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it. Sorry.",
+        "next": "g_keep",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "g_share",
+      "who": "gully",
+      "text": "Glorious! A secret, then: a chest hides behind the roost, a keepsake inside. Come visit, whiskers. Gully likes company.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "g_keep",
+      "who": "gully",
+      "text": "Hmph! Fine. Dramatic sigh. The offer stands, whiskers.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "g_after",
+      "who": "gully",
+      "text": "Whiskers! My favourite cat! The chest is by the roost. Tell nobody I'm soft.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "start_dusk",
+    "on": "game_start",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "cozy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Whiskers and Lamplight"
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lantern_lit",
+    "on": "interact",
+    "ref": "cove_lantern",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "add_var",
+      "ref": "lanterns_lit",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The lantern glows warm."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "dusk_falls",
+    "on": "var_reached",
+    "ref": "lanterns_lit",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Dusk deepens. The lanterns push it back."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "night_falls",
+    "on": "var_reached",
+    "ref": "lanterns_lit",
+    "n": 4,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "night",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "serene",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "enter_lighthouse",
+    "on": "enter_region",
+    "ref": "the_lighthouse",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Lighthouse"
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "sardine_tin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_lamp",
+   "n": 0,
+   "text": "The great lamp blazes over the water and Captain Marl steers home safely. Wren pats Tansy's head and says she's the best keeper he ever had."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The night grows long and the sea stays dark. Wren yawns, Tansy curls up on his lap, and tomorrow they will try again."
+  },
+  "text": {
+   "intro": [
+    "Old Wren dozed off in his chair again, and the great lamp has gone dark.",
+    "Captain Marl is sailing home tonight, and the sea needs a light to find the harbour.",
+    "Tansy knows every path along the shore. Light the lanterns, gather keepsakes and bring oil to the top of the lighthouse."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Pad left and right. Tansy likes to stroll, but she never walks where she can leap."
+    },
+    {
+     "about": "jump",
+     "text": "A soft hop, a good stretch. Press again in the air if you have bell-ringing paws."
+    },
+    {
+     "about": "wall_jump",
+     "text": "Tansy spots a crack in the stone and pushes off it. Cats never miss a ledge they can climb."
+    },
+    {
+     "about": "attack",
+     "text": "Tansy has no weapons, only paws. A firm swat sends startled creatures scurrying."
+    },
+    {
+     "about": "interact",
+     "text": "Sit beside a glowing object and press the paw button. Curious cats always investigate."
+    },
+    {
+     "about": "double_jump",
+     "text": "The Brass Bell Collar jingles and Tansy gets one more leap in mid-air. Use it for high ledges."
+    },
+    {
+     "about": "light",
+     "text": "The Glow Collar casts a warm halo around Tansy, revealing hidden nooks in the dark caves."
+    },
+    {
+     "about": "magnet",
+     "text": "The Lucky Whisker twitches and sardines drift gently towards Tansy. Lazy collecting, very cat."
+    }
+   ]
+  }
+ },
+ "seconds": 107.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 7330,
+   "tokensOut": 757,
+   "cachedIn": 0,
+   "cacheWrite": 7298,
+   "images": 0,
+   "usd": 0.0013
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 38.5,
+   "stop": "end_turn",
+   "tokensIn": 15469,
+   "tokensOut": 3351,
+   "cachedIn": 0,
+   "cacheWrite": 15103,
+   "images": 0,
+   "usd": 0.144
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaUZa4KonST2Dbm1MDBE\"}"
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaUZa35cjLExcYWP2RPP\"}"
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.4,
+   "stop": "end_turn",
+   "tokensIn": 8021,
+   "tokensOut": 353,
+   "cachedIn": 0,
+   "cacheWrite": 4964,
+   "images": 0,
+   "usd": 0.0221
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.1,
+   "stop": "end_turn",
+   "tokensIn": 14941,
+   "tokensOut": 487,
+   "cachedIn": 0,
+   "cacheWrite": 12378,
+   "images": 0,
+   "usd": 0.0819
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.3,
+   "stop": "end_turn",
+   "tokensIn": 6976,
+   "tokensOut": 1286,
+   "cachedIn": 0,
+   "cacheWrite": 3926,
+   "images": 0,
+   "usd": 0.0014
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.3,
+   "stop": "end_turn",
+   "tokensIn": 17553,
+   "tokensOut": 2045,
+   "cachedIn": 0,
+   "cacheWrite": 14143,
+   "images": 0,
+   "usd": 0.0626
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14,
+   "stop": "end_turn",
+   "tokensIn": 18248,
+   "tokensOut": 2354,
+   "cachedIn": 0,
+   "cacheWrite": 12335,
+   "images": 0,
+   "usd": 0.0662,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.3,
+   "stop": "end_turn",
+   "tokensIn": 18192,
+   "tokensOut": 2790,
+   "cachedIn": 0,
+   "cacheWrite": 12335,
+   "images": 0,
+   "usd": 0.0705,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21.3,
+   "stop": "end_turn",
+   "tokensIn": 10649,
+   "tokensOut": 2875,
+   "cachedIn": 0,
+   "cacheWrite": 5214,
+   "images": 0,
+   "usd": 0.0527
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaUcJpd4MZL7W2Pr579D\"}"
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 25.3,
+   "stop": "end_turn",
+   "tokensIn": 21072,
+   "tokensOut": 5323,
+   "cachedIn": 0,
+   "cacheWrite": 8088,
+   "images": 0,
+   "usd": 0.0994,
+   "instructed": true
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 2,
+   "tokensIn": 14306,
+   "tokensOut": 2043,
+   "cachedIn": 0,
+   "cacheWrite": 11224,
+   "usd": 0.0027,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 30410,
+   "tokensOut": 3838,
+   "cachedIn": 0,
+   "cacheWrite": 27481,
+   "usd": 0.2259,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 93735,
+   "tokensOut": 15740,
+   "cachedIn": 0,
+   "cacheWrite": 57079,
+   "usd": 0.3735,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)",
+  "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)",
+  "strict schema \"repair_skeleton\" rejected by anthropic:claude-sonnet-5-5; instructed JSON used (400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your to)"
+ ],
+ "usd": 0.602,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 5453,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 5454,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 43993,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 43994,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 50118,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 59524,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 59524,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 59524,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 80816,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 80830,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 81166,
+   "stage": "verify",
+   "status": "done",
+   "pct": 86,
+   "note": "4 problems found"
+  },
+  {
+   "t": 81166,
+   "stage": "repair",
+   "status": "running",
+   "pct": 89,
+   "note": "Fixing 4 problems (round 1)"
+  },
+  {
+   "t": 107158,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Fixed"
+  },
+  {
+   "t": 107159,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 107159,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 107159,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

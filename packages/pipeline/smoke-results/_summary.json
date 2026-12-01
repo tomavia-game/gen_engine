@@ -1,0 +1,97 @@
+{
+ "at": "2026-12-01T05:47:28.224Z",
+ "runs": [
+  {
+   "prompt": "a metroidvania-lite in a sunken clockwork city",
+   "ok": true,
+   "seconds": 100.7,
+   "usd": 0.4603,
+   "timings": {
+    "brief": 42.8,
+    "brief_extras": 5.4,
+    "encounters": 5.8,
+    "tables": 8.2,
+    "skeleton_regions": 10.9,
+    "skeleton_logic": 15.2,
+    "skeleton_cast": 16.8,
+    "skeleton": 16.8,
+    "narrative": 13.9,
+    "verify": 0.1,
+    "repair_skeleton": 21.3
+   },
+   "headline": {
+    "title": "Brass Under Water",
+    "view": "side",
+    "regions": 4,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 1,
+    "dialogueNodes": 15,
+    "rules": 5,
+    "checklist": "7/7"
+   }
+  },
+  {
+   "prompt": "a game about being a lighthouse keeper's cat",
+   "ok": true,
+   "seconds": 107.2,
+   "usd": 0.602,
+   "timings": {
+    "brief": 38.5,
+    "encounters": 5.4,
+    "brief_extras": 6.1,
+    "tables": 8.3,
+    "skeleton_regions": 13.3,
+    "skeleton_cast": 14.2,
+    "skeleton_logic": 15.5,
+    "skeleton": 15.5,
+    "narrative": 21.3,
+    "verify": 0.9,
+    "repair_skeleton": 25.5
+   },
+   "headline": {
+    "title": "Whiskers and Lamplight",
+    "view": "side",
+    "regions": 4,
+    "enemies": 4,
+    "bosses": 0,
+    "npcs": 4,
+    "quests": 2,
+    "dialogueNodes": 21,
+    "rules": 5,
+    "checklist": "7/7"
+   }
+  },
+  {
+   "prompt": "a survivor arena where you are a lighthouse beam fighting sea phantoms",
+   "ok": true,
+   "seconds": 68.5,
+   "usd": 0.4819,
+   "timings": {
+    "brief": 30.2,
+    "encounters": 5,
+    "tables": 5.1,
+    "brief_extras": 5.3,
+    "skeleton_regions": 5.9,
+    "skeleton_cast": 18.6,
+    "skeleton_logic": 21.8,
+    "skeleton": 21.8,
+    "narrative": 12.6,
+    "verify": 0.1
+   },
+   "headline": {
+    "title": "Last Lamp Burning",
+    "view": "top",
+    "regions": 1,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 14,
+    "rules": 6,
+    "checklist": "7/7"
+   }
+  }
+ ]
+}
