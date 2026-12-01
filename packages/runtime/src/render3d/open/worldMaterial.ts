@@ -206,8 +206,8 @@ export function makeWaterMaterial(u: WaterUniforms): THREE.ShaderMaterial {
         // Drifting streaks of light: two warped bands crossing slowly, thin and soft.
         float s1 = sin(p.x * 0.55 + p.y * 0.25 + sin(p.y * 0.4 + uTime * 0.5) * 1.6 + uTime * 0.9);
         float s2 = sin(p.y * 0.7 - p.x * 0.2 + sin(p.x * 0.5 - uTime * 0.4) * 1.4 - uTime * 0.7);
-        float streak = pow(max(0.0, s1 * s2), 6.0);
-        c += uSky * streak * 0.45 * clamp(uLight, 0.15, 1.0);
+        float streak = pow(max(0.0, s1 * s2), 12.0);
+        c += uSky * streak * 0.3 * clamp(uLight, 0.15, 1.0);
         // Foam where the water meets the bank, lapping in and out.
         float lap = 0.1 + 0.05 * sin(uTime * 1.6 + (p.x + p.y) * 0.8);
         float foam = (1.0 - smoothstep(lap * 0.4, lap, vShore)) * (0.55 + 0.45 * n2(p * 3.1 + uTime * 0.8));

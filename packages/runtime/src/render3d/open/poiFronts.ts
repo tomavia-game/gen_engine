@@ -15,6 +15,7 @@ import type { Area, Building, Poi } from "@gen/spec";
 import type { AssetLibrary } from "../../assets/library";
 import { objectArt } from "../../assets/placeholders";
 import type { TexBridge } from "../textures";
+import { SEE_THRU_GLSL, type SharedUniforms } from "../billboard";
 import { FLOOR_H } from "./chunk";
 import { openLook } from "./fallbackArt";
 
@@ -73,7 +74,7 @@ export class PoiFronts {
   private built = new Map<string, Built>();
   private wait = 0;
 
-  constructor(readonly plans: FrontPlan[], private lib: AssetLibrary, private tex: TexBridge, private ground: (x: number, y: number) => number, private area: Area) {}
+  constructor(readonly plans: FrontPlan[], private lib: AssetLibrary, private tex: TexBridge, private ground: (x: number, y: number) => number, private area: Area, private shared?: SharedUniforms) {}
 
   /** Decor keys whose cards the fronts replace. */
   get replaced(): Set<string> {
@@ -110,6 +111,17 @@ export class PoiFronts {
     const uv = geo.getAttribute("uv") as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, f.uv.x + uv.getX(i) * f.uv.z, f.uv.y + (1 - uv.getY(i)) * f.uv.w);
     const mat = new THREE.MeshLambertMaterial({ map: f.tex, alphaTest: 0.45, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: f.tex, emissiveIntensity: 0.12 });
+    // A storefront between the camera and the player at its door opens up like the buildings do,
+    // so the player (and the giver standing there) never vanish behind it.
+    const shared = this.shared;
+    if (shared) {
+      mat.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, { uSeeThru: shared.uSeeThru });
+        sh.vertexShader = "varying float vViewDepth;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\nvViewDepth = -mvPosition.z;");
+        sh.fragmentShader = `varying float vViewDepth;\n${SEE_THRU_GLSL}\n` + sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nseeThru(vViewDepth);");
+      };
+      mat.customProgramCacheKey = () => "poi-front-seethru";
+    }
     const mesh = new THREE.Mesh(geo, mat);
     // Facing out of the wall, a hair in front of it, the bottom slightly below the pavement.
     const gx = p.cx + p.nx * 0.08, gy = p.cy + p.ny * 0.08;

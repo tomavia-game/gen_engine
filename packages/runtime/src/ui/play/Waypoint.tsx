@@ -85,6 +85,12 @@ export function Waypoint(): ReactElement | null {
       if (p.mode === "on") {
         // Never sit on the player: fade a marker that overlaps them.
         if (o && Math.abs(o.x - x) < 2.4 * em && Math.abs(o.y - y) < 2.4 * em) opacity = Math.min(opacity, 0.3);
+        // Open worlds: a target under a HUD panel (the minimap, the mission card) keeps its marker beside the panel.
+        if (s.open) {
+          const lw = labelRef.current?.offsetWidth ?? 0;
+          const ext = { left: Math.max(1.2 * em, lw / 2), right: Math.max(1.2 * em, lw / 2), up: 3.4 * em, down: 0.4 * em };
+          ({ x, y } = dodge({ x, y }, ext, avoid, { left: inset, top: inset, right: w - inset, bottom: h - inset }, 0.5 * em));
+        }
       } else {
         const c = Math.cos(p.angle), sn = Math.sin(p.angle);
         side = Math.abs(c) * w > Math.abs(sn) * h ? (c > 0 ? "right" : "left") : sn > 0 ? "bottom" : "top";

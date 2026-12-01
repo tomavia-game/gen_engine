@@ -50,16 +50,16 @@ interface Key {
 
 // Hours with their look. Between keys everything blends linearly.
 const KEYS: Key[] = [
-  { h: 0, top: 0x060a18, hor: 0x16203a, fog: 0x111a2e, key: 0x9fb4ff, keyI: 0.5, sky: 0x4a5c94, ground: 0x1c2030, hemiI: 0.62 },
-  { h: 4.6, top: 0x080c1e, hor: 0x1c2440, fog: 0x141c32, key: 0x9fb4ff, keyI: 0.45, sky: 0x4a5c94, ground: 0x1c2030, hemiI: 0.6 },
+  { h: 0, top: 0x060a18, hor: 0x16203a, fog: 0x111a2e, key: 0x9fb4ff, keyI: 0.4, sky: 0x44568c, ground: 0x1a1e2c, hemiI: 0.48 },
+  { h: 4.6, top: 0x080c1e, hor: 0x1c2440, fog: 0x141c32, key: 0x9fb4ff, keyI: 0.38, sky: 0x44568c, ground: 0x1a1e2c, hemiI: 0.47 },
   { h: 5.8, top: 0x2a3a6a, hor: 0xe89a7a, fog: 0x8a7a8a, key: 0xffb080, keyI: 1.1, sky: 0x8a90b8, ground: 0x4a4048, hemiI: 0.95 },
   { h: 7.5, top: 0x4a86d0, hor: 0xd8e0e8, fog: 0xbcc8d4, key: 0xffe6c0, keyI: 2.0, sky: 0xb8cce8, ground: 0x6a6252, hemiI: 1.35 },
   { h: 12, top: 0x3a7ad8, hor: 0xcfe2f2, fog: 0xc4d6e6, key: 0xfff4e0, keyI: 2.35, sky: 0xd0e0f0, ground: 0x7a705a, hemiI: 1.5 },
   { h: 16.5, top: 0x4a7ac8, hor: 0xe8dcc8, fog: 0xd0ccc0, key: 0xffe2b0, keyI: 2.1, sky: 0xd0d8e0, ground: 0x7a6a52, hemiI: 1.38 },
   { h: 18.6, top: 0x3a4a8a, hor: 0xffa060, fog: 0xc88a70, key: 0xff9a50, keyI: 1.55, sky: 0xb09ab8, ground: 0x5a4a44, hemiI: 1.1 },
   { h: 19.8, top: 0x1c2250, hor: 0x8a4a6a, fog: 0x4a3a5a, key: 0xd08aa0, keyI: 0.8, sky: 0x6a6a9a, ground: 0x2a2434, hemiI: 0.8 },
-  { h: 21, top: 0x080c1e, hor: 0x1c2442, fog: 0x141c32, key: 0x9fb4ff, keyI: 0.5, sky: 0x4a5c94, ground: 0x1c2030, hemiI: 0.62 },
-  { h: 24, top: 0x060a18, hor: 0x16203a, fog: 0x111a2e, key: 0x9fb4ff, keyI: 0.5, sky: 0x4a5c94, ground: 0x1c2030, hemiI: 0.62 },
+  { h: 21, top: 0x080c1e, hor: 0x1c2442, fog: 0x141c32, key: 0x9fb4ff, keyI: 0.4, sky: 0x44568c, ground: 0x1a1e2c, hemiI: 0.48 },
+  { h: 24, top: 0x060a18, hor: 0x16203a, fog: 0x111a2e, key: 0x9fb4ff, keyI: 0.4, sky: 0x44568c, ground: 0x1a1e2c, hemiI: 0.48 },
 ];
 
 const smooth = (a: number, b: number, x: number): number => {
