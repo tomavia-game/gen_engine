@@ -77,6 +77,15 @@ describe("open-world ladder steps", () => {
     expect(r4.spec.quests.some((q) => q.id === "m4_witness")).toBe(true);
   });
 
+  it("a mission stuck on the way to its giver keeps its stages (nothing in them is at fault)", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m5_relays");
+    const i: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}]`, message: `Mission "Cut the Wires" (m5_relays, story, seed 1) is stuck at Harbor Row (open at x 1, y 2) on m5_relays (Cut the Wires): take the mission: guide: Talk to Captain Marrow: no progress for 60s.` };
+    const r = openStep(s, report([], [i]), new Map([["m5_relays", 0]]));
+    expect(r.kind).toBe("none");
+    expect(r.spec.quests.find((q) => q.id === "m5_relays")).toEqual(s.quests.find((q) => q.id === "m5_relays"));
+  });
+
   it("never loses what opens a district: a cut mission's flag moves to the one before it", () => {
     let s = city();
     // m5 sets tower_open, which the Glass Mile's crossing into the tower needs.

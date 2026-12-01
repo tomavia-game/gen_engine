@@ -38,6 +38,10 @@ export class OpenNav {
   private planT = -999;
   private last = { x: 0, y: 0, t: 0 };
   private stuckN = 0;
+  /** Half-seconds in a row the walker has not moved (0 when moving). */
+  get stuck(): number {
+    return this.stuckN;
+  }
   private avoid = new Map<number, number>();
   private sig = "";
   private failT = -1;
@@ -256,7 +260,9 @@ export class OpenNav {
       input.aimX = wp.x - p.x;
       input.aimY = wp.y - p.y;
       if ((t & 15) === 0) input.buttons |= Button.Attack;
-      if ((t & 31) === 8) input.buttons |= Button.Interact;
+      // A door or a switch in the way opens with Interact; next to a vehicle the press would board it instead.
+      const veh = (this.host.sim.state?.entities ?? []).some((e) => e.kind === "vehicle" && Math.hypot(e.x - p.x, e.y - p.y) < 2.6);
+      if ((t & 31) === 8 && !veh) input.buttons |= Button.Interact;
     }
     this.lastNote = "";
     return { kind: "move", input };

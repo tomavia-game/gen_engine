@@ -113,7 +113,7 @@ export class OpenBot {
   /** Side-step spots tried for an interaction that something nearer would take. */
   private spotBump = 0;
   private sideFor = { key: "", t: 0 };
-  private clearing: { until: number } | null = null;
+  private clearing: { until: number; x: number; y: number } | null = null;
   private nextDodge = 0;
   /** The seal tile the guide last pointed at (see play()). */
   private lastSeal: { area: string; x: number; y: number } | null = null;
@@ -499,6 +499,24 @@ export class OpenBot {
       this.step({ ...NO_INPUT, ui: { type: "build", item: "" } });
       return null;
     }
+    // Moving a parked vehicle out of the way: drive it a few tiles off the spot it blocked, then get out.
+    if (this.clearing) {
+      const c = this.clearing;
+      const v = this.driving() ? st.entities.find((x) => x.id === st.open?.vehicle?.entity) : undefined;
+      if (v && Math.hypot(v.x - c.x, v.y - c.y) < 7 && st.tick < c.until) {
+        const ax = v.x - c.x;
+        const ay = v.y - c.y;
+        const al = Math.hypot(ax, ay) || 1;
+        // Straight away from the spot (reversing when that points behind: the stick picks it).
+        this.step({ ...NO_INPUT, moveX: ax / al, moveY: ay / al });
+        return null;
+      }
+      if (v) {
+        this.driver.getOut();
+        return null;
+      }
+      if (st.tick >= c.until) this.clearing = null;
+    }
     if (g.kind === "craft") return this.doCraft(g);
     if (g.kind === "chase" && g.area === st.areaId) return this.chaser.step(g.entity, g.why);
     // Not in the goal's area: the next exit of the route there.
@@ -527,23 +545,6 @@ export class OpenBot {
         if (this.opts.debug && st.tick % 120 === 0) this.say(`${g.kind}: target ${e ? `${e.kind} ${e.ref} at ${e.x.toFixed(1)},${e.y.toFixed(1)} flags ${e.flags}` : "not in sight"}, me at ${p.x.toFixed(1)},${p.y.toFixed(1)}, d ${d.toFixed(2)} reach ${reach}, mode ${st.mode}`);
         // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
         // shows on it, not on the target), would take the press. Step to the far side of the target first.
-        // Moving a parked vehicle out of the way (below): drive it off a few tiles, then get out.
-        if (this.clearing && e) {
-          const v = this.driving() ? this.state.entities.find((x) => x.id === this.state.open?.vehicle?.entity) : undefined;
-          if (v && Math.hypot(v.x - e.x, v.y - e.y) < 7 && st.tick < this.clearing.until) {
-            const ax = v.x - e.x;
-            const ay = v.y - e.y;
-            const al = Math.hypot(ax, ay) || 1;
-            // Straight away from the target (reversing when it points behind: the stick picks it).
-            this.step({ ...NO_INPUT, moveX: ax / al, moveY: ay / al });
-            return null;
-          }
-          if (v) {
-            this.driver.getOut();
-            return null;
-          }
-          if (st.tick >= this.clearing.until) this.clearing = null;
-        }
         if (d < reach && e && g.kind !== "board" && !this.driving()) {
           const other = this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
           if (other) {
@@ -553,7 +554,7 @@ export class OpenBot {
             // would: get in, drive it off a few tiles, get out.
             if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing)) {
               this.sideFor = { key, t: st.tick };
-              this.clearing = { until: st.tick + 6 * 60 };
+              this.clearing = { until: st.tick + 6 * 60, x: e.x, y: e.y };
               this.say(`moving ${other.ref} out of the way of ${e.ref}`);
               this.step({ ...NO_INPUT, buttons: Button.Interact });
               return null;
@@ -857,6 +858,16 @@ export class OpenBot {
       return null;
     }
     const nav = this.nav();
+    if (nav.stuck > 4 && !this.clearing) {
+      const p0 = this.me();
+      const blocker = this.state.entities.find((e) => e.kind === "vehicle" && e.hp > 0 && Math.hypot(e.vx, e.vy) < 0.5 && !(e.flags & Flag.Pursuing) && Math.hypot(e.x - p0.x, e.y - p0.y) < Math.max(e.w, e.h) / 2 + 1.2);
+      if (blocker) {
+        this.clearing = { until: this.tick + 6 * 60, x: blocker.x, y: blocker.y };
+        this.say(`moving ${blocker.ref} out of the way`);
+        this.step({ ...NO_INPUT, buttons: Button.Interact });
+        return null;
+      }
+    }
     const res: NavResult = nav.drive(x, y, r);
     switch (res.kind) {
       case "move":

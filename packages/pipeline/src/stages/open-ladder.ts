@@ -84,7 +84,10 @@ export function missionFaults(spec: GameSpec, report: VerifyReport): MissionFaul
       const sm = new RegExp(`${quest} stage (\\d+)`).exec(i.message);
       stage = sm ? Number(sm[1]) - 1 : q && boss ? q.stages.findIndex((s) => s.objective.type === "defeat" && s.objective.ref === boss) : -1;
     }
-    const route = i.code === "playtest.open_mission_stuck" && ROUTE.test(i.message);
+    // Stuck before the mission even began (on the way to its giver): nothing in its stages is at fault.
+    const taking = /: take the mission\b/.test(i.message);
+    if (taking) stage = -1;
+    const route = (i.code === "playtest.open_mission_stuck" && ROUTE.test(i.message)) || taking;
     if (quest && !out.some((f) => f.quest === quest)) out.push({ quest, stage, boss, code: i.code, route });
   }
   return out;
@@ -248,6 +251,11 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
     if (!q?.mission) continue;
     const level = tried.get(q.id) ?? 0;
     const kindM = q.mission.kind;
+    // A navigation fault with no stage (on the way to the giver) has no stage to change.
+    if (f.route && f.stage < 0) {
+      tried.set(q.id, (tried.get(q.id) ?? 0) + 1);
+      continue;
+    }
     const k = f.stage >= 0 && f.stage < q.stages.length ? f.stage : Math.max(0, q.stages.findIndex((x) => x.timer || (x.fail ?? []).length));
     const st = q.stages[k];
     let done = "";
