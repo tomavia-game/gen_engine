@@ -241,6 +241,76 @@ Mile."); the guide follows the active mission, else works toward the finale
 mission; and the door flood is skipped on the open area (its shut ways are the
 district crossings), which removes the guide's largest cost there.
 
+## Survival (S4, `src/open/survival/`)
+
+The system with id `"survival"` and order 30: the block layer, mining, tools,
+crafting, build mode, placed objects and storage. Every hook is a no-op unless the
+game has `blocks` or `recipes`. Saved data is `g.d.ow.survival` (`SurvivalData` in
+`data.ts`, versioned by `SURVIVAL_VERSION`); caches are rebuilt by its `load` hook.
+
+- **Block layer.** `OpenArea.block` gives each tile of the open area a block index
+  (0 none). The index space is `blockIds(spec, world.blocks)`: `BuiltWorld.blocks`
+  first, then spec blocks it does not list, in spec order (W1 lists `["", ...spec
+  blocks]`, so the two agree). Mining and placing are edits: flat triples
+  `[cell, tile, block]` in `SurvivalData.edits`, oldest change first, shown as
+  `state.open.edits.cells` while in the open area, with `edits.rev` bumped on every
+  change so renderers rebuild only the affected chunk. Interiors have no blocks.
+  Beyond `BLOCKS.maxEdits` the oldest mined natural block (tree, plant, rock, ore,
+  soil) grows back out of sight; seals and anything built never do.
+  `Sim.blockAt(x, y)` answers through the `blockAt` seam hook.
+- **Mining** needs no button: the `world` hook looks at each new player swing once
+  (it marks `swing.hits` with -1, so a loaded game does not count it again) and lands
+  one hit on the block the swing covers, preferring the one most in front, then the
+  nearest, then the one already being mined and the one under the pointer, within
+  `BLOCKS.reach`. Hits needed: `blockHits(hardness, tier, toolTier, rightTool)` with
+  the best tool of the block's kind held (any other tool counts as hands). Too low a
+  tier refuses with a plain hint ("You need a Stone Pick to break the Ironroot Seal.",
+  at most once per `BLOCKS.refuseEvery`); progress is forgotten after
+  `BLOCKS.forget` seconds. A mined block clears its tile, gives its drops (the
+  `pickup` event starts at the block), emits `block` (hit with progress, mined) and
+  fires `block_mined`. Outside build mode swings never take down what the player built.
+- **Crafting.** UI `craft` crafts up to n times; every input held, the recipe known
+  (`known` or learned via `unlock_recipe`, a blueprint or `Injection.recipes`), and for
+  a station recipe a block of that station id within `BLOCKS.stationReach`. Interact
+  at a station with nothing else to use opens the craft menu. `state.open.recipes`:
+  known recipes in spec order (`can` = all inputs held, `near` = station in reach).
+- **Build mode.** UI `build` with a block item (or "" to leave). Target:
+  `InputFrame.cursor`, else the cell in front. Attack places (repeats every
+  `BLOCKS.placeCooldown` onto new cells while held), Secondary takes blocks down
+  (anything), Next and Prev change the block; weapons do not fire (the `prePlayer`
+  hook clears their buffers). `state.open.build` carries `ok` and `why`: "Too far.",
+  "Something is in the way.", "You are standing there.", "You cannot build on water.",
+  "Keep roads and doors clear.", "You would be stuck.", "You have no Plank Walls
+  left.", "You can only build outdoors.". Roads, POI doors, exits and anchors are
+  never built on, and a solid block that would leave the player's tile with no
+  walkable neighbour is refused, so the player can neither wall themselves in nor
+  block a way.
+- **Placed objects.** A block with `object` gets an object entity (uid `blk:<cell>`)
+  streamed in and out by distance and removed when the block is mined. Beds use the
+  core's bed. Storage keeps contents by cell; interacting opens the inventory menu
+  with `state.open.storage`; UI `storage` moves items; taking the box down gives
+  them back. The spawn veto keeps hostiles out of `BLOCKS.lightRadius` of light
+  blocks at night and `OPEN_FAIR.safeRadius` of placed beds always.
+
+What missions (S5), bots (V2) and tests call, all from `open/survival/api.ts`:
+
+| Need | Use |
+|---|---|
+| Gather counter | `gathered(g, item)`: items gathered from world blocks, ever (placed blocks taken back do not count). Store it at stage start, compare. |
+| Craft counter | `crafted(g, item)`: items made by crafting, ever. Trigger `crafted` (ref item, n made). |
+| Build counter | `placeSeq(g)` at stage start, then `placedSince(g, seq, block, { x, y, r })` (block "" = any; r defaults to `BLOCKS.homeRadius`; the last 1,024 placements). `homePoint(g)` is the home POI. Also `placedCount`, `minedCount`. |
+| Nearest source of an item | `nearestSource(g, item, maxR?, minableOnly?)`: cell, x, y, block, `minable`, `why`. |
+| Can I craft it, what is missing | `recipeStatus(g, id)`: `can`, `known`, `missing` [{item, n}], `station`, `near`, `why`; `recipesFor(g, item)`; `findRecipe`. |
+| Craft | the `craft` UI command; `craft(g, id, n)` directly in tests. |
+| Find a station | `nearestStation(g, blockId)`; `stationsNear(g)`. |
+| Place a block | build mode by input, or `placeCheck(g, item, x, y)` / `placeBlock(g, item, x, y)`. |
+| Mine | swings by input; `hitCell(g, cell)` in tests; `mineCheck(g, block)` gives hits and the refusal; `bestTool(g, kind)`, `toolFor(g, block)`. |
+| Block at a tile | `Sim.blockAt(x, y)`; `blockAtCell(g, cell)`, `isPlaced`. |
+
+`ladder-script.ts` is a scripted player (inputs only) that the acceptance test uses
+to go from nothing to an iron pick on the survival fixture; `testlayer.ts` adds a
+block layer and tool-gate seals to `openTestWorld` for tests.
+
 ## Collision
 
 `moveBody(grid, platforms, e, dx, dy, cornerCorrection)` sweeps in sub-steps of
