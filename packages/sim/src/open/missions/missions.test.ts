@@ -340,6 +340,8 @@ describe("escort", () => {
     const at = { x: e.x, y: e.y };
     // A hostile body touching her hurts her until she falls.
     const foe = spawnEnemy(g, "nightjar_thug", e.x, e.y, true)!;
+    // Gang members are neutral until provoked (S3); this one already is.
+    foe.ai.owProv = true;
     for (let i = 0; i < 1200 && g.state.mode === "playing"; i++) {
       foe.x = e.x;
       foe.y = e.y;

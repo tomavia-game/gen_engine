@@ -173,7 +173,7 @@ describe("pursuers by rank", () => {
         const before = new Set(enemies(g).map((e) => e.id));
         g.step(input());
         g.drainEvents();
-        for (const e of enemies(g)) if (!before.has(e.id) && e.ai.owPur) seen.push({ x: e.x, y: e.y, px: g.player.x, py: g.player.y });
+        for (const e of enemies(g)) if (!before.has(e.id) && e.ai.owPur && e.ai.fromVehicle === undefined) seen.push({ x: e.x, y: e.y, px: g.player.x, py: g.player.y });
         const pur = enemies(g).filter((e) => e.ai.owPur);
         max = Math.max(max, pur.length);
         for (const e of pur) {
@@ -185,7 +185,8 @@ describe("pursuers by rank", () => {
         crime(g).escapeT = 0;
       }
       expect(seen.length).toBeGreaterThan(0);
-      expect(max).toBeLessThanOrEqual(WANTED.foot[n]!);
+      // Foot units plus the crews of the pursuit cars (two each).
+      expect(max).toBeLessThanOrEqual(WANTED.foot[n]! + WANTED.cars[n]! * 2);
       for (const s of seen) {
         expect(Math.hypot(s.x - s.px, s.y - s.py)).toBeGreaterThanOrEqual(WANTED.spawnMin - 1);
         expect(Math.abs(s.x - s.px) > OPEN.screen.x || Math.abs(s.y - s.py) > OPEN.screen.y).toBe(true);

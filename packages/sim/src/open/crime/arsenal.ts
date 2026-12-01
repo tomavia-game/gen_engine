@@ -7,8 +7,9 @@
  *   and switches to it when the current one is melee; picking up one already held gives
  *   a magazine of its ammo instead. Next and Prev cycle, the HUD sends `select_weapon`.
  *   The current wheel weapon is the primary slot; secondary and special keep theirs.
- * - A weapon with `ammo` has a magazine of ARSENAL.mag[mag] rounds; the reserve is the
- *   ammo item in the inventory (one inventory unit is one round). Reload (the button, or
+ * - A weapon with `ammo` has a magazine of ARSENAL.mag[mag] rounds. The ammo item in the
+ *   inventory counts every round held (one unit is one round); the magazine is a share of
+ *   it and the reserve the rest, so a shot takes one unit. Reload (the button, or
  *   automatically when the magazine runs dry) takes ARSENAL.reload[speed] seconds;
  *   switching away cancels it. A weapon's first magazine fills at once.
  * - Ammo items picked up or bought give ARSENAL.pickup[n] rounds each (start items and
@@ -21,7 +22,7 @@
  */
 import { ARSENAL, Button, t5, type ArsenalView, type Item, type Weapon } from "@gen/spec";
 import type { Game } from "../../game";
-import type { ItemKindImpl } from "../../logic/items";
+import { takeItem, type ItemKindImpl } from "../../logic/items";
 import type { AmmoHook } from "../../combat/weapons";
 import { crime, type CrimeData } from "./data";
 import { drivingPrimary } from "./vehicles";
@@ -37,24 +38,19 @@ export function magSize(w: Weapon): number {
   return t5(ARSENAL.mag, w.mag ?? 3);
 }
 
-export function reserveOf(g: Game, w: Weapon): number {
+/** Rounds of the weapon's ammo item held in all (the magazine is a share of them). */
+function held(g: Game, w: Weapon): number {
   return w.ammo ? g.d.state.player.inventory[w.ammo] ?? 0 : 0;
 }
 
-function takeReserve(g: Game, w: Weapon, n: number): number {
-  const inv = g.d.state.player.inventory;
-  const have = inv[w.ammo!] ?? 0;
-  const take = Math.min(have, n);
-  if (have - take <= 0) delete inv[w.ammo!];
-  else inv[w.ammo!] = have - take;
-  return take;
+/** Rounds held outside the magazine. */
+export function reserveOf(g: Game, w: Weapon): number {
+  return Math.max(0, held(g, w) - (crime(g).mags[w.id] ?? 0));
 }
 
-/** Fill a weapon's magazine from the reserve at once (first load, finished reload). */
+/** Fill a weapon's magazine from what is held (first load, finished reload). */
 function fill(g: Game, c: CrimeData, w: Weapon): void {
-  const have = c.mags[w.id] ?? 0;
-  const got = takeReserve(g, w, magSize(w) - have);
-  c.mags[w.id] = have + got;
+  c.mags[w.id] = Math.min(magSize(w), held(g, w));
 }
 
 /** Rounds in the magazine; a weapon seen for the first time loads its first magazine for free. */
@@ -64,7 +60,10 @@ export function magOf(g: Game, w: Weapon): number {
     c.loaded.push(w.id);
     fill(g, c, w);
   }
-  return c.mags[w.id] ?? 0;
+  // Rounds taken away some other way (an injection, a quest) leave the magazine too.
+  const m = Math.min(c.mags[w.id] ?? 0, held(g, w));
+  c.mags[w.id] = m;
+  return m;
 }
 
 /** Is this gun out of everything (nothing in the magazine, nothing to reload, not reloading)? */
@@ -206,6 +205,7 @@ export const ARSENAL_AMMO: AmmoHook = {
     if (!hasArsenal(g) || !w.ammo) return;
     const c = crime(g);
     c.mags[w.id] = Math.max(0, (c.mags[w.id] ?? 0) - 1);
+    takeItem(g, w.ammo, 1);
     if (c.mags[w.id] === 0 && !startReload(g, w)) g.emit({ t: "weapon", weapon: w.id, state: "empty" });
   },
 };
