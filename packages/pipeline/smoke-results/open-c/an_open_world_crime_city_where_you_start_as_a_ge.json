@@ -1,0 +1,6165 @@
+{
+ "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T18:54:02.675Z",
+ "intake": {
+  "ok": true,
+  "summary": "A getaway driver in an open crime city steals cars, runs jobs for a garage boss, dodges police and takes down the harbor syndicate.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What mood should the city have?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Gritty and tense",
+      "hint": "Dark streets, pounding music and hard chases."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and bold",
+      "hint": "Bright colours and cartoon-style chases."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and secretive",
+      "hint": "Fog, back alleys and hidden deals."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should the crew and the syndicate have?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the jobs",
+      "hint": "Short briefings, then straight to driving."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters and a clear rise to the top."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters and choices that change the ending."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How tough should the police and the gangs be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Aggressive police and hard jobs."
+     },
+     {
+      "id": "relaxed",
+      "label": "Easy going",
+      "hint": "Gentle police and lots of second chances."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0015,
+   "tokensIn": 8912,
+   "tokensOut": 730,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "guns",
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "violence",
+   "guns",
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Wet Asphalt",
+  "view": "top",
+  "regions": 5,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 10,
+  "dialogueNodes": 4,
+  "rules": 3,
+  "checklist": "7/8"
+ },
+ "timings": {
+  "brief": 38.4,
+  "brief_extras": 5.7,
+  "encounters": 7.1,
+  "brief_open": 7.3,
+  "skeleton_logic": 8.7,
+  "skeleton_fighters": 11.1,
+  "skeleton_people": 13,
+  "skeleton_regions": 13.1,
+  "skeleton": 13.1,
+  "sandbox": 10.4,
+  "missions": 22,
+  "open_parts": 22,
+  "rules": 6,
+  "asset_match": 12.9,
+  "tables": 13.8,
+  "narrative": 71.4,
+  "comprehension": 3.2,
+  "verify_static": 0.1,
+  "verify_full": 25.3,
+  "content_review": 0
+ },
+ "pipelineSeconds": 168.2,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [
+   "npc rosa_vance: no dialogue arrived; added a one-line greeting",
+   "npc dez: no dialogue arrived; added a one-line greeting",
+   "npc detective_hale: no dialogue arrived; added a one-line greeting",
+   "npc nell_ward: no dialogue arrived; added a one-line greeting",
+   "rule choice_rosa_consequence: waits on flag chose_give_ledger_to_rosa, which nothing sets; dropped",
+   "rule choice_hale_consequence: waits on flag chose_give_ledger_to_hale, which nothing sets; dropped",
+   "text template: dialogues[0].nodes[0].text: shopkeeper names what is sold",
+   "text template: dialogues[1].nodes[0].text: shopkeeper names what is sold",
+   "text template: quests[1].stages[1].text: stage line from its objective",
+   "text template: quests[5].stages[1].text: stage line from its objective",
+   "text template: quests[7].stages[0].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 4,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "static: quest catch_the_courier: a choice nothing offers became a talk with rosa_vance",
+    "seed: another world seed (9153)",
+    "simplify: mission neon_plaza_pickup stage 2: escape stage dropped; mission catch_the_courier stage 1: no timer and no fail conditions; mission viper_run stage 1: no timer and no fail conditions; mission end_the_syndicate stage 1: reach stage dropped",
+    "simplify: mission fuel_yard_blast stage 2: no timer and no fail conditions; mission viper_run stage 2: escape stage dropped"
+   ],
+   "codes": [
+    "checklist.fail",
+    "flag.unused",
+    "playtest.open_mission_failed",
+    "playtest.open_mission_stuck",
+    "text.no_verb",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 8.3s, playtests won/softlock/won/won/lost/softlock/won, fail: playtest.open_mission_stuck Mission \"Run the Neon Plaza Cargo\" (neon_plaza_pickup, story, seed 1234) is stuck at Glass Mile (open at x 226, y 39.4) on neon_plaza_pickup | playtest.open_mission_failed Mission \"Blow the Fuel Tanks\" (fuel_yard_blast, story, seed 1234) failed even after a retry, at Saltwater Docks (open at x 180.8, y 173), wh | playtest.open_mission_stuck Mission \"Escape in the Viper\" (viper_run, story, seed 1234) is stuck at Lamp Row (open at x 60.5, y 191.5) on viper_run stage 1 (Steal the V",
+    "seed: 5.3s, playtests won/softlock/softlock/won/won/softlock/softlock, fail: playtest.open_mission_stuck Mission \"Run the Neon Plaza Cargo\" (neon_plaza_pickup, story, seed 9153) is stuck at Lamp Row (open at x 40, y 218) on neon_plaza_pickup sta | playtest.open_mission_stuck Mission \"Wreck the Syndicate Courier\" (catch_the_courier, story, seed 9153) is stuck at Glass Mile (open at x 108.5, y 112.5) on catch_the_c | playtest.open_mission_stuck Mission \"Escape in the Viper\" (viper_run, story, seed 9153) is stuck at Lamp Row (open at x 49.5, y 184.5) on viper_run stage 1 (Steal the V",
+    "simplify: 6.8s, playtests won/won/won/won/lost/softlock/won, fail: playtest.open_mission_failed Mission \"Blow the Fuel Tanks\" (fuel_yard_blast, story, seed 9153) failed even after a retry, at Lamp Row (open at x 49.5, y 184.5), while wo | playtest.open_mission_stuck Mission \"Escape in the Viper\" (viper_run, story, seed 9153) is stuck at Cedar Hill (open at x 175.1, y 204.7) on viper_run stage 2 (Escape t",
+    "simplify: 4.9s, playtests won/won/won/won/won/won/won, pass"
+   ],
+   "steps": [
+    "seed",
+    "simplify",
+    "simplify"
+   ],
+   "cut": [
+    "mission neon_plaza_pickup stage 2: escape stage dropped",
+    "mission catch_the_courier stage 1: no timer and no fail conditions",
+    "mission viper_run stage 1: no timer and no fail conditions",
+    "mission end_the_syndicate stage 1: reach stage dropped",
+    "mission fuel_yard_blast stage 2: no timer and no fail conditions",
+    "mission viper_run stage 2: escape stage dropped"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 7,
+  "errors": [],
+  "warns": [
+   "flag.unused quests[4].rewards[0]",
+   "checklist.fail brief.checklist[5]",
+   "text.no_verb quests[2].stages[2].text",
+   "world.shop_unaffordable npcs[0].shop[0].price",
+   "world.shop_unaffordable npcs[0].shop[1].price",
+   "world.shop_unaffordable npcs[1].shop[0].price",
+   "world.shop_unaffordable npcs[1].shop[1].price",
+   "world.shop_unaffordable npcs[1].shop[2].price",
+   "world.shop_unaffordable npcs[1].shop[3].price",
+   "world.shop_unaffordable npcs[1].shop[4].price"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_hotwire",
+    "pass": true,
+    "note": "hotwire is available"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": true,
+    "note": "5 regions (need 5)"
+   },
+   {
+    "id": "c_uses_archetype_shooter",
+    "pass": true,
+    "note": "1 shooter enemy (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_orlo_crane",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_4",
+    "pass": true,
+    "note": "2 shopkeepers (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": false,
+    "note": "0 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_min_quests_6",
+    "pass": true,
+    "note": "10 quests (need 6)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "narrative stage failed; code defaults used",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 2 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "static repair round 1 skipped: behind schedule",
+  "changed to make every mission playable: mission neon_plaza_pickup stage 2: escape stage dropped; mission catch_the_courier stage 1: no timer and no fail conditions; mission viper_run stage 1: no timer and no fail conditions; mission end_the_syndicate stage 1: reach stage dropped; mission fuel_yard_blast stage 2: no timer and no fail conditions; mission viper_run stage 2: escape stage dropped",
+  "playtested: 6 story missions and the finale won by the bot",
+  "content review did not run: Connection error.",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.shop_vague dialogues[0]",
+   "text.shop_vague dialogues[1]"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Orlo Crane in the Crane Tower and end the Syndicate's hold on the harbor.",
+     "firstStep": "Talk to Rosa Vance at the Vance Garage.",
+     "where": "Vance Garage",
+     "confusing": "Rosa Vance's line is cut off and reads \"Jace to finish her jobs...\", and the map marker says \"Steal a Sedan for Rosa\" while the quest log is empty."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "cost": {
+  "usd": 1.1856,
+  "tokensIn": 336613,
+  "tokensOut": 27890,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: open world passed after mission repairs (4 full runs, steps seed > simplify > simplify)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Wet Asphalt",
+   "tagline": "Steal cars, run jobs and outdrive the cops until you can take the harbor from Orlo Crane.",
+   "synopsis": "You are Jace Moreno, a wheelman who owes Rosa Vance a debt and wants out. Steal cars, shake the police with hard turns and alley hideouts, and run jobs for Rosa and Detective Hale. Then fight through Saltwater Docks and up the Crane Tower to beat Orlo Crane.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Gritty, rain-slicked and fast, with neon on wet streets and sirens never far",
+   "minutes": 25,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "violence",
+    "guns",
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Every few seconds you steer, shoot or break sight of the police; every few minutes you finish a job, cash in and buy heavier gear.",
+   "fantasy": "You are the best getaway driver in a soaked city, rising from wheelman to the one who ends the Syndicate.",
+   "twist": "The Syndicate pays the harbor police, so in Saltwater Docks the cops and the Syndicate hunt you together.",
+   "checklist": [
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "You can steal cars by hotwiring them.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The city has at least four districts plus Crane Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_archetype_shooter",
+     "text": "Police Squad Gunners shoot at you during chases.",
+     "check": "uses_archetype",
+     "ref": "shooter",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_orlo_crane",
+     "text": "Orlo Crane fights you in three phases in Crane's Office.",
+     "check": "boss_min_phases",
+     "ref": "orlo_crane",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_4",
+     "text": "Dez's Armory sells guns, Pipe Bombs and Body Armor for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You decide who gets the Syndicate Ledger: Detective Hale or Rosa.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "Rosa Vance gives at least five story jobs before the finale.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "mysterious",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Jace Moreno",
+   "look": {
+    "tags": "lean young man, black hooded rain jacket, fingerless driving gloves, red scarf, pistol at hip",
+    "asset": "chr_cyber_runner"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "tire_iron",
+   "secondary": "pistol",
+   "special": "",
+   "items": [
+    {
+     "item": "pistol_rounds",
+     "n": 2
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "tire_iron",
+    "name": "Tire Iron",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short black steel tire iron, scuffed, wet with rain",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "compact dark steel pistol, worn grip, small muzzle flash",
+     "asset": "wpn_pistol"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_rounds",
+    "mag": 3
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "boxy matte black submachine gun, long magazine, short barrel",
+     "asset": "wpn_machine_pistol"
+    },
+    "damage": 2,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_rounds",
+    "mag": 4
+   },
+   {
+    "id": "pipe_bomb",
+    "name": "Pipe Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "short rusty steel pipe with taped ends and a short orange fuse",
+     "asset": "wpn_crowbar"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "patrol_officer",
+    "name": "Patrol Officer",
+    "archetype": "chaser",
+    "look": {
+     "tags": "city police officer, navy uniform, peaked cap, baton, rain cape",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "squad_gunner",
+    "name": "Squad Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police officer in dark vest and helmet aiming a pistol, navy uniform",
+     "asset": "enm_m_officer_pistol"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pistol_rounds",
+      "chance": 0.35
+     },
+     {
+      "item": "cash",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "syndicate_bruiser",
+    "name": "Syndicate Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge bald thug, grey suit jacket, brass knuckles, scarred neck",
+     "asset": "enm_roller_bot"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "medkit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "syndicate"
+   },
+   {
+    "id": "alley_gunman",
+    "name": "Alley Gunman",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "crouching man in dark green coat and cap, short pistol, hiding in hedges",
+     "asset": "enm_jungle_snake"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pistol_rounds",
+      "chance": 0.4
+     },
+     {
+      "item": "cash",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "syndicate"
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "police in black riot armor, clear tall shield, visor helmet, baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "medkit",
+      "chance": 0.3
+     },
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "crane_marksman",
+    "name": "Crane Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "rooftop rifleman, black coat, long rifle with red laser, grey scarf",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 5,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "pistol_rounds",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "city_police"
+   },
+   {
+    "id": "syndicate_guard",
+    "name": "Syndicate Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "broad man in black suit and red tie, wooden bat, standing at post",
+     "asset": "enm_armored_jailer"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "medkit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "syndicate"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "orlo_crane",
+    "name": "Orlo Crane",
+    "title": "Owner of the Harbor",
+    "look": {
+     "tags": "tall older man, white suit stained by rain, silver hair, gold ring, long coat, cane",
+     "scale": 1.4,
+     "asset": "bos_yeti_king"
+    },
+    "toughness": 2,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "syndicate_bruiser"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my gun hand. Shots come in quick bursts, so strafe sideways to dodge them."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "syndicate_guard"
+       }
+      ],
+      "bark": "My guards stand in front of me. Take them down and I am open again."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "A red line means my laser is coming. Run out of its path before it sweeps."
+     }
+    ],
+    "intro": "You took my docks' peace, Jace. Now you take my bullets. Keep moving when I fire, and my Bruisers will bury you.",
+    "defeat": "The Syndicate falls. The cops stop taking my money, and the harbor is yours.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "medkit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "rosa_vance",
+    "name": "Rosa Vance",
+    "role": "Garage boss and main quest giver",
+    "look": {
+     "tags": "broad woman, grease-stained grey coveralls, silver braid, cigarette, wrench in back pocket",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Hard, blunt and watchful. Pays fair and never forgives a lie. She sold Jace's debt once and feels it.",
+     "voice": "Short flat sentences. Calls the player kid. Gives the job first, the warning second.",
+     "wants": "Jace to finish her jobs and break the Syndicate's hold on the harbor."
+    },
+    "dialogue": "rosa_vance_talk",
+    "shop": [
+     {
+      "item": "viper_keys",
+      "price": 400
+     },
+     {
+      "item": "medkit",
+      "price": 20
+     }
+    ],
+    "region": "lamp_row",
+    "at": "vance_garage",
+    "faction": "vance_crew"
+   },
+   {
+    "id": "dez",
+    "name": "Dez",
+    "role": "Armory shopkeeper",
+    "look": {
+     "tags": "thin jumpy man, thick glasses, olive vest, sweat on brow, gun rack behind counter",
+     "asset": "chr_m_clerk"
+    },
+    "bible": {
+     "personality": "Nervous and talkative. Knows guns well and fears the Riot Officers.",
+     "voice": "Fast and clipped. Calls the player friend. Looks at the door while he talks.",
+     "wants": "Customers who pay on time and the Syndicate gone from his street."
+    },
+    "dialogue": "dez_talk",
+    "shop": [
+     {
+      "item": "pistol_rounds",
+      "price": 20
+     },
+     {
+      "item": "submachine_gun_pickup",
+      "price": 150
+     },
+     {
+      "item": "pipe_bomb_pickup",
+      "price": 60
+     },
+     {
+      "item": "body_armor",
+      "price": 150
+     },
+     {
+      "item": "medkit",
+      "price": 20
+     }
+    ],
+    "region": "lamp_row",
+    "at": "dezs_armory",
+    "faction": "vance_crew"
+   },
+   {
+    "id": "detective_hale",
+    "name": "Detective Hale",
+    "role": "Honest cop and second giver",
+    "look": {
+     "tags": "tired middle-aged man, rumpled brown trench coat, loose tie, badge on belt, dark circles",
+     "asset": "chr_m_arms_dealer"
+    },
+    "bible": {
+     "personality": "Weary, honest and stubborn. Wants crooked officers arrested and is willing to bend rules to do it.",
+     "voice": "Low and slow. Calls the player son or Moreno. Always says what he needs plainly.",
+     "wants": "The Syndicate Ledger, to arrest the crooked officers at Saltwater Docks."
+    },
+    "dialogue": "detective_hale_talk",
+    "shop": [],
+    "region": "glass_mile",
+    "at": "central_station",
+    "faction": "city_police"
+   },
+   {
+    "id": "nell_ward",
+    "name": "Nell Ward",
+    "role": "Witness and former Syndicate bookkeeper",
+    "look": {
+     "tags": "small woman, beige raincoat, round glasses, clutching a worn satchel, wet hair",
+     "asset": "chr_m_detective"
+    },
+    "bible": {
+     "personality": "Scared but determined. Knows the Syndicate's money and the code to Crane Tower.",
+     "voice": "Quiet, careful, full sentences. Calls the player Mr. Moreno until she trusts him.",
+     "wants": "To reach Cedar Park alive and get out of the Syndicate's reach."
+    },
+    "dialogue": "nell_ward_talk",
+    "shop": [],
+    "region": "cedar_hill",
+    "at": "nells_house",
+    "faction": "vance_crew"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "folded green bills bound with a rubber band",
+     "asset": "itm_banknote_stack"
+    },
+    "desc": "Buys guns, Body Armor, repairs and the Viper. Earn it from races and deliveries.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "syndicate_ledger",
+    "name": "Syndicate Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "black leather account book, red ribbon, stained cover",
+     "asset": "itm_leather"
+    },
+    "desc": "Proof of the Syndicate's payoffs. Give it to Detective Hale or Rosa Vance; your choice changes what happens next.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tower_key",
+    "name": "Tower Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy steel key on a rusty ring, tag stamped with a crane",
+     "asset": "itm_boss_key"
+    },
+    "desc": "Opens the Crane Tower door. Find it at the Saltwater Docks after you blow the Fuel Tanks.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "medkit",
+    "name": "Medkit",
+    "kind": "consumable",
+    "look": {
+     "tags": "white box with red cross, small handle",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores health when you pick it up. Grab one before a tough fight.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "body_armor",
+    "name": "Body Armor",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark grey kevlar vest with straps",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Permanent armor upgrade. Buy it from Dez at Dez's Armory.",
+    "ref": "armor_plating",
+    "n": 0
+   },
+   {
+    "id": "pistol_rounds",
+    "name": "Pistol Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass bullets",
+     "asset": "itm_pistol_ammo"
+    },
+    "desc": "Reloads the Pistol and the Submachine Gun. Buy them at Dez's Armory.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "viper_keys",
+    "name": "Viper Keys",
+    "kind": "vehicle",
+    "look": {
+     "tags": "car key with a red snake tag",
+     "asset": "itm_car_keys_red"
+    },
+    "desc": "Owns the Viper, the fastest car. Buy it at Vance Garage for quick escapes.",
+    "ref": "viper",
+    "n": 0
+   },
+   {
+    "id": "pistol_pickup",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "black semi-automatic pistol, short barrel",
+     "asset": "itm_short_bow"
+    },
+    "desc": "Ranged sidearm from your first job. Shoots police and gunmen. Reload with Pistol Rounds.",
+    "ref": "pistol",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun_pickup",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black submachine gun, long magazine",
+     "asset": "itm_machine_pistol_magazine"
+    },
+    "desc": "Fast automatic gun for close fights. Buy it from Dez at Dez's Armory. Needs Pistol Rounds.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "pipe_bomb_pickup",
+    "name": "Pipe Bomb",
+    "kind": "weapon",
+    "look": {
+     "tags": "short steel pipe with end caps and a fuse",
+     "asset": "itm_round_bomb"
+    },
+    "desc": "Thrown bomb that explodes on impact. Buy it from Dez at Dez's Armory.",
+    "ref": "pipe_bomb",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "armor_plating",
+    "name": "Body Armor",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "tough_hide",
+    "name": "Thick Skin",
+    "desc": "Raises your maximum health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "lamp_row_safehouse_box",
+    "type": "safehouse",
+    "name": "Lamp Row Safehouse",
+    "look": {
+     "tags": "narrow brick flat door, red neon sign, rain-soaked steps, metal shutter",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "lamp_row",
+    "at": "lamp_row_safehouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "vance_garage_bay",
+    "type": "garage",
+    "name": "Vance Garage",
+    "look": {
+     "tags": "corrugated steel garage bay, oil stains, orange work lamp, rain puddles",
+     "asset": "prop_garage_bay"
+    },
+    "region": "lamp_row",
+    "at": "vance_garage",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lamp_row_sign",
+    "type": "sign",
+    "name": "Lamp Row Sign",
+    "look": {
+     "tags": "wooden street sign post, peeling paint, wet and dark",
+     "asset": "prop_city_street_sign"
+    },
+    "region": "lamp_row",
+    "at": "dezs_armory",
+    "item": "",
+    "flag": "",
+    "text": "Dez's Armory sells guns and armor. Vance Garage fixes cars and clears stars.",
+    "hidden": false
+   },
+   {
+    "id": "lamp_row_medkit",
+    "type": "pickup",
+    "name": "Medkit",
+    "look": {
+     "tags": "white box with red cross, scuffed corners, lying on wet pavement",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "lamp_row",
+    "at": "lamp_row_safehouse",
+    "item": "medkit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "glass_mile_cash",
+    "type": "chest",
+    "name": "Cash Stash",
+    "look": {
+     "tags": "dented grey steel lockbox, chain lock, rain beads, behind plaza planters",
+     "asset": "obj_chest_crypt"
+    },
+    "region": "glass_mile",
+    "at": "neon_plaza",
+    "item": "cash",
+    "flag": "",
+    "text": "",
+    "hidden": true
+   },
+   {
+    "id": "cedar_hill_door",
+    "type": "door",
+    "name": "Nell's Front Door",
+    "look": {
+     "tags": "white wooden house door, brass knob, porch light, wet doormat",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "cedar_hill",
+    "at": "nells_house",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_a",
+    "type": "breakable",
+    "name": "Fuel Tank A",
+    "look": {
+     "tags": "round rusty steel fuel tank, yellow hazard stripe, pipes",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltwater_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_b",
+    "type": "breakable",
+    "name": "Fuel Tank B",
+    "look": {
+     "tags": "round rusty steel fuel tank, yellow hazard stripe, pipes",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltwater_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "fuel_tank_c",
+    "type": "breakable",
+    "name": "Fuel Tank C",
+    "look": {
+     "tags": "round rusty steel fuel tank, yellow hazard stripe, pipes",
+     "asset": "obj_breakable_crypt"
+    },
+    "region": "saltwater_docks",
+    "at": "fuel_yard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "crane_tower_door",
+    "type": "door",
+    "name": "Crane Tower Door",
+    "look": {
+     "tags": "heavy black steel door, red warning light, rain-streaked concrete frame",
+     "asset": "prop_safehouse_door"
+    },
+    "region": "saltwater_docks",
+    "at": "crane_tower_gate",
+    "gate": {
+     "kind": "key",
+     "ref": "tower_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lamp_row",
+    "name": "Lamp Row",
+    "biome": "city",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "rosa_vance"
+     },
+     {
+      "beat": "landmark",
+      "ref": "vance_garage"
+     },
+     {
+      "beat": "shop",
+      "ref": "dez"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lamp_row_safehouse"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 3
+     },
+     {
+      "enemy": "syndicate_bruiser",
+      "weight": 0.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "vance_garage",
+      "name": "Vance Garage",
+      "tags": "corrugated steel garage, orange sodium lamp, oil-stained roller door, parked sedans",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "id": "dezs_armory",
+      "name": "Dez's Armory",
+      "tags": "narrow brick shopfront, barred window, red neon sign reading GUNS, wet steps",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "id": "lamp_row_safehouse",
+      "name": "Lamp Row Safehouse",
+      "tags": "small flat above a laundromat, green door, fire escape, rain-slick brick",
+      "poi": "safehouse",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     },
+     {
+      "to": "cedar_hill"
+     }
+    ],
+    "intro": "Lamp Row: Rosa Vance has a job for you at the garage.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "glass_mile",
+    "name": "Glass Mile",
+    "biome": "downtown",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "neon_plaza"
+     },
+     {
+      "beat": "npc",
+      "ref": "detective_hale"
+     },
+     {
+      "beat": "landmark",
+      "ref": "central_station"
+     },
+     {
+      "beat": "landmark",
+      "ref": "glass_mile_race_start"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 3
+     },
+     {
+      "enemy": "syndicate_bruiser",
+      "weight": 2,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "central_station",
+      "name": "Central Station",
+      "tags": "grey stone police station, blue lamp, cruisers parked out front, wet steps",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "id": "neon_plaza",
+      "name": "Neon Plaza",
+      "tags": "wide plaza, magenta and cyan signs, puddle reflections, glass towers",
+      "poi": "hangout"
+     },
+     {
+      "id": "glass_mile_race_start",
+      "name": "Glass Mile Race Start",
+      "tags": "checkered banner over a wet avenue, white start line, floodlights",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lamp_row"
+     },
+     {
+      "to": "cedar_hill"
+     },
+     {
+      "to": "saltwater_docks",
+      "gate": {
+       "kind": "flag",
+       "ref": "docks_open",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Glass Mile: Squad Gunners and Syndicate Bruisers patrol the towers.",
+    "district": {
+     "style": "downtown",
+     "density": 5,
+     "traffic": 4,
+     "peds": 4,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "cedar_hill",
+    "name": "Cedar Hill",
+    "biome": "suburbs",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "autumn_rust",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "nell_ward"
+     },
+     {
+      "beat": "landmark",
+      "ref": "nells_house"
+     },
+     {
+      "beat": "landmark",
+      "ref": "cedar_park"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "alley_gunman",
+      "weight": 3
+     },
+     {
+      "enemy": "patrol_officer",
+      "weight": 1,
+      "when": "day"
+     },
+     {
+      "enemy": "syndicate_bruiser",
+      "weight": 1,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "nells_house",
+      "name": "Nell's House",
+      "tags": "small white clapboard house, drawn curtains, dead hedge, porch light",
+      "poi": "safehouse"
+     },
+     {
+      "id": "cedar_park",
+      "name": "Cedar Park",
+      "tags": "dark lawn, wet cedar trees, iron bench, single lamp post",
+      "poi": "clinic"
+     }
+    ],
+    "connections": [
+     {
+      "to": "lamp_row"
+     },
+     {
+      "to": "glass_mile"
+     }
+    ],
+    "intro": "Cedar Hill: Nell Ward hides here. Alley Gunmen wait in the hedges.",
+    "district": {
+     "style": "residential",
+     "density": 2,
+     "traffic": 2,
+     "peds": 2,
+     "water": "river",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "saltwater_docks",
+    "name": "Saltwater Docks",
+    "biome": "harbor",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "night",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "pier_nine"
+     },
+     {
+      "beat": "landmark",
+      "ref": "fuel_yard"
+     },
+     {
+      "beat": "treasure",
+      "ref": "tower_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crane_tower_gate"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "riot_officer",
+      "weight": 3
+     },
+     {
+      "enemy": "syndicate_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "squad_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "crane_marksman",
+      "weight": 1.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pier_nine",
+      "name": "Pier Nine",
+      "tags": "long wooden pier, stacked containers, swinging lamps, black water",
+      "poi": "dock"
+     },
+     {
+      "id": "fuel_yard",
+      "name": "Fuel Yard",
+      "tags": "three round steel fuel tanks, chain fence, yellow warning stripes, pipes",
+      "poi": "landmark"
+     },
+     {
+      "id": "crane_tower_gate",
+      "name": "Crane Tower Gate",
+      "tags": "tall steel gate, floodlit tower behind it, red warning lamp, razor wire",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glass_mile"
+     },
+     {
+      "to": "crane_tower",
+      "gate": {
+       "kind": "key",
+       "ref": "tower_key",
+       "n": 1
+      }
+     }
+    ],
+    "waves": {
+     "count": 3,
+     "seconds": 40
+    },
+    "intro": "Saltwater Docks: Cops and Syndicate gunmen hunt you together. Watch for snipers.",
+    "district": {
+     "style": "harbor",
+     "density": 3,
+     "traffic": 2,
+     "peds": 1,
+     "water": "coast",
+     "safe": false,
+     "turf": "syndicate"
+    }
+   },
+   {
+    "id": "crane_tower",
+    "name": "Crane Tower",
+    "biome": "factory",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "rust_works",
+    "lighting": "interior",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "loading_floor"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cranes_office"
+     },
+     {
+      "beat": "boss",
+      "ref": "orlo_crane"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "syndicate_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "syndicate_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "crane_marksman",
+      "weight": 1.5
+     }
+    ],
+    "boss": "orlo_crane",
+    "landmarks": [
+     {
+      "id": "loading_floor",
+      "name": "Loading Floor",
+      "tags": "concrete floor, forklifts, stacked crates, caged work lamps"
+     },
+     {
+      "id": "cranes_office",
+      "name": "Crane's Office",
+      "tags": "glass-walled top office, dark wood desk, harbor view, red carpet"
+     }
+    ],
+    "connections": [
+     {
+      "to": "saltwater_docks"
+     }
+    ],
+    "intro": "Crane Tower"
+   }
+  ],
+  "start": "lamp_row",
+  "quests": [
+   {
+    "id": "wheels_of_your_own",
+    "title": "Steal a Sedan for Rosa",
+    "desc": "Steal the Rust Sedan parked in Lamp Row and drive it to Vance Garage. Rosa pays you and gives you a Pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Rust Sedan in Lamp Row",
+      "objective": {
+       "type": "steal",
+       "ref": "rust_sedan",
+       "to": "vance_garage",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "rust_sedan",
+        "n": 1,
+        "at": "lamp_row_safehouse",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Talk to Rosa Vance at Vance Garage",
+      "objective": {
+       "type": "talk",
+       "ref": "rosa_vance",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol_pickup",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "pistol_rounds",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_vance",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "neon_plaza_pickup",
+    "title": "Run the Neon Plaza Cargo",
+    "desc": "Pick up Rosa's cargo at Neon Plaza in Glass Mile, lose the police, then bring it to Vance Garage. Glass Mile's crews start to trust you.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Box Van at Neon Plaza",
+      "objective": {
+       "type": "steal",
+       "ref": "box_van",
+       "to": "central_station",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "box_van",
+        "n": 1,
+        "at": "neon_plaza",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Bring the cargo to Vance Garage",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "vance_garage",
+       "n": 1
+      },
+      "then": [],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "medkit",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 1
+      },
+      {
+       "faction": "city_police",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "catch_the_courier",
+    "title": "Wreck the Syndicate Courier",
+    "desc": "Chase the Syndicate courier from Central Station in Glass Mile and wreck his Courier Coupe. Take the Syndicate Ledger he carries.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Chase the Courier Coupe from Central Station",
+      "objective": {
+       "type": "chase",
+       "ref": "courier_coupe",
+       "to": "neon_plaza",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "courier_coupe",
+        "n": 1,
+        "at": "central_station",
+        "text": "syndicate_bruiser"
+       }
+      ],
+      "fail": []
+     },
+     {
+      "text": "Collect the Syndicate Ledger",
+      "objective": {
+       "type": "collect",
+       "ref": "syndicate_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "syndicate_ledger",
+        "n": 1,
+        "at": "neon_plaza",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Talk to Rosa Vance at the Vance Garage",
+      "objective": {
+       "type": "talk",
+       "ref": "rosa_vance",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "submachine_gun_pickup",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "neon_plaza_pickup",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "syndicate",
+       "n": -2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "nell_escort",
+    "title": "Escort Nell to Cedar Park",
+    "desc": "Walk Nell Ward from Nell's House to Cedar Park while Alley Gunmen hide in the hedges. Nell knows the way into the docks, and Saltwater Docks opens.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Nell Ward at Nell's House",
+      "objective": {
+       "type": "talk",
+       "ref": "nell_ward",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Escort Nell Ward to Cedar Park",
+      "objective": {
+       "type": "escort",
+       "ref": "nell_ward",
+       "to": "cedar_park",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "alley_gunman",
+        "n": 3,
+        "at": "cedar_park",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "nell_ward",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "docks_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "body_armor",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "detective_hale",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "catch_the_courier",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "city_police",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "fuel_yard_blast",
+    "title": "Blow the Fuel Tanks",
+    "desc": "Destroy 3 fuel tanks at the Fuel Yard in Saltwater Docks before time runs out. Take the Tower Key from Crane Tower Gate.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Fuel Yard in Saltwater Docks",
+      "objective": {
+       "type": "reach",
+       "ref": "fuel_yard",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Destroy 3 fuel tanks at the Fuel Yard",
+      "objective": {
+       "type": "destroy",
+       "ref": "fuel_tank",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "squad_gunner",
+        "n": 3,
+        "at": "fuel_yard",
+        "text": ""
+       }
+      ],
+      "fail": []
+     },
+     {
+      "text": "Collect the Tower Key at Crane Tower Gate",
+      "objective": {
+       "type": "collect",
+       "ref": "tower_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "tower_key",
+        "n": 1,
+        "at": "crane_tower_gate",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "tower_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "pipe_bomb_pickup",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "nell_escort",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "syndicate",
+       "n": -3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "viper_run",
+    "title": "Escape in the Viper",
+    "desc": "Steal the Viper at Pier Nine, then shake the police before the docks close in. Rosa lets you keep it.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Viper at Pier Nine",
+      "objective": {
+       "type": "steal",
+       "ref": "viper",
+       "to": "vance_garage",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "viper",
+        "n": 1,
+        "at": "pier_nine",
+        "text": ""
+       }
+      ],
+      "fail": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_vehicle",
+      "ref": "viper",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "rosa_vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "fuel_yard_blast",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "end_the_syndicate",
+    "title": "Defeat Orlo Crane",
+    "desc": "Use the Tower Key at Crane Tower, fight up to Crane's Office and defeat Orlo Crane. This ends the Syndicate.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat Orlo Crane in Crane's Office",
+      "objective": {
+       "type": "defeat",
+       "ref": "orlo_crane",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Orlo Crane in Crane's Office and took the Crane Tower. The harbor is yours, Jace."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "rosa_vance",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "viper_run",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "syndicate",
+       "n": -3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "glass_mile_sprint",
+    "title": "Glass Mile Sprint",
+    "desc": "Race a borrowed Courier Coupe from Glass Mile Race Start through 6 checkpoints to Central Station. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to the Central Station in the Glass Mile",
+      "objective": {
+       "type": "race",
+       "ref": "glass_mile_race_start",
+       "to": "central_station",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "courier_coupe",
+        "n": 1,
+        "at": "glass_mile_race_start",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "glass_mile_race_start",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "turf_cleanup",
+    "title": "Clear Syndicate Bruisers",
+    "desc": "Defeat 4 Syndicate Bruisers around Neon Plaza in Glass Mile. Pays cash and the Vance Crew remembers.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Syndicate Bruisers at Neon Plaza",
+      "objective": {
+       "type": "defeat",
+       "ref": "syndicate_bruiser",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "syndicate_bruiser",
+        "n": 4,
+        "at": "neon_plaza",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "neon_plaza",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "vance_crew",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "dez_delivery",
+    "title": "Rush Dez's Parcel",
+    "desc": "Drive Dez's parcel from Dez's Armory to Central Station before time runs out. Dez pays cash.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to Central Station in Glass Mile",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "central_station",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "cab",
+        "n": 1,
+        "at": "dezs_armory",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol_rounds",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "dez",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "wheels_of_your_own",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "rosa_vance_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "rosa_vance",
+      "text": "I sell Viper Keys and Medkit. Viper Keys: owns the Viper, the fastest car. Pay in Cash. Jace to finish her jobs and break the Syndicate's hold on the harbor.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "dez_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "dez",
+      "text": "I sell Pistol Rounds, Submachine Gun and Pipe Bomb. Pistol Rounds: reloads the Pistol and the Submachine Gun. Pay in Cash. Customers who pay on time and the Syndicate gone from his street.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "detective_hale_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "detective_hale",
+      "text": "The Syndicate Ledger, to arrest the crooked officers at Saltwater Docks.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "nell_ward_talk",
+    "starts": [
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "nell_ward",
+      "text": "To reach Cedar Park alive and get out of the Syndicate's reach.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "docks_twist_heat",
+    "on": "enter_region",
+    "ref": "saltwater_docks",
+    "n": 0,
+    "if": [
+     {
+      "test": "rep",
+      "ref": "syndicate",
+      "op": "lt",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "add_wanted",
+      "ref": "",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "riot_officer",
+      "n": 1,
+      "at": "pier_nine",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "crane_marksman",
+      "n": 1,
+      "at": "fuel_yard",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Syndicate pays these cops. They hunt you together."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "crane_phase_three",
+    "on": "boss_phase",
+    "ref": "orlo_crane",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Orlo Crane is enraged. Keep moving and dodge the beam."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "fuel_tanks_done_hint",
+    "on": "quest_done",
+    "ref": "fuel_yard_blast",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You have the Tower Key. Open the door at Crane Tower Gate."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "rust_sedan",
+    "name": "Rust Sedan",
+    "kind": "car",
+    "look": {
+     "tags": "dull brown four-door sedan, rust patches on the doors, one dented fender"
+    },
+    "speed": 2,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 4,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "cab",
+    "name": "Cab",
+    "kind": "car",
+    "look": {
+     "tags": "faded yellow taxi, black checker strip, cracked roof light"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "glass_mile",
+     "lamp_row"
+    ],
+    "price": 0
+   },
+   {
+    "id": "street_scooter",
+    "name": "Street Scooter",
+    "kind": "bike",
+    "look": {
+     "tags": "mint green city scooter, wet cracked seat, small round headlight"
+    },
+    "speed": 2,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "lamp_row",
+     "glass_mile",
+     "cedar_hill"
+    ],
+    "price": 0
+   },
+   {
+    "id": "viper",
+    "name": "Viper",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low red two-seat sports car, black stripes, glossy wet paint"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 4
+   },
+   {
+    "id": "courier_coupe",
+    "name": "Courier Coupe",
+    "kind": "fast_car",
+    "look": {
+     "tags": "dark blue two-door coupe, tinted windows, gold stripe on the side"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "glass_mile"
+    ],
+    "price": 0
+   },
+   {
+    "id": "box_van",
+    "name": "Box Van",
+    "kind": "heavy",
+    "look": {
+     "tags": "white delivery van, boxy rear, dented side with peeling paint"
+    },
+    "speed": 2,
+    "handling": 2,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "lamp_row",
+     "glass_mile",
+     "saltwater_docks"
+    ],
+    "price": 0
+   },
+   {
+    "id": "police_cruiser",
+    "name": "Police Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "black and white sedan, red and blue light bar, wet reflective door stripe"
+    },
+    "speed": 4,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "harbor_launch",
+    "name": "Harbor Launch",
+    "kind": "boat",
+    "look": {
+     "tags": "grey motor boat, open deck, rusted bow rail"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "saltwater_docks"
+    ],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "city_police",
+    "name": "City Police",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "patrol_officer",
+     "squad_gunner",
+     "riot_officer",
+     "crane_marksman"
+    ],
+    "vehicles": [
+     "police_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "patrol_officer",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "patrol_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "squad_gunner",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_officer",
+      "vehicle": "police_cruiser"
+     },
+     {
+      "stars": 5,
+      "enemy": "crane_marksman",
+      "vehicle": "police_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "syndicate",
+    "name": "Syndicate",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "alley_gunman",
+     "syndicate_bruiser",
+     "syndicate_guard",
+     "crane_marksman"
+    ],
+    "vehicles": [
+     "courier_coupe",
+     "box_van"
+    ],
+    "turf": [
+     "saltwater_docks"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "vance_crew"
+    ]
+   },
+   {
+    "id": "vance_crew",
+    "name": "Vance Crew",
+    "kind": "crew",
+    "color": "#8a3ad8",
+    "members": [],
+    "vehicles": [
+     "rust_sedan",
+     "street_scooter"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "syndicate"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "rain_commuter",
+    "name": "Rain Commuter",
+    "look": {
+     "tags": "grey raincoat, black umbrella, briefcase"
+    },
+    "regions": []
+   },
+   {
+    "id": "night_clubber",
+    "name": "Night Clubber",
+    "look": {
+     "tags": "shiny silver jacket, neon scarf, wet hair"
+    },
+    "regions": [
+     "glass_mile",
+     "lamp_row"
+    ]
+   },
+   {
+    "id": "dock_worker",
+    "name": "Dock Worker",
+    "look": {
+     "tags": "orange rain slicker, hard hat, work boots"
+    },
+    "regions": [
+     "saltwater_docks",
+     "lamp_row"
+    ]
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "lamp_row_safehouse",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "city_police",
+    "max": 5,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "rust_sedan",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "orlo_crane",
+   "n": 0,
+   "text": "You defeated Orlo Crane in Crane's Office and took the Crane Tower. The harbor is yours, Jace."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Orlo Crane's guards and the police caught you in Crane's Office. Break sight in the alleys and carry Medkits into the next floor."
+  },
+  "text": {
+   "goal": "Defeat Orlo Crane in the Crane Tower and end the Syndicate's hold on the harbor.",
+   "intro": [
+    "The Syndicate owns the harbor and Orlo Crane owns the Syndicate. Defeat Orlo Crane in the Crane Tower to end it.",
+    "Start in Lamp Row. Talk to Rosa Vance at the Vance Garage.",
+    "Rosa's jobs pay for the guns and the car you need for the harbor."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Wet Asphalt",
+   "tagline": "Drive getaways, steal cars and run jobs until you can take the harbor from the Syndicate.",
+   "tone": "Gritty, rain-slicked and fast, with neon on wet streets and sirens never far away.",
+   "minutes": 25,
+   "difficulty": "standard",
+   "fantasy": "You are the best getaway driver in a soaked city, rising from wheelman to the one who ends the Syndicate.",
+   "loop": "Every few seconds you steer, shoot or break sight of the police; every few minutes you finish a job, cash in and buy heavier gear.",
+   "twist": "The Syndicate pays the harbor police, so in Saltwater Docks the cops and the Syndicate hunt you together.",
+   "twistMechanics": "Rule enter_region saltwater_docks with rep syndicate below 0 runs add_wanted 1; Syndicate guards and law ranks spawn side by side there.",
+   "player": {
+    "name": "Jace Moreno",
+    "concept": "A quiet wheelman who owes Rosa Vance a debt and wants out of the life.",
+    "lookTags": "lean young man, black hooded rain jacket, fingerless driving gloves, red scarf, pistol at hip",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Tire Iron",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "secondary, from mission one"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later, bought at Dez's Armory"
+    },
+    {
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "role": "special, bought at Dez's Armory"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, armor, repairs and the fast car."
+    },
+    {
+     "name": "Syndicate Ledger",
+     "kind": "quest",
+     "purpose": "Proof of the Syndicate's payoffs; drives the choice."
+    },
+    {
+     "name": "Tower Key",
+     "kind": "key",
+     "purpose": "Opens the door to Crane Tower."
+    },
+    {
+     "name": "Medkit",
+     "kind": "heal",
+     "purpose": "Restores health on pickup."
+    },
+    {
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "purpose": "Permanent armor upgrade from the armory."
+    },
+    {
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "purpose": "Reloads the Pistol and the Submachine Gun."
+    },
+    {
+     "name": "Viper Keys",
+     "kind": "vehicle",
+     "purpose": "Owns the fast Viper sports car, sold at Vance Garage."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Rosa Vance",
+     "role": "main quest giver",
+     "concept": "Hard garage boss who sends you on every job; she sold Jace's debt to the Syndicate once.",
+     "region": "Lamp Row"
+    },
+    {
+     "name": "Dez",
+     "role": "shopkeeper",
+     "concept": "Jumpy armory owner who sells the Submachine Gun, Pipe Bombs and Body Armor, and warns about Riot Officers.",
+     "region": "Lamp Row"
+    },
+    {
+     "name": "Detective Hale",
+     "role": "second giver",
+     "concept": "Tired honest cop who wants the Ledger to arrest crooked officers at Saltwater Docks.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Nell Ward",
+     "role": "witness",
+     "concept": "The Syndicate's former bookkeeper, scared, who knows the code to Crane Tower.",
+     "region": "Cedar Hill"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Lamp Row",
+     "biome": "city",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Learn to drive, steal a car and shake your first wanted star in narrow alleys.",
+     "gateIn": "",
+     "landmarks": [
+      "Vance Garage",
+      "Dez's Armory",
+      "Lamp Row Safehouse"
+     ]
+    },
+    {
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Busy traffic and gunfire; escape a two-star chase through towers and plazas.",
+     "gateIn": "",
+     "landmarks": [
+      "Central Station",
+      "Neon Plaza",
+      "Glass Mile Race Start"
+     ]
+    },
+    {
+     "name": "Cedar Hill",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "A quiet breather: escort Nell on foot past hidden Syndicate shooters.",
+     "gateIn": "",
+     "landmarks": [
+      "Nell's House",
+      "Cedar Park"
+     ]
+    },
+    {
+     "name": "Saltwater Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Syndicate turf where cops and gunmen fight together; blow the fuel tanks under a timer.",
+     "gateIn": "flag docks_open from the escort mission",
+     "landmarks": [
+      "Pier Nine",
+      "Fuel Yard",
+      "Crane Tower Gate"
+     ]
+    },
+    {
+     "name": "Crane Tower",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight floor by floor up the Syndicate's tower to Orlo Crane's office.",
+     "gateIn": "Tower Key",
+     "landmarks": [
+      "Loading Floor",
+      "Crane's Office"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "concept": "Foot cop who runs you down at one star; break sight in alleys.",
+     "region": "Lamp Row"
+    },
+    {
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "concept": "Officer firing from cover beside a cruiser at two and three stars.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Syndicate Bruiser",
+     "archetype": "charger",
+     "concept": "Heavy thug who winds up and rushes you in a straight line.",
+     "region": "Glass Mile"
+    },
+    {
+     "name": "Alley Gunman",
+     "archetype": "ambusher",
+     "concept": "Syndicate shooter hiding behind hedges who lunges out during the escort.",
+     "region": "Cedar Hill"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Four-star cop with a front shield; flank him or wait for his swing.",
+     "region": "Saltwater Docks"
+    },
+    {
+     "name": "Crane Marksman",
+     "archetype": "sniper",
+     "concept": "Rooftop rifleman with a red laser tell; keep moving.",
+     "region": "Saltwater Docks"
+    },
+    {
+     "name": "Syndicate Guard",
+     "archetype": "guard",
+     "concept": "Holds his post on each tower floor and swings a bat.",
+     "region": "Crane Tower"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Orlo Crane",
+     "title": "Owner of the Harbor",
+     "concept": "The Syndicate boss who owns the docks and the cops; he tests shooting, dodging and crowd control.",
+     "phases": [
+      "aimed_burst, summon Syndicate Bruisers, sweep_melee",
+      "fan, dash_combo, shield_phase until his guards fall",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Crane Tower"
+    }
+   ],
+   "progression": "Story jobs give the Pistol, Glass Mile goodwill, the Ledger, the docks_open flag and the Tower Key; Cash from races and deliveries buys the Submachine Gun, Body Armor and the Viper.",
+   "beats": [
+    "Steal a sedan in Lamp Row and bring it to Vance Garage; earn the Pistol.",
+    "Pick up cargo at Neon Plaza, lose two police stars, deliver it.",
+    "Chase the Syndicate courier through Glass Mile, wreck his car, take the Ledger.",
+    "Escort Nell from Nell's House to Cedar Park; the Docks open.",
+    "Blow 3 fuel tanks at the Fuel Yard before time runs out; take the Tower Key.",
+    "Climb Crane Tower and defeat Orlo Crane in Crane's Office."
+   ],
+   "choice": "Give the Ledger to Detective Hale to clear your wanted level and keep cops out of the Docks, or to Rosa for a big Cash payout.",
+   "checklist": [
+    {
+     "text": "You can steal cars by hotwiring them.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "The city has at least four districts plus Crane Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Police Squad Gunners shoot at you during chases.",
+     "check": "uses_archetype",
+     "ref": "shooter",
+     "n": 0
+    },
+    {
+     "text": "Orlo Crane fights you in three phases in Crane's Office.",
+     "check": "boss_min_phases",
+     "ref": "Orlo Crane",
+     "n": 3
+    },
+    {
+     "text": "Dez's Armory sells guns, Pipe Bombs and Body Armor for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You decide who gets the Syndicate Ledger: Detective Hale or Rosa.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Rosa Vance gives at least five story jobs before the finale.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    }
+   ],
+   "designNotes": [
+    "Break line of sight in the alleys to lose the cops",
+    "In Saltwater Docks, the cops work for the Syndicate",
+    "Race for Cash, then buy the Viper at Vance Garage"
+   ],
+   "titleCard": "Jace in a black rain jacket and red scarf leans on a stolen sedan at a rain-soaked harbor pier at night, red and blue sirens glinting on puddles, cargo cranes and the lit Crane Tower looming through storm clouds behind him."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Jace Moreno",
+    "lookTags": "lean young man, black hooded rain jacket, fingerless driving gloves, red scarf, pistol at hip",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "tire_iron",
+    "secondary": "pistol",
+    "special": "",
+    "startItems": [
+     {
+      "item": "pistol_rounds",
+      "n": 2
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "tire_iron",
+     "name": "Tire Iron",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short black steel tire iron, scuffed, wet with rain"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 4,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_rounds",
+     "mag": 3,
+     "lookTags": "compact dark steel pistol, worn grip, small muzzle flash"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 2,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_rounds",
+     "mag": 4,
+     "lookTags": "boxy matte black submachine gun, long magazine, short barrel"
+    },
+    {
+     "id": "pipe_bomb",
+     "name": "Pipe Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "short rusty steel pipe with taped ends and a short orange fuse"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "patrol_officer",
+     "name": "Patrol Officer",
+     "archetype": "chaser",
+     "lookTags": "city police officer, navy uniform, peaked cap, baton, rain cape",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "squad_gunner",
+     "name": "Squad Gunner",
+     "archetype": "shooter",
+     "lookTags": "police officer in dark vest and helmet aiming a pistol, navy uniform",
+     "toughness": 2,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pistol_rounds",
+       "chance": 0.35
+      },
+      {
+       "item": "cash",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "syndicate_bruiser",
+     "name": "Syndicate Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge bald thug, grey suit jacket, brass knuckles, scarred neck",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "medkit",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "alley_gunman",
+     "name": "Alley Gunman",
+     "archetype": "ambusher",
+     "lookTags": "crouching man in dark green coat and cap, short pistol, hiding in hedges",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pistol_rounds",
+       "chance": 0.4
+      },
+      {
+       "item": "cash",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "police in black riot armor, clear tall shield, visor helmet, baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "medkit",
+       "chance": 0.3
+      },
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "crane_marksman",
+     "name": "Crane Marksman",
+     "archetype": "sniper",
+     "lookTags": "rooftop rifleman, black coat, long rifle with red laser, grey scarf",
+     "toughness": 2,
+     "speed": 2,
+     "power": 5,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "pistol_rounds",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "syndicate_guard",
+     "name": "Syndicate Guard",
+     "archetype": "guard",
+     "lookTags": "broad man in black suit and red tie, wooden bat, standing at post",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      },
+      {
+       "item": "medkit",
+       "chance": 0.2
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "orlo_crane",
+     "name": "Orlo Crane",
+     "title": "Owner of the Harbor",
+     "lookTags": "tall older man, white suit stained by rain, silver hair, gold ring, long coat, cane",
+     "toughness": 2,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.4
+    }
+   ],
+   "npcs": [
+    {
+     "id": "rosa_vance",
+     "name": "Rosa Vance",
+     "role": "Garage boss and main quest giver",
+     "lookTags": "broad woman, grease-stained grey coveralls, silver braid, cigarette, wrench in back pocket",
+     "personality": "Hard, blunt and watchful. Pays fair and never forgives a lie. She sold Jace's debt once and feels it.",
+     "voice": "Short flat sentences. Calls the player kid. Gives the job first, the warning second.",
+     "wants": "Jace to finish her jobs and break the Syndicate's hold on the harbor.",
+     "region": "lamp_row",
+     "at": "vance_garage",
+     "shop": [
+      {
+       "item": "viper_keys",
+       "price": 4
+      },
+      {
+       "item": "medkit",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "dez",
+     "name": "Dez",
+     "role": "Armory shopkeeper",
+     "lookTags": "thin jumpy man, thick glasses, olive vest, sweat on brow, gun rack behind counter",
+     "personality": "Nervous and talkative. Knows guns well and fears the Riot Officers.",
+     "voice": "Fast and clipped. Calls the player friend. Looks at the door while he talks.",
+     "wants": "Customers who pay on time and the Syndicate gone from his street.",
+     "region": "lamp_row",
+     "at": "dezs_armory",
+     "shop": [
+      {
+       "item": "pistol_rounds",
+       "price": 1
+      },
+      {
+       "item": "submachine_gun_pickup",
+       "price": 3
+      },
+      {
+       "item": "pipe_bomb_pickup",
+       "price": 2
+      },
+      {
+       "item": "body_armor",
+       "price": 3
+      },
+      {
+       "item": "medkit",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "detective_hale",
+     "name": "Detective Hale",
+     "role": "Honest cop and second giver",
+     "lookTags": "tired middle-aged man, rumpled brown trench coat, loose tie, badge on belt, dark circles",
+     "personality": "Weary, honest and stubborn. Wants crooked officers arrested and is willing to bend rules to do it.",
+     "voice": "Low and slow. Calls the player son or Moreno. Always says what he needs plainly.",
+     "wants": "The Syndicate Ledger, to arrest the crooked officers at Saltwater Docks.",
+     "region": "glass_mile",
+     "at": "central_station",
+     "shop": []
+    },
+    {
+     "id": "nell_ward",
+     "name": "Nell Ward",
+     "role": "Witness and former Syndicate bookkeeper",
+     "lookTags": "small woman, beige raincoat, round glasses, clutching a worn satchel, wet hair",
+     "personality": "Scared but determined. Knows the Syndicate's money and the code to Crane Tower.",
+     "voice": "Quiet, careful, full sentences. Calls the player Mr. Moreno until she trusts him.",
+     "wants": "To reach Cedar Park alive and get out of the Syndicate's reach.",
+     "region": "cedar_hill",
+     "at": "nells_house",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "folded green bills bound with a rubber band",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "syndicate_ledger",
+     "name": "Syndicate Ledger",
+     "kind": "quest",
+     "lookTags": "black leather account book, red ribbon, stained cover",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "tower_key",
+     "name": "Tower Key",
+     "kind": "key",
+     "lookTags": "heavy steel key on a rusty ring, tag stamped with a crane",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "medkit",
+     "name": "Medkit",
+     "kind": "consumable",
+     "lookTags": "white box with red cross, small handle",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "body_armor",
+     "name": "Body Armor",
+     "kind": "upgrade",
+     "lookTags": "dark grey kevlar vest with straps",
+     "ref": "armor_plating",
+     "n": 0
+    },
+    {
+     "id": "pistol_rounds",
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "lookTags": "small cardboard box of brass bullets",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "viper_keys",
+     "name": "Viper Keys",
+     "kind": "vehicle",
+     "lookTags": "car key with a red snake tag",
+     "ref": "viper",
+     "n": 0
+    },
+    {
+     "id": "pistol_pickup",
+     "name": "Pistol",
+     "kind": "weapon",
+     "lookTags": "black semi-automatic pistol, short barrel",
+     "ref": "pistol",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun_pickup",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "compact black submachine gun, long magazine",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "pipe_bomb_pickup",
+     "name": "Pipe Bomb",
+     "kind": "weapon",
+     "lookTags": "short steel pipe with end caps and a fuse",
+     "ref": "pipe_bomb",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "armor_plating",
+     "name": "Body Armor",
+     "desc": "Take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 2
+    },
+    {
+     "id": "tough_hide",
+     "name": "Thick Skin",
+     "desc": "Raises your maximum health.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "lamp_row_safehouse_box",
+     "type": "safehouse",
+     "name": "Lamp Row Safehouse",
+     "lookTags": "narrow brick flat door, red neon sign, rain-soaked steps, metal shutter",
+     "region": "lamp_row",
+     "at": "lamp_row_safehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "vance_garage_bay",
+     "type": "garage",
+     "name": "Vance Garage",
+     "lookTags": "corrugated steel garage bay, oil stains, orange work lamp, rain puddles",
+     "region": "lamp_row",
+     "at": "vance_garage",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lamp_row_sign",
+     "type": "sign",
+     "name": "Lamp Row Sign",
+     "lookTags": "wooden street sign post, peeling paint, wet and dark",
+     "region": "lamp_row",
+     "at": "dezs_armory",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Dez's Armory sells guns and armor. Vance Garage fixes cars and clears stars.",
+     "hidden": false
+    },
+    {
+     "id": "lamp_row_medkit",
+     "type": "pickup",
+     "name": "Medkit",
+     "lookTags": "white box with red cross, scuffed corners, lying on wet pavement",
+     "region": "lamp_row",
+     "at": "lamp_row_safehouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "medkit",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "glass_mile_cash",
+     "type": "chest",
+     "name": "Cash Stash",
+     "lookTags": "dented grey steel lockbox, chain lock, rain beads, behind plaza planters",
+     "region": "glass_mile",
+     "at": "neon_plaza",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "cash",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "cedar_hill_door",
+     "type": "door",
+     "name": "Nell's Front Door",
+     "lookTags": "white wooden house door, brass knob, porch light, wet doormat",
+     "region": "cedar_hill",
+     "at": "nells_house",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_a",
+     "type": "breakable",
+     "name": "Fuel Tank A",
+     "lookTags": "round rusty steel fuel tank, yellow hazard stripe, pipes",
+     "region": "saltwater_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_b",
+     "type": "breakable",
+     "name": "Fuel Tank B",
+     "lookTags": "round rusty steel fuel tank, yellow hazard stripe, pipes",
+     "region": "saltwater_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fuel_tank_c",
+     "type": "breakable",
+     "name": "Fuel Tank C",
+     "lookTags": "round rusty steel fuel tank, yellow hazard stripe, pipes",
+     "region": "saltwater_docks",
+     "at": "fuel_yard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "crane_tower_door",
+     "type": "door",
+     "name": "Crane Tower Door",
+     "lookTags": "heavy black steel door, red warning light, rain-streaked concrete frame",
+     "region": "saltwater_docks",
+     "at": "crane_tower_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "tower_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "lamp_row",
+     "name": "Lamp Row",
+     "biome": "city",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "rosa_vance"
+      },
+      {
+       "beat": "landmark",
+       "ref": "vance_garage"
+      },
+      {
+       "beat": "shop",
+       "ref": "dez"
+      },
+      {
+       "beat": "landmark",
+       "ref": "lamp_row_safehouse"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "vance_garage",
+       "name": "Vance Garage",
+       "tags": "corrugated steel garage, orange sodium lamp, oil-stained roller door, parked sedans",
+       "poi": "garage",
+       "interior": true
+      },
+      {
+       "id": "dezs_armory",
+       "name": "Dez's Armory",
+       "tags": "narrow brick shopfront, barred window, red neon sign reading GUNS, wet steps",
+       "poi": "armory",
+       "interior": true
+      },
+      {
+       "id": "lamp_row_safehouse",
+       "name": "Lamp Row Safehouse",
+       "tags": "small flat above a laundromat, green door, fire escape, rain-slick brick",
+       "poi": "safehouse",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cedar_hill",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Lamp Row: Rosa Vance has a job for you at the garage."
+    },
+    {
+     "id": "glass_mile",
+     "name": "Glass Mile",
+     "biome": "downtown",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "neon_plaza"
+      },
+      {
+       "beat": "npc",
+       "ref": "detective_hale"
+      },
+      {
+       "beat": "landmark",
+       "ref": "central_station"
+      },
+      {
+       "beat": "landmark",
+       "ref": "glass_mile_race_start"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "central_station",
+       "name": "Central Station",
+       "tags": "grey stone police station, blue lamp, cruisers parked out front, wet steps",
+       "poi": "station",
+       "interior": true
+      },
+      {
+       "id": "neon_plaza",
+       "name": "Neon Plaza",
+       "tags": "wide plaza, magenta and cyan signs, puddle reflections, glass towers",
+       "poi": "hangout"
+      },
+      {
+       "id": "glass_mile_race_start",
+       "name": "Glass Mile Race Start",
+       "tags": "checkered banner over a wet avenue, white start line, floodlights",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lamp_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "cedar_hill",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "saltwater_docks",
+       "gate": {
+        "kind": "flag",
+        "ref": "docks_open",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Glass Mile: Squad Gunners and Syndicate Bruisers patrol the towers."
+    },
+    {
+     "id": "cedar_hill",
+     "name": "Cedar Hill",
+     "biome": "suburbs",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "nell_ward"
+      },
+      {
+       "beat": "landmark",
+       "ref": "nells_house"
+      },
+      {
+       "beat": "landmark",
+       "ref": "cedar_park"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "nells_house",
+       "name": "Nell's House",
+       "tags": "small white clapboard house, drawn curtains, dead hedge, porch light",
+       "poi": "safehouse",
+       "interior": false
+      },
+      {
+       "id": "cedar_park",
+       "name": "Cedar Park",
+       "tags": "dark lawn, wet cedar trees, iron bench, single lamp post",
+       "poi": "clinic"
+      }
+     ],
+     "connections": [
+      {
+       "to": "lamp_row",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Cedar Hill: Nell Ward hides here. Alley Gunmen wait in the hedges."
+    },
+    {
+     "id": "saltwater_docks",
+     "name": "Saltwater Docks",
+     "biome": "harbor",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "night",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "pier_nine"
+      },
+      {
+       "beat": "landmark",
+       "ref": "fuel_yard"
+      },
+      {
+       "beat": "treasure",
+       "ref": "tower_key"
+      },
+      {
+       "beat": "landmark",
+       "ref": "crane_tower_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pier_nine",
+       "name": "Pier Nine",
+       "tags": "long wooden pier, stacked containers, swinging lamps, black water",
+       "poi": "dock"
+      },
+      {
+       "id": "fuel_yard",
+       "name": "Fuel Yard",
+       "tags": "three round steel fuel tanks, chain fence, yellow warning stripes, pipes",
+       "poi": "landmark"
+      },
+      {
+       "id": "crane_tower_gate",
+       "name": "Crane Tower Gate",
+       "tags": "tall steel gate, floodlit tower behind it, red warning lamp, razor wire",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glass_mile",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "crane_tower",
+       "gate": {
+        "kind": "key",
+        "ref": "tower_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Saltwater Docks: Cops and Syndicate gunmen hunt you together. Watch for snipers."
+    },
+    {
+     "id": "crane_tower",
+     "name": "Crane Tower",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "loading_floor"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "cranes_office"
+      },
+      {
+       "beat": "boss",
+       "ref": "orlo_crane"
+      }
+     ],
+     "boss": "orlo_crane",
+     "landmarks": [
+      {
+       "id": "loading_floor",
+       "name": "Loading Floor",
+       "tags": "concrete floor, forklifts, stacked crates, caged work lamps"
+      },
+      {
+       "id": "cranes_office",
+       "name": "Crane's Office",
+       "tags": "glass-walled top office, dark wood desk, harbor view, red carpet"
+      }
+     ],
+     "connections": [
+      {
+       "to": "saltwater_docks",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Crane Tower"
+    }
+   ],
+   "start": "lamp_row",
+   "quests": [],
+   "rules": [
+    {
+     "id": "docks_twist_heat",
+     "on": "enter_region",
+     "ref": "saltwater_docks",
+     "n": 0,
+     "if": [
+      {
+       "test": "rep",
+       "ref": "syndicate",
+       "op": "lt",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "add_wanted",
+       "ref": "",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "spawn_enemy",
+       "ref": "riot_officer",
+       "n": 1,
+       "at": "pier_nine",
+       "text": ""
+      },
+      {
+       "do": "spawn_enemy",
+       "ref": "crane_marksman",
+       "n": 1,
+       "at": "fuel_yard",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Syndicate pays these cops. They hunt you together."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "choice_hale_consequence",
+     "on": "flag_set",
+     "ref": "chose_give_ledger_to_hale",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "clear_wanted",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "city_police",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "syndicate",
+       "n": -1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_flag",
+       "ref": "docks_open",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Hale took the Ledger. Your wanted level is cleared."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "choice_rosa_consequence",
+     "on": "flag_set",
+     "ref": "chose_give_ledger_to_rosa",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_money",
+       "ref": "",
+       "n": 4,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "syndicate",
+       "n": -2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Rosa paid you a big cut. The Syndicate wants you now."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "crane_phase_three",
+     "on": "boss_phase",
+     "ref": "orlo_crane",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Orlo Crane is enraged. Keep moving and dodge the beam."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "fuel_tanks_done_hint",
+     "on": "quest_done",
+     "ref": "fuel_yard_blast",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You have the Tower Key. Open the door at Crane Tower Gate."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "orlo_crane",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": null,
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "orlo_crane",
+     "intro": "You took my docks' peace, Jace. Now you take my bullets. Keep moving when I fire, and my Bruisers will bury you.",
+     "defeat": "The Syndicate falls. The cops stop taking my money, and the harbor is yours.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "medkit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my gun hand. Shots come in quick bursts, so strafe sideways to dodge them.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "syndicate_bruiser"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "My guards stand in front of me. Take them down and I am open again.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "syndicate_guard"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "A red line means my laser is coming. Run out of its path before it sweeps.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "lamp_row",
+     "enemies": [
+      {
+       "enemy": "patrol_officer",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "syndicate_bruiser",
+       "weight": 0.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glass_mile",
+     "enemies": [
+      {
+       "enemy": "patrol_officer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "syndicate_bruiser",
+       "weight": 2,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "cedar_hill",
+     "enemies": [
+      {
+       "enemy": "alley_gunman",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_officer",
+       "weight": 1,
+       "when": "day"
+      },
+      {
+       "enemy": "syndicate_bruiser",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "saltwater_docks",
+     "enemies": [
+      {
+       "enemy": "riot_officer",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "syndicate_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "squad_gunner",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "crane_marksman",
+       "weight": 1.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 3,
+     "waveSeconds": 40
+    },
+    {
+     "region": "crane_tower",
+     "enemies": [
+      {
+       "enemy": "syndicate_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "syndicate_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "crane_marksman",
+       "weight": 1.5,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Orlo Crane in the Crane Tower and end the Syndicate's hold on the harbor.",
+   "tagline": "Steal cars, run jobs and outdrive the cops until you can take the harbor from Orlo Crane.",
+   "synopsis": "You are Jace Moreno, a wheelman who owes Rosa Vance a debt and wants out. Steal cars, shake the police with hard turns and alley hideouts, and run jobs for Rosa and Detective Hale. Then fight through Saltwater Docks and up the Crane Tower to beat Orlo Crane.",
+   "intro": [
+    "The Syndicate owns the harbor and Orlo Crane owns the Syndicate. Defeat Orlo Crane in the Crane Tower to end it.",
+    "Start in Lamp Row. Talk to Rosa Vance at the Vance Garage.",
+    "Rosa's jobs pay for the guns and the car you need for the harbor."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, Body Armor, repairs and the Viper. Earn it from races and deliveries."
+    },
+    {
+     "id": "syndicate_ledger",
+     "desc": "Proof of the Syndicate's payoffs. Give it to Detective Hale or Rosa Vance; your choice changes what happens next."
+    },
+    {
+     "id": "tower_key",
+     "desc": "Opens the Crane Tower door. Find it at the Saltwater Docks after you blow the Fuel Tanks."
+    },
+    {
+     "id": "medkit",
+     "desc": "Restores health when you pick it up. Grab one before a tough fight."
+    },
+    {
+     "id": "body_armor",
+     "desc": "Permanent armor upgrade. Buy it from Dez at Dez's Armory."
+    },
+    {
+     "id": "pistol_rounds",
+     "desc": "Reloads the Pistol and the Submachine Gun. Buy them at Dez's Armory."
+    },
+    {
+     "id": "viper_keys",
+     "desc": "Owns the Viper, the fastest car. Buy it at Vance Garage for quick escapes."
+    },
+    {
+     "id": "pistol_pickup",
+     "desc": "Ranged sidearm from your first job. Shoots police and gunmen. Reload with Pistol Rounds."
+    },
+    {
+     "id": "submachine_gun_pickup",
+     "desc": "Fast automatic gun for close fights. Buy it from Dez at Dez's Armory. Needs Pistol Rounds."
+    },
+    {
+     "id": "pipe_bomb_pickup",
+     "desc": "Thrown bomb that explodes on impact. Buy it from Dez at Dez's Armory."
+    }
+   ],
+   "winText": "You defeated Orlo Crane in Crane's Office and took the Crane Tower. The harbor is yours, Jace.",
+   "loseText": "Orlo Crane's guards and the police caught you in Crane's Office. Break sight in the alleys and carry Medkits into the next floor.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "mysterious",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "lamp_row",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "glass_mile",
+     "palette": "neon_night"
+    },
+    {
+     "region": "cedar_hill",
+     "palette": "autumn_rust"
+    },
+    {
+     "region": "saltwater_docks",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "crane_tower",
+     "palette": "rust_works"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "lamp_row_safehouse",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 21,
+    "nights": 1,
+    "law": "city_police",
+    "maxStars": 5,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "rust_sedan",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Rust Sedan",
+      "kind": "car"
+     },
+     {
+      "name": "Cab",
+      "kind": "car"
+     },
+     {
+      "name": "Street Scooter",
+      "kind": "bike"
+     },
+     {
+      "name": "Viper",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Courier Coupe",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Box Van",
+      "kind": "heavy"
+     },
+     {
+      "name": "Police Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Harbor Launch",
+      "kind": "boat"
+     }
+    ],
+    "factions": [
+     {
+      "name": "City Police",
+      "kind": "law"
+     },
+     {
+      "name": "Syndicate",
+      "kind": "gang"
+     },
+     {
+      "name": "Vance Crew",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "lamp_row",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 2,
+      "peds": 3,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "glass_mile",
+      "style": "downtown",
+      "density": 5,
+      "traffic": 4,
+      "peds": 4,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "cedar_hill",
+      "style": "residential",
+      "density": 2,
+      "traffic": 2,
+      "peds": 2,
+      "water": "river",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "saltwater_docks",
+      "style": "harbor",
+      "density": 3,
+      "traffic": 2,
+      "peds": 1,
+      "water": "coast",
+      "safe": false,
+      "turf": "syndicate"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "vance_garage",
+      "poi": "garage",
+      "interior": true
+     },
+     {
+      "landmark": "dezs_armory",
+      "poi": "armory",
+      "interior": true
+     },
+     {
+      "landmark": "lamp_row_safehouse",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "central_station",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "landmark": "neon_plaza",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "glass_mile_race_start",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "nells_house",
+      "poi": "safehouse",
+      "interior": false
+     },
+     {
+      "landmark": "cedar_park",
+      "poi": "clinic",
+      "interior": false
+     },
+     {
+      "landmark": "pier_nine",
+      "poi": "dock",
+      "interior": false
+     },
+     {
+      "landmark": "fuel_yard",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "crane_tower_gate",
+      "poi": "tower",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "rust_sedan",
+      "name": "Rust Sedan",
+      "kind": "car",
+      "lookTags": "dull brown four-door sedan, rust patches on the doors, one dented fender",
+      "speed": 2,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 4,
+      "price": 0,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "cab",
+      "name": "Cab",
+      "kind": "car",
+      "lookTags": "faded yellow taxi, black checker strip, cracked roof light",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 3,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "glass_mile",
+       "lamp_row"
+      ]
+     },
+     {
+      "id": "street_scooter",
+      "name": "Street Scooter",
+      "kind": "bike",
+      "lookTags": "mint green city scooter, wet cracked seat, small round headlight",
+      "speed": 2,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 3,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "lamp_row",
+       "glass_mile",
+       "cedar_hill"
+      ]
+     },
+     {
+      "id": "viper",
+      "name": "Viper",
+      "kind": "fast_car",
+      "lookTags": "low red two-seat sports car, black stripes, glossy wet paint",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 4,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "courier_coupe",
+      "name": "Courier Coupe",
+      "kind": "fast_car",
+      "lookTags": "dark blue two-door coupe, tinted windows, gold stripe on the side",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "glass_mile"
+      ]
+     },
+     {
+      "id": "box_van",
+      "name": "Box Van",
+      "kind": "heavy",
+      "lookTags": "white delivery van, boxy rear, dented side with peeling paint",
+      "speed": 2,
+      "handling": 2,
+      "toughness": 5,
+      "traffic": 2,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "lamp_row",
+       "glass_mile",
+       "saltwater_docks"
+      ]
+     },
+     {
+      "id": "police_cruiser",
+      "name": "Police Cruiser",
+      "kind": "car",
+      "lookTags": "black and white sedan, red and blue light bar, wet reflective door stripe",
+      "speed": 4,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": []
+     },
+     {
+      "id": "harbor_launch",
+      "name": "Harbor Launch",
+      "kind": "boat",
+      "lookTags": "grey motor boat, open deck, rusted bow rail",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "saltwater_docks"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "city_police",
+      "name": "City Police",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "patrol_officer",
+       "squad_gunner",
+       "riot_officer",
+       "crane_marksman"
+      ],
+      "vehicles": [
+       "police_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "detective_hale"
+      ],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "patrol_officer",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "patrol_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "squad_gunner",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_officer",
+        "vehicle": "police_cruiser"
+       },
+       {
+        "stars": 5,
+        "enemy": "crane_marksman",
+        "vehicle": "police_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "syndicate",
+      "name": "Syndicate",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "alley_gunman",
+       "syndicate_bruiser",
+       "syndicate_guard",
+       "crane_marksman"
+      ],
+      "vehicles": [
+       "courier_coupe",
+       "box_van"
+      ],
+      "turf": [
+       "saltwater_docks"
+      ],
+      "rivals": [
+       "vance_crew"
+      ],
+      "allies": [],
+      "ranks": []
+     },
+     {
+      "id": "vance_crew",
+      "name": "Vance Crew",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "rust_sedan",
+       "street_scooter"
+      ],
+      "turf": [],
+      "rivals": [
+       "syndicate"
+      ],
+      "allies": [
+       "rosa_vance",
+       "dez",
+       "nell_ward"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "rain_commuter",
+      "name": "Rain Commuter",
+      "lookTags": "grey raincoat, black umbrella, briefcase",
+      "regions": []
+     },
+     {
+      "id": "night_clubber",
+      "name": "Night Clubber",
+      "lookTags": "shiny silver jacket, neon scarf, wet hair",
+      "regions": [
+       "glass_mile",
+       "lamp_row"
+      ]
+     },
+     {
+      "id": "dock_worker",
+      "name": "Dock Worker",
+      "lookTags": "orange rain slicker, hard hat, work boots",
+      "regions": [
+       "saltwater_docks",
+       "lamp_row"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "pistol_rounds",
+      "mag": 3
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "pistol_rounds",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "wheels_of_your_own",
+      "title": "Steal a Sedan for Rosa",
+      "desc": "Steal the Rust Sedan parked in Lamp Row and drive it to Vance Garage. Rosa pays you and gives you a Pistol.",
+      "kind": "story",
+      "giver": "rosa_vance",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Rust Sedan in Lamp Row",
+        "type": "steal",
+        "ref": "rust_sedan",
+        "to": "vance_garage",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "rust_sedan",
+         "n": 1,
+         "at": "lamp_row_safehouse",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Rosa Vance at Vance Garage",
+        "type": "talk",
+        "ref": "rosa_vance",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol_pickup",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "pistol_rounds",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "neon_plaza_pickup",
+      "title": "Run the Neon Plaza Cargo",
+      "desc": "Pick up Rosa's cargo at Neon Plaza in Glass Mile, lose the police, then bring it to Vance Garage. Glass Mile's crews start to trust you.",
+      "kind": "story",
+      "giver": "rosa_vance",
+      "at": "",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 1
+       },
+       {
+        "faction": "city_police",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Box Van at Neon Plaza",
+        "type": "steal",
+        "ref": "box_van",
+        "to": "central_station",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "box_van",
+         "n": 1,
+         "at": "neon_plaza",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the cargo to Vance Garage",
+        "type": "drive",
+        "ref": "",
+        "to": "vance_garage",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "medkit",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "catch_the_courier",
+      "title": "Wreck the Syndicate Courier",
+      "desc": "Chase the Syndicate courier from Central Station in Glass Mile and wreck his Courier Coupe. Take the Syndicate Ledger he carries.",
+      "kind": "story",
+      "giver": "rosa_vance",
+      "at": "",
+      "requires": [
+       "neon_plaza_pickup"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "syndicate",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Chase the Courier Coupe from Central Station",
+        "type": "chase",
+        "ref": "courier_coupe",
+        "to": "neon_plaza",
+        "n": 1,
+        "timer": 0,
+        "fail": "target_escapes",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "courier_coupe",
+         "n": 1,
+         "at": "central_station",
+         "text": "syndicate_bruiser"
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Syndicate Ledger",
+        "type": "collect",
+        "ref": "syndicate_ledger",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "syndicate_ledger",
+         "n": 1,
+         "at": "neon_plaza",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Choose who gets the Ledger",
+        "type": "choice",
+        "ref": "ledger_choice_made",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "submachine_gun_pickup",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "nell_escort",
+      "title": "Escort Nell to Cedar Park",
+      "desc": "Walk Nell Ward from Nell's House to Cedar Park while Alley Gunmen hide in the hedges. Nell knows the way into the docks, and Saltwater Docks opens.",
+      "kind": "story",
+      "giver": "detective_hale",
+      "at": "",
+      "requires": [
+       "catch_the_courier"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "city_police",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Nell Ward at Nell's House",
+        "type": "talk",
+        "ref": "nell_ward",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Escort Nell Ward to Cedar Park",
+        "type": "escort",
+        "ref": "nell_ward",
+        "to": "cedar_park",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "nell_ward",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "alley_gunman",
+         "n": 3,
+         "at": "cedar_park",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "docks_open",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "body_armor",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "fuel_yard_blast",
+      "title": "Blow the Fuel Tanks",
+      "desc": "Destroy 3 fuel tanks at the Fuel Yard in Saltwater Docks before time runs out. Take the Tower Key from Crane Tower Gate.",
+      "kind": "story",
+      "giver": "rosa_vance",
+      "at": "",
+      "requires": [
+       "nell_escort"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "syndicate",
+        "n": -3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Fuel Yard in Saltwater Docks",
+        "type": "reach",
+        "ref": "fuel_yard",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Destroy 3 fuel tanks at the Fuel Yard",
+        "type": "destroy",
+        "ref": "fuel_tank",
+        "to": "",
+        "n": 3,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "squad_gunner",
+         "n": 3,
+         "at": "fuel_yard",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Tower Key at Crane Tower Gate",
+        "type": "collect",
+        "ref": "tower_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "tower_key",
+         "n": 1,
+         "at": "crane_tower_gate",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "tower_open",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "pipe_bomb_pickup",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "viper_run",
+      "title": "Escape in the Viper",
+      "desc": "Steal the Viper at Pier Nine, then shake the police before the docks close in. Rosa lets you keep it.",
+      "kind": "story",
+      "giver": "rosa_vance",
+      "at": "",
+      "requires": [
+       "fuel_yard_blast"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Viper at Pier Nine",
+        "type": "steal",
+        "ref": "viper",
+        "to": "vance_garage",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "viper",
+         "n": 1,
+         "at": "pier_nine",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the City Police",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 3,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_vehicle",
+        "ref": "viper",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "end_the_syndicate",
+      "title": "Defeat Orlo Crane",
+      "desc": "Use the Tower Key at Crane Tower, fight up to Crane's Office and defeat Orlo Crane. This ends the Syndicate.",
+      "kind": "finale",
+      "giver": "rosa_vance",
+      "at": "",
+      "requires": [
+       "viper_run"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "syndicate",
+        "n": -3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Crane's Office in Crane Tower",
+        "type": "reach",
+        "ref": "cranes_office",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Orlo Crane in Crane's Office",
+        "type": "defeat",
+        "ref": "orlo_crane",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "glass_mile_sprint",
+      "title": "Glass Mile Sprint",
+      "desc": "Race a borrowed Courier Coupe from Glass Mile Race Start through 6 checkpoints to Central Station. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "glass_mile_race_start",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race to Central Station in 6 checkpoints",
+        "type": "race",
+        "ref": "glass_mile_race_start",
+        "to": "central_station",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "courier_coupe",
+         "n": 1,
+         "at": "glass_mile_race_start",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "turf_cleanup",
+      "title": "Clear Syndicate Bruisers",
+      "desc": "Defeat 4 Syndicate Bruisers around Neon Plaza in Glass Mile. Pays cash and the Vance Crew remembers.",
+      "kind": "activity",
+      "giver": "",
+      "at": "neon_plaza",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "vance_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Syndicate Bruisers at Neon Plaza",
+        "type": "defeat",
+        "ref": "syndicate_bruiser",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "syndicate_bruiser",
+         "n": 4,
+         "at": "neon_plaza",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "dez_delivery",
+      "title": "Rush Dez's Parcel",
+      "desc": "Drive Dez's parcel from Dez's Armory to Central Station before time runs out. Dez pays cash.",
+      "kind": "side",
+      "giver": "dez",
+      "at": "",
+      "requires": [
+       "wheels_of_your_own"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Drive to Central Station in Glass Mile",
+        "type": "drive",
+        "ref": "",
+        "to": "central_station",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "cab",
+         "n": 1,
+         "at": "dezs_armory",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol_rounds",
+        "n": 3
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "slots": {
+  "resolved": 175,
+  "generated": 0
+ },
+ "seconds": 172.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 8912,
+   "tokensOut": 730,
+   "cachedIn": 0,
+   "cacheWrite": 8842,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 38.4,
+   "stop": "end_turn",
+   "tokensIn": 30494,
+   "tokensOut": 4132,
+   "cachedIn": 0,
+   "cacheWrite": 30020,
+   "images": 0,
+   "usd": 0.2346
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 30409,
+   "tokensOut": 505,
+   "cachedIn": 0,
+   "cacheWrite": 27223,
+   "images": 0,
+   "usd": 0.159
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 14532,
+   "tokensOut": 1220,
+   "cachedIn": 0,
+   "cacheWrite": 10692,
+   "images": 0,
+   "usd": 0.0466
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.3,
+   "stop": "end_turn",
+   "tokensIn": 14847,
+   "tokensOut": 978,
+   "cachedIn": 0,
+   "cacheWrite": 11806,
+   "images": 0,
+   "usd": 0.0908
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 32545,
+   "tokensOut": 1345,
+   "cachedIn": 0,
+   "cacheWrite": 28298,
+   "images": 0,
+   "usd": 0.0927
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 33807,
+   "tokensOut": 1773,
+   "cachedIn": 0,
+   "cacheWrite": 29559,
+   "images": 0,
+   "usd": 0.1001
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 32796,
+   "tokensOut": 1706,
+   "cachedIn": 0,
+   "cacheWrite": 28538,
+   "images": 0,
+   "usd": 0.0969
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.1,
+   "stop": "end_turn",
+   "tokensIn": 33169,
+   "tokensOut": 2186,
+   "cachedIn": 0,
+   "cacheWrite": 28884,
+   "images": 0,
+   "usd": 0.1026
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.4,
+   "stop": "end_turn",
+   "tokensIn": 20467,
+   "tokensOut": 1646,
+   "cachedIn": 0,
+   "cacheWrite": 14938,
+   "images": 0,
+   "usd": 0.0649
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22,
+   "stop": "end_turn",
+   "tokensIn": 25638,
+   "tokensOut": 4205,
+   "cachedIn": 0,
+   "cacheWrite": 20101,
+   "images": 0,
+   "usd": 0.1034
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6,
+   "stop": "end_turn",
+   "tokensIn": 32431,
+   "tokensOut": 948,
+   "cachedIn": 0,
+   "cacheWrite": 24546,
+   "images": 0,
+   "usd": 0.0866
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.9,
+   "stop": "end_turn",
+   "tokensIn": 14523,
+   "tokensOut": 3497,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0031
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.8,
+   "stop": "end_turn",
+   "tokensIn": 20114,
+   "tokensOut": 3284,
+   "cachedIn": 0,
+   "cacheWrite": 11537,
+   "images": 0,
+   "usd": 0.0039
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 71.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.2,
+   "stop": "end_turn",
+   "tokensIn": 841,
+   "tokensOut": 465,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Connection error."
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 5,
+   "tokensIn": 44390,
+   "tokensOut": 7976,
+   "cachedIn": 606,
+   "cacheWrite": 20379,
+   "usd": 0.0088,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 75750,
+   "tokensOut": 5615,
+   "cachedIn": 0,
+   "cacheWrite": 69049,
+   "usd": 0.4844,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 225385,
+   "tokensOut": 15029,
+   "cachedIn": 0,
+   "cacheWrite": 185556,
+   "usd": 0.6938,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world passed after mission repairs (4 full runs, steps seed > simplify > simplify)"
+ ],
+ "usd": 1.1871,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4035,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4035,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 42419,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 42421,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 48126,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 71799,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 71799,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 71799,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 143281,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 143281,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 146589,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 146728,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 155072,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 160381,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 167197,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 172083,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 172192,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 172192,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 172193,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
