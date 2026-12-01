@@ -210,6 +210,27 @@ describe("kernel", () => {
     expect(door.obj!.open).toBe(true);
   });
 
+  it("a room never seals a player who has no way to hurt its enemies", () => {
+    const g = game(bareSpec("top", (s) => {
+      s.weapons.push({ ...s.weapons[0]!, id: "paws", kind: "none" });
+      s.player.primary = "paws";
+      s.player.secondary = "";
+    }), world({
+      map: `
+        ##############################
+        #.......#....................#
+        #...P...D..........c.........#
+        #.......#....................#
+        ##############################`,
+      legend: { c: { spawn: { kind: "enemy", ref: "mill_rat" } }, D: { spawn: { kind: "object", ref: "door", objectType: "door", room: "r2" } } },
+      rooms: [{ id: "r2", rect: { x: 9, y: 0, w: 21, h: 5 }, beat: "combat_room", lock: true, seal: true }],
+    }, "top"));
+    g.d.pl.godMode = true;
+    until(g, () => g.state.roomId === "r2", 120, { moveX: 1 });
+    run(g, 40, { moveX: 1 });
+    expect(g.d.sealed).not.toContain("r2");
+  });
+
   it("a room does not seal while the player stands in one of its doorways", () => {
     const g = game(bareSpec("side"), world({
       map: `
