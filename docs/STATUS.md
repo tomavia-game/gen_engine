@@ -27,7 +27,7 @@ The state of gen_engine on `main` as of 2026-12-01, written for whoever continue
 
 ## Weak, broken or unverified
 
-### Generation reliability (branch `reliability`)
+### Generation reliability (fixed and merged on 2026-12-01; keep measuring)
 
 Before: with full verification on, most real generations ended in "We couldn't make that game playable this time": 3 of 13 Claude smoke runs ended with a game (`smoke-results/text-before`, `text-after`, `text-check`), 1 of 6 on the six prompts re-run below.
 
@@ -41,6 +41,8 @@ Root causes found, by layer:
 - **Bots**: could not swim, ground-pound through weak floors, fetch an ability the route needed, leave a foe it could not hurt, clear a sealed room before a boss beyond it, find a hidden foe, or hold a post longer than the softlock window.
 - **Repair ladder**: one last resort that rarely passed; static errors the repair steps created themselves blocked every later step; no fallback for a slow brief.
 - **Authoring defects** the code now fixes: no damaging weapon for a game that must fight; dialogue starts written with the unconditional one first.
+
+Worst-case time: the ladder may run up to 60 seconds past the 170-second deadline (`LADDER_GRACE_MS` in `packages/pipeline/src/stages/repair.ts`) before it jumps to the sure path, so a bad run can take close to four minutes against the three-minute target; the ten measured runs took 63 to 155 seconds. One judgement call to revisit: a timed-out `inject.quest_stage` replay is a warning, not a failure, when the bot won the full playthrough.
 
 Still weak: side hubs and climbs and top dungeons with combat rooms still fail on some seeds and are rescued by the ladder (two of ten games lost middle regions); cost is above $0.70 when model repair rounds run (metroidvania $1.00, fox courier $0.82); the visual check is often skipped as "behind schedule" after a long ladder.
 
@@ -73,12 +75,11 @@ Still weak: side hubs and climbs and top dungeons with combat rooms still fail o
 
 | Branch | What | Where to read |
 |---|---|---|
-| `reliability` | Repair ladder that always ends in a proven playable game; fixes for failing layouts, bot skills and compile defaults; dialogue start ordering | this file, "generation reliability" |
 | `openworld` | Seamless open worlds with missions and a final goal in two families (city sandbox with vehicles, police and a wanted level; survival sandbox with gathering, crafting and building), 3D by default, open-world skills for the generating agents, the 18+ creator confirmation | `docs/OPENWORLD.md` and `docs/OPENWORLD-ASSETS.md` on that branch: the design, the contracts, fourteen work packages and their status table |
 
 ## Next steps, in priority order
 
-1. **Merge the reliability work** (`reliability`: 10 of 10 on ten varied Claude prompts) and deploy it; then make side hubs, side climbs and top combat rooms pass more often on their own, so fewer games need the spine step.
+1. **Keep measuring reliability** with the `pipeline-smoke` workflow after any change to the pipeline, the generators or the bots; make side hubs, side climbs and top combat rooms pass more often on their own, so fewer games need the spine step.
 2. **Land the open-world work** package by package (order and file ownership are in `docs/OPENWORLD.md`), then run city and survival prompts through the real pipeline and the live site.
 3. **Let regional top-view games choose 3D** (an onboarding answer and compile support), once the open-world renderer work has settled the 3D code.
 4. **Operational safety before wider sharing:** an unpublish button, an alarm on failed jobs and on daily spend, and a decision on the access code. Consider moving intake out of the 30 s API request.
