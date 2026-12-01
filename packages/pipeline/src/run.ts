@@ -16,8 +16,8 @@ import { decompile } from "./compile/decompile";
 import { CostMeter } from "./providers/cost";
 import { createModels } from "./providers/router";
 import type { Models } from "./providers/types";
-import { stageBrief, stageSkeleton } from "./stages/design";
-import { stageFill } from "./stages/fill";
+import { idPlan, stageBrief, stageSkeleton } from "./stages/design";
+import { stageNarrative, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
 import { verifyAndRepair, type RepairResult } from "./stages/repair";
 import { visualCheck, type VisualResult } from "./stages/visual";
@@ -104,8 +104,9 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   void assets.loadLibrary();
   assets.startTitleCard(brief);
 
-  /* ----------------------------------------------------------- skeleton */
+  /* ------------------------------------- skeleton (+ early fill alongside) */
   await run.progress("skeleton", "running", 22, { note: "Building the world" });
+  const early = startEarlyFill(run, brief, idPlan(brief));
   const rawSkeleton = await required(run, "skeleton", () => stageSkeleton(run, brief));
   // Canonicalise: compile once, then decompile, so every later stage sees final ids.
   const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton });
@@ -114,11 +115,12 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     reveal: { cast: [preview.spec.player.name, ...preview.spec.npcs.map((n) => n.name)].slice(0, 6), regions: preview.spec.regions.map((r) => r.name) },
   });
 
-  /* --------------------------------------------- fill (+ assets in parallel) */
+  /* ------------------------------------------ fill (+ assets in parallel) */
   await run.progress("assets", "running", 46, { note: "Finding art" });
   assets.startEarly(preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
-  const fill = await stageFill(run, brief, preview.spec);
+  const [narrative, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), early.encounters, early.tables]);
+  const fill = { narrative, encounters, tables };
   await run.progress("fill", "done", 72);
 
   /* ----------------------------------------------------- verify / repair */

@@ -42,7 +42,7 @@ Read the player's request and decide:
 1. Safety. Refuse only for sexual content, hateful or harassing content, content targeting real people, gore as the point, or promotion of self-harm or crime. Fantasy violence, monsters, horror and dark themes are fine. A refusal is one kind sentence that suggests a different direction.
 2. References. If the request names or evokes an existing game or work, list it and describe what to borrow in generic mechanical terms (e.g. "tight jump with wall slides and dash", "dense interconnected map with ability gates"). The game will never use its names or content.
 3. The design axes that best fit the request. Pick view "side" for platformers, climbing and side-scrolling action; "top" for adventure, dungeons, arenas, twin-stick, towns, survival.
-4. Two or three onboarding questions that would materially change the resulting game, tailored to this exact idea, each with 2-4 short options and a sensible default. Good questions trade off real design directions (calm vs. dangerous, story-rich vs. pure action, one long journey vs. a tight boss rush, which twist to emphasise). Avoid generic questions ("what colour?", "what is your name?"). Where an option corresponds to an axis, set axis and value so the choice applies automatically.
+4. Two or three onboarding questions that would materially change the resulting game, tailored to this exact idea, each with 2-4 short options and a sensible default. Good questions trade off real design directions (calm vs. dangerous, story-rich vs. pure action, one long journey vs. a tight boss rush, which twist to emphasise). Avoid generic questions ("what colour?", "what is your name?"). Where an option corresponds to an axis, set axis and value so the choice applies automatically. The default option must agree with the axes you chose (it is what the request most likely means); the other options offer real alternatives.
 
 Allowed axis values:
 - view: side, top
@@ -78,11 +78,11 @@ You are the creative director. Write the design brief that every later stage bui
 - Progression arc: what the player gains and what each gain opens.
 - Narrative beats in order, and one meaningful choice with a visible consequence when the game has any story.
 - Weapons and key items: the player's attacks by weapon kind, and the items that drive progression (keys, ability items, quest items, currency, healing).
-- Checklist: 5-10 requirements, each mapped to a machine check, that make this the game the player asked for.
+- Checklist: 5-7 requirements, each mapped to a machine check, that make this the game the player asked for.
 - Design notes: 3-4 short teasers for the loading screen.
 - Title card: a striking painted scene, no text.
 Match the request's scope and tone exactly. If the request is odd or small, make that the heart of the game rather than turning it into a generic adventure.
-Be concise: every text field is one sentence of at most 25 words. Names are short and distinct; later stages turn every name you give into an id.`;
+Be concise: every text field is one sentence of at most 20 words; lists stay at the sizes given. Names are short and distinct; later stages turn every name you give into an id.`;
 }
 
 export function briefUser(prompt: string, axes: Axes, preferences: string[]): string {
@@ -115,19 +115,21 @@ Contract (the engine relies on it):
 - Objects: doors and gated objects carry a gate; chests give an item; switches, plates and torches set a flag; signs carry text; portals carry a destination region id in text.
 - Regions: 2-6 in play order with ids, biome, layout, size (S, M, L), difficulty 1-10 rising, lighting, weather, 6-12 ordered beats, landmarks (with ids), and connections to other regions with optional gates. Beat refs: teach -> ability id; npc and shop -> npc id; landmark -> landmark id of this region; treasure and secret -> item id (or ""); key_door -> door object id; boss -> boss id; others "". Start with an intro beat; put a rest beat after each hard stretch; the boss beat comes last in its region. A region with a boss sets boss to its id.
 - Lock and key: every gate must be openable before the player reaches it. A key or ability item appears as a treasure beat (or chest, shop, drop, dialogue gift) in a region reachable without that gate, before the gate. Ability gates use abilities the player earns; teach each ability right after its pickup.
-- Quests: one main quest (main true, auto true) whose stages follow the narrative beats and end the game; optional side quests started by dialogue (start_quest) or auto. Objectives complete by themselves when the player does the thing. Stage text is a short tracker line. then and rewards are actions.
-- Rules: 3-8 rules that make the world react: banners on entering key regions, the twist's mechanics, consequences of the choice, music or lighting changes, boss phase moments. Each rule has a trigger, optional conditions and actions.
+- Quests: one main quest (main true, auto true) whose stages follow the narrative beats and end the game; optional side quests started by dialogue (start_quest) or auto. Objectives complete by themselves when the player does the thing. Stage text is a short tracker line. then and rewards are actions. Every main-quest stage must be completable whichever dialogue choices the player made: let choices change lines, rewards, rules and side content, never which object a main objective needs. Hidden objects that a main objective needs must be revealed by a rule or action that always fires.
+- Rules: 3-6 rules that make the world react: banners on entering key regions, the twist's mechanics, consequences of the choice, music or lighting changes, boss phase moments. Each rule has a trigger, optional conditions and actions.
 - Progression: currency item id when there is a shop; xp true with a draft of upgrade ids for survivor or roguelite games (6-10 upgrades that change how the player plays).
 - Win: kind quest with the main quest id (most games), boss with the final boss id, flag with a flag a rule or dialogue sets, or survive with n seconds. Lose: respawn unless the game is a run-based roguelite.
 - Look tags everywhere something is visible: concrete, visual, under 140 characters (species or form, silhouette, colours, materials, held items). They are used to find and paint art, so be specific and consistent with the world's palette. No names of existing characters.
 Keep names short and memorable. Keep every reference consistent with the ids you define.`;
 }
 
-export type SkeletonPart = "cast" | "world";
+export type SkeletonPart = "cast" | "regions" | "logic";
 
+const PARALLEL = "Two other designers write the other parts of the skeleton at the same time from the same brief and id plan, so use the planned ids exactly for every planned entity, both when you define it and when you reference it.";
 const PART_TEXT: Record<SkeletonPart, string> = {
-  cast: `Write PART 1 of the skeleton: player, weapons, enemies, bosses and npcs (with their shops). Another designer writes items, upgrades, objects, regions, quests and rules at the same time from the same brief and id plan. Define every planned weapon, enemy, boss and npc with exactly its planned id, and reference regions and items only by their planned ids (npc regions, shop items, drops).`,
-  world: `Write PART 2 of the skeleton: items (every planned item with exactly its planned id, plus any minor ones you need), upgrades, objects, regions (every planned region with exactly its planned id, in play order), start, quests, rules, progression, win and lose. Another designer writes the player, weapons, enemies, bosses and npcs at the same time from the same brief and id plan; reference them only by their planned ids (boss beats, npc beats, objectives, actions, weapon items).`,
+  cast: `Write PART 1 of the skeleton: player, weapons, enemies, bosses, npcs (with their shops), items (every planned item, plus any minor ones you need), upgrades and progression. ${PARALLEL} NPCs stand in planned regions at planned landmarks.`,
+  regions: `Write PART 2 of the skeleton: regions (every planned region, in play order, with its planned landmarks) and start. ${PARALLEL} Beats reference planned npcs, items, abilities, landmarks and bosses; connections carry the gates the brief describes (keys and ability items are planned items, placed as treasure before their gate).`,
+  logic: `Write PART 3 of the skeleton: objects, quests, rules, win and lose. ${PARALLEL} Objects stand in planned regions at planned landmarks. Quest objectives, rule triggers and actions reference planned regions, landmarks, npcs, items, enemies and bosses, and the objects you define.`,
 };
 
 export function skeletonUser(prompt: string, axes: Axes, briefJson: string, idPlan: string, part: SkeletonPart): string {
@@ -153,7 +155,7 @@ You are the narrative designer. Write one dialogue graph per NPC, in that NPC's 
 - Entry points (starts) are checked in order and the first whose conditions hold is used; the last has no conditions. Use them so characters react to progress: before and after their quest (quest op active/done), after the key choice (flag is), after the boss (flag set by a rule or quest). Typical graph: first meeting, a repeat line, and an after-the-event line.
 - Actions in dialogue make things happen: start_quest for side quests, give_item for gifts, keys and letters, set_flag to remember choices, grant_ability rarely. Only reference ids that exist in the skeleton. Flags you test must be set somewhere (by you, a rule, or an object).
 - When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off.
-- Show character through specific detail and rhythm, not exposition. Keep lines short; 3-8 nodes per NPC is plenty. Never mention game mechanics by button names.`;
+- Show character through specific detail and rhythm, not exposition. Keep lines short: 3-6 nodes per NPC, up to 8 for the main quest giver. Never mention game mechanics by button names.`;
 }
 
 export function narrativeUser(briefJson: string, skeletonDigest: string): string {
@@ -175,8 +177,8 @@ You are the combat designer.
 - Behaviors: leave empty unless one signature enemy needs something no archetype covers; then at most one small state machine.`;
 }
 
-export function encountersUser(briefJson: string, skeletonDigest: string): string {
-  return `Design brief:\n${briefJson}\n\nSkeleton (ids you may reference):\n${skeletonDigest}\n\nWrite the encounters.`;
+export function encountersUser(briefJson: string, idPlan: string): string {
+  return `Design brief:\n${briefJson}\n\nId plan (reference regions, enemies and bosses only by these ids):\n${idPlan}\n\nWrite the encounters.`;
 }
 
 /* ------------------------------------------------------------------ tables */
@@ -196,8 +198,8 @@ You are the writer and art director for the finishing touches.
 - A palette per region id that fits its biome, lighting and the emotional arc (warm and safe early, colder or stranger toward the finale, a release at the end).`;
 }
 
-export function tablesUser(briefJson: string, skeletonDigest: string): string {
-  return `Design brief:\n${briefJson}\n\nSkeleton:\n${skeletonDigest}\n\nWrite the tables.`;
+export function tablesUser(briefJson: string, idPlan: string): string {
+  return `Design brief:\n${briefJson}\n\nId plan (reference regions and items only by these ids):\n${idPlan}\n\nWrite the tables.`;
 }
 
 /* ------------------------------------------------------------------ repair */

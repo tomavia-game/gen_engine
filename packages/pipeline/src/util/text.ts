@@ -22,7 +22,7 @@ export function clip(input: unknown, max: number): string {
   if (s.length <= max) return s;
   const cut = s.slice(0, max);
   const sp = cut.lastIndexOf(" ");
-  const base = sp > max * 0.6 ? cut.slice(0, sp) : cut;
+  const base = sp > max * 0.4 ? cut.slice(0, sp) : cut;
   return base.replace(/[\s,;:–—-]+$/, "");
 }
 

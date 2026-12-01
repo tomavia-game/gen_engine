@@ -67,7 +67,12 @@ export function compile(a: Authoring): CompileResult {
 
   let rawRegions = list(sk.regions).slice(0, 8);
   if (!rawRegions.length) {
-    rawRegions = list(brief.regions).slice(0, 8).map((r, i) => ({ ...r, id: r.name, beats: [], difficulty: r.difficulty || 2 + i * 2 }));
+    rawRegions = list(brief.regions).slice(0, 8).map((r, i) => ({
+      ...r, id: r.name, beats: [], difficulty: r.difficulty || 2 + i * 2,
+      landmarks: arr(r.landmarks).map((l) => ({ id: str(l), name: str(l), tags: str(l) })),
+      // Linear chain in play order; lock-and-key repairs come later.
+      connections: i + 1 < arr(brief.regions).length ? [{ to: list(brief.regions)[i + 1]!.name }] : [],
+    }));
     if (!rawRegions.length) rawRegions = [{ id: "start", name: "The First Steps", biome: "meadow" }];
     fix("skeleton had no regions; regions were derived from the brief");
   }
@@ -79,15 +84,15 @@ export function compile(a: Authoring): CompileResult {
     rawLandmarks.set(regionIds[i]!, ls);
     landmarksOf.set(regionIds[i]!, ls.map((l, j) => t.landmark.add(l.id, l.name, `${regionIds[i]}_landmark_${j + 1}`)));
   });
-  const rawWeapons = list(sk.weapons).slice(0, 8);
+  const rawWeapons = orBrief(list(sk.weapons), list(brief.weapons), (w) => ({ id: w.name, name: w.name, kind: w.kind, lookTags: w.name, damage: 3, speed: 3, range: 3 })).slice(0, 8);
   const weaponIds = rawWeapons.map((w, i) => t.weapon.add(w.id, w.name, `weapon_${i + 1}`));
-  const rawEnemies = list(sk.enemies).slice(0, 16);
+  const rawEnemies = orBrief(list(sk.enemies), list(brief.enemies), (e, i) => ({ id: e.name, name: e.name, archetype: e.archetype, lookTags: e.concept || e.name, toughness: 1 + Math.min(3, i), speed: 3, power: 2 })).slice(0, 16);
   const enemyIds = rawEnemies.map((e, i) => t.enemy.add(e.id, e.name, `enemy_${i + 1}`));
-  const rawBosses = list(sk.bosses).slice(0, 8);
+  const rawBosses = orBrief(list(sk.bosses), list(brief.bosses), (b) => ({ id: b.name, name: b.name, title: b.title, lookTags: b.concept || b.name, toughness: 3 })).slice(0, 8);
   const bossIds = rawBosses.map((b, i) => t.boss.add(b.id, b.name, `boss_${i + 1}`));
-  const rawNpcs = list(sk.npcs).slice(0, 12);
+  const rawNpcs = orBrief(list(sk.npcs), list(brief.cast), (c) => ({ id: c.name, name: c.name, role: c.role, lookTags: c.name, personality: c.concept, region: c.region })).slice(0, 12);
   const npcIds = rawNpcs.map((n, i) => t.npc.add(n.id, n.name, `npc_${i + 1}`));
-  const rawItems = list(sk.items).slice(0, 30);
+  const rawItems = orBrief(list(sk.items), list(brief.items), (x) => ({ id: x.name, name: x.name, kind: x.kind, lookTags: x.name, ref: x.kind === "ability" ? x.purpose : "" })).slice(0, 30);
   const itemIds = rawItems.map((x, i) => t.item.add(x.id, x.name, `item_${i + 1}`));
   const rawUpgrades = list(sk.upgrades).slice(0, 16);
   const upgradeIds = rawUpgrades.map((u, i) => t.upgrade.add(u.id, u.name, `upgrade_${i + 1}`));
@@ -428,7 +433,15 @@ export function compile(a: Authoring): CompileResult {
     const doActs = normActions(r.do, ctx, 6, { winText });
     if (!doActs.length) continue;
     const id = uniqueSlug(slug(r.id, `rule_${rules.length + 1}`), ruleIds);
-    rules.push({ id, on: trig.on as Rule["on"], ref: trig.ref, n: trig.n, if: normConds(r.if, ctx), do: doActs, once: trig.on === "timer" ? false : r.once === undefined ? true : bool(r.once, true) });
+    const conds = normConds(r.if, ctx);
+    // A rule that sets flag F while requiring F to be set can never fire: that is a once-guard written backwards.
+    for (const c of conds) {
+      if (c.test === "flag" && c.op === "is" && !(trig.on === "flag_set" && trig.ref === c.ref) && doActs.some((x) => x.do === "set_flag" && x.ref === c.ref)) {
+        c.op = "not";
+        fix(`rule ${id}: guard on flag ${c.ref} was inverted; it now fires only while the flag is unset`);
+      }
+    }
+    rules.push({ id, on: trig.on as Rule["on"], ref: trig.ref, n: trig.n, if: conds, do: doActs, once: trig.on === "timer" ? false : r.once === undefined ? true : bool(r.once, true) });
   }
 
   /* ------------------------------------------------------------ progression */
@@ -601,7 +614,19 @@ export function compile(a: Authoring): CompileResult {
     winN = clamp(num(rwin.n, 0) || (a.axes.length === "long" ? 600 : a.axes.length === "medium" ? 420 : 300), 30, 3600);
   }
   const mainQuest = winKind === "quest" ? quests.find((q) => q.id === winRef) : undefined;
-  if (mainQuest) mainQuest.main = true;
+  if (mainQuest) {
+    mainQuest.main = true;
+    // The final boss must stand between the player and the win: if the main quest never asks for it, it does now.
+    const finalBoss = lastBoss();
+    const chain = [mainQuest, ...quests.filter((q) => q.main && q !== mainQuest)];
+    if (finalBoss && !chain.some((q) => q.stages.some((st) => st.objective.type === "defeat" && st.objective.ref === finalBoss))) {
+      const b = bosses.find((x) => x.id === finalBoss)!;
+      const stage = { text: clip(`Defeat ${b.name}`, 80), objective: { type: "defeat" as const, ref: finalBoss, to: "", n: 1 }, then: [] };
+      if (mainQuest.stages.length >= 8) mainQuest.stages[7] = stage;
+      else mainQuest.stages.push(stage);
+      fix(`main quest ${mainQuest.id} never asked for the final boss ${finalBoss}; added a stage`);
+    }
+  }
 
   // Quests must be startable: auto, chained, or started by an action somewhere.
   const started = new Set<string>();
@@ -746,6 +771,11 @@ function dropGate(lock: { from: string; to: string; gate: { kind: string; ref: s
   const ob = objects.find((x) => x.id === lock.to);
   if (ob) delete ob.gate;
   fix(`lock and key: ${lock.from} -> ${lock.to} could never open (${lock.gate.kind} "${lock.gate.ref}"); gate removed`);
+}
+
+/** Skeleton table, or one derived from the brief when the skeleton part that writes it failed. */
+function orBrief(fromSkeleton: Rec[], fromBrief: Rec[], map: (x: Rec, i: number) => Rec): Rec[] {
+  return fromSkeleton.length ? fromSkeleton : fromBrief.map(map);
 }
 
 function dedupeBy<T>(xs: T[], key: (x: T) => string): T[] {

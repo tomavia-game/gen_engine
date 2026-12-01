@@ -7,7 +7,7 @@
  * reconciles any reference that still differs (aliases and nearest match).
  */
 import { selectCards, genreRecipe } from "../adapters/design";
-import { SKELETON_CAST_KEYS, SKELETON_WORLD_KEYS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
+import { SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
 import { briefSystem, briefUser, cardsText, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
 import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
@@ -39,6 +39,7 @@ export function idPlan(brief: BriefOut): string {
     for (const x of xs) lines.push(`- ${uniqueSlug(slug(x.name), used)} = "${x.name}"${x.extra ? ` (${x.extra})` : ""}`);
   };
   section("regions (in play order)", (brief.regions ?? []).map((r) => ({ name: r.name, extra: `${r.biome}, ${r.layout}` })));
+  section("landmarks", (brief.regions ?? []).flatMap((r) => (r.landmarks ?? []).map((l) => ({ name: l, extra: `in ${r.name}` }))));
   section("npcs", (brief.cast ?? []).map((c) => ({ name: c.name, extra: c.role })));
   section("weapons", (brief.weapons ?? []).map((w) => ({ name: w.name, extra: `${w.kind}, ${w.role}` })));
   section("enemies", (brief.enemies ?? []).map((e) => ({ name: e.name, extra: e.archetype })));
@@ -48,13 +49,13 @@ export function idPlan(brief: BriefOut): string {
 }
 
 async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart): Promise<Partial<SkeletonOut>> {
-  const keys: readonly string[] = which === "cast" ? SKELETON_CAST_KEYS : SKELETON_WORLD_KEYS;
+  const keys: readonly string[] = SKELETON_PARTS[which];
   return timed(run, `skeleton_${which}`, () =>
     run.models.json<Partial<SkeletonOut>>({
       role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view), context: designContext(run),
       user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which),
       schema: pick(skeletonSchema(run.axes.view).json, [...keys]), schemaName: `skeleton_${which}`,
-      effort: "low", maxTokens: 24000, timeoutMs: run.deadline.callTimeout(80_000),
+      effort: "low", maxTokens: 24000, timeoutMs: Math.min(run.deadline.callTimeout(100_000), Math.max(30_000, run.deadline.remaining() - 35_000)),
     }),
   );
 }
@@ -62,7 +63,18 @@ async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart
 export async function stageSkeleton(run: Run, brief: BriefOut): Promise<SkeletonOut> {
   const plan = idPlan(brief);
   const t0 = run.clock.now();
-  const [cast, world] = await Promise.all([part(run, brief, plan, "cast"), part(run, brief, plan, "world")]);
+  const parts = ["cast", "regions", "logic"] as const;
+  const settled = await Promise.allSettled(parts.map((p) => part(run, brief, plan, p)));
   run.timings.skeleton = run.clock.now() - t0;
-  return { ...cast, ...world } as SkeletonOut;
+  if (settled.every((r) => r.status === "rejected")) throw (settled[0] as PromiseRejectedResult).reason;
+  // A missing part still compiles: code derives regions and cast from the brief, and a default win.
+  const out: Partial<SkeletonOut> = {};
+  settled.forEach((r, i) => {
+    if (r.status === "fulfilled") Object.assign(out, r.value);
+    else {
+      run.log(`[skeleton_${parts[i]}] failed: ${String((r.reason as Error)?.message).slice(0, 200)}`);
+      run.notes.push(`skeleton ${parts[i]} part failed; built from the brief and code defaults`);
+    }
+  });
+  return out as SkeletonOut;
 }

@@ -114,8 +114,9 @@ export const briefSchema = (view: View) =>
       biome: S.en(available(BIOMES, view)),
       layout: S.en(available(LAYOUTS, view)),
       difficulty: S.int("1 (tutorial) to 10 (finale). Rise steadily, with a breather before the finale."),
-      purpose: S.str("What this place teaches or tests, and its signature moment."),
+      purpose: S.str("What it teaches or tests and its signature moment, at most 20 words."),
       gateIn: S.str("What the player needs to enter (an ability, a key, a boss beaten), or \"\" for open."),
+      landmarks: S.arr(S.str(), "1-3 named set pieces in this region (where NPCs stand, quests point, the boss waits)."),
     }), "In play order, 2-6 regions."),
     enemies: S.arr(S.obj({
       name: S.str(),
@@ -127,19 +128,19 @@ export const briefSchema = (view: View) =>
       name: S.str(),
       title: S.str("Epithet, e.g. Keeper of the Long Night"),
       concept: S.str("What it is, why it is here, and how the fight tests what the player learned."),
-      phases: S.arr(S.str(), "One line per phase (1-4) naming the attack patterns from the vocabulary."),
+      phases: S.arr(S.str(), "One short line per phase (1-4) naming attack pattern ids."),
       region: S.str("Region name of its arena."),
     }), "Usually one final boss; a boss rush has several; add a mid-game boss only if it serves the arc."),
     progression: S.str("The progression arc: how the player grows (abilities, gear, upgrades, story), and what gates what."),
-    beats: S.arr(S.str(), "5-8 narrative beats in order, one line each."),
+    beats: S.arr(S.str(), "4-6 narrative beats in order, at most 15 words each."),
     choice: S.str("A meaningful dialogue choice and its consequence in play, or \"\" if the game has no choices."),
     checklist: S.arr(S.obj({
       text: S.str("A requirement in plain words."),
       check: S.en(CHECK_KINDS),
       ref: S.str("The id-like value the check needs (ability, archetype, layout, weapon kind, item kind, objective type), the boss name for boss_min_phases, or \"\"."),
       n: S.int("Count the check needs, or 0."),
-    }), "5-10 requirements that make this game what the prompt asked for."),
-    designNotes: S.arr(S.str(), "3-4 short teaser notes for the loading screen (under 80 chars each), e.g. \"The lighthouse beam is your only weapon\"."),
+    }), "5-7 requirements that make this game what the prompt asked for."),
+    designNotes: S.arr(S.str(), "3 short teaser notes for the loading screen (under 70 chars each), e.g. \"The lighthouse beam is your only weapon\"."),
     titleCard: S.str("A painterly title-card scene: the hero in a striking moment against the most iconic place, composition and light. No text or letters."),
   });
 export type BriefOut = Infer<ReturnType<typeof briefSchema>>;
@@ -260,8 +261,11 @@ export const skeletonSchema = (view: View) =>
 export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>>;
 
 /** The skeleton is written by two parallel calls that follow the brief's id plan. */
-export const SKELETON_CAST_KEYS = ["player", "weapons", "enemies", "bosses", "npcs"] as const;
-export const SKELETON_WORLD_KEYS = ["items", "upgrades", "objects", "regions", "start", "quests", "rules", "progression", "win", "lose"] as const;
+export const SKELETON_PARTS = {
+  cast: ["player", "weapons", "enemies", "bosses", "npcs", "items", "upgrades", "progression"],
+  regions: ["regions", "start"],
+  logic: ["objects", "quests", "rules", "win", "lose"],
+} as const;
 export type ActionOut = Infer<ReturnType<typeof action>>;
 export type CondOut = Infer<ReturnType<typeof cond>>;
 export type GateOut = Infer<ReturnType<typeof gate>>;

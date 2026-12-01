@@ -22,7 +22,7 @@ export function decompile(spec: GameSpec): { axes: Axes; brief: BriefOut; skelet
     weapons: spec.weapons.map((w) => ({ name: w.name, kind: w.kind, role: w.id === spec.player.primary ? "primary" : "secondary" })),
     items: spec.items.map((i) => ({ name: i.name, kind: i.kind, purpose: i.desc })),
     cast: spec.npcs.map((n) => ({ name: n.name, role: n.role, concept: n.bible.personality, region: n.region })),
-    regions: spec.regions.map((r) => ({ name: r.name, biome: r.biome, layout: r.layout, difficulty: r.difficulty, purpose: "", gateIn: "" })),
+    regions: spec.regions.map((r) => ({ name: r.name, biome: r.biome, layout: r.layout, difficulty: r.difficulty, purpose: "", gateIn: "", landmarks: r.landmarks.map((l) => l.name) })),
     enemies: spec.enemies.map((e) => ({ name: e.name, archetype: e.archetype, concept: e.look.tags, region: "" })),
     bosses: spec.bosses.map((b) => ({ name: b.name, title: b.title, concept: b.look.tags, phases: [], region: spec.regions.find((r) => r.boss === b.id)?.id ?? "" })),
     progression: "", beats: [], choice: "",

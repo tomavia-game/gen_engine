@@ -77,7 +77,16 @@ export function questionsFromIntake(o: Partial<IntakeOut>): { questions: Onboard
       effects.push({ question: qid, option: oid, label: clip(opt.label, 40), axis, value: str(opt.value) });
     }
     if (options.length < 2) continue;
-    const def = options.find((x) => x.id === slug(q.default, "")) ?? options[0]!;
+    let def = options.find((x) => x.id === slug(q.default, "")) ?? options[0]!;
+    // The default must not contradict the axes intake itself chose for this prompt:
+    // prefer the option whose effect matches them (the prompt is the best guess at intent).
+    const axes = axesFromIntake(o) as unknown as Record<string, string>;
+    const eff = (id: string) => effects.find((e) => e.question === qid && e.option === id);
+    const contradicts = (id: string) => {
+      const e = eff(id);
+      return !!e && e.axis !== "none" && e.axis !== "tone" && !!e.value && slug(e.value, "") !== axes[e.axis];
+    };
+    if (contradicts(def.id)) def = options.find((x) => { const e = eff(x.id); return !!e && e.axis !== "none" && slug(e.value, "") === axes[e.axis]; }) ?? def;
     questions.push({ id: qid, text: clip(q.text, 140), options, default: def.id });
   }
   return { questions, effects };

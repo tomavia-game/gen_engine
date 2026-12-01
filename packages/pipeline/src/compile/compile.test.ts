@@ -121,6 +121,22 @@ describe("compile repairs", () => {
     expect(new Set(out.nodes.map((n) => n.id)).size).toBe(out.nodes.length);
   });
 
+  it("makes the main quest require the final boss", () => {
+    const a = base();
+    a.skeleton!.quests![0]!.stages = a.skeleton!.quests![0]!.stages.filter((st) => st.objective.type !== "defeat");
+    const { spec, repairs } = compile(a);
+    const main = spec.quests.find((q) => q.main)!;
+    expect(main.stages[main.stages.length - 1]!.objective).toMatchObject({ type: "defeat", ref: "rime_warden" });
+    expect(repairs.some((r) => r.includes("final boss"))).toBe(true);
+  });
+
+  it("flips once-guards written backwards", () => {
+    const a = base();
+    a.skeleton!.rules!.push({ id: "pick", on: "enter_region", ref: "summit", n: 0, if: [{ test: "flag", ref: "picked", op: "is", n: 0 }], do: [{ do: "set_flag", ref: "picked", n: 0, at: "", text: "" }], once: true });
+    const { spec } = compile(a);
+    expect(spec.rules.find((r) => r.id === "pick")!.if[0]!.op).toBe("not");
+  });
+
   it("survives missing fill sections", () => {
     const a = base();
     a.narrative = null;
