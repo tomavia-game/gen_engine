@@ -72,6 +72,19 @@ if (imp >= 0) {
   console.log(`${name}: imported ${Object.keys(world.areas).join(",")} slots=${Object.keys(raw.assets.slots).length}`);
   process.exit(0);
 }
+// --spec <file.json> <name>: a spec alone, or any file with a `spec` field (a pipeline smoke
+// result, a text dump); its art is resolved from the library with no model call.
+const sp = process.argv.indexOf("--spec");
+if (sp >= 0) {
+  const path = process.argv[sp + 1]!, name = process.argv[sp + 2] ?? "imported";
+  const raw = JSON.parse(readFileSync(path, "utf8")) as { spec?: GameSpec } & GameSpec;
+  const spec = raw.spec ?? raw;
+  const world = buildWorld(spec, spec.meta.seed);
+  const assets = resolveFromLibrary(manifest, spec, world, "/library/");
+  writeFileSync(join(out, `${name}.json`), JSON.stringify({ spec, world, assets }));
+  console.log(`${name}: "${spec.meta.title}" ${Object.keys(world.areas).join(",")} slots=${Object.keys(assets.slots).length}`);
+  process.exit(0);
+}
 const want = process.argv.slice(2);
 const games: Record<string, GameSpec> = { side_emberwake: FIXTURES.side_emberwake!, top_lanternfox: FIXTURES.top_lanternfox! };
 for (const [k, s] of Object.entries(SYNTH)) games[k] = synth(k, s);

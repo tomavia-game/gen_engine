@@ -172,6 +172,20 @@ describe("instructions", () => {
     expect(started.text).toBe("Collect 3 Lost Pages (0 of 3). 2 are in Lowmarsh Village.");
   });
 
+  it("presents a decision as the player's when every answer completes it", () => {
+    const g = setup({
+      objective: { type: "choice", ref: "decided" },
+      here: [SEDGE],
+      mut: (s) => {
+        // Both answers at Sedge's question now complete the stage.
+        const node = s.dialogues.flatMap((d) => d.nodes).find((n) => n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === "chose_doubt")))!;
+        expect(node.choices.length).toBeGreaterThan(1);
+        for (const c of node.choices) c.do.push({ do: "set_flag", ref: "decided", n: 0, at: "", text: "" });
+      },
+    });
+    expect(quest(g).instruction).toBe("Talk to Sedge in Lowmarsh Village and make your choice.");
+  });
+
   it("points at the exit toward a target in another area, then at the target once there", () => {
     const g = setup({ objective: { type: "talk", ref: "hermit_sedge" }, there: [SEDGE] });
     expect(quest(g).instruction).toBe("Talk to Sedge on the Marsh Road. Take the east exit from Lowmarsh Village.");

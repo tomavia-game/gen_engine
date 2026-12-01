@@ -485,11 +485,17 @@ export class Planner {
       } else text = `${USE_VERB[p.type] ?? "Use"} ${name} ${this.c.where(p.area)}`;
       return this.go({ text: sentence(text), reason: "", spot: this.spot(p, name) });
     }
-    for (const act of k.flagActs.get(flag) ?? []) {
+    const acts = k.flagActs.get(flag) ?? [];
+    for (const act of acts) {
       let plan: Plan | null = null;
       if (act.home.type === "dialogue" && this.dialogueGives(act)) {
-        const choice = this.choiceText(act);
-        for (const npc of k.dialogueOwners.get(act.home.dialogue) ?? []) if ((plan = this.talk(npc, choice ? `and choose "${choice}"` : ""))) break;
+        // When more than one answer at the same point sets the flag, the decision is the
+        // player's: say there is a choice to make, never which answer to give.
+        const h = act.home;
+        const open = h.choice >= 0 && acts.some((b) => b.home.type === "dialogue" && b.home.dialogue === h.dialogue && b.home.node === h.node && b.home.choice >= 0 && b.home.choice !== h.choice);
+        const choice = open ? "" : this.choiceText(act);
+        const extra = open ? "and make your choice" : choice ? `and choose "${choice}"` : "";
+        for (const npc of k.dialogueOwners.get(act.home.dialogue) ?? []) if ((plan = this.talk(npc, extra))) break;
       } else if (act.home.type === "quest") {
         const qid = act.home.quest;
         plan = this.sub(`quest:${qid}`, () => "", () => this.questDone(qid));
