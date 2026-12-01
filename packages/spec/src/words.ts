@@ -1,0 +1,109 @@
+/**
+ * How a spec name reads inside a sentence.
+ *
+ * Models name things in title form ("Crab King", "Fog Shallows", "Madame
+ * Orrin"). Engine-written and template text must decide whether such a name
+ * takes "the": "Defeat the Crab King in the Fog Shallows", but "Defeat Madame
+ * Orrin in Saltmarrow". These helpers make that call the same way everywhere
+ * (the simulation's instructions, the pipeline's templates and the facts shown
+ * to models), so text does not read like a list of labels.
+ *
+ * Heuristics, not grammar: when unsure they leave the name alone, because a
+ * missing article reads better than a wrong one ("the Old Bram").
+ */
+
+const startsWithThe = (name: string) => /^the\s/i.test(name);
+const hasOwnDeterminer = (name: string) => /^(a|an|my|your|his|her|their|our)\s/i.test(name) || /^\S+['’]s?\s/.test(name) || /^\d/.test(name);
+const words = (name: string) => name.trim().split(/\s+/);
+const last = (name: string) => words(name).pop()!.replace(/[^A-Za-z]/g, "").toLowerCase();
+const first = (name: string) => words(name)[0]!.replace(/[^A-Za-z]/g, "").toLowerCase();
+
+/** Titles and epithets that start a personal name: "Madame Orrin", "Old Bram", "King Morrow". */
+const HONORIFICS = new Set([
+  "king", "queen", "lord", "lady", "sir", "dame", "madame", "madam", "captain", "doctor", "dr", "old", "young", "mother", "father",
+  "baron", "baroness", "count", "countess", "duke", "duchess", "prince", "princess", "mister", "mr", "mrs", "ms", "miss", "saint",
+  "general", "admiral", "professor", "uncle", "aunt", "auntie", "granny", "grandma", "grandpa", "brother", "sister", "big", "little",
+  "master", "mistress", "chief", "boss", "emperor", "empress", "judge", "mayor", "sheriff", "commander", "colonel", "major",
+  "sergeant", "warden", "elder", "papa", "mama", "don", "dona", "officer", "detective", "agent", "mad", "fat", "tiny", "one",
+]);
+
+/** Words that describe a place rather than name it: "Last Lighthouse", "Drowned Pier", "Old Quarter". */
+const PLACE_ADJECTIVES = new Set([
+  "last", "great", "old", "lost", "sunken", "drowned", "frozen", "grand", "ancient", "forgotten", "hidden", "broken", "burning",
+  "upper", "lower", "inner", "outer", "deep", "high", "dark", "royal", "central", "eastern", "western", "northern", "southern",
+  "first", "second", "third", "final", "lonely", "silent", "hollow", "haunted", "flooded", "ruined", "abandoned", "misty", "foggy",
+  "wild", "whispering", "sleeping", "endless", "burnt", "scorched", "shattered", "crumbling", "buried", "floating", "glass",
+]);
+
+/** Kinds of place that read as "the <modifier> <kind>" when a modifier comes first: "the Ember Spire", "the Iron Forest". */
+const PLACE_NOUNS = new Set([
+  "lighthouse", "tower", "castle", "keep", "citadel", "fortress", "library", "temple", "cathedral", "chapel", "palace", "spire",
+  "sanctum", "vault", "hoard", "forge", "foundry", "factory", "mill", "market", "harbor", "harbour", "quarter", "district", "bazaar",
+  "arena", "colosseum", "observatory", "academy", "laboratory", "lab", "workshop", "greenhouse", "garden", "orchard", "forest",
+  "jungle", "swamp", "marsh", "bog", "desert", "tundra", "wasteland", "sea", "ocean", "reef", "abyss", "void", "underworld",
+  "catacomb", "crypt", "graveyard", "cemetery", "sewer", "pit", "chasm", "canyon", "gorge", "volcano", "crater", "glacier",
+  "mine", "cavern", "grotto", "labyrinth", "maze", "station", "depot", "shipyard", "boneyard", "junkyard", "stair", "stairs",
+  "bridge", "gate", "wall", "throne", "nest", "hive", "lair", "den", "pier", "wharf", "causeway", "frontier", "expanse",
+  "room", "chamber", "atrium", "cellar", "attic", "basement", "courtyard", "corridor", "tunnel", "passage", "archive", "armory",
+]);
+
+/** First words that make a place name proper: "Mount Kessel", "Port Avalon", "New Harrow". */
+const PLACE_PREFIXES = new Set(["mount", "mt", "lake", "port", "fort", "camp", "cape", "point", "new", "san", "santa", "saint", "st", "isla", "loch", "glen", "ben"]);
+
+const lowerThe = (name: string) => `the${name.slice(3)}`;
+
+/** A character's name inside a sentence: "Old Bram", "the Miller" (only when the spec wrote "The Miller"). */
+export function personInSentence(name: string): string {
+  const n = name.trim();
+  return startsWithThe(n) ? lowerThe(n) : n;
+}
+
+/**
+ * A boss's name inside a sentence. A descriptive title takes "the" ("the Crab
+ * King", "the Stopped Heart"); a personal name does not ("Skimwick", "Madame
+ * Orrin", "Gorm the Unbroken").
+ */
+export function bossInSentence(name: string): string {
+  const n = name.trim();
+  if (!n) return n;
+  if (startsWithThe(n)) return lowerThe(n);
+  if (hasOwnDeterminer(n)) return n;
+  const w = words(n);
+  if (w.length < 2) return n;
+  if (/\sthe\s/i.test(n) || /,/.test(n)) return n; // "Gorm the Unbroken", "Vexa, Queen of Ash"
+  if (HONORIFICS.has(first(n))) return n;
+  return `the ${n}`;
+}
+
+/**
+ * A region's or district's name inside a sentence. Plural and descriptive
+ * names take "the" ("the Fog Shallows", "the Last Lighthouse", "the Ember
+ * Spire"); names that read as proper do not ("Gull Rock", "Lowmarsh Village",
+ * "Saltmarrow", "Bram's Dock").
+ */
+export function placeInSentence(name: string): string {
+  const n = name.trim();
+  if (!n) return n;
+  if (startsWithThe(n)) return lowerThe(n);
+  if (hasOwnDeterminer(n)) return n;
+  const w = words(n);
+  if (w.length < 2) return n;
+  if (/\s(of|on|in|at|by|under|over|beyond)\s/i.test(n)) return /^(isle|isles|city|town|village|land|lands|kingdom|realm|vale|valley|bay|gulf|house|hall|halls|temple|tower|sea|forest|plains|fields|court|garden|gardens|well|shrine|tomb|cave|caves|mines|ruins|heart|edge|end)$/.test(first(n)) ? `the ${n}` : n;
+  if (PLACE_PREFIXES.has(first(n)) || HONORIFICS.has(first(n)) && !PLACE_ADJECTIVES.has(first(n))) return n;
+  const l = last(n);
+  const plural = /[^su]s$/.test(l) && !/(ss|us|is)$/.test(l); // Shallows, Halls, Vaults, Cliffs, Yards
+  if (plural || PLACE_ADJECTIVES.has(first(n)) || PLACE_NOUNS.has(l)) return `the ${n}`;
+  return n;
+}
+
+const ON_WORDS = /\b(road|path|trail|bridge|route|street|way|shore|shores|beach|coast|isle|island|islet|islands|ridge|ridges|cliff|cliffs|deck|decks|plain|plains|rooftops|roofs|plateau|slope|slopes|causeway|walk|boardwalk|ramparts|wall|walls|pier|wharf|sandbar)$/i;
+const AT_WORDS = /\b(summit|crown|peak|top|gate|gates|door|dais|spire|pinnacle|crest|brink|edge|threshold|dock|docks|crossing|crossroads)$/i;
+
+/** Being somewhere, with the right preposition: "in the Fog Shallows", "on the Marsh Road", "at Beacon Summit". */
+export function inPlace(regionName: string): string {
+  const name = placeInSentence(regionName);
+  const base = name.replace(/\s*\(.*\)$/, "");
+  if (ON_WORDS.test(base)) return `on ${name}`;
+  if (AT_WORDS.test(base)) return `at ${name}`;
+  return `in ${name}`;
+}
