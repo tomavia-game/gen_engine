@@ -288,6 +288,10 @@ function passMission(g: Game, quest: string): void {
   }
   const last = qd.stages[qd.stages.length - 1];
   if (last?.objective.type === "escort") endEscort(g, last.objective);
+  // The vehicle the player finished in: arriving at a garage with it is the hand-over, not a paid service (crime/vehicles.ts).
+  const pv = missionDeps().vehicle(g);
+  const ve = pv ? g.get(pv.id) : undefined;
+  if (ve && ve.kind === "vehicle") ve.ai.owDelivered = g.d.playTime;
   delete m.stages[quest];
   m.passed[quest] = (m.passed[quest] ?? 0) + 1;
   const curName = g.spec.items.find((i) => i.id === cur)?.name ?? "";
