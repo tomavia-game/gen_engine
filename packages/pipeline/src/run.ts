@@ -17,7 +17,7 @@ import { CostMeter } from "./providers/cost";
 import { createModels } from "./providers/router";
 import type { Models } from "./providers/types";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
-import { stageNarrative, stageRules, startEarlyFill } from "./stages/fill";
+import { stageNarrative, stageRules, stageTables, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
 import { verifyAndRepair, type RepairResult } from "./stages/repair";
 import { visualCheck, type VisualResult } from "./stages/visual";
@@ -123,7 +123,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await run.progress("assets", "running", 46, { note: "Finding art" });
   assets.startEarly(preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
-  const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, early.tables]);
+  const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, stageTables(run, brief, preview.spec)]);
   skeleton.rules = rules ?? [];
   const fill = { narrative, encounters, tables };
   await run.progress("fill", "done", 72);
