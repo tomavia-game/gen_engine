@@ -13,7 +13,7 @@ import { AMBIENT, Flag, OPEN, VEHICLE, type Injection, type SimEvent } from "@ge
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import type { OpenSystem } from "../systems";
-import { core, openArea } from "../core";
+import { core, openArea, reach } from "../core";
 import { updateAiVehicle } from "./ai";
 import { tickAmbientLife } from "./ambient";
 import { giveVehicle } from "./api";
@@ -81,7 +81,7 @@ export const vehicleSystem: OpenSystem = {
     const m = e.ai.c?.m;
     if (e.ai.drv === "ai" && m && m !== "park" && m !== "traffic") return true;
     const p = g.player;
-    const R = AMBIENT.despawn;
+    const R = reach(g, AMBIENT.despawn);
     return (e.x - p.x) ** 2 + (e.y - p.y) ** 2 <= R * R;
   },
 

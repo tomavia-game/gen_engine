@@ -17,6 +17,7 @@ import { missions } from "./data";
 import { setMissionDeps } from "./deps";
 import { survivalData } from "../survival/api";
 import { landmarkPoint } from "./places";
+import { sharedName } from "./describe";
 
 /* ------------------------------------------------------------- fakes */
 
@@ -122,13 +123,18 @@ describe("offers", () => {
   it("a mission with a place and no giver opens when the player walks onto it, once per visit", () => {
     const g = game(CITY, [mission("spot", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }], { giver: "", at: "race_line", kind: "activity" })]);
     const at = lm(g, "race_line");
-    expect(g.state.open!.markers.find((m) => m.id === "mission:spot")).toMatchObject({ icon: "activity", label: "Test Job" });
+    expect(g.state.open!.markers.find((m) => m.id === "mission:spot")).toMatchObject({ icon: "activity", label: "Test Job at Harbor Sprint Start" });
     place(g, at.x, at.y);
     run(g, 1);
     expect(g.state.mode).toBe("offer");
     run(g, 1, { ui: { type: "close" } });
     run(g, 5);
     expect(g.state.mode).toBe("playing");
+  });
+
+  it("one giver with several missions shows one marker that says so", () => {
+    const g = game(CITY, [mission("a", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }]), mission("b", [{ text: "x", objective: { type: "drive", to: "glass_plaza" } }], { kind: "side" })]);
+    expect(g.state.open!.markers.filter((m) => m.id.startsWith("mission:")).map((m) => m.label)).toEqual(["Rook: Test Job, and 1 more job"]);
   });
 
   it("requirements hold back a mission until they are met", () => {
@@ -530,6 +536,15 @@ describe("returning from an interior", () => {
     expect(g.area.open).toBeDefined();
     expect(Math.hypot(g.player.x - door.x, g.player.y - door.y)).toBeLessThan(4);
     expect(g.d.state.vars.oq ?? 0).toBe(n0);
+  });
+});
+
+describe("destroy names what the objects share", () => {
+  it("lettered objects read as their common name", () => {
+    expect(sharedName(["Lamp Sorter A", "Lamp Sorter B", "Lamp Sorter C"])).toBe("Lamp Sorter");
+    expect(sharedName(["Relay Box", "Relay Box"])).toBe("Relay Box");
+    expect(sharedName(["Crate", "Barrel"])).toBe("Crate");
+    expect(sharedName(["Pump"])).toBe("Pump");
   });
 });
 

@@ -59,7 +59,9 @@ describe("vehicles on the generated city", () => {
       expect(vdata(g).dyn.filter((r) => r.key === "start").length).toBe(0);
       for (const sp of parked) {
         const st = statsOf(g, { ref: sp.ref } as Entity);
-        // The spawn factory moves a vehicle whose collider touches land (a boat by a pier) to the nearest free spot.
+        // The generator moors boats far enough from the pier that the collider sits on open water.
+        if (st.kind === "boat") expect(boxBlocked(g, st, sp.x, sp.y), `generated at ${sp.ref} ${sp.uid} ${sp.x},${sp.y}`).toBe(false);
+        // The spawn factory still moves a vehicle whose collider touches what it cannot sit on to the nearest free spot.
         g.inject({ pos: { x: sp.x, y: sp.y + 0.01 } });
         const v = (g.state.entities as Entity[]).find((e) => e.kind === "vehicle" && e.uid === sp.uid);
         expect(v, sp.uid).toBeDefined();

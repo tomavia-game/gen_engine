@@ -239,3 +239,30 @@ describe("save and load", () => {
     expect(JSON.stringify(h.d.ow!.crime)).toBe(JSON.stringify(g.d.ow!.crime));
   });
 });
+
+describe("shared ammo", () => {
+  it("two guns that load one item share its rounds: magazines and reserve add up to what is held", () => {
+    const g = city((s) => (s.weapons.find((w) => w.id === "smg")!.ammo = "pistol_ammo"));
+    onRoad(g, 120.5);
+    g.inject({ items: { pistol_ammo: 20 } });
+    giveItem(g, "pistol_item", 1);
+    giveItem(g, "smg_item", 1);
+    run(g, 2);
+    g.step(input({ ui: { type: "select_weapon", weapon: "smg" } }));
+    run(g, 2);
+    const sum = () => {
+      const c = crime(g);
+      const held = g.state.player.inventory.pistol_ammo ?? 0;
+      const reserve = g.state.open!.arsenal!.reserve;
+      // Each gun's reserve is the same pile: what neither magazine holds.
+      expect(reserve.pistol).toBe(reserve.smg);
+      return (c.mags.pistol ?? 0) + (c.mags.smg ?? 0) + (reserve.pistol ?? 0) - held;
+    };
+    expect(sum()).toBe(0);
+    run(g, 60, { ...AIM, buttons: Button.Attack });
+    expect(sum()).toBe(0);
+    g.step(input({ ui: { type: "select_weapon", weapon: "pistol" } }));
+    run(g, 120, { ...AIM, buttons: Button.Reload });
+    expect(sum()).toBe(0);
+  });
+});

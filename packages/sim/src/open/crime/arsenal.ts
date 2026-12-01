@@ -43,14 +43,32 @@ function held(g: Game, w: Weapon): number {
   return w.ammo ? g.d.state.player.inventory[w.ammo] ?? 0 : 0;
 }
 
-/** Rounds held outside the magazine. */
+/**
+ * Rounds of the weapon's ammo item that the magazines of other weapons sharing it hold.
+ * Two guns that load the same item share one pile of rounds: each magazine is its own
+ * share, so a round in one magazine is not also in the other's reserve.
+ */
+function loadedElsewhere(g: Game, c: CrimeData, w: Weapon): number {
+  if (!w.ammo) return 0;
+  let n = 0;
+  for (const id in c.mags) if (id !== w.id && weaponDef(g, id)?.ammo === w.ammo) n += c.mags[id] ?? 0;
+  return n;
+}
+
+/** Rounds of the item this weapon may use: held, less what other weapons' magazines hold. */
+function free(g: Game, c: CrimeData, w: Weapon): number {
+  return Math.max(0, held(g, w) - loadedElsewhere(g, c, w));
+}
+
+/** Rounds held outside every magazine. */
 export function reserveOf(g: Game, w: Weapon): number {
-  return Math.max(0, held(g, w) - (crime(g).mags[w.id] ?? 0));
+  const c = crime(g);
+  return Math.max(0, free(g, c, w) - (c.mags[w.id] ?? 0));
 }
 
 /** Fill a weapon's magazine from what is held (first load, finished reload). */
 function fill(g: Game, c: CrimeData, w: Weapon): void {
-  c.mags[w.id] = Math.min(magSize(w), held(g, w));
+  c.mags[w.id] = Math.min(magSize(w), free(g, c, w));
 }
 
 /** Rounds in the magazine; a weapon seen for the first time loads its first magazine for free. */
@@ -61,7 +79,7 @@ export function magOf(g: Game, w: Weapon): number {
     fill(g, c, w);
   }
   // Rounds taken away some other way (an injection, a quest) leave the magazine too.
-  const m = Math.min(c.mags[w.id] ?? 0, held(g, w));
+  const m = Math.min(c.mags[w.id] ?? 0, free(g, c, w));
   c.mags[w.id] = m;
   return m;
 }

@@ -16,7 +16,7 @@ import { AMBIENT, Flag, OPEN, WANTED, type Faction } from "@gen/spec";
 import { setFlag, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { clearTells } from "../../ai/helpers";
-import { room } from "../core";
+import { reach, room } from "../core";
 import {
   addVehicleListener, isDriving, joinTraffic, playerVehicle, pursue, removeVehicle, roadSpawnPoint, speedOf, spawnVehicle,
   unloadCrew, vehicleStats,
@@ -56,13 +56,13 @@ function retire(g: Game, v: Entity): void {
 /** Keeps `want` pursuit cars of the rank around the player (called on the pursuit cadence). */
 export function pursuitCars(g: Game, _law: Faction, rank: Faction["ranks"][number] | undefined, want: number): void {
   const p = g.player;
-  const D2 = OPEN.despawnRadius * OPEN.despawnRadius;
+  const D2 = reach(g, OPEN.despawnRadius) ** 2;
   let n = 0;
   for (const v of g.d.state.entities as Entity[]) {
     if (v.kind !== "vehicle" || v.gone || !(v.ai.owPur || v.ai.owRet)) continue;
     const d2 = (v.x - p.x) ** 2 + (v.y - p.y) ** 2;
     if (v.ai.owRet) {
-      if (d2 > AMBIENT.despawn * AMBIENT.despawn && playerVehicle(g) !== v) removeVehicle(g, v);
+      if (d2 > reach(g, AMBIENT.despawn) ** 2 && playerVehicle(g) !== v) removeVehicle(g, v);
       continue;
     }
     if (!v.alive || want <= 0) {
@@ -80,7 +80,7 @@ export function pursuitCars(g: Game, _law: Faction, rank: Faction["ranks"][numbe
   if (!rank?.vehicle || n >= want || room(g) <= CREW + 1) return;
   const st = vehicleStats(g.spec, rank.vehicle);
   if (!st) return;
-  const pt = roadSpawnPoint(g, WANTED.spawnMin, WANTED.spawnMax, st.impl.roads, st.size);
+  const pt = roadSpawnPoint(g, reach(g, WANTED.spawnMin), reach(g, WANTED.spawnMax), st.impl.roads, st.size);
   if (!pt || !pursuitSpawnOk(g, pt.x, pt.y)) return;
   const crewList: string[] = [];
   for (let i = 0; i < CREW; i++) crewList.push(`enemy:${rank.enemy}`);

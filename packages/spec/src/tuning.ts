@@ -209,7 +209,7 @@ export const OPEN = {
   streamEvery: 15,
   /** S1: chunks within this many tiles of the player are marked explored. */
   exploreRadius: 40,
-  /** S1: half the size of the largest screen in tiles: nothing hostile appears inside this box around the player. */
+  /** S1: half the size of the largest screen in tiles. Superseded by OPEN_FAIR.view (the 3D orbit camera sees a circle); kept for stored callers. */
   screen: { x: 24, y: 16 },
   /** S1: seconds of play between automatic save points. */
   autosaveSeconds: 120,
@@ -359,9 +359,9 @@ export const WANTED = {
   /** Max live pursuers on foot and in vehicles, indexed 0..5 by stars. */
   foot: [0, 2, 4, 6, 7, 8],
   cars: [0, 0, 1, 2, 3, 4],
-  /** Pursuers spawn this far away and never on screen. */
-  spawnMin: 28,
-  spawnMax: 44,
+  /** Pursuers spawn this far away (just past what the player sees on foot, OPEN_FAIR.view; further while driving) and never on screen. */
+  spawnMin: 30,
+  spawnMax: 46,
   /** After respawning, crimes do not count for this many seconds. */
   respawnGrace: 5,
   /** A law member or witness sees a crime or the player within this many tiles (with line of sight). */
@@ -470,6 +470,14 @@ export const MISSION = {
 export const OPEN_FAIR = {
   /** Nothing hostile spawns closer than this, and never on screen. */
   minSpawnDistance: 24,
+  /**
+   * What the player can see, as a radius in tiles around them: the 3D orbit camera shows
+   * about 17 tiles ahead, 6 behind and 21 to each side on foot, and up to 45 ahead and 49
+   * to each side when driving fast. Nothing appears inside it. While driving, every spawn
+   * ring and streaming radius grows by (drive - foot), so what was off screen on foot stays
+   * off screen at speed.
+   */
+  view: { foot: 28, drive: 66 },
   /** A vehicle ram is announced (headlights, horn, a telegraph line) at least this long before it accelerates at the player. */
   ramTell: 0.6,
   /** No hostile spawns within this many tiles of a safehouse, bed or home. */

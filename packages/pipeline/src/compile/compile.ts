@@ -35,6 +35,7 @@ import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { pruneDangling } from "./prune";
 import { regionOrder, solve } from "./solver";
+import { SHOP_MAX_OPEN } from "./open/closure";
 import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
 
 export interface Authoring {
@@ -436,7 +437,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       bible: { personality: clip(x.personality || "Kind and a little guarded.", 200), voice: clip(x.voice || "Plain, warm, short sentences.", 200), wants: clip(x.wants || "To see the journey succeed.", 200) },
       dialogue: "",
       // Open worlds write shop prices as tiers (ECONOMY.price).
-      shop: list(x.shop).map((s) => ({ item: t.item.resolve(s.item), price: oc ? tierPrice(s.price) : int(s.price, 10, 0, 9999) })).filter((s) => s.item).slice(0, 6),
+      shop: list(x.shop).map((s) => ({ item: t.item.resolve(s.item), price: oc ? tierPrice(s.price) : int(s.price, 10, 0, 9999) })).filter((s) => s.item).slice(0, oc ? SHOP_MAX_OPEN : 6),
       region,
       at: t.landmark.resolve(x.at, landmarksOf.get(region)),
     };
@@ -697,7 +698,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     const factions = buildFactions(c, ctx);
     const peds = buildPeds(c, ctx);
     const blocks = buildBlocks(c, ctx, items);
-    const recipes = buildRecipes(c, ctx, fix);
+    const recipes = buildRecipes(c, ctx, fix, blocks);
     const s = { weapons, items, enemies, npcs, regions, objects, quests, player, start, vehicles, factions, blocks, recipes };
     if (c.family !== "survival") closeSandbox(c, ctx, s, fix);
     if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);

@@ -10,7 +10,7 @@ import { setAnim, type Entity } from "../../entity";
 import type { Game } from "../../game";
 import { takeItem } from "../../logic/items";
 import { spawnObject, type ObjectImpl } from "../../objects";
-import { room } from "../core";
+import { reach, room } from "../core";
 import { scache, sv, type SurvivalCache } from "./data";
 import { blockAtCell, cellX, cellY } from "./layer";
 
@@ -47,8 +47,8 @@ export function streamObjects(g: Game): void {
   const k = scache(g);
   if (!k.objects.size || !g.area.open) return;
   const p = g.player;
-  const IN = OPEN.activeRadius * OPEN.activeRadius;
-  const OUT = OPEN.despawnRadius * OPEN.despawnRadius;
+  const IN = reach(g, OPEN.activeRadius) ** 2;
+  const OUT = reach(g, OPEN.despawnRadius) ** 2;
   // In edit order (saved), not map order, so a loaded game streams exactly as the original.
   const edits = d.edits;
   for (let i = 0; i < edits.length; i += 3) {

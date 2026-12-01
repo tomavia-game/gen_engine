@@ -13,7 +13,7 @@ import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { knowledge, stageInstruction } from "../../guide";
-import { abilityNoun, itemCount, npcName } from "../../guide/names";
+import { abilityNoun, itemCount, landmarkName, npcName } from "../../guide/names";
 import { capitalize, definite } from "../../guide/words";
 import { GATE_IMPLS, gateOpen, type GateSpec } from "../../logic/gates";
 import { startQuest } from "../../logic/quests";
@@ -209,6 +209,18 @@ export function offerView(g: Game): MissionOfferView | null {
   };
 }
 
+/**
+ * A mission marker's label: who offers it and what it is ("Rook: Wheels of Your Own",
+ * "Rook: Hot Cargo, and 1 more job" when one giver has several), or what and where for a
+ * mission offered at a place ("Harbor Sprint at the Race Line"). Built from names only.
+ */
+function markerLabel(g: Game, k: ReturnType<typeof knowledge>, qd: Quest): string {
+  const ms = qd.mission!;
+  if (!ms.giver) return ms.at ? `${qd.title} at ${landmarkName(k, ms.at)}` : qd.title;
+  const more = g.spec.quests.filter((q) => q !== qd && q.mission?.giver === ms.giver && available(g, q)).length;
+  return `${npcName(k, ms.giver)}: ${qd.title}${more ? `, and ${more} more ${more === 1 ? "job" : "jobs"}` : ""}`;
+}
+
 /** Map markers of the missions available now, at their givers or places. */
 export function offerMarkers(g: Game, out: MapMarker[]): void {
   if (missions(g).active) return;
@@ -235,8 +247,7 @@ export function offerMarkers(g: Game, out: MapMarker[]): void {
       }
     } else pt = landmarkPoint(g, ms.at);
     if (!pt) continue;
-    const name = ms.giver ? npcName(k, ms.giver) : "";
-    const m: MapMarker = { id: `mission:${qd.id}`, icon: ms.kind, area: pt.area, x: pt.x, y: pt.y, label: name ? `${name}: ${qd.title}` : qd.title, pin: false };
+    const m: MapMarker = { id: `mission:${qd.id}`, icon: ms.kind, area: pt.area, x: pt.x, y: pt.y, label: markerLabel(g, k, qd), pin: false };
     if (pt.entity !== undefined) m.entity = pt.entity;
     out.push(m);
   }

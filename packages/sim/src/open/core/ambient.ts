@@ -14,7 +14,7 @@ import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { spawnEnemy } from "../../spawn";
 import { core } from "./data";
-import { hostileSpawnOk, onScreen, ringPoint, walkable } from "./safety";
+import { hostileSpawnOk, onScreen, reach, ringPoint, walkable } from "./safety";
 import { room, scaleToDistrict } from "./stream";
 
 type When = "day" | "night" | "any";
@@ -31,7 +31,7 @@ export function tickAmbient(g: Game): void {
 
   const p = g.player;
   const night = c.phase === "night";
-  const D2 = OPEN.despawnRadius * OPEN.despawnRadius;
+  const D2 = reach(g, OPEN.despawnRadius) ** 2;
   let nDay = 0;
   let nNight = 0;
   for (const e of g.d.state.entities as Entity[]) {
@@ -55,7 +55,7 @@ export function tickAmbient(g: Game): void {
 
   for (let i = 0; i < OPEN.ambientTries; i++) {
     if (room(g) <= 0) return;
-    const pt = ringPoint(g, AMBIENT.ringMin, AMBIENT.ringMax);
+    const pt = ringPoint(g, reach(g, AMBIENT.ringMin), reach(g, AMBIENT.ringMax));
     const region = g.spec.regions.find((r) => r.id === districtAt(a, pt.x, pt.y));
     if (!region || region.district?.safe) continue;
     const wantNight = nNight < nightCap;

@@ -15,7 +15,8 @@ import type { Game } from "../game";
 import type { GateSpec } from "../logic/gates";
 import { knowledge } from "./index";
 import { ABILITY_NOUN, abilityNoun, bossName, flagOpens, itemCount, itemName, itemOne, npcName, questName, weaponName } from "./names";
-import { capitalize, definite } from "./words";
+import { capitalize, definite, indefinite } from "./words";
+import { toolItem } from "./open";
 
 /** Seconds of play between queued lessons. */
 export const HINT_GAP = 5;
@@ -183,6 +184,19 @@ export function lockedText(g: Game, gate: GateSpec, subject: string): string {
       return `${subject} opens once ${bossName(k, gate.ref)} is defeated.`;
     case "clear":
       return `${subject} opens when the enemies nearby are defeated.`;
+    // Open worlds (docs/OPENWORLD.md): a seal broken with a tool, a faction's trust, a vehicle that crosses.
+    case "tool": {
+      const tier = Math.max(1, gate.n);
+      const id = toolItem(k.spec, gate.ref, tier);
+      const tool = id ? itemOne(k, id) : `a stronger ${gate.ref.replace(/_/g, " ")}`;
+      return `${subject} needs ${tool} to break through.`;
+    }
+    case "rep": {
+      const f = k.spec.factions?.find((x) => x.id === gate.ref);
+      return `${subject} opens once ${f ? definite(f.name) : "the locals"} trust you more.`;
+    }
+    case "vehicle":
+      return `${subject} needs ${indefinite(gate.ref.replace(/_/g, " "))} to cross.`;
     default:
       return `${subject} is shut for now.`;
   }

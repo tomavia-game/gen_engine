@@ -140,11 +140,12 @@ describe("open-world contract additions are invisible to existing games", () => 
     });
   }
 
-  it("new vocabulary starts disabled", () => {
-    // top_open and top_interior are enabled by W1 (world generation implements them);
-    // the mission objectives are enabled by S5.
+  it("open-world vocabulary is enabled once implemented", () => {
+    // Every open-world id is implemented by the sim (coverage.test.ts) and enabled;
+    // the view filter still keeps it out of side-view games.
     expect(available(LAYOUTS, "top")).toContain("top_open");
-    expect(available(ITEM_KINDS)).not.toContain("tool");
+    expect(available(ITEM_KINDS)).toContain("tool");
+    expect(available(ITEM_KINDS, "side")).not.toContain("tool");
   });
 });
 

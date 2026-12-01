@@ -5,16 +5,18 @@
  * enum-enforced.
  */
 import {
-  ABILITIES, AIM_MODES, BEATS, BIOMES, ELEMENTS, ENEMY_ARCHETYPES, LAYOUTS, OBJECT_TYPES, available,
+  ABILITIES, AIM_MODES, BEATS, BIOMES, ELEMENTS, ENEMY_ARCHETYPES, LAYOUTS, OBJECT_TYPES,
   type VocabEntry, type View,
 } from "@gen/spec";
-import { openAvailable } from "@gen/design";
+import { openAvailable, regionalAvailable } from "@gen/design";
 import { slug } from "../util/text";
 
 /**
- * Open-world vocabulary mode. While compile() builds an open world, open-world
- * ids that the sim has not enabled yet count as available (docs/OPENWORLD.md);
- * for every other game nothing changes. compile() is synchronous, so a scoped
+ * Open-world vocabulary mode. While compile() builds an open world, every
+ * open-world id counts as available (docs/OPENWORLD.md); for every other game
+ * open-world ids are not available at all, so an objective, trigger, action,
+ * gate, item kind or object type that only means something in an open world is
+ * dropped or remapped like any other view mismatch. compile() is synchronous, so a scoped
  * flag set and restored around it is safe.
  */
 let openMode = false;
@@ -28,7 +30,7 @@ export function withOpenVocab<T>(open: boolean, fn: () => T): T {
   }
 }
 export const inOpenMode = (): boolean => openMode;
-const avail = (table: Record<string, VocabEntry>, view?: View): string[] => (openMode ? openAvailable(table, view) : available(table, view));
+const avail = (table: Record<string, VocabEntry>, view?: View): string[] => (openMode ? openAvailable(table, view) : regionalAvailable(table, view));
 
 const LAYOUT_SWAP: Record<string, string> = {
   side_linear: "top_overworld",
