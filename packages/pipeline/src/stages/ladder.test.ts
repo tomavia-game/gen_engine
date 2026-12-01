@@ -111,6 +111,15 @@ describe("text after structural repair", () => {
     expect(() => parseSpec(final)).not.toThrow();
   });
 
+  it("rebuilds the opening and the ending when the main quest was rebuilt", () => {
+    const { authored, final } = cut();
+    final.text.intro = ["Bring every lost page to the shelf.", "Then wait."];
+    refreshText(final, authored, { restructured: true });
+    expect(final.text.intro.join(" ")).not.toContain("lost page");
+    expect(final.text.intro.length).toBeGreaterThan(0);
+    expect(final.win.text).toMatch(/^You (defeated|did it)/);
+  });
+
   it("drops only the sentences that name removed things", () => {
     expect(dropStale("Go to Gull Harbor. Bring a lamp.", ["Gull Harbor"])).toBe("Bring a lamp.");
     expect(dropStale("Visit the gull harbor now", ["Gull Harbor"])).toBe("");

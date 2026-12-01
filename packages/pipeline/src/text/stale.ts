@@ -9,7 +9,8 @@
  *
  * Deterministic: the same specs always give the same rewrites.
  */
-import type { GameSpec, Issue } from "@gen/spec";
+import { bossInSentence, type GameSpec, type Issue } from "@gen/spec";
+import { finalBoss } from "../stages/fixes";
 import { goneNames, namesPhrase, staleNameIssues, stepsGivenBy } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
@@ -37,7 +38,10 @@ function fallback(spec: Spec, path: string): string {
   let m: RegExpMatchArray | null;
   if (path === "text.goal" || path === "meta.tagline") return goalTemplate(spec);
   if (path === "meta.synopsis") return `${goalTemplate(spec)} ${firstStep(spec)}`.trim();
-  if (path === "win.text") return `You did it: ${lowerFirst(goalTemplate(spec).replace(/\.$/, ""))}.`;
+  if (path === "win.text") {
+    const boss = spec.bosses.find((b) => b.id === finalBoss(spec));
+    return boss ? `You defeated ${bossInSentence(boss.name)}. You won!` : `You did it: ${lowerFirst(goalTemplate(spec).replace(/\.$/, ""))}.`;
+  }
   if (path === "lose.text") return "You fell. Try again from the last checkpoint.";
   if ((m = path.match(/^text\.intro\[(\d+)\]$/))) return Number(m[1]) === 0 ? goalTemplate(spec) : Number(m[1]) === 1 ? firstStep(spec) : "";
   if ((m = path.match(/^quests\[(\d+)\]\.title$/))) return questTitleTemplate(spec, Number(m[1]));
@@ -80,9 +84,18 @@ export interface StaleResult {
  * line naming something `authored` had and `spec` no longer has, then enforce
  * the plain-text rules again. Mutates `spec`.
  */
-export function refreshText(spec: Spec, authored: Spec): StaleResult {
+export function refreshText(spec: Spec, authored: Spec, opts: { restructured?: boolean } = {}): StaleResult {
   const gone = goneNames(authored, spec);
   const rewrites: string[] = [];
+  // The main quest was rebuilt (the ladder's spine): the opening and the ending describe the old one, even
+  // where every name in them still exists. They are rebuilt from the final game.
+  if (opts.restructured) {
+    spec.text.goal = goalTemplate(spec);
+    spec.text.intro = [goalTemplate(spec), firstStep(spec)].filter(Boolean);
+    const win = fallback(spec, "win.text");
+    if (win) spec.win.text = clip(win, limits(spec).get("win.text") ?? 240);
+    rewrites.push("text.goal, text.intro, win.text: rebuilt for the simplified main quest");
+  }
   if (gone.length) {
     const max = limits(spec);
     const emptyIntro: number[] = [];
