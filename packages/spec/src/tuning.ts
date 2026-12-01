@@ -359,9 +359,9 @@ export const WANTED = {
   /** Max live pursuers on foot and in vehicles, indexed 0..5 by stars. */
   foot: [0, 2, 4, 6, 7, 8],
   cars: [0, 0, 1, 2, 3, 4],
-  /** Pursuers spawn this far away and never on screen. */
-  spawnMin: 28,
-  spawnMax: 44,
+  /** Pursuers spawn this far away (just past what the player sees on foot, OPEN_FAIR.view; further while driving) and never on screen. */
+  spawnMin: 30,
+  spawnMax: 46,
   /** After respawning, crimes do not count for this many seconds. */
   respawnGrace: 5,
   /** A law member or witness sees a crime or the player within this many tiles (with line of sight). */
