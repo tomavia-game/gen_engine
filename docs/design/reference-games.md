@@ -14,7 +14,7 @@ These notes explain where the lessons in `packages/design` come from. For each r
 2. Check whether an existing card already teaches it. Prefer adding the game to that card's `learnedFrom` and sharpening its `apply` over adding a near-duplicate.
 3. Write `apply` as instructions a model can follow with this engine: beats in order, archetypes with weights and tiers, boss patterns per phase, abilities, quests, rules. Wrap every vocabulary id in backticks; `ids` is derived from them and tests validate each one against the vocabulary and the card's view.
 4. Add or update the game's section here, then run `pnpm tsx packages/design/scripts/sync-reference-doc.ts` to refresh the card lists. `pnpm test` fails if this document and the cards disagree.
-5. Keep the library between seventy and ninety cards. If a new card is needed, merge two weaker ones.
+5. Keep the library between seventy and a hundred and five cards (ninety before the open-world cards). If a new card is needed, merge two weaker ones.
 
 ## Platformers and action stages
 
@@ -124,7 +124,7 @@ Cards: `npcs_change_with_progress`
 
 ### The Legend of Zelda: Breath of the Wild
 Landmarks seen from far away become self-set goals; the world is dense with small discoveries; enemy camps are territory you choose how to approach; and elements tie combat to the environment. It informs landmark, overworld density, guard and element cards.
-Cards: `elements_with_meaning`, `guard_posts`, `landmarks_pull_the_player`, `overworld_density`, `side_quests_feed_the_main`
+Cards: `elements_with_meaning`, `guard_posts`, `landmarks_pull_the_player`, `overworld_density`, `side_quests_feed_the_main`, `districts_with_identity`
 
 ### Tunic
 A world that rewards curiosity at every turn, with hints delivered as in-world artefacts rather than tutorials, and a dungeon structure built on shortcuts and keys. It informs our hint voice, secrets and dungeon cards.
@@ -287,6 +287,50 @@ Cards: `light_in_the_dark`
 ### Inside
 Puzzles woven into continuous movement, with tension rising as ideas are reused under threat. It reinforces the puzzle-under-pressure card.
 Cards: `puzzle_under_pressure`
+
+## Open worlds
+
+These lessons feed the open-world genres (city sandbox, survival sandbox, open adventure; docs/OPENWORLD.md). As everywhere, we take structure and mechanics only: never a city, map, mission, character or look.
+
+### Grand Theft Auto III
+A whole city opens one district at a time through a chain of jobs from givers on the map; the first job is a short drive from where you start. A wanted level escalates with every star and is always escapable, rival gangs change who shoots at you, and the finale asks for everything you learned. It is the model for our city sandbox's mission chain, heat and factions.
+Cards: `first_mission_next_door`, `story_mission_opens_a_place`, `heat_with_a_way_out`, `vehicles_match_distance`, `rival_gangs_as_a_choice`, `finale_uses_every_system`, `districts_with_identity`
+
+### Red Dead Redemption
+Story missions alternate loud set pieces with quiet rides and conversations, each one opening a new part of the map, and the horse makes distance part of the experience. It informs our pacing between chases and our mounts.
+Cards: `first_mission_next_door`, `story_mission_opens_a_place`, `rest_between_chases`, `vehicles_match_distance`, `districts_with_identity`
+
+### Sleeping Dogs
+Side activities (races, fights, favours) are short, repeatable and pay into things you want to buy, and the police chase gives way to a clear escape. It informs our activities and our wanted level.
+Cards: `heat_with_a_way_out`, `activities_pay_into_purchases`, `rival_gangs_as_a_choice`
+
+### Saints Row 2
+Activities are the city's playground between story missions, and gang turf makes the choice of ally visible on the map.
+Cards: `activities_pay_into_purchases`, `rival_gangs_as_a_choice`
+
+### Mafia
+A story told through missions that breathe: a drive across town between two gunfights lets the plot land. It reinforces the quiet-mission card.
+Cards: `rest_between_chases`
+
+### Crazy Taxi
+Timed fares across a dense city make knowing the streets the skill, and each run pays out at once. It informs timed delivery activities and vehicles that fit the distances.
+Cards: `vehicles_match_distance`, `activities_pay_into_purchases`
+
+### Minecraft
+Each tool tier mines the next material, the first night teaches shelter and light, and home is wherever you put your bed. It is the root of our survival ladder, home and night cards.
+Cards: `first_mission_next_door`, `tool_tier_is_the_key`, `home_is_the_anchor`, `night_pressure_light_answer`
+
+### Terraria
+Crafting stations and ore tiers form a ladder whose rungs are also keys to new areas and bosses; each boss is an exam of the gear you built.
+Cards: `story_mission_opens_a_place`, `tool_tier_is_the_key`, `finale_uses_every_system`
+
+### Valheim
+Biomes are sealed by the tier of your tools, the home base is the anchor of every expedition, and each boss needs what the previous biome gave you.
+Cards: `rest_between_chases`, `tool_tier_is_the_key`, `home_is_the_anchor`, `night_pressure_light_answer`, `finale_uses_every_system`
+
+### Don't Starve
+Night is a clock you must answer with light, and the base you build is what lets you survive the next day's expedition.
+Cards: `home_is_the_anchor`, `night_pressure_light_answer`
 
 ## Cross-cutting lessons
 
