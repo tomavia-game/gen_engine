@@ -11,7 +11,23 @@ import { checkOpenWorld } from "../check/open";
 import { checkWorld } from "../check";
 
 const fixtures = Object.entries(OPEN_FIXTURES) as [string, GameSpec][];
-const SEEDS = Array.from({ length: 10 }, (_, i) => i + 1);
+const SEEDS = Array.from({ length: 20 }, (_, i) => i + 1);
+
+/** FNV-1a of a world's JSON: any change to what the generator builds changes it. */
+function worldHash(json: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < json.length; i++) h = Math.imul(h ^ json.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16).padStart(8, "0");
+}
+
+/**
+ * Golden hashes: a deliberate change to the generator updates these (the failure
+ * prints the new value); an accidental one, or a platform difference, fails here.
+ */
+const GOLDEN: Record<string, Record<number, string>> = {
+  open_saltmarrow: { 1: "851ce69b", 7307: "cd65ead9" },
+  open_sundered_vale: { 1: "21c29829", 4242: "0e0a1dc9" },
+};
 
 describe.each(fixtures)("%s", (name, spec) => {
   const world = buildWorld(spec, 1);
@@ -54,7 +70,28 @@ describe.each(fixtures)("%s", (name, spec) => {
     expect(o.safe.some((s) => Math.abs(s.x - home.door!.x) < 1 && Math.abs(s.y - home.door!.y) < 1)).toBe(true);
   });
 
-  it("passes the world check on seeds 1 to 10", () => {
+  it("matches its golden world hashes", () => {
+    for (const [seed, want] of Object.entries(GOLDEN[name]!)) {
+      const got = worldHash(JSON.stringify(buildWorld(spec, Number(seed))));
+      expect(got, `${name} seed ${seed}: update GOLDEN if the change is deliberate`).toBe(want);
+    }
+  });
+
+  it("builds in under 300 ms in Node", () => {
+    // CPU time of this process (best of five warm builds), so a busy build machine
+    // running other suites does not make the figure lie.
+    buildWorld(spec, 3);
+    let best = Infinity;
+    for (let k = 0; k < 5; k++) {
+      const t0 = process.cpuUsage();
+      buildWorld(spec, 11 + k);
+      const t = process.cpuUsage(t0);
+      best = Math.min(best, (t.user + t.system) / 1000);
+    }
+    expect(best).toBeLessThan(300);
+  });
+
+  it("passes the world check on seeds 1 to 20", () => {
     for (const seed of SEEDS) {
       const w = buildWorld(spec, seed);
       const rep = checkWorld(spec, w);

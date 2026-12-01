@@ -65,15 +65,18 @@ export function urbanStreets(g: OpenGen, d: District): void {
   const st = styleOf(d).urban;
   if (!st) return;
   const rng = g.rng.fork("streets", d.id);
-  const av = roadOf(g, "avenue");
+  const village = d.style === "village";
+  // A village is a crossroads with a small built core; fields and woods around it.
+  const av = roadOf(g, village ? "street" : "avenue");
   const stw = roadOf(g, "street");
   const lane = roadOf(g, "lane");
-  const x0 = d.x0, y0 = d.y0, x1 = d.x1, y1 = d.y1;
   const cx = Math.round(d.cx), cy = Math.round(d.cy);
+  const core = village ? 22 + 4 * (d.region.district?.density ?? 3) : Infinity;
+  const x0 = Math.max(d.x0, cx - core), y0 = Math.max(d.y0, cy - core), x1 = Math.min(d.x1, cx + core), y1 = Math.min(d.y1, cy + core);
   const half = Math.floor(av.w / 2);
-  // The two avenues through the centre.
-  addClipped(g, d, cx, y0, cx, y1, av.kind, av.w);
-  addClipped(g, d, x0, cy, x1, cy, av.kind, av.w);
+  // The two avenues through the centre (a village's main roads run the whole district).
+  addClipped(g, d, cx, d.y0, cx, d.y1, av.kind, av.w);
+  addClipped(g, d, d.x0, cy, d.x1, cy, av.kind, av.w);
   const quads = [
     { x: x0, y: y0, w: cx - half - x0, h: cy - half - y0 },
     { x: cx + av.w - half, y: y0, w: x1 - (cx + av.w - half), h: cy - half - y0 },
@@ -182,7 +185,7 @@ export function connect(g: OpenGen, ax: number, ay: number, bx: number, by: numb
 }
 
 /** The nearest point on an existing road's centreline within a few tiles, or the point itself. */
-function onNetwork(g: OpenGen, p: { x: number; y: number }): { x: number; y: number } {
+export function onNetwork(g: OpenGen, p: { x: number; y: number }): { x: number; y: number } {
   let best = p, bd = 5;
   for (const s of g.segs) {
     if (Math.min(s.ax, s.bx) - 5 > p.x || Math.max(s.ax, s.bx) + 5 < p.x || Math.min(s.ay, s.by) - 5 > p.y || Math.max(s.ay, s.by) + 5 < p.y) continue;

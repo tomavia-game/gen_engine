@@ -3,7 +3,6 @@
  * per-chunk decor budget, chunk indexes for streaming, and the `OpenArea` block.
  */
 import { OPEN, Tile, slot, type Area, type DistrictInfo, type OpenArea, type Poi, type RoadGraph } from "@gen/spec";
-import { Heap } from "./astar";
 import { S, type OpenGen } from "./gen";
 
 /** Decor per chunk after thinning (docs/OPENWORLD.md: 60). */
@@ -17,54 +16,75 @@ export const DECOR_PER_CHUNK = 60;
 export function relaxElevation(g: OpenGen): void {
   const { N, elev } = g;
   const step = OPEN.maxStep;
-  const walk = (i: number) => g.tile[i] !== Tile.Solid && g.tile[i] !== Tile.Water;
-  const heap = new Heap();
-  for (let i = 0; i < N * N; i++) if (walk(i)) heap.push(i, elev[i]!);
-  const done = new Uint8Array(N * N);
-  while (heap.size) {
-    const i = heap.pop();
-    if (done[i]) continue;
-    done[i] = 1;
-    const e = elev[i]!;
-    const x = i % N;
-    for (const j of [x > 0 ? i - 1 : -1, x < N - 1 ? i + 1 : -1, i - N, i + N]) {
-      if (j < 0 || j >= N * N || done[j] || !walk(j)) continue;
-      if (elev[j]! > e + step) { elev[j] = e + step; heap.push(j, elev[j]!); }
-    }
+  const walk = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) walk[i] = g.tile[i] !== Tile.Solid && g.tile[i] !== Tile.Water ? 1 : 0;
+  // Forward and backward sweeps until nothing changes: the same fixed point as a
+  // Dijkstra from the lowest tiles, much cheaper on a grid.
+  for (let iter = 0; iter < 256; iter++) {
+    let changed = false;
+    for (let y = 0; y < N; y++)
+      for (let x = 0; x < N; x++) {
+        const i = y * N + x;
+        if (!walk[i]) continue;
+        let e = elev[i]!;
+        if (x > 0 && walk[i - 1] && elev[i - 1]! + step < e) e = elev[i - 1]! + step;
+        if (y > 0 && walk[i - N] && elev[i - N]! + step < e) e = elev[i - N]! + step;
+        e = Math.fround(e);
+        if (e < elev[i]!) { elev[i] = e; changed = true; }
+      }
+    for (let y = N - 1; y >= 0; y--)
+      for (let x = N - 1; x >= 0; x--) {
+        const i = y * N + x;
+        if (!walk[i]) continue;
+        let e = elev[i]!;
+        if (x < N - 1 && walk[i + 1] && elev[i + 1]! + step < e) e = elev[i + 1]! + step;
+        if (y < N - 1 && walk[i + N] && elev[i + N]! + step < e) e = elev[i + N]! + step;
+        e = Math.fround(e);
+        if (e < elev[i]!) { elev[i] = e; changed = true; }
+      }
+    if (!changed) break;
   }
 }
 
 export function materials(g: OpenGen): void {
   const { N, b } = g;
-  const cache = new Map<string, number>();
-  const m = (key: string) => { let v = cache.get(key); if (v === undefined) { v = b.material(key); cache.set(key, v); } return v; };
   const park = slot.terrain("meadow", "floor");
   const floor = b.floor!;
-  for (let i = 0; i < N * N; i++) {
-    const d = g.district(i);
+  // Material index per district and tile class, created on first use (so the order
+  // of `materials` follows the tiles, deterministically).
+  const lut = g.districts.map(() => new Int32Array(40).fill(-1));
+  const keyOf = (di: number, code: number): string => {
+    const d = g.districts[di]!;
     const biome = d.region.biome;
+    if (code === 32) return slot.terrain(biome, "roof");
+    if (code === 33) return slot.terrain(biome, "wall");
+    switch (code) {
+      case S.Path: return slot.terrain(biome, "path");
+      case S.Road: case S.Bridge: return slot.terrain(biome, g.hasVehicles ? "road" : "path");
+      case S.Sidewalk: case S.Plaza: return slot.terrain(biome, d.urban ? "sidewalk" : "path");
+      case S.Pier: return slot.terrain(biome, "platform");
+      case S.Yard: case S.Park: return d.urban ? park : slot.terrain(biome, "floor");
+      default: return slot.terrain(biome, "floor");
+    }
+  };
+  const mat = (di: number, code: number) => {
+    const t = lut[di]!;
+    let v = t[code]!;
+    if (v < 0) { v = b.material(keyOf(di, code)); t[code] = v; }
+    return v;
+  };
+  for (let i = 0; i < N * N; i++) {
+    const di = g.owner[i]!;
     const t = g.tile[i]!;
     const s = g.surf[i]!;
     b.tiles[i] = t;
     if (t === Tile.Solid || t === Tile.Low) {
-      b.mat[i] = m(slot.terrain(biome, s === S.Building ? "roof" : "wall"));
-      floor[i] = 0;
-      if (t === Tile.Low) floor[i] = m(slot.terrain(biome, "floor"));
+      b.mat[i] = mat(di, s === S.Building ? 32 : 33);
+      floor[i] = t === Tile.Low ? mat(di, S.Ground) : 0;
       continue;
     }
     b.mat[i] = 0;
-    let part: Parameters<typeof slot.terrain>[1] = "floor";
-    let key = "";
-    switch (s) {
-      case S.Path: part = "path"; break;
-      case S.Road: part = g.hasVehicles ? "road" : "path"; break;
-      case S.Bridge: part = g.hasVehicles ? "road" : "path"; break;
-      case S.Sidewalk: case S.Plaza: part = d.urban ? "sidewalk" : "path"; break;
-      case S.Pier: part = "platform"; break;
-      case S.Yard: case S.Park: key = d.urban ? park : ""; break;
-      default: part = "floor";
-    }
-    floor[i] = m(key || slot.terrain(biome, part));
+    floor[i] = mat(di, s);
   }
 }
 
