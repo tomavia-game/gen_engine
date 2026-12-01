@@ -9,7 +9,7 @@
  */
 import { Assets, Rectangle, Texture, type Renderer } from "pixi.js";
 import type { AnimName, Asset, ResolvedAssets } from "@gen/spec";
-import { assetUrl, chooseSlot, type SlotChoice } from "./slots";
+import { MAX_ALTS, assetUrl, chooseSlot, usesAlts, type SlotChoice } from "./slots";
 import { hex } from "./color";
 import { bakeRecolor } from "./recolor";
 import type { PlaceholderArt } from "./placeholders";
@@ -43,11 +43,17 @@ export interface Visual {
 
 export { chooseSlot, type SlotChoice };
 
+/** Kinds drawn as sprites at a known size, which can be resampled to what the screen needs. */
+const SHRINK_KINDS = new Set(["prop", "item", "character", "enemy", "boss", "weapon", "projectile", "effect", "portrait", "backdrop"]);
+const PX_PER_TILE = 112;
+
 export class AssetLibrary {
   private textures = new Map<string, Texture>();
   private pending = new Map<string, Promise<Texture | null>>();
   private failed = new Set<string>();
   private urlVisuals = new Map<string, string[]>();
+  private assetOfUrl = new Map<string, Asset>();
+  private shrunk = new Set<string>();
   private visuals = new Map<string, Visual>();
   private renderer: Renderer | null = null;
   private owned: Texture[] = [];
@@ -76,13 +82,43 @@ export class AssetLibrary {
     for (const key of keys) {
       const s = this.resolved.slots[key];
       if (!s) continue;
-      for (const id of [s.asset, ...(s.alts ?? [])]) {
+      for (const id of [s.asset, ...(usesAlts(key) ? (s.alts ?? []).slice(0, MAX_ALTS) : [])]) {
         const asset = this.resolved.assets[id];
         const url = this.urlFor({ id, asset, url: id === s.asset ? s.url : undefined, hue: 0, scale: 1 });
-        if (url) jobs.push(this.loadUrl(url));
+        if (url) {
+          if (asset) this.assetOfUrl.set(url, asset);
+          jobs.push(this.loadUrl(url));
+        }
       }
     }
     await Promise.all(jobs);
+  }
+
+  /**
+   * Sprites are painted far larger than the screen ever shows them (a
+   * 0.6-tile flower drawn from a 200-pixel cell). Resample each to about
+   * PX_PER_TILE pixels per world tile, which covers a 1080p screen at high
+   * DPI, so an area's art fits comfortably in GPU memory on phones too.
+   */
+  private downscale(url: string, t: Texture): Texture {
+    const a = this.assetOfUrl.get(url);
+    if (!a || !SHRINK_KINDS.has(a.kind) || typeof document === "undefined") return t;
+    const f = a.frames.idle?.[0] ?? Object.values(a.frames)[0]?.[0];
+    const fh = f?.h ?? a.h;
+    const k = Math.min(1, (Math.max(0.4, a.tiles) * PX_PER_TILE) / Math.max(1, fh));
+    if (k > 0.8) return t;
+    const res = t.source.resource as CanvasImageSource | undefined;
+    if (!res) return t;
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(t.source.pixelWidth * k));
+    c.height = Math.max(1, Math.round(t.source.pixelHeight * k));
+    const g = c.getContext("2d")!;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(res, 0, 0, c.width, c.height);
+    const small = Texture.from(c);
+    this.shrunk.add(url);
+    void Assets.unload(url).catch(() => undefined);
+    return small;
   }
 
   private loadUrl(url: string): Promise<Texture | null> {
@@ -92,7 +128,8 @@ export class AssetLibrary {
     let p = this.pending.get(url);
     if (!p) {
       p = Assets.load<Texture>(url)
-        .then((t) => {
+        .then((loaded) => {
+          const t = this.downscale(url, loaded);
           this.textures.set(url, t);
           return t;
         })
@@ -136,11 +173,13 @@ export class AssetLibrary {
       tint = 0xffffff;
     }
     const a = c.asset;
+    // The texture may have been resampled smaller than the file; frames are in file pixels.
+    const sk = a && a.w ? tex.width / a.w : 1;
     const frames: Partial<Record<AnimName, VisualFrame[]>> = {};
     if (a && Object.keys(a.frames).length) {
       for (const [name, list] of Object.entries(a.frames) as [AnimName, NonNullable<Asset["frames"][AnimName]>][]) {
         frames[name] = list.map((f) => ({
-          tex: new Texture({ source: tex.source, frame: new Rectangle(f.x, f.y, Math.min(f.w, tex.width - f.x), Math.min(f.h, tex.height - f.y)) }),
+          tex: new Texture({ source: tex.source, frame: new Rectangle(f.x * sk, f.y * sk, Math.min(f.w * sk, tex.width - f.x * sk), Math.min(f.h * sk, tex.height - f.y * sk)) }),
           ax: f.px / f.w,
           ay: f.py / f.h,
         }));
@@ -229,7 +268,7 @@ export class AssetLibrary {
     for (const key of keys) {
       const s = this.resolved.slots[key];
       if (!s) continue;
-      for (const id of [s.asset, ...(s.alts ?? [])]) {
+      for (const id of [s.asset, ...(usesAlts(key) ? (s.alts ?? []).slice(0, MAX_ALTS) : [])]) {
         const url = this.urlFor({ id, asset: this.resolved.assets[id], url: id === s.asset ? s.url : undefined, hue: 0, scale: 1 });
         if (url) out.add(url);
       }
@@ -258,7 +297,8 @@ export class AssetLibrary {
         this.visuals.delete(vk);
       }
       this.urlVisuals.delete(url);
-      void Assets.unload(url).catch(() => undefined);
+      if (this.shrunk.delete(url)) tex.destroy(true);
+      else void Assets.unload(url).catch(() => undefined);
     }
   }
 
@@ -271,7 +311,11 @@ export class AssetLibrary {
     for (const t of this.owned) t.destroy(true);
     this.owned = [];
     this.visuals.clear();
-    for (const url of this.textures.keys()) void Assets.unload(url).catch(() => undefined);
+    for (const [url, t] of this.textures) {
+      if (this.shrunk.has(url)) t.destroy(true);
+      else void Assets.unload(url).catch(() => undefined);
+    }
+    this.shrunk.clear();
     this.textures.clear();
     this.pending.clear();
   }

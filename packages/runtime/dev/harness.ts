@@ -66,6 +66,7 @@ async function main(): Promise<void> {
     Object.assign(world.areas[id]!, over);
   }
   const area = world.areas[world.startArea]!;
+  (window as unknown as { __world: unknown }).__world = world;
   const base: GameSpec = bundle ? bundle.spec : real ? FIXTURES[game]! : area.view === "side" ? FIXTURES.side_emberwake! : FIXTURES.top_lanternfox!;
   const spec: GameSpec = { ...base, look: { ...base.look, treatment: (q.get("treatment") ?? base.look.treatment) as GameSpec["look"]["treatment"] } };
   const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle ? bundle.assets : spikeAssets("/library/");
