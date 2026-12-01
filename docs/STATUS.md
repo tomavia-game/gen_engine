@@ -7,10 +7,11 @@ The state of gen_engine on `main` as of 2026-12-01, written for whoever continue
 - Polish the 2D game (side view and top-down) first, then add 3D. Open worlds are 3D by default with a 2D fallback.
 - One art family: painted storybook. Variety comes from palettes, hue rotation and render treatments, not from different styles.
 - Game text must be explicit and actionable. A player must be able to read the goal, the next step and where it is at any time ("start at home, go to X, collect Y", never mood in place of an instruction).
-- Mature themes (violence, guns, crime, police, drugs, gore, strong language) are written plainly once the creator confirms they are 18 or older; only creators confirm. Four limits always hold: no sexual content, nothing that sexualises minors, no targeting of real people, no real-world harm instructions. The providers' own safety systems still apply and nothing is built to get around them. (Being built on the `openworld` branch.)
+- Mature themes (violence, guns, crime, police, drugs, gore, strong language) are written plainly once the creator confirms they are 18 or older; only creators confirm. Four limits always hold: no sexual content, nothing that sexualises minors, no targeting of real people, no real-world harm instructions. The providers' own safety systems still apply and nothing is built to get around them.
 - Games are original: structure and mechanics of well-known genres, never the names, characters, maps, missions or look of an existing game.
 - AWS deploys run through GitHub Actions with repository secrets; nothing is deployed from a laptop or a build session.
-- Budgets: about $120 for the first art library (about $31 spent, `library/ledger.jsonl`); about $150 for the text and open-world round (model smoke runs and new art).
+- Open worlds emulate the structure of well-known sandbox games (a seamless world, missions from givers, a final goal) in two families: a city sandbox and a survival sandbox.
+- Budgets: about $120 for the art library (about $41 spent, `library/ledger.jsonl`); about $150 for the text and open-world round (model smoke runs and new art).
 
 ## What works end to end
 
@@ -22,7 +23,8 @@ The state of gen_engine on `main` as of 2026-12-01, written for whoever continue
 - **The simulation.** Every enabled vocabulary id is implemented, including all 20 enemy archetypes and 18 boss patterns, each with telegraphs enforced in code. Balance was re-measured against the real enemy and boss behaviours.
 - **World generation.** All nine layouts generate, with a geometry checker and stress script.
 - **The runtime.** PixiJS 2D renderer, a three.js diorama renderer for top-view games (chosen when `spec.meta.render` is `"3d"`), HUD and menus in six themes, keyboard, gamepad and touch input, synthesised sound and music.
-- **The art library.** 1,875 assets covering 30 biomes, 133 enemies, 32 bosses and 93 characters, served from the CDN.
+- **Open worlds** (see the next section).
+- **The art library.** 2,271 assets: the 1,875 of the first library (30 biomes, 133 enemies, 32 bosses, 93 characters) plus 396 for open worlds (vehicles and mounts as directional sets, modern characters, guns, tools, materials, block and street textures, three city biomes, set pieces for points of interest), served from the CDN.
 - **Tests and types.** `pnpm test`: 1,251 tests in 66 files pass (about 8 minutes). `pnpm typecheck` passes for every package.
 
 ## Weak, broken or unverified
