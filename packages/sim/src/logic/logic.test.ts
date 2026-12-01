@@ -83,6 +83,29 @@ describe("rules: triggers", () => {
     expect(run(g, 30).filter(toast("low")).length).toBe(0);
   });
 
+  it("waves spawn the generator's listed w<n>_ enemies, wave by wave", () => {
+    const spec = bareSpec("top", (s) => {
+      s.regions.find((r) => r.id === "marsh_road")!.waves = { count: 2, seconds: 30 };
+      s.regions.find((r) => r.id === "marsh_road")!.enemies = [{ enemy: "mill_rat", weight: 1 }];
+    });
+    const w = asciiWorld({ view: "top", id: "marsh_road", map: OPEN_TOP, legend: {} });
+    const area = w.areas.marsh_road!;
+    area.spawns.push(
+      { uid: "w1_e1", kind: "enemy", ref: "marsh_slime", x: 4.5, y: 3.5, dormant: true },
+      { uid: "w1_e2", kind: "enemy", ref: "marsh_slime", x: 24.5, y: 3.5, dormant: true },
+      { uid: "w2_e3", kind: "enemy", ref: "ink_moth", x: 24.5, y: 8.5, dormant: true },
+    );
+    const g = game(spec, w);
+    g.d.pl.godMode = true;
+    run(g, 120);
+    const live = () => (g.state.entities as Entity[]).filter((e) => e.kind === "enemy" && e.alive);
+    expect(live().map((e) => e.ref).sort()).toEqual(["marsh_slime", "marsh_slime"]);
+    expect(live().some((e) => Math.abs(e.x - 24.5) < 3 && Math.abs(e.y - 3.5) < 3)).toBe(true);
+    for (const e of live()) kill(g, e, g.player.id);
+    run(g, 240);
+    expect(live().map((e) => e.ref)).toEqual(["ink_moth"]);
+  });
+
   it("enter_region, enter_landmark, boss_phase, boss_defeated and wave_cleared fire", () => {
     const spec = bareSpec("top", (s) => {
       s.rules = [
