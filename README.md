@@ -19,6 +19,8 @@ prompt
   ├─ 4 fill          in parallel: narrative and rules (Sonnet), encounters (Sonnet),
   │                  tables (Haiku), asset matching (Haiku), optional custom sprites
   ├─ compile         code: flat authoring sections -> canonical GameSpec
+  ├─ text pass       plain-language checks; a small model reads the first two minutes and must
+  │                  name the goal, the first step and the place; failing lines are rewritten
   ├─ 5 verify        code: static checks, progression solver, bot playtests,
   │                  state injection, auto-balance
   ├─ repair          code first; then at most two Sonnet rounds; then degrade
@@ -28,8 +30,10 @@ prompt
 GameBundle { spec, assets, balance }
                                 │
 browser: worldgen(spec, seed) -> BuiltWorld -> sim (60 Hz, deterministic)
-         -> 2D renderer (PixiJS) + HUD (React) + input + synthesised audio
+         -> 2D renderer (PixiJS) or 3D diorama (three.js) + HUD (React) + input + synthesised audio
 ```
+
+The player is always told what to do: the simulation writes each objective's instruction, a next-step guide and a target from the real world, and the HUD shows them with a waypoint, a goal briefing and a "What now?" panel. Model-written text follows the writing skills in [`skills/`](skills/).
 
 Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PIPELINE.md](docs/PIPELINE.md).
 
@@ -94,7 +98,8 @@ packages/server    HTTP API handler, job runner, storage adapters (local, AWS), 
 apps/web           Next.js app (Vercel): create, progress, play, publish, gallery
 infra/             CloudFormation stack, deploy script, deploy request file, stack outputs
 library/           the generated art (WebP) plus manifest.json and the spend ledger
-scripts/           deploy-vercel.sh
+skills/            agent skills (SKILL.md): the writing rules for game text, loaded by pipeline stages and by coding agents
+scripts/           deploy-vercel.sh, heavy.sh (machine-wide gate for tests when several agents work at once)
 docs/              architecture, spec guide, pipeline, assets, operations, status
 ```
 
@@ -102,7 +107,7 @@ Each package has its own README with entry points, commands and gotchas.
 
 ## Deployment
 
-- **AWS** (region `us-east-2`): one CloudFormation stack, `infra/stack.yaml`, deployed by GitHub Actions. Pushing a change to `infra/deploy-request` on `v1` deploys the current `v1` commit; pushes to `main` deploy automatically. The deployed, non-secret endpoints are in [`infra/outputs.json`](infra/outputs.json).
+- **AWS** (region `us-east-2`): one CloudFormation stack, `infra/stack.yaml`, deployed by GitHub Actions. Pushes to `main` that touch `packages/`, `infra/` or `library/` deploy automatically; pushing a change to `infra/deploy-request` redeploys the current commit. The deployed, non-secret endpoints are in [`infra/outputs.json`](infra/outputs.json).
 - **Vercel**: project `gen-engine`, root directory `apps/web`, deployed with `scripts/deploy-vercel.sh` from a clean export of the current commit. At build time the app reads `infra/outputs.json` and rewrites `/api/*` to the API Lambda.
 
 How to deploy, check health, read logs and roll back: [docs/OPERATIONS.md](docs/OPERATIONS.md).

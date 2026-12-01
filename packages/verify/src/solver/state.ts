@@ -17,6 +17,15 @@ export class S {
   used = new Set<string>();
   fired = new Set<string>();
   revealed = new Set<string>();
+  /* Open world (V1). Always empty in other games. */
+  /** Unknown recipes the player has learned (unlock_recipe, blueprints). */
+  recipes = new Set<string>();
+  /** Vehicles the player owns (start vehicle, give_vehicle); vehicle items held count too. */
+  vehicles = new Set<string>();
+  /** Vehicles spawned by stage begin actions (steal and chase targets). */
+  spawnedVehicles = new Set<string>();
+  /** Reputation points per tracked faction (only factions some gate, condition or trigger reads). */
+  rep = new Map<string, number>();
   /** 0 playing, 1 won by the win condition, 2 won by a win action before the condition held. */
   won: 0 | 1 | 2 = 0;
   lost = false;
@@ -35,6 +44,10 @@ export class S {
     s.used = new Set(this.used);
     s.fired = new Set(this.fired);
     s.revealed = new Set(this.revealed);
+    s.recipes = new Set(this.recipes);
+    s.vehicles = new Set(this.vehicles);
+    s.spawnedVehicles = new Set(this.spawnedVehicles);
+    s.rep = new Map(this.rep);
     s.won = this.won;
     s.lost = this.lost;
     return s;
@@ -49,6 +62,7 @@ export class S {
       setKey(this.regions), mapKey(this.items, false), setKey(this.abilities), setKey(this.flags), mapKey(this.vars, false),
       mapKey(this.quests, true), setKey(this.bosses), setKey(this.spawned), setKey(this.opened), setKey(this.used),
       setKey(this.fired), setKey(this.revealed), this.won, this.lost ? 1 : 0,
+      setKey(this.recipes), setKey(this.vehicles), setKey(this.spawnedVehicles), mapKey(this.rep, true),
     ].join("|");
   }
 }

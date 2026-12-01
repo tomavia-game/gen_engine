@@ -9,9 +9,11 @@
  * Also serves a tiny fake CDN under /api/mock-cdn/ for bundles and title cards.
  *
  * Prompt hooks for testing: "[refuse]" makes intake refuse, "[fail]" makes the
- * playtest fail, "[repair]" adds a repair round.
+ * playtest fail, "[repair]" adds a repair round. Obvious words for mature themes
+ * (guns, police, crime, drugs, gore, swearing) are reported as `job.mature`, and
+ * starting with `mature: true` makes a game marked mature.
  */
-import type { GameBundle, GameRecord, Job, OnboardingQuestion, Reveal, Shot, StageId, StageStatus } from "@gen/spec";
+import type { GameBundle, GameRecord, Job, MatureInfo, MatureTheme, OnboardingQuestion, Reveal, Shot, StageId, StageStatus } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { titleCardSvg } from "./mockArt";
@@ -35,6 +37,7 @@ interface MockJob {
   failAtVerify: boolean;
   repair: boolean;
   gameId?: string;
+  mature?: MatureInfo;
 }
 
 interface MockGame {
@@ -91,10 +94,11 @@ const rid = (n = 10) =>
 
 /* -------------------------------------------------------------- seed data */
 
-const SEED_GAMES: { id: string; fixture: FixtureKey; art: string; title: string; tagline: string; synopsis?: string; hoursAgo: number }[] = [
+const SEED_GAMES: { id: string; fixture: FixtureKey; art: string; title: string; tagline: string; synopsis?: string; hoursAgo: number; themes?: MatureTheme[] }[] = [
   { id: "emberwake", fixture: "side_emberwake", art: "ember", title: "", tagline: "", hoursAgo: 1 },
   { id: "last-lantern-route", fixture: "top_lanternfox", art: "lantern", title: "", tagline: "", hoursAgo: 3 },
   { id: "moth-and-marrow", fixture: "side_emberwake", art: "moth", title: "Moth & Marrow", tagline: "A paper moth crosses a forest that only exists at dusk.", hoursAgo: 7 },
+  { id: "harbor-heat", fixture: "top_lanternfox", art: "tide", title: "Harbor Heat", tagline: "Run the night shift for the dock gang and stay ahead of the patrol cars.", hoursAgo: 12, themes: ["violence", "guns", "crime", "police"] },
   { id: "tidewalker", fixture: "top_lanternfox", art: "tide", title: "Tidewalker", tagline: "Keep the lighthouse lit while the sea climbs the stairs.", hoursAgo: 20 },
   { id: "clockwork-orchard", fixture: "top_lanternfox", art: "orchard", title: "The Clockwork Orchard", tagline: "Wind the trees before the harvest stops forever.", hoursAgo: 30 },
   { id: "saltglass-keep", fixture: "side_emberwake", art: "saltglass", title: "Saltglass Keep", tagline: "Climb a tower of frozen sea to ask the moon a question.", hoursAgo: 52 },
@@ -112,14 +116,15 @@ function seed(): MockDb {
       editToken: rid(24),
       title,
       tagline,
-      record: makeRecord(s.id, spec, s.fixture, s.art, title, tagline, true, now - s.hoursAgo * 3_600_000),
+      record: makeRecord(s.id, spec, s.fixture, s.art, title, tagline, true, now - s.hoursAgo * 3_600_000, s.themes ? { themes: s.themes, confirmed: true } : undefined),
     });
   }
   return { jobs: new Map(), games };
 }
 
-function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string, title: string, tagline: string, published: boolean, createdAt: number): GameRecord {
+function makeRecord(id: string, spec: GameSpec, fixture: FixtureKey, art: string, title: string, tagline: string, published: boolean, createdAt: number, mature?: MatureInfo): GameRecord {
   return {
+    ...(mature?.confirmed ? { mature: true, themes: mature.themes } : {}),
     id,
     title,
     tagline,
@@ -158,12 +163,24 @@ function intake(prompt: string): MockJob {
     failAtVerify: /\[fail\]/i.test(prompt),
     repair: /\[repair\]/i.test(prompt),
   };
-  if (/\[refuse\]|\bgore\b/i.test(prompt)) {
+  const themes = MOCK_THEMES.filter(([, re]) => re.test(prompt)).map(([t]) => t);
+  if (themes.length) job.mature = { themes, confirmed: false };
+  if (/\[refuse\]/i.test(prompt)) {
     job.refused =
       "We can't make this one. Games here stay clear of graphic real-world harm, but the heart of your idea might work with a different angle.";
   }
   return job;
 }
+
+const MOCK_THEMES: [MatureTheme, RegExp][] = [
+  ["violence", /\b(murder|shoot-?out)/i],
+  ["guns", /\b(guns?|pistols?|shotguns?|rifles?)\b/i],
+  ["crime", /\b(crime|gangs?|heists?|robbery)\b/i],
+  ["police", /\b(police|cops?)\b/i],
+  ["drugs", /\bdrugs?\b/i],
+  ["gore", /\bgor(e|y)\b/i],
+  ["language", /\bswearing\b/i],
+];
 
 function hash(s: string): number {
   let h = 2166136261;
@@ -274,7 +291,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     return { ...base, status: "failed", error: m.refused, stages: [stage("intake", "failed", 900, "Declined"), ...pendingRest], pct: 0, reveal: {} };
   }
   if (!m.startedAt) {
-    return { ...base, status: "questions", questions: m.questions, stages: [intakeDone, ...pendingRest], pct: WEIGHTS.intake, reveal: {} };
+    return { ...base, status: "questions", questions: m.questions, ...(m.mature ? { mature: m.mature } : {}), stages: [intakeDone, ...pendingRest], pct: WEIGHTS.intake, reveal: {} };
   }
 
   const t = ((now - m.startedAt) / 1000) * SPEED;
@@ -348,7 +365,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
         editToken: m.editToken,
         title: reveal.title ?? spec.meta.title,
         tagline: reveal.tagline ?? spec.meta.tagline,
-        record: makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, false, now),
+        record: makeRecord(m.gameId, spec, m.fixture, m.art, reveal.title ?? spec.meta.title, reveal.tagline ?? spec.meta.tagline, false, now, m.mature),
       });
     }
     pct = 100;
@@ -359,6 +376,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     ...base,
     status,
     answers: m.answers,
+    ...(m.mature ? { mature: m.mature } : {}),
     stages,
     pct: Math.min(status === "done" ? 100 : 99, pct),
     reveal,
@@ -424,9 +442,11 @@ export async function handleMockApi(req: Request): Promise<Response> {
     if (parts[2] === "start" && method === "POST") {
       if (m.refused) return json({ error: m.refused }, 409);
       if (!m.startedAt) {
-        const { answers } = await body<{ answers: Record<string, string> }>(req);
+        const { answers, mature } = await body<{ answers: Record<string, string>; mature: boolean }>(req);
         m.answers = { ...Object.fromEntries(m.questions.map((q) => [q.id, q.default])), ...(answers ?? {}) };
         m.startedAt = now;
+        // As the server: the confirmation counts only when themes were found.
+        if (m.mature && mature === true) m.mature = { ...m.mature, confirmed: true, confirmedAt: now };
       }
       return json({ job: computeJob(m, now, games) });
     }

@@ -2,7 +2,10 @@
  * Run the whole pipeline for one prompt with a local host.
  *
  *   NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline gen "a game about being a lighthouse keeper's cat"
- *     [--no-images] [--out DIR] [--seed N] [--answer question=option ...] [--deadline MS]
+ *     [--no-images] [--out DIR] [--seed N] [--answer question=option ...] [--deadline MS] [--mature] [--open] [--static]
+ *
+ * --mature stands for the creator ticking the 18+ box: it takes effect only when
+ * intake found mature themes, as on the server.
  *
  * Writes intake.json, bundle.json, report.json, debug.json (timings, cost per
  * call, authoring sections) and generated images to the output folder
@@ -21,10 +24,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../..");
 
 function parseArgs(argv: string[]) {
-  const out = { prompt: "", noImages: false, outDir: "", seed: 0, answers: {} as Record<string, string>, deadline: 0, staticOnly: false, open: false };
+  const out = { prompt: "", noImages: false, outDir: "", seed: 0, answers: {} as Record<string, string>, deadline: 0, mature: false, staticOnly: false, open: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a === "--no-images") out.noImages = true;
+    else if (a === "--mature") out.mature = true;
     // Stop after the text pass with static checks only (games the engine cannot play yet).
     else if (a === "--static") out.staticOnly = true;
     // Generate open worlds before the engine enables them (PIPELINE_OPEN_WORLD=1).
@@ -43,7 +47,7 @@ function parseArgs(argv: string[]) {
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (!args.prompt) {
-    console.error('usage: gen.ts "<prompt>" [--no-images] [--out DIR] [--seed N] [--answer q=opt] [--open] [--static]');
+    console.error('usage: gen.ts "<prompt>" [--no-images] [--out DIR] [--seed N] [--answer q=opt] [--mature] [--open] [--static]');
     process.exit(2);
   }
   const outDir = path.resolve(args.outDir || path.join(repo, "packages/pipeline/out", slug(args.prompt).slice(0, 40)));
@@ -86,10 +90,11 @@ async function main() {
     return;
   }
   console.log(`${stamp()} intake: ${intake.summary}`);
+  if (intake.mature?.length) console.log(`  mature themes: ${intake.mature.join(", ")}${args.mature ? " (confirmed 18+)" : " (not confirmed: toned down)"}`);
   for (const q of intake.questions) console.log(`  ? ${q.text} [${q.options.map((o) => (o.id === q.default ? `*${o.label}*` : o.label)).join(" | ")}]`);
 
   const { output, debug } = await runPipelineDetailed(
-    { jobId: `job_${Date.now()}`, gameId: slug(args.prompt).slice(0, 24), prompt: args.prompt, answers: args.answers, intake: intake.state, seed: args.seed || Math.floor(Math.random() * 1e6) },
+    { jobId: `job_${Date.now()}`, gameId: slug(args.prompt).slice(0, 24), prompt: args.prompt, answers: args.answers, intake: intake.state, seed: args.seed || Math.floor(Math.random() * 1e6), ...(args.mature && intake.mature?.length ? { mature: true } : {}) },
     host,
     { log: (l) => console.log(`${stamp()} ${l}`), ...(args.staticOnly ? { stopAfter: "static" as const } : {}) },
   );
@@ -102,6 +107,7 @@ async function main() {
   const warns = output.report.issues.filter((i) => i.severity === "warn");
   const summary = [
     `${s.meta.title} — ${s.meta.tagline}`,
+    ...(s.meta.mature ? [`mature: ${(s.meta.themes ?? []).join(", ")}${s.look.gore ? " (gore)" : ""}`] : []),
     `${s.meta.view} | ${s.regions.length} regions | ${s.enemies.length} enemies | ${s.bosses.length} bosses | ${s.npcs.length} npcs | ${s.quests.length} quests | ${s.dialogues.reduce((n, d) => n + d.nodes.length, 0)} dialogue nodes | ${s.rules.length} rules`,
     ...(s.open
       ? [

@@ -20,6 +20,8 @@ export function questStarted(spec: GameSpec): Set<string> {
   const started = new Set<string>();
   for (const q of spec.quests) { if (q.auto) started.add(q.id); if (q.next) started.add(q.next); }
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "start_quest") started.add(a.ref); }));
+  // Open worlds: a mission is offered by its giver (whether it ever is, is the open-world pass's finding).
+  if (spec.open) for (const q of spec.quests) if (q.mission) started.add(q.id);
   return started;
 }
 
@@ -178,6 +180,8 @@ function checkMainChain(ctx: Ctx): void {
     ctx.add("quest.main_chain", "quests", `The win condition is a quest, but no quest is marked main.`, `Mark the quests on the path to the win as main.`);
     return;
   }
+  // Open-world missions chain by their requirements, not by next (checked in open/missions.ts).
+  if (spec.open && mains.every((q) => q.mission)) return;
   const targets = new Set(mains.map((q) => q.next).filter(Boolean));
   const heads = mains.filter((q) => !targets.has(q.id));
   if (heads.length !== 1) {

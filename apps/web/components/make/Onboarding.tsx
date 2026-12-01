@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Job } from "@gen/spec";
+import { CONFIRM_LABEL, asksForAge, creatorNotice } from "../../lib/mature";
 import styles from "./onboarding.module.css";
 
 export function defaultAnswers(job: Pick<Job, "questions">): Record<string, string> {
@@ -18,17 +19,20 @@ export function Onboarding({
   job: Job;
   busy: "generate" | "surprise" | null;
   error?: string;
-  onStart(answers: Record<string, string>, mode: "generate" | "surprise"): void;
+  onStart(answers: Record<string, string>, mode: "generate" | "surprise", mature: boolean): void;
 }) {
   const [answers, setAnswers] = useState<Record<string, string>>(() => defaultAnswers(job));
+  // The 18+ confirmation starts unticked every time; only the creator sees it.
+  const [adult, setAdult] = useState(false);
   const questions = job.questions ?? [];
+  const asks = asksForAge(job);
 
   return (
     <form
       className={`parchment ruled ${styles.sheet}`}
       onSubmit={(e) => {
         e.preventDefault();
-        onStart(answers, "generate");
+        onStart(answers, "generate", asks && adult);
       }}
       aria-busy={busy !== null}
     >
@@ -74,6 +78,16 @@ export function Onboarding({
         ))}
       </div>
 
+      {asks ? (
+        <div className={styles.mature} data-testid="mature-notice">
+          <p className={styles.matureText}>{creatorNotice(job)}</p>
+          <label className={styles.matureCheck}>
+            <input type="checkbox" name="mature" checked={adult} disabled={busy !== null} onChange={(e) => setAdult(e.target.checked)} />
+            <span>{CONFIRM_LABEL}</span>
+          </label>
+        </div>
+      ) : null}
+
       {error ? (
         <p role="alert" className={styles.error}>
           {error}
@@ -85,7 +99,7 @@ export function Onboarding({
           {busy === "generate" ? <span className="spinner" aria-hidden="true" /> : null}
           Generate <span className="arrow" aria-hidden="true">→</span>
         </button>
-        <button type="button" className="btn btn-sepia btn-lg" disabled={busy !== null} onClick={() => onStart(defaultAnswers(job), "surprise")}>
+        <button type="button" className="btn btn-sepia btn-lg" disabled={busy !== null} onClick={() => onStart(defaultAnswers(job), "surprise", asks && adult)}>
           {busy === "surprise" ? <span className="spinner" aria-hidden="true" /> : null}
           Surprise me
         </button>

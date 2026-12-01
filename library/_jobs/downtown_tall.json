@@ -1,0 +1,252 @@
+{
+ "job": "downtown_tall",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_downtown_glass_tower",
+   "kind": "prop",
+   "name": "Glass Tower",
+   "tags": [
+    "glass",
+    "tower",
+    "downtown",
+    "tall",
+    "city",
+    "urban",
+    "modern",
+    "teal",
+    "bustling",
+    "scenery",
+    "slim",
+    "office"
+   ],
+   "desc": "A slim modern glass office tower with teal windows, a tall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_glass_tower.webp",
+   "w": 167,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 448,
+      "px": 84,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 175,
+   "hueShare": 0.406,
+   "colors": [
+    "#568a87",
+    "#d8c4ab",
+    "#77a698",
+    "#a8cab7",
+    "#385757"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_tall#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_street_tree",
+   "kind": "prop",
+   "name": "Street Tree",
+   "tags": [
+    "street",
+    "tree",
+    "downtown",
+    "tall",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "scenery",
+    "young",
+    "iron"
+   ],
+   "desc": "A young city tree in an iron grate, a tall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_street_tree.webp",
+   "w": 206,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 206,
+      "h": 448,
+      "px": 103,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.576,
+   "colors": [
+    "#566928",
+    "#788529",
+    "#694528",
+    "#473716",
+    "#a9a635"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_tall#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_traffic_light",
+   "kind": "prop",
+   "name": "Traffic Light",
+   "tags": [
+    "traffic",
+    "light",
+    "downtown",
+    "tall",
+    "city",
+    "urban",
+    "modern",
+    "red",
+    "green",
+    "amber",
+    "bustling",
+    "scenery",
+    "pole"
+   ],
+   "desc": "A traffic light on a tall pole with red, amber and green lamps, a tall prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_traffic_light.webp",
+   "w": 84,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 84,
+      "h": 448,
+      "px": 42,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.69,
+   "colors": [
+    "#776658",
+    "#3a3835",
+    "#281c14",
+    "#b79877",
+    "#f59628"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_tall#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_banner_flags",
+   "kind": "prop",
+   "name": "Banner Flags",
+   "tags": [
+    "banner",
+    "flags",
+    "downtown",
+    "hanging",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "ceiling",
+    "pair",
+    "blank",
+    "fabric"
+   ],
+   "desc": "A pair of hanging blank fabric street banners on a pole arm, a hanging prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_banner_flags.webp",
+   "w": 185,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 448,
+      "px": 93,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.638,
+   "colors": [
+    "#67878a",
+    "#c86a54",
+    "#776658",
+    "#392415",
+    "#486c75"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_tall#0",
+    "batch": "biome:downtown"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:49:58.955Z"
+}

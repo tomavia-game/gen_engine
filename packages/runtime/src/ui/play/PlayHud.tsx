@@ -8,6 +8,7 @@ import { AbilitySlots, BossBar, InteractPrompt, QuestTracker, WaveAndTimer } fro
 import { Banners, Bark, HintView, Toasts } from "./NoticeViews";
 import { Waypoint } from "./Waypoint";
 import { HelpGlyph } from "../HelpGlyph";
+import { OpenHud } from "../open";
 
 export function PauseButton({ onClick }: { onClick(): void }): ReactElement {
   return (
@@ -38,6 +39,7 @@ export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }
   return (
     <>
       {!quiet && !transition ? <Waypoint /> : null}
+      {state.open ? <OpenHud quiet={!!quiet || transition} /> : null}
       <div className="gx-tl">
         <Health />
         <XpBar />

@@ -1,0 +1,135 @@
+{
+ "job": "suburbs_structures_b",
+ "group": "biome:suburbs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_suburbs_basketball_hoop",
+   "kind": "prop",
+   "name": "Basketball Hoop",
+   "tags": [
+    "basketball",
+    "hoop",
+    "suburbs",
+    "structure",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "building",
+    "landmark",
+    "large",
+    "pole",
+    "driveway"
+   ],
+   "desc": "A basketball hoop on a pole over a driveway, a structure prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_basketball_hoop.webp",
+   "w": 501,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 501,
+      "h": 640,
+      "px": 251,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.575,
+   "colors": [
+    "#d8b597",
+    "#e6d7c7",
+    "#b99b89",
+    "#888728",
+    "#583717"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_structures_b#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_trampoline",
+   "kind": "prop",
+   "name": "Trampoline",
+   "tags": [
+    "trampoline",
+    "suburbs",
+    "structure",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "building",
+    "landmark",
+    "large",
+    "round",
+    "garden",
+    "safety"
+   ],
+   "desc": "A round garden trampoline with a safety net, a structure prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_trampoline.webp",
+   "w": 587,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 587,
+      "h": 640,
+      "px": 294,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 221,
+   "hueShare": 0.233,
+   "colors": [
+    "#a69a95",
+    "#655a59",
+    "#c4bbb5",
+    "#394a77",
+    "#857a7a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_structures_b#0",
+    "batch": "biome:suburbs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:51:57.055Z"
+}

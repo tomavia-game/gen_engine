@@ -1,0 +1,68 @@
+{
+ "job": "suburbs_platform",
+ "group": "biome:suburbs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_suburbs",
+   "kind": "texture",
+   "name": "Suburbs Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "white",
+    "wooden",
+    "picket",
+    "fence",
+    "rail",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for suburbs: a white wooden picket fence top rail with a thick edge.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/plat_suburbs.webp",
+   "w": 1024,
+   "h": 168,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 168,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.368,
+   "colors": [
+    "#e9dac6",
+    "#542908",
+    "#fcf8e6",
+    "#a58979",
+    "#6b4429"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_platform#0",
+    "batch": "biome:suburbs"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:52:16.219Z"
+}

@@ -95,6 +95,7 @@ export class FakeModels implements Models {
         return { goal: `Win: ${t.goalNames.join(", ")}`, firstStep: t.firstStep, where: t.firstPlace || t.startRegion, confusing: "" };
       })(),
       text_repair: { lines: [] },
+      content_review: { violations: [] },
       // Open worlds (docs/OPENWORLD.md).
       ...(d.open
         ? {

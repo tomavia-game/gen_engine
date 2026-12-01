@@ -4,6 +4,7 @@
 import type { GameSpec } from "@gen/spec";
 import type { Ctx } from "./context";
 import { forEachActionList } from "./view";
+import { openEnemies } from "./open/presence";
 
 /** Beats that give a layout its purpose: a region needs at least one. */
 const LAYOUT_CORE: Record<string, readonly string[]> = {
@@ -174,5 +175,6 @@ export function usedEnemies(spec: GameSpec): Set<string> {
   for (const b of spec.bosses) for (const p of b.phases) for (const a of p.attacks) if (a.minion) used.add(a.minion);
   forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "spawn_enemy") used.add(a.ref); }));
   for (const b of spec.behaviors) for (const s of b.states) for (const st of [...s.enter, ...s.tick]) if (st.do === "spawn_minion" && st.ref) used.add(st.ref);
+  for (const e of openEnemies(spec)) used.add(e);
   return used;
 }

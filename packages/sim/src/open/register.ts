@@ -11,4 +11,5 @@
  *
  * Imported by game.ts (so every Game has them) and by coverage.test.ts.
  */
+import "./core/register";
 export {};

@@ -123,6 +123,17 @@ export class LightLayer {
     this.ambient = scale(base, this.preset.level);
   }
 
+  /**
+   * Set the preset directly (the open world drives it from the clock every frame,
+   * render2d/open/daynight.ts) rather than through a LIGHTING id.
+   */
+  setPreset(preset: LightPreset): void {
+    if (this.silhouette) return;
+    this.preset = preset;
+    const pal = preset.level < 0.7 ? mix(hex(this.palette.ambient), 0xffffff, 0.5) : hex(this.palette.ambient);
+    this.ambient = scale(mul(pal, mix(0xffffff, preset.cast, preset.castAmt)), preset.level);
+  }
+
   /** True when the ambient layer has a visible effect this frame. */
   get active(): boolean {
     return this.preset.level < 0.99 || this.ambient !== 0xffffff;

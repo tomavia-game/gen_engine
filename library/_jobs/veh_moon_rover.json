@@ -1,0 +1,119 @@
+{
+ "job": "veh_moon_rover",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_moon_rover",
+   "kind": "vehicle",
+   "name": "Moon Rover",
+   "tags": [
+    "moon",
+    "rover",
+    "vehicle",
+    "car",
+    "scifi",
+    "space",
+    "orange",
+    "white",
+    "six",
+    "wheeled",
+    "buggy",
+    "directional"
+   ],
+   "desc": "Vehicle: six-wheeled moon rover buggy with a white and orange frame, an open seat and a dish antenna. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_moon_rover.webp",
+   "w": 1911,
+   "h": 365,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 365,
+      "px": 119,
+      "py": 365
+     },
+     {
+      "x": 239,
+      "y": 7,
+      "w": 333,
+      "h": 358,
+      "px": 167,
+      "py": 358
+     },
+     {
+      "x": 574,
+      "y": 40,
+      "w": 367,
+      "h": 325,
+      "px": 184,
+      "py": 325
+     },
+     {
+      "x": 943,
+      "y": 40,
+      "w": 338,
+      "h": 325,
+      "px": 169,
+      "py": 325
+     },
+     {
+      "x": 1283,
+      "y": 78,
+      "w": 242,
+      "h": 287,
+      "px": 121,
+      "py": 287
+     }
+    ],
+    "top": [
+     {
+      "x": 1527,
+      "y": 105,
+      "w": 384,
+      "h": 260,
+      "px": 192,
+      "py": 130
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 365,
+      "px": 119,
+      "py": 365
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.514,
+   "colors": [
+    "#554949",
+    "#f4dbc5",
+    "#352b29",
+    "#c8a996",
+    "#766869"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_moon_rover#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:33:08.456Z"
+}

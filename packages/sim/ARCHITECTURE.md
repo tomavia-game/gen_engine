@@ -38,7 +38,7 @@ import { asciiWorld, run } from "@gen/sim/testing";
 
 ## Per-tick order (`Game.step`)
 
-1. `tick++`, then `handleModes` (`src/modes.ts`): title, intro, dialogue,
+1. `tick++`, the open-world `modes` hook (open worlds only), then `handleModes` (`src/modes.ts`): title, intro, dialogue,
    level-up, shop, transition (area loads happen here, never mid-world-tick),
    dead/respawn, won/lost. UI commands are consumed here.
 2. If mode is `playing`, `worldTick`:
@@ -76,6 +76,7 @@ Events are pushed with `g.emit` and returned by `drainEvents()`.
 | World | `objects/index.ts` (every OBJECT_TYPES id), `logic/gates.ts`, `logic/items.ts` |
 | Logic | `logic/index.ts` (rules: triggers, conditions, actions; logicTick), `logic/quests.ts`, `logic/dialogue.ts`, `logic/shop.ts`, `logic/progression.ts`, `logic/waves.ts`, `logic/behaviors.ts`, `modes.ts`, `inject.ts` |
 | Wayfinding | `guide/index.ts` (refresh, quest instructions, the guide, no-progress hint), `guide/plan.ts` (the planner), `guide/places.ts` (liveness, routes, exits, door flood), `guide/knowledge.ts` (static index), `guide/names.ts`, `guide/words.ts`, `guide/hints.ts` |
+| Open world | `open/systems.ts` (seam), `open/impls.ts`, `open/register.ts`, `open/core/*` (S1: streaming, districts, clock, ambient, map, respawn, saves); other systems in `open/<system>/` |
 | Testing | `testing.ts` (`@gen/sim/testing`): `asciiWorld`, `asciiArea`, `run`, `until`, `tap`, `input`, `stateHash` |
 
 Every vocabulary id is implemented through a table keyed by id, which the
@@ -100,7 +101,58 @@ driving), `entity` (kinds the core does not update: `vehicle`, `ped`), `world`
 with `Object.assign`, and fills its table in `src/open/impls.ts` for the new
 vocabulary tables, which `coverage.test.ts` already checks. An area with an
 `open` block spawns nothing on load: the core system streams its spawns by
-distance.
+distance. A `modes` hook runs every step before the core mode handler, whatever
+the mode, for the open-world modes the core does not run (`sleep`, `menu`,
+`offer`, `failed`) and for reacting to a mode first (a death before the respawn).
+
+## Open-world core (S1, `src/open/core/`)
+
+The core is the system with id `"core"` and order 0, so in every hook it runs
+before the others: they see this tick's clock, district and streamed world, and
+can add to `state.open` after the core has reset it. Its saved data is
+`g.d.ow.core` (`CoreData` in `data.ts`, versioned by `CORE_VERSION` with
+`migrateCore`; a save from a newer core is refused). Everything else it keeps is
+a cache rebuilt by its `load` hook. Other systems import from
+`src/open/core/index.ts` only.
+
+Per tick (`world` hook, playing only): respawn bookkeeping, the clock, the
+district under the player, a streaming pass every `OPEN.streamEvery` ticks
+(spawns in and out, exploration, discovery), the ambient enemy spawner every
+`OPEN.ambientEvery` ticks, the periodic save point. `modes`: death handling in
+mode `dead`, the sleep in mode `sleep`. `ui`: `menu` (mode `menu`, the world
+frozen; `close` or `menu: ""` leaves it) and `waypoint`. `sync`: `state.open`
+region, clock, menu, waypoint, explored, money (from the currency item; S3 may
+overwrite) and the core's markers. `inject`: `hour`, `explore`, and a streaming
+pass after `pos` or `area`.
+
+How another system plugs in:
+
+| Need | Use |
+|---|---|
+| Register | `registerOpenSystem({ id, order, ...hooks })` from the system's own `register.ts`, imported by one line in `src/open/register.ts`. Orders: core 0, vehicles 10, crime 20, survival 30, missions 40, ambient 50. |
+| Saved data | `owData(g, "<id>", init)` (`systems.ts`): plain JSON under `g.d.ow[<id>]`. Caches go in a `WeakMap<Game, ...>` rebuilt in your `load` hook (it runs after every area load and after `Sim.load()` with `fromSave` true). Anything that changes behaviour (timers, counters) must be in saved data, or a loaded game diverges. |
+| World spawns of a new kind | `registerSpawnKind("vehicle", (g, sp) => Entity \| null)`: the core streams them like any spawn (in within `OPEN.activeRadius`, out beyond `OPEN.despawnRadius`, never twice, never after `gone`). |
+| Keep an entity live | `pin(e, owner)` / `unpin(e)` / `isPinned(e)` (stored in `e.ai.owPin`, so saved). `ensureLive(g, uid, owner)` brings a world spawn in now at any distance and pins it; `liveSpawn(g, uid)` finds it. |
+| Your own entities | Traffic, pursuers, mission spawns: yours to create and remove; the core never removes them (it removes only streamed spawns and its ambient enemies). Keep under the cap with `room(g)` (slots left below `SPAWN_CAP` = `OPEN.maxEntities - OPEN.streamReserve`). At the cap, nearer world spawns replace the furthest streamed or ambient-core entities. |
+| Fair spawn points | `ringPoint(g, min, max)` (seeded), `walkable(g, x, y, flying)`, then `hostileSpawnOk(g, x, y)` for anything hostile (distance, screen `OPEN.screen`, safe circles and districts, `OPEN_FAIR.safeRadius` of safehouses, homes, clinics and beds, respawn grace, light after dark, registered vetoes) or `spawnOk` for harmless things (off screen). `registerSpawnVeto(fn)` adds a rule (S4: placed lights and beds). |
+| District | `currentRegion(g)` (district under the player, or the area's region elsewhere), `difficultyAt(g, x, y)`, `scaleToDistrict(g, e)` for enemies you spawn (stats by the district's difficulty). `reach`, `clear` and `in_region` already read districts; `enter_region` fires on every district change. |
+| Clock | `core(g).hour`, `.day`, `.phase`; `advanceClock(g, hours)` (fires hour and phase signals), `setHour`, `sleepBlocker`, `startSleep`, `dayLength`. |
+| Respawn | `core(g).respawns` (count) and `core(g).respawnAt` (play time): compare with your own last-seen count in your `world` hook to react (S3: clear wanted; S5: fail a timed or escort stage). `respawnGrace(g)` is the seconds of grace left. |
+| Save points | `emitSave(g)` (S5 on mission completion); the label comes from `saveLabel(g)`. |
+| Markers | Push `MapMarker`s into `g.state.open!.markers` from your `sync` hook (the core clears and refills the list each sync before yours runs). |
+| Map | `exploreAround(g, x, y, r)`, `isExplored(g, chunk)`, `markPoint(g, id)`. |
+| POI services | `POI_KIND_IMPLS` entries are `PoiKindImpl` (`respawn`, `safe`, `reveal`, `services`); `poiKind(kind)` merges a system's entry over the core's, so S3 can replace `armory` and `garage` with its own fields. |
+
+Object types `safehouse` and `bed` (`objects.ts`) heal, set the respawn point
+and save, and in the evening or at night (`CLOCK.sleepFrom` to
+`CLOCK.sleepUntil`) with no enemy within `CLOCK.sleepClear` put the player to
+sleep until `CLOCK.wake`. Death (`respawn.ts`): the nearest of the home,
+discovered safehouses and clinics, and used beds becomes the checkpoint;
+`ECONOMY.deathCost` percent of the currency is taken.
+
+Tests use `openTestWorld(spec, seed, opts)` (`src/open/core/testworld.ts`), a
+hand-built world with the shape the sim needs, until the real generator (W1)
+lands. `src/open/core/perf-open.ts` measures the tick cost in plain Node.
 
 ## Collision
 

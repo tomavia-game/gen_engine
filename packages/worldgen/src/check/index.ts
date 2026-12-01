@@ -20,10 +20,12 @@ import { jumper } from "../physics";
 import { planWorld, type RegionPlan } from "../plan";
 import { sideInSolid, sideReach, sideTouch, type Reach } from "./side";
 import { topInSolid, topReach, topTouch } from "./top";
+import { checkOpenWorldAll } from "./open";
 
 export interface CheckIssue {
   area: string;
-  kind: "size" | "in_solid" | "unreachable" | "missing_anchor" | "exit" | "start";
+  /** "seal", "road", "door" and "supply" come from the open-world check (check/open.ts). */
+  kind: "size" | "in_solid" | "unreachable" | "missing_anchor" | "exit" | "start" | "seal" | "road" | "door" | "supply";
   what: string;
 }
 export interface CheckReport {
@@ -53,6 +55,7 @@ export interface Progress {
 }
 
 export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
+  if (world.areas.open?.open) return checkOpenWorldAll(spec, world);
   const plan = planWorld(spec);
   const issues: CheckIssue[] = [];
   if (!world.areas[world.startArea]) issues.push({ area: world.startArea, kind: "start", what: "start area missing" });
@@ -71,6 +74,9 @@ export function checkWorld(spec: GameSpec, world: BuiltWorld): CheckReport {
 export function checkArea(spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionPlan): CheckIssue[] {
   return [...staticIssues(spec, world, area, rp), ...reachIssues(spec, area, progress(spec, world))];
 }
+
+export const staticIssuesOf = (spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionPlan): CheckIssue[] => staticIssues(spec, world, area, rp);
+export const reachIssuesOf = (spec: GameSpec, area: Area, prog: Progress): CheckIssue[] => reachIssues(spec, area, prog);
 
 function staticIssues(spec: GameSpec, world: BuiltWorld, area: Area, rp: RegionPlan): CheckIssue[] {
   const issues: CheckIssue[] = [];

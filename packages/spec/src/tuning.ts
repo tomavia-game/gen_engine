@@ -203,6 +203,21 @@ export const OPEN = {
   towerReveal: 48,
   /** Target worst-case world generation time in a mid-range phone browser, milliseconds. */
   genBudgetMs: 1500,
+  /** S1: streaming and ambient spawners stop this many short of maxEntities, leaving room for shots, drops and effects. */
+  streamReserve: 16,
+  /** S1: ticks between streaming passes (spawns in and out, exploration, discovery). */
+  streamEvery: 15,
+  /** S1: chunks within this many tiles of the player are marked explored. */
+  exploreRadius: 40,
+  /** S1: half the size of the largest screen in tiles: nothing hostile appears inside this box around the player. */
+  screen: { x: 24, y: 16 },
+  /** S1: seconds of play between automatic save points. */
+  autosaveSeconds: 120,
+  /** S1: ticks between ambient enemy spawn passes, and spawn attempts per pass. */
+  ambientEvery: 30,
+  ambientTries: 4,
+  /** S1: most live ambient day enemies around the player by the district's difficulty 1..10 (index 0 unused). */
+  ambientEnemies: [0, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10],
 } as const;
 
 /** Day and night (S1). */
@@ -220,6 +235,12 @@ export const CLOCK = {
   sleepSeconds: 3,
   /** Max live night-only enemies by spec.open.clock.nights, indexed 0..5. */
   nightCap: [0, 2, 4, 6, 9, 12],
+  /** Hour sleeping wakes at, and the earliest and latest hours a bed lets the player sleep (evening to early morning). */
+  wake: 7,
+  sleepFrom: 18,
+  sleepUntil: 6,
+  /** No hostile enemy may be this close (tiles) for the player to sleep. */
+  sleepClear: 12,
 } as const;
 
 /** Vehicles and mounts (S2). Speeds in tiles per second. */

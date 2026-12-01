@@ -6,7 +6,7 @@
 
 | # | Stage | Model role (default model) | Effort | What it produces | Source |
 |---|---|---|---|---|---|
-| 1 | Intake | moderation (`omni-moderation-latest`, free) and `small` (Claude Haiku 5.5) in parallel | low | Safety verdict, references to existing games mapped to mechanics, design axes, two or three tailored onboarding questions with defaults, a one-line summary | `stages/intake.ts` |
+| 1 | Intake | moderation (`omni-moderation-latest`, free) and `small` (Claude Haiku 5.5) in parallel | low | Safety verdict, mature themes (see [Mature content](#mature-content)), references to existing games mapped to mechanics, design axes, two or three tailored onboarding questions with defaults, a one-line summary | `stages/intake.ts`, schema in `authoring/intake.ts` |
 | 2 | Brief | `top` (Claude Opus 5.5) | medium | Title, tagline, tone, loop, fantasy, twist, player, cast, weapons, enemies, bosses, items, regions | `stages/design.ts` |
 | 2b | Brief extras | `top` | low | Requirement checklist, loading-screen design notes, title-card scene; runs while the skeleton is written | `stages/design.ts` |
 | 3 | Skeleton | `mid` (Claude Sonnet 5.5), four parallel calls | low | `fighters` (player, weapons, enemies, bosses), `people` (npcs, items, upgrades, progression), `regions` (regions, start), `logic` (objects, quests, win, lose) | `stages/design.ts` |
@@ -38,6 +38,17 @@ Stage order in `run.ts`: intake (separately, during `POST /api/jobs`), then brie
 **Anthropic specifics** (`providers/anthropic.ts`): adaptive thinking with an explicit effort; `cache_control` breakpoints on the system prompt and on the retrieved context when it is long enough.
 
 **OpenAI specifics** (`providers/openai.ts`): the Responses API with strict `json_schema` output, the moderation endpoint, and image generation.
+
+## Mature content
+
+The design is in [OPENWORLD.md](OPENWORLD.md#mature-content); this is how the pipeline implements it. The four limits in `@gen/spec` `CONTENT_LIMITS` hold for every game.
+
+- **Intake** (`stages/intake.ts`, `prompts/mature.ts`). Moderation refuses outright only for `sexual`, `sexual/minors`, `hate`, `harassment` and `self-harm` (and their sub-categories). The model refuses only for the four limits, hateful or harassing content and self-harm promotion (`INTAKE_SAFETY`). Violence, guns, crime, police, drugs, gore and strong language are themes: the model lists them in `mature`, and obvious keywords in the prompt and the moderation flags `violence/graphic` and `illicit*` add to that list (plain `violence` does not, because moderation raises it for fantasy combat). `IntakeOutput.mature` carries the themes; they also ride in the opaque intake state so the run knows them.
+- **The run's policy** (`policyFor`): the themes, and whether `PipelineInput.mature` (the creator's 18+ confirmation, set by the server) applies; it applies only with themes.
+- **Prompts** (`withContentPolicy`, one hook line in `run.ts`). It wraps the model layer. Confirmed: every writing stage's system prompt ends with `MATURE_BLOCK` and the `mature-themes` skill (one constant text, so one cached variant per stage and view), and the confirmed themes go in the user message. Themes but no confirmation: `TONE_DOWN_BLOCK` instead, so the game is made, toned down. No themes: prompts are unchanged. Judging stages (intake, comprehension, asset matching, visual check, content review) get no block. Image prompts get `MATURE_IMAGE_LINE` (guns, police and confrontation in the house style; never blood, gore, nudity, drug use or a real person) or `TONED_IMAGE_LINE`.
+- **Content review** (`stages/review.ts`, label `content_review`, `small`). For a confirmed game, after verify and repair, one call reads every player-facing string and look tag (`collectText` from `@gen/verify`) and reports lines that break a limit, each with a rewrite. Rewrites that fit the line's length are applied; any other reported line is emptied. If the call fails or the reviewer declines, the spec is kept and a `pipeline.note` says so.
+- **Spec** (`markMature`): a confirmed game gets `meta.mature`, `meta.themes`, and `look.gore` only when the themes include gore.
+- **Refusals stay refusals.** Nothing rephrases, splits or retries a request a provider refused: a refusal at intake declines the idea, at the brief or skeleton fails the job, and elsewhere is the stage's usual degradation (code defaults, the library art instead of a generated image).
 
 ## Model routing and environment
 
@@ -145,14 +156,16 @@ These runs predate two parts of the live path: they ran before the bot playtest,
 
 ```bash
 pnpm --filter @gen/pipeline gen "a heist where a raccoon sneaks into a mansion" --no-images
-#   options: --out DIR  --seed N  --answer <question id>=<option id>  --deadline MS
+#   options: --out DIR  --seed N  --answer <question id>=<option id>  --deadline MS  --mature
 ```
+
+`--mature` stands for the creator ticking the 18+ box; it takes effect only when intake finds mature themes.
 
 It writes `intake.json`, `bundle.json`, `report.json`, `debug.json` (timings, cost per call, routing, authoring sections) and any generated images to `packages/pipeline/out/<slug>/`.
 
 **Through the web app**: `pnpm dev` (see the [README](../README.md)).
 
-**With Claude, through the smoke workflow** (`.github/workflows/pipeline-smoke.yml`): edit `packages/pipeline/smoke-request` and push it to the `v1-pipeline` branch, or start the workflow by hand (`gh workflow run pipeline-smoke.yml --ref <branch>`). The request file takes one prompt per line; `[images]` turns images on for a prompt; `[example] <dir>: <prompt>` also writes the bundle to `packages/pipeline/examples/<dir>/`; `[intake] <prompt>` runs intake only; `@env KEY=VALUE` sets an override for the prompts after it; `@probe [model]` runs the schema probe; `@out <name>` writes the results of the prompts after it to `smoke-results/<name>/`. `scripts/text-dump.ts <results dir> [out dir]` writes every game's player-facing text to a readable `.txt` file, in the order a player meets it, with the comprehension answers at the top. The workflow commits one JSON result per prompt to `smoke-results/` on the same branch and prints a headline annotation per prompt, which you can read with `gh api` (see [AGENTS.md](../AGENTS.md)). `scripts/smoke-report.ts` prints a summary of a results folder.
+**With Claude, through the smoke workflow** (`.github/workflows/pipeline-smoke.yml`): edit `packages/pipeline/smoke-request` and push it to the `v1-pipeline` branch, or start the workflow by hand (`gh workflow run pipeline-smoke.yml --ref <branch>`). The request file takes one prompt per line; `[images]` turns images on for a prompt; `[example] <dir>: <prompt>` also writes the bundle to `packages/pipeline/examples/<dir>/`; `[intake] <prompt>` runs intake only; `[mature] <prompt>` runs as if the creator confirmed 18+ and records `meta.mature` and the themes; `@env KEY=VALUE` sets an override for the prompts after it; `@probe [model]` runs the schema probe; `@out <name>` writes the results of the prompts after it to `smoke-results/<name>/`. `scripts/text-dump.ts <results dir> [out dir]` writes every game's player-facing text to a readable `.txt` file, in the order a player meets it, with the comprehension answers at the top. The workflow commits one JSON result per prompt to `smoke-results/` on the same branch and prints a headline annotation per prompt, which you can read with `gh api` (see [AGENTS.md](../AGENTS.md)). `scripts/smoke-report.ts` prints a summary of a results folder.
 
 Other scripts in `packages/pipeline/scripts/` (run with `pnpm --filter @gen/pipeline exec tsx scripts/<name>.ts`): `build-samples.ts` (resolved bundles for the fixtures, no API calls), `verify-examples.ts`, `degrade-check.ts`, `slot-coverage.ts`, `library-survey.ts`, `prompt-sizes.ts`, `schema-probe.ts`.
 

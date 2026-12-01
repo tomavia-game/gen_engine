@@ -1,0 +1,66 @@
+{
+ "job": "downtown_tex_road",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_downtown_road",
+   "kind": "texture",
+   "name": "Downtown Road",
+   "tags": [
+    "downtown",
+    "road",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "dark",
+    "smooth",
+    "asphalt",
+    "top view"
+   ],
+   "desc": "Seamless road texture for downtown: smooth dark grey asphalt with a fine grain and faint tyre wear.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/tex_downtown_road.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0,
+   "colors": [
+    "#48484a",
+    "#686664",
+    "#88827c",
+    "#2d2e31",
+    "#a39c94"
+   ],
+   "roles": [
+    "road",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "downtown_tex_road#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:04.496Z"
+}

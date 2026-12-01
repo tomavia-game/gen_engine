@@ -43,7 +43,7 @@ export function GamePlayer(props: GamePlayerProps) {
     };
     // A new game, asset set or seed means a new run.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.spec, props.assets, props.seed, props.balance, !!props.onShots]);
+  }, [props.spec, props.assets, props.seed, props.balance, !!props.onShots, props.gameId]);
 
   const ctrl = ctrlRef.current;
   return (
@@ -60,6 +60,9 @@ export function GamePlayer(props: GamePlayerProps) {
           onVolume={ctrl.setVolume}
           onSound={ctrl.sound}
           project={ctrl.project}
+          world={props.spec.open ? ctrl.builtWorld ?? undefined : undefined}
+          view={ctrl.view}
+          saves={ctrl.saves ?? undefined}
         />
       )}
       {status.s === "loading" && <Notice title="Loading" body="" subtle />}

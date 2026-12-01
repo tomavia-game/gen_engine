@@ -1,0 +1,675 @@
+{
+ "job": "ow_icons_street",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_jerrycan",
+   "kind": "item",
+   "name": "Jerrycan",
+   "tags": [
+    "jerrycan",
+    "item",
+    "icon",
+    "inventory",
+    "consumable",
+    "fuel",
+    "vehicle",
+    "red",
+    "metal"
+   ],
+   "desc": "A red metal jerrycan of fuel, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_jerrycan.webp",
+   "w": 138,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 138,
+      "h": 192,
+      "px": 69,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 9,
+   "hueShare": 0.898,
+   "colors": [
+    "#972919",
+    "#691c13",
+    "#160503",
+    "#c53a26",
+    "#684636"
+   ],
+   "roles": [
+    "item",
+    "consumable",
+    "fuel",
+    "vehicle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_repair_kit_2",
+   "kind": "item",
+   "name": "Repair Kit",
+   "tags": [
+    "repair",
+    "kit",
+    "item",
+    "icon",
+    "inventory",
+    "consumable",
+    "vehicle",
+    "orange",
+    "toolbox"
+   ],
+   "desc": "An orange toolbox repair kit, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_repair_kit_2.webp",
+   "w": 192,
+   "h": 175,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 175,
+      "px": 96,
+      "py": 88
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.867,
+   "colors": [
+    "#a83b14",
+    "#170703",
+    "#d85515",
+    "#f77825",
+    "#342c24"
+   ],
+   "roles": [
+    "item",
+    "consumable",
+    "repair",
+    "vehicle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_spray_can",
+   "kind": "item",
+   "name": "Spray Can",
+   "tags": [
+    "spray",
+    "can",
+    "item",
+    "icon",
+    "inventory",
+    "consumable",
+    "paint",
+    "respray",
+    "blue",
+    "cap"
+   ],
+   "desc": "A spray paint can with a blue cap, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_spray_can.webp",
+   "w": 78,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 78,
+      "h": 192,
+      "px": 39,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 209,
+   "hueShare": 0.409,
+   "colors": [
+    "#060404",
+    "#d8cbb6",
+    "#164677",
+    "#2669a6",
+    "#877967"
+   ],
+   "roles": [
+    "item",
+    "consumable",
+    "paint",
+    "respray"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_parking_ticket",
+   "kind": "item",
+   "name": "Parking Ticket",
+   "tags": [
+    "parking",
+    "ticket",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "paper",
+    "folded"
+   ],
+   "desc": "A small folded paper ticket, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_parking_ticket.webp",
+   "w": 192,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 157,
+      "px": 96,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.889,
+   "colors": [
+    "#dbb479",
+    "#080301",
+    "#f3d8a6",
+    "#bb935b",
+    "#c64a26"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "ticket",
+    "paper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_siren_light",
+   "kind": "item",
+   "name": "Siren Light",
+   "tags": [
+    "siren",
+    "light",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "police",
+    "red",
+    "blue"
+   ],
+   "desc": "A red and blue police siren light, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_siren_light.webp",
+   "w": 192,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 187,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 5,
+   "hueShare": 0.337,
+   "colors": [
+    "#090403",
+    "#2a2725",
+    "#49433b",
+    "#b80606",
+    "#57130a"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "police",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_tyre",
+   "kind": "item",
+   "name": "Tyre",
+   "tags": [
+    "tyre",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "material",
+    "vehicle",
+    "black",
+    "rubber",
+    "car"
+   ],
+   "desc": "A black rubber car tyre, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_tyre.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.447,
+   "colors": [
+    "#2b2723",
+    "#0a0503",
+    "#4b4339",
+    "#74695a",
+    "#958976"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "material",
+    "tyre",
+    "vehicle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_steering_wheel",
+   "kind": "item",
+   "name": "Steering Wheel",
+   "tags": [
+    "steering",
+    "wheel",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "vehicle",
+    "black"
+   ],
+   "desc": "A black steering wheel, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_steering_wheel.webp",
+   "w": 173,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.417,
+   "colors": [
+    "#070302",
+    "#4a443a",
+    "#2a2724",
+    "#6b6356",
+    "#948977"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "vehicle",
+    "wheel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_cash_satchel",
+   "kind": "item",
+   "name": "Cash Satchel",
+   "tags": [
+    "cash",
+    "satchel",
+    "item",
+    "icon",
+    "inventory",
+    "currency",
+    "money",
+    "bag",
+    "canvas",
+    "stuffed",
+    "banknotes"
+   ],
+   "desc": "A canvas satchel stuffed with banknotes, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_cash_satchel.webp",
+   "w": 166,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.79,
+   "colors": [
+    "#896735",
+    "#684924",
+    "#a78549",
+    "#160903",
+    "#3a2715"
+   ],
+   "roles": [
+    "item",
+    "currency",
+    "money",
+    "cash",
+    "bag"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_phone",
+   "kind": "item",
+   "name": "Phone",
+   "tags": [
+    "phone",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "modern",
+    "dark",
+    "smartphone",
+    "screen"
+   ],
+   "desc": "A smartphone with a dark screen, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_phone.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.086,
+   "colors": [
+    "#27282c",
+    "#474648",
+    "#090302",
+    "#75685a",
+    "#968878"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "phone",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_city_map",
+   "kind": "item",
+   "name": "City Map",
+   "tags": [
+    "city",
+    "map",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "paper",
+    "folded"
+   ],
+   "desc": "A folded paper city map, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_city_map.webp",
+   "w": 192,
+   "h": 180,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 180,
+      "px": 96,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.787,
+   "colors": [
+    "#cab696",
+    "#070302",
+    "#ead6b6",
+    "#988768",
+    "#b9a568"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "map",
+    "paper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_lockpick",
+   "kind": "item",
+   "name": "Lockpick",
+   "tags": [
+    "lockpick",
+    "item",
+    "icon",
+    "inventory",
+    "key",
+    "crime",
+    "set",
+    "steel",
+    "lockpicks",
+    "ring"
+   ],
+   "desc": "A small set of steel lockpicks on a ring, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_lockpick.webp",
+   "w": 136,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 136,
+      "h": 192,
+      "px": 68,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.363,
+   "colors": [
+    "#090503",
+    "#6b6357",
+    "#4a433a",
+    "#28221c",
+    "#958979"
+   ],
+   "roles": [
+    "item",
+    "key",
+    "lockpick",
+    "crime"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_badge",
+   "kind": "item",
+   "name": "Badge",
+   "tags": [
+    "badge",
+    "item",
+    "icon",
+    "inventory",
+    "quest",
+    "collectible",
+    "police",
+    "gold",
+    "leather",
+    "wallet"
+   ],
+   "desc": "A gold police badge in a leather wallet, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_badge.webp",
+   "w": 176,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 176,
+      "h": 192,
+      "px": 88,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.8,
+   "colors": [
+    "#4b3427",
+    "#160904",
+    "#a87628",
+    "#755946",
+    "#875818"
+   ],
+   "roles": [
+    "item",
+    "quest",
+    "collectible",
+    "police",
+    "badge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_street#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:45:33.361Z"
+}

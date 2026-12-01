@@ -1,0 +1,537 @@
+{
+ "job": "downtown_ground",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_downtown_planter_tree",
+   "kind": "prop",
+   "name": "Planter Tree",
+   "tags": [
+    "planter",
+    "tree",
+    "downtown",
+    "bush",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "foliage",
+    "square",
+    "concrete",
+    "round"
+   ],
+   "desc": "A square concrete planter with a small round tree, a bush prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_planter_tree.webp",
+   "w": 215,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 323,
+      "px": 108,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 73,
+   "hueShare": 0.466,
+   "colors": [
+    "#aa9589",
+    "#395607",
+    "#587607",
+    "#452b17",
+    "#b8c727"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_hedge_planter",
+   "kind": "prop",
+   "name": "Hedge Planter",
+   "tags": [
+    "hedge",
+    "planter",
+    "downtown",
+    "bush",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "foliage",
+    "long",
+    "concrete",
+    "trimmed"
+   ],
+   "desc": "A long concrete planter with a trimmed hedge, a bush prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_hedge_planter.webp",
+   "w": 358,
+   "h": 210,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 358,
+      "h": 210,
+      "px": 179,
+      "py": 210
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 74,
+   "hueShare": 0.431,
+   "colors": [
+    "#aa9587",
+    "#294717",
+    "#486716",
+    "#688616",
+    "#b7c827"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_flower_bed",
+   "kind": "prop",
+   "name": "Flower Bed",
+   "tags": [
+    "flower",
+    "bed",
+    "downtown",
+    "bush",
+    "city",
+    "urban",
+    "modern",
+    "red",
+    "yellow",
+    "bustling",
+    "foliage",
+    "raised"
+   ],
+   "desc": "A raised flower bed with red and yellow flowers, a bush prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_flower_bed.webp",
+   "w": 317,
+   "h": 232,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 317,
+      "h": 232,
+      "px": 159,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.603,
+   "colors": [
+    "#a58a78",
+    "#452b17",
+    "#776766",
+    "#e4c8aa",
+    "#455916"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_fire_hydrant",
+   "kind": "prop",
+   "name": "Fire Hydrant",
+   "tags": [
+    "fire",
+    "hydrant",
+    "downtown",
+    "rock",
+    "city",
+    "urban",
+    "modern",
+    "yellow",
+    "bustling",
+    "obstacle",
+    "solid",
+    "stubby"
+   ],
+   "desc": "A stubby yellow fire hydrant, a rock prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_fire_hydrant.webp",
+   "w": 207,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 207,
+      "h": 287,
+      "px": 104,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 37,
+   "hueShare": 0.998,
+   "colors": [
+    "#a86607",
+    "#e59a07",
+    "#472909",
+    "#f6bb26",
+    "#784709"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_dumpster",
+   "kind": "prop",
+   "name": "Dumpster",
+   "tags": [
+    "dumpster",
+    "downtown",
+    "rock",
+    "city",
+    "urban",
+    "modern",
+    "green",
+    "bustling",
+    "obstacle",
+    "solid",
+    "metal",
+    "lid"
+   ],
+   "desc": "A big green metal dumpster with a lid, a rock prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_dumpster.webp",
+   "w": 366,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 366,
+      "h": 278,
+      "px": 183,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 115,
+   "hueShare": 0.396,
+   "colors": [
+    "#3a683a",
+    "#766a65",
+    "#28462a",
+    "#382814",
+    "#554b48"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_concrete_bollard",
+   "kind": "prop",
+   "name": "Concrete Bollard",
+   "tags": [
+    "concrete",
+    "bollard",
+    "downtown",
+    "rock",
+    "city",
+    "urban",
+    "modern",
+    "bustling",
+    "obstacle",
+    "solid",
+    "short",
+    "round"
+   ],
+   "desc": "A short round concrete bollard, a rock prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_concrete_bollard.webp",
+   "w": 148,
+   "h": 265,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 148,
+      "h": 265,
+      "px": 74,
+      "py": 265
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.756,
+   "colors": [
+    "#b49b87",
+    "#786965",
+    "#3b2616",
+    "#ead3ba",
+    "#574437"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_parking_meter",
+   "kind": "prop",
+   "name": "Parking Meter",
+   "tags": [
+    "parking",
+    "meter",
+    "downtown",
+    "small",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "bustling",
+    "detail",
+    "ground",
+    "short"
+   ],
+   "desc": "A grey parking meter on a short post, a small prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_parking_meter.webp",
+   "w": 144,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 316,
+      "px": 72,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.261,
+   "colors": [
+    "#7b7575",
+    "#382717",
+    "#585658",
+    "#a69b94",
+    "#ead9ab"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_traffic_cone",
+   "kind": "prop",
+   "name": "Traffic Cone",
+   "tags": [
+    "traffic",
+    "cone",
+    "downtown",
+    "small",
+    "city",
+    "urban",
+    "modern",
+    "orange",
+    "bustling",
+    "detail",
+    "ground"
+   ],
+   "desc": "An orange traffic cone, a small prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_traffic_cone.webp",
+   "w": 221,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 295,
+      "px": 111,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.98,
+   "colors": [
+    "#f66718",
+    "#e8c8a7",
+    "#c84817",
+    "#fa8738",
+    "#492915"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_pigeons",
+   "kind": "prop",
+   "name": "Pigeons",
+   "tags": [
+    "pigeons",
+    "downtown",
+    "small",
+    "city",
+    "urban",
+    "modern",
+    "grey",
+    "bustling",
+    "detail",
+    "ground"
+   ],
+   "desc": "Two grey city pigeons, a small prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_pigeons.webp",
+   "w": 388,
+   "h": 214,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 388,
+      "h": 214,
+      "px": 194,
+      "py": 214
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.211,
+   "colors": [
+    "#7a7576",
+    "#4a4648",
+    "#392617",
+    "#a79a96",
+    "#c7bbb3"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_ground#0",
+    "batch": "biome:downtown"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:03.486Z"
+}

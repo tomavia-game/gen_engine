@@ -1,0 +1,120 @@
+{
+ "job": "chr_m_neighbour",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_neighbour",
+   "kind": "character",
+   "name": "Elderly Neighbour",
+   "tags": [
+    "elderly",
+    "neighbour",
+    "npc",
+    "modern",
+    "adult",
+    "suburbs",
+    "humanoid",
+    "civilian",
+    "white",
+    "hair",
+    "knitted",
+    "cardigan",
+    "character"
+   ],
+   "desc": "NPC: an elderly neighbour with white hair, a knitted cardigan and a wooden cane.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_neighbour.webp",
+   "w": 1049,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 140,
+      "h": 320,
+      "px": 66,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 142,
+      "y": 14,
+      "w": 180,
+      "h": 315,
+      "px": 96,
+      "py": 315
+     },
+     {
+      "x": 324,
+      "y": 14,
+      "w": 188,
+      "h": 315,
+      "px": 98,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 514,
+      "y": 3,
+      "w": 180,
+      "h": 326,
+      "px": 60,
+      "py": 326
+     },
+     {
+      "x": 696,
+      "y": 0,
+      "w": 164,
+      "h": 329,
+      "px": 57,
+      "py": 329
+     }
+    ],
+    "hurt": [
+     {
+      "x": 862,
+      "y": 9,
+      "w": 187,
+      "h": 320,
+      "px": 95,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.813,
+   "colors": [
+    "#786638",
+    "#a6573c",
+    "#482814",
+    "#773b28",
+    "#f5c695"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_neighbour#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:40:38.526Z"
+}

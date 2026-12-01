@@ -1,0 +1,121 @@
+{
+ "job": "veh_muscle_car",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_muscle_car",
+   "kind": "vehicle",
+   "name": "Muscle Car",
+   "tags": [
+    "muscle",
+    "car",
+    "vehicle",
+    "fast car",
+    "modern",
+    "retro",
+    "fast",
+    "racing",
+    "orange",
+    "black",
+    "long",
+    "bonnet",
+    "deep",
+    "directional"
+   ],
+   "desc": "Vehicle: long-bonnet muscle car with deep orange paint, two black stripes and a raised bonnet scoop. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_muscle_car.webp",
+   "w": 1749,
+   "h": 242,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 195,
+      "h": 241,
+      "px": 98,
+      "py": 241
+     },
+     {
+      "x": 197,
+      "y": 13,
+      "w": 287,
+      "h": 229,
+      "px": 144,
+      "py": 229
+     },
+     {
+      "x": 486,
+      "y": 69,
+      "w": 382,
+      "h": 173,
+      "px": 191,
+      "py": 173
+     },
+     {
+      "x": 870,
+      "y": 9,
+      "w": 297,
+      "h": 233,
+      "px": 149,
+      "py": 233
+     },
+     {
+      "x": 1169,
+      "y": 0,
+      "w": 194,
+      "h": 242,
+      "px": 97,
+      "py": 242
+     }
+    ],
+    "top": [
+     {
+      "x": 1365,
+      "y": 57,
+      "w": 384,
+      "h": 185,
+      "px": 192,
+      "py": 93
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 195,
+      "h": 241,
+      "px": 98,
+      "py": 241
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.817,
+   "colors": [
+    "#e65b15",
+    "#45352c",
+    "#261b15",
+    "#384b55",
+    "#a8390a"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_muscle_car#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:27:57.516Z"
+}

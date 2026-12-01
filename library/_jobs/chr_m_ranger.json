@@ -1,0 +1,124 @@
+{
+ "job": "chr_m_ranger",
+ "group": "modern",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_ranger",
+   "kind": "character",
+   "name": "Frontier Ranger",
+   "tags": [
+    "frontier",
+    "ranger",
+    "hero",
+    "modern",
+    "adult",
+    "western",
+    "rural",
+    "humanoid",
+    "ranged",
+    "brown",
+    "tan",
+    "wide",
+    "brimmed",
+    "character"
+   ],
+   "desc": "Playable hero: an adult frontier ranger with a tan wide-brimmed hat, a long brown duster coat and boots.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city",
+    "desert",
+    "farm"
+   ],
+   "file": "character/chr_m_ranger.webp",
+   "w": 1270,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 115,
+      "h": 320,
+      "px": 58,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 117,
+      "y": 12,
+      "w": 192,
+      "h": 308,
+      "px": 97,
+      "py": 308
+     },
+     {
+      "x": 311,
+      "y": 11,
+      "w": 195,
+      "h": 309,
+      "px": 102,
+      "py": 309
+     }
+    ],
+    "jump": [
+     {
+      "x": 508,
+      "y": 90,
+      "w": 199,
+      "h": 230,
+      "px": 83,
+      "py": 230
+     }
+    ],
+    "attack": [
+     {
+      "x": 709,
+      "y": 35,
+      "w": 347,
+      "h": 285,
+      "px": 120,
+      "py": 285
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1058,
+      "y": 31,
+      "w": 212,
+      "h": 289,
+      "px": 116,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.994,
+   "colors": [
+    "#774728",
+    "#472917",
+    "#a76836",
+    "#eaa759",
+    "#d88945"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_ranger#2",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:39:58.353Z"
+}

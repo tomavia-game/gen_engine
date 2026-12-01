@@ -65,6 +65,13 @@ export function parseShots(value: unknown): Shot[] {
   });
 }
 
+/** `mature` on POST /api/jobs/:id/start: absent or a boolean. Whether it counts is decided against the job (mature.ts). */
+export function parseMature(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value !== "boolean") throw badRequest("mature must be true or false.");
+  return value;
+}
+
 export function parseLimit(raw: string | null): number {
   if (raw === null || raw === "") return 20;
   const n = Number(raw);

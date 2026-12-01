@@ -1,0 +1,119 @@
+{
+ "job": "enm_m_raider",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_raider",
+   "kind": "enemy",
+   "name": "Wasteland Raider",
+   "tags": [
+    "wasteland",
+    "raider",
+    "enemy",
+    "modern",
+    "chaser",
+    "charger",
+    "adult",
+    "patched",
+    "leather"
+   ],
+   "desc": "A modern enemy, an adult wasteland raider in patched leather and goggles swinging a metal pipe; suits the chaser, charger archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_raider.webp",
+   "w": 1408,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 27,
+      "w": 176,
+      "h": 304,
+      "px": 69,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 178,
+      "y": 32,
+      "w": 209,
+      "h": 299,
+      "px": 93,
+      "py": 299
+     },
+     {
+      "x": 389,
+      "y": 30,
+      "w": 201,
+      "h": 301,
+      "px": 95,
+      "py": 301
+     }
+    ],
+    "tell": [
+     {
+      "x": 592,
+      "y": 0,
+      "w": 211,
+      "h": 331,
+      "px": 98,
+      "py": 331
+     }
+    ],
+    "attack": [
+     {
+      "x": 805,
+      "y": 48,
+      "w": 352,
+      "h": 283,
+      "px": 117,
+      "py": 283
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1159,
+      "y": 37,
+      "w": 249,
+      "h": 294,
+      "px": 139,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.992,
+   "colors": [
+    "#885638",
+    "#673a28",
+    "#472419",
+    "#e5aa75",
+    "#b77549"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "raider",
+    "wasteland",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_raider#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:42:09.466Z"
+}

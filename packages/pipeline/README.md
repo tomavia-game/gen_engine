@@ -6,7 +6,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 
 `@gen/pipeline` (`src/index.ts`):
 
-- `runIntake(prompt, host)`: moderation plus the small model; safety verdict, design axes, onboarding questions.
+- `runIntake(prompt, host)`: moderation plus the small model; safety verdict, mature themes, design axes, onboarding questions.
 - `runPipeline(input, host)`: everything after the answers. `runPipelineDetailed` also returns timings, per-call cost, routing and the authoring sections.
 - `compile`, `decompile`: authoring sections to and from the canonical spec.
 - `renameProtected`: replaces names of existing games, characters and franchises in game text.
@@ -15,8 +15,8 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 
 | Folder | Holds |
 |---|---|
-| `src/stages/` | intake, design (brief, skeleton), fill (encounters, tables, narrative, rules), repair, visual check |
-| `src/prompts/` | System prompts per stage, vocabulary rendering, which skills each stage loads (`skills.ts`) |
+| `src/stages/` | intake, design (brief, skeleton), fill (encounters, tables, narrative, rules), repair, content review for mature games (`review.ts`), visual check |
+| `src/prompts/` | System prompts per stage, vocabulary rendering, which skills each stage loads (`skills.ts`), mature-content text and the hook that applies it (`mature.ts`, see docs/PIPELINE.md "Mature content") |
 | `src/skills/` | The bundled writing skills (`bundle.gen.ts`, generated from `skills/<name>/SKILL.md` at the repo root) and the loader |
 | `src/text/` | The text pass: comprehension check, text repair, stable text keys, templates, writer briefings |
 | `src/authoring/` | Authoring schemas, design axes and answer handling |

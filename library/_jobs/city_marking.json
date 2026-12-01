@@ -1,0 +1,66 @@
+{
+ "job": "city_marking",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_city_marking",
+   "kind": "texture",
+   "name": "City Lane Marking",
+   "tags": [
+    "lane",
+    "marking",
+    "road",
+    "strip",
+    "city",
+    "white",
+    "paint",
+    "dashes",
+    "street",
+    "top view"
+   ],
+   "desc": "Lane marking strip for city roads, tiles along the road: a single row of evenly spaced short worn white painted dashes.",
+   "biomes": [
+    "city"
+   ],
+   "file": "texture/city/tex_city_marking.webp",
+   "w": 1024,
+   "h": 22,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 22,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.25,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.389,
+   "colors": [
+    "#ece5d8",
+    "#452c17",
+    "#b3aa9b",
+    "#634b35",
+    "#cbc4b7"
+   ],
+   "roles": [
+    "marking",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_marking#0",
+    "batch": "ow_textures"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:53.537Z"
+}

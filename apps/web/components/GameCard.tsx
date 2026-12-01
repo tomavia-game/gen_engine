@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { GameRecord } from "@gen/spec";
+import { contentNotice } from "../lib/mature";
 import { timeAgo, viewLabel } from "../lib/site";
 import styles from "./GameCard.module.css";
 
@@ -10,6 +11,11 @@ export function GameCard({ game, now, priority = false }: { game: GameRecord; no
         {/* eslint-disable-next-line @next/next/no-img-element -- CDN thumbnails of any type, sized by CSS */}
         <img src={game.thumbUrl} alt="" className={styles.thumb} loading={priority ? "eager" : "lazy"} decoding="async" />
         <span className={styles.badge}>{viewLabel(game.view)}</span>
+        {game.mature ? (
+          <span className={styles.mature} title={contentNotice(game)}>
+            Mature
+          </span>
+        ) : null}
       </div>
       <div className={styles.body}>
         <h3 className={styles.title}>
