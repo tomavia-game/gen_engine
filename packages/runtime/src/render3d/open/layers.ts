@@ -19,6 +19,12 @@ export interface LayerSpec {
   slot?: string;
   /** Roles of which the art must carry one. */
   roles?: string[];
+  /**
+   * Art repeats this many times across the layer (facade art is one tile wide; the facade
+   * layer spans FACADE_W tiles). Art layers with a repeat are marked by alpha 250 so the
+   * shader knows their windows are not on the fallback grid.
+   */
+  repeatX?: number;
   make(size: number): HTMLCanvasElement;
 }
 
@@ -86,13 +92,18 @@ export class LayerSet {
     return this.art.size;
   }
 
-  private write(i: number, src: CanvasImageSource, sx = 0, sy = 0, sw?: number, sh?: number): void {
+  private write(i: number, src: CanvasImageSource, sx = 0, sy = 0, sw?: number, sh?: number, repeatX = 1, mark = false): void {
     const s = this.size;
     this.g.clearRect(0, 0, s, s);
     this.g.imageSmoothingQuality = "high";
-    if (sw && sh) this.g.drawImage(src, sx, sy, sw, sh, 0, 0, s, s);
-    else this.g.drawImage(src, 0, 0, s, s);
-    this.data.set(this.g.getImageData(0, 0, s, s).data, i * s * s * 4);
+    const w = s / repeatX;
+    for (let k = 0; k < repeatX; k++) {
+      if (sw && sh) this.g.drawImage(src, sx, sy, sw, sh, k * w, 0, w, s);
+      else this.g.drawImage(src, k * w, 0, w, s);
+    }
+    const px = this.g.getImageData(0, 0, s, s).data;
+    if (mark) for (let k = 3; k < px.length; k += 4) px[k] = Math.min(px[k]!, 250);
+    this.data.set(px, i * s * s * 4);
   }
 
   /** Slot keys this set may draw from, for preloading. */
@@ -115,7 +126,7 @@ export class LayerSet {
       if (!t) return;
       const im = imageOf(t.tex as never);
       if (!im) return;
-      this.write(i, im.img, im.x, im.y, im.w, im.h);
+      this.write(i, im.img, im.x, im.y, im.w, im.h, s.repeatX ?? 1, !!s.repeatX);
       this.art.add(i);
       if (this.uploaded) this.tex.addLayerUpdate(i);
       changed = true;

@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 import type { AssetManifest, GameSpec, ResolvedAssets } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { listSlots } from "@gen/worldgen";
-import { entitySlots, type SlotNeed } from "@gen/pipeline/assets/slots";
-import { referencedAssets, resolveNeeds } from "@gen/pipeline/assets/offline";
+import type { SlotNeed } from "@gen/pipeline/assets/slots";
+import { referencedAssets, resolveAssetsOffline, resolveNeeds } from "@gen/pipeline/assets/offline";
 import { openWorldFor } from "./open-world";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -17,9 +17,9 @@ const manifest = JSON.parse(readFileSync(join(root, "../../library/manifest.json
 const out = join(root, "dev/dist/open3d");
 mkdirSync(out, { recursive: true });
 
-/** Open-world biomes without library sets yet borrow a neighbour's art (OPENWORLD-ASSETS.md: "else city's"). */
-const ALIAS: Record<string, string> = { downtown: "city", harbor: "city", suburbs: "village" };
-/** Texture parts the library has no art for yet: the renderer draws its own until A1 delivers them. */
+/** No aliases needed now that the open-world biomes have their own sets. */
+const ALIAS: Record<string, string> = {};
+/** Street parts come from the pipeline's open-world needs (pipeline/src/assets/open.ts). */
 const NEW_PARTS = new Set(["road", "marking", "sidewalk", "facade", "roof"]);
 
 function worldNeeds(keys: string[]): SlotNeed[] {
@@ -42,9 +42,11 @@ for (const [name, spec0] of Object.entries(OPEN_FIXTURES)) {
   const t0 = performance.now();
   const { world, mock } = openWorldFor(spec);
   const ms = performance.now() - t0;
-  const needs = [...entitySlots(spec), ...worldNeeds(listSlots(world))];
-  const picks = resolveNeeds(manifest, needs);
-  const slots: ResolvedAssets["slots"] = {};
+  // Entity and open-world slots (vehicles, wrecks, peds, blocks, street textures) as the pipeline resolves them;
+  // then the stand-in world's own terrain and decor keys the pipeline's world pass does not list.
+  const base = resolveAssetsOffline(spec, manifest, "/library/");
+  const slots: ResolvedAssets["slots"] = { ...base.slots };
+  const picks = resolveNeeds(manifest, worldNeeds(listSlots(world).filter((k) => !slots[k])));
   for (const [key, p] of picks) if (p.slot.asset) slots[key] = p.slot;
   const assets: ResolvedAssets = { base: "/library/", slots, assets: referencedAssets(manifest, slots) };
   writeFileSync(join(out, `${name}.json`), JSON.stringify({ spec, world, assets }));

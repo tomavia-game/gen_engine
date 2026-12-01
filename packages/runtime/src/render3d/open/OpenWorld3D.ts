@@ -33,7 +33,7 @@ import type { TexBridge } from "../textures";
 import { BuildFx } from "./build";
 import { buildChunk, CUBE_KINDS, facadeVariant, roadDecals, type ChunkEnv, type Decal } from "./chunk";
 import { dayLight, type DayLight } from "./daynight";
-import { asphaltCanvas, blockCanvas, facadeCanvas, groundCanvas, markingCanvas, openLook, roofCanvas, trimCanvas, zebraCanvas } from "./fallbackArt";
+import { FACADE_W, asphaltCanvas, blockCanvas, facadeCanvas, groundCanvas, markingCanvas, openLook, roofCanvas, trimCanvas, zebraCanvas } from "./fallbackArt";
 import { GlowBatch } from "./glows";
 import { OpenHeights } from "./heights";
 import { LayerSet, type LayerSpec } from "./layers";
@@ -102,6 +102,7 @@ export class OpenWorld3D {
   private fog: THREE.Fog;
   private cardArt = new Set<string>();
   private cardBatches: THREE.InstancedMesh[] = [];
+  private stationSig = "";
   private cardsDirty = false;
   private cardAge = 0;
   readonly radius: number;
@@ -138,7 +139,7 @@ export class OpenWorld3D {
       blockAt: (i) => this.blockOv.get(i) ?? area.open!.block[i] ?? 0,
       blockDef: (b) => this.blockDefs[b],
       biomeAt: (x, y) => this.districtOf(x, y)?.biome ?? area.biome,
-      asCube: (def) => CUBE_KINDS.has(def.kind) || (def.kind === "station" && !this.cardArtFor(def)) || (def.kind === "built"),
+      asCube: (def) => CUBE_KINDS.has(def.kind) || (def.kind === "station" && !(this.cardArtFor(def) && this.o.lib.texture(`block:${def.id}`))) || (def.kind === "built" && !def.object),
     };
     // Lane paint and buildings by chunk.
     const C = area.open!.chunk, cols = Math.ceil(area.w / C);
@@ -223,13 +224,15 @@ export class OpenWorld3D {
     for (const d of area.open!.districts) add({ id: `terrain:${d.biome}:wall`, slot: `terrain:${d.biome}:wall`, roles: ["wall"], make: (n) => groundCanvas("wall", d.biome, n) });
     add({ id: "waterbed", make: (n) => asphaltCanvas(n, "bed", 0x4a5a4a) });
     add({ id: "trim", make: (n) => trimCanvas(n) });
-    add({ id: "marking:white", make: (n) => markingCanvas(n, 0xf0eee4, true) });
+    // Lane dashes: the first district biome with a marking strip in the library, else painted here.
+    const markSlot = area.open!.districts.map((d) => `terrain:${d.biome}:marking`).find((k) => this.o.lib.has(k));
+    add({ id: "marking:white", ...(markSlot ? { slot: markSlot, roles: ["marking"] } : {}), make: (n) => markingCanvas(n, 0xf0eee4, true) });
     add({ id: "marking:yellow", make: (n) => markingCanvas(n, 0xe8c23a, false) });
     add({ id: "zebra", make: (n) => zebraCanvas(n) });
     for (const b of area.open!.buildings) {
       const v = facadeVariant(b);
       const fb = biome(b.facade);
-      add({ id: `facade:${b.facade}:${v}`, slot: b.facade, roles: ["facade"], make: (n) => facadeCanvas(n, n, fb, v, b.facade) });
+      add({ id: `facade:${b.facade}:${v}`, slot: b.facade, roles: ["facade"], repeatX: FACADE_W, make: (n) => facadeCanvas(n, n, fb, v, b.facade) });
       add({ id: b.roof, slot: b.roof, roles: ["roof"], make: (n) => roofCanvas(n, b.roof, fb === "downtown" ? 0x55565a : fb === "harbor" ? 0x6a5a52 : 0x5e5450) });
     }
     for (const id of world.blocks ?? []) {
@@ -331,7 +334,7 @@ export class OpenWorld3D {
         v = lib.visual(alt, `plant:${biome}:${def.id}`, () => propArt(def.kind === "plant" ? "bush" : "furniture", look, def.id), c.x, c.y);
       }
       const fr = tex.frames(v, key, c.x, c.y);
-      const f = (def.kind === "light" ? fr.on?.[0] : undefined) ?? fr.idle?.[0];
+      const f = (def.kind === "light" || def.light ? fr.on?.[0] : undefined) ?? fr.idle?.[0];
       if (!f) continue;
       const base = def.kind === "tree" ? 3.2 : def.kind === "light" ? 1.3 : 1.0;
       const h = (v.placeholder ? base : v.tiles * v.scale) * (def.kind === "tree" ? 0.9 + (hashStr(String(c.i)) % 5) * 0.06 : 1);
@@ -534,6 +537,12 @@ export class OpenWorld3D {
     this.applyEdits(state);
     this.applyDay(state, this.cam.fx, this.cam.fy);
     if (this.layers.refresh(dt)) this.stats.layerArt = this.layers.artCount;
+    // Stations draw as cubes until their art loads, then as props: rebuild once when that flips.
+    const sig = (this.o.spec.blocks ?? []).filter((b) => b.kind === "station" && this.cardArtFor(b) && this.o.lib.texture(`block:${b.id}`)).map((b) => b.id).join();
+    if (sig !== this.stationSig) {
+      this.stationSig = sig;
+      for (const i of this.chunks.keys()) this.streamer.markDirty(i);
+    }
     this.glows.begin();
     this.vehicles.sync(state.entities, state.tick, alpha, dt, this.cam.yaw, this.playerVehicle(state));
     const pv = this.vehicles.pose(this.playerVehicle(state));

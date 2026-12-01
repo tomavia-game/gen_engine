@@ -12,7 +12,7 @@
  */
 import * as THREE from "three";
 import { SEE_THRU_GLSL, type SharedUniforms } from "../billboard";
-import { WINDOWS_PER, WIN_U0, WIN_U1, WIN_V0, WIN_V1 } from "./fallbackArt";
+import { FACADE_W, WINDOWS_PER, WIN_U0, WIN_U1, WIN_V0, WIN_V1 } from "./fallbackArt";
 
 export interface WorldUniforms {
   uLayers: { value: THREE.Texture | null };
@@ -61,6 +61,12 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   float fv = fract(s);
   float inWin = step(${f(WIN_U0 * WINDOWS_PER)}, wu) * step(wu, ${f(WIN_U1 * WINDOWS_PER)}) * step(${f(WIN_V0)}, fv) * step(fv, ${f(WIN_V1)});
   vec3 cell = vec3(floor(vUvw.x * ${f(WINDOWS_PER)}), floor(s), vMeta.y);
+  // Library facades (alpha marked below 1) are one tile per window bay: light by bay, on the glass (dark pixels).
+  bool art = texel.a < 0.995;
+  if (art) {
+    cell = vec3(floor(vUvw.x * ${f(FACADE_W)}), floor(s), vMeta.y);
+    inWin = smoothstep(0.42, 0.22, dot(texel.rgb, vec3(0.299, 0.587, 0.114))) * step(0.12, fv) * step(fv, 0.92);
+  }
   float r = hh(cell + 0.37);
   float lit = step(r, floor(s) < 0.5 ? min(0.9, uLit + 0.35) : uLit);
   float dark = clamp(1.4 - dot(texel.rgb, vec3(0.299, 0.587, 0.114)) * 1.6, 0.25, 1.0);

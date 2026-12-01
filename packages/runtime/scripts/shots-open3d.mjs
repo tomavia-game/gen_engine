@@ -41,6 +41,9 @@ export const SHOTS_OPEN = [
   ["vale_noon_turned", `${V}&hour=10&build=1&yaw=140`],
   ["vale_noon_low", `${V}&hour=12&build=1&quality=low&perf=120`],
   ["vale_noon_perf", `${V}&hour=12&build=1&perf=120`],
+  // The real sim (S1 open core) on the same world: its clock, streaming and ambient spawns.
+  ["city_sim", `${C}&sim=1&t=8`],
+  ["vale_sim", `${V}&sim=1&t=8`],
 ];
 
 async function shoot(list) {

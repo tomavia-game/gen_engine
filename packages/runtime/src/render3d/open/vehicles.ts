@@ -66,6 +66,8 @@ interface Car {
   /** Billboard mode. */
   card: { mesh: THREE.Mesh; mat: THREE.Material; depth: THREE.Material; u: CardUniforms } | null;
   frames: Frame3[] | null;
+  /** Length in tiles the art's side view spans (Asset.tiles for vehicles). */
+  len: number;
   art: boolean;
   recheck: number;
   px: number; py: number; cx: number; cy: number; pd: number; cd: number; tick: number;
@@ -118,7 +120,7 @@ export class Vehicles3 {
     const def = this.defs.get(e.ref);
     const kind = def?.kind ?? "car";
     c = {
-      id: e.id, ref: e.ref, kind, mesh: null, u: null, mat: null, card: null, frames: null, art: false, recheck: 0,
+      id: e.id, ref: e.ref, kind, mesh: null, u: null, mat: null, card: null, frames: null, len: 0, art: false, recheck: 0,
       px: e.x, py: e.y, cx: e.x, cy: e.y, pd: e.dir, cd: e.dir, tick, x: e.x, y: e.y, dir: e.dir, speed: 0, turn: 0, roll: 0,
       seen: true, phase: (e.id * 0.618) % 1, rider,
     };
@@ -127,20 +129,34 @@ export class Vehicles3 {
   }
 
   /** Directional art for a vehicle slot, when it exists and has loaded. */
-  private artFrames(ref: string, kind: string): Frame3[] | null {
+  private artFrames(ref: string, kind: string): { frames: Frame3[]; len: number } | null {
     const key = `vehicle:${ref}`;
     const lib = this.env.lib;
     if (lib.has(key)) {
       const v = lib.visual(key, `ph:vehicle:${ref}`, () => creatureArt("npc", ref, { accent: 0xffffff, tint: 0xffffff }));
-      if (!v.placeholder && v.frames.dir?.length) return this.env.tex.frames(v, key).dir ?? null;
+      const f = !v.placeholder && v.frames.dir?.length ? this.env.tex.frames(v, key).dir : undefined;
+      if (f?.length) return { frames: f, len: v.tiles * v.scale };
     }
     // Mounts without art stand as creature cards (a box horse would look worse than a painted beast).
     if (kind === "mount") {
       const v = lib.visual(key, `ph:mount:${ref}`, () => creatureArt("enemy", ref, { accent: 0xffffff, tint: 0xd8c8b0 }));
       const f = this.env.tex.frames(v, key).idle ?? this.env.tex.frames(v, key).walk;
-      return f ?? null;
+      return f ? { frames: f, len: 0 } : null;
     }
     return null;
+  }
+
+  /** The shared burnt-out sprite for a vehicle's size class (docs/ASSETS.md "Wrecks"), when loaded. */
+  private wreckFrame(kind: string): { f: Frame3; len: number } | null {
+    const cls = kind === "heavy" || kind === "cart" ? "heavy" : kind === "bike" ? "bike" : "car";
+    const key = `vehicle:_wreck_${cls}`;
+    const lib = this.env.lib;
+    if (!lib.has(key)) return null;
+    const v = lib.visual(key, `ph:wreck:${cls}`, () => creatureArt("npc", cls, { accent: 0x333333, tint: 0x333333 }));
+    if (v.placeholder) return null;
+    const fr = this.env.tex.frames(v, key);
+    const f = fr.wreck?.[0] ?? fr.idle?.[0];
+    return f ? { f, len: v.tiles * v.scale } : null;
   }
 
   sync(list: readonly EntityView[], tick: number, alpha: number, dt: number, camYaw: number, playerVehicle: number): void {
@@ -206,9 +222,10 @@ export class Vehicles3 {
     c.recheck -= dt;
     if (!c.art && c.recheck <= 0) {
       c.recheck = 0.5;
-      const f = this.artFrames(c.ref, c.kind);
-      if (f && f.length) {
-        c.frames = f;
+      const a = this.artFrames(c.ref, c.kind);
+      if (a) {
+        c.frames = a.frames;
+        c.len = a.len;
         c.art = true;
         if (c.mesh) {
           c.mesh.removeFromParent();
@@ -219,9 +236,15 @@ export class Vehicles3 {
     }
     const sirenA = siren ? (Math.sin(this.time * 14) > 0 ? 1 : 0.08) : 0;
     const sirenB = siren ? 1.08 - sirenA : 0;
-    if (c.art && c.frames) {
+    const wr = wreck ? this.wreckFrame(c.kind) : null;
+    if (wr && c.mesh) {
+      c.mesh.removeFromParent();
+      c.mat?.dispose();
+      c.mesh = null;
+    }
+    if ((c.art && c.frames) || wr) {
       if (!c.card) {
-        const m = makeBillboardMaterial({ map: c.frames[0]!.tex, shared: env.shared, lean: 0.15 });
+        const m = makeBillboardMaterial({ map: (wr?.f ?? c.frames![0]!).tex, shared: env.shared, lean: 0.15 });
         const mesh = new THREE.Mesh(this.cardGeo, m.mat);
         mesh.customDepthMaterial = m.depth;
         mesh.frustumCulled = false;
@@ -230,13 +253,16 @@ export class Vehicles3 {
         this.group.add(mesh);
         c.card = { mesh, mat: m.mat, depth: m.depth, u: m.u };
       }
-      const dirSet = c.frames.length >= 5;
-      const pick = dirSet ? dirFrame(c.dir, camYaw) : { i: 0, flip: Math.cos(c.dir - camYaw + Math.PI / 2) < 0 };
-      const f = c.frames[Math.min(c.frames.length - 1, pick.i)]!;
-      // Height is set by the side view so every angle draws at one consistent size.
-      const side = c.frames[Math.min(c.frames.length - 1, 2)]!;
-      const hh = mount ? 1.9 : (L * 1.05 * side.h) / side.w;
-      const ww = (hh * f.w) / f.h;
+      const frames = wr ? [wr.f] : c.frames!;
+      const dirSet = frames.length >= 5;
+      const pick = dirSet ? dirFrame(c.dir, camYaw) : { i: 0, flip: !wr && Math.cos(c.dir - camYaw + Math.PI / 2) < 0 };
+      const f = frames[Math.min(frames.length - 1, pick.i)]!;
+      // All frames of a sheet share one scale: the side view's width is the vehicle's length.
+      const side = frames[Math.min(frames.length - 1, 2)]!;
+      const len = wr ? wr.len || L : c.len || L;
+      const k = mount && !c.len ? 1.9 / side.h : len / side.w;
+      const hh = f.h * k;
+      const ww = f.w * k;
       const lm = c.card.mat as THREE.MeshLambertMaterial;
       if (lm.map !== f.tex) {
         lm.map = f.tex;
@@ -247,7 +273,7 @@ export class Vehicles3 {
       const bob = mount ? Math.abs(Math.sin(this.time * Math.max(2, Math.abs(c.speed) * 1.2) + c.phase * 6)) * 0.12 : boat ? Math.sin(this.time * 1.6 + c.phase * 6) * 0.06 : 0;
       c.card.mesh.scale.set(ww, hh, 1);
       c.card.mesh.position.set(c.x, base + bob, c.y);
-      lm.color.set(wreck ? 0x3a3434 : 0xffffff);
+      lm.color.set(wreck && !wr ? 0x3a3434 : 0xffffff);
       c.card.u.uFlash.value = hurt * 0.7;
       c.card.u.uEmissive.value = 0.05;
     } else {
