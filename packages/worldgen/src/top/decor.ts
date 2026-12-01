@@ -49,7 +49,9 @@ export function decorateTop(kit: TopKit): void {
   const occupied = new Set<number>();
   for (const s of b.spawns) occupied.add(Math.floor(s.y) * W + Math.floor(s.x));
   const onRoute = new Set<number>();
-  for (const p of b.route) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) onRoute.add((Math.floor(p.y) + dy) * W + Math.floor(p.x) + dx);
+  for (const p of b.route) for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) onRoute.add((Math.floor(p.y) + dy) * W + Math.floor(p.x) + dx);
+  // Roads and their edges stay clear of clutter.
+  for (let k = 0; k < W * H; k++) if (b.floor?.[k] === kit.pathMat) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) onRoute.add(k + dy * W + dx);
   const used = new Set<number>();
   const put = (cat: Parameters<typeof b.deco>[0], x: number, y: number, o: Parameters<typeof b.deco>[4] = {}, layer: "back" | "mid" | "front" = "mid") => {
     const k = Math.floor(y) * W + Math.floor(x);
@@ -67,15 +69,15 @@ export function decorateTop(kit: TopKit): void {
       const borders = floor(x + 1, y) || floor(x - 1, y) || floor(x, y + 1) || floor(x, y - 1);
       if (!borders) {
         // Deep forest reads as canopy: sparse tall pieces inside thick walls.
-        if (organic && !indoor && rng.chance(0.05)) put("tall", x + 0.5, y + 0.9, { scale: rng.range(1.1, 1.6), sway: true }, "back");
+        if (organic && !indoor && rng.chance(0.012)) put("tall", x + 0.5, y + 0.9, { scale: rng.range(1.1, 1.6), sway: true }, "back");
         continue;
       }
       if (indoor) {
         // North wall faces get wall pieces and the odd torch.
-        if (floor(x, y + 1) && rng.chance(0.18)) put("wall", x + 0.5, y + 0.95, { scale: rng.range(0.9, 1.1) }, "back");
-        else if (floor(x, y + 1) && rng.chance(0.06)) put("light", x + 0.5, y + 0.95, { light: { r: 4, color } }, "back");
-        else if (floor(x, y + 1) && rng.chance(0.06)) put("hanging", x + 0.5, y + 0.95, { scale: 1 }, "back");
-      } else if (rng.chance(organic ? 0.32 : 0.15)) {
+        if (floor(x, y + 1) && rng.chance(0.09)) put("wall", x + 0.5, y + 0.95, { scale: rng.range(0.9, 1.1) }, "back");
+        else if (floor(x, y + 1) && rng.chance(0.04)) put("light", x + 0.5, y + 0.95, { light: { r: 4, color } }, "back");
+        else if (floor(x, y + 1) && rng.chance(0.03)) put("hanging", x + 0.5, y + 0.95, { scale: 1 }, "back");
+      } else if (rng.chance(organic ? 0.08 : 0.04)) {
         put(organic ? "tall" : "rock", x + 0.5, y + 0.9, { scale: rng.range(0.9, 1.5), sway: organic }, "mid");
       }
     }
@@ -85,7 +87,7 @@ export function decorateTop(kit: TopKit): void {
     for (let x = 2; x < W - 2; x += 1) {
       const k = y * W + x;
       if (!floor(x, y) || onRoute.has(k) || occupied.has(k) || kit.keep.has(k)) continue;
-      if (!rng.chance(indoor ? 0.012 : 0.03)) continue;
+      if (!rng.chance(indoor ? 0.006 : 0.009)) continue;
       const cx = x + 0.5, cy = y + 0.5;
       if (indoor) {
         put(rng.chance(0.6) ? "container" : "rock", cx, cy, { scale: rng.range(0.8, 1.1) });
@@ -93,8 +95,8 @@ export function decorateTop(kit: TopKit): void {
       } else {
         put("bush", cx, cy, { sway: organic, scale: rng.range(0.8, 1.2) });
         put("small", cx + rng.range(0.7, 1.3), cy + rng.range(-0.4, 0.6), { sway: organic, scale: 0.7 });
-        if (rng.chance(0.5)) put("small", cx - rng.range(0.6, 1.2), cy + rng.range(-0.3, 0.5), { sway: organic, scale: 0.6 });
-        if (rng.chance(0.2)) put("rock", cx + 1.6, cy - 0.6, { scale: 0.9 });
+        if (rng.chance(0.25)) put("small", cx - rng.range(0.6, 1.2), cy + rng.range(-0.3, 0.5), { sway: organic, scale: 0.6 });
+        if (rng.chance(0.1)) put("rock", cx + 1.6, cy - 0.6, { scale: 0.9 });
       }
     }
 
@@ -102,7 +104,7 @@ export function decorateTop(kit: TopKit): void {
   let next = 0;
   b.route.forEach((p, i) => {
     if (i < next) return;
-    next = i + rng.int(4, 7);
+    next = i + rng.int(9, 14);
     const side = rng.sign();
     const tx = Math.floor(p.x) + side * 2, ty = Math.floor(p.y);
     if (floor(tx, ty) && !occupied.has(ty * W + tx) && !kit.keep.has(ty * W + tx)) {
@@ -125,13 +127,13 @@ export function decorateTop(kit: TopKit): void {
   // Water edges.
   for (let y = 1; y < H - 1; y++)
     for (let x = 1; x < W - 1; x++)
-      if (b.get(x, y) === Tile.Water && (floor(x + 1, y) || floor(x - 1, y) || floor(x, y + 1) || floor(x, y - 1)) && rng.chance(0.25))
+      if (b.get(x, y) === Tile.Water && (floor(x + 1, y) || floor(x - 1, y) || floor(x, y + 1) || floor(x, y - 1)) && rng.chance(0.08))
         put("water", x + 0.5, y + 0.5, { sway: true });
 
   // Spread glowing pieces through dark open ground.
   if (dark) {
-    for (let y = 3; y < H - 3; y += 7)
-      for (let x = 3; x < W - 3; x += 7) {
+    for (let y = 3; y < H - 3; y += 11)
+      for (let x = 3; x < W - 3; x += 11) {
         const cx = x + rng.int(0, 4), cy = y + rng.int(0, 4);
         if (floor(cx, cy) && !occupied.has(cy * W + cx) && !onRoute.has(cy * W + cx) && rng.chance(0.4)) put("light", cx + 0.5, cy + 0.5, { light: { r: 3.5, color }, scale: 0.8 });
       }

@@ -148,24 +148,22 @@ export function decorateSide(kit: SideKit): void {
   for (const s of surf) {
     if (s.x < nextCluster) continue;
     const z = zoneAt(s.x);
-    nextCluster = s.x + rng.int(5, 9);
+    nextCluster = s.x + rng.int(18, 26);
     if (spawnNear(s.x + 0.5, s.gy)) continue;
     const x = s.x + 0.5;
     const roll = rng.next();
     if (roll < 0.45) {
       put("bush", x, s.gy, "mid", { sway: organic, scale: rng.range(0.8, 1.15) });
-      put("small", x + rng.range(0.9, 1.6), s.gy, "mid", { sway: organic, scale: rng.range(0.6, 0.9) });
-      if (rng.chance(0.5)) put("small", x - rng.range(0.8, 1.4), s.gy, "mid", { sway: organic, scale: 0.7 });
+      if (rng.chance(0.4)) put("small", x + rng.range(0.9, 1.6), s.gy, "mid", { sway: organic, scale: rng.range(0.6, 0.9) });
     } else if (roll < 0.7) {
       put("rock", x, s.gy, "mid", { scale: rng.range(0.8, 1.2) });
-      put("small", x + 1.1, s.gy, "mid", { sway: organic, scale: 0.7 });
     } else if (roll < 0.85 && z?.mood !== "tense") {
       put("tall", x, s.gy, "back", { sway: organic, scale: rng.range(1.0, 1.5) });
       put("bush", x + 1.3, s.gy, "mid", { sway: organic, scale: 0.9 });
     } else if (rng.chance(0.4)) {
       put("small", x, s.gy, "front", { sway: organic, scale: rng.range(0.8, 1.1) });
     }
-    if (z?.mood === "calm" && rng.chance(0.25)) put("container", x + 2.2, s.gy, "mid", { scale: 0.9 });
+    if (z?.mood === "calm" && rng.chance(0.12)) put("container", x + 2.2, s.gy, "mid", { scale: 0.9 });
   }
 
   // Tall pieces frame the start of each beat; calm zones get furniture or a lamp.
@@ -196,7 +194,7 @@ export function decorateSide(kit: SideKit): void {
       if (s.x < next) continue;
       if (spawnNear(s.x + 0.5, s.gy)) continue;
       put("light", s.x + 0.5, s.gy, "back", { light: { r: 4.5, color } });
-      next = s.x + rng.int(11, 16);
+      next = s.x + rng.int(18, 26);
     }
   }
 
@@ -209,9 +207,9 @@ export function decorateSide(kit: SideKit): void {
       if ((t === Tile.Solid || t === Tile.OneWay) && b.get(x, y + 1) === Tile.Empty && b.get(x, y + 2) === Tile.Empty && b.get(x, y + 3) === Tile.Empty) {
         const under = t === Tile.OneWay || y > 0 && b.get(x, y - 1) !== Tile.Empty;
         if (!under) continue;
-        if (rng.chance(t === Tile.OneWay ? 0.5 : 0.35)) {
+        if (rng.chance(t === Tile.OneWay ? 0.2 : 0.12)) {
           b.deco("hanging", x + 0.5, y + 1, "back", { sway: organic || b.biome === "swamp", scale: rng.range(0.8, 1.3), flip: rng.chance(0.5) });
-          if (rng.chance(0.4)) b.deco("hanging", x + 1.4, y + 1, "back", { sway: organic, scale: 0.7 });
+          if (rng.chance(0.15)) b.deco("hanging", x + 1.4, y + 1, "back", { sway: organic, scale: 0.7 });
           nextHang = x + rng.int(3, 6);
         }
         break;
@@ -229,7 +227,7 @@ export function decorateSide(kit: SideKit): void {
       // Needs open space above to show the wall.
       if ([3, 4, 5].every((d) => b.get(s.x, s.gy - d) === Tile.Empty)) {
         b.deco("wall", s.x + 0.5, s.gy - 2.5, "far", { scale: rng.range(0.9, 1.2), flip: rng.chance(0.5) });
-        next = s.x + rng.int(8, 12);
+        next = s.x + rng.int(12, 18);
       }
     }
   }
@@ -237,7 +235,7 @@ export function decorateSide(kit: SideKit): void {
   // Water edges.
   for (let x = 1; x < b.w - 1; x++)
     for (let y = 1; y < b.h; y++)
-      if (b.get(x, y) === Tile.Water && b.get(x, y - 1) === Tile.Empty && (b.get(x - 1, y) !== Tile.Water || b.get(x + 1, y) !== Tile.Water) && rng.chance(0.7)) {
+      if (b.get(x, y) === Tile.Water && b.get(x, y - 1) === Tile.Empty && (b.get(x - 1, y) !== Tile.Water || b.get(x + 1, y) !== Tile.Water) && rng.chance(0.35)) {
         b.deco("water", x + 0.5, y, "front", { sway: true });
         break;
       }
