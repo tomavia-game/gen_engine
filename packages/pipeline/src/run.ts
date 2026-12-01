@@ -17,7 +17,7 @@ import { CostMeter } from "./providers/cost";
 import { createModels } from "./providers/router";
 import type { Models } from "./providers/types";
 import { idPlan, stageBrief, stageBriefExtras, stageSkeleton } from "./stages/design";
-import { stageNarrative, startEarlyFill } from "./stages/fill";
+import { stageNarrative, stageRules, startEarlyFill } from "./stages/fill";
 import { intake } from "./stages/intake";
 import { verifyAndRepair, type RepairResult } from "./stages/repair";
 import { visualCheck, type VisualResult } from "./stages/visual";
@@ -66,7 +66,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   let state: IntakeState;
   if (isIntakeState(input.intake)) state = input.intake;
   else {
-    const i = await intake(input.prompt, host, { models, meter, clock });
+    // Intake cost is the host's to account for (the server adds it separately), so it gets its own meter.
+    const i = await intake(input.prompt, host, { clock });
     if (!i.ok) throw new PipelineError(i.refusal ?? "This idea can't be made into a game.");
     state = i.state as IntakeState;
   }
@@ -124,7 +125,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   await run.progress("assets", "running", 46, { note: "Finding art" });
   assets.startEarly(preview.spec);
   await run.progress("fill", "running", 48, { note: "Writing dialogue, encounters and text" });
-  const [narrative, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), early.encounters, early.tables]);
+  const [narrative, rules, encounters, tables] = await Promise.all([stageNarrative(run, brief, preview.spec), stageRules(run, brief, preview.spec), early.encounters, early.tables]);
+  skeleton.rules = rules ?? [];
   const fill = { narrative, encounters, tables };
   await run.progress("fill", "done", 72);
 

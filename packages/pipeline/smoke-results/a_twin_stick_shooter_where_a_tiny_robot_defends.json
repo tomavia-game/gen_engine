@@ -1,0 +1,2101 @@
+{
+ "prompt": "a twin-stick shooter where a tiny robot defends a greenhouse from bugs",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T05:52:55.889Z",
+ "intake": {
+  "ok": true,
+  "summary": "A tiny robot aims and shoots through waves of bugs to protect a greenhouse, dodging their bullet patterns.",
+  "questions": [
+   {
+    "id": "difficulty",
+    "text": "How tough should the bug swarms be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle bugs",
+      "hint": "Slow bugs and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Fair fight",
+      "hint": "Balanced waves that most players can hold off."
+     },
+     {
+      "id": "tough",
+      "label": "Relentless swarm",
+      "hint": "Fast bugs with dense bullet patterns for practised hands."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "tone",
+    "text": "What mood should the greenhouse defence have?",
+    "options": [
+     {
+      "id": "playful",
+      "label": "Cheeky and bright",
+      "hint": "Bouncy music, bold leafy colours and silly bug designs."
+     },
+     {
+      "id": "intense",
+      "label": "Tense and urgent",
+      "hint": "Pounding music and a sense that the greenhouse is always on the edge."
+     },
+     {
+      "id": "cozy",
+      "label": "Gentle and warm",
+      "hint": "Soft colours and calm music while you tend the plants."
+     }
+    ],
+    "default": "playful"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     }
+    ],
+    "default": "level_ups"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7342,
+   "tokensOut": 746,
+   "images": 0
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Sprout Patrol",
+  "view": "top",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 14,
+  "rules": 5,
+  "checklist": "7/7"
+ },
+ "timings": {
+  "brief": 19,
+  "encounters": 5.2,
+  "brief_extras": 5.3,
+  "tables": 5.9,
+  "skeleton_regions": 7.1,
+  "skeleton_logic": 11.6,
+  "skeleton_cast": 33.8,
+  "skeleton": 33.8,
+  "narrative": 12.6,
+  "verify": 0,
+  "repair_skeleton": 7.7
+ },
+ "pipelineSeconds": 73.2,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": []
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 0,
+  "errors": [],
+  "warns": [
+   "ref.npc_elsewhere regions[0].beats[1].ref",
+   "text.hint_about text.hints[4].about",
+   "text.hint_about text.hints[5].about",
+   "flag.unused dialogues[0].nodes[2].choices[0].do[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_layout_top_arena",
+    "pass": true,
+    "note": "1 top_arena region (need 1)"
+   },
+   {
+    "id": "c_has_waves_2",
+    "pass": true,
+    "note": "2 region with wavess (need 1)"
+   },
+   {
+    "id": "c_has_objective_defend",
+    "pass": true,
+    "note": "1 defend objective (need 1)"
+   },
+   {
+    "id": "c_has_upgrades_4",
+    "pass": true,
+    "note": "10 upgrade sources (need 1)"
+   },
+   {
+    "id": "c_uses_archetype_exploder",
+    "pass": true,
+    "note": "1 exploder enemy (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_beetle_baron",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "verified with static checks only (no playtest stage registered)",
+  "visual check skipped: no screenshots"
+ ],
+ "cost": {
+  "usd": 0.3286,
+  "tokensIn": 139369,
+  "tokensOut": 15286,
+  "images": 0,
+  "notes": [
+   "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used",
+   "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Sprout Patrol",
+   "tagline": "One tiny robot. One big greenhouse. Way too many bugs.",
+   "synopsis": "Pip is a thumb-sized garden robot with a hero complex and a squeaky voice. Grandma Fern has switched it on to guard the show pumpkin from a flood of giggling bugs. Blast, dodge and grow stronger until Mother Pumpkin gets her ribbon.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Cheeky, bright and bouncy: silly bugs, leafy colours, a brave little bot.",
+   "minutes": 12,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Kite and twin-stick blast bugs every few seconds, scoop dewdrop xp from the crowd, and pick one of three upgrades each level.",
+   "fantasy": "You are a pint-sized garden robot blasting bug hordes to save every last seedling.",
+   "twist": "The prize Mother Pumpkin sits mid-arena; bugs nibble her, and saving her is how you win.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "Pip aims and fires independently with a ranged seed gun.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_uses_layout_top_arena",
+     "text": "The Glasshouse is one big open arena for wave survival.",
+     "check": "uses_layout",
+     "ref": "top_arena",
+     "n": 0
+    },
+    {
+     "id": "c_has_waves_2",
+     "text": "Bug waves escalate over the run inside the Glasshouse.",
+     "check": "has_waves",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_defend",
+     "text": "Mother Pumpkin must be defended from nibbling bugs.",
+     "check": "has_objective",
+     "ref": "defend",
+     "n": 1
+    },
+    {
+     "id": "c_has_upgrades_4",
+     "text": "Level-ups offer a draft of upgrade choices.",
+     "check": "has_upgrades",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_exploder",
+     "text": "Fizz Beetles rush in and pop, keeping Pip moving.",
+     "check": "uses_archetype",
+     "ref": "exploder",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_beetle_baron",
+     "text": "The Beetle Baron finale has three phases.",
+     "check": "boss_min_phases",
+     "ref": "beetle_baron",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "playful",
+    "explore": "cozy",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "tiny round robot, green-and-white shell, single blue eye, watering-can nozzle arm, leaf antenna"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "seed_squirter",
+   "secondary": "big_pea_blaster",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "seed_squirter",
+    "name": "Seed Squirter",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "stream of small green seeds with white sparkle trails"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 2,
+    "spread": 12,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "big_pea_blaster",
+    "name": "Big Pea Blaster",
+    "kind": "ranged_charge",
+    "look": {
+     "tags": "one fat glowing green pea that swells while charging"
+    },
+    "damage": 5,
+    "speed": 3,
+    "range": 4,
+    "knockback": 3,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 3,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pepper_bomb",
+    "name": "Pepper Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "round red chili pepper bomb with a smoking stem fuse"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 3,
+    "knockback": 2,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "aphid_gang",
+    "name": "Aphid Gang",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny round green blobs with big goofy eyes, flocking in packs"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.35
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "snail_sprinter",
+    "name": "Snail Sprinter",
+    "archetype": "chaser",
+    "look": {
+     "tags": "orange snail with a striped spiral shell, racing goggles, slimy trail"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.4
+     },
+     {
+      "item": "watering_can",
+      "chance": 0.05
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fizz_beetle",
+    "name": "Fizz Beetle",
+    "archetype": "exploder",
+    "look": {
+     "tags": "round orange beetle shaped like a soda can, fizzing foam on its back"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 5,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spitbug",
+    "name": "Spitbug",
+    "archetype": "shooter",
+    "look": {
+     "tags": "purple stinkbug with puffed cheeks, wiggling antennae, dripping yellow goo"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.4
+     },
+     {
+      "item": "watering_can",
+      "chance": 0.08
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ant_hill",
+    "name": "Ant Hill",
+    "archetype": "spawner",
+    "look": {
+     "tags": "brown dirt mound with a dark hole, cartoon eyes, tiny flag on top"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "aphid_gang",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 0.8
+     },
+     {
+      "item": "golden_seed",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rhino_grub",
+    "name": "Rhino Grub",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge cream grub with a stubby horn, tiny angry brows, wrinkled belly"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "dewdrop",
+      "chance": 1
+     },
+     {
+      "item": "watering_can",
+      "chance": 0.5
+     },
+     {
+      "item": "golden_seed",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "beetle_baron",
+    "name": "Beetle Baron",
+    "title": "Duke of the Compost Heap",
+    "look": {
+     "tags": "big shiny dark green beetle, gold monocle, tiny top hat, curled moustache",
+     "scale": 1.8
+    },
+    "toughness": 5,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "aphid_gang"
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Charge, my aphids! Squash him!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Stand still and be flattened!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spiral",
+        "power": 3,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 4,
+        "speed": 4,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Enough! Feel the full Baron buzz!"
+     }
+    ],
+    "intro": "Unhand that pumpkin, tin can! The Duke of the Compost Heap claims her!",
+    "defeat": "My monocle! Curse you, you jolly little sprinkler!",
+    "drops": [
+     {
+      "item": "golden_seed",
+      "chance": 1
+     },
+     {
+      "item": "watering_can",
+      "chance": 0.6
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "grandma_fern",
+    "name": "Grandma Fern",
+    "role": "mentor",
+    "look": {
+     "tags": "elderly gardener, straw hat, round glasses, green apron, watering can in hand"
+    },
+    "bible": {
+     "personality": "Cheerful, fussy, proud of her little robot.",
+     "voice": "Warm and chatty, says dearie and my little sprout, calls Pip Sprout.",
+     "wants": "Her prize pumpkin to win the ribbon."
+    },
+    "dialogue": "grandma_fern_talk",
+    "shop": [],
+    "region": "the_glasshouse",
+    "at": "sprinkler_fountain"
+   },
+   {
+    "id": "mother_pumpkin",
+    "name": "Mother Pumpkin",
+    "role": "objective",
+    "look": {
+     "tags": "giant orange pumpkin with a curly green stem, rosy cheeks, sleepy eyes"
+    },
+    "bible": {
+     "personality": "Ticklish, dramatic, sweet and vain about ribbons.",
+     "voice": "Slow and giggly, drawn-out vowels, calls Pip tiny hero.",
+     "wants": "A blue ribbon and no nibbling."
+    },
+    "dialogue": "mother_pumpkin_talk",
+    "shop": [],
+    "region": "the_glasshouse",
+    "at": "mother_pumpkin_patch"
+   }
+  ],
+  "items": [
+   {
+    "id": "dewdrop",
+    "name": "Dewdrop",
+    "kind": "currency",
+    "look": {
+     "tags": "glistening blue water droplet with a bright highlight"
+    },
+    "desc": "A shiny drop of morning water. Collect them to fill the level-up bar.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "watering_can",
+    "name": "Watering Can",
+    "kind": "heal",
+    "look": {
+     "tags": "small red watering can with a sparkle"
+    },
+    "desc": "A little tin can of cool water. Grab it to patch up Pip's shell.",
+    "ref": "",
+    "n": 35
+   },
+   {
+    "id": "pepper_bomb_pack",
+    "name": "Pepper Bomb Pack",
+    "kind": "weapon",
+    "look": {
+     "tags": "paper seed packet bursting with red chili peppers"
+    },
+    "desc": "A crate of spicy peppers. Unlocks fiery lobbed bombs mid-run.",
+    "ref": "pepper_bomb",
+    "n": 0
+   },
+   {
+    "id": "bloom_beacon",
+    "name": "Bloom Beacon",
+    "kind": "ability",
+    "look": {
+     "tags": "glowing pink flower bud on a short stem, humming light"
+    },
+    "desc": "A glowing flower bulb that tugs every dewdrop straight into Pip.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "golden_seed",
+    "name": "Golden Seed",
+    "kind": "collectible",
+    "look": {
+     "tags": "shiny golden sunflower seed with a twinkle"
+    },
+    "desc": "A rare shiny seed. Hoard them and brag about the total later.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "extra_sprout",
+    "name": "Extra Sprout",
+    "desc": "One more seed per squirt.",
+    "stat": "projectile_count",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "tough_seeds",
+    "name": "Tough Seeds",
+    "desc": "Seeds punch through one more bug.",
+    "stat": "pierce",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "quick_squirt",
+    "name": "Quick Squirt",
+    "desc": "Squirt faster, giggle louder.",
+    "stat": "attack_speed",
+    "amount": 12,
+    "maxStacks": 5
+   },
+   {
+    "id": "fertilizer",
+    "name": "Fertilizer",
+    "desc": "Everything hits harder.",
+    "stat": "damage",
+    "amount": 12,
+    "maxStacks": 5
+   },
+   {
+    "id": "roll_oil",
+    "name": "Roll Oil",
+    "desc": "Dodge rolls come back sooner.",
+    "stat": "dash_cooldown",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "spring_wheels",
+    "name": "Spring Wheels",
+    "desc": "Zoom around faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 3
+   },
+   {
+    "id": "lucky_clover",
+    "name": "Lucky Clover",
+    "desc": "Crits pop for double.",
+    "stat": "crit",
+    "amount": 8,
+    "maxStacks": 4
+   },
+   {
+    "id": "extra_plating",
+    "name": "Extra Plating",
+    "desc": "More hearts of shell.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "dew_catcher",
+    "name": "Dew Catcher",
+    "desc": "Dewdrops come from farther.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 3
+   },
+   {
+    "id": "sunbeam_snack",
+    "name": "Sunbeam Snack",
+    "desc": "Slowly mend your shell.",
+    "stat": "regen",
+    "amount": 1,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "mother_pumpkin_pylon",
+    "type": "pylon",
+    "name": "Mother Pumpkin",
+    "look": {
+     "tags": "giant round orange pumpkin, green curly vine, ribbon rosette, sleepy smiling face"
+    },
+    "region": "the_glasshouse",
+    "at": "mother_pumpkin_patch",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "seed_chest",
+    "type": "chest",
+    "name": "Seed Packet Chest",
+    "look": {
+     "tags": "small wooden crate, paper seed packets sticking out, green lid"
+    },
+    "region": "potting_shed",
+    "at": "seed_packet_shelf",
+    "item": "watering_can",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shed_checkpoint",
+    "type": "checkpoint",
+    "name": "Shed Lamp",
+    "look": {
+     "tags": "small brass lantern on a terracotta pot, warm yellow glow"
+    },
+    "region": "potting_shed",
+    "at": "shed_door",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shed_portal",
+    "type": "portal",
+    "name": "Shed Door",
+    "look": {
+     "tags": "small wooden door with round window, leafy vines, glowing edge"
+    },
+    "region": "potting_shed",
+    "at": "shed_door",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "the_glasshouse",
+    "hidden": false
+   },
+   {
+    "id": "glass_sprinkler",
+    "type": "campfire",
+    "name": "Sprinkler Fountain",
+    "look": {
+     "tags": "brass sprinkler head spraying blue water arcs, stone basin, rainbow mist"
+    },
+    "region": "the_glasshouse",
+    "at": "sprinkler_fountain",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pumpkin_sign",
+    "type": "sign",
+    "name": "Ribbon Sign",
+    "look": {
+     "tags": "wooden stake sign with a blue ribbon, painted pumpkin"
+    },
+    "region": "the_glasshouse",
+    "at": "mother_pumpkin_patch",
+    "item": "",
+    "flag": "",
+    "text": "Do not feed the pumpkin to bugs. She is judged on Friday.",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "potting_shed",
+    "name": "Potting Shed",
+    "biome": "farm",
+    "layout": "top_chambers",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "grandma_fern"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "seed_packet_shelf"
+     },
+     {
+      "beat": "treasure",
+      "ref": "golden_seed"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "shed_door"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "aphid_gang",
+      "weight": 4
+     },
+     {
+      "enemy": "snail_sprinter",
+      "weight": 2.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "seed_packet_shelf",
+      "name": "Seed Packet Shelf",
+      "tags": "tall wooden shelf stacked with colourful seed packets, tiny clay pots, brown and red labels"
+     },
+     {
+      "id": "shed_door",
+      "name": "Shed Door",
+      "tags": "small round wooden door with brass handle, glowing green daylight edges, mossy frame"
+     }
+    ],
+    "connections": [
+     {
+      "to": "the_glasshouse",
+      "gate": {
+       "kind": "clear",
+       "ref": "",
+       "n": 1
+      }
+     }
+    ],
+    "waves": {
+     "count": 7,
+     "seconds": 30
+    },
+    "intro": "Pip boots up. Bugs are coming!"
+   },
+   {
+    "id": "the_glasshouse",
+    "name": "The Glasshouse",
+    "biome": "meadow",
+    "layout": "top_arena",
+    "size": "L",
+    "difficulty": 6,
+    "palette": "verdant_dawn",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mother_pumpkin"
+     },
+     {
+      "beat": "npc",
+      "ref": "grandma_fern"
+     },
+     {
+      "beat": "landmark",
+      "ref": "mother_pumpkin_patch"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sprinkler_fountain"
+     },
+     {
+      "beat": "treasure",
+      "ref": "pepper_bomb_pack"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "bloom_beacon"
+     },
+     {
+      "beat": "teach",
+      "ref": "magnet"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "compost_throne"
+     },
+     {
+      "beat": "boss",
+      "ref": "beetle_baron"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "aphid_gang",
+      "weight": 3
+     },
+     {
+      "enemy": "fizz_beetle",
+      "weight": 3
+     },
+     {
+      "enemy": "spitbug",
+      "weight": 2
+     },
+     {
+      "enemy": "ant_hill",
+      "weight": 1
+     },
+     {
+      "enemy": "rhino_grub",
+      "weight": 0.5
+     }
+    ],
+    "boss": "beetle_baron",
+    "landmarks": [
+     {
+      "id": "mother_pumpkin_patch",
+      "name": "Mother Pumpkin Patch",
+      "tags": "giant orange pumpkin with curly green vines and a sleepy smile, ringed by tiny seedlings"
+     },
+     {
+      "id": "sprinkler_fountain",
+      "name": "Sprinkler Fountain",
+      "tags": "round stone basin with a spinning brass sprinkler, sparkling blue water, ferns"
+     },
+     {
+      "id": "compost_throne",
+      "name": "Compost Throne",
+      "tags": "steaming heap of brown compost shaped like a throne, banana peels, tiny flag on top"
+     }
+    ],
+    "connections": [
+     {
+      "to": "potting_shed"
+     }
+    ],
+    "waves": {
+     "count": 8,
+     "seconds": 30
+    },
+    "intro": "Glasshouse under siege! Protect the pumpkin!"
+   }
+  ],
+  "start": "potting_shed",
+  "quests": [
+   {
+    "id": "save_the_pumpkin",
+    "title": "Save the Show Pumpkin",
+    "desc": "Clear the shed, guard Mother Pumpkin and beat the Beetle Baron.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Clear the Potting Shed of bugs",
+      "objective": {
+       "type": "clear",
+       "ref": "potting_shed",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Shed clear! Head through the door."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Glasshouse",
+      "objective": {
+       "type": "reach",
+       "ref": "the_glasshouse",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Guard Mother Pumpkin from the bugs",
+      "objective": {
+       "type": "defend",
+       "ref": "mother_pumpkin_pylon",
+       "to": "",
+       "n": 90
+      },
+      "then": []
+     },
+     {
+      "text": "Survive the bug waves",
+      "objective": {
+       "type": "survive",
+       "ref": "",
+       "to": "",
+       "n": 6
+      },
+      "then": [
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The Baron rises!"
+       }
+      ]
+     },
+     {
+      "text": "Defeat the Beetle Baron",
+      "objective": {
+       "type": "defeat",
+       "ref": "beetle_baron",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "golden_seed",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "grandma_fern_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "save_the_pumpkin",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "again",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "fern_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "grandma_fern",
+      "text": "There you are, my little sprout! Ten whole minutes since I built you, and look at you, shiny as a teaspoon. Bugs are coming for the show pumpkin, dearie.",
+      "emote": "happy",
+      "next": "p1",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "fern_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "p1",
+      "who": "player",
+      "text": "Bugs? I was made for this! Mostly. I think. Squeak!",
+      "emote": "surprised",
+      "next": "f2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "f2",
+      "who": "grandma_fern",
+      "text": "Now, how are you feeling about it, Sprout? Be honest, I did make you from a kettle.",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Brave! Extremely brave!",
+        "next": "f_brave",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "pip_brave",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "A bit wobbly, Grandma.",
+        "next": "f_wobble",
+        "if": [],
+        "do": [
+         {
+          "do": "heal",
+          "ref": "",
+          "n": 30,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "f_brave",
+      "who": "grandma_fern",
+      "text": "That's the spirit! Dash out of trouble, squirt back, and never let them nibble Mother Pumpkin. Ribbon day, dearie!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "f_wobble",
+      "who": "grandma_fern",
+      "text": "Wobbly is fine, my little sprout. Wobbly bots roll sooner. Here, a tiny top-up. Now go save my pumpkin!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "again",
+      "who": "grandma_fern",
+      "text": "Still here, Sprout? Mind the aphids, they giggle before they bite. And keep Mother Pumpkin away from the beetles.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "grandma_fern",
+      "text": "Blue ribbon, Sprout! Mother Pumpkin is glowing. I knew a kettle had it in him. Now, tea?",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "mother_pumpkin_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "save_the_pumpkin",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "again",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "pumpkin_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "hello",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "hello",
+      "who": "mother_pumpkin",
+      "text": "Ohhh, tiny heeero... have you come to guard meee? Something keeps nibbling my toes. Hee hee... stop it!",
+      "emote": "worried",
+      "next": "p1",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "pumpkin_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "p1",
+      "who": "player",
+      "text": "Nobody nibbles the prize pumpkin on my watch! Squeak!",
+      "emote": "happy",
+      "next": "m2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m2",
+      "who": "mother_pumpkin",
+      "text": "Will I get my blue ribbon, tiny hero? I do so love ribbons.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Guaranteed. Blue as the sky.",
+        "next": "m_yes",
+        "if": [],
+        "do": [
+         {
+          "do": "heal",
+          "ref": "",
+          "n": 20,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "First, let me squirt some bugs.",
+        "next": "m_bugs",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "m_yes",
+      "who": "mother_pumpkin",
+      "text": "Ooooh, you sweet little bolt. I feel braver already... hee hee!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_bugs",
+      "who": "mother_pumpkin",
+      "text": "Hurry, hurry... something is crawling up my vine. Eeee, ticklish!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "again",
+      "who": "mother_pumpkin",
+      "text": "Tiny heeero... stay close, please. The beetles fizz so loudly.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "mother_pumpkin",
+      "text": "My ribbon! Look at me, tiny hero! I'm the roundest, proudest pumpkin in the whole glasshouse. Hee hee!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "r_glass_enter",
+    "on": "enter_region",
+    "ref": "the_glasshouse",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Guard Mother Pumpkin!"
+     },
+     {
+      "do": "set_music",
+      "ref": "frantic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "r_wave2_fizz",
+    "on": "wave_cleared",
+    "ref": "",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "spawn_enemy",
+      "ref": "fizz_beetle",
+      "n": 3,
+      "at": "mother_pumpkin_patch",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Fizz Beetles are rushing the pumpkin!"
+     },
+     {
+      "do": "spawn_item",
+      "ref": "watering_can",
+      "n": 1,
+      "at": "sprinkler_fountain",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "r_wave4_bomb",
+    "on": "wave_cleared",
+    "ref": "",
+    "n": 4,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "pepper_bomb_pack",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "rhino_grub",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Rhino Grub crashes in!"
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "r_wave7_magnet",
+    "on": "wave_cleared",
+    "ref": "",
+    "n": 7,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "bloom_beacon",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "ant_hill",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Bloom Beacon! Dewdrops fly to Pip."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "r_boss_music",
+    "on": "boss_phase",
+    "ref": "beetle_baron",
+    "n": 1,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "dewdrop",
+   "xp": true,
+   "draft": [
+    "extra_sprout",
+    "tough_seeds",
+    "quick_squirt",
+    "fertilizer",
+    "roll_oil",
+    "spring_wheels",
+    "lucky_clover",
+    "extra_plating",
+    "dew_catcher",
+    "sunbeam_snack"
+   ]
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "save_the_pumpkin",
+   "n": 0,
+   "text": "Mother Pumpkin wobbles proudly as Pip pins the blue ribbon to her stem. Grandma Fern cheers from the doorway."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The bugs got too cheeky and the pumpkin is looking nibbled. Grandma Fern hands Pip a fresh can. Try again, tiny hero."
+  },
+  "text": {
+   "intro": [
+    "Grandma Fern flips a switch and Pip whirs awake, sputtering with pride.",
+    "Bugs are sneaking into the greenhouse to nibble the show pumpkin.",
+    "Clear the Potting Shed, then defend Mother Pumpkin in the Glasshouse. Squirt hard, dash fast."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Waddle around with the left stick. Pip is small but very determined."
+    },
+    {
+     "about": "attack",
+     "text": "Hold to squirt seeds at the nearest bug. Aim with the right stick, hero."
+    },
+    {
+     "about": "interact",
+     "text": "Press to open doors and grab shiny things. Grandma says manners matter."
+    },
+    {
+     "about": "dash",
+     "text": "Dash to roll out of trouble. Pip's wheels are stubby but speedy."
+    },
+    {
+     "about": "big_pea_blaster",
+     "text": "Charge the Big Pea Blaster for a chunky shot that knocks bugs flat."
+    },
+    {
+     "about": "pepper_bomb",
+     "text": "Lob Pepper Bombs at bug crowds. Mind your nose, it will sting."
+    },
+    {
+     "about": "magnet",
+     "text": "The Bloom Beacon pulls dewdrops toward Pip. Let the sparkly rain come to you."
+    }
+   ]
+  }
+ },
+ "seconds": 77.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 7342,
+   "tokensOut": 746,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 19,
+   "stop": "end_turn",
+   "tokensIn": 15457,
+   "tokensOut": 1879,
+   "cachedIn": 12004,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0569
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaVAfHotsRLKcr8SWLim\"}"
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaVAfHZWgSCxgFSZNM9m\"}"
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaVAfs3Z1QSD1DWd6t1r\"}"
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaVAfqokPDJT7tuzLK18\"}"
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaVAgQYNvZSZgSjCgyPm\"}"
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaVAgSH65981RFLVGa7e\"}"
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaVAgyWqe3eg4883gxSZ\"}"
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"The compiled grammar is too large, which would cause performance issues. Simplify your tool schemas or reduce the number of strict tools.\"},\"request_id\":\"req_011ChaVAh11X8Ztdf5T7TyC1\"}"
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 7573,
+   "tokensOut": 758,
+   "cachedIn": 4964,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0133
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 14719,
+   "tokensOut": 481,
+   "cachedIn": 9333,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0361
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 6523,
+   "tokensOut": 1011,
+   "cachedIn": 3921,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0008
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.1,
+   "stop": "end_turn",
+   "tokensIn": 17152,
+   "tokensOut": 1046,
+   "cachedIn": 11091,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0252
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 17775,
+   "tokensOut": 2021,
+   "cachedIn": 9287,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0396,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17,
+   "stop": "end_turn",
+   "tokensIn": 17837,
+   "tokensOut": 2938,
+   "cachedIn": 9287,
+   "cacheWrite": 3058,
+   "images": 0,
+   "usd": 0.0489,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_cast",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.2,
+   "stop": "end_turn",
+   "tokensIn": 17949,
+   "tokensOut": 2912,
+   "cachedIn": 12345,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0416,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 9593,
+   "tokensOut": 1761,
+   "cachedIn": 5214,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0269
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.7,
+   "stop": "end_turn",
+   "tokensIn": 14791,
+   "tokensOut": 479,
+   "cachedIn": 0,
+   "cacheWrite": 9832,
+   "images": 0,
+   "usd": 0.0393
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 2,
+   "tokensIn": 13865,
+   "tokensOut": 1757,
+   "cachedIn": 11219,
+   "cacheWrite": 0,
+   "usd": 0.0013,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 30176,
+   "tokensOut": 2360,
+   "cachedIn": 21337,
+   "cacheWrite": 6116,
+   "usd": 0.093,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 15,
+   "tokensIn": 102670,
+   "tokensOut": 11915,
+   "cachedIn": 52188,
+   "cacheWrite": 19006,
+   "usd": 0.2348,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "strict schema \"skeleton_logic\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used",
+  "strict schema \"skeleton_cast\" rejected by anthropic:claude-sonnet-5-5 at every level; instructed JSON used"
+ ],
+ "usd": 0.329,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4168,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4168,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 23165,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 23167,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 28421,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 56971,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 56971,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 56971,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 69545,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 69555,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 69564,
+   "stage": "verify",
+   "status": "done",
+   "pct": 86,
+   "note": "1 problems found"
+  },
+  {
+   "t": 69564,
+   "stage": "repair",
+   "status": "running",
+   "pct": 89,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 77324,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Fixed"
+  },
+  {
+   "t": 77324,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 77324,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 77325,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

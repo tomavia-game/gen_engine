@@ -11,7 +11,8 @@
  */
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
-import { encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
+import { CODES, type IssueCode } from "@gen/verify";
+import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
 import { pruneDangling } from "../compile/prune";
 import { pick, type JsonSchema } from "../schema/builder";
@@ -55,22 +56,46 @@ const CHECK_TARGETS: Record<string, Target[]> = {
   has_waves: [{ stage: "skeleton", key: "regions" }, { stage: "encounters", key: "regions" }],
 };
 
-/** Which authoring sections an issue at a spec path lives in. */
-export function targetsFor(issue: Issue, spec: GameSpec): Target[] {
-  const p = issue.path;
+/** Sections a spec path lives in. */
+function targetsForPath(p: string, spec: GameSpec): Target[] {
   const m = p.match(/^brief\.checklist\[(\d+)\]/);
   if (m) return CHECK_TARGETS[spec.brief.checklist[Number(m[1])]?.check ?? ""] ?? [];
   if (/^regions\[\d+\]\.(enemies|waves)/.test(p)) return [{ stage: "encounters", key: "regions" }];
-  if (/^bosses\[\d+\]\.phases/.test(p)) return [{ stage: "encounters", key: "bosses" }];
+  if (/^bosses\[\d+\]\.(phases|intro|defeat|drops)/.test(p)) return [{ stage: "encounters", key: "bosses" }];
   if (/^enemies\[\d+\]\.behavior|^behaviors/.test(p)) return [{ stage: "encounters", key: "behaviors" }];
   if (/^npcs\[\d+\]\.dialogue|^dialogues/.test(p)) return [{ stage: "narrative", key: "dialogues" }];
   if (/^(meta|text|look)/.test(p)) return [{ stage: "tables", key: "intro" }];
   if (/^win/.test(p)) return [{ stage: "skeleton", key: "win" }, { stage: "skeleton", key: "quests" }];
   const head = p.match(/^([a-z]+)/)?.[1] ?? "";
   const skeletonKeys = ["player", "weapons", "enemies", "bosses", "npcs", "items", "upgrades", "objects", "regions", "start", "quests", "rules", "progression", "win", "lose"];
-  if (skeletonKeys.includes(head)) return [{ stage: "skeleton", key: head }];
-  if (issue.code.startsWith("world.") || issue.code.startsWith("softlock")) return [{ stage: "skeleton", key: "regions" }];
-  return [];
+  return skeletonKeys.includes(head) ? [{ stage: "skeleton", key: head }] : [];
+}
+
+/** Sections an issue code usually needs changed, beyond the one its path points at. */
+const CODE_TARGETS: [RegExp, Target[]][] = [
+  [/^dialogue\./, [{ stage: "narrative", key: "dialogues" }]],
+  [/^flag\./, [{ stage: "narrative", key: "dialogues" }, { stage: "skeleton", key: "rules" }]],
+  [/^rule\./, [{ stage: "skeleton", key: "rules" }]],
+  [/^quest\./, [{ stage: "skeleton", key: "quests" }]],
+  [/^progress\./, [{ stage: "skeleton", key: "regions" }, { stage: "skeleton", key: "objects" }]],
+  [/^win\./, [{ stage: "skeleton", key: "win" }, { stage: "skeleton", key: "quests" }]],
+  [/^boss\.(phase|minion|too_tough)/, [{ stage: "encounters", key: "bosses" }]],
+  [/^enemy\./, [{ stage: "skeleton", key: "enemies" }]],
+  [/^item\./, [{ stage: "skeleton", key: "items" }, { stage: "skeleton", key: "regions" }]],
+];
+
+/**
+ * Which authoring sections an issue lives in: its path, its code, and every
+ * spec path its message cites (verify's causal chains, e.g. a win blocked by
+ * a dialogue node that is never reached, name the real culprit).
+ */
+export function targetsFor(issue: Issue, spec: GameSpec): Target[] {
+  const out: Target[] = [...targetsForPath(issue.path, spec)];
+  for (const [re, ts] of CODE_TARGETS) if (re.test(issue.code)) out.push(...ts);
+  for (const m of issue.message.matchAll(/\b((?:dialogues|quests|rules|regions|objects|npcs|items|bosses|enemies)\[\d+\][\w.\[\]]*)/g)) out.push(...targetsForPath(m[1]!, spec));
+  if (issue.code.startsWith("softlock") || issue.code.startsWith("world.")) out.push({ stage: "skeleton", key: "regions" });
+  const seen = new Set<string>();
+  return out.filter((t) => (seen.has(`${t.stage}.${t.key}`) ? false : (seen.add(`${t.stage}.${t.key}`), true)));
 }
 
 const STAGE_SCHEMA: Record<Stage, (run: Run) => JsonSchema> = {
@@ -103,7 +128,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   let built = build(run, sections);
   await run.progress("verify", "running", 80, { note: "Checking the game" });
   let v = await verifyOnce(run, built.spec);
-  if (v.source === "static") run.notes.push("verified with static checks only (@gen/verify not available)");
+  if (!v.report.playtests.length) run.notes.push("verified with static checks only (no playtest stage registered)");
   await run.progress("verify", "done", 86, { note: v.report.ok ? "All checks passed" : `${blockingErrors(v.report).length} problems found` });
   let rounds = 0;
   for (const minMs of [40_000, 55_000]) {
@@ -130,11 +155,12 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
 
   const degraded: string[] = [];
   if (blockingErrors(v.report).length) {
-    const d = degrade(v.spec, v.report);
-    degraded.push(...d.removed);
-    if (d.removed.length) {
-      const again = await verifyOnce(run, d.spec);
-      v = again;
+    // Removing one dead end can expose the next (a gate behind a removed gate): repeat while it helps.
+    for (let pass = 0; pass < 3 && blockingErrors(v.report).some((i) => i.code !== "checklist.fail"); pass++) {
+      const d = degrade(v.spec, v.report);
+      if (!d.removed.length) break;
+      degraded.push(...d.removed);
+      v = await verifyOnce(run, d.spec);
     }
     // Checklist misses and anything left are reported but never fail the job.
     for (const i of v.report.issues) if (i.severity === "error" && i.code === "checklist.fail") i.severity = "warn";
@@ -162,14 +188,28 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
   const dg = digest(spec);
   const next: Sections = { ...sections };
   const timeout = run.deadline.callTimeout(45_000);
+  // One request per stage, and per skeleton part, so each schema stays small enough for strict decoding.
+  const jobs: { stage: Stage; keys: string[]; issues: Issue[] }[] = [];
+  for (const [stage, g] of byStage) {
+    if (stage !== "skeleton") {
+      jobs.push({ stage, keys: [...g.keys], issues: g.issues });
+      continue;
+    }
+    const groups: string[][] = [...Object.values(SKELETON_PARTS).map((p) => [...p] as string[]), ["rules"]];
+    for (const grp of groups) {
+      const keys = grp.filter((k) => g.keys.has(k));
+      if (keys.length) jobs.push({ stage, keys, issues: g.issues.filter((i) => targetsFor(i, spec).some((t) => t.stage === "skeleton" && keys.includes(t.key))) });
+    }
+  }
   await Promise.all(
-    [...byStage.entries()].map(async ([stage, g]) => {
+    jobs.map(async ({ stage, keys: wanted, issues: jobIssues }) => {
+      const g = { issues: jobIssues };
       const full = STAGE_SCHEMA[stage](run);
-      const keys = stage === "tables" ? Object.keys(full.properties ?? {}) : [...g.keys];
+      const keys = stage === "tables" ? Object.keys(full.properties ?? {}) : wanted;
       const schema = pick(full, keys);
       const current = (sections[stage] ?? {}) as Record<string, unknown>;
       const cur = Object.fromEntries(keys.map((k) => [k, current[k] ?? (schema.properties![k]!.type === "array" ? [] : {})]));
-      const issues = g.issues.map((i) => `- [${i.code}] at ${i.path}: ${i.message}${i.hint ? ` Hint: ${i.hint}` : ""}`).join("\n");
+      const issues = g.issues.map((i) => `- [${i.code}: ${CODES[i.code as IssueCode]?.desc ?? ""}] at ${i.path}: ${i.message}${i.hint ? ` Fix: ${i.hint}` : ""}`).join("\n");
       try {
         const out = await timed(run, `repair_${stage}`, () =>
           run.models.json<Record<string, unknown>>({
@@ -177,7 +217,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, errors:
             schema, schemaName: `repair_${stage}`, effort: "low", maxTokens: 24000, timeoutMs: timeout,
           }),
         );
-        (next as unknown as Record<string, unknown>)[stage] = { ...(current as object), ...out };
+        (next as unknown as Record<string, unknown>)[stage] = { ...((next as unknown as Record<string, object>)[stage] ?? current), ...out };
       } catch (err) {
         run.log(`[repair_${stage}] failed: ${String((err as Error).message).slice(0, 200)}`);
       }
@@ -193,6 +233,14 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
   const dropQuests = new Set<string>();
   const dropRules = new Set<string>();
   const dropObjects = new Set<string>();
+  // Dead ends where "an earlier step uses up what it needs" are usually a consumed key: keys stop being consumed.
+  if (blockingErrors(report).some((i) => /^(win\.unreachable|quest\.stage_unreachable|progress\.softlock)/.test(i.code))) {
+    let n = 0;
+    for (const g of [...s.regions.flatMap((r) => r.connections), ...s.objects].map((x) => x.gate)) {
+      if (g?.kind === "key") (g.kind = "items"), (g.n = 1), n++;
+    }
+    if (n) removed.push(`${n} key gates no longer consume their key`);
+  }
   for (const i of blockingErrors(report)) {
     let m: RegExpMatchArray | null;
     if ((m = i.path.match(/^quests\[(\d+)\]/))) {

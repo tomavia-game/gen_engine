@@ -13,8 +13,6 @@ export const runPipeline: RunPipeline = (input, host) => run(input, host);
 export { runPipelineDetailed, PipelineError, DEFAULT_DEADLINE_MS, type RunDeps, type PipelineDebug } from "./run";
 export { compile, type Authoring, type CompileResult } from "./compile/compile";
 export { decompile } from "./compile/decompile";
-export { staticVerify, staticIssues } from "./checks/static";
-export { evaluateChecklist } from "./checks/checklist";
 export { renameProtected } from "./protected";
 export { entitySlots, worldSlotNeeds } from "./assets/slots";
 export { CostMeter } from "./providers/cost";

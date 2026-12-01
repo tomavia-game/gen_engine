@@ -22,6 +22,7 @@ const CACHE_CONTEXT_MIN_CHARS = 4000;
 export interface ClaudeResult {
   value: unknown;
   usage: Usage;
+  stop: string;
   /** Model that actually served the request (differs after a fallback). */
   model: string;
 }
@@ -86,19 +87,18 @@ export class AnthropicProvider {
     };
     if (msg.stop_reason === "refusal") {
       const why = msg.stop_details && "explanation" in msg.stop_details ? String(msg.stop_details.explanation ?? "") : "";
-      throw Object.assign(new RefusalError(why || "declined"), { usage });
+      throw Object.assign(new RefusalError(why || "declined"), { usage, stop: "refusal" });
     }
     const text = msg.content
       .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
       .map((b) => b.text)
       .join("");
-    if (msg.stop_reason === "max_tokens") {
-      try {
-        return { value: parseJsonText(text), usage, model: msg.model };
-      } catch {
-        throw Object.assign(new Error(`${req.label}: output hit max_tokens`), { usage });
-      }
+    const stop = String(msg.stop_reason ?? "");
+    try {
+      return { value: parseJsonText(text), usage, model: msg.model, stop };
+    } catch {
+      const why = stop === "max_tokens" ? "output hit max_tokens" : "reply was not valid JSON";
+      throw Object.assign(new Error(`${req.label}: ${why}`), { usage, stop, raw: text.slice(0, 6000) });
     }
-    return { value: parseJsonText(text), usage, model: msg.model };
   }
 }

@@ -4,8 +4,7 @@
  * three onboarding questions tailored to the prompt.
  */
 import type { IntakeOutput, PipelineHost } from "@gen/spec";
-import { findProtected } from "../adapters/design";
-import { axesFromIntake, questionsFromIntake, type IntakeState } from "../authoring/axes";
+import { axesFromChoice, choiceFromIntake, questionsFromIntake, type IntakeState } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/schemas";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
@@ -14,7 +13,7 @@ import type { Models, Moderation } from "../providers/types";
 import { Deadline, realClock, type Clock } from "../util/clock";
 import { RefusalError } from "../util/retry";
 import { clip } from "../util/text";
-import { inventName } from "../protected";
+import { scrubText } from "../protected";
 
 /** Categories that refuse outright, whatever the model thinks. Violence alone does not (fantasy combat is fine). */
 const HARD_CATEGORIES = /sexual|hate|harassment|self-harm|self_harm|illicit/;
@@ -39,7 +38,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   try {
     out = await models.json<IntakeOut>({
       role: "small", label: "intake", system: INTAKE_SYSTEM, user: intakeUser(prompt),
-      schema: intakeSchema().json, schemaName: "intake", effort: "low", maxTokens: 6000, timeoutMs: deadline.callTimeout(30_000),
+      schema: intakeSchema().json, schemaName: "intake", effort: "low", maxTokens: 8000, timeoutMs: deadline.callTimeout(30_000),
     });
   } catch (err) {
     if (err instanceof RefusalError) modelRefused = true;
@@ -53,16 +52,17 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
     await host.progress({ stage: "intake", status: "failed", pct: 100, note: "declined", cost }).catch(() => {});
     return { ok: false, refusal: clip(out.refusal || REFUSAL, 300), summary: "", questions: [], state: null, cost };
   }
-  const axes = axesFromIntake(out);
-  const { questions, effects } = questionsFromIntake(out);
+  const { known, choice } = choiceFromIntake(out);
+  const axes = axesFromChoice(choice, out);
+  const { questions, questionAxis } = questionsFromIntake(out, known, choice);
   // Questions and the summary are shown to the player: no protected names there either.
-  const scrub = (s: string) => findProtected(s).reduce((acc, n) => acc.split(n).join(inventName(n)), s);
+  const scrub = (s: string) => scrubText(s);
   for (const q of questions) {
     q.text = scrub(q.text);
     for (const o of q.options) (o.label = scrub(o.label)), o.hint && (o.hint = scrub(o.hint));
   }
   const summary = scrub(clip(out.summary || prompt, 200));
-  const state: IntakeState = { v: 1, axes, summary, questions, effects };
+  const state: IntakeState = { v: 2, axes, choice, summary, questions, questionAxis };
   await host.progress({ stage: "intake", status: "done", pct: 5, cost }).catch(() => {});
   return { ok: true, summary, questions, state, cost };
 }

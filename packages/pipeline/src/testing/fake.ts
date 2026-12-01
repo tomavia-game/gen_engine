@@ -71,16 +71,14 @@ export class FakeModels implements Models {
     if (custom) return custom(req) as T;
     const d = decompile(this.spec);
     const byLabel: Record<string, unknown> = {
-      intake: {
-        safety: "ok", refusal: "", summary: "A test game.", references: [], view: this.spec.meta.view, genre: "adventure", secondaryGenre: "none",
-        combat: "melee", structure: "linear", progression: "abilities", narrative: "light", tone: "hopeful", length: "short", difficulty: "standard",
-        tags: ["dash"], questions: [{ id: "pace", text: "How fast?", default: "calm", options: [{ id: "calm", label: "Calm", hint: "", axis: "difficulty", value: "relaxed" }, { id: "wild", label: "Wild", hint: "", axis: "difficulty", value: "tough" }] }],
-      },
+      intake: fakeIntake(this.spec.meta.view),
       brief: d.brief,
       brief_extras: { checklist: d.brief.checklist, designNotes: ["A note."], titleCard: "A scene." },
-      skeleton_cast: d.skeleton,
+      skeleton_fighters: d.skeleton,
+      skeleton_people: d.skeleton,
       skeleton_regions: d.skeleton,
       skeleton_logic: d.skeleton,
+      rules: { rules: d.skeleton.rules },
       narrative: d.narrative,
       encounters: d.encounters,
       tables: d.tables,
@@ -111,7 +109,7 @@ export class FakeModels implements Models {
     // Minimal PNG header with a 512x512 IHDR, enough for size detection.
     const png = new Uint8Array(33);
     png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 2, 0, 0, 0, 2, 0]);
-    return { bytes: png, mime: req.format === "png" ? "image/png" : "image/webp" };
+    return { bytes: png, mime: `image/${req.format}` };
   }
 
   routing() {
@@ -132,4 +130,16 @@ export function fakeHost(opts: { env?: Record<string, string>; shots?: Shot[] | 
     requestShots: async () => opts.shots ?? null,
   };
   return { host, progress, stored };
+}
+
+/** An intake answer in the current schema: view and genre known, the rest guessed. */
+export function fakeIntake(view: "side" | "top", over: Record<string, unknown> = {}) {
+  const genre = view === "side" ? "action_platformer" : "top_down_adventure";
+  return {
+    safety: "ok", refusal: "", summary: "A test game.", references: [], secondaryGenre: "none", toneWords: "hopeful", tags: ["boss"],
+    known: { view, genre, combat: "", structure: "", progression: "", narrative: "", tone: "", length: "", difficulty: "" },
+    guess: { view, genre, combat: "close", structure: "stages", progression: "abilities", narrative: "some", tone: "heroic", length: "standard", difficulty: "standard" },
+    questions: [{ axis: "tone", text: "How should it feel?", options: [{ option: "heroic", label: "Bright", hint: "" }, { option: "spooky", label: "Spooky", hint: "" }] }],
+    ...over,
+  };
 }

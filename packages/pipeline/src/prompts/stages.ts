@@ -4,7 +4,7 @@
  * recipe; `user` carries everything specific to this game.
  */
 import type { View } from "@gen/spec";
-import type { PatternCard } from "../adapters/design";
+import { ONBOARDING_AXES, QUESTION_GUIDANCE, axisById, cardsForPrompt, recipeFor, recipeForPrompt, selectPatternCards, type AxisId } from "@gen/design";
 import type { Axes } from "../authoring/axes";
 import { vocabText } from "./vocab";
 
@@ -17,23 +17,48 @@ Studio rules:
 - Write player-facing text that is short, concrete and characterful. No markup, no emoji.
 - Every id you write is lower_snake_case and every reference uses an id that exists.`;
 
-export function cardsText(cards: PatternCard[], recipe: string, genre: string): string {
-  const lines = [`# Design knowledge for this game`, `## Genre recipe (${genre})`, recipe, `## Pattern cards`];
-  for (const c of cards) lines.push(`### ${c.title}\nPrinciple: ${c.principle}\nApply: ${c.apply}\nAvoid: ${c.avoid}`);
+/** Genre recipe and pattern cards through @gen/design's prompt helpers, which keep reference-game names out. */
+export function designKnowledge(view: View, genres: string[], tags: string[], n = 6): string {
+  const lines = ["# Design knowledge for this game"];
+  for (const g of genres) {
+    const r = recipeFor(g);
+    if (r) lines.push(`## Genre recipe`, recipeForPrompt(r, view));
+  }
+  const cards = selectPatternCards({ view, genres, tags }, n);
+  if (cards.length) lines.push("## Pattern cards", cardsForPrompt(cards));
   return lines.join("\n");
 }
 
+const optionLabel = (axis: AxisId, id: string) => axisById(axis).options.find((o) => o.id === id)?.label ?? id;
+
 export function axesText(axes: Axes): string {
+  const imp = axes.implies ?? {};
+  const suggests = [
+    imp.weapons?.length ? `weapon kinds ${imp.weapons.join("/")}` : "",
+    imp.aim ? `aim ${imp.aim}` : "",
+    imp.minutes ? `${imp.minutes[0]}-${imp.minutes[1]} minutes` : "",
+    imp.death ? `death ${imp.death}` : "",
+    imp.xp ? "xp with upgrade drafts" : "",
+    imp.shop ? "a shop" : "",
+    imp.palettes?.length ? `palettes such as ${imp.palettes.join(", ")}` : "",
+  ].filter(Boolean);
   return [
     `View: ${axes.view}`,
     `Genre: ${axes.genre}${axes.secondaryGenre ? ` with ${axes.secondaryGenre}` : ""}`,
-    `Combat: ${axes.combat}; structure: ${axes.structure}; progression: ${axes.progression}; narrative weight: ${axes.narrative}`,
-    `Tone: ${axes.tone}; length: ${axes.length}; difficulty: ${axes.difficulty}`,
+    `Combat: ${optionLabel("combat", axes.combat)}; world: ${optionLabel("structure", axes.structure)}; growth: ${optionLabel("progression", axes.progression)}; story: ${optionLabel("narrative", axes.narrative)}`,
+    `Feel: ${optionLabel("tone", axes.mood)}${axes.tone ? ` (${axes.tone})` : ""}; length: ${optionLabel("length", axes.length)}; difficulty: ${axes.difficulty}`,
+    suggests.length ? `These choices suggest: ${suggests.join("; ")}.` : "",
     axes.references.length ? `References (feel and mechanics only, never names or content): ${axes.references.map((r) => r.feel).join(" | ")}` : "",
   ].filter(Boolean).join("\n");
 }
 
 /* ------------------------------------------------------------------ intake */
+
+const AXES_TEXT = ONBOARDING_AXES.map((a) =>
+  [`## ${a.id}: "${a.question}" (impact ${a.impact})`, a.why, ...a.options.map((o) => `- ${o.id}: ${o.label}. ${o.desc}`)].join("\n"),
+).join("\n\n");
+
+const GUIDANCE_TEXT = QUESTION_GUIDANCE.map((g) => `- ${g.when} Ask: ${g.ask.join(", ")}. Already settled: ${g.skip.join(", ") || "nothing"}. ${g.note}`).join("\n");
 
 export const INTAKE_SYSTEM = `${HOUSE}
 
@@ -41,19 +66,14 @@ export const INTAKE_SYSTEM = `${HOUSE}
 Read the player's request and decide:
 1. Safety. Refuse only for sexual content, hateful or harassing content, content targeting real people, gore as the point, or promotion of self-harm or crime. Fantasy violence, monsters, horror and dark themes are fine. A refusal is one kind sentence that suggests a different direction.
 2. References. If the request names or evokes an existing game or work, list it and describe what to borrow in generic mechanical terms (e.g. "tight jump with wall slides and dash", "dense interconnected map with ability gates"). The game will never use its names or content.
-3. The design axes that best fit the request. Pick view "side" for platformers, climbing and side-scrolling action; "top" for adventure, dungeons, arenas, twin-stick, towns, survival.
-4. Two or three onboarding questions that would materially change the resulting game, tailored to this exact idea, each with 2-4 short options and a sensible default. Good questions trade off real design directions (calm vs. dangerous, story-rich vs. pure action, one long journey vs. a tight boss rush, which twist to emphasise). Avoid generic questions ("what colour?", "what is your name?"). Where an option corresponds to an axis, set axis and value so the choice applies automatically. The default option must agree with the axes you chose (it is what the request most likely means); the other options offer real alternatives.
+3. The design axes below. For each axis, "known" is the option the request clearly settles, or "" when it does not; "guess" is your best reading for every axis (it becomes the preselected answer). Guesses must agree with each other and with the genre's nature.
+4. Tailored questions for the axes that are unknown and would change this game most (usually two or three; the guidance below says which). Word each question and its options in this idea's own terms ("Should the cat's night be calm or full of storms?"), mapping every option to one of that axis's option ids. Offer 2-4 options including your guess.
 
-Allowed axis values:
-- view: side, top
-- combat: none, light, melee, ranged, mixed, bullet_heavy
-- structure: linear, hub, open, arena, rooms, run_based
-- progression: none, abilities, gear, upgrades_xp, story
-- narrative: minimal, light, rich
-- length: short (about 8 min), medium (about 15 min), long (about 25 min)
-- difficulty: relaxed, standard, tough
-- genre: one of the schema's genre values
-- tone: free text`;
+# Onboarding axes and their options
+${AXES_TEXT}
+
+# Which questions matter for which prompts
+${GUIDANCE_TEXT}`;
 
 export function intakeUser(prompt: string): string {
   return `Player's request:\n"""${prompt.slice(0, 1200)}"""`;
@@ -106,7 +126,7 @@ export function skeletonSystem(view: View): string {
 ${vocabText(view)}
 
 # Your job: the spec skeleton
-You are the lead designer turning the brief into the game's structure. Produce every entity, region, quest and rule. Later stages add dialogue lines, boss phases, enemy mixes and flavour text, so do not write those here.
+You are the lead designer turning the brief into the game's structure. Produce every entity, region and quest. Later stages add rules, dialogue lines, boss phases, enemy mixes and flavour text, so do not write those here unless asked to.
 
 Contract (the engine relies on it):
 - ids: lower_snake_case, unique per table; reference other entities only by id. Use "" for "none".
@@ -127,21 +147,26 @@ Contract (the engine relies on it):
 Keep names short and memorable. Keep every reference consistent with the ids you define.`;
 }
 
-export type SkeletonPart = "cast" | "regions" | "logic";
+export type SkeletonPart = "fighters" | "people" | "regions" | "logic";
 
-const PARALLEL = "Two other designers write the other parts of the skeleton at the same time from the same brief and id plan, so use the planned ids exactly for every planned entity, both when you define it and when you reference it.";
+const PARALLEL = "Other designers write the other parts of the skeleton at the same time from the same brief and id plan, so use the planned ids exactly for every planned entity, both when you define it and when you reference it.";
 const PART_TEXT: Record<SkeletonPart, string> = {
-  cast: `Write PART 1 of the skeleton: player, weapons, enemies, bosses, npcs (with their shops), items (every planned item, plus any minor ones you need), upgrades and progression. ${PARALLEL} NPCs stand in planned regions at planned landmarks.`,
-  regions: `Write PART 2 of the skeleton: regions (every planned region, in play order, with its planned landmarks) and start. ${PARALLEL} Beats reference planned npcs, items, abilities, landmarks and bosses; connections carry the gates the brief describes (keys and ability items are planned items, placed as treasure before their gate).`,
-  logic: `Write PART 3 of the skeleton: objects, quests, rules, win and lose. ${PARALLEL} Objects stand in planned regions at planned landmarks. Quest objectives, rule triggers and actions reference planned regions, landmarks, npcs, items, enemies and bosses, and the objects you define.`,
+  fighters: `Write this part of the skeleton: player, weapons (every planned weapon) , enemies (every planned enemy) and bosses (every planned boss). ${PARALLEL} Enemy drops reference planned items.`,
+  people: `Write this part of the skeleton: npcs (every planned npc, with shops), items (every planned item, plus any minor ones you need), upgrades and progression. ${PARALLEL} NPCs stand in planned regions at planned landmarks.`,
+  regions: `Write this part of the skeleton: regions (every planned region, in play order, with its planned landmarks) and start. ${PARALLEL} Beats reference planned npcs, items, abilities, landmarks and bosses; connections carry the gates the brief describes (keys and ability items are planned items, placed as treasure before their gate).`,
+  logic: `Write this part of the skeleton: objects, quests, win and lose. ${PARALLEL} Objects stand in planned regions at planned landmarks. Quest objectives and actions reference planned regions, landmarks, npcs, items, enemies and bosses, and the objects you define.`,
 };
+
+export function rulesUser(briefJson: string, digest: string): string {
+  return `Design brief:\n${briefJson}\n\nThe game so far (reference only these ids):\n${digest}\n\nWrite only the rules: 3-5 that make the world react (the twist's mechanics, banners on entering key regions, music or lighting changes, boss phase moments, and the consequence of the brief's choice). Dialogue is being written at the same time; it sets flags named "chose_<option>" for the brief's choice, so react to those names for the choice's consequence. Flags you test must be set somewhere: by dialogue choices, quest actions, switches or your own rules.`;
+}
 
 export function skeletonUser(prompt: string, axes: Axes, briefJson: string, idPlan: string, part: SkeletonPart): string {
   return [
     `Player's request:\n"""${prompt.slice(0, 800)}"""`,
     `Design axes:\n${axesText(axes)}`,
     `Design brief (follow it; you may refine details for playability):\n${briefJson}`,
-    `Id plan (shared by both parts of the skeleton):\n${idPlan}`,
+    `Id plan (shared by every part of the skeleton):\n${idPlan}`,
     PART_TEXT[part],
   ].join("\n\n");
 }
@@ -158,7 +183,7 @@ You are the narrative designer. Write one dialogue graph per NPC, in that NPC's 
 - Dialogue graphs: nodes with who (npc id, "player" or "narrator"), text under 200 characters, emote, and next (node id or "end"). A node with choices ignores next; each choice has text, next, optional conditions and actions.
 - Entry points (starts) are checked in order and the first whose conditions hold is used; the last has no conditions. Use them so characters react to progress: before and after their quest (quest op active/done), after the key choice (flag is), after the boss (flag set by a rule or quest). Typical graph: first meeting, a repeat line, and an after-the-event line.
 - Actions in dialogue make things happen: start_quest for side quests, give_item for gifts, keys and letters, set_flag to remember choices, grant_ability rarely. Only reference ids that exist in the skeleton. Flags you test must be set somewhere (by you, a rule, or an object).
-- When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off.
+- When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off. Name choice flags "chose_<option>" (a rules designer reacts to those names).
 - Show character through specific detail and rhythm, not exposition. Keep lines short: 3-6 nodes per NPC, up to 8 for the main quest giver. Never mention game mechanics by button names.`;
 }
 

@@ -4,7 +4,7 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { runPipelineDetailed } from "./run";
 import { intake } from "./stages/intake";
 import { CostMeter } from "./providers/cost";
-import { FakeModels, VirtualClock, fakeHost, type FakeOptions } from "./testing/fake";
+import { FakeModels, VirtualClock, fakeHost, fakeIntake, type FakeOptions } from "./testing/fake";
 import { decompile } from "./compile/decompile";
 
 async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}) {
@@ -22,9 +22,15 @@ describe("runPipeline with a fake model layer", () => {
   it("produces a valid bundle, title card and sprites when on schedule", async () => {
     const { output, models, h, intake: i } = await runWith(FIXTURES.side_emberwake!, {});
     expect(i.ok).toBe(true);
-    expect(i.questions[0]!.options.map((o) => o.id)).toEqual(["calm", "wild"]);
+    const tone = i.questions.find((q) => q.id === "tone")!;
+    expect(tone.options.map((o) => o.id)).toEqual(["heroic", "spooky"]);
+    expect(tone.default).toBe("heroic");
     expect(() => parseSpec(output.bundle.spec)).not.toThrow();
-    expect(output.thumbUrl).toContain("titlecard.webp");
+    expect(output.thumbUrl).toContain("titlecard.jpg");
+    // The server treats every cost it receives as the running total: non-decreasing, ending at the output's.
+    const costs = h.progress.filter((p) => p.cost && p.stage !== "intake").map((p) => p.cost!.usd);
+    expect([...costs].sort((a, b) => a - b)).toEqual(costs);
+    expect(costs[costs.length - 1]).toBeCloseTo(output.cost.usd, 6);
     expect(output.bundle.assets.slots.titlecard?.url).toBe(output.thumbUrl);
     expect(output.bundle.spec.look.titleCard).toBe("gen:titlecard");
     // Empty library: hero, final boss and top enemies get custom sprites within the cap of 4 images.
@@ -82,6 +88,12 @@ describe("runPipeline with a fake model layer", () => {
     expect(output.bundle.spec.regions.find((r) => r.id === "lowmarsh")!.palette).toBe("golden_hour");
   });
 
+  it("skips the visual check cleanly when the client could not render", async () => {
+    const { debug, models } = await runWith(FIXTURES.side_emberwake!, {}, { shots: [] });
+    expect(debug.visual.skipped).toBe("no screenshots");
+    expect(models.calls).not.toContain("visual");
+  });
+
   it("refuses when the intake model says so", async () => {
     const clock = new VirtualClock();
     const meter = new CostMeter();
@@ -98,8 +110,5 @@ describe("runPipeline with a fake model layer", () => {
 });
 
 function baseIntake() {
-  return {
-    safety: "ok", refusal: "", summary: "", references: [], view: "side", genre: "adventure", secondaryGenre: "none", combat: "melee",
-    structure: "linear", progression: "abilities", narrative: "light", tone: "", length: "short", difficulty: "standard", tags: [], questions: [],
-  };
+  return fakeIntake("side");
 }

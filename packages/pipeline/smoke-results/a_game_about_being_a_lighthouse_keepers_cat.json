@@ -1,0 +1,2138 @@
+{
+ "prompt": "a game about being a lighthouse keeper's cat",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:02:48.943Z",
+ "intake": {
+  "ok": true,
+  "summary": "A cat lives with a lighthouse keeper and explores the rocky shore and the tower by night.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "Should the cat's night be a gentle wander or a treasure hunt along the shore?",
+    "options": [
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle nightly wander",
+      "hint": "Roam the shore and tower at your own pace, helping folk and finding trinkets."
+     },
+     {
+      "id": "collectathon",
+      "label": "Shore treasure hunt",
+      "hint": "Each area is packed with lost things to gather before dawn."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Connected shore to climb",
+      "hint": "Find new cat skills that open paths up the tower and along the cliffs."
+     }
+    ],
+    "default": "cozy_exploration"
+   },
+   {
+    "id": "combat",
+    "text": "Does the cat ever need to face anything dangerous?",
+    "options": [
+     {
+      "id": "none",
+      "label": "Purely peaceful",
+      "hint": "No fighting; the cat sneaks, climbs and charms its way through."
+     },
+     {
+      "id": "close",
+      "label": "Swat the pests",
+      "hint": "A quick swipe to shoo away crabs and gulls that get in the way."
+     }
+    ],
+    "default": "none"
+   },
+   {
+    "id": "tone",
+    "text": "Should the night feel calm and warm, or a little eerie?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and calm",
+      "hint": "Soft lamplight, gentle waves and friendly faces."
+     },
+     {
+      "id": "mysterious",
+      "label": "Foggy and mysterious",
+      "hint": "Sea mist and quiet ruins hide small secrets to discover."
+     }
+    ],
+    "default": "cozy"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7330,
+   "tokensOut": 730,
+   "images": 0
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Whiskers and Wick",
+  "view": "side",
+  "regions": 4,
+  "enemies": 4,
+  "bosses": 0,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 18,
+  "rules": 5,
+  "checklist": "7/7"
+ },
+ "timings": {
+  "brief": 40,
+  "encounters": 2.9,
+  "brief_extras": 5,
+  "tables": 6.3,
+  "skeleton_fighters": 7.5,
+  "skeleton_regions": 11.1,
+  "skeleton_people": 11.6,
+  "skeleton_logic": 13.1,
+  "skeleton": 13.1,
+  "rules": 5.2,
+  "narrative": 16.9,
+  "verify": 0.1
+ },
+ "pipelineSeconds": 70.1,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": []
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 0,
+  "errors": [],
+  "warns": [
+   "flag.unused objects[2].flag"
+  ],
+  "checklist": [
+   {
+    "id": "c_uses_weapon_kind_none",
+    "pass": true,
+    "note": "1 none weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_ability_glide",
+    "pass": true,
+    "note": "glide is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_has_objective_activate",
+    "pass": true,
+    "note": "1 activate objective (need 1)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   }
+  ]
+ },
+ "notes": [
+  "verified with static checks only (no playtest stage registered)",
+  "visual check skipped: no screenshots"
+ ],
+ "cost": {
+  "usd": 0.3171,
+  "tokensIn": 141975,
+  "tokensOut": 15419,
+  "images": 0
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Whiskers and Wick",
+   "tagline": "The lamp has gone dark, the keeper is snoring, and the boats are coming home.",
+   "synopsis": "Wick, the lighthouse keeper's ginger cat, is too curious to sleep. Light the harbour's dark shore lanterns one by one, gather Moonshells and climb the lamp stair to wake Hollis before the boats lose their way home.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Warm, quiet and gently funny, with lamplight, soft waves and a faint nighttime",
+   "minutes": 12,
+   "difficulty": "relaxed"
+  },
+  "brief": {
+   "loop": "Climb, pounce and glide along the night shore, nudging dark lanterns alight and pocketing Moonshells; each lantern makes the coast warmer and the way home clearer.",
+   "fantasy": "You are the lighthouse cat, small and nimble, quietly saving the whole harbour's night.",
+   "twist": "Every lantern the cat nudges alight stays lit, and the dark coast visibly warms behind you as the boats draw nearer.",
+   "checklist": [
+    {
+     "id": "c_uses_weapon_kind_none",
+     "text": "The cat never fights; the player has no weapon.",
+     "check": "uses_weapon_kind",
+     "ref": "none",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_glide",
+     "text": "Wick can glide down from rooftops and cliffs.",
+     "check": "has_ability",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The night coast spans at least four regions, ending in a vertical lighthouse climb.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Moonshells form a counted collectible set that opens the Lamp Stair.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_has_objective_activate",
+     "text": "Lighting shore lanterns is tracked by an activate objective that warms the coast.",
+     "check": "has_objective",
+     "ref": "activate",
+     "n": 1
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Nell's stall sells treats for sardines.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "Waking Hollis offers a purr-or-teacup choice with different endings.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "cozy",
+    "explore": "serene",
+    "combat": "playful",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Wick",
+   "look": {
+    "tags": "small ginger tabby cat, white socks, bright green eyes, red knitted collar with a tiny brass bell"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 4,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump",
+    "stomp",
+    "glide"
+   ],
+   "primary": "paws_only",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "paws_only",
+    "name": "Paws Only",
+    "kind": "none",
+    "look": {
+     "tags": "small ginger paw with white sock and tiny soft claws"
+    },
+    "damage": 1,
+    "speed": 3,
+    "range": 1,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "sidestep_crab",
+    "name": "Sidestep Crab",
+    "archetype": "walker",
+    "look": {
+     "tags": "small round orange crab, sandy shell, stalk eyes, scuttling sideways"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sardine",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "puddle_frog",
+    "name": "Puddle Frog",
+    "archetype": "hopper",
+    "look": {
+     "tags": "plump green frog, pale yellow belly, big sleepy eyes, wet cobblestone sheen"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sardine",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dozy_bat",
+    "name": "Dozy Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small plum-purple bat, round ears, droopy half-closed eyes, soft leathery wings"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sardine",
+      "chance": 0.5
+     },
+     {
+      "item": "warm_milk",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lamp_moth",
+    "name": "Lamp Moth",
+    "archetype": "swarm",
+    "look": {
+     "tags": "tiny cream moths with dusty wings, faint golden glow, fluttering flock"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sardine",
+      "chance": 0.3
+     },
+     {
+      "item": "warm_milk",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [],
+  "npcs": [
+   {
+    "id": "hollis",
+    "name": "Hollis",
+    "role": "mystery",
+    "look": {
+     "tags": "elderly lighthouse keeper, white beard, navy wool coat, round glasses missing, slumped in a patched armchair, teacup"
+    },
+    "bible": {
+     "personality": "Gentle, sleepy and stubborn; secretly afraid his eyes are failing and hides it behind grumbling jokes.",
+     "voice": "Slow, rumbling and trailing off mid-sentence, with a yawn between thoughts. Calls the player 'old girl' or 'you rascal'.",
+     "wants": "To see the lamp burn again without admitting he cannot see it properly."
+    },
+    "dialogue": "hollis_talk",
+    "shop": [],
+    "region": "lamp_stair",
+    "at": "the_great_lamp_room"
+   },
+   {
+    "id": "nell",
+    "name": "Nell",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "brisk woman, sleeves rolled, grey braid, green apron, fishing net over one shoulder, stall of tins and charms"
+    },
+    "bible": {
+     "personality": "Brisk, practical and secretly soft; pretends she is not fond of the cat while sneaking her treats.",
+     "voice": "Quick, clipped sentences with a dry joke at the end. Calls the player 'trouble' and 'madam whiskers'.",
+     "wants": "Sardines to be well appreciated, and the keeper to get his spectacles back."
+    },
+    "dialogue": "nell_talk",
+    "shop": [
+     {
+      "item": "warm_milk",
+      "price": 3
+     },
+     {
+      "item": "catnip_sprig",
+      "price": 6
+     }
+    ],
+    "region": "harbour_lane",
+    "at": "nells_net_stall"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "quest giver",
+    "look": {
+     "tags": "small boy, oversized yellow raincoat, messy brown hair, red boots, holding a tiny brass spyglass"
+    },
+    "bible": {
+     "personality": "Anxious, earnest and polite; chatters when worried and brightens at every little bit of light.",
+     "voice": "Quick, hopeful and a bit breathless, with lots of questions. Calls the player 'kitty' or 'Miss Cat'.",
+     "wants": "To see his father's boat safe on the water and the shore bright enough to guide it in."
+    },
+    "dialogue": "pip_talk",
+    "shop": [],
+    "region": "tidepool_shore",
+    "at": "pips_driftwood_lookout"
+   },
+   {
+    "id": "old_barnacle",
+    "name": "Old Barnacle",
+    "role": "mentor",
+    "look": {
+     "tags": "grumpy hermit crab, spiralled brass lamp-housing shell, mossy claws, small bushy white eyebrows"
+    },
+    "bible": {
+     "personality": "Grumpy, proud and nostalgic; he once lived in the lamp housing and misses its glow.",
+     "voice": "Gruff, with clicking pauses and muttering asides. Calls the player 'whiskerface'.",
+     "wants": "To see a light burn again at the top of the stair."
+    },
+    "dialogue": "barnacle_talk",
+    "shop": [],
+    "region": "glowfly_grotto",
+    "at": "barnacles_old_shell"
+   }
+  ],
+  "items": [
+   {
+    "id": "moonshell",
+    "name": "Moonshell",
+    "kind": "collectible",
+    "look": {
+     "tags": "small pearly spiral shell, soft silver-blue glow, pink shimmer"
+    },
+    "desc": "A pearly shell that catches the light. Six of them will open the lighthouse stair.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sardine",
+    "name": "Sardine",
+    "kind": "currency",
+    "look": {
+     "tags": "small silver fish, bright eye, curved tail"
+    },
+    "desc": "A small silver fish, the local currency. Nell trades treats for these.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "glowfly_collar",
+    "name": "Glowfly Collar",
+    "kind": "ability",
+    "look": {
+     "tags": "red knitted collar threaded with glowing yellow-green fireflies in a tiny glass bead"
+    },
+    "desc": "Barnacle's old lamp-glass charm, glowing softly on Wick's red collar.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "gull_feather",
+    "name": "Gull Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "long white feather, grey tip, slight glint"
+    },
+    "desc": "A long grey feather that gives Wick a second lift in mid-air.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "keepers_spectacles",
+    "name": "Keeper's Spectacles",
+    "kind": "quest",
+    "look": {
+     "tags": "round wire spectacles, thick lenses, taped hinge, brass glint"
+    },
+    "desc": "Hollis's forgotten spectacles. Wick must carry them safely up the tower.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "warm_milk",
+    "name": "Warm Milk",
+    "kind": "heal",
+    "look": {
+     "tags": "small white saucer of steaming milk, curl of steam"
+    },
+    "desc": "A saucer of warm milk that mends a heart and leaves a contented purr.",
+    "ref": "",
+    "n": 50
+   },
+   {
+    "id": "catnip_sprig",
+    "name": "Catnip Sprig",
+    "kind": "upgrade",
+    "look": {
+     "tags": "green sprig of catnip with tiny purple blossoms tied with string"
+    },
+    "desc": "A fragrant sprig from Nell's stall that makes Wick faster on her paws.",
+    "ref": "catnip_boost",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "catnip_boost",
+    "name": "Catnip Zoomies",
+    "desc": "A little catnip makes Wick quicker on her paws.",
+    "stat": "move_speed",
+    "amount": 15,
+    "maxStacks": 1
+   },
+   {
+    "id": "shell_magnet",
+    "name": "Shiny Sense",
+    "desc": "Wick notices shiny things from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "nell_stall_checkpoint",
+    "type": "checkpoint",
+    "name": "Stall Cushion",
+    "look": {
+     "tags": "small red cushion under a striped canvas awning, warm lantern glow"
+    },
+    "region": "harbour_lane",
+    "at": "nells_net_stall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shore_lantern_1",
+    "type": "torch",
+    "name": "First Shore Lantern",
+    "look": {
+     "tags": "unlit brass lantern on a driftwood post, glass panes, sandy base"
+    },
+    "region": "tidepool_shore",
+    "at": "row_of_shore_lanterns",
+    "item": "",
+    "flag": "lantern_1_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shore_lantern_2",
+    "type": "torch",
+    "name": "Second Shore Lantern",
+    "look": {
+     "tags": "unlit brass lantern on a driftwood post, glass panes, sandy base"
+    },
+    "region": "tidepool_shore",
+    "at": "row_of_shore_lanterns",
+    "item": "",
+    "flag": "lantern_2_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "shore_lantern_3",
+    "type": "torch",
+    "name": "Third Shore Lantern",
+    "look": {
+     "tags": "unlit brass lantern on a driftwood post, glass panes, sandy base"
+    },
+    "region": "tidepool_shore",
+    "at": "pips_driftwood_lookout",
+    "item": "",
+    "flag": "lantern_3_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "grotto_chest",
+    "type": "chest",
+    "name": "Barnacle's Chest",
+    "look": {
+     "tags": "small barnacle-crusted wooden chest with rusty brass bands, faint blue glow"
+    },
+    "region": "glowfly_grotto",
+    "at": "barnacles_old_shell",
+    "item": "gull_feather",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "collar_chest",
+    "type": "chest",
+    "name": "Glowfly Chest",
+    "look": {
+     "tags": "mossy stone chest with glowing blue glowflies resting on the lid"
+    },
+    "region": "glowfly_grotto",
+    "at": "glowfly_pool",
+    "item": "glowfly_collar",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "harbour_sign",
+    "type": "sign",
+    "name": "Harbour Sign",
+    "look": {
+     "tags": "weathered wooden signpost with a painted fish and arrow"
+    },
+    "region": "harbour_lane",
+    "at": "crooked_chimney_rooftops",
+    "item": "",
+    "flag": "",
+    "text": "Shore this way. Mind the puddle frogs.",
+    "hidden": false
+   },
+   {
+    "id": "to_shore_portal",
+    "type": "portal",
+    "name": "Shore Path",
+    "look": {
+     "tags": "sandy path between two lobster pots leading to the beach"
+    },
+    "region": "harbour_lane",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "tidepool_shore",
+    "hidden": false
+   },
+   {
+    "id": "stair_door",
+    "type": "door",
+    "name": "Lamp Stair Door",
+    "look": {
+     "tags": "arched oak door with iron hinges and a small round window of lamplight"
+    },
+    "region": "glowfly_grotto",
+    "at": "glowfly_pool",
+    "gate": {
+     "kind": "items",
+     "ref": "moonshell",
+     "n": 6
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lamp_altar",
+    "type": "altar",
+    "name": "Hollis's Chair",
+    "look": {
+     "tags": "old patched armchair beside a dark brass lamp, teacup on a small table"
+    },
+    "region": "lamp_stair",
+    "at": "the_great_lamp_room",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "harbour_lane",
+    "name": "Harbour Lane",
+    "biome": "village",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "glide"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "moonshell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "crooked_chimney_rooftops"
+     },
+     {
+      "beat": "shop",
+      "ref": "nell"
+     },
+     {
+      "beat": "npc",
+      "ref": "nell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "nells_net_stall"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "puddle_frog",
+      "weight": 3
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "nells_net_stall",
+      "name": "Nell's Net Stall",
+      "tags": "wooden market stall hung with brown fishing nets, glass floats, lantern, striped red awning"
+     },
+     {
+      "id": "crooked_chimney_rooftops",
+      "name": "Crooked Chimney Rooftops",
+      "tags": "leaning slate rooftops with crooked brick chimneys, curling smoke, warm yellow windows"
+     }
+    ],
+    "connections": [
+     {
+      "to": "tidepool_shore"
+     }
+    ],
+    "intro": "Harbour Lane, lamps low, one cat awake."
+   },
+   {
+    "id": "tidepool_shore",
+    "name": "Tidepool Shore",
+    "biome": "beach",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "misty_morning",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "landmark",
+      "ref": "pips_driftwood_lookout"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "moonshell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "row_of_shore_lanterns"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "moonshell"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "sidestep_crab",
+      "weight": 3
+     },
+     {
+      "enemy": "puddle_frog",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pips_driftwood_lookout",
+      "name": "Pip's Driftwood Lookout",
+      "tags": "small driftwood platform on stilts, rope rail, blanket and tin cup, facing the sea"
+     },
+     {
+      "id": "row_of_shore_lanterns",
+      "name": "Row of Shore Lanterns",
+      "tags": "line of iron post lanterns along the sand, glass panes dark, waiting to glow amber"
+     }
+    ],
+    "connections": [
+     {
+      "to": "harbour_lane"
+     },
+     {
+      "to": "glowfly_grotto"
+     }
+    ],
+    "intro": "The shore is dark. Light the lanterns."
+   },
+   {
+    "id": "glowfly_grotto",
+    "name": "Glowfly Grotto",
+    "biome": "cave",
+    "layout": "side_hub",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_barnacle"
+     },
+     {
+      "beat": "landmark",
+      "ref": "barnacles_old_shell"
+     },
+     {
+      "beat": "treasure",
+      "ref": "glowfly_collar"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "moonshell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "glowfly_pool"
+     },
+     {
+      "beat": "treasure",
+      "ref": "gull_feather"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dozy_bat",
+      "weight": 3
+     },
+     {
+      "enemy": "sidestep_crab",
+      "weight": 2
+     },
+     {
+      "enemy": "puddle_frog",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "barnacles_old_shell",
+      "name": "Barnacle's Old Shell",
+      "tags": "huge spiral brass-and-cream shell home, round doorway, mossy, tiny lantern hanging"
+     },
+     {
+      "id": "glowfly_pool",
+      "name": "Glowfly Pool",
+      "tags": "still dark pool ringed by stones, hundreds of drifting yellow-green glowing flies"
+     }
+    ],
+    "connections": [
+     {
+      "to": "tidepool_shore"
+     },
+     {
+      "to": "lamp_stair",
+      "gate": {
+       "kind": "items",
+       "ref": "moonshell",
+       "n": 6
+      }
+     }
+    ],
+    "intro": "Something glimmers in the dark below."
+   },
+   {
+    "id": "lamp_stair",
+    "name": "Lamp Stair",
+    "biome": "castle",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "moonlit_town",
+    "lighting": "interior",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "hollis"
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "moonshell"
+     },
+     {
+      "beat": "landmark",
+      "ref": "spiral_stair_window"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_great_lamp_room"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "lamp_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "dozy_bat",
+      "weight": 2
+     },
+     {
+      "enemy": "puddle_frog",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "spiral_stair_window",
+      "name": "Spiral Stair Window",
+      "tags": "round arched window in whitewashed stone, moonlit sea beyond, lit boats on the horizon"
+     },
+     {
+      "id": "the_great_lamp_room",
+      "name": "The Great Lamp Room",
+      "tags": "glass lantern room with giant brass lens, dark lamp, armchair, sleeping old keeper, teacup"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glowfly_grotto"
+     }
+    ],
+    "intro": "Up the spiral stair, step by quiet step."
+   }
+  ],
+  "start": "harbour_lane",
+  "quests": [
+   {
+    "id": "light_the_way_home",
+    "title": "Light the Way Home",
+    "desc": "The lamp is dark and boats are coming. Wick must bring the harbour its light.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Fetch the keeper's spectacles from Nell",
+      "objective": {
+       "type": "talk",
+       "ref": "nell",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "give_item",
+        "ref": "keepers_spectacles",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Light the three shore lanterns",
+      "objective": {
+       "type": "activate",
+       "ref": "shore_lantern_1",
+       "to": "",
+       "n": 3
+      },
+      "then": [
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The coast glows warm"
+       }
+      ]
+     },
+     {
+      "text": "Find the glowfly grotto",
+      "objective": {
+       "type": "reach",
+       "ref": "glowfly_grotto",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Gather six Moonshells",
+      "objective": {
+       "type": "collect",
+       "ref": "moonshell",
+       "to": "",
+       "n": 6
+      },
+      "then": [
+       {
+        "do": "open",
+        "ref": "stair_door",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Climb to the Great Lamp Room",
+      "objective": {
+       "type": "reach",
+       "ref": "the_great_lamp_room",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring Hollis his spectacles",
+      "objective": {
+       "type": "deliver",
+       "ref": "keepers_spectacles",
+       "to": "hollis",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The lamp blazes. Boats come home."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "pips_wait",
+    "title": "Pip's Long Wait",
+    "desc": "Pip cannot sleep until his father's boat is in sight.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find a Moonshell for Pip's pocket",
+      "objective": {
+       "type": "collect",
+       "ref": "moonshell",
+       "to": "",
+       "n": 2
+      },
+      "then": []
+     },
+     {
+      "text": "Show Pip your shells",
+      "objective": {
+       "type": "talk",
+       "ref": "pip",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "sardine",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "moonshell",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "hollis_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_purr",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_teacup",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "hollis",
+      "text": "Mm? Who's... oh. It's you, old girl. Lamp's a bit dim tonight. Or I am. Hard to... mm.",
+      "emote": "worried",
+      "next": "second",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "second",
+      "who": "hollis",
+      "text": "Nothing wrong with my eyes, mind. Don't you look at me like that, you rascal. *yawn* Now, where were we...",
+      "emote": "neutral",
+      "next": "ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ask",
+      "who": "narrator",
+      "text": "The old keeper blinks slowly. The great lamp waits, cold and dark. Your whiskers twitch.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Climb into his lap and purr.",
+        "next": "purr",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_purr",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Knock the teacup off the table.",
+        "next": "teacup",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_teacup",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "purr",
+      "who": "hollis",
+      "text": "Ah... warm as a kettle. There you are. Spectacles, is it? Well I'll be. Now I can see the lamp. Let's light her up, old girl.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "teacup",
+      "who": "hollis",
+      "text": "My tea! You rascal! ...Well. I'm awake now, aren't I. And I can see the lamp perfectly. Mostly. Stand back, I'll light her.",
+      "emote": "surprised",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "hollis",
+      "text": "Look at that glow, old girl. Every boat in the harbour can see it. Best night's work I never did. *yawn*",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "nell_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_nell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "nell",
+      "text": "Trouble. Out past bedtime again. Brisk night for it. Don't look at me like that, I've not got fish for you. Yet.",
+      "emote": "smug",
+      "next": "specs",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_nell",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "specs",
+      "who": "nell",
+      "text": "Hollis left his spectacles here. Take them up the tower, madam whiskers. Man can't find his own lamp without them.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "give_item",
+        "ref": "keepers_spectacles",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Got the Keeper's Spectacles"
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "nell",
+      "text": "Sardines buy treats. Warm milk, catnip. Not that I care if you eat. Mind the frogs.",
+      "emote": "smug",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop",
+      "who": "nell",
+      "text": "So. Buying?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Warm milk, please.",
+        "next": "end",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "sardine",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "sardine",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "warm_milk",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "A catnip sprig.",
+        "next": "end",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "sardine",
+          "op": "ge",
+          "n": 2
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "sardine",
+          "n": 2,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "catnip_sprig",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Just looking.",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "lit",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "lantern_3_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Kitty! Have you seen any boats? My dad's is the blue one. It's so dark. Do you think he can see the shore?",
+      "emote": "worried",
+      "next": "ask",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "who": "pip",
+      "text": "The lanterns used to be lit. Could you nudge them, Miss Cat? Please? Just the ones along the shore!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "pip",
+      "text": "Any luck, kitty? Every little light helps. I can already see my own feet! That's something, right?",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "lit",
+      "who": "pip",
+      "text": "It's bright! Miss Cat, you did it! I see a blue boat! That's Dad! Thank you, thank you!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "barnacle_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "glowfly_collar",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_barnacle",
+      "text": "Hmph. A whiskerface in my grotto. *click* Mind the pool. And the bats. Dozy things.",
+      "emote": "angry",
+      "next": "story",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "story",
+      "who": "old_barnacle",
+      "text": "I lived in that lamp once. Warmest shell I ever had. *click* ...Miss it. Don't tell anyone.",
+      "emote": "sad",
+      "next": "gift",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "gift",
+      "who": "old_barnacle",
+      "text": "Collar's in the chest. Take it, see in the dark. Then go light my old lamp, whiskerface. Go on.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "old_barnacle",
+      "text": "Still here? *click* Shells hide in the corners. Feather's somewhere high. Up the stair with you.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "shore_arrival",
+    "on": "enter_region",
+    "ref": "tidepool_shore",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Tidepool Shore"
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Nudge the dark lanterns to light them. They stay lit."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "first_lantern_warms",
+    "on": "flag_set",
+    "ref": "lantern_1_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "night",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "A faint warmth spreads along the shore."
+     },
+     {
+      "do": "spawn_item",
+      "ref": "moonshell",
+      "n": 1,
+      "at": "shore_lantern_1",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "third_lantern_boats",
+    "on": "flag_set",
+    "ref": "lantern_3_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Boat lights twinkle out on the water."
+     },
+     {
+      "do": "spawn_item",
+      "ref": "moonshell",
+      "n": 1,
+      "at": "shore_lantern_3",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "lamp_room_arrival",
+    "on": "enter_landmark",
+    "ref": "the_great_lamp_room",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Lamp"
+     },
+     {
+      "do": "set_music",
+      "ref": "cozy",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "purr_ending",
+    "on": "flag_set",
+    "ref": "chose_purr",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Hollis smiles, warm and sleepy. The lamp blazes."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "sardine",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "light_the_way_home",
+   "n": 0,
+   "text": "The great lamp blazes gold across the water, and every boat finds its way home. Wick curls up in the warm glow, very pleased with herself."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The night grows too dark and too quiet. Wick curls up on a damp step and waits for the morning sun to bring some light back."
+  },
+  "text": {
+   "intro": [
+    "The lighthouse lamp has gone dark and Hollis is snoring in his chair.",
+    "Out on the shore, Pip is watching the sea for his father's boat.",
+    "Wick, the keeper's ginger cat, sets off to light the way home."
+   ],
+   "hints": [
+    {
+     "about": "move",
+     "text": "Paws padding softly, Wick trots left and right along the old cobbles."
+    },
+    {
+     "about": "jump",
+     "text": "A little hop from the hind legs gets Wick onto the nearest crate."
+    },
+    {
+     "about": "attack",
+     "text": "Wick has no claws to speak of, so a firm paw-tap will have to do."
+    },
+    {
+     "about": "stomp",
+     "text": "Drop onto a crab's shell for a springy bounce that sends it scuttling."
+    },
+    {
+     "about": "wall_jump",
+     "text": "Press against a wall and kick off it, the way a cat scales a fence."
+    },
+    {
+     "about": "glide",
+     "text": "Spread the legs and float down from rooftops like a sleepy gull."
+    },
+    {
+     "about": "interact",
+     "text": "Sit before a lantern and tap it with a paw to coax the flame awake."
+    },
+    {
+     "about": "light",
+     "text": "The Glowfly Collar's gentle glow lets Wick see into the dark grotto."
+    }
+   ]
+  }
+ },
+ "seconds": 74.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 7330,
+   "tokensOut": 730,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40,
+   "stop": "end_turn",
+   "tokensIn": 15421,
+   "tokensOut": 3717,
+   "cachedIn": 12177,
+   "cacheWrite": 2843,
+   "images": 0,
+   "usd": 0.0926
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.9,
+   "stop": "end_turn",
+   "tokensIn": 7851,
+   "tokensOut": 347,
+   "cachedIn": 4964,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0097
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5,
+   "stop": "end_turn",
+   "tokensIn": 14805,
+   "tokensOut": 460,
+   "cachedIn": 9452,
+   "cacheWrite": 2843,
+   "images": 0,
+   "usd": 0.0353
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 6806,
+   "tokensOut": 1133,
+   "cachedIn": 3926,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 18062,
+   "tokensOut": 829,
+   "cachedIn": 12020,
+   "cacheWrite": 2843,
+   "images": 0,
+   "usd": 0.023
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 17301,
+   "tokensOut": 1942,
+   "cachedIn": 11222,
+   "cacheWrite": 2843,
+   "images": 0,
+   "usd": 0.0341
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 17002,
+   "tokensOut": 1573,
+   "cachedIn": 10950,
+   "cacheWrite": 2843,
+   "images": 0,
+   "usd": 0.0304
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.1,
+   "stop": "end_turn",
+   "tokensIn": 18460,
+   "tokensOut": 2162,
+   "cachedIn": 12395,
+   "cacheWrite": 2843,
+   "images": 0,
+   "usd": 0.0364
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.2,
+   "stop": "end_turn",
+   "tokensIn": 15980,
+   "tokensOut": 815,
+   "cachedIn": 10796,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0196
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 16.9,
+   "stop": "end_turn",
+   "tokensIn": 10287,
+   "tokensOut": 2441,
+   "cachedIn": 5241,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.035
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 2,
+   "tokensIn": 14136,
+   "tokensOut": 1863,
+   "cachedIn": 11224,
+   "cacheWrite": 0,
+   "usd": 0.0013,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 30226,
+   "tokensOut": 4177,
+   "cachedIn": 21629,
+   "cacheWrite": 5686,
+   "usd": 0.1279,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 7,
+   "tokensIn": 104943,
+   "tokensOut": 10109,
+   "cachedIn": 67588,
+   "cacheWrite": 11372,
+   "usd": 0.1882,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.3175,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4103,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4103,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 44076,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 44077,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 49113,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 57177,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 57177,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 57177,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 74085,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 74101,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 74180,
+   "stage": "verify",
+   "status": "done",
+   "pct": 86,
+   "note": "All checks passed"
+  },
+  {
+   "t": 74182,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 74182,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 74182,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

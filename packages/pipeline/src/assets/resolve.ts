@@ -81,8 +81,8 @@ export class AssetJob {
     ].join(" ");
     this.titleCard = timed(this.run, "titlecard", async () => {
       try {
-        const img = await this.run.models.image({ label: "titlecard", prompt, size: "1536x1024", quality: "medium", transparent: false, format: "webp", compression: 82, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) });
-        const url = await this.run.host.putAsset(this.run.gameId, "titlecard.webp", img.bytes, img.mime);
+        const img = await this.run.models.image({ label: "titlecard", prompt, size: "1536x1024", quality: "medium", transparent: false, format: "jpeg", compression: 85, timeoutMs: this.run.deadline.callTimeout(90_000, 15_000) });
+        const url = await this.run.host.putAsset(this.run.gameId, "titlecard.jpg", img.bytes, "image/jpeg");
         this.generated.set("titlecard", { slot: { asset: "gen:titlecard", url }, asset: titleAsset(url) });
         await this.run.progress("assets", "running", 50, { reveal: { titleCardUrl: url } });
         return url;

@@ -4,12 +4,10 @@ import type { Asset, AssetManifest } from "@gen/spec";
 import { entitySlots, worldSlotNeeds } from "./assets/slots";
 import { fallbackWorldSlots } from "./adapters/worldgen";
 import { imageSize, localSearch } from "./adapters/assets";
-import { findInList } from "./adapters/design";
-import { FALLBACK_PROTECTED } from "./adapters/design-fallback";
 import { CostMeter, imageCost, textCost } from "./providers/cost";
 import { parseRef, resolveRouting } from "./providers/router";
-import { inventName, renameProtected } from "./protected";
-import { applyAnswers, axesFromIntake, questionsFromIntake, type IntakeState } from "./authoring/axes";
+import { inventName, renameProtected, scrubText } from "./protected";
+import { applyAnswers, axesFromChoice, choiceFromIntake, questionsFromIntake, type IntakeState } from "./authoring/axes";
 import { pick, validate, S } from "./schema/builder";
 import { IdTable } from "./compile/ids";
 import { slug, clip } from "./util/text";
@@ -156,10 +154,11 @@ describe("model routing", () => {
 });
 
 describe("protected names", () => {
-  it("finds names case-insensitively on word boundaries", () => {
-    expect(findInList("A plumber like mario saves Princess Peach", FALLBACK_PROTECTED).sort()).toEqual(["Princess Peach", "mario"]);
-    expect(findInList("marionette and pokemonish", FALLBACK_PROTECTED)).toEqual([]);
-    expect(findInList("Hollow-Knight style", FALLBACK_PROTECTED)).toEqual(["Hollow-Knight"]);
+  it("scrubs names case-insensitively across separators", () => {
+    const out = scrubText("A plumber like mario-ish? No: like MARIO and Donkey  Kong.");
+    expect(out).not.toMatch(/mario|donkey/i);
+    expect(out).toContain(inventName("Mario"));
+    expect(scrubText("marionette")).toBe("marionette");
   });
   it("renames every player-facing hit consistently and leaves ids alone", () => {
     const spec = JSON.parse(JSON.stringify(side));
@@ -187,32 +186,47 @@ describe("protected names", () => {
 
 describe("intake axes and answers", () => {
   const out = {
-    view: "top", genre: "cozy", combat: "light", length: "short", difficulty: "standard", tone: "warm", tags: ["Delivery Quests"],
+    known: { view: "top", genre: "", combat: "", structure: "", progression: "", narrative: "", tone: "", length: "", difficulty: "" },
+    guess: { view: "top", genre: "cozy_exploration", combat: "none", structure: "town_and_dungeons", progression: "story", narrative: "rich", tone: "cozy", length: "standard", difficulty: "relaxed" },
+    toneWords: "warm and sleepy", tags: ["cozy"], secondaryGenre: "none", references: [],
     questions: [
-      { id: "Pace!", text: "How dangerous are nights?", default: "calm", options: [
-        { id: "calm", label: "Calm", hint: "No combat", axis: "combat", value: "none" },
-        { id: "stormy", label: "Stormy", hint: "Some danger", axis: "difficulty", value: "tough" },
-        { id: "bogus", label: "Bogus", hint: "", axis: "combat", value: "lasers" },
+      { axis: "genre", text: "What kind of night is it for the cat?", options: [
+        { option: "cozy_exploration", label: "A sleepy wander", hint: "No danger" },
+        { option: "story_adventure", label: "A small mystery", hint: "Characters and a choice" },
+        { option: "not_a_genre", label: "Bogus", hint: "" },
       ] },
-      { id: "solo", text: "Only one option", default: "x", options: [{ id: "x", label: "X", hint: "", axis: "none", value: "" }] },
     ],
   } as never;
-  it("sanitises questions and keeps axis effects aside", () => {
-    const { questions, effects } = questionsFromIntake(out);
-    expect(questions).toHaveLength(1);
-    expect(questions[0]!.id).toBe("pace");
-    expect(effects.find((e) => e.option === "calm")).toMatchObject({ axis: "combat", value: "none" });
-    expect(axesFromIntake(out).tags).toEqual(["delivery_quests"]);
+  it("uses design's axes, keeps tailored wording and fills gaps from design", () => {
+    const { known, choice } = choiceFromIntake(out);
+    expect(known).toEqual({ view: "top" });
+    expect(choice.genre).toBe("cozy_exploration");
+    const { questions, questionAxis } = questionsFromIntake(out, known, choice);
+    expect(questions.length).toBeGreaterThanOrEqual(2);
+    expect(questions.length).toBeLessThanOrEqual(3);
+    const g = questions.find((q) => questionAxis[q.id] === "genre")!;
+    expect(g.text).toBe("What kind of night is it for the cat?");
+    expect(g.options.map((o) => o.id)).toEqual(["cozy_exploration", "story_adventure"]);
+    expect(g.default).toBe("cozy_exploration");
+    expect(questions.some((q) => questionAxis[q.id] === "view")).toBe(false);
   });
-  it("applies chosen options and defaults", () => {
-    const { questions, effects } = questionsFromIntake(out);
-    const state: IntakeState = { v: 1, axes: axesFromIntake(out), summary: "", questions, effects };
-    expect(applyAnswers(state, {}).axes.combat).toBe("none");
-    const r = applyAnswers(state, { pace: "stormy" });
-    expect(r.axes.difficulty).toBe("tough");
-    expect(r.axes.combat).toBe("light");
-    expect(r.preferences[0]).toContain("Stormy");
-    expect(applyAnswers(state, { pace: "bogus" }).axes.combat).toBe("light");
+  it("applies answers and their design implications", () => {
+    const { known, choice } = choiceFromIntake(out);
+    const axes = axesFromChoice(choice, out);
+    const { questions, questionAxis } = questionsFromIntake(out, known, choice);
+    const state: IntakeState = { v: 2, axes, choice, summary: "", questions, questionAxis };
+    const kept = applyAnswers(state, {});
+    expect(kept.axes.genre).toBe("cozy_exploration");
+    expect(kept.axes.tone).toBe("warm and sleepy");
+    const combatQ = questions.find((q) => questionAxis[q.id] === "combat");
+    if (combatQ) {
+      const r = applyAnswers(state, { [combatQ.id]: "ranged" });
+      expect(r.axes.combat).toBe("ranged");
+      expect(r.axes.implies.weapons).toContain("ranged_shot");
+    }
+    const r2 = applyAnswers(state, { genre: "story_adventure" });
+    expect(r2.axes.genre).toBe("story_adventure");
+    expect(r2.preferences.join(" ")).toContain("A small mystery");
   });
 });
 
@@ -244,15 +258,3 @@ describe("schema builder and helpers", () => {
   });
 });
 
-describe("intake defaults", () => {
-  it("never preselect an option that contradicts the chosen axes", () => {
-    const out = {
-      combat: "light", genre: "dungeon_crawler",
-      questions: [{ id: "danger", text: "How dangerous?", default: "puzzles", options: [
-        { id: "puzzles", label: "Mostly puzzles", hint: "", axis: "combat", value: "none" },
-        { id: "scraps", label: "Scrappy", hint: "", axis: "combat", value: "light" },
-      ] }],
-    } as never;
-    expect(questionsFromIntake(out).questions[0]!.default).toBe("scraps");
-  });
-});

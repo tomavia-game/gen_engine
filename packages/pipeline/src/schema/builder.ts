@@ -102,6 +102,24 @@ export function validate(value: unknown, schema: JsonSchema, path = "$", out: st
   }
 }
 
+/**
+ * The same schema with every enum of at least `minSize` values turned into a
+ * plain string that lists the allowed values in its description. Shrinks the
+ * grammar a provider compiles for strict decoding while keeping the structure
+ * strict; compile() validates the values anyway.
+ */
+export function loosen(schema: JsonSchema, minSize: number): JsonSchema {
+  if (schema.enum && schema.enum.length >= minSize) {
+    const { enum: values, ...rest } = schema;
+    return { ...rest, description: `${schema.description ? `${schema.description} ` : ""}One of: ${values.join(", ")}.` };
+  }
+  if (schema.type === "object") {
+    return { ...schema, properties: Object.fromEntries(Object.entries(schema.properties ?? {}).map(([k, v]) => [k, loosen(v, minSize)])) };
+  }
+  if (schema.type === "array") return { ...schema, items: loosen(schema.items!, minSize) };
+  return schema;
+}
+
 /** Count of distinct property paths, a rough size measure for provider schema limits. */
 export function schemaSize(schema: JsonSchema): number {
   if (schema.type === "object") return 1 + Object.values(schema.properties ?? {}).reduce((n, s) => n + schemaSize(s), 0);

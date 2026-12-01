@@ -12,6 +12,12 @@ export interface CallRecord {
   ms: number;
   ok: boolean;
   note?: string;
+  /** Provider stop reason (end_turn, max_tokens, refusal, completed, incomplete...). */
+  stop?: string;
+  /** The call used instructed JSON because the provider rejected the strict schema. */
+  instructed?: boolean;
+  /** On failure: the start of the raw model output, for diagnosis. */
+  raw?: string;
 }
 
 export function textCost(model: string, u: Usage, role: Role = "top"): number {

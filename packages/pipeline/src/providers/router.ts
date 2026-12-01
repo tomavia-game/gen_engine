@@ -1,4 +1,4 @@
-import { validate } from "../schema/builder";
+import { loosen, validate } from "../schema/builder";
 import type { Clock } from "../util/clock";
 import { RefusalError, retryOnce, SchemaRejectedError } from "../util/retry";
 import { AnthropicProvider } from "./anthropic";
@@ -29,6 +29,9 @@ export const OPENAI_FALLBACK: Record<Role, string> = {
   mid: "openai:gpt-6.2-sol",
   top: "openai:gpt-6.2-astra",
 };
+
+/** Strictness levels: 0 = schema as written, then enums with at least this many values become described strings. */
+const LOOSEN_STEPS = [0, 24, 10, 2] as const;
 
 export const DEFAULT_IMAGE = "gpt-image-2.6-sunburst";
 export const DEFAULT_IMAGE_FAST = "gpt-image-2.6-flare";
@@ -80,8 +83,8 @@ export function createModels(opts: RouterOptions): Models {
   let anthropic: AnthropicProvider | undefined;
   const oa = () => (openai ??= new OpenAIProvider(env.OPENAI_API_KEY));
   const an = () => (anthropic ??= new AnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_AUTH_TOKEN));
-  /** Schemas a provider rejected once; later calls go straight to instructed JSON. */
-  const instructedOnly = new Set<string>();
+  /** Per model and schema, the strictness level that last worked (index into LOOSEN_STEPS; past the end = instructed JSON). */
+  const schemaLevel = new Map<string, number>();
   const log = opts.log ?? (() => {});
 
   async function callOnce(ref: ModelRef, req: JsonRequest, instructed: boolean, images?: VisionRequest["images"]) {
@@ -91,27 +94,51 @@ export function createModels(opts: RouterOptions): Models {
         ref.provider === "anthropic"
           ? await an().json(ref.model, req, { instructed, images })
           : { ...(await oa().json(ref.model, req, { instructed, images })), model: ref.model };
-      meter.record({ label: req.label, model: `${ref.provider}:${r.model}`, kind: images ? "vision" : "text", usage: r.usage, ms: clock.now() - t0, ok: true }, req.role);
+      const fallback = r.model !== ref.model ? `served by ${r.model} after a refusal fallback` : undefined;
+      meter.record({ label: req.label, model: `${ref.provider}:${r.model}`, kind: images ? "vision" : "text", usage: r.usage, ms: clock.now() - t0, ok: true, stop: r.stop, ...(instructed ? { instructed } : {}), ...(fallback ? { note: fallback } : {}) }, req.role);
       return r.value;
     } catch (err) {
-      const usage = (err as { usage?: Usage }).usage ?? { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 };
-      meter.record({ label: req.label, model: refString(ref), kind: images ? "vision" : "text", usage, ms: clock.now() - t0, ok: false, note: String((err as Error).message).slice(0, 200) }, req.role);
+      const e = err as { usage?: Usage; stop?: string; raw?: string; message?: string; status?: number };
+      const usage = e.usage ?? { tokensIn: 0, tokensOut: 0, cachedIn: 0, cacheWrite: 0, images: 0 };
+      meter.record({
+        label: req.label, model: refString(ref), kind: images ? "vision" : "text", usage, ms: clock.now() - t0, ok: false,
+        note: `${e.status ? `HTTP ${e.status}: ` : ""}${String(e.message ?? err).slice(0, 300)}`,
+        ...(e.stop ? { stop: e.stop } : {}), ...(e.raw ? { raw: e.raw } : {}), ...(instructed ? { instructed } : {}),
+      }, req.role);
       throw err;
     }
   }
 
+  /** Test hook: PIPELINE_MAX_TOKENS="narrative:300,tables:200" caps a stage to exercise max_tokens handling. */
+  const maxTokenCaps = new Map(
+    (env.PIPELINE_MAX_TOKENS ?? "").split(",").map((x) => x.split(":")).filter((x) => x.length === 2 && Number(x[1]) > 0).map(([k, v]) => [k!.trim(), Number(v)] as const),
+  );
+
   async function structured<T>(req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
+    const cap = maxTokenCaps.get(req.label);
+    if (cap) req = { ...req, maxTokens: cap };
     const ref = roles[req.role];
     const key = `${refString(ref)}|${req.schemaName}`;
-    if (!instructedOnly.has(key)) {
+    // Strict decoding first; when the provider rejects the schema (e.g. "compiled grammar is too large"),
+    // step down to the same structure with large enums as described strings, then to instructed JSON.
+    for (let level = schemaLevel.get(key) ?? 0; level < LOOSEN_STEPS.length; level++) {
+      const minEnum = LOOSEN_STEPS[level]!;
+      const strictReq = minEnum ? { ...req, schema: loosen(req.schema, minEnum) } : req;
       try {
-        return (await retryOnce(() => callOnce(ref, req, false, images), clock, { canRetry: opts.canRetry })) as T;
+        const out = (await retryOnce(() => callOnce(ref, strictReq, false, images), clock, { canRetry: opts.canRetry })) as T;
+        if (level > 0) meter.note(`strict schema "${req.schemaName}" needed enums of ${minEnum}+ values as strings on ${refString(ref)}`);
+        schemaLevel.set(key, level);
+        return out;
       } catch (err) {
         if (!(err instanceof SchemaRejectedError)) throw err;
-        log(`[models] ${req.label}: strict schema rejected by ${refString(ref)}, using instructed JSON`);
-        instructedOnly.add(key);
+        log(`[models] ${req.label}: strict schema rejected by ${refString(ref)} at level ${level}: ${String((err as Error).message).slice(0, 120)}`);
+        // A grammar that is too large stays too large with enums as strings (measured): go straight to instructed JSON.
+        const tooLarge = /too large|too complex/i.test(String((err as Error).message));
+        schemaLevel.set(key, tooLarge ? LOOSEN_STEPS.length : level + 1);
+        if (tooLarge) break;
       }
     }
+    meter.note(`strict schema "${req.schemaName}" rejected by ${refString(ref)} at every level; instructed JSON used`);
     // Instructed JSON: validate, and retry once with the problems listed.
     const first = await retryOnce(() => callOnce(ref, req, true, images), clock, { canRetry: opts.canRetry });
     const problems = validate(first, req.schema);

@@ -9,27 +9,8 @@ import {
   ENEMY_ARCHETYPES, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MUSIC_MOODS, OBJECTIVES, OBJECT_TYPES, SFX_KITS,
   TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, WEATHER, WEAPON_KINDS as WEAPON_KINDS_LIST, ChecklistItem, BehaviorStep, BehaviorTransition, available, type View,
 } from "@gen/spec";
-import { PALETTE_IDS } from "@gen/design";
-import { S, type Infer } from "../schema/builder";
-
-export const GENRES = [
-  "action_platformer", "precision_platformer", "metroidvania", "adventure", "action_rpg", "dungeon_crawler",
-  "roguelite", "survivor", "twin_stick_shooter", "boss_rush", "puzzle_adventure", "story", "stealth", "arena_brawler",
-  "exploration", "cozy",
-] as const;
-export type Genre = (typeof GENRES)[number];
-
-export const AXIS_VALUES = {
-  combat: ["none", "light", "melee", "ranged", "mixed", "bullet_heavy"],
-  structure: ["linear", "hub", "open", "arena", "rooms", "run_based"],
-  progression: ["none", "abilities", "gear", "upgrades_xp", "story"],
-  narrative: ["minimal", "light", "rich"],
-  length: ["short", "medium", "long"],
-  difficulty: ["relaxed", "standard", "tough"],
-  view: ["side", "top"],
-} as const;
-export const AXES = ["view", "genre", "combat", "structure", "progression", "narrative", "tone", "length", "difficulty"] as const;
-export type Axis = (typeof AXES)[number];
+import { GENRES, ONBOARDING_AXES, PALETTE_IDS, PATTERN_TAGS, type AxisId } from "@gen/design";
+import { S, type Infer, type Sch } from "../schema/builder";
 
 export const CHECK_KINDS = ChecklistItem.shape.check.options;
 export const OPS = ["is", "not", "eq", "ne", "lt", "le", "gt", "ge", "inactive", "active", "done"] as const;
@@ -37,6 +18,10 @@ const BEHAVIOR_DOS = BehaviorStep.shape.do.options;
 const BEHAVIOR_WHENS = BehaviorTransition.shape.when.options;
 
 /* ------------------------------------------------------------------ intake */
+
+/** Per design axis: its option ids, plus "" (intake: the prompt does not settle it). */
+const axisEnums = (withUnknown: boolean) =>
+  S.obj(Object.fromEntries(ONBOARDING_AXES.map((a) => [a.id, S.en(withUnknown ? [...a.options.map((o) => o.id), ""] : a.options.map((o) => o.id))])) as Record<AxisId, Sch<string>>);
 
 export const intakeSchema = () =>
   S.obj({
@@ -47,29 +32,20 @@ export const intakeSchema = () =>
       name: S.str("An existing game, film or franchise the request names or clearly evokes."),
       feel: S.str("What to borrow from it in generic mechanical terms only (feel, structure, rhythm). Never characters, names or levels."),
     })),
-    view: S.en(AXIS_VALUES.view, "side = side-scrolling platformer camera; top = top-down camera."),
-    genre: S.en(GENRES),
+    known: axisEnums(true),
+    guess: axisEnums(false),
     secondaryGenre: S.en([...GENRES, "none"]),
-    combat: S.en(AXIS_VALUES.combat),
-    structure: S.en(AXIS_VALUES.structure),
-    progression: S.en(AXIS_VALUES.progression),
-    narrative: S.en(AXIS_VALUES.narrative),
-    tone: S.str("A few words, e.g. \"wistful and cozy with an eerie edge\"."),
-    length: S.en(AXIS_VALUES.length),
-    difficulty: S.en(AXIS_VALUES.difficulty),
-    tags: S.arr(S.str(), "4-8 lower-case design tags for retrieving design patterns: e.g. dash, stealth, wave_survival, backtracking, dialogue_choice, light_and_dark, rhythm, delivery, crafting."),
+    toneWords: S.str("The feel in a few words of your own, e.g. \"wistful and cozy with an eerie edge\"."),
+    tags: S.arr(S.en(PATTERN_TAGS as string[]), "3-8 design pattern tags that fit this idea."),
     questions: S.arr(S.obj({
-      id: S.str("lower_snake_case"),
-      text: S.str("The question, short and friendly, specific to this idea."),
+      axis: S.en(ONBOARDING_AXES.map((a) => a.id)),
+      text: S.str("The question, short and friendly, in this idea's own terms."),
       options: S.arr(S.obj({
-        id: S.str("lower_snake_case"),
-        label: S.str("2-5 words"),
+        option: S.str("One of that axis's option ids."),
+        label: S.str("2-5 words, in this idea's own terms"),
         hint: S.str("One short line on what this choice changes in the game."),
-        axis: S.en([...AXES, "none"], "Axis this option sets, or none when it only steers the design."),
-        value: S.str("The axis value (must be one of that axis's allowed values; free text for tone), or \"\"."),
       })),
-      default: S.str("Option id preselected: the one that best fits the prompt."),
-    })),
+    }), "One tailored question for each axis that is unknown and would change this game most (at most four)."),
   });
 export type IntakeOut = Infer<ReturnType<typeof intakeSchema>>;
 
@@ -81,7 +57,7 @@ export const briefSchema = (view: View) =>
     tagline: S.str("One line, under 90 characters."),
     tone: S.str(),
     minutes: S.int("Intended length of one playthrough in minutes (5-40)."),
-    difficulty: S.en(AXIS_VALUES.difficulty),
+    difficulty: S.en(["relaxed", "standard", "tough"]),
     fantasy: S.str("The player fantasy in one sentence: who you get to be."),
     loop: S.str("The core loop in one or two sentences: what the player does minute to minute and why it is satisfying."),
     twist: S.str("The signature twist that makes this game itself, in one sentence."),
@@ -264,10 +240,17 @@ export const skeletonSchema = (view: View) =>
 export type SkeletonOut = Infer<ReturnType<typeof skeletonSchema>>;
 
 /** The skeleton is written by two parallel calls that follow the brief's id plan. */
+/**
+ * The skeleton is written by parallel calls, each schema small enough for
+ * Claude's strict decoding (measured: about 60 schema nodes compile, 70 do
+ * not; see scripts/schema-probe.ts). Rules are written after the skeleton,
+ * alongside the narrative, when every id they may reference exists.
+ */
 export const SKELETON_PARTS = {
-  cast: ["player", "weapons", "enemies", "bosses", "npcs", "items", "upgrades", "progression"],
+  fighters: ["player", "weapons", "enemies", "bosses"],
+  people: ["npcs", "items", "upgrades", "progression"],
   regions: ["regions", "start"],
-  logic: ["objects", "quests", "rules", "win", "lose"],
+  logic: ["objects", "quests", "win", "lose"],
 } as const;
 export type ActionOut = Infer<ReturnType<typeof action>>;
 export type CondOut = Infer<ReturnType<typeof cond>>;

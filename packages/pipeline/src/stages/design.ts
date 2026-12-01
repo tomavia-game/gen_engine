@@ -6,17 +6,15 @@
  * the brief's names, which roughly halves the stage's latency. compile()
  * reconciles any reference that still differs (aliases and nearest match).
  */
-import { selectCards, genreRecipe } from "../adapters/design";
 import { BRIEF_EXTRA_KEYS, SKELETON_PARTS, briefSchema, skeletonSchema, type BriefOut, type SkeletonOut } from "../authoring/schemas";
-import { briefExtrasUser, briefSystem, briefUser, cardsText, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
+import { briefExtrasUser, briefSystem, briefUser, designKnowledge, skeletonSystem, skeletonUser, type SkeletonPart } from "../prompts/stages";
 import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
-  const cards = selectCards({ view: run.axes.view, genres, tags: run.axes.tags }, 6);
-  return cardsText(cards, genreRecipe(run.axes.genre), run.axes.genre);
+  return designKnowledge(run.axes.view, genres, run.axes.tags, 6);
 }
 
 /** The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras. */
@@ -86,7 +84,7 @@ async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart
 export async function stageSkeleton(run: Run, brief: BriefOut): Promise<SkeletonOut> {
   const plan = idPlan(brief);
   const t0 = run.clock.now();
-  const parts = ["cast", "regions", "logic"] as const;
+  const parts = ["fighters", "people", "regions", "logic"] as const;
   const settled = await Promise.allSettled(parts.map((p) => part(run, brief, plan, p)));
   run.timings.skeleton = run.clock.now() - t0;
   if (settled.every((r) => r.status === "rejected")) throw (settled[0] as PromiseRejectedResult).reason;

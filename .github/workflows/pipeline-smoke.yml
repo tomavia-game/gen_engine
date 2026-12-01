@@ -1,0 +1,82 @@
+name: pipeline-smoke
+
+# Runs the generation pipeline with the real Claude models for the prompts in
+# packages/pipeline/smoke-request and commits one compact result per prompt to
+# packages/pipeline/smoke-results/ on the same branch. Edit the request file
+# and push to start a run.
+on:
+  push:
+    branches: [v1-pipeline]
+    paths:
+      - packages/pipeline/smoke-request
+  workflow_dispatch:
+
+permissions:
+  contents: write # commits smoke results back to the branch
+
+concurrency:
+  group: pipeline-smoke-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check required secrets
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          missing=()
+          for name in ANTHROPIC_API_KEY OPENAI_API_KEY; do
+            if [ -z "${!name}" ]; then missing+=("$name"); fi
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error title=Missing secrets::Add these repository secrets: ${missing[*]}."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Probe strict schemas
+        working-directory: packages/pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        # A line "@probe [model]" in the request file checks which authoring schemas strict decoding accepts.
+        run: |
+          mkdir -p smoke-results
+          grep '^@probe' smoke-request | while read -r _ model; do
+            npx tsx scripts/schema-probe.ts smoke-results "${model:-claude-sonnet-5-5}"
+          done
+
+      - name: Run smoke prompts
+        working-directory: packages/pipeline
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        # Results are written even when prompts fail; the script exits non-zero only on a crash.
+        run: npx tsx scripts/smoke.ts smoke-request smoke-results "${SMOKE_CONCURRENCY:-2}"
+
+      - name: Commit smoke results
+        if: always()
+        run: |
+          if [ -z "$(git status --porcelain -- packages/pipeline/smoke-results)" ]; then
+            echo "no smoke results to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packages/pipeline/smoke-results
+          git commit -m "Smoke results for ${GITHUB_SHA::7} [skip ci]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
