@@ -38,7 +38,9 @@ function worldNeeds(keys: string[]): SlotNeed[] {
 const want = process.argv.slice(2);
 for (const [name, spec0] of Object.entries(OPEN_FIXTURES)) {
   if (want.length && !want.includes(name)) continue;
-  const spec: GameSpec = { ...spec0, meta: { ...spec0.meta, render: "3d" } };
+  // OPEN_SEED=<n> builds the world of another seed into <name>_s<n>.json.
+  const seed = process.env.OPEN_SEED ? Number(process.env.OPEN_SEED) : spec0.meta.seed;
+  const spec: GameSpec = { ...spec0, meta: { ...spec0.meta, render: "3d", seed } };
   const t0 = performance.now();
   const { world, mock } = openWorldFor(spec);
   const ms = performance.now() - t0;
@@ -49,7 +51,7 @@ for (const [name, spec0] of Object.entries(OPEN_FIXTURES)) {
   const picks = resolveNeeds(manifest, worldNeeds(listSlots(world).filter((k) => !slots[k])));
   for (const [key, p] of picks) if (p.slot.asset) slots[key] = p.slot;
   const assets: ResolvedAssets = { base: "/library/", slots, assets: referencedAssets(manifest, slots) };
-  writeFileSync(join(out, `${name}.json`), JSON.stringify({ spec, world, assets }));
+  writeFileSync(join(out, `${name}${process.env.OPEN_SEED ? `_s${seed}` : ""}.json`), JSON.stringify({ spec, world, assets }));
   const a = world.areas[world.startArea]!;
   console.log(`${name}: ${mock ? "mock world" : "worldgen"} ${a.w}x${a.h} in ${ms.toFixed(0)} ms, ${a.open?.buildings.length ?? 0} buildings, ${Object.keys(slots).length} slots resolved`);
 }

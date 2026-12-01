@@ -8,6 +8,7 @@
  *   hour=<0..24>  sweep=<hours per second>  drive=1  chase=1  build=1
  *   yaw=<degrees> turn the camera   t=<seconds of play first>   quality=low|high
  *   perf=<frames> measure frame cost and the renderer's counters   freeze=1 stop after pre-roll
+ *   at=<x,y> veh=<id>  sim=1 only: put the player at a tile, in a vehicle
  *   crowd=<n>     add n pedestrians and cars (the game's own looks) around the player to the state the
  *                 renderer draws, never to the sim, so draw calls can be measured at the sim's 200-odd cap
  */
@@ -49,6 +50,12 @@ async function main(): Promise<void> {
     const createSim = resolveCreateSim();
     if (!createSim) throw new Error("createSim is not available");
     const sim: Sim = createSim({ spec, world, seed: num("seed", 1), autostart: true });
+    // at=x,y puts the player there (and veh=<id> in a vehicle of the game's own).
+    if (q.has("at")) {
+      const [ax, ay] = q.get("at")!.split(",").map(Number);
+      sim.inject({ pos: { x: ax!, y: ay! } });
+    }
+    if (q.has("veh")) sim.inject({ vehicle: q.get("veh")! });
     let tick = 0;
     step = () => sim.step(scriptedInput(tick++, sim.state, false));
     state = () => sim.state;
