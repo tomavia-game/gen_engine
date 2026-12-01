@@ -75,7 +75,9 @@ export const MISSION_FAILS_IMPL: Record<string, FailImpl> = {
     arms: (g, f, st, s) => {
       const ref = f.ref || st.objective.ref;
       const p = g.player;
-      return tagged(g, s.quest).some((e) => e.ref === ref && e.alive && Math.hypot(e.x - p.x, e.y - p.y) <= MISSION.chaseEscape);
+      // Armed once the chase has begun (the target waits until the player is within chaseStart): a target
+      // spawned just inside chaseEscape must not "get away" the moment the player steps back from it.
+      return tagged(g, s.quest).some((e) => e.ref === ref && e.alive && Math.hypot(e.x - p.x, e.y - p.y) <= MISSION.chaseStart);
     },
   },
   vehicle_wrecked: {
