@@ -45,6 +45,20 @@ describe("the wheel", () => {
     expect(g.state.player.weapons.special).toBe("firebomb");
   });
 
+  it("weapon items given by an injection join the wheel, as if picked up", () => {
+    const g = city();
+    onRoad(g, 120.5);
+    run(g, 1);
+    g.inject({ items: { pistol_item: 1, pistol_ammo: 12, shotgun_item: 1 } });
+    run(g, 1);
+    expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol", "shotgun"]);
+    expect(g.state.player.weapons.primary).toBe("pistol");
+    // Injecting again changes nothing on the wheel.
+    g.inject({ items: { pistol_item: 1, pistol_ammo: 12, shotgun_item: 1 } });
+    run(g, 1);
+    expect(g.state.open!.arsenal!.weapons).toEqual(["fists", "pistol", "shotgun"]);
+  });
+
   it("a second copy of a gun is a magazine of its ammo", () => {
     const g = city();
     giveItem(g, "pistol_item", 1);
