@@ -46,6 +46,8 @@ export class PlayerController {
   private frameEvents: SimEvent[] = [];
   private cleanups: (() => void)[] = [];
   private seed: number;
+  /** Host size and the canvas offset inside it, in CSS pixels; refreshed on resize. */
+  private box = { w: 0, h: 0, ox: 0, oy: 0 };
 
   private canvas: HTMLCanvasElement;
 
@@ -190,9 +192,27 @@ export class PlayerController {
 
   setVolume = (music: number, sfx: number): void => this.audio?.setVolume(music, sfx);
 
+  /**
+   * World point to HUD coordinates (`HudProps.project`) through whichever renderer is
+   * active, with visibility judged against the HUD's bounds.
+   */
+  project = (wx: number, wy: number): { x: number; y: number; visible: boolean } => {
+    const r = this.renderer;
+    const { w, h, ox, oy } = this.box;
+    if (!r || w <= 0 || h <= 0) return { x: 0, y: 0, visible: false };
+    const p = r.worldToScreen(wx, wy);
+    const x = p.x + ox;
+    const y = p.y + oy;
+    const ok = Number.isFinite(x) && Number.isFinite(y);
+    return { x: ok ? x : 0, y: ok ? y : 0, visible: ok && x >= 0 && x <= w && y >= 0 && y <= h };
+  };
+
   private observeSize(): void {
     const apply = () => {
       const r = this.host.getBoundingClientRect();
+      const c = this.canvas.getBoundingClientRect();
+      // The HUD root fills the host; the renderer works in canvas pixels.
+      this.box = { w: r.width, h: r.height, ox: c.left - r.left, oy: c.top - r.top };
       if (r.width > 0 && r.height > 0) this.renderer?.resize(r.width, r.height, window.devicePixelRatio || 1);
     };
     apply();

@@ -7,8 +7,13 @@
  * minimum, and the oldest queued entries are dropped first. Display time
  * grows with text length. Pure logic with an injected clock, so it is tested
  * without React.
+ *
+ * Cards (banners, objective changes, the opening briefing) share the "major"
+ * lane, so they queue one after another instead of stacking in the middle of
+ * the screen. The lane is held while a dialogue, shop or level-up panel covers
+ * play: a card that arrives during a conversation waits until it closes.
  */
-import { ABILITIES, type GameSpec, type SimEvent } from "@gen/spec";
+import { ABILITIES, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 
 export type Lane = "major" | "minor" | "hint" | "quest" | "bark";
 
@@ -27,6 +32,16 @@ export interface NoticeInput {
   n?: number;
   /** Item id whose icon to show. */
   item?: string;
+  /** Card layout: an objective change or the opening briefing. Plain banners leave it unset. */
+  kind?: "objective" | "briefing";
+  /** Quest the card is about. */
+  quest?: string;
+  /** Display time override in ms. */
+  ms?: number;
+  /** Shortest time this notice stays up even with a backlog (defaults to the lane's). */
+  minMs?: number;
+  /** A queued notice with the same key takes this one's content instead of counting up. */
+  replace?: boolean;
 }
 
 export interface Notice extends NoticeInput {
@@ -58,6 +73,11 @@ export const LANES: Record<Lane, LaneRule> = {
 
 const LANE_IDS = Object.keys(LANES) as Lane[];
 
+/** How long the opening briefing stays up unless dismissed. */
+export const BRIEFING_MS = 9000;
+/** Quest starts this soon after the briefing are covered by it. */
+const BRIEFING_COVERS_MS = 2000;
+
 export const humanize = (id: string) => id.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
 export class Notices {
@@ -66,6 +86,9 @@ export class Notices {
   private seq = 0;
   private fns = new Set<() => void>();
   private pausedAt: number | null = null;
+  private heldAt: number | null = null;
+  private lastMode: SimState["mode"] | null = null;
+  private briefedAt = -Infinity;
   /** Bumped on every change; React reads it as the snapshot. */
   version = 0;
   /** Quest id to the time it last changed (tracker highlight). */
@@ -95,6 +118,7 @@ export class Notices {
   }
 
   private duration(lane: Lane, n: NoticeInput): number {
+    if (n.ms) return n.ms;
     const r = LANES[lane];
     const chars = (n.title?.length ?? 0) + (n.sub?.length ?? 0) + (n.body?.length ?? 0);
     return Math.min(r.max, r.base + chars * r.perChar);
@@ -113,7 +137,8 @@ export class Notices {
     const add = input.n ?? 1;
     const rule = LANES[lane];
     const t = this.now();
-    const live = this.shown[lane].find((x) => x.key === key);
+    // A replacing notice never merges into the visible one: its new content shows next.
+    const live = input.replace ? undefined : this.shown[lane].find((x) => x.key === key);
     if (live) {
       live.count += add;
       // Keep a merged notice up long enough to read the new count.
@@ -123,7 +148,8 @@ export class Notices {
     }
     const waiting = this.queued[lane].find((x) => x.key === key);
     if (waiting) {
-      waiting.count += add;
+      if (input.replace) Object.assign(waiting, input, { key });
+      else waiting.count += add;
       this.changed();
       return;
     }
@@ -132,12 +158,12 @@ export class Notices {
       // Barks replace each other: only the newest line matters.
       this.shown.bark = [];
       this.show(lane, notice);
-    } else if (this.shown[lane].length < rule.visible && this.queued[lane].length === 0) {
+    } else if (this.shown[lane].length < rule.visible && this.queued[lane].length === 0 && !this.isHeld(lane)) {
       this.show(lane, notice);
     } else {
       this.queued[lane].push(notice);
       if (this.queued[lane].length > rule.queue) this.queued[lane].shift();
-      for (const s of this.shown[lane]) s.until = Math.min(s.until, Math.max(t, s.shownAt + rule.min));
+      if (!this.isHeld(lane)) for (const s of this.shown[lane]) s.until = Math.min(s.until, Math.max(t, s.shownAt + (s.minMs ?? rule.min)));
     }
     this.changed();
   }
@@ -156,16 +182,44 @@ export class Notices {
   }
 
   private promote(lane: Lane): boolean {
+    if (this.isHeld(lane)) return false;
     let moved = false;
     while (this.shown[lane].length < LANES[lane].visible && this.queued[lane].length > 0) {
       this.show(lane, this.queued[lane].shift()!);
       moved = true;
     }
     if (moved && this.queued[lane].length > 0) {
-      const t = this.now();
-      for (const s of this.shown[lane]) s.until = Math.min(s.until, t + LANES[lane].min);
+      for (const s of this.shown[lane]) s.until = Math.min(s.until, s.shownAt + (s.minMs ?? LANES[lane].min));
     }
     return moved;
+  }
+
+  private isHeld(lane: Lane): boolean {
+    return lane === "major" && this.heldAt !== null;
+  }
+
+  /**
+   * Hold the card lane while a panel covers play (dialogue, shop, level-up): new
+   * cards queue, a visible card's clock stops, and everything resumes when released.
+   */
+  setHeld(held: boolean): void {
+    const t = this.now();
+    if (held && this.heldAt === null) {
+      this.heldAt = t;
+    } else if (!held && this.heldAt !== null) {
+      const d = t - this.heldAt;
+      this.heldAt = null;
+      for (const n of this.shown.major) {
+        n.until += d;
+        n.shownAt += d;
+      }
+      this.promote("major");
+      this.changed();
+    }
+  }
+
+  get held(): boolean {
+    return this.heldAt !== null;
   }
 
   /** Expire and promote. Returns true if anything changed. */
@@ -174,6 +228,7 @@ export class Notices {
     const t = this.now();
     let dirty = false;
     for (const lane of LANE_IDS) {
+      if (this.isHeld(lane)) continue;
       const before = this.shown[lane].length;
       this.shown[lane] = this.shown[lane].filter((x) => x.until > t);
       if (this.shown[lane].length !== before) dirty = true;
@@ -187,7 +242,7 @@ export class Notices {
   nextDeadline(): number | null {
     if (this.pausedAt !== null) return null;
     let next: number | null = null;
-    for (const lane of LANE_IDS) for (const n of this.shown[lane]) if (next === null || n.until < next) next = n.until;
+    for (const lane of LANE_IDS) if (!this.isHeld(lane)) for (const n of this.shown[lane]) if (next === null || n.until < next) next = n.until;
     return next;
   }
 
@@ -209,6 +264,36 @@ export class Notices {
       this.shown[lane] = [];
       this.queued[lane] = [];
     }
+    this.briefedAt = -Infinity;
+    this.changed();
+  }
+
+  /**
+   * Follow the game's mode: hold cards behind panels, and show the briefing card
+   * when play starts from the title or intro. Call before `handle` with the same
+   * state, so the briefing comes ahead of the opening quest event it covers.
+   */
+  observe(state: Pick<SimState, "mode">): void {
+    const prev = this.lastMode;
+    const mode = state.mode;
+    this.lastMode = mode;
+    this.setHeld(mode === "dialogue" || mode === "shop" || mode === "levelup");
+    if (mode === "title") this.briefedAt = -Infinity;
+    if (mode === "playing" && (prev === "title" || prev === "intro")) this.brief();
+  }
+
+  /** The "Your goal / First" card. Its content is read live from the state when drawn. */
+  brief(): void {
+    this.briefedAt = this.now();
+    const live = this.shown.major.find((x) => x.kind === "briefing") ?? this.queued.major.find((x) => x.kind === "briefing");
+    if (live) return;
+    // Ahead of anything already waiting: it is the first thing a new player needs.
+    const n: Notice = {
+      title: "Your goal", kind: "briefing", ms: BRIEFING_MS, minMs: BRIEFING_MS * 0.6,
+      id: ++this.seq, lane: "major", key: "briefing", count: 1, shownAt: 0, until: 0,
+    };
+    if (this.shown.major.length === 0 && !this.isHeld("major")) this.show("major", n);
+    else this.queued.major.unshift(n);
     this.changed();
   }
 
@@ -230,8 +315,21 @@ export class Notices {
           const q = spec.quests.find((x) => x.id === e.quest);
           const title = q?.title ?? humanize(e.quest);
           this.questFlash[e.quest] = t;
-          if (e.state === "started") this.push("quest", { title, sub: "New quest" });
-          else if (e.state === "done") this.push("quest", { title, sub: "Quest complete", tone: "good" });
+          // The briefing already says what to do first.
+          if (e.state === "started" && t - this.briefedAt < BRIEFING_COVERS_MS && (q?.main ?? true)) break;
+          const done = e.state === "done";
+          const text = (e.text || "").trim();
+          this.push("major", {
+            key: `quest:${e.quest}`,
+            replace: true,
+            kind: "objective",
+            quest: e.quest,
+            sub: done ? "Objective complete" : "New objective",
+            title: text || title,
+            body: text && text !== title ? title : undefined,
+            tone: done ? "good" : "default",
+            minMs: LANES.major.min * 2,
+          });
           break;
         }
         case "ability": {

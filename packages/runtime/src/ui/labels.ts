@@ -12,31 +12,48 @@ export function formatTime(seconds: number): string {
 }
 
 const OBJECT_VERBS: Record<string, string> = {
-  chest: "Open", door: "Open", switch: "Use", sign: "Read", portal: "Enter", altar: "Use", torch: "Light",
+  chest: "Open", door: "Open", switch: "Pull", sign: "Read", portal: "Enter", altar: "Use", torch: "Light",
   checkpoint: "Rest", campfire: "Rest", pickup: "Take", push_block: "Push", pylon: "Use",
 };
 
+/** Joins the verb to the thing: "Rest at the campfire", not "Rest campfire". */
+const OBJECT_PREP: Record<string, string> = { checkpoint: "at", campfire: "at" };
+
 export interface InteractLabel {
+  /** Short verb for a touch button: "Talk", "Open". */
   verb: string;
   name: string;
+  /** What pressing the button does, to what: "Talk to Oriel", "Open chest", "Light brazier". */
+  phrase: string;
 }
 
-/** The nearest thing the player can use right now, as "Talk · Old Tamsin". */
+/** The nearest thing the player can use right now. */
 export function interactTarget(state: SimState, spec: GameSpec): InteractLabel | null {
   const e = state.entities.find((x: EntityView) => (x.flags & Flag.Interactable) !== 0 && x.kind !== "player");
   if (!e) return null;
   if (e.kind === "npc") {
     const npc = spec.npcs.find((n) => n.id === e.ref);
-    const verb = npc && !npc.dialogue && npc.shop.length ? "Shop" : "Talk";
-    return { verb, name: npc?.name ?? humanize(e.ref) };
+    const shop = !!npc && !npc.dialogue && npc.shop.length > 0;
+    const name = npc?.name ?? humanize(e.ref);
+    return shop ? { verb: "Shop", name, phrase: `Shop with ${name}` } : { verb: "Talk", name, phrase: `Talk to ${name}` };
   }
   if (e.kind === "pickup") {
     const item = spec.items.find((i) => i.id === e.ref);
-    return { verb: "Take", name: item?.name ?? humanize(e.ref) };
+    const name = item?.name ?? humanize(e.ref);
+    return { verb: "Take", name, phrase: `Take ${name}` };
   }
   const obj = spec.objects.find((o) => o.id === e.ref);
   const type = obj?.type ?? e.ref;
-  return { verb: OBJECT_VERBS[type] ?? "Use", name: obj?.name || (obj ? humanize(obj.type) : humanize(e.ref)) };
+  const verb = OBJECT_VERBS[type] ?? "Use";
+  // A named object keeps its name ("Open Summit Gate"); a generic one reads as a plain noun ("Open chest").
+  const name = obj?.name || (obj ? humanize(obj.type) : humanize(e.ref));
+  const noun = obj?.name || name.toLowerCase();
+  if (type === "portal" && obj?.text) {
+    const region = spec.regions.find((r) => r.id === obj.text);
+    if (region) return { verb: "Travel", name, phrase: `Travel to ${region.name}` };
+  }
+  const prep = OBJECT_PREP[type];
+  return { verb, name, phrase: prep ? `${verb} ${prep} ${obj?.name ? noun : `the ${noun}`}` : `${verb} ${noun}` };
 }
 
 /** What an action does in this game, named after the weapon or ability behind it. */
