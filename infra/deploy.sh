@@ -56,7 +56,32 @@ done
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-aws cloudformation package \
+# Under GitHub Actions, turn a failure into annotations: which step failed, the tail of its
+# output, and the reasons CloudFormation gives for any resource that failed. Account ids are masked.
+STEP="setup"
+annotate_failure() {
+  local code=$?
+  [[ -n "${GITHUB_ACTIONS:-}" ]] || return $code
+  local mask='s/[0-9]{12}/<account>/g'
+  echo "::error title=Deploy failed::step: $STEP (exit $code)"
+  if [[ -s "$TMP/step.log" ]]; then
+    tail -c 1800 "$TMP/step.log" | tr '\n' ' ' | sed -E "$mask" | sed 's/^/::error title=Deploy output::/'
+    echo
+  fi
+  aws cloudformation describe-stack-events --stack-name "$STACK_NAME" --max-items 40 \
+    --query "StackEvents[?contains(ResourceStatus,'FAILED')].[LogicalResourceId,ResourceStatus,ResourceStatusReason]" \
+    --output text 2>/dev/null | head -8 | sed -E "$mask" | cut -c1-600 | sed 's/^/::error title=Stack event::/' || true
+  return $code
+}
+# errtrace: the ERR trap must also fire for failures inside run().
+set -E
+trap annotate_failure ERR
+run() { # run a command, keeping its combined output for annotate_failure
+  "$@" 2>&1 | tee "$TMP/step.log"
+}
+
+STEP="cloudformation package"
+run aws cloudformation package \
   --template-file infra/stack.yaml \
   --s3-bucket "$ARTIFACT_BUCKET" \
   --s3-prefix "$STACK_NAME" \
@@ -88,7 +113,8 @@ add_param PipelineMode PIPELINE_MODE
 add_param TrustForwardedFor TRUST_FORWARDED_FOR
 
 echo "Deploying stack $STACK_NAME in $AWS_REGION"
-aws cloudformation deploy \
+STEP="cloudformation deploy"
+run aws cloudformation deploy \
   --template-file "$TMP/packaged.yaml" \
   --stack-name "$STACK_NAME" \
   --capabilities CAPABILITY_IAM \
@@ -105,7 +131,8 @@ BUCKET="$(output BucketName)"
 # 4. Library: files are immutable (new art gets new names); the manifest is short-lived.
 if [[ -d library ]]; then
   echo "Syncing library/ to s3://$BUCKET/lib/"
-  aws s3 sync library/ "s3://$BUCKET/lib/" \
+  STEP="library sync"
+  run aws s3 sync library/ "s3://$BUCKET/lib/" \
     --exclude "_spike/*" --exclude "manifest.json" --exclude ".*" --exclude "*/.*" \
     --cache-control "public, max-age=31536000, immutable" \
     --only-show-errors
@@ -115,6 +142,7 @@ if [[ -d library ]]; then
   fi
 fi
 
+STEP="write outputs"
 # 5. Non-secret outputs for the web app and humans.
 aws cloudformation describe-stacks --stack-name "$STACK_NAME" --output json \
   | jq --arg region "$AWS_REGION" --arg stack "$STACK_NAME" '

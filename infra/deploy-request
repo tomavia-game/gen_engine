@@ -2,3 +2,4 @@
 # Each line records why a deploy was requested.
 2026-12-01 first smoke deploy to us-east-2 (fixture pipeline) to validate the stack
 2026-12-01 deploy with the real pipeline (Claude) and first library sync
+2026-12-01 retry with failure diagnostics (previous deploy exited 255 with no detail)
