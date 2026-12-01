@@ -1,0 +1,2587 @@
+{
+ "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T14:41:37.135Z",
+ "intake": {
+  "ok": true,
+  "summary": "Chop, mine and craft your way through a haunted forest, build a shelter before night falls, then defeat the ancient tree spirit.",
+  "questions": [
+   {
+    "id": "difficulty",
+    "text": "How tough should the nights and the final fight be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle nights",
+      "hint": "Fewer haunts and more second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced nights",
+      "hint": "A fair challenge most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Brutal nights",
+      "hint": "Dangerous haunts and a hard final fight."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough take?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "Quick, five to eight minutes",
+      "hint": "A short game with one night and a small forest."
+     },
+     {
+      "id": "standard",
+      "label": "Standard, ten to fifteen minutes",
+      "hint": "A full day and night cycle with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Long, twenty to thirty minutes",
+      "hint": "More forest, more crafting and more secrets."
+     }
+    ],
+    "default": "standard"
+   },
+   {
+    "id": "combat",
+    "text": "How should you fight the haunted trees and the tree spirit?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close with a tool",
+      "hint": "Swing your axe or pickaxe to strike at creatures and the spirit."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance",
+      "hint": "Throw or shoot at creatures and the spirit from afar."
+     },
+     {
+      "id": "mixed",
+      "label": "Close and throwing",
+      "hint": "Use a melee weapon plus something you can throw."
+     }
+    ],
+    "default": "close"
+   }
+  ],
+  "cost": {
+   "usd": 0.0015,
+   "tokensIn": 8914,
+   "tokensOut": 769,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "survival_sandbox",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "survival_sandbox",
+   "combat": "close",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Lanternwood",
+  "view": "top",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 1,
+  "quests": 1,
+  "dialogueNodes": 10,
+  "rules": 0,
+  "checklist": "5/8"
+ },
+ "timings": {
+  "brief": 38.2,
+  "brief_extras": 5.5,
+  "encounters": 7.4,
+  "brief_open": 8,
+  "skeleton_fighters": 8.6,
+  "skeleton_people": 10.1,
+  "skeleton_logic": 10.7,
+  "skeleton_regions": 11.2,
+  "skeleton": 11.2,
+  "crafting": 18.6,
+  "missions": 22.2,
+  "open_parts": 22.2,
+  "tables": 5.3,
+  "rules": 5.6,
+  "narrative": 13.4,
+  "comprehension": 2.1,
+  "verify_static": 0.8,
+  "verify_full": 11.3,
+  "asset_match": 20.7,
+  "repair_missions": 31.1
+ },
+ "pipelineSeconds": 127.8,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "region elder_root: no enemy mix arrived; chose barrow_guard, stump_charger, rot_lobber by tier",
+   "text template: quests[0].stages[1].text: stage line from its objective",
+   "text template: quests[0].stages[2].text: stage line from its objective",
+   "text template: quests[3].stages[2].text: stage line from its objective",
+   "text template: quests[4].stages[2].text: stage line from its objective",
+   "text template: quests[5].stages[1].text: stage line from its objective"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 8,
+   "seeds": [
+    88343,
+    88343,
+    88343
+   ],
+   "fixes": [
+    "trim: side quests cut: idas_rest, torch_ring, moth_hunt, bog_cleanup; 1 hidden objects shown",
+    "open: 4 gates opened",
+    "softer: boss hollow_mother: toughness 1, attacks one tier softer, 3 phases",
+    "spine: spine only: hollow_glade -> elder_root; regions cut: mire_edge, gravestone_hills, iron_barrow; main quest talk -> defeat"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.start_shadowed",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "item.key_unused",
+    "item.unobtainable",
+    "open.stage_invalid",
+    "playtest.open_ladder",
+    "playtest.open_mission_lost",
+    "playtest.open_mission_stuck",
+    "rule.never_fires",
+    "text.duplicate_name",
+    "world.check",
+    "world.shop_unaffordable"
+   ],
+   "runs": [
+    "first: 4.3s, playtests softlock/softlock/softlock/softlock/softlock/softlock/lost, fail: playtest.open_mission_stuck Mission \"Make a Workbench and Wooden Pick\" (first_tools, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on firs | playtest.open_mission_stuck Mission \"Build a Shelter Before Night\" (before_nightfall, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.5, y 3.5) on befo | playtest.open_mission_stuck Mission \"Visit Hesk at Mire Edge\" (fibre_and_buns, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fibre_and_",
+    "trim: 1.6s, playtests softlock/softlock/softlock/softlock/softlock/softlock/softlock, fail: playtest.open_mission_stuck Mission \"Make a Workbench and Wooden Pick\" (first_tools, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on firs | playtest.open_mission_stuck Mission \"Build a Shelter Before Night\" (before_nightfall, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.5, y 3.5) on befo | playtest.open_mission_stuck Mission \"Visit Hesk at Mire Edge\" (fibre_and_buns, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fibre_and_",
+    "trim, seed 88343: 1.5s, playtests softlock/softlock/softlock/softlock/softlock/softlock/lost, fail: playtest.open_mission_stuck Mission \"Make a Workbench and Wooden Pick\" (first_tools, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fir | playtest.open_mission_stuck Mission \"Build a Shelter Before Night\" (before_nightfall, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.5, y 3.5) on bef | playtest.open_mission_stuck Mission \"Visit Hesk at Mire Edge\" (fibre_and_buns, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fibre_and",
+    "open: 1.2s, playtests softlock/softlock/softlock/softlock/softlock/softlock/lost, fail: playtest.open_mission_stuck Mission \"Make a Workbench and Wooden Pick\" (first_tools, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on firs | playtest.open_mission_stuck Mission \"Build a Shelter Before Night\" (before_nightfall, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.5, y 3.5) on befo | playtest.open_mission_stuck Mission \"Visit Hesk at Mire Edge\" (fibre_and_buns, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fibre_and_",
+    "open, seed 88343: 0.8s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won, fail: playtest.open_mission_stuck Mission \"Make a Workbench and Wooden Pick\" (first_tools, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fir | playtest.open_mission_stuck Mission \"Build a Shelter Before Night\" (before_nightfall, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.5, y 3.5) on bef | playtest.open_mission_stuck Mission \"Visit Hesk at Mire Edge\" (fibre_and_buns, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fibre_and",
+    "softer: 0.9s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won, fail: playtest.open_mission_stuck Mission \"Make a Workbench and Wooden Pick\" (first_tools, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on firs | playtest.open_mission_stuck Mission \"Build a Shelter Before Night\" (before_nightfall, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.5, y 3.5) on befo | playtest.open_mission_stuck Mission \"Visit Hesk at Mire Edge\" (fibre_and_buns, story, seed 1234) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fibre_and_",
+    "softer, seed 88343: 0.9s, playtests softlock/softlock/softlock/softlock/softlock/softlock/won, fail: playtest.open_mission_stuck Mission \"Make a Workbench and Wooden Pick\" (first_tools, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fir | playtest.open_mission_stuck Mission \"Build a Shelter Before Night\" (before_nightfall, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.5, y 3.5) on bef | playtest.open_mission_stuck Mission \"Visit Hesk at Mire Edge\" (fibre_and_buns, story, seed 88343) is stuck at Hollow Glade (int_wrens_hut at x 8.8, y 10.4) on fibre_and",
+    "spine: 0.1s, playtests none, fail: playtest.open_ladder The survival ladder run (seed 1234) from a fresh start ran out of its 0s before the Wooden Pick, Stone Pick, Iron Pick, Hand Axe were made; "
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "softer",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: idas_rest, torch_ring, moth_hunt, bog_cleanup",
+    "1 hidden objects shown",
+    "4 gates opened",
+    "boss hollow_mother: toughness 1, attacks one tier softer, 3 phases",
+    "spine only: hollow_glade -> elder_root; regions cut: mire_edge, gravestone_hills, iron_barrow; main quest talk -> defeat"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": false,
+  "playtests": 0,
+  "errors": [
+   "playtest.open_ladder recipes: The survival ladder run (seed 1234) from a fresh start ran out of its 0s before the Wooden Pick, Stone Pick, Iron Pick, Hand Axe were made; reached: none. It was at an unknown place, working on ?: ."
+  ],
+  "warns": [
+   "enemy.unused enemies[2]",
+   "text.duplicate_name items[25].name",
+   "text.duplicate_name items[26].name",
+   "text.duplicate_name items[27].name",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[0].nodes[5]",
+   "dialogue.unreachable_node dialogues[0].nodes[6]",
+   "dialogue.unreachable_node dialogues[0].nodes[7]",
+   "dialogue.unreachable_node dialogues[0].nodes[8]",
+   "dialogue.unreachable_node dialogues[0].nodes[9]",
+   "flag.unused objects[3].flag",
+   "item.unobtainable items[6]",
+   "item.unobtainable items[9]",
+   "item.unobtainable items[10]",
+   "item.key_unused items[5]",
+   "checklist.fail brief.checklist[0]",
+   "checklist.fail brief.checklist[5]",
+   "checklist.fail brief.checklist[6]",
+   "world.check regions[0]",
+   "world.check regions[0]",
+   "world.check regions[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_min_regions_5",
+    "pass": false,
+    "note": "2 regions (need 5)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_item_kind_tool",
+    "pass": true,
+    "note": "4 tool items (need 1)"
+   },
+   {
+    "id": "c_has_boss_3",
+    "pass": true,
+    "note": "1 placed boss (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_hollow_mother",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": false,
+    "note": "0 shopkeepers (need 1)"
+   },
+   {
+    "id": "c_min_quests_5",
+    "pass": false,
+    "note": "1 quest (need 5)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: idas_rest, torch_ring, moth_hunt, bog_cleanup; 1 hidden objects shown; 4 gates opened; boss hollow_mother: toughness 1, attacks one tier softer, 3 phases; spine only: hollow_glade -> elder_root; regions cut: mire_edge, gravestone_hills, iron_barrow; main quest talk -> defeat",
+  "text: 17 names of removed things (Mire Edge, Hesk's Cart, Drowned Willow, Gravestone Hills, Stone Quarry, Crooked Watchtower); 13 lines naming them rewritten",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat the Hollow Mother in Elder Root to free the Lanternwood.",
+     "firstStep": "Talk to Wren at Wren's Hut.",
+     "where": "Wren's Hut",
+     "confusing": "Wren says to talk to her at Wren's Hut to start, but then asks you to gather 6 Ashwood Logs in the Hollow Glade, and the quest log is empty, so it is unclear which steps are required before the Hollow Mother fight."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 1.2685,
+  "tokensIn": 365869,
+  "tokensOut": 35838,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (8 full runs, seeds 88343/88343/88343, ladder trim > open > softer > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Lanternwood",
+   "tagline": "Chop, mine and craft through a haunted forest, then fell the ancient Hollow Mother.",
+   "synopsis": "You are Rowan, a woodcutter lost in the cursed Lanternwood. Chop wood, mine stone and iron, and craft better picks to open each deeper part of the forest. Place Torches to keep Shade Walkers away, then smash the Root pylons to defeat the Hollow Mother.",
+   "seed": 1234,
+   "view": "top",
+   "render": "3d",
+   "tone": "Spooky and cosy-tense: eerie woods by day, lantern-lit dread after dark, small",
+   "minutes": 15,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Every few seconds you chop, mine or swing at a creature. Every minute you craft a better tool that breaks the next seal.",
+   "fantasy": "You are a lone woodcutter who builds a lit home in a cursed forest and fights back with axe and fire.",
+   "twist": "Light is your wall and your weapon: torches you place hold back night, and torches burn the spirit's roots.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The world has at least five regions: four forest districts and the Elder Root arena.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "You fight up close with the Hand Axe swing.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_item_kind_tool",
+     "text": "Picks of rising tiers are tools that break seals and mine new ore.",
+     "check": "has_item_kind",
+     "ref": "tool",
+     "n": 0
+    },
+    {
+     "id": "c_has_boss_3",
+     "text": "The Hollow Mother, the ancient tree spirit, waits as the final boss.",
+     "check": "has_boss",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_hollow_mother",
+     "text": "The Hollow Mother fights in three phases, including a Root pylon shield phase.",
+     "check": "boss_min_phases",
+     "ref": "hollow_mother",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Hesk's Cart sells Berry Buns and Heart Seeds for Wisp Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_quests_5",
+     "text": "Story missions walk you from Wooden Pick to Spirit Key.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "eerie",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Rowan",
+   "look": {
+    "tags": "small woodcutter, green hooded cloak, brown boots, red scarf, holding a hand axe",
+    "asset": "chr_ranger_girl"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "hand_axe",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "hand_axe",
+    "name": "Hand Axe",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short steel axe head, worn wooden handle, pale arc swing",
+     "asset": "wpn_held_iron_axe"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "iron_spear",
+    "name": "Iron Spear",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long ash shaft, dark iron point, red cloth tassel",
+     "asset": "wpn_spear"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "shade_walker",
+    "name": "Shade Walker",
+    "archetype": "chaser",
+    "look": {
+     "tags": "thin dark shadow figure, long arms, glowing pale eyes, wispy edges",
+     "asset": "enm_m_shadow_imp"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "wisp_moth",
+    "name": "Wisp Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "large pale glowing moth, soft white wings, faint blue glow",
+     "asset": "enm_lantern_moth"
+    },
+    "toughness": 1,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bog_lurker",
+    "name": "Bog Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "mossy green hand with long fingers bursting from swamp reeds, muddy",
+     "asset": "enm_vine_lurker"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.5
+     },
+     {
+      "item": "berry_bun",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "stump_charger",
+    "name": "Stump Charger",
+    "archetype": "charger",
+    "look": {
+     "tags": "living tree stump, angry carved face, root legs, brown bark, green moss",
+     "asset": "enm_angry_stump"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.5
+     },
+     {
+      "item": "berry_bun",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "barrow_guard",
+    "name": "Barrow Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "rusty armoured ghost, dented helmet, rusted sword, grey-green glow",
+     "asset": "enm_skeleton_soldier"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.6
+     },
+     {
+      "item": "berry_bun",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "rot_lobber",
+    "name": "Rot Lobber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "bloated purple fungus, spotted cap, dripping spore sacs, short stubby body",
+     "asset": "enm_mushroom_spore",
+     "hue": -106
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "wisp_coins",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "hollow_mother",
+    "name": "Hollow Mother",
+    "title": "The Ancient Tree Spirit",
+    "look": {
+     "tags": "giant hollow tree spirit, gnarled black bark, glowing green eyes, root arms, violet mist",
+     "scale": 2,
+     "asset": "bos_elder_treant"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "shade_walker"
+       }
+      ],
+      "bark": "I raise my roots, then slam. Dash away from the shockwaves!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "shade_walker"
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My roots shield me. Smash all 4 Root pylons next to the unlit torches."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The ground will burst. Leave each marked spot before the spikes come up!"
+     }
+    ],
+    "intro": "I am the Hollow Mother. My roots guard this tree. Dodge my slam and swing at me when it ends.",
+    "defeat": "The curse breaks and the Lanternwood is free. Night is only night again. Go home, Rowan.",
+    "drops": [
+     {
+      "item": "heart_seed",
+      "chance": 1
+     },
+     {
+      "item": "wisp_coins",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "mentor and main quest giver",
+    "look": {
+     "tags": "old woman woodward, grey braid, moss green shawl, walking stick, lantern on belt",
+     "asset": "chr_druid"
+    },
+    "bible": {
+     "personality": "Kind, patient and brave. She planted the tree that became the Hollow Mother and feels guilty about it.",
+     "voice": "Calm, short sentences. Gives the task first, then a warm word. Calls the player 'Rowan' or 'young cutter'.",
+     "wants": "To free the forest from the Hollow Mother and make up for planting her tree."
+    },
+    "dialogue": "wren_talk",
+    "shop": [],
+    "region": "hollow_glade",
+    "at": "wrens_hut"
+   }
+  ],
+  "items": [
+   {
+    "id": "wisp_coins",
+    "name": "Wisp Coins",
+    "kind": "currency",
+    "look": {
+     "tags": "small glowing pale blue coin, round with a wisp swirl",
+     "asset": "itm_soul_orb"
+    },
+    "desc": "Currency.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "wooden_pick",
+    "name": "Wooden Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "pickaxe with a rough wooden head and handle, light brown",
+     "asset": "itm_wooden_pick"
+    },
+    "desc": "Pick tier 1. Craft it at the Workbench.",
+    "ref": "pick",
+    "n": 1
+   },
+   {
+    "id": "stone_pick",
+    "name": "Stone Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "pickaxe with a grey stone head bound to a wooden handle",
+     "asset": "itm_stone_pick"
+    },
+    "desc": "Pick tier 2.",
+    "ref": "pick",
+    "n": 2
+   },
+   {
+    "id": "iron_pick",
+    "name": "Iron Pick",
+    "kind": "tool",
+    "look": {
+     "tags": "pickaxe with a dark iron head and a dark wood handle",
+     "asset": "itm_iron_pick"
+    },
+    "desc": "Pick tier 3. Craft it at the Anvil.",
+    "ref": "pick",
+    "n": 3
+   },
+   {
+    "id": "ghostlight_ore",
+    "name": "Ghostlight Ore",
+    "kind": "material",
+    "look": {
+     "tags": "rough rock chunk with glowing teal-white veins",
+     "asset": "itm_stone_chunk"
+    },
+    "desc": "Glowing ore. Gather 3 to craft the Spirit Key at the Anvil.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "spirit_key",
+    "name": "Spirit Key",
+    "kind": "key",
+    "look": {
+     "tags": "ornate key of glowing teal crystal with a leaf shaped handle",
+     "asset": "itm_crystal_key",
+     "hue": -35
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "lantern",
+    "name": "Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small iron lantern with warm orange flame and glass sides",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Wren gives it to you.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "heart_seed",
+    "name": "Heart Seed",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red heart-shaped seed with a green sprout",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Adds one heart to your max health.",
+    "ref": "hp_up",
+    "n": 0
+   },
+   {
+    "id": "berry_bun",
+    "name": "Berry Bun",
+    "kind": "heal",
+    "look": {
+     "tags": "round golden bun with purple berries on top",
+     "asset": "itm_berries"
+    },
+    "desc": "Restores health right away.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "spear_blueprint",
+    "name": "Spear Blueprint",
+    "kind": "blueprint",
+    "look": {
+     "tags": "rolled yellowed paper tied with red string, spear sketch",
+     "asset": "itm_blueprint_scroll",
+     "hue": -173
+    },
+    "desc": "Teaches the Iron Spear recipe.",
+    "ref": "r_iron_ingot",
+    "n": 0
+   },
+   {
+    "id": "iron_spear_item",
+    "name": "Iron Spear",
+    "kind": "weapon",
+    "look": {
+     "tags": "long wooden spear with a dark iron point and red cloth tie",
+     "asset": "itm_spear"
+    },
+    "desc": "",
+    "ref": "iron_spear",
+    "n": 0
+   },
+   {
+    "id": "ashwood_log",
+    "name": "Ashwood Log",
+    "kind": "material",
+    "look": {
+     "tags": "pale grey log",
+     "asset": "itm_log"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "plank",
+    "name": "Plank",
+    "kind": "material",
+    "look": {
+     "tags": "wooden plank",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "plant_fibre",
+    "name": "Plant Fibre",
+    "kind": "material",
+    "look": {
+     "tags": "bundle of green reed fibre",
+     "asset": "itm_fibre_bundle"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "bog_berry",
+    "name": "Bog Berry",
+    "kind": "material",
+    "look": {
+     "tags": "small red swamp berries",
+     "asset": "itm_berries",
+     "hue": 120
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "coal",
+    "name": "Coal",
+    "kind": "material",
+    "look": {
+     "tags": "black coal lump",
+     "asset": "itm_coal"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_ore",
+    "name": "Iron Ore",
+    "kind": "material",
+    "look": {
+     "tags": "rusty orange ore chunk",
+     "asset": "itm_iron_ore"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "iron_ingot",
+    "name": "Iron Ingot",
+    "kind": "material",
+    "look": {
+     "tags": "dark iron bar",
+     "asset": "itm_iron_ingot"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "hand_axe",
+    "name": "Hand Axe",
+    "kind": "tool",
+    "look": {
+     "tags": "small woodcutter hand axe",
+     "asset": "itm_iron_axe"
+    },
+    "desc": "",
+    "ref": "axe",
+    "n": 1
+   },
+   {
+    "id": "workbench",
+    "name": "Workbench",
+    "kind": "material",
+    "look": {
+     "tags": "workbench",
+     "asset": "itm_bone"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "furnace",
+    "name": "Furnace",
+    "kind": "material",
+    "look": {
+     "tags": "furnace",
+     "asset": "itm_brick"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "anvil",
+    "name": "Anvil",
+    "kind": "material",
+    "look": {
+     "tags": "anvil",
+     "asset": "itm_clay_ball"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "stone_wall",
+    "name": "Stone Wall",
+    "kind": "material",
+    "look": {
+     "tags": "stone wall",
+     "asset": "itm_stone_chunk"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "straw_bed",
+    "name": "Straw Bed",
+    "kind": "material",
+    "look": {
+     "tags": "straw bed",
+     "asset": "itm_cloth"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "torch",
+    "name": "Torch",
+    "kind": "material",
+    "look": {
+     "tags": "torch",
+     "asset": "itm_torch_stick"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "workbench_item",
+    "name": "Workbench",
+    "kind": "block",
+    "look": {
+     "tags": "rough wooden workbench with tools",
+     "asset": "itm_plank"
+    },
+    "desc": "",
+    "ref": "workbench",
+    "n": 0
+   },
+   {
+    "id": "furnace_item",
+    "name": "Furnace",
+    "kind": "block",
+    "look": {
+     "tags": "stone furnace with glowing orange fire",
+     "asset": "itm_moon_stone"
+    },
+    "desc": "",
+    "ref": "furnace",
+    "n": 0
+   },
+   {
+    "id": "anvil_item",
+    "name": "Anvil",
+    "kind": "block",
+    "look": {
+     "tags": "heavy iron anvil",
+     "asset": "itm_iron_boots"
+    },
+    "desc": "",
+    "ref": "anvil",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hp_up",
+    "name": "Heart Seed",
+    "desc": "Adds to your maximum health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Home Bed",
+    "look": {
+     "tags": "small wooden cot with green blanket, lantern hanging on a post, mossy planks",
+     "asset": "prop_safehouse_walk_up"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "home_storage",
+    "type": "storage",
+    "name": "Home Chest",
+    "look": {
+     "tags": "brown wooden storage box with iron bands and a rounded lid",
+     "asset": "prop_storage_crate"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "glade_sign",
+    "type": "sign",
+    "name": "Glade Sign",
+    "look": {
+     "tags": "weathered wooden signpost with an arrow, carved letters, moss",
+     "asset": "prop_forest_wooden_signpost"
+    },
+    "region": "hollow_glade",
+    "at": "wrens_hut",
+    "item": "",
+    "flag": "",
+    "text": "Talk to Wren at Wren's Hut. Chop trees, craft a Wooden Pick, then build a bed before night.",
+    "hidden": false
+   },
+   {
+    "id": "glade_torch",
+    "type": "torch",
+    "name": "Home Torch",
+    "look": {
+     "tags": "wooden post torch with warm orange flame, iron cup",
+     "asset": "obj_torch_wood"
+    },
+    "region": "hollow_glade",
+    "at": "home_clearing",
+    "item": "",
+    "flag": "home_torch_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "root_pylon_a",
+    "type": "pylon",
+    "name": "Root Pylon",
+    "look": {
+     "tags": "thick glowing root spike with dark bark and green sap, beside a stone torch",
+     "asset": "obj_pylon_crypt"
+    },
+    "region": "elder_root",
+    "at": "heart_tree",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "hollow_glade",
+    "name": "Hollow Glade",
+    "biome": "forest",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "wren"
+     },
+     {
+      "beat": "landmark",
+      "ref": "wrens_hut"
+     },
+     {
+      "beat": "landmark",
+      "ref": "home_clearing"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "shade_walker",
+      "weight": 3,
+      "when": "night"
+     },
+     {
+      "enemy": "wisp_moth",
+      "weight": 2,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "home_clearing",
+      "name": "Home Clearing",
+      "tags": "small grassy clearing, stumps, lantern posts, space for walls and a bed",
+      "poi": "home"
+     },
+     {
+      "id": "wrens_hut",
+      "name": "Wren's Hut",
+      "tags": "tiny timber hut, mossy thatched roof, warm yellow window, herb bundles",
+      "poi": "workshop",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "elder_root"
+     }
+    ],
+    "intro": "Hollow Glade: Talk to Wren at Wren's Hut, then chop trees at Home Clearing.",
+    "district": {
+     "style": "wilds",
+     "density": 2,
+     "traffic": 0,
+     "peds": 0,
+     "water": "river",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "elder_root",
+    "name": "Elder Root",
+    "biome": "haunted",
+    "layout": "top_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "haunted_violet",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "heart_tree"
+     },
+     {
+      "beat": "boss",
+      "ref": "hollow_mother"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "barrow_guard",
+      "weight": 3
+     },
+     {
+      "enemy": "stump_charger",
+      "weight": 1.5
+     },
+     {
+      "enemy": "rot_lobber",
+      "weight": 1.5
+     }
+    ],
+    "boss": "hollow_mother",
+    "landmarks": [
+     {
+      "id": "heart_tree",
+      "name": "Heart Tree",
+      "tags": "gigantic dead tree with glowing hollow face, writhing black roots, violet light"
+     }
+    ],
+    "connections": [
+     {
+      "to": "hollow_glade"
+     }
+    ],
+    "intro": "Elder Root: The Hollow Mother waits. Smash 4 Root pylons to break her shield."
+   }
+  ],
+  "start": "hollow_glade",
+  "quests": [
+   {
+    "id": "first_tools",
+    "title": "Defeat Hollow Mother",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Wren",
+      "objective": {
+       "type": "talk",
+       "ref": "wren",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Hollow Mother",
+      "objective": {
+       "type": "defeat",
+       "ref": "hollow_mother",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "wren",
+      "text": "Rowan, talk to Wren at Wren's Hut to start. I will help you make a Workbench and a Wooden Pick. The Pick mines stone.",
+      "emote": "neutral",
+      "next": "first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "first2",
+      "who": "wren",
+      "text": "Gather 6 Ashwood Logs in the Hollow Glade. Chop trees with your Hand Axe. Stay safe, young cutter.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "logs",
+      "who": "wren",
+      "text": "Gather 6 Ashwood Logs in the Hollow Glade. Then craft a Workbench and a Wooden Pick.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shelter",
+      "who": "wren",
+      "text": "Build 6 blocks at Home Clearing in the Hollow Glade. Walls, a bed and Torches keep you safe at night. Shade Walkers fear light.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "hesk",
+      "who": "wren",
+      "text": "Bring Wisp Coins, Rowan.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "stone",
+      "who": "wren",
+      "text": "Mine stone there to make the Stone Pick. Watch for Stump Chargers.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "seal",
+      "who": "wren",
+      "text": "Your Stone Pick breaks it. I will give you the Lantern for the dark inside.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "ghost",
+      "who": "wren",
+      "text": "They make the Spirit Key. Barrow Guards defend the veins. Be careful, young cutter.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finale",
+      "who": "wren",
+      "text": "Reach the Heart Tree in Elder Root and defeat the Hollow Mother. I planted her tree, so this is my fault. Free the forest, Rowan.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_all",
+      "who": "wren",
+      "text": "The forest is free, Rowan. Thank you. The Hollow Mother rests at last.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "blocks": [
+   {
+    "id": "ashwood_tree",
+    "name": "Ashwood Tree",
+    "kind": "tree",
+    "look": {
+     "tags": "tall pale ashwood tree, grey bark, violet leaves"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "ashwood_log",
+      "n": 3
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade"
+    ],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "gloom_pine",
+    "name": "Gloom Pine",
+    "kind": "tree",
+    "look": {
+     "tags": "dark twisted pine, black needles, eerie"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "ashwood_log",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade"
+    ],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "bog_berry_bush",
+    "name": "Bog Berry Bush",
+    "kind": "plant",
+    "look": {
+     "tags": "low swamp bush, red berries"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "bog_berry",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade"
+    ],
+    "abundance": 3,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "reed_grass",
+    "name": "Reed Grass",
+    "kind": "plant",
+    "look": {
+     "tags": "tall green reeds, swamp"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "plant_fibre",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [
+     "hollow_glade"
+    ],
+    "abundance": 4,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "forest_dirt",
+    "name": "Forest Dirt",
+    "kind": "soil",
+    "look": {
+     "tags": "dark damp forest soil, leaves"
+    },
+    "tool": "shovel",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [],
+    "item": "",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": false
+   },
+   {
+    "id": "grave_stone",
+    "name": "Grave Stone",
+    "kind": "rock",
+    "look": {
+     "tags": "grey mossy rock, cracked gravestone"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "stone_pick",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [],
+    "abundance": 4,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "coal_vein",
+    "name": "Coal Vein",
+    "kind": "ore",
+    "look": {
+     "tags": "grey rock with black coal seams"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "coal",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "iron_vein",
+    "name": "Iron Vein",
+    "kind": "ore",
+    "look": {
+     "tags": "dark rock with rusty orange iron streaks"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [
+     {
+      "item": "iron_ore",
+      "n": 2
+     }
+    ],
+    "item": "",
+    "regions": [],
+    "abundance": 3,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "ghostlight_vein",
+    "name": "Ghostlight Vein",
+    "kind": "ore",
+    "look": {
+     "tags": "crypt rock with glowing pale violet crystals"
+    },
+    "tool": "pick",
+    "tier": 3,
+    "hardness": 3,
+    "drops": [
+     {
+      "item": "ghostlight_ore",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [],
+    "abundance": 2,
+    "solid": true,
+    "light": true
+   },
+   {
+    "id": "barrow_seal",
+    "name": "Barrow Seal",
+    "kind": "seal",
+    "look": {
+     "tags": "ancient carved stone wall, glowing violet runes"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [],
+    "item": "",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "workbench",
+    "name": "Workbench",
+    "kind": "station",
+    "look": {
+     "tags": "rough wooden workbench with tools"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "workbench",
+      "n": 1
+     }
+    ],
+    "item": "workbench_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "furnace",
+    "name": "Furnace",
+    "kind": "station",
+    "look": {
+     "tags": "stone furnace with glowing orange fire"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "furnace",
+      "n": 1
+     }
+    ],
+    "item": "furnace_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": true
+   },
+   {
+    "id": "anvil",
+    "name": "Anvil",
+    "kind": "station",
+    "look": {
+     "tags": "heavy iron anvil"
+    },
+    "tool": "pick",
+    "tier": 2,
+    "hardness": 2,
+    "drops": [
+     {
+      "item": "anvil",
+      "n": 1
+     }
+    ],
+    "item": "anvil_item",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "plank_wall",
+    "name": "Plank Wall",
+    "kind": "built",
+    "look": {
+     "tags": "sturdy wooden plank wall"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "plank",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "stone_wall",
+    "name": "Stone Wall",
+    "kind": "built",
+    "look": {
+     "tags": "grey stacked stone wall"
+    },
+    "tool": "pick",
+    "tier": 1,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "stone_wall",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [],
+    "abundance": 0,
+    "solid": true,
+    "light": false
+   },
+   {
+    "id": "straw_bed",
+    "name": "Straw Bed",
+    "kind": "built",
+    "look": {
+     "tags": "cosy straw bed with red blanket"
+    },
+    "tool": "axe",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "straw_bed",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": false,
+    "object": "bed"
+   },
+   {
+    "id": "torch",
+    "name": "Torch",
+    "kind": "light",
+    "look": {
+     "tags": "wooden torch with warm orange flame"
+    },
+    "tool": "hand",
+    "tier": 0,
+    "hardness": 1,
+    "drops": [
+     {
+      "item": "torch",
+      "n": 1
+     }
+    ],
+    "item": "",
+    "regions": [],
+    "abundance": 0,
+    "solid": false,
+    "light": true,
+    "object": "torch"
+   }
+  ],
+  "recipes": [
+   {
+    "id": "r_planks",
+    "item": "plank",
+    "n": 4,
+    "inputs": [
+     {
+      "item": "ashwood_log",
+      "n": 2
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_workbench",
+    "item": "workbench",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_wooden_pick",
+    "item": "wooden_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 3
+     },
+     {
+      "item": "plant_fibre",
+      "n": 2
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_torch",
+    "item": "torch",
+    "n": 2,
+    "inputs": [
+     {
+      "item": "ashwood_log",
+      "n": 1
+     },
+     {
+      "item": "plant_fibre",
+      "n": 1
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_bed",
+    "item": "straw_bed",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 3
+     },
+     {
+      "item": "plant_fibre",
+      "n": 4
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_stone_pick",
+    "item": "stone_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "plank",
+      "n": 2
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_furnace",
+    "item": "furnace",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "stone_pick",
+      "n": 8
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_stone_wall",
+    "item": "stone_wall",
+    "n": 2,
+    "inputs": [
+     {
+      "item": "stone_pick",
+      "n": 3
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_iron_ingot",
+    "item": "iron_ingot",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ore",
+      "n": 1
+     },
+     {
+      "item": "coal",
+      "n": 1
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "r_anvil",
+    "item": "anvil",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ingot",
+      "n": 4
+     }
+    ],
+    "station": "furnace",
+    "known": true
+   },
+   {
+    "id": "r_iron_pick",
+    "item": "iron_pick",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "iron_ingot",
+      "n": 3
+     },
+     {
+      "item": "plank",
+      "n": 2
+     }
+    ],
+    "station": "anvil",
+    "known": true
+   },
+   {
+    "id": "r_berry_bun",
+    "item": "berry_bun",
+    "n": 2,
+    "inputs": [
+     {
+      "item": "bog_berry",
+      "n": 3
+     },
+     {
+      "item": "plant_fibre",
+      "n": 1
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   },
+   {
+    "id": "r_spirit_key",
+    "item": "spirit_key",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "ghostlight_ore",
+      "n": 3
+     },
+     {
+      "item": "iron_ingot",
+      "n": 2
+     }
+    ],
+    "station": "anvil",
+    "known": true
+   },
+   {
+    "id": "r_workbench_item",
+    "item": "workbench_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "ashwood_log",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_furnace_item",
+    "item": "furnace_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "ashwood_log",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_anvil_item",
+    "item": "anvil_item",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "ashwood_log",
+      "n": 4
+     }
+    ],
+    "station": "",
+    "known": true
+   },
+   {
+    "id": "r_hand_axe",
+    "item": "hand_axe",
+    "n": 1,
+    "inputs": [
+     {
+      "item": "ashwood_log",
+      "n": 3
+     }
+    ],
+    "station": "workbench",
+    "known": true
+   }
+  ],
+  "open": {
+   "family": "survival",
+   "size": "M",
+   "home": "home_clearing",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 10,
+    "nights": 3,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "wisp_coins",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "first_tools",
+   "n": 0,
+   "text": "You defeated the Hollow Mother. You won!"
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Hollow Mother's roots pinned you down. Keep Torches near you and smash the Root pylons when the shield is up."
+  },
+  "text": {
+   "goal": "Defeat the Hollow Mother in Elder Root.",
+   "intro": [
+    "Defeat the Hollow Mother in Elder Root.",
+    "Talk to Wren at Wren's Hut."
+   ],
+   "hints": []
+  }
+ },
+ "slots": {
+  "resolved": 105,
+  "generated": 0
+ },
+ "seconds": 132.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 8914,
+   "tokensOut": 769,
+   "cachedIn": 0,
+   "cacheWrite": 8842,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 38.2,
+   "stop": "end_turn",
+   "tokensIn": 28238,
+   "tokensOut": 4030,
+   "cachedIn": 0,
+   "cacheWrite": 27780,
+   "images": 0,
+   "usd": 0.2213
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 28059,
+   "tokensOut": 517,
+   "cachedIn": 0,
+   "cacheWrite": 24983,
+   "images": 0,
+   "usd": 0.1476
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.4,
+   "stop": "end_turn",
+   "tokensIn": 11950,
+   "tokensOut": 1130,
+   "cachedIn": 0,
+   "cacheWrite": 8390,
+   "images": 0,
+   "usd": 0.0394
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "end_turn",
+   "tokensIn": 12407,
+   "tokensOut": 872,
+   "cachedIn": 0,
+   "cacheWrite": 9504,
+   "images": 0,
+   "usd": 0.0766
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.6,
+   "stop": "end_turn",
+   "tokensIn": 31281,
+   "tokensOut": 1330,
+   "cachedIn": 0,
+   "cacheWrite": 27319,
+   "images": 0,
+   "usd": 0.0895
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.1,
+   "stop": "end_turn",
+   "tokensIn": 30270,
+   "tokensOut": 1490,
+   "cachedIn": 0,
+   "cacheWrite": 26298,
+   "images": 0,
+   "usd": 0.0886
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.7,
+   "stop": "end_turn",
+   "tokensIn": 30019,
+   "tokensOut": 1710,
+   "cachedIn": 0,
+   "cacheWrite": 26058,
+   "images": 0,
+   "usd": 0.0902
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 30643,
+   "tokensOut": 1896,
+   "cachedIn": 0,
+   "cacheWrite": 26644,
+   "images": 0,
+   "usd": 0.0936
+  },
+  {
+   "label": "crafting",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 18.6,
+   "stop": "end_turn",
+   "tokensIn": 16404,
+   "tokensOut": 3596,
+   "cachedIn": 0,
+   "cacheWrite": 11173,
+   "images": 0,
+   "usd": 0.0744
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.2,
+   "stop": "end_turn",
+   "tokensIn": 23039,
+   "tokensOut": 4285,
+   "cachedIn": 0,
+   "cacheWrite": 17799,
+   "images": 0,
+   "usd": 0.0978
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 18884,
+   "tokensOut": 1081,
+   "cachedIn": 0,
+   "cacheWrite": 9235,
+   "images": 0,
+   "usd": 0.0027
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 30958,
+   "tokensOut": 667,
+   "cachedIn": 0,
+   "cacheWrite": 22244,
+   "images": 0,
+   "usd": 0.0797
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.4,
+   "stop": "end_turn",
+   "tokensIn": 22008,
+   "tokensOut": 2314,
+   "cachedIn": 0,
+   "cacheWrite": 12735,
+   "images": 0,
+   "usd": 0.0735
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.1,
+   "stop": "end_turn",
+   "tokensIn": 886,
+   "tokensOut": 161,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.7,
+   "stop": "end_turn",
+   "tokensIn": 17945,
+   "tokensOut": 5034,
+   "cachedIn": 0,
+   "cacheWrite": 606,
+   "images": 0,
+   "usd": 0.0043
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 31.1,
+   "stop": "end_turn",
+   "tokensIn": 32878,
+   "tokensOut": 5725,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0892
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 46629,
+   "tokensOut": 7045,
+   "cachedIn": 0,
+   "cacheWrite": 18683,
+   "usd": 0.0087,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 68704,
+   "tokensOut": 5419,
+   "cachedIn": 0,
+   "cacheWrite": 62267,
+   "usd": 0.4455,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 259450,
+   "tokensOut": 24143,
+   "cachedIn": 17799,
+   "cacheWrite": 178660,
+   "usd": 0.8159,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (8 full runs, seeds 88343/88343/88343, ladder trim > open > softer > spine)"
+ ],
+ "usd": 1.27,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 5085,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 5085,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 43268,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 43269,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 48740,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 73533,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 73533,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 73533,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 87071,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 87071,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 89269,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 90001,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 94316,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 125501,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 128628,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 130770,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 132593,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 132735,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 132841,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 132841,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 132841,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

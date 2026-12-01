@@ -1,13 +1,8 @@
-# Reliability run C: the same ten prompts after fixes for what run B found (ladder steps cleaning
-# their own static errors, spine once late, brief fallback without provider retry).
-@out reliability-c
-a metroidvania-lite in a sunken clockwork city
-a story adventure about a fox courier delivering the last letters through a haunted marsh
-a small ember spirit carries fire up a frozen mountain to relight the great beacon
-a paper boat saves the books of a library that is slowly flooding
-a rowing adventure across foggy islands to reach the last lighthouse
-a dungeon crawler where you are a goblin accountant auditing a dragon's hoard
-a boss rush against the four seasons
-a twin-stick shooter where a tiny robot defends a greenhouse from bugs
-a hard precision platformer about a paper bird escaping a burning library
-a cosy story adventure about a mole who runs a tiny post office under the hill
+# Open-world run A: first real-model runs of open worlds on the integrated branch.
+# Strict-schema probe for the new sections, then one city sandbox (with the creator's 18+
+# confirmation), one survival sandbox and one open adventure.
+@probe
+@out open-a
+[mature] an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor
+an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit
+an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain

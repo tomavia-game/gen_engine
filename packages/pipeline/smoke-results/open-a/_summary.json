@@ -1,0 +1,221 @@
+{
+ "at": "2026-12-01T14:45:46.816Z",
+ "runs": [
+  {
+   "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+   "ok": true,
+   "seconds": 132.8,
+   "usd": 1.27,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "close",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "close",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 38.2,
+    "brief_extras": 5.5,
+    "encounters": 7.4,
+    "brief_open": 8,
+    "skeleton_fighters": 8.6,
+    "skeleton_people": 10.1,
+    "skeleton_logic": 10.7,
+    "skeleton_regions": 11.2,
+    "skeleton": 11.2,
+    "crafting": 18.6,
+    "missions": 22.2,
+    "open_parts": 22.2,
+    "tables": 5.3,
+    "rules": 5.6,
+    "narrative": 13.4,
+    "comprehension": 2.1,
+    "verify_static": 0.8,
+    "verify_full": 11.3,
+    "asset_match": 20.7,
+    "repair_missions": 31.1
+   },
+   "headline": {
+    "title": "Lanternwood",
+    "view": "top",
+    "regions": 2,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 1,
+    "quests": 1,
+    "dialogueNodes": 10,
+    "rules": 0,
+    "checklist": "5/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Hollow Mother in Elder Root to free the Lanternwood.",
+      "firstStep": "Talk to Wren at Wren's Hut.",
+      "where": "Wren's Hut",
+      "confusing": "Wren says to talk to her at Wren's Hut to start, but then asks you to gather 6 Ashwood Logs in the Hollow Glade, and the quest log is empty, so it is unclear which steps are required before the Hollow Mother fight."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+   "ok": true,
+   "seconds": 132.9,
+   "usd": 1.341,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 37,
+    "brief_extras": 5.4,
+    "encounters": 8.6,
+    "brief_open": 8.7,
+    "skeleton_fighters": 11.4,
+    "skeleton_logic": 11.7,
+    "skeleton_people": 12.1,
+    "skeleton_regions": 13.2,
+    "skeleton": 13.2,
+    "sandbox": 9.9,
+    "missions": 23.6,
+    "open_parts": 23.6,
+    "asset_match": 4.5,
+    "rules": 5.7,
+    "tables": 8.5,
+    "narrative": 20.2,
+    "comprehension": 1.8,
+    "verify_static": 0.4,
+    "repair_missions": 20.9,
+    "verify_full": 5.7,
+    "content_review": 9.5
+   },
+   "headline": {
+    "title": "Getaway Heat",
+    "view": "top",
+    "regions": 2,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 13,
+    "rules": 0,
+    "checklist": "5/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Silas Crane in the Crane Tower to break the Brine Syndicate.",
+      "firstStep": "Talk to Rosa Vance at Vance's Garage in Lantern Row.",
+      "where": "Vance's Garage",
+      "confusing": "Rosa's first conversation asks you to steal the Delivery Van and drive it to Vance's Garage, yet the opening lines say to talk to Rosa at Vance's Garage first, and the quest log is empty, so it is unclear whether you must steal the van before or after speaking with her."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+   "ok": true,
+   "seconds": 116.8,
+   "usd": 0.8874,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "story",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 40.1,
+    "brief_extras": 5.3,
+    "encounters": 6.9,
+    "brief_open": 7.3,
+    "skeleton_fighters": 8.6,
+    "skeleton_logic": 9.1,
+    "skeleton_regions": 11.5,
+    "skeleton_people": 13.5,
+    "skeleton": 13.5,
+    "sandbox": 6.2,
+    "missions": 19.5,
+    "open_parts": 19.5,
+    "asset_match": 4.5,
+    "rules": 5.8,
+    "tables": 5.9,
+    "narrative": 13.9,
+    "comprehension": 3.4,
+    "verify_static": 0.9,
+    "repair_skeleton": 33.1,
+    "repair_narrative": 20,
+    "repair_missions": 22.7,
+    "verify_full": 4.7
+   },
+   "headline": {
+    "title": "Sunny and the Dragon",
+    "view": "top",
+    "regions": 2,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 7,
+    "rules": 0,
+    "checklist": "5/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Pyrrax in Dragon Roost to save Brightford",
+      "firstStep": "Talk to Captain Elda at the Brightford Inn",
+      "where": "Brightford Inn",
+      "confusing": "The screens say Pyrrax's egg was stolen and the kingdom needs it back, but they never say who took it or where it is."
+     }
+    }
+   ]
+  }
+ ]
+}
