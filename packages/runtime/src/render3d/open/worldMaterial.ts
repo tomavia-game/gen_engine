@@ -123,8 +123,9 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
       // No glass in the art: homes and shops get a lit window per bay; ground floors are shops and halls.
       inWin = vMeta.x > 1.1 ? step(0.32, fract(vUvw.x * ${f(FACADE_W)})) * step(fract(vUvw.x * ${f(FACADE_W)}), 0.68) * step(0.3, fv) * step(fv, 0.74) : 0.0;
       share = fl < 0.5 ? 0.75 : uLit * 1.1;
-    } else if ((a > ${f((ALPHA_GLASS + ALPHA_CURTAIN) / 2)} && a < ${f((ALPHA_CURTAIN + ALPHA_WALL) / 2)}) || (vMeta.x > 1.3 && a < ${f((ALPHA_CURTAIN + ALPHA_WALL) / 2)})) {
-      // Curtain wall (or any glass of a tower): a floor is lit or not as a whole office, panes within it mostly lit,
+    } else if (vMeta.x > 1.3 && a < ${f((ALPHA_CURTAIN + ALPHA_WALL) / 2)}) {
+      // A tower's glass: a floor is lit or not as a whole office, panes within it mostly lit (only towers:
+      // on low buildings the edges of punched windows blend through the curtain alpha and would speckle),
       // mullions between panes and a dark band at each slab.
       float pu = fract(vUvw.x * ${f(FACADE_W * 3)});
       float slab = step(0.1, fv) * step(fv, 0.9);
