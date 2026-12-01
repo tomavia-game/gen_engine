@@ -31,7 +31,10 @@ import type { Fx3 } from "../fx";
 import type { Lighting } from "../lighting";
 import type { TexBridge } from "../textures";
 import { BuildFx } from "./build";
-import { buildChunk, CUBE_KINDS, facadeVariant, roadDecals, type ChunkEnv, type Decal } from "./chunk";
+import { buildChunk, CUBE_KINDS, FLOOR_H, facadeVariant, roadDecals, type ChunkEnv, type Decal } from "./chunk";
+import { Cutaway, focusSamples, occluders, type CutBox, type P3 } from "./cutaway";
+import { DynCards, Peds3 } from "./crowd";
+import { PoiFronts, planFronts } from "./poiFronts";
 import { dayLight, type DayLight } from "./daynight";
 import { FACADE_W, blockCanvas, facadeCanvas, groundCanvas, markingCanvas, openLook, roofCanvas, trimCanvas, zebraCanvas } from "./fallbackArt";
 import { GlowBatch } from "./glows";
@@ -41,7 +44,7 @@ import { OrbitCam } from "./orbitCam";
 import { OpenSky } from "./sky";
 import { ChunkStreamer } from "./streamer";
 import { Vehicles3 } from "./vehicles";
-import { makeWaterMaterial, makeWorldMaterial, type WaterUniforms, type WorldUniforms } from "./worldMaterial";
+import { MAX_CUT, cutUniforms, makeWaterMaterial, makeWorldMaterial, type WaterUniforms, type WorldUniforms } from "./worldMaterial";
 
 export interface OpenInit {
   spec: GameSpec;
@@ -84,17 +87,27 @@ export class OpenWorld3D {
   readonly heights: OpenHeights;
   readonly vehicles: Vehicles3;
   readonly glows: GlowBatch;
+  /** Pedestrians as batched cards (crowd.ts): one draw per look. */
+  private pedCards: DynCards;
+  private peds: Peds3;
+  /** Set pieces on the door walls of POI buildings (poiFronts.ts), and the landmark cards they replace. */
+  private fronts: PoiFronts;
+  private frontDecor: Set<string>;
   private layers: LayerSet;
   private streamer: ChunkStreamer;
   private chunks = new Map<number, ChunkEntry>();
   private worldMat: THREE.MeshLambertMaterial;
   private waterMat: THREE.ShaderMaterial;
-  private wu: WorldUniforms = { uLayers: { value: null }, uNight: { value: 0 }, uLit: { value: 0.4 } };
+  private wu: WorldUniforms = { uLayers: { value: null }, uNight: { value: 0 }, uLit: { value: 0.4 }, ...cutUniforms() };
   private water: WaterUniforms;
   private sky = new OpenSky();
   private build: BuildFx;
   private decals = new Map<number, Decal[]>();
   private buildingsBy = new Map<number, Building[]>();
+  /** Building indices by the chunk of their centre, for the cutaway's occlusion test. */
+  private buildingIdx = new Map<number, number[]>();
+  private cutBoxes = new Map<number, CutBox>();
+  private cutaway = new Cutaway();
   private blockDefs: (Block | undefined)[];
   private blockOv = new Map<number, number>();
   private tileOv = new Map<number, number>();
@@ -115,7 +128,7 @@ export class OpenWorld3D {
   /** Resolves when the art for surfaces, vehicles, peds and blocks has loaded (or failed). */
   readonly artReady: Promise<void>;
   /** Counters for the perf readout. */
-  stats = { chunks: 0, built: 0, buildMs: 0, chunkTris: 0, layers: 0, layerArt: 0, texBytes: 0, cardBatches: 0 };
+  stats = { chunks: 0, built: 0, buildMs: 0, chunkTris: 0, layers: 0, layerArt: 0, texBytes: 0, cardBatches: 0, cut: 0, crowdDraws: 0 };
 
   constructor(private o: OpenInit) {
     const { area, spec, world } = o;
@@ -157,22 +170,28 @@ export class OpenWorld3D {
       const k = ci(mx, my);
       (this.decals.get(k) ?? this.decals.set(k, []).get(k)!).push(d);
     }
-    for (const b of area.open!.buildings) {
+    area.open!.buildings.forEach((b, bi) => {
       const k = ci(b.rect.x + b.rect.w / 2, b.rect.y + b.rect.h / 2);
       (this.buildingsBy.get(k) ?? this.buildingsBy.set(k, []).get(k)!).push(b);
-    }
+      (this.buildingIdx.get(k) ?? this.buildingIdx.set(k, []).get(k)!).push(bi);
+    });
     this.glows = new GlowBatch(o.glowTex, o.shared, o.quality === "high" ? 900 : 400);
     this.vehicles = new Vehicles3({
       spec, lib: o.lib, tex: o.tex, shared: o.shared, blobs: o.blobs, glows: this.glows, lights: o.lighting, fx: o.fx,
       ground: (x, y) => this.heights.at(x, y), stand: (x, y) => this.heights.stand(x, y), quality: o.quality,
     });
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
+    this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true });
+    this.peds = new Peds3({ spec, lib: o.lib, tex: o.tex, blobs: o.blobs, ground: (x, y) => this.heights.at(x, y) }, this.pedCards);
     this.cam.ground = (x, y) => this.heights.stand(x, y);
+    this.cam.pickYaw = (x, y) => this.bestYaw(x, y);
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
-    this.group.add(this.sky.group, this.vehicles.group, this.glows.mesh, this.build.group);
+    this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area);
+    this.frontDecor = this.fronts.replaced;
+    this.group.add(this.sky.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group);
     this.buildSkirt();
     // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
-    this.artReady = o.lib.preload([...this.layers.slots(), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`), "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike"]);
+    this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`), "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike"]);
     this.light = dayLight(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
     this.stats.layers = this.layers.specs.length;
   }
@@ -201,6 +220,21 @@ export class OpenWorld3D {
     let p = this.palettes.get(id);
     if (!p) this.palettes.set(id, (p = paletteById(id)));
     return p;
+  }
+
+  private lamps = new Map<string, string | undefined>();
+
+  /** The lamp in a light slot's pool (a street lamp, lamp post, gas or harbour lamp), if it has one. */
+  private lampOf(key: string): string | undefined {
+    if (this.lamps.has(key)) return this.lamps.get(key);
+    const pool = this.o.lib.pool(key);
+    const words = (a: (typeof pool)[number]) => `${a.id} ${a.tags.join(" ")}`;
+    const pick =
+      pool.find((a) => /street_lamp|lamp_post|gas_lamp|harbor_lamp|harbour_lamp|work_lamp|lamppost/.test(a.id)) ??
+      pool.find((a) => /\blamp\b/.test(words(a)) && /\b(street|post|road)\b/.test(words(a))) ??
+      pool.find((a) => /\blamp\b/.test(words(a)) && !/clock|vending|sign|neon/.test(words(a)));
+    this.lamps.set(key, pick?.id);
+    return pick?.id;
   }
 
   /** Whether a station or plant has card art of its own. */
@@ -308,13 +342,17 @@ export class OpenWorld3D {
     const white = new THREE.Color(1, 1, 1);
     const decorIdx = area.open!.chunkDecor[ci] ?? [];
     const addDecor = (d: Decor) => {
+      if (this.frontDecor.has(d.key)) return;
       const district = this.districtOf(d.x, d.y);
       const biome = district?.biome ?? area.biome;
       const look = openLook(biome);
       const cat = categoryOf(d.key);
       // Low quality draws one look per decor slot (no positional alternates): fewer textures, fewer draw calls.
       const hx = this.o.quality === "high" ? d.x : undefined, hy = this.o.quality === "high" ? d.y : undefined;
-      const v = lib.visual(d.key, `prop:${biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), hx, hy);
+      // Street lights are lamps: a light slot's pool also holds signs, clocks and vending machines, which
+      // stand in for one light in seven at most, as decor.
+      const lamp = cat === "light" && hashStr(`${d.x},${d.y}`) % 7 !== 0 ? this.lampOf(d.key) : undefined;
+      const v = lib.visual(d.key, `prop:${biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), hx, hy, lamp);
       const f = tex.frames(v, d.key, hx, hy).idle?.[0];
       if (!f) return;
       const h = v.tiles * v.scale * (d.scale || 1);
@@ -519,9 +557,9 @@ export class OpenWorld3D {
     }
   }
 
-  /** The entity list Entities3 should draw: no vehicles (drawn here) and no walker while driving. */
+  /** The entity list Entities3 should draw: no vehicles or pedestrians (batched here) and no walker while driving. */
   filterEntities(list: readonly EntityView[], playerId: number): EntityView[] {
-    return list.filter((e) => e.kind !== "vehicle" && !(e.id === playerId && e.flags & Flag.Driving));
+    return list.filter((e) => e.kind !== "vehicle" && e.kind !== "ped" && !(e.id === playerId && e.flags & Flag.Driving));
   }
 
   /** The vehicle the player is in, if any. */
@@ -554,13 +592,18 @@ export class OpenWorld3D {
     }
     this.glows.begin();
     this.vehicles.sync(state.entities, state.tick, alpha, dt, this.cam.yaw, this.playerVehicle(state));
+    this.pedCards.begin();
+    this.peds.sync(state.entities, state.tick, alpha, dt);
+    this.pedCards.end();
+    this.stats.crowdDraws = this.pedCards.draws + this.vehicles.cards.draws;
     const pv = this.vehicles.pose(this.playerVehicle(state));
     this.cam.drive = pv ? { heading: pv.dir, speed: pv.speed } : null;
   }
 
-  /** Per frame, after the camera moved: streaming, lamps, build ghost, sky. */
-  finish(state: SimState, dt: number): void {
+  /** Per frame, after the camera moved: streaming, cutaway, lamps, build ghost, sky. `px, py` is the player (or the vehicle driven). */
+  finish(state: SimState, dt: number, px = this.cam.fx, py = this.cam.fy): void {
     const fx = this.cam.fx, fy = this.cam.fy;
+    this.updateCutaway(dt, px, py);
     this.stream(fx, fy);
     this.rebuildCards(dt);
     const l = this.light;
@@ -580,8 +623,88 @@ export class OpenWorld3D {
       }
     this.glows.end();
     this.build.update(dt, state.open?.build ?? null);
+    this.fronts.update(dt, fx, fy, this.radius, l.night);
     this.sky.update(this.cam.cam.position);
     this.stats.texBytes = this.layers.bytes;
+  }
+
+  /** The box a building occupies, cornice and roof boxes included. */
+  private cutBox(bi: number): CutBox {
+    let b = this.cutBoxes.get(bi);
+    if (!b) {
+      const bd = this.o.area.open!.buildings[bi]!;
+      const { x, y, w, h } = bd.rect;
+      const r = this.heights.range(x, y, w, h);
+      const top = r.hi + Math.max(1, bd.floors) * FLOOR_H + (bd.floors >= 3 ? 2.2 : 0.5);
+      this.cutBoxes.set(bi, (b = { x0: x - 0.15, z0: y - 0.15, x1: x + w + 0.15, z1: y + h + 0.15, lo: r.lo - 0.6, top }));
+    }
+    return b;
+  }
+
+  /** Buildings whose centre chunk is within one chunk of the box spanned by two points. */
+  private buildingsNear(ax: number, ay: number, bx: number, by: number): { id: number; box: CutBox }[] {
+    const C = this.o.area.open!.chunk, cols = this.streamer.cols;
+    const c0 = Math.max(0, Math.floor(Math.min(ax, bx) / C) - 1), c1 = Math.min(cols - 1, Math.floor(Math.max(ax, bx) / C) + 1);
+    const r0 = Math.max(0, Math.floor(Math.min(ay, by) / C) - 1), r1 = Math.min(this.streamer.rows - 1, Math.floor(Math.max(ay, by) / C) + 1);
+    const out: { id: number; box: CutBox }[] = [];
+    const x0 = Math.min(ax, bx) - 3, x1 = Math.max(ax, bx) + 3, y0 = Math.min(ay, by) - 3, y1 = Math.max(ay, by) + 3;
+    for (let r = r0; r <= r1; r++)
+      for (let c = c0; c <= c1; c++)
+        for (const bi of this.buildingIdx.get(r * cols + c) ?? []) {
+          const b = this.cutBox(bi);
+          if (b.x1 < x0 || b.x0 > x1 || b.z1 < y0 || b.z0 > y1) continue;
+          out.push({ id: bi, box: b });
+        }
+    return out;
+  }
+
+  /** Cut down the buildings between the camera and the player (cutaway.ts). */
+  private updateCutaway(dt: number, px: number, py: number): void {
+    const p = this.cam.cam.position;
+    const cam: P3 = [p.x, p.y, p.z];
+    const g = this.heights.stand(px, py);
+    const near = this.buildingsNear(px, py, p.x, p.z);
+    const ids = new Set(occluders(focusSamples(px, py, g, cam, this.cam.drive ? 1.8 : 1.1), cam, near));
+    this.cutaway.update(dt, near.filter((b) => ids.has(b.id)));
+    const cuts = this.cutaway.cuts(MAX_CUT);
+    const uc = this.wu.uCut.value, uh = this.wu.uCutH.value;
+    for (let i = 0; i < MAX_CUT; i++) {
+      const c = cuts[i];
+      if (c) {
+        uc[i]!.set(c.rect[0], c.rect[1], c.rect[2], c.rect[3]);
+        uh[i] = c.h;
+      } else uh[i] = 1e4;
+    }
+    this.stats.cut = cuts.length;
+  }
+
+  /**
+   * Starting heading on foot: of eight, the one that hides the player behind the fewest
+   * buildings, then the one that looks at the building the player starts beside (the
+   * safehouse door at the start of a city game), then north-up.
+   */
+  bestYaw(x: number, y: number): number {
+    const z = this.heights.stand(x, y);
+    const o = this.o.area.open!;
+    let face: { x: number; y: number } | null = null;
+    for (const poi of o.pois) {
+      if (!poi.door || Math.hypot(poi.door.x - x, poi.door.y - y) > 2.5) continue;
+      face = { x: poi.x - x, y: poi.y - y };
+    }
+    let best = 0, bs = Infinity;
+    for (let k = 0; k < 8; k++) {
+      const yaw = (k * Math.PI) / 4;
+      const e = this.cam.eye(yaw, x, y, z, this.cam.dist, 50);
+      const near = this.buildingsNear(x, y, e[0], e[2]);
+      const n = occluders(focusSamples(x, y, z, e), e, near).length;
+      let s = n * 10 + k * 0.01;
+      if (face) {
+        const l = Math.hypot(face.x, face.y) || 1;
+        s += (1 - (Math.sin(yaw) * face.x - Math.cos(yaw) * face.y) / l) * 2;
+      }
+      if (s < bs) (bs = s), (best = yaw);
+    }
+    return best;
   }
 
   /** Mean colour per texture-array layer, for debugging uploads and art swaps. */
@@ -605,6 +728,9 @@ export class OpenWorld3D {
       if (m.material !== this.waterMat) (m.material as THREE.Material).dispose();
     }
     this.vehicles.dispose();
+    this.pedCards.dispose();
+    this.fronts.dispose();
+    this.peds.clear();
     this.glows.dispose();
     this.build.dispose();
     this.sky.dispose();

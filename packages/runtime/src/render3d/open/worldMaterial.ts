@@ -20,12 +20,26 @@ export interface WorldUniforms {
   uNight: { value: number };
   /** Share of windows lit at night. */
   uLit: { value: number };
+  /**
+   * Cutaway: footprints (x0, z0, x1, z1) of buildings between the camera and the player,
+   * and the height above which each is cut (a high value leaves it whole). See `cutaway.ts`.
+   */
+  uCut: { value: THREE.Vector4[] };
+  uCutH: { value: number[] };
+}
+
+/** Buildings that can be cut at once (uniform array size). */
+export const MAX_CUT = 12;
+
+export function cutUniforms(): Pick<WorldUniforms, "uCut" | "uCutH"> {
+  return { uCut: { value: Array.from({ length: MAX_CUT }, () => new THREE.Vector4(0, 0, 0, 0)) }, uCutH: { value: new Array(MAX_CUT).fill(1e4) } };
 }
 
 const f = (n: number) => n.toFixed(4);
 
 export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms): THREE.MeshLambertMaterial {
-  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  // Both faces: a building cut away for the camera shows the inside of its far walls as a low rim.
+  const mat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u, { uSeeThru: shared.uSeeThru });
     sh.vertexShader =
@@ -34,14 +48,23 @@ export function makeWorldMaterial(shared: SharedUniforms, u: WorldUniforms): THR
         .replace("#include <uv_vertex>", "#include <uv_vertex>\nvUvw = aUvw; vLayer = aLayer; vMeta = aMeta; vWorld = position;")
         .replace("#include <project_vertex>", "#include <project_vertex>\nvViewDepth = -mvPosition.z;");
     sh.fragmentShader =
-      `uniform highp sampler2DArray uLayers;\nuniform float uNight;\nuniform float uLit;\nvarying vec2 vUvw;\nvarying float vLayer;\nvarying vec2 vMeta;\nvarying float vViewDepth;\nvarying vec3 vWorld;\n${SEE_THRU_GLSL}\n` +
+      `uniform highp sampler2DArray uLayers;\nuniform float uNight;\nuniform float uLit;\nuniform vec4 uCut[${MAX_CUT}];\nuniform float uCutH[${MAX_CUT}];\nvarying vec2 vUvw;\nvarying float vLayer;\nvarying vec2 vMeta;\nvarying float vViewDepth;\nvarying vec3 vWorld;\n${SEE_THRU_GLSL}\n` +
       `float hh(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n` +
       `float vn(vec2 p) { vec2 i = floor(p), q = fract(p); q = q * q * (3.0 - 2.0 * q); return mix(mix(hh(vec3(i, 1.0)), hh(vec3(i + vec2(1.0, 0.0), 1.0)), q.x), mix(hh(vec3(i + vec2(0.0, 1.0), 1.0)), hh(vec3(i + 1.0, 1.0)), q.x), q.y); }\n` +
       sh.fragmentShader
         .replace(
           "#include <clipping_planes_fragment>",
           // Buildings, roofs and trim between the camera and the player open up; the ground never does.
-          "#include <clipping_planes_fragment>\nif ((vMeta.x > 0.5 && vMeta.x < 2.5) || (vMeta.x > 4.5 && vMeta.x < 5.5)) seeThru(vViewDepth);",
+          `#include <clipping_planes_fragment>
+bool bld = (vMeta.x > 0.5 && vMeta.x < 2.5) || (vMeta.x > 4.5 && vMeta.x < 5.5);
+if (bld) {
+  // Cutaway: buildings standing between the camera and the player drop to a low rim.
+  for (int i = 0; i < ${MAX_CUT}; i++) {
+    vec4 r = uCut[i];
+    if (vWorld.y > uCutH[i] && vWorld.x > r.x && vWorld.x < r.z && vWorld.z > r.y && vWorld.z < r.w) discard;
+  }
+  seeThru(vViewDepth);
+}`,
         )
         .replace(
           "#include <map_fragment>",
@@ -65,8 +88,12 @@ if (vMeta.x > 0.5 && vMeta.x < 1.5 && uNight > 0.01) {
   bool art = texel.a < 0.995;
   if (art) {
     cell = vec3(floor(vUvw.x * ${f(FACADE_W / 2)}), floor(s), vMeta.y);
-    // Glass reads as dark and cool; dark warm pixels (mortar, timber, shadow) stay unlit.
-    inWin = smoothstep(0.36, 0.16, dot(texel.rgb, vec3(0.299, 0.587, 0.114))) * step(texel.r, texel.b + 0.02) * step(0.12, fv) * step(fv, 0.92);
+    // Glass reads as dark and cool; dark warm pixels (mortar, timber, shadow) stay unlit. The test runs on a
+    // blurred sample (a coarser mip) so whole panes light, not single pixels; facades without glass (alpha
+    // flag from layers.ts) never light.
+    vec4 soft = texture(uLayers, vec3(vUvw, floor(vLayer + 0.5)), 2.5);
+    float l = dot(soft.rgb, vec3(0.299, 0.587, 0.114));
+    inWin = texel.a > 0.97 ? smoothstep(0.30, 0.17, l) * smoothstep(-0.02, 0.03, soft.b - soft.r) * step(0.12, fv) * step(fv, 0.92) : 0.0;
   }
   float r = hh(cell + 0.37);
   float lit = step(r, floor(s) < 0.5 ? min(0.9, uLit + 0.35) : uLit);

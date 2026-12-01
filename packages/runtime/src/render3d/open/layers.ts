@@ -30,10 +30,26 @@ export interface LayerSpec {
 
 /** Pixel source behind a Pixi texture (ImageBitmap, image or canvas) and its frame. */
 function imageOf(t: { source: unknown; frame: { x: number; y: number; width: number; height: number } }): { img: CanvasImageSource; x: number; y: number; w: number; h: number } | null {
-  const src = t.source as { resource?: unknown; destroyed?: boolean };
+  const src = t.source as { resource?: unknown; destroyed?: boolean } | null;
+  if (!src) return null;
   const res = src.resource as (CanvasImageSource & { width: number }) | undefined;
   if (!res || typeof res.width !== "number" || src.destroyed) return null;
   return { img: res, x: t.frame.x, y: t.frame.y, w: t.frame.width, h: t.frame.height };
+}
+
+/** Share of a facade's pixels that look like glass (dark and cool) for it to count as glazed. */
+export const GLASS_MIN_SHARE = 0.05;
+
+/** Share of pixels that read as window glass: dark (luma under about 0.3) and no warmer than they are blue. */
+export function glassShare(px: Uint8ClampedArray | Uint8Array): number {
+  let n = 0, g = 0;
+  for (let k = 0; k < px.length; k += 16) {
+    n++;
+    const r = px[k]!, gg = px[k + 1]!, b = px[k + 2]!;
+    const l = 0.299 * r + 0.587 * gg + 0.114 * b;
+    if (l < 78 && b + 5 >= r) g++;
+  }
+  return n ? g / n : 0;
 }
 
 export class LayerSet {
@@ -102,7 +118,12 @@ export class LayerSet {
       else this.g.drawImage(src, k * w, 0, w, s);
     }
     const px = this.g.getImageData(0, 0, s, s).data;
-    if (mark) for (let k = 3; k < px.length; k += 4) px[k] = Math.min(px[k]!, 250);
+    if (mark) {
+      // Library facades carry a flag in alpha for the world shader: 250 has glass windows to light at
+      // night, 244 has none worth lighting (brick, timber, metal sheds), so they never sparkle.
+      const a = glassShare(px) >= GLASS_MIN_SHARE ? 250 : 244;
+      for (let k = 3; k < px.length; k += 4) px[k] = Math.min(px[k]!, a);
+    }
     this.data.set(px, i * s * s * 4);
   }
 

@@ -296,6 +296,8 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
   const trim = env.layer("trim");
   const top = hi + Math.max(1, b.floors) * FLOOR_H;
   const x0 = x, x1 = x + w, z0 = y, z1 = y + h;
+  // A floor inside the walls: hidden while the building stands, it is what a cut-away building shows.
+  g.quad([x0, lo + 0.02, z0, 0, 0], [x0, lo + 0.02, z1, 0, h / 2], [x1, lo + 0.02, z1, w / 2, h / 2], [x1, lo + 0.02, z0, w / 2, 0], trim, K.Rock, seed);
   // Walls go around counter-clockwise from above: south, east, north, west.
   const ring: [number, number][] = [[x0, z1], [x1, z1], [x1, z0], [x0, z0], [x0, z1]];
   let along = 0;
@@ -333,7 +335,9 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
     const len = Math.hypot(bx - ax, bz - az) / 2;
     g.quad([ax, rt, az, 0, 0], [bx, rt, bz, len, 0], [bx, ct, bz, len, 0.2], [ax, ct, az, 0, 0.2], trim, K.Trim, seed);
   }
-  g.quad([ix0, rt, iz0, ix0 / 4, iz0 / 4], [ix0, rt, iz1, ix0 / 4, iz1 / 4], [ix1, rt, iz1, ix1 / 4, iz1 / 4], [ix1, rt, iz0, ix1 / 4, iz0 / 4], roof, K.Roof, seed);
+  // Roof art repeats every 2.5 tiles: tiles and gravel at a believable size from the street camera.
+  const RR = 2.5;
+  g.quad([ix0, rt, iz0, ix0 / RR, iz0 / RR], [ix0, rt, iz1, ix0 / RR, iz1 / RR], [ix1, rt, iz1, ix1 / RR, iz1 / RR], [ix1, rt, iz0, ix1 / RR, iz0 / RR], roof, K.Roof, seed);
   // Roof boxes (stair houses, plant rooms, tanks) break up the skyline of bigger buildings.
   if (b.floors >= 3 && w * h >= 24) {
     const n = 1 + Math.floor(h01(x, y, 9) * 2);
