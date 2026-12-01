@@ -1,0 +1,68 @@
+{
+ "job": "ow_block_crystal_ore",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_crystal_ore",
+   "kind": "texture",
+   "name": "Crystal Ore Block",
+   "tags": [
+    "crystal",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "gem",
+    "blue",
+    "grey",
+    "pale",
+    "stone",
+    "clusters"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone with clusters of pale blue crystals.",
+   "biomes": [],
+   "file": "texture/tex_blk_crystal_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 212,
+   "hueShare": 0.091,
+   "colors": [
+    "#969699",
+    "#787b84",
+    "#b7b6b5",
+    "#575b67",
+    "#88a7c6"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "crystal",
+    "gem"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_crystal_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:37:06.445Z"
+}

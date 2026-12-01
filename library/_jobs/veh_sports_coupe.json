@@ -1,0 +1,122 @@
+{
+ "job": "veh_sports_coupe",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_sports_coupe",
+   "kind": "vehicle",
+   "name": "Sports Coupe",
+   "tags": [
+    "sports",
+    "coupe",
+    "vehicle",
+    "fast car",
+    "modern",
+    "city",
+    "fast",
+    "racing",
+    "red",
+    "white",
+    "low",
+    "sleek",
+    "door",
+    "bright",
+    "directional"
+   ],
+   "desc": "Vehicle: low sleek two-door sports coupe with bright red paint and one wide white stripe over the bonnet and roof. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_sports_coupe.webp",
+   "w": 1827,
+   "h": 248,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 248,
+      "px": 105,
+      "py": 248
+     },
+     {
+      "x": 212,
+      "y": 4,
+      "w": 309,
+      "h": 244,
+      "px": 155,
+      "py": 244
+     },
+     {
+      "x": 523,
+      "y": 71,
+      "w": 385,
+      "h": 177,
+      "px": 193,
+      "py": 177
+     },
+     {
+      "x": 910,
+      "y": 18,
+      "w": 302,
+      "h": 230,
+      "px": 151,
+      "py": 230
+     },
+     {
+      "x": 1214,
+      "y": 5,
+      "w": 230,
+      "h": 243,
+      "px": 115,
+      "py": 243
+     }
+    ],
+    "top": [
+     {
+      "x": 1446,
+      "y": 31,
+      "w": 381,
+      "h": 217,
+      "px": 191,
+      "py": 109
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 248,
+      "px": 105,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 10,
+   "hueShare": 0.691,
+   "colors": [
+    "#d94736",
+    "#b83527",
+    "#edd9c4",
+    "#372b26",
+    "#545c64"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_sports_coupe#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:27:24.892Z"
+}

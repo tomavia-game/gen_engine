@@ -1,0 +1,67 @@
+{
+ "job": "ow_block_iron_ore",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_iron_ore",
+   "kind": "texture",
+   "name": "Iron Ore Block",
+   "tags": [
+    "iron",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "stone",
+    "red",
+    "grey",
+    "dark",
+    "rust"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: dark grey stone with rust-red iron veins.",
+   "biomes": [],
+   "file": "texture/tex_blk_iron_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.54,
+   "colors": [
+    "#564a45",
+    "#76645b",
+    "#362d2a",
+    "#844b37",
+    "#968378"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "iron",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_iron_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:51.884Z"
+}

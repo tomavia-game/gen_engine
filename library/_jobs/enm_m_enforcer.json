@@ -1,0 +1,121 @@
+{
+ "job": "enm_m_enforcer",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_enforcer",
+   "kind": "enemy",
+   "name": "Gang Enforcer",
+   "tags": [
+    "gang",
+    "enforcer",
+    "enemy",
+    "modern",
+    "chaser",
+    "brute",
+    "criminal",
+    "purple",
+    "broad",
+    "adult",
+    "sharp"
+   ],
+   "desc": "A modern enemy, a broad adult gang enforcer in a sharp purple suit with knuckle dusters; suits the chaser, brute archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_enforcer.webp",
+   "w": 1410,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 153,
+      "h": 320,
+      "px": 73,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 155,
+      "y": 4,
+      "w": 207,
+      "h": 316,
+      "px": 98,
+      "py": 316
+     },
+     {
+      "x": 364,
+      "y": 8,
+      "w": 219,
+      "h": 312,
+      "px": 116,
+      "py": 312
+     }
+    ],
+    "tell": [
+     {
+      "x": 585,
+      "y": 22,
+      "w": 231,
+      "h": 298,
+      "px": 106,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 818,
+      "y": 19,
+      "w": 323,
+      "h": 301,
+      "px": 138,
+      "py": 301
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1143,
+      "y": 16,
+      "w": 267,
+      "h": 304,
+      "px": 130,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 341,
+   "hueShare": 0.689,
+   "colors": [
+    "#77495a",
+    "#a66873",
+    "#462a27",
+    "#eaa975",
+    "#d78859"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "gang",
+    "criminal",
+    "chaser",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_enforcer#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:41:32.971Z"
+}

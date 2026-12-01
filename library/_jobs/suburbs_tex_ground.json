@@ -1,0 +1,70 @@
+{
+ "job": "suburbs_tex_ground",
+ "group": "biome:suburbs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_suburbs_ground",
+   "kind": "texture",
+   "name": "Suburbs Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "suburbs",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "brown",
+    "garden",
+    "soil",
+    "roots",
+    "side view",
+    "sunny"
+   ],
+   "desc": "Seamless ground texture for suburbs: brown garden soil with small roots.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "texture/suburbs/tex_suburbs_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#784525",
+    "#965c33",
+    "#542d17",
+    "#b57848",
+    "#ca9565"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "suburbs_tex_ground#0",
+    "batch": "biome:suburbs"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:51:50.827Z"
+}

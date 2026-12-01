@@ -1,0 +1,355 @@
+{
+ "job": "suburbs_interior",
+ "group": "biome:suburbs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_suburbs_house_window",
+   "kind": "prop",
+   "name": "House Window",
+   "tags": [
+    "house",
+    "window",
+    "suburbs",
+    "wall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "white",
+    "sunny",
+    "wall decoration",
+    "interior",
+    "framed"
+   ],
+   "desc": "A white-framed house window with flower box, a wall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_house_window.webp",
+   "w": 402,
+   "h": 430,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 430,
+      "px": 201,
+      "py": 430
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.27,
+   "colors": [
+    "#f7ead7",
+    "#7796aa",
+    "#b7a997",
+    "#a96638",
+    "#d8c6a8"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_garage_door_panel",
+   "kind": "prop",
+   "name": "Garage Door Panel",
+   "tags": [
+    "garage",
+    "door",
+    "panel",
+    "suburbs",
+    "wall",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "white",
+    "sunny",
+    "wall decoration",
+    "interior",
+    "panelled"
+   ],
+   "desc": "A white panelled garage door section, a wall prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_garage_door_panel.webp",
+   "w": 448,
+   "h": 421,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 421,
+      "px": 224,
+      "py": 421
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.389,
+   "colors": [
+    "#ecdcc7",
+    "#d8c3aa",
+    "#b8a797",
+    "#978677",
+    "#fbf3e5"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_lawn_chair",
+   "kind": "prop",
+   "name": "Lawn Chair",
+   "tags": [
+    "lawn",
+    "chair",
+    "suburbs",
+    "furniture",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "interior",
+    "folding",
+    "striped"
+   ],
+   "desc": "A folding striped lawn chair, a furniture prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_lawn_chair.webp",
+   "w": 362,
+   "h": 440,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 362,
+      "h": 440,
+      "px": 181,
+      "py": 440
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.579,
+   "colors": [
+    "#f2dab8",
+    "#5885a8",
+    "#492b15",
+    "#a89887",
+    "#d97459"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_picnic_table",
+   "kind": "prop",
+   "name": "Picnic Table",
+   "tags": [
+    "picnic",
+    "table",
+    "suburbs",
+    "furniture",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "interior",
+    "wooden",
+    "benches"
+   ],
+   "desc": "A wooden picnic table with benches, a furniture prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_picnic_table.webp",
+   "w": 448,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 280,
+      "px": 224,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.999,
+   "colors": [
+    "#d89966",
+    "#a76738",
+    "#784625",
+    "#4a2812",
+    "#eab886"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_paddling_pool",
+   "kind": "prop",
+   "name": "Paddling Pool",
+   "tags": [
+    "paddling",
+    "pool",
+    "suburbs",
+    "water",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "blue",
+    "sunny",
+    "shore",
+    "round"
+   ],
+   "desc": "A small round blue paddling pool, a water prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_paddling_pool.webp",
+   "w": 448,
+   "h": 273,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 273,
+      "px": 224,
+      "py": 273
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 203,
+   "hueShare": 0.953,
+   "colors": [
+    "#3776a9",
+    "#58a7c9",
+    "#275889",
+    "#87c6e4",
+    "#452b17"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  },
+  {
+   "id": "prop_suburbs_bird_bath",
+   "kind": "prop",
+   "name": "Bird Bath",
+   "tags": [
+    "bird",
+    "bath",
+    "suburbs",
+    "water",
+    "residential",
+    "modern",
+    "neighbourhood",
+    "sunny",
+    "shore",
+    "stone"
+   ],
+   "desc": "A stone bird bath, a water prop for suburbs scenes.",
+   "biomes": [
+    "suburbs"
+   ],
+   "file": "prop/suburbs/prop_suburbs_bird_bath.webp",
+   "w": 394,
+   "h": 393,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 394,
+      "h": 393,
+      "px": 197,
+      "py": 393
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.714,
+   "colors": [
+    "#887967",
+    "#ead5b9",
+    "#a99478",
+    "#d5ba98",
+    "#492b14"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "suburbs_interior#0",
+    "batch": "biome:suburbs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:51:32.026Z"
+}

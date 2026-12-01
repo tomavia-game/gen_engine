@@ -1,0 +1,65 @@
+{
+ "job": "harbor_tex_roof",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_harbor_roof",
+   "kind": "texture",
+   "name": "Harbor Roof",
+   "tags": [
+    "harbor",
+    "roof",
+    "texture",
+    "seamless",
+    "street",
+    "grey",
+    "corrugated",
+    "metal",
+    "top view"
+   ],
+   "desc": "Seamless roof texture for harbor: grey corrugated metal roof sheets in rows.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_roof.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.011,
+   "colors": [
+    "#85878a",
+    "#a5a7a9",
+    "#65686b",
+    "#46494a",
+    "#c5c5c4"
+   ],
+   "roles": [
+    "roof",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_roof#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:24.281Z"
+}

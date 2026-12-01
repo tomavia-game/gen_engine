@@ -1,0 +1,67 @@
+{
+ "job": "downtown_platform",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_downtown",
+   "kind": "texture",
+   "name": "Downtown Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "downtown",
+    "city",
+    "urban",
+    "modern",
+    "steel",
+    "girder",
+    "rivets",
+    "thin",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for downtown: a steel girder ledge with rivets and a thin concrete top.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "texture/downtown/plat_downtown.webp",
+   "w": 1024,
+   "h": 114,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 114,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 0.801,
+   "colors": [
+    "#983a28",
+    "#58241b",
+    "#aa9478",
+    "#280c03",
+    "#f7e6c6"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_platform#0",
+    "batch": "biome:downtown"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:46.459Z"
+}

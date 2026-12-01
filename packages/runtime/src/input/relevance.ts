@@ -26,6 +26,12 @@ export function relevantButtons(
   if (usesButton(spec, player.weapons.special) || player.abilities.includes("shield_block")) bits |= Button.Special;
   if (player.abilities.includes("dash") || player.abilities.includes("sprint")) bits |= Button.Dash;
   if (player.quickItem) bits |= Button.Item;
+  if (spec.open) {
+    // Open worlds: the arsenal's buttons, the handbrake, and placing and mining blocks.
+    if (spec.open.arsenal) bits |= Button.Next | Button.Prev | Button.Reload;
+    if ((spec.vehicles?.length ?? 0) > 0) bits |= Button.Dash;
+    if ((spec.blocks?.length ?? 0) > 0) bits |= Button.Attack | Button.Secondary;
+  }
   return bits;
 }
 

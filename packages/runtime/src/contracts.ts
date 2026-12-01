@@ -43,6 +43,14 @@ export interface Renderer {
    * are camera-relative. Absent means 0 (the 2D renderer and the fixed diorama camera).
    */
   view?(): { yaw: number };
+  /**
+   * Open world (R2 input, docs/OPENWORLD.md): the player's camera-turn input this tick,
+   * -1 (turn left) to 1 (turn right), from Z and X, or the right stick when it does not
+   * aim. Called every sim tick by the input layer with the value held now (0 when
+   * released); the renderer applies its own turn speed. Absent on renderers whose camera
+   * does not turn (the north-up 2D renderer).
+   */
+  turnCamera?(rate: number): void;
 }
 
 export type InputKind = "keyboard" | "gamepad" | "touch";

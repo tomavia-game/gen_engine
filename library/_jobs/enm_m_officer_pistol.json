@@ -1,0 +1,121 @@
+{
+ "job": "enm_m_officer_pistol",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_officer_pistol",
+   "kind": "enemy",
+   "name": "Officer With Pistol",
+   "tags": [
+    "officer",
+    "pistol",
+    "enemy",
+    "modern",
+    "shooter",
+    "law",
+    "police",
+    "gun",
+    "adult",
+    "navy",
+    "uniform"
+   ],
+   "desc": "A modern enemy, an adult police officer in a navy uniform and cap aiming a pistol; suits the shooter archetype.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_officer_pistol.webp",
+   "w": 1261,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 157,
+      "h": 304,
+      "px": 46,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 159,
+      "y": 14,
+      "w": 186,
+      "h": 300,
+      "px": 69,
+      "py": 300
+     },
+     {
+      "x": 347,
+      "y": 15,
+      "w": 197,
+      "h": 299,
+      "px": 95,
+      "py": 299
+     }
+    ],
+    "tell": [
+     {
+      "x": 546,
+      "y": 13,
+      "w": 208,
+      "h": 301,
+      "px": 93,
+      "py": 301
+     }
+    ],
+    "attack": [
+     {
+      "x": 756,
+      "y": 7,
+      "w": 301,
+      "h": 307,
+      "px": 97,
+      "py": 307
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1059,
+      "y": 0,
+      "w": 202,
+      "h": 314,
+      "px": 112,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.474,
+   "colors": [
+    "#3a3439",
+    "#554c56",
+    "#29170b",
+    "#e9a976",
+    "#58331b"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "gun",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_officer_pistol#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:41:08.106Z"
+}

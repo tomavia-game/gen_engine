@@ -1,0 +1,122 @@
+{
+ "job": "veh_speedboat",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [
+  "view heights 451/378/215/368/422 differ by more than 30%"
+ ],
+ "assets": [
+  {
+   "id": "veh_speedboat",
+   "kind": "vehicle",
+   "name": "Speedboat",
+   "tags": [
+    "speedboat",
+    "vehicle",
+    "boat",
+    "modern",
+    "water",
+    "fast",
+    "harbor",
+    "orange",
+    "white",
+    "motor",
+    "hull",
+    "stripe",
+    "directional"
+   ],
+   "desc": "Vehicle: motor speedboat with a white hull, an orange stripe, a small windscreen and an outboard motor. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_speedboat.webp",
+   "w": 1687,
+   "h": 323,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 323,
+      "px": 95,
+      "py": 323
+     },
+     {
+      "x": 191,
+      "y": 53,
+      "w": 259,
+      "h": 270,
+      "px": 130,
+      "py": 270
+     },
+     {
+      "x": 452,
+      "y": 170,
+      "w": 378,
+      "h": 153,
+      "px": 189,
+      "py": 153
+     },
+     {
+      "x": 832,
+      "y": 59,
+      "w": 268,
+      "h": 264,
+      "px": 134,
+      "py": 264
+     },
+     {
+      "x": 1102,
+      "y": 20,
+      "w": 199,
+      "h": 303,
+      "px": 100,
+      "py": 303
+     }
+    ],
+    "top": [
+     {
+      "x": 1303,
+      "y": 145,
+      "w": 384,
+      "h": 178,
+      "px": 192,
+      "py": 89
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 323,
+      "px": 95,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.712,
+   "colors": [
+    "#f5dab9",
+    "#d8b797",
+    "#c8662a",
+    "#57555a",
+    "#87654b"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_speedboat#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:31:44.511Z"
+}

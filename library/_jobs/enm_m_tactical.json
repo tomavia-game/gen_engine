@@ -1,0 +1,124 @@
+{
+ "job": "enm_m_tactical",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_tactical",
+   "kind": "enemy",
+   "name": "Tactical Officer",
+   "tags": [
+    "tactical",
+    "officer",
+    "enemy",
+    "modern",
+    "shooter",
+    "brute",
+    "law",
+    "police",
+    "gun",
+    "armoured",
+    "dark",
+    "adult"
+   ],
+   "desc": "A modern enemy, an adult armoured tactical officer in dark padded gear, a helmet and goggles holding a short carbine; suits the shooter, brute archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_tactical.webp",
+   "w": 1366,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 165,
+      "h": 320,
+      "px": 56,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 167,
+      "y": 12,
+      "w": 209,
+      "h": 308,
+      "px": 93,
+      "py": 308
+     },
+     {
+      "x": 378,
+      "y": 14,
+      "w": 201,
+      "h": 306,
+      "px": 85,
+      "py": 306
+     }
+    ],
+    "tell": [
+     {
+      "x": 581,
+      "y": 22,
+      "w": 239,
+      "h": 298,
+      "px": 106,
+      "py": 298
+     }
+    ],
+    "attack": [
+     {
+      "x": 822,
+      "y": 29,
+      "w": 292,
+      "h": 291,
+      "px": 112,
+      "py": 291
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1116,
+      "y": 17,
+      "w": 250,
+      "h": 303,
+      "px": 108,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.703,
+   "colors": [
+    "#473937",
+    "#695447",
+    "#382418",
+    "#887567",
+    "#f6c48a"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "gun",
+    "armoured",
+    "shooter",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_tactical#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:41:32.391Z"
+}

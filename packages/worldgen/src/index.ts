@@ -6,5 +6,7 @@ export { buildWorld, GENERATORS } from "./build";
 export { listSlots } from "./slots";
 export { checkWorld, checkArea, type CheckIssue, type CheckReport } from "./check";
 export { renderAscii, renderPpm } from "./preview";
+export { checkOpenWorld, unlockedDistricts, type OpenCheckReport, type SupplyCount } from "./check/open";
+export { renderOpenPpm } from "./open/preview";
 export { planWorld, type WorldPlan, type RegionPlan } from "./plan";
 export { jumper, canJump, SAFE } from "./physics";

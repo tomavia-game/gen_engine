@@ -1,0 +1,120 @@
+{
+ "job": "veh_sedan",
+ "group": "vehicles",
+ "attempt": 4,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_sedan",
+   "kind": "vehicle",
+   "name": "Family Sedan",
+   "tags": [
+    "family",
+    "sedan",
+    "vehicle",
+    "car",
+    "modern",
+    "city",
+    "civilian",
+    "blue",
+    "dark",
+    "door",
+    "smooth",
+    "directional"
+   ],
+   "desc": "Vehicle: modern four-door family sedan car with smooth rounded lines, mid blue paint, slim headlights, body-coloured bumpers and dark windows. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_sedan.webp",
+   "w": 1760,
+   "h": 270,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 270,
+      "px": 107,
+      "py": 270
+     },
+     {
+      "x": 215,
+      "y": 10,
+      "w": 290,
+      "h": 260,
+      "px": 145,
+      "py": 260
+     },
+     {
+      "x": 507,
+      "y": 74,
+      "w": 374,
+      "h": 196,
+      "px": 187,
+      "py": 196
+     },
+     {
+      "x": 883,
+      "y": 30,
+      "w": 288,
+      "h": 240,
+      "px": 144,
+      "py": 240
+     },
+     {
+      "x": 1173,
+      "y": 16,
+      "w": 200,
+      "h": 254,
+      "px": 100,
+      "py": 254
+     }
+    ],
+    "top": [
+     {
+      "x": 1375,
+      "y": 54,
+      "w": 385,
+      "h": 216,
+      "px": 193,
+      "py": 108
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 213,
+      "h": 270,
+      "px": 107,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 217,
+   "hueShare": 0.763,
+   "colors": [
+    "#466698",
+    "#6587ba",
+    "#353c48",
+    "#4b5464",
+    "#87a4cb"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_sedan#4",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:25:41.949Z"
+}

@@ -1,0 +1,123 @@
+{
+ "job": "chr_m_detective",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_detective",
+   "kind": "character",
+   "name": "Retired Detective",
+   "tags": [
+    "retired",
+    "detective",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "noir",
+    "humanoid",
+    "ranged",
+    "grey",
+    "haired",
+    "older",
+    "woman",
+    "beige",
+    "character"
+   ],
+   "desc": "Playable hero: a grey-haired older woman detective in a beige trench coat with a notebook.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_detective.webp",
+   "w": 1240,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 121,
+      "h": 320,
+      "px": 64,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 123,
+      "y": 5,
+      "w": 196,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     },
+     {
+      "x": 321,
+      "y": 7,
+      "w": 194,
+      "h": 313,
+      "px": 99,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 517,
+      "y": 83,
+      "w": 180,
+      "h": 237,
+      "px": 92,
+      "py": 237
+     }
+    ],
+    "attack": [
+     {
+      "x": 699,
+      "y": 36,
+      "w": 298,
+      "h": 284,
+      "px": 135,
+      "py": 284
+     }
+    ],
+    "hurt": [
+     {
+      "x": 999,
+      "y": 19,
+      "w": 241,
+      "h": 301,
+      "px": 147,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.928,
+   "colors": [
+    "#d3aa79",
+    "#684a3a",
+    "#4a3429",
+    "#896647",
+    "#aa835a"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_detective#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:38:38.433Z"
+}

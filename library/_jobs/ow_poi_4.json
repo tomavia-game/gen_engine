@@ -1,0 +1,133 @@
+{
+ "job": "ow_poi_4",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_safehouse_walk_up",
+   "kind": "prop",
+   "name": "Safehouse Walk-Up",
+   "tags": [
+    "safehouse",
+    "walk",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "home",
+    "green",
+    "narrow",
+    "brick",
+    "fire"
+   ],
+   "desc": "A narrow brick walk-up building with a fire escape and a green door.",
+   "biomes": [],
+   "file": "prop/prop_safehouse_walk_up.webp",
+   "w": 275,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 275,
+      "h": 512,
+      "px": 138,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.857,
+   "colors": [
+    "#d97647",
+    "#b85935",
+    "#b78867",
+    "#e5b789",
+    "#573828"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "safehouse",
+    "home"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_4#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_race_start_arch",
+   "kind": "prop",
+   "name": "Race Start Arch",
+   "tags": [
+    "race",
+    "start",
+    "arch",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "tall",
+    "metal",
+    "road",
+    "chequered"
+   ],
+   "desc": "A tall metal arch over a road with a chequered banner and lights.",
+   "biomes": [],
+   "file": "prop/prop_race_start_arch.webp",
+   "w": 465,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 465,
+      "h": 512,
+      "px": 233,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.597,
+   "colors": [
+    "#594536",
+    "#ecc597",
+    "#798577",
+    "#261c14",
+    "#b9563b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "race_start",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_4#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:55:59.433Z"
+}

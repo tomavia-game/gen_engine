@@ -1,0 +1,121 @@
+{
+ "job": "chr_m_clerk",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_clerk",
+   "kind": "character",
+   "name": "Clerk",
+   "tags": [
+    "clerk",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "office",
+    "shop",
+    "humanoid",
+    "merchant",
+    "green",
+    "skinny",
+    "visor",
+    "shirt",
+    "character"
+   ],
+   "desc": "NPC: a skinny adult clerk in a green visor and shirt sleeves holding a clipboard.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_clerk.webp",
+   "w": 878,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 91,
+      "h": 320,
+      "px": 39,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 93,
+      "y": 17,
+      "w": 173,
+      "h": 313,
+      "px": 88,
+      "py": 313
+     },
+     {
+      "x": 268,
+      "y": 16,
+      "w": 167,
+      "h": 314,
+      "px": 84,
+      "py": 314
+     }
+    ],
+    "cast": [
+     {
+      "x": 437,
+      "y": 0,
+      "w": 142,
+      "h": 330,
+      "px": 43,
+      "py": 330
+     },
+     {
+      "x": 581,
+      "y": 0,
+      "w": 138,
+      "h": 330,
+      "px": 44,
+      "py": 330
+     }
+    ],
+    "hurt": [
+     {
+      "x": 721,
+      "y": 8,
+      "w": 157,
+      "h": 322,
+      "px": 86,
+      "py": 322
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.847,
+   "colors": [
+    "#775838",
+    "#472a15",
+    "#987449",
+    "#e6aa75",
+    "#989765"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_clerk#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:40:25.811Z"
+}
