@@ -1,0 +1,6520 @@
+{
+ "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T18:56:25.984Z",
+ "intake": {
+  "ok": true,
+  "summary": "Ride a horse across an open fantasy kingdom, take village jobs for its people, and finally face the dragon on the mountain.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic"
+   },
+   {
+    "id": "combat",
+    "text": "How should you fight the dragon and the bandits on the roads?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Sword up close",
+      "hint": "Strike and dodge with a sword or spear while riding on foot."
+     },
+     {
+      "id": "ranged",
+      "label": "Bow from the saddle",
+      "hint": "Shoot arrows from a distance while keeping your horse moving."
+     },
+     {
+      "id": "mixed",
+      "label": "Sword and bow",
+      "hint": "Close attacks plus a bow for enemies you cannot reach."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger on the road?",
+    "options": [
+     {
+      "id": "gear",
+      "label": "Coins and better gear",
+      "hint": "Earn coins from jobs and buy armour, weapons and supplies."
+     },
+     {
+      "id": "story",
+      "label": "Grow through the people",
+      "hint": "Helping villages unlocks new gear and paths to the mountain."
+     },
+     {
+      "id": "abilities",
+      "label": "Find new moves",
+      "hint": "Discover items like boots or wings that open new places."
+     }
+    ],
+    "default": "story"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8901,
+   "tokensOut": 766,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "open_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "open_adventure",
+   "combat": "mixed",
+   "structure": "open_world",
+   "progression": "story",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:432:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:133:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:226:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:223:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Sunny and the Dragon",
+   "tagline": "Ride Sunny between villages, help the people, then defeat Pyrrax in Dragon's Roost.",
+   "synopsis": "You are Aric, a young knight of Brightvale, riding your horse Sunny across farms, forests and windy cliffs. Finish jobs for the villagers to win gear, then block Pyrrax's fireballs with the Ember Shield and send them back at the dragon.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Bright and heroic: sunny roads, brave music, friendly villagers, one big dragon.",
+   "minutes": 20,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Ride between villages, fight bandits and beasts with sword and bow, and finish jobs that each unlock new gear or roads.",
+   "fantasy": "You are a young knight on horseback whom every village trusts to save the kingdom.",
+   "twist": "Every gift the villagers give you is a piece of your dragon-slaying kit, and the dragon dies by its own fire.",
+   "checklist": [
+    {
+     "id": "c_min_regions_5",
+     "text": "The world has at least four open districts: Brightvale, Goldfield Farms, Thornwood and Stormcrag.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Aric fights with the Iron Sword up close.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "Aric earns the Hunter's Bow to shoot bandits and bats.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_shield_block",
+     "text": "The Ember Shield grants a block that reflects the dragon's fireballs.",
+     "check": "has_ability",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_pyrrax",
+     "text": "Pyrrax the dragon waits in Dragon's Roost with three phases.",
+     "check": "boss_min_phases",
+     "ref": "pyrrax",
+     "n": 3
+    },
+    {
+     "id": "c_min_quests_6",
+     "text": "Villagers give at least six jobs that open gear and roads.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Smith Hilde sells potions and Hero's Hearts in Brightvale.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "triumphant",
+    "explore": "adventurous",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Aric",
+   "look": {
+    "tags": "young human knight, short red hair, blue tabard over silver mail, short sword, brown leather boots"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "sprint"
+   ],
+   "primary": "iron_sword",
+   "secondary": "hunters_bow",
+   "special": "",
+   "items": [
+    {
+     "item": "gold_crowns",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "iron_sword",
+    "name": "Iron Sword",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short steel sword, silver blade, brown leather grip, bright white swing arc"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "hunters_bow",
+    "name": "Hunter's Bow",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "curved wooden bow, green string, slim feathered arrows with pale tips"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 4,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "arrows",
+    "mag": 3
+   }
+  ],
+  "enemies": [
+   {
+    "id": "road_bandit",
+    "name": "Road Bandit",
+    "archetype": "chaser",
+    "look": {
+     "tags": "masked human bandit, green hood, brown leather vest, short dagger"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "heart_apple",
+      "chance": 0.1
+     }
+    ],
+    "behavior": "",
+    "faction": "thornwood_bandits"
+   },
+   {
+    "id": "bandit_archer",
+    "name": "Bandit Archer",
+    "archetype": "shooter",
+    "look": {
+     "tags": "human archer, green hood, dark brown cloak, small wooden bow"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "heart_apple",
+      "chance": 0.15
+     }
+    ],
+    "behavior": "",
+    "faction": "thornwood_bandits"
+   },
+   {
+    "id": "thorn_boar",
+    "name": "Thorn Boar",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge dark brown boar, long white tusks, bristly thorn spikes on back"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.4
+     },
+     {
+      "item": "heart_apple",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "thornwood_bandits"
+   },
+   {
+    "id": "bramble_lurker",
+    "name": "Bramble Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "crouching creature made of green thorny vines, glowing yellow eyes, leafy back"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.4
+     },
+     {
+      "item": "heart_apple",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "crag_bat",
+    "name": "Crag Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "large grey bat, leathery wide wings, small red eyes, pointed ears"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.4
+     },
+     {
+      "item": "heart_apple",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "ember_drake",
+    "name": "Ember Drake",
+    "archetype": "lobber",
+    "look": {
+     "tags": "small red dragon, orange belly, tiny wings, glowing mouth, black claws"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.5
+     },
+     {
+      "item": "heart_apple",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "roost_brute",
+    "name": "Roost Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "hulking lava troll, black basalt armour plates, glowing orange cracks, stone club"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 0.6
+     },
+     {
+      "item": "heart_apple",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "pyrrax",
+    "name": "Pyrrax",
+    "title": "Dragon of Stormcrag",
+    "look": {
+     "tags": "huge red dragon, spiked horns, dark leathery wings, glowing orange belly, fire breath",
+     "scale": 2
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I charge in a straight line. Step to the side before I run!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ember_drake"
+       }
+      ],
+      "bark": "Burn! Ember Drakes, to me! Shadows on the floor show where I land. Move away!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spiral",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 3,
+        "speed": 3,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "I will burn it all! Block my fireballs with your shield and they hit me instead!"
+     }
+    ],
+    "intro": "I am Pyrrax, Dragon of Stormcrag! My fireballs fly straight at you. Raise your Ember Shield just as they hit to send them back!",
+    "defeat": "My own fire burns me! Pyrrax falls. Stormcrag is safe, and the kingdom is free. Go home, Aric.",
+    "drops": [
+     {
+      "item": "gold_crowns",
+      "chance": 1
+     },
+     {
+      "item": "heart_apple",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "captain_elra",
+    "name": "Captain Elra",
+    "role": "main quest giver",
+    "look": {
+     "tags": "old woman guard captain, grey braid, dented steel helm, red cloak, spear in hand"
+    },
+    "bible": {
+     "personality": "Brave and stern but kind. She secretly fears she is too old to fight the dragon.",
+     "voice": "Short, firm orders. Calls the player 'young knight'. Ends with a warm word.",
+     "wants": "Wants Aric to save the kingdom and Brightvale safe."
+    },
+    "dialogue": "captain_elra_talk",
+    "shop": [],
+    "region": "brightvale",
+    "at": "old_watchtower",
+    "faction": "brightvale_guard"
+   },
+   {
+    "id": "smith_hilde",
+    "name": "Smith Hilde",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "broad woman blacksmith, leather apron, soot-streaked face, rolled sleeves, big hammer"
+    },
+    "bible": {
+     "personality": "Loud, cheerful and generous. She once forged armour for dragon hunters.",
+     "voice": "Booming and friendly. Says 'Hey, champ!' and tells prices plainly.",
+     "wants": "Wants to see Aric well armed and alive."
+    },
+    "dialogue": "smith_hilde_talk",
+    "shop": [
+     {
+      "item": "heart_apple",
+      "price": 20
+     },
+     {
+      "item": "heros_heart",
+      "price": 150
+     },
+     {
+      "item": "arrow_bundle",
+      "price": 20
+     }
+    ],
+    "region": "brightvale",
+    "at": "hildes_forge",
+    "faction": "brightvale_guard"
+   },
+   {
+    "id": "farmer_tobin",
+    "name": "Farmer Tobin",
+    "role": "second quest giver",
+    "look": {
+     "tags": "thin farmer, straw hat, patched green overalls, pitchfork, worried eyes"
+    },
+    "bible": {
+     "personality": "Nervous but honest. He hid his old bow under the hay years ago.",
+     "voice": "Quick and polite. Calls the player 'Sir Knight'. Apologises often.",
+     "wants": "Wants the roads free of bandits so his crops reach market."
+    },
+    "dialogue": "farmer_tobin_talk",
+    "shop": [],
+    "region": "goldfield_farms",
+    "at": "tobins_barn",
+    "faction": "brightvale_guard"
+   },
+   {
+    "id": "ranger_wyn",
+    "name": "Ranger Wyn",
+    "role": "escort and mentor",
+    "look": {
+     "tags": "elderly ranger, hooded forest-green cloak, long white braid, longbow, weathered face"
+    },
+    "bible": {
+     "personality": "Calm, wise and dry. She knows Stormcrag well.",
+     "voice": "Slow and plain. Calls the player 'kid'. Gives one clear tip at a time.",
+     "wants": "Wants to reach Stone Bridge and see the dragon stopped."
+    },
+    "dialogue": "ranger_wyn_talk",
+    "shop": [],
+    "region": "thornwood",
+    "at": "rangers_hut",
+    "faction": "brightvale_guard"
+   }
+  ],
+  "items": [
+   {
+    "id": "gold_crowns",
+    "name": "Gold Crowns",
+    "kind": "currency",
+    "look": {
+     "tags": "small round gold coin with a crown stamp"
+    },
+    "desc": "Spend at Smith Hilde's forge in Brightvale to buy potions and Hero's Hearts. Found in the Thornwood Bandit Camp chest.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "watch_horn",
+    "name": "Watch Horn",
+    "kind": "quest",
+    "look": {
+     "tags": "curved brass horn with a leather strap"
+    },
+    "desc": "Bring to Captain Elra at the Old Watchtower in Brightvale to finish her first job.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "elras_letter",
+    "name": "Elra's Letter",
+    "kind": "quest",
+    "look": {
+     "tags": "folded cream letter sealed with red wax"
+    },
+    "desc": "Deliver to Farmer Tobin at Tobin's Barn in Goldfield Farms.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ember_shield",
+    "name": "Ember Shield",
+    "kind": "ability",
+    "look": {
+     "tags": "round steel shield with an orange flame emblem"
+    },
+    "desc": "Lets you block with shield_block. A timed block reflects Pyrrax's fireballs back at the dragon.",
+    "ref": "shield_block",
+    "n": 0
+   },
+   {
+    "id": "miners_lantern",
+    "name": "Miner's Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small iron lantern with a warm yellow glow"
+    },
+    "desc": "Lets you light up dark rooms. Use it to see inside Dragon's Roost.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "roost_key",
+    "name": "Roost Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy black iron key with a dragon-head handle"
+    },
+    "desc": "Opens the Roost Gate at the Old Mine in Stormcrag.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "heart_apple",
+    "name": "Heart Apple",
+    "kind": "consumable",
+    "look": {
+     "tags": "shiny red apple shaped like a heart"
+    },
+    "desc": "Restores one heart when you eat it.",
+    "ref": "",
+    "n": 34
+   },
+   {
+    "id": "heros_heart",
+    "name": "Hero's Heart",
+    "kind": "upgrade",
+    "look": {
+     "tags": "glowing red heart gem in a gold setting"
+    },
+    "desc": "Adds one max heart. Smith Hilde sells it in Brightvale.",
+    "ref": "hero_heart_up",
+    "n": 0
+   },
+   {
+    "id": "hunters_bow_pickup",
+    "name": "Hunter's Bow",
+    "kind": "weapon",
+    "look": {
+     "tags": "curved wooden hunting bow with a green string"
+    },
+    "desc": "Lets you shoot bandits and bats from range. Tobin hid it under the hay in Goldfield Farms.",
+    "ref": "hunters_bow",
+    "n": 0
+   },
+   {
+    "id": "arrow_bundle",
+    "name": "Arrow Bundle",
+    "kind": "consumable",
+    "look": {
+     "tags": "bundle of feathered wooden arrows tied with twine"
+    },
+    "desc": "Gives you Arrows for the Hunter's Bow. Smith Hilde sells it in Brightvale.",
+    "ref": "",
+    "n": 20
+   },
+   {
+    "id": "arrows",
+    "name": "Arrows",
+    "kind": "ammo",
+    "look": {
+     "tags": "arrows box"
+    },
+    "desc": "Ammo for the Hunter's Bow. Shoot enemies you cannot reach with your sword.",
+    "ref": "hunters_bow",
+    "n": 2
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "hero_heart_up",
+    "name": "Hero's Heart",
+    "desc": "Adds one heart of maximum health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "keen_edge",
+    "name": "Keen Edge",
+    "desc": "Your attacks deal more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Brightvale Inn",
+    "look": {
+     "tags": "small timber inn with red tile roof, hanging lantern, blue door"
+    },
+    "region": "brightvale",
+    "at": "town_well",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "watch_horn_chest",
+    "type": "chest",
+    "name": "Horn Chest",
+    "look": {
+     "tags": "old wooden chest with iron bands, brass lock, stone floor"
+    },
+    "region": "brightvale",
+    "at": "old_watchtower",
+    "item": "watch_horn",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "brightvale_sign",
+    "type": "sign",
+    "name": "Road Sign",
+    "look": {
+     "tags": "wooden signpost with two arrows, carved letters, mossy base"
+    },
+    "region": "brightvale",
+    "at": "town_well",
+    "item": "",
+    "flag": "",
+    "text": "East: Goldfield Farms. Talk to Captain Elra for your first job.",
+    "hidden": false
+   },
+   {
+    "id": "tobin_hay_chest",
+    "type": "chest",
+    "name": "Hay Chest",
+    "look": {
+     "tags": "small chest half buried in golden hay, leather straps"
+    },
+    "region": "goldfield_farms",
+    "at": "tobins_barn",
+    "item": "hunters_bow_pickup",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_chest",
+    "type": "chest",
+    "name": "Chief's Chest",
+    "look": {
+     "tags": "dark wooden chest with gold coins spilling out, bandit rag tied on"
+    },
+    "region": "thornwood",
+    "at": "bandit_camp",
+    "item": "gold_crowns",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "thornwood_sign",
+    "type": "sign",
+    "name": "Forest Sign",
+    "look": {
+     "tags": "weathered wooden sign with a boar carving, tall ferns around"
+    },
+    "region": "thornwood",
+    "at": "stone_bridge",
+    "item": "",
+    "flag": "",
+    "text": "Bandit Camp ahead. Stone Bridge leads to Stormcrag.",
+    "hidden": false
+   },
+   {
+    "id": "mine_lantern_chest",
+    "type": "chest",
+    "name": "Miner's Chest",
+    "look": {
+     "tags": "rusty iron chest with a brass lantern painted on the lid"
+    },
+    "region": "stormcrag",
+    "at": "shepherds_hut",
+    "item": "miners_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mine_key_chest",
+    "type": "chest",
+    "name": "Roost Key Chest",
+    "look": {
+     "tags": "black stone chest with red dragon scale pattern, iron lock"
+    },
+    "region": "stormcrag",
+    "at": "old_mine",
+    "item": "roost_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_gate_door",
+    "type": "door",
+    "name": "Roost Gate",
+    "look": {
+     "tags": "huge basalt double door with carved dragon head, glowing red cracks"
+    },
+    "region": "stormcrag",
+    "at": "old_mine",
+    "gate": {
+     "kind": "key",
+     "ref": "roost_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_portal",
+    "type": "portal",
+    "name": "Roost Entrance",
+    "look": {
+     "tags": "dark archway in black rock with orange glow and drifting embers"
+    },
+    "region": "stormcrag",
+    "at": "old_mine",
+    "gate": {
+     "kind": "key",
+     "ref": "roost_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "dragons_roost",
+    "hidden": false
+   },
+   {
+    "id": "roost_torch",
+    "type": "torch",
+    "name": "Ember Brazier",
+    "look": {
+     "tags": "iron brazier on black stone with orange flames"
+    },
+    "region": "dragons_roost",
+    "at": "ember_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_checkpoint",
+    "type": "checkpoint",
+    "name": "Roost Rest",
+    "look": {
+     "tags": "small stone altar with blue flame and a banner of Brightvale"
+    },
+    "region": "dragons_roost",
+    "at": "ember_hall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "roost_apple_chest",
+    "type": "chest",
+    "name": "Apple Chest",
+    "look": {
+     "tags": "small wooden chest with red apple carving, soot stains"
+    },
+    "region": "dragons_roost",
+    "at": "roost_gate",
+    "item": "heart_apple",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "brightvale",
+    "name": "Brightvale",
+    "biome": "village",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "captain_elra"
+     },
+     {
+      "beat": "landmark",
+      "ref": "town_well"
+     },
+     {
+      "beat": "shop",
+      "ref": "smith_hilde"
+     },
+     {
+      "beat": "landmark",
+      "ref": "hildes_forge"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_watchtower"
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "town_well",
+      "name": "Town Well",
+      "tags": "round stone well with a wooden roof, bucket on a rope, flower pots",
+      "poi": "safehouse"
+     },
+     {
+      "id": "hildes_forge",
+      "name": "Hilde's Forge",
+      "tags": "open stone smithy, glowing orange furnace, anvil, hanging swords",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "id": "old_watchtower",
+      "name": "Old Watchtower",
+      "tags": "tall round grey stone tower, wooden top, faded blue banner",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldfield_farms"
+     }
+    ],
+    "intro": "Brightvale: Captain Elra needs the Watch Horn from the Old Watchtower.",
+    "district": {
+     "style": "village",
+     "density": 2,
+     "traffic": 1,
+     "peds": 3,
+     "water": "river",
+     "safe": true,
+     "turf": ""
+    }
+   },
+   {
+    "id": "goldfield_farms",
+    "name": "Goldfield Farms",
+    "biome": "farm",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 3,
+    "palette": "golden_hour",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "farmer_tobin"
+     },
+     {
+      "beat": "landmark",
+      "ref": "tobins_barn"
+     },
+     {
+      "beat": "landmark",
+      "ref": "windmill_hill"
+     },
+     {
+      "beat": "landmark",
+      "ref": "race_post"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "road_bandit",
+      "weight": 4
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "tobins_barn",
+      "name": "Tobin's Barn",
+      "tags": "big red barn with white trim, hay bales, wooden fence",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "windmill_hill",
+      "name": "Windmill Hill",
+      "tags": "grassy hill with a white windmill, turning wooden sails",
+      "poi": "landmark"
+     },
+     {
+      "id": "race_post",
+      "name": "Race Post",
+      "tags": "wooden start gate with red flags beside a dirt road",
+      "poi": "race_start"
+     }
+    ],
+    "connections": [
+     {
+      "to": "brightvale"
+     },
+     {
+      "to": "thornwood"
+     }
+    ],
+    "intro": "Goldfield Farms: Road Bandits and Archers roam the roads. Find Farmer Tobin.",
+    "district": {
+     "style": "farmland",
+     "density": 1,
+     "traffic": 1,
+     "peds": 2,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "thornwood",
+    "name": "Thornwood",
+    "biome": "forest",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "verdant_dawn",
+    "lighting": "day",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bandit_camp"
+     },
+     {
+      "beat": "npc",
+      "ref": "ranger_wyn"
+     },
+     {
+      "beat": "landmark",
+      "ref": "rangers_hut"
+     },
+     {
+      "beat": "landmark",
+      "ref": "stone_bridge"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "thorn_boar",
+      "weight": 3
+     },
+     {
+      "enemy": "bramble_lurker",
+      "weight": 3
+     },
+     {
+      "enemy": "road_bandit",
+      "weight": 2
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 1.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "bandit_camp",
+      "name": "Bandit Camp",
+      "tags": "ring of green tents, campfire, wooden spike fence, stolen crates",
+      "poi": "camp"
+     },
+     {
+      "id": "rangers_hut",
+      "name": "Ranger's Hut",
+      "tags": "small log cabin with moss roof, hanging bows, smoking chimney",
+      "poi": "hangout"
+     },
+     {
+      "id": "stone_bridge",
+      "name": "Stone Bridge",
+      "tags": "old arched grey stone bridge over a deep gorge, mossy rails",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "goldfield_farms"
+     },
+     {
+      "to": "stormcrag",
+      "gate": {
+       "kind": "flag",
+       "ref": "bridge_open",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Thornwood: Thorn Boars and Bramble Lurkers guard the Bandit Camp.",
+    "district": {
+     "style": "wilds",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "river",
+     "safe": false,
+     "turf": "thornwood_bandits"
+    }
+   },
+   {
+    "id": "stormcrag",
+    "name": "Stormcrag",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "storm_teal",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "shepherds_hut"
+     },
+     {
+      "beat": "landmark",
+      "ref": "eagle_tower"
+     },
+     {
+      "beat": "treasure",
+      "ref": "miners_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_mine"
+     },
+     {
+      "beat": "treasure",
+      "ref": "roost_key"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "crag_bat",
+      "weight": 4
+     },
+     {
+      "enemy": "thorn_boar",
+      "weight": 1.5,
+      "when": "day"
+     },
+     {
+      "enemy": "bandit_archer",
+      "weight": 2
+     },
+     {
+      "enemy": "bramble_lurker",
+      "weight": 1.5,
+      "when": "night"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "shepherds_hut",
+      "name": "Shepherd's Hut",
+      "tags": "tiny stone hut with turf roof, sheep pen, wind-bent pine",
+      "poi": "clinic",
+      "interior": true
+     },
+     {
+      "id": "eagle_tower",
+      "name": "Eagle Tower",
+      "tags": "tall cliff-top stone lookout, eagle nest, tattered banner",
+      "poi": "tower"
+     },
+     {
+      "id": "old_mine",
+      "name": "Old Mine",
+      "tags": "dark timber mine entrance in a cliff, rusty carts, iron-bound gate",
+      "poi": "cave"
+     }
+    ],
+    "connections": [
+     {
+      "to": "thornwood"
+     },
+     {
+      "to": "dragons_roost",
+      "gate": {
+       "kind": "key",
+       "ref": "roost_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Stormcrag: Crag Bats swoop here. Find the Miner's Lantern and Roost Key.",
+    "district": {
+     "style": "highlands",
+     "density": 1,
+     "traffic": 0,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "dragons_roost",
+    "name": "Dragon's Roost",
+    "biome": "volcano",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "lava_core",
+    "lighting": "dark",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "roost_gate"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "ember_hall"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "dragons_nest"
+     },
+     {
+      "beat": "boss",
+      "ref": "pyrrax"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ember_drake",
+      "weight": 3
+     },
+     {
+      "enemy": "roost_brute",
+      "weight": 2
+     },
+     {
+      "enemy": "crag_bat",
+      "weight": 2
+     }
+    ],
+    "boss": "pyrrax",
+    "landmarks": [
+     {
+      "id": "roost_gate",
+      "name": "Roost Gate",
+      "tags": "huge black iron gate set in basalt, glowing red cracks"
+     },
+     {
+      "id": "ember_hall",
+      "name": "Ember Hall",
+      "tags": "long basalt hall, lava channels, glowing braziers, broken pillars"
+     },
+     {
+      "id": "dragons_nest",
+      "name": "Dragon's Nest",
+      "tags": "round lava cavern, heaped gold and bones, huge red claw marks"
+     }
+    ],
+    "connections": [
+     {
+      "to": "stormcrag"
+     }
+    ],
+    "intro": "Dragon's Roost: Pyrrax the dragon waits in the Dragon's Nest."
+   }
+  ],
+  "start": "brightvale",
+  "quests": [
+   {
+    "id": "m1_watch_horn",
+    "title": "Fetch the Watch Horn",
+    "desc": "Captain Elra needs the Watch Horn from the Old Watchtower in Brightvale. Ride Sunny there and back. Elra pays you and gives you Sunny's saddle.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Old Watchtower in Brightvale",
+      "objective": {
+       "type": "reach",
+       "ref": "old_watchtower",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "watch_horn",
+        "n": 1,
+        "at": "old_watchtower",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Collect the Watch Horn at the Old Watchtower",
+      "objective": {
+       "type": "collect",
+       "ref": "watch_horn",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Watch Horn to Captain Elra",
+      "objective": {
+       "type": "deliver",
+       "ref": "watch_horn",
+       "to": "captain_elra",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_vehicle",
+      "ref": "sunny",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "elras_letter",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_elra",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "brightvale_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m2_elras_letter",
+    "title": "Deliver Elra's Letter",
+    "desc": "Ride Sunny to Tobin's Barn in Goldfield Farms and give Elra's Letter to Farmer Tobin. Fight off Road Bandits on the way. You earn Gold Crowns.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Windmill Hill in the Goldfield Farms",
+      "objective": {
+       "type": "reach",
+       "ref": "windmill_hill",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 3,
+        "at": "windmill_hill",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defeat 3 Road Bandits near Windmill Hill",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 3
+      },
+      "then": []
+     },
+     {
+      "text": "Bring Elra's Letter to Farmer Tobin at Tobin's Barn",
+      "objective": {
+       "type": "deliver",
+       "ref": "elras_letter",
+       "to": "farmer_tobin",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "farms_done",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_elra",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_watch_horn",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brightvale_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m3_bandit_camp",
+    "title": "Clear the Bandit Camp",
+    "desc": "Ride to the Bandit Camp in Thornwood and defeat the bandits. Farmer Tobin gives you the Hunter's Bow.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Bandit Camp in Thornwood",
+      "objective": {
+       "type": "reach",
+       "ref": "bandit_camp",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat 4 Road Bandits at the Bandit Camp",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 4,
+        "at": "bandit_camp",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Talk to Farmer Tobin at Tobin's Barn",
+      "objective": {
+       "type": "talk",
+       "ref": "farmer_tobin",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "hunters_bow_pickup",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "add_rep",
+      "ref": "thornwood_bandits",
+      "n": -1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "farmer_tobin",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m2_elras_letter",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "thornwood_bandits",
+       "n": -2
+      },
+      {
+       "faction": "brightvale_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m4_escort_wyn",
+    "title": "Escort Ranger Wyn",
+    "desc": "Take Ranger Wyn from the Ranger's Hut to the Stone Bridge in Thornwood. She gives you the Ember Shield and opens the road to Stormcrag.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Ranger Wyn at the Ranger's Hut",
+      "objective": {
+       "type": "talk",
+       "ref": "ranger_wyn",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Escort Ranger Wyn to the Stone Bridge",
+      "objective": {
+       "type": "escort",
+       "ref": "ranger_wyn",
+       "to": "stone_bridge",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "thorn_boar",
+        "n": 2,
+        "at": "stone_bridge",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "npc_dies",
+        "ref": "ranger_wyn",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "ember_shield",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "grant_ability",
+      "ref": "shield_block",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_flag",
+      "ref": "bridge_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "ranger_wyn",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m3_bandit_camp",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "brightvale_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m5_lantern_key",
+    "title": "Find the Lantern and Key",
+    "desc": "Climb Stormcrag. Take the Miner's Lantern from the Shepherd's Hut, then the Roost Key from the Old Mine. You get light and the key to Dragon's Roost.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Shepherd's Hut in Stormcrag",
+      "objective": {
+       "type": "reach",
+       "ref": "shepherds_hut",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "grant_ability",
+        "ref": "light",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "give_item",
+        "ref": "miners_lantern",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "crag_bat",
+        "n": 4,
+        "at": "shepherds_hut",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Defeat 4 Crag Bats at the Shepherd's Hut",
+      "objective": {
+       "type": "defeat",
+       "ref": "crag_bat",
+       "to": "",
+       "n": 4
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Old Mine in Stormcrag",
+      "objective": {
+       "type": "reach",
+       "ref": "old_mine",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "roost_key",
+        "n": 1,
+        "at": "old_mine",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Collect the Roost Key at the Old Mine",
+      "objective": {
+       "type": "collect",
+       "ref": "roost_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "roost_ready",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_elra",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m4_escort_wyn",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m6_roost_halls",
+    "title": "Cross Ember Hall",
+    "desc": "Use the Roost Key to enter Dragon's Roost and clear Ember Hall of Ember Drakes. Hilde heals you for free when you finish.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 3 Ember Drakes in Ember Hall",
+      "objective": {
+       "type": "defeat",
+       "ref": "ember_drake",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "ember_drake",
+        "n": 3,
+        "at": "ember_hall",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "captain_elra",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m5_lantern_key",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "brightvale_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "f_pyrrax",
+    "title": "Defeat Pyrrax",
+    "desc": "Enter the Dragon's Nest and defeat Pyrrax. Block its fireballs with the Ember Shield to send them back.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Dragon's Nest in Dragon's Roost",
+      "objective": {
+       "type": "reach",
+       "ref": "dragons_nest",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Pyrrax in the Dragon's Nest",
+      "objective": {
+       "type": "defeat",
+       "ref": "pyrrax",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Pyrrax in the Dragon's Nest. Brightvale and the whole kingdom are safe, and Sunny gallops home in the sunshine."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "captain_elra",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m6_roost_halls",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "brightvale_guard",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "a_farm_race",
+    "title": "Goldfield Sprint",
+    "desc": "Ride from Race Post to Windmill Hill through 5 checkpoints before time runs out. Pays Gold Crowns every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to Windmill Hill in the Goldfield Farms",
+      "objective": {
+       "type": "race",
+       "ref": "race_post",
+       "to": "windmill_hill",
+       "n": 5
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "swift_courser",
+        "n": 1,
+        "at": "race_post",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "race_post",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_watch_horn",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "a_bandit_patrol",
+    "title": "Road Bandit Hunt",
+    "desc": "Defeat 4 Road Bandits near Tobin's Barn in Goldfield Farms. Pays Gold Crowns and Guard goodwill.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Road Bandits near Tobin's Barn",
+      "objective": {
+       "type": "defeat",
+       "ref": "road_bandit",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "road_bandit",
+        "n": 4,
+        "at": "tobins_barn",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "tobins_barn",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_watch_horn",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "brightvale_guard",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "s_hilde_apples",
+    "title": "Hilde's Cart Run",
+    "desc": "Drive the Hay Cart from Tobin's Barn to Hilde's Forge. Hilde pays you and gives you a Heart Apple.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive the Hay Cart to Hilde's Forge",
+      "objective": {
+       "type": "drive",
+       "ref": "car",
+       "to": "hildes_forge",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "hay_cart",
+        "n": 1,
+        "at": "tobins_barn",
+        "text": ""
+       }
+      ],
+      "timer": 2,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "heart_apple",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "smith_hilde",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m2_elras_letter",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "brightvale_guard",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "captain_elra_talk",
+    "starts": [
+     {
+      "node": "after_all",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "f_pyrrax",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "finale_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "f_pyrrax",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "offer_finale",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m6_roost_halls",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "m6_active",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m6_roost_halls",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "offer_m1",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "offer_m1",
+      "who": "captain_elra",
+      "text": "Young knight, Reach the Old Watchtower in Brightvale and bring me the Watch Horn. You will get Sunny, a horse to ride. Stay brave.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m1_active",
+      "who": "captain_elra",
+      "text": "Reach the Old Watchtower in Brightvale and bring me the Watch Horn from the chest there. Sunny waits for you.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "offer_m2",
+      "who": "captain_elra",
+      "text": "Good work. Reach the Windmill Hill in the Goldfield Farms and deliver my letter to Farmer Tobin. You will earn Gold Crowns. Ride safe.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m2_active",
+      "who": "captain_elra",
+      "text": "Ride to Windmill Hill in Goldfield Farms, beat the Road Bandits, then give my letter to Farmer Tobin.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "offer_m5",
+      "who": "captain_elra",
+      "text": "Reach Shepherd's Hut in Stormcrag. Beat the Crag Bats, then find the Miner's Lantern and the Roost Key at the Old Mine. You keep both. Be careful.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m5_active",
+      "who": "captain_elra",
+      "text": "Go to Shepherd's Hut in Stormcrag, then the Old Mine. Take the Miner's Lantern and the Roost Key from the chests.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "offer_m6",
+      "who": "captain_elra",
+      "text": "Reach the Ember Hall in Dragon's Roost and defeat the Ember Drake. Use your Lantern to see. You will get a safe path to the dragon. Stay sharp.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m6_active",
+      "who": "captain_elra",
+      "text": "Reach the Ember Hall in Dragon's Roost and defeat the Ember Drake. The Roost Gate is at the Old Mine.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "offer_finale",
+      "who": "captain_elra",
+      "text": "Reach Dragon's Nest in Dragon's Roost and defeat Pyrrax. Block its fireballs with the Ember Shield to send them back. You save the kingdom. I believe in you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "finale_active",
+      "who": "captain_elra",
+      "text": "Reach Dragon's Nest in Dragon's Roost and defeat Pyrrax. Time your block to reflect its fireballs.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after_all",
+      "who": "captain_elra",
+      "text": "Pyrrax is gone. The kingdom is safe, young knight. I am proud of you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "smith_hilde_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "s_hilde_apples",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "offer",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m2_elras_letter",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "shop",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "offer",
+      "who": "smith_hilde",
+      "text": "Hey, champ! Drive to Hilde's Forge in Brightvale for my Cart Run. You get Gold Crowns. I also sell goods, ask me.",
+      "emote": "happy",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "smith_hilde",
+      "text": "Drive to Hilde's Forge in Brightvale to finish the Cart Run. Hey, champ, you can do it!",
+      "emote": "happy",
+      "next": "shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "shop",
+      "who": "smith_hilde",
+      "text": "I sell Heart Apples, which heal you in a pinch. Hero's Hearts add one max heart. Arrow Bundles refill your bow. Pay in Gold Crowns.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "farmer_tobin_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_bandit_camp",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_bandit_camp",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "offer",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m2_elras_letter",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "farmer_tobin",
+      "text": "Sir Knight, thank you for the letter. Bandits fill the roads, I am sorry to say. Come back when you are ready to help.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "offer",
+      "who": "farmer_tobin",
+      "text": "Sir Knight, Reach the Bandit Camp in Thornwood and clear out the bandits. I will give you my Hunter's Bow. Sorry to ask so much.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "farmer_tobin",
+      "text": "Reach the Bandit Camp in Thornwood and beat the bandits. Then come back for the Hunter's Bow. Sorry to rush you.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "farmer_tobin",
+      "text": "The roads are safe now, Sir Knight. The Hunter's Bow is yours. Ranger Wyn in Thornwood needs help next.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "ranger_wyn_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m4_escort_wyn",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "next_step",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_escort_wyn",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "offer",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_bandit_camp",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "ranger_wyn",
+      "text": "Kid, clear the Bandit Camp first. Then come back and I will need an escort.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "offer",
+      "who": "ranger_wyn",
+      "text": "Kid, Talk to Ranger Wyn at Ranger's Hut starts our trip. I will give you the Ember Shield at the end. Ready?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Yes, let's go (start the escort)",
+        "next": "next_step",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_escort_wyn",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not yet (come back later)",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "next_step",
+      "who": "ranger_wyn",
+      "text": "Take Ranger Wyn to the Stone Bridge in Thornwood. Stay close. Tip: Pyrrax's fireballs can be blocked and sent back.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "ranger_wyn",
+      "text": "Good work, kid. Use the Ember Shield to block fireballs at the last moment. Then Captain Elra has more for you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "bridge_opens",
+    "on": "quest_done",
+    "ref": "m4_escort_wyn",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "bridge_open",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "ember_shield",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You got the Ember Shield. Hold special to block fireballs."
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The road to Stormcrag is open."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "roost_dark",
+    "on": "enter_region",
+    "ref": "dragons_roost",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "It is dark. Use the Miner's Lantern to see."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "pyrrax_phase3",
+    "on": "boss_phase",
+    "ref": "pyrrax",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pyrrax is enraged. Block its fireballs to send them back."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "spared_chief_reward",
+    "on": "enter_region",
+    "ref": "dragons_roost",
+    "n": 0,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_spare_chief",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "heart_apple",
+      "n": 2,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The bandit chief's thanks: you got 2 Heart Apples."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "sunny",
+    "name": "Sunny",
+    "kind": "mount",
+    "look": {
+     "tags": "chestnut horse, white blaze on the nose, blue saddle blanket"
+    },
+    "speed": 3,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "swift_courser",
+    "name": "Swift Courser",
+    "kind": "mount",
+    "look": {
+     "tags": "tall grey horse, silver mane, red bridle"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "goldfield_farms",
+     "thornwood"
+    ],
+    "price": 4
+   },
+   {
+    "id": "hay_cart",
+    "name": "Hay Cart",
+    "kind": "cart",
+    "look": {
+     "tags": "wooden two-wheel cart, golden hay pile, green painted rim"
+    },
+    "speed": 1,
+    "handling": 2,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "brightvale",
+     "goldfield_farms"
+    ],
+    "price": 2
+   },
+   {
+    "id": "farm_pony",
+    "name": "Farm Pony",
+    "kind": "mount",
+    "look": {
+     "tags": "short brown pony, shaggy black mane, rope reins"
+    },
+    "speed": 2,
+    "handling": 4,
+    "toughness": 2,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [
+     "brightvale",
+     "goldfield_farms",
+     "thornwood"
+    ],
+    "price": 1
+   }
+  ],
+  "factions": [
+   {
+    "id": "brightvale_guard",
+    "name": "Brightvale Guard",
+    "kind": "guild",
+    "color": "#3a6fd8",
+    "members": [],
+    "vehicles": [
+     "farm_pony"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "thornwood_bandits"
+    ]
+   },
+   {
+    "id": "thornwood_bandits",
+    "name": "Thornwood Bandits",
+    "kind": "raiders",
+    "color": "#d8a93a",
+    "members": [
+     "road_bandit",
+     "bandit_archer",
+     "thorn_boar"
+    ],
+    "vehicles": [
+     "farm_pony"
+    ],
+    "turf": [
+     "thornwood"
+    ],
+    "attitude": "hostile",
+    "ranks": [],
+    "rivals": [
+     "brightvale_guard"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "villager_farmer",
+    "name": "Villager",
+    "look": {
+     "tags": "straw hat, brown tunic, green apron"
+    },
+    "regions": [
+     "brightvale",
+     "goldfield_farms"
+    ]
+   },
+   {
+    "id": "villager_merchant",
+    "name": "Merchant",
+    "look": {
+     "tags": "yellow cap, red vest, basket of apples"
+    },
+    "regions": [
+     "brightvale"
+    ]
+   },
+   {
+    "id": "villager_child",
+    "name": "Village Child",
+    "look": {
+     "tags": "small, blue smock, wooden toy sword"
+    },
+    "regions": [
+     "brightvale",
+     "goldfield_farms"
+    ]
+   }
+  ],
+  "open": {
+   "family": "core",
+   "size": "M",
+   "home": "town_well",
+   "clock": {
+    "dayLength": 3,
+    "startHour": 8,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "",
+    "max": 1,
+    "heat": 1
+   },
+   "arsenal": false,
+   "startVehicle": "sunny",
+   "deathCost": 1,
+   "map": "explore"
+  },
+  "progression": {
+   "currency": "gold_crowns",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "pyrrax",
+   "n": 0,
+   "text": "You defeated Pyrrax in the Dragon's Nest. Brightvale and the whole kingdom are safe, and Sunny gallops home in the sunshine."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Pyrrax's fire knocked you out in Dragon's Roost. Watch its fireballs and raise your Ember Shield to block them, then try again."
+  },
+  "text": {
+   "goal": "Defeat Pyrrax in Dragon's Roost to save the kingdom.",
+   "intro": [
+    "Defeat Pyrrax in Dragon's Roost to save the kingdom.",
+    "Start in Brightvale. Talk to Captain Elra at the Old Watchtower.",
+    "Pyrrax's fire is burning the valleys, and Captain Elra needs a young knight to stop it."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Sunny and the Dragon",
+   "tagline": "Ride your horse between villages, help the people, then slay the dragon on Stormcrag.",
+   "tone": "Bright and heroic: sunny roads, brave music, friendly villagers, one big dragon.",
+   "minutes": 20,
+   "difficulty": "standard",
+   "fantasy": "You are a young knight on horseback whom every village trusts to save the kingdom.",
+   "loop": "Ride between villages, fight bandits and beasts with sword and bow, and finish jobs that each unlock new gear or roads.",
+   "twist": "Every gift the villagers give you is a piece of your dragon-slaying kit, and the dragon dies by its own fire.",
+   "twistMechanics": "Missions grant shield_block (Ember Shield) and light (Miner's Lantern); timed blocks reflect Pyrrax's fan and aimed_burst fireballs back at it.",
+   "player": {
+    "name": "Aric",
+    "concept": "A cheerful young knight of Brightvale who wants to prove herself to the whole kingdom.",
+    "lookTags": "young human knight, short red hair, blue tabard over silver mail, short sword, brown leather boots",
+    "startAbilities": [
+     "sprint"
+    ],
+    "laterAbilities": [
+     "shield_block",
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Iron Sword",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Hunter's Bow",
+     "kind": "ranged_shot",
+     "role": "secondary, found later from Farmer Tobin"
+    }
+   ],
+   "items": [
+    {
+     "name": "Gold Crowns",
+     "kind": "currency",
+     "purpose": "Buy potions and heart upgrades from Smith Hilde."
+    },
+    {
+     "name": "Watch Horn",
+     "kind": "quest",
+     "purpose": "Fetched from the Old Watchtower for Captain Elra."
+    },
+    {
+     "name": "Elra's Letter",
+     "kind": "quest",
+     "purpose": "Deliver to Farmer Tobin in Goldfield Farms."
+    },
+    {
+     "name": "Ember Shield",
+     "kind": "ability",
+     "purpose": "Grants shield_block; block and reflect fireballs."
+    },
+    {
+     "name": "Miner's Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see in the dark Dragon's Roost."
+    },
+    {
+     "name": "Roost Key",
+     "kind": "key",
+     "purpose": "Opens the Roost Gate at the Old Mine."
+    },
+    {
+     "name": "Heart Apple",
+     "kind": "heal",
+     "purpose": "Restores one heart."
+    },
+    {
+     "name": "Hero's Heart",
+     "kind": "upgrade",
+     "purpose": "Adds one max heart; sold by Smith Hilde."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Captain Elra",
+     "role": "main quest giver",
+     "concept": "Brave old guard captain who sends you on most jobs; she secretly fears she is too old to fight.",
+     "region": "Brightvale"
+    },
+    {
+     "name": "Smith Hilde",
+     "role": "shopkeeper",
+     "concept": "Loud, kind blacksmith who sells potions and Hero's Hearts; she once forged armour for dragon hunters.",
+     "region": "Brightvale"
+    },
+    {
+     "name": "Farmer Tobin",
+     "role": "second quest giver",
+     "concept": "Worried farmer whose roads are full of bandits; he hides his old Hunter's Bow under the hay.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Ranger Wyn",
+     "role": "escort and mentor",
+     "concept": "Old ranger who knows Stormcrag; she warns that the dragon's fireballs can be blocked and sent back.",
+     "region": "Thornwood"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Brightvale",
+     "biome": "village",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home town: learn to ride Sunny, take a mission and shop.",
+     "gateIn": "",
+     "landmarks": [
+      "Town Well",
+      "Hilde's Forge",
+      "Old Watchtower"
+     ]
+    },
+    {
+     "name": "Goldfield Farms",
+     "biome": "farm",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Ride the roads, fight bandits, and deliver the letter to Tobin.",
+     "gateIn": "",
+     "landmarks": [
+      "Tobin's Barn",
+      "Windmill Hill",
+      "Race Post"
+     ]
+    },
+    {
+     "name": "Thornwood",
+     "biome": "forest",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Wild beasts and the bandit camp; earn the bow and escort Wyn.",
+     "gateIn": "",
+     "landmarks": [
+      "Bandit Camp",
+      "Ranger's Hut",
+      "Stone Bridge"
+     ]
+    },
+    {
+     "name": "Stormcrag",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Windy cliffs with bats; find the Lantern and the Roost Key.",
+     "gateIn": "Flag bridge_open, set by escorting Ranger Wyn to the Stone Bridge.",
+     "landmarks": [
+      "Shepherd's Hut",
+      "Eagle Tower",
+      "Old Mine"
+     ]
+    },
+    {
+     "name": "Dragon's Roost",
+     "biome": "volcano",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Dark lava halls; use lantern and shield, then fight Pyrrax.",
+     "gateIn": "Roost Key at the Old Mine.",
+     "landmarks": [
+      "Roost Gate",
+      "Ember Hall",
+      "Dragon's Nest"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Road Bandit",
+     "archetype": "chaser",
+     "concept": "Masked bandit in a green hood who runs at you on the roads.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "concept": "Keeps away and shoots arrows; use your bow or dash in close.",
+     "region": "Goldfield Farms"
+    },
+    {
+     "name": "Thorn Boar",
+     "archetype": "charger",
+     "concept": "Huge tusked boar that charges in a line; dodge so it hits a tree.",
+     "region": "Thornwood"
+    },
+    {
+     "name": "Bramble Lurker",
+     "archetype": "ambusher",
+     "concept": "Hides in bushes, lunges at you, then hides again.",
+     "region": "Thornwood"
+    },
+    {
+     "name": "Crag Bat",
+     "archetype": "flyer",
+     "concept": "Swoops down from the cliffs in waves; shoot it with your bow.",
+     "region": "Stormcrag"
+    },
+    {
+     "name": "Ember Drake",
+     "archetype": "lobber",
+     "concept": "Small red dragon that lobs fireballs onto marked spots.",
+     "region": "Dragon's Roost"
+    },
+    {
+     "name": "Roost Brute",
+     "archetype": "brute",
+     "concept": "Armoured lava troll with a slow ground slam; hit it after the slam.",
+     "region": "Dragon's Roost"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Pyrrax",
+     "title": "Dragon of Stormcrag",
+     "concept": "The red dragon burning the kingdom; you must dodge, shoot, and block its fireballs back.",
+     "phases": [
+      "Phase 1: charge, fan, sweep_melee while it stalks you.",
+      "Phase 2: leap, rain, summon Ember Drakes.",
+      "Phase 3: enrage, spiral, aimed_burst; reflect fireballs with the Ember Shield."
+     ],
+     "region": "Dragon's Roost"
+    }
+   ],
+   "progression": "Mission 1 gives horse Sunny; 3 gives the Hunter's Bow; 4 gives the Ember Shield and opens Stormcrag; 5 gives Lantern and Roost Key.",
+   "beats": [
+    "Captain Elra sends you to fetch the Watch Horn from the Old Watchtower.",
+    "Ride Sunny to Goldfield Farms and deliver Elra's Letter to Farmer Tobin.",
+    "Clear the Bandit Camp in Thornwood; Tobin gives you the Hunter's Bow.",
+    "Escort Ranger Wyn to the Stone Bridge; she gives you the Ember Shield.",
+    "In Stormcrag, find the Miner's Lantern and the Roost Key at the Old Mine.",
+    "Enter Dragon's Roost and defeat Pyrrax in the Dragon's Nest."
+   ],
+   "choice": "At the Bandit Camp, spare the bandit chief for Heart Apples at the Roost, or take his Gold Crowns now.",
+   "checklist": [
+    {
+     "text": "The world has at least four open districts: Brightvale, Goldfield Farms, Thornwood and Stormcrag.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Aric fights with the Iron Sword up close.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Aric earns the Hunter's Bow to shoot bandits and bats.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "The Ember Shield grants a block that reflects the dragon's fireballs.",
+     "check": "has_ability",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "text": "Pyrrax the dragon waits in Dragon's Roost with three phases.",
+     "check": "boss_min_phases",
+     "ref": "Pyrrax",
+     "n": 3
+    },
+    {
+     "text": "Villagers give at least six jobs that open gear and roads.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "Smith Hilde sells potions and Hero's Hearts in Brightvale.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every gift from the villages is part of your dragon-slaying kit",
+    "Block Pyrrax's fireballs at the right moment to send them back",
+    "Ride Sunny across farms, forests and windy cliffs"
+   ],
+   "titleCard": "A red-haired young knight on a chestnut horse rears on a sunny ridge, sword raised, as a huge red dragon spreads its wings over a storm-wrapped mountain peak, golden light breaking through clouds onto green valleys and a village below."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Aric",
+    "lookTags": "young human knight, short red hair, blue tabard over silver mail, short sword, brown leather boots",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "sprint"
+    ],
+    "primary": "iron_sword",
+    "secondary": "hunters_bow",
+    "special": "",
+    "startItems": [
+     {
+      "item": "gold_crowns",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "iron_sword",
+     "name": "Iron Sword",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short steel sword, silver blade, brown leather grip, bright white swing arc"
+    },
+    {
+     "id": "hunters_bow",
+     "name": "Hunter's Bow",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 3,
+     "range": 4,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "arrows",
+     "mag": 3,
+     "lookTags": "curved wooden bow, green string, slim feathered arrows with pale tips"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "road_bandit",
+     "name": "Road Bandit",
+     "archetype": "chaser",
+     "lookTags": "masked human bandit, green hood, brown leather vest, short dagger",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "heart_apple",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "bandit_archer",
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "lookTags": "human archer, green hood, dark brown cloak, small wooden bow",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "heart_apple",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "thorn_boar",
+     "name": "Thorn Boar",
+     "archetype": "charger",
+     "lookTags": "huge dark brown boar, long white tusks, bristly thorn spikes on back",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.4
+      },
+      {
+       "item": "heart_apple",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "bramble_lurker",
+     "name": "Bramble Lurker",
+     "archetype": "ambusher",
+     "lookTags": "crouching creature made of green thorny vines, glowing yellow eyes, leafy back",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.4
+      },
+      {
+       "item": "heart_apple",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "crag_bat",
+     "name": "Crag Bat",
+     "archetype": "flyer",
+     "lookTags": "large grey bat, leathery wide wings, small red eyes, pointed ears",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.4
+      },
+      {
+       "item": "heart_apple",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "ember_drake",
+     "name": "Ember Drake",
+     "archetype": "lobber",
+     "lookTags": "small red dragon, orange belly, tiny wings, glowing mouth, black claws",
+     "toughness": 3,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.5
+      },
+      {
+       "item": "heart_apple",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "roost_brute",
+     "name": "Roost Brute",
+     "archetype": "brute",
+     "lookTags": "hulking lava troll, black basalt armour plates, glowing orange cracks, stone club",
+     "toughness": 3,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 0.6
+      },
+      {
+       "item": "heart_apple",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "pyrrax",
+     "name": "Pyrrax",
+     "title": "Dragon of Stormcrag",
+     "lookTags": "huge red dragon, spiked horns, dark leathery wings, glowing orange belly, fire breath",
+     "toughness": 1,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "captain_elra",
+     "name": "Captain Elra",
+     "role": "main quest giver",
+     "lookTags": "old woman guard captain, grey braid, dented steel helm, red cloak, spear in hand",
+     "personality": "Brave and stern but kind. She secretly fears she is too old to fight the dragon.",
+     "voice": "Short, firm orders. Calls the player 'young knight'. Ends with a warm word.",
+     "wants": "Wants Aric to save the kingdom and Brightvale safe.",
+     "region": "brightvale",
+     "at": "old_watchtower",
+     "shop": []
+    },
+    {
+     "id": "smith_hilde",
+     "name": "Smith Hilde",
+     "role": "shopkeeper",
+     "lookTags": "broad woman blacksmith, leather apron, soot-streaked face, rolled sleeves, big hammer",
+     "personality": "Loud, cheerful and generous. She once forged armour for dragon hunters.",
+     "voice": "Booming and friendly. Says 'Hey, champ!' and tells prices plainly.",
+     "wants": "Wants to see Aric well armed and alive.",
+     "region": "brightvale",
+     "at": "hildes_forge",
+     "shop": [
+      {
+       "item": "heart_apple",
+       "price": 1
+      },
+      {
+       "item": "heros_heart",
+       "price": 3
+      },
+      {
+       "item": "arrow_bundle",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "farmer_tobin",
+     "name": "Farmer Tobin",
+     "role": "second quest giver",
+     "lookTags": "thin farmer, straw hat, patched green overalls, pitchfork, worried eyes",
+     "personality": "Nervous but honest. He hid his old bow under the hay years ago.",
+     "voice": "Quick and polite. Calls the player 'Sir Knight'. Apologises often.",
+     "wants": "Wants the roads free of bandits so his crops reach market.",
+     "region": "goldfield_farms",
+     "at": "tobins_barn",
+     "shop": []
+    },
+    {
+     "id": "ranger_wyn",
+     "name": "Ranger Wyn",
+     "role": "escort and mentor",
+     "lookTags": "elderly ranger, hooded forest-green cloak, long white braid, longbow, weathered face",
+     "personality": "Calm, wise and dry. She knows Stormcrag well.",
+     "voice": "Slow and plain. Calls the player 'kid'. Gives one clear tip at a time.",
+     "wants": "Wants to reach Stone Bridge and see the dragon stopped.",
+     "region": "thornwood",
+     "at": "rangers_hut",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "gold_crowns",
+     "name": "Gold Crowns",
+     "kind": "currency",
+     "lookTags": "small round gold coin with a crown stamp",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "watch_horn",
+     "name": "Watch Horn",
+     "kind": "quest",
+     "lookTags": "curved brass horn with a leather strap",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "elras_letter",
+     "name": "Elra's Letter",
+     "kind": "quest",
+     "lookTags": "folded cream letter sealed with red wax",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ember_shield",
+     "name": "Ember Shield",
+     "kind": "ability",
+     "lookTags": "round steel shield with an orange flame emblem",
+     "ref": "shield_block",
+     "n": 0
+    },
+    {
+     "id": "miners_lantern",
+     "name": "Miner's Lantern",
+     "kind": "ability",
+     "lookTags": "small iron lantern with a warm yellow glow",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "roost_key",
+     "name": "Roost Key",
+     "kind": "key",
+     "lookTags": "heavy black iron key with a dragon-head handle",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "heart_apple",
+     "name": "Heart Apple",
+     "kind": "consumable",
+     "lookTags": "shiny red apple shaped like a heart",
+     "ref": "",
+     "n": 34
+    },
+    {
+     "id": "heros_heart",
+     "name": "Hero's Heart",
+     "kind": "upgrade",
+     "lookTags": "glowing red heart gem in a gold setting",
+     "ref": "hero_heart_up",
+     "n": 0
+    },
+    {
+     "id": "hunters_bow_pickup",
+     "name": "Hunter's Bow",
+     "kind": "weapon",
+     "lookTags": "curved wooden hunting bow with a green string",
+     "ref": "hunters_bow",
+     "n": 0
+    },
+    {
+     "id": "arrow_bundle",
+     "name": "Arrow Bundle",
+     "kind": "consumable",
+     "lookTags": "bundle of feathered wooden arrows tied with twine",
+     "ref": "",
+     "n": 20
+    },
+    {
+     "id": "arrows",
+     "name": "Arrows",
+     "kind": "ammo",
+     "lookTags": "arrows box",
+     "ref": "hunters_bow",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "hero_heart_up",
+     "name": "Hero's Heart",
+     "desc": "Adds one heart of maximum health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "keen_edge",
+     "name": "Keen Edge",
+     "desc": "Your attacks deal more damage.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Brightvale Inn",
+     "lookTags": "small timber inn with red tile roof, hanging lantern, blue door",
+     "region": "brightvale",
+     "at": "town_well",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "watch_horn_chest",
+     "type": "chest",
+     "name": "Horn Chest",
+     "lookTags": "old wooden chest with iron bands, brass lock, stone floor",
+     "region": "brightvale",
+     "at": "old_watchtower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "watch_horn",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "brightvale_sign",
+     "type": "sign",
+     "name": "Road Sign",
+     "lookTags": "wooden signpost with two arrows, carved letters, mossy base",
+     "region": "brightvale",
+     "at": "town_well",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Goldfield Farms. Talk to Captain Elra for your first job.",
+     "hidden": false
+    },
+    {
+     "id": "tobin_hay_chest",
+     "type": "chest",
+     "name": "Hay Chest",
+     "lookTags": "small chest half buried in golden hay, leather straps",
+     "region": "goldfield_farms",
+     "at": "tobins_barn",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "hunters_bow_pickup",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "camp_chest",
+     "type": "chest",
+     "name": "Chief's Chest",
+     "lookTags": "dark wooden chest with gold coins spilling out, bandit rag tied on",
+     "region": "thornwood",
+     "at": "bandit_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "gold_crowns",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "thornwood_sign",
+     "type": "sign",
+     "name": "Forest Sign",
+     "lookTags": "weathered wooden sign with a boar carving, tall ferns around",
+     "region": "thornwood",
+     "at": "stone_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Bandit Camp ahead. Stone Bridge leads to Stormcrag.",
+     "hidden": false
+    },
+    {
+     "id": "mine_lantern_chest",
+     "type": "chest",
+     "name": "Miner's Chest",
+     "lookTags": "rusty iron chest with a brass lantern painted on the lid",
+     "region": "stormcrag",
+     "at": "shepherds_hut",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "miners_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "mine_key_chest",
+     "type": "chest",
+     "name": "Roost Key Chest",
+     "lookTags": "black stone chest with red dragon scale pattern, iron lock",
+     "region": "stormcrag",
+     "at": "old_mine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "roost_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_gate_door",
+     "type": "door",
+     "name": "Roost Gate",
+     "lookTags": "huge basalt double door with carved dragon head, glowing red cracks",
+     "region": "stormcrag",
+     "at": "old_mine",
+     "gate": {
+      "kind": "key",
+      "ref": "roost_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_portal",
+     "type": "portal",
+     "name": "Roost Entrance",
+     "lookTags": "dark archway in black rock with orange glow and drifting embers",
+     "region": "stormcrag",
+     "at": "old_mine",
+     "gate": {
+      "kind": "key",
+      "ref": "roost_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "dragons_roost",
+     "hidden": false
+    },
+    {
+     "id": "roost_torch",
+     "type": "torch",
+     "name": "Ember Brazier",
+     "lookTags": "iron brazier on black stone with orange flames",
+     "region": "dragons_roost",
+     "at": "ember_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_checkpoint",
+     "type": "checkpoint",
+     "name": "Roost Rest",
+     "lookTags": "small stone altar with blue flame and a banner of Brightvale",
+     "region": "dragons_roost",
+     "at": "ember_hall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_apple_chest",
+     "type": "chest",
+     "name": "Apple Chest",
+     "lookTags": "small wooden chest with red apple carving, soot stains",
+     "region": "dragons_roost",
+     "at": "roost_gate",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "heart_apple",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "brightvale",
+     "name": "Brightvale",
+     "biome": "village",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "captain_elra"
+      },
+      {
+       "beat": "landmark",
+       "ref": "town_well"
+      },
+      {
+       "beat": "shop",
+       "ref": "smith_hilde"
+      },
+      {
+       "beat": "landmark",
+       "ref": "hildes_forge"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_watchtower"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "town_well",
+       "name": "Town Well",
+       "tags": "round stone well with a wooden roof, bucket on a rope, flower pots",
+       "poi": "safehouse"
+      },
+      {
+       "id": "hildes_forge",
+       "name": "Hilde's Forge",
+       "tags": "open stone smithy, glowing orange furnace, anvil, hanging swords",
+       "poi": "shop",
+       "interior": true
+      },
+      {
+       "id": "old_watchtower",
+       "name": "Old Watchtower",
+       "tags": "tall round grey stone tower, wooden top, faded blue banner",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "goldfield_farms",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Brightvale: Captain Elra needs the Watch Horn from the Old Watchtower."
+    },
+    {
+     "id": "goldfield_farms",
+     "name": "Goldfield Farms",
+     "biome": "farm",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "farmer_tobin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "tobins_barn"
+      },
+      {
+       "beat": "landmark",
+       "ref": "windmill_hill"
+      },
+      {
+       "beat": "landmark",
+       "ref": "race_post"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "tobins_barn",
+       "name": "Tobin's Barn",
+       "tags": "big red barn with white trim, hay bales, wooden fence",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "windmill_hill",
+       "name": "Windmill Hill",
+       "tags": "grassy hill with a white windmill, turning wooden sails",
+       "poi": "landmark"
+      },
+      {
+       "id": "race_post",
+       "name": "Race Post",
+       "tags": "wooden start gate with red flags beside a dirt road",
+       "poi": "race_start"
+      }
+     ],
+     "connections": [
+      {
+       "to": "brightvale",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "thornwood",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Goldfield Farms: Road Bandits and Archers roam the roads. Find Farmer Tobin."
+    },
+    {
+     "id": "thornwood",
+     "name": "Thornwood",
+     "biome": "forest",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bandit_camp"
+      },
+      {
+       "beat": "npc",
+       "ref": "ranger_wyn"
+      },
+      {
+       "beat": "landmark",
+       "ref": "rangers_hut"
+      },
+      {
+       "beat": "landmark",
+       "ref": "stone_bridge"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "bandit_camp",
+       "name": "Bandit Camp",
+       "tags": "ring of green tents, campfire, wooden spike fence, stolen crates",
+       "poi": "camp"
+      },
+      {
+       "id": "rangers_hut",
+       "name": "Ranger's Hut",
+       "tags": "small log cabin with moss roof, hanging bows, smoking chimney",
+       "poi": "hangout",
+       "interior": false
+      },
+      {
+       "id": "stone_bridge",
+       "name": "Stone Bridge",
+       "tags": "old arched grey stone bridge over a deep gorge, mossy rails",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "goldfield_farms",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "stormcrag",
+       "gate": {
+        "kind": "flag",
+        "ref": "bridge_open",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Thornwood: Thorn Boars and Bramble Lurkers guard the Bandit Camp."
+    },
+    {
+     "id": "stormcrag",
+     "name": "Stormcrag",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "shepherds_hut"
+      },
+      {
+       "beat": "landmark",
+       "ref": "eagle_tower"
+      },
+      {
+       "beat": "treasure",
+       "ref": "miners_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_mine"
+      },
+      {
+       "beat": "treasure",
+       "ref": "roost_key"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "shepherds_hut",
+       "name": "Shepherd's Hut",
+       "tags": "tiny stone hut with turf roof, sheep pen, wind-bent pine",
+       "poi": "clinic",
+       "interior": true
+      },
+      {
+       "id": "eagle_tower",
+       "name": "Eagle Tower",
+       "tags": "tall cliff-top stone lookout, eagle nest, tattered banner",
+       "poi": "tower"
+      },
+      {
+       "id": "old_mine",
+       "name": "Old Mine",
+       "tags": "dark timber mine entrance in a cliff, rusty carts, iron-bound gate",
+       "poi": "cave"
+      }
+     ],
+     "connections": [
+      {
+       "to": "thornwood",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "dragons_roost",
+       "gate": {
+        "kind": "key",
+        "ref": "roost_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Stormcrag: Crag Bats swoop here. Find the Miner's Lantern and Roost Key."
+    },
+    {
+     "id": "dragons_roost",
+     "name": "Dragon's Roost",
+     "biome": "volcano",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "dark",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "roost_gate"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "ember_hall"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "dragons_nest"
+      },
+      {
+       "beat": "boss",
+       "ref": "pyrrax"
+      }
+     ],
+     "boss": "pyrrax",
+     "landmarks": [
+      {
+       "id": "roost_gate",
+       "name": "Roost Gate",
+       "tags": "huge black iron gate set in basalt, glowing red cracks"
+      },
+      {
+       "id": "ember_hall",
+       "name": "Ember Hall",
+       "tags": "long basalt hall, lava channels, glowing braziers, broken pillars"
+      },
+      {
+       "id": "dragons_nest",
+       "name": "Dragon's Nest",
+       "tags": "round lava cavern, heaped gold and bones, huge red claw marks"
+      }
+     ],
+     "connections": [
+      {
+       "to": "stormcrag",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dragon's Roost: Pyrrax the dragon waits in the Dragon's Nest."
+    }
+   ],
+   "start": "brightvale",
+   "quests": [],
+   "rules": [
+    {
+     "id": "bridge_opens",
+     "on": "quest_done",
+     "ref": "m4_escort_wyn",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "bridge_open",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "give_item",
+       "ref": "ember_shield",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got the Ember Shield. Hold special to block fireballs."
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The road to Stormcrag is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "roost_dark",
+     "on": "enter_region",
+     "ref": "dragons_roost",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "It is dark. Use the Miner's Lantern to see."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "pyrrax_phase3",
+     "on": "boss_phase",
+     "ref": "pyrrax",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Pyrrax is enraged. Block its fireballs to send them back."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "spared_chief_reward",
+     "on": "enter_region",
+     "ref": "dragons_roost",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_spare_chief",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "heart_apple",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The bandit chief's thanks: you got 2 Heart Apples."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "gold_crowns",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "pyrrax",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "captain_elra_talk",
+     "npc": "captain_elra",
+     "starts": [
+      {
+       "node": "after_all",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "f_pyrrax",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "finale_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "f_pyrrax",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "offer_finale",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m6_roost_halls",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "m6_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m6_roost_halls",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "offer_m6",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m5_lantern_key",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "m5_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m5_lantern_key",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "offer_m5",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_escort_wyn",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "m2_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m2_elras_letter",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "offer_m2",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_watch_horn",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "m1_active",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_watch_horn",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "offer_m1",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "offer_m1",
+       "who": "captain_elra",
+       "text": "Young knight, Reach the Old Watchtower in Brightvale and bring me the Watch Horn. You will get Sunny, a horse to ride. Stay brave.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m1_active",
+       "who": "captain_elra",
+       "text": "Reach the Old Watchtower in Brightvale and bring me the Watch Horn from the chest there. Sunny waits for you.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "offer_m2",
+       "who": "captain_elra",
+       "text": "Good work. Reach the Windmill Hill in the Goldfield Farms and deliver my letter to Farmer Tobin. You will earn Gold Crowns. Ride safe.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m2_active",
+       "who": "captain_elra",
+       "text": "Ride to Windmill Hill in Goldfield Farms, beat the Road Bandits, then give my letter to Farmer Tobin.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "offer_m5",
+       "who": "captain_elra",
+       "text": "Reach Shepherd's Hut in Stormcrag. Beat the Crag Bats, then find the Miner's Lantern and the Roost Key at the Old Mine. You keep both. Be careful.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m5_active",
+       "who": "captain_elra",
+       "text": "Go to Shepherd's Hut in Stormcrag, then the Old Mine. Take the Miner's Lantern and the Roost Key from the chests.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "offer_m6",
+       "who": "captain_elra",
+       "text": "Reach the Ember Hall in Dragon's Roost and defeat the Ember Drake. Use your Lantern to see. You will get a safe path to the dragon. Stay sharp.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m6_active",
+       "who": "captain_elra",
+       "text": "Reach the Ember Hall in Dragon's Roost and defeat the Ember Drake. The Roost Gate is at the Old Mine.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "offer_finale",
+       "who": "captain_elra",
+       "text": "Reach Dragon's Nest in Dragon's Roost and defeat Pyrrax. Block its fireballs with the Ember Shield to send them back. You save the kingdom. I believe in you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "finale_active",
+       "who": "captain_elra",
+       "text": "Reach Dragon's Nest in Dragon's Roost and defeat Pyrrax. Time your block to reflect its fireballs.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after_all",
+       "who": "captain_elra",
+       "text": "Pyrrax is gone. The kingdom is safe, young knight. I am proud of you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "smith_hilde_talk",
+     "npc": "smith_hilde",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "s_hilde_apples",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m2_elras_letter",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "shop",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "offer",
+       "who": "smith_hilde",
+       "text": "Hey, champ! Drive to Hilde's Forge in Brightvale for my Cart Run. You get Gold Crowns. I also sell goods, ask me.",
+       "emote": "happy",
+       "next": "shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "smith_hilde",
+       "text": "Drive to Hilde's Forge in Brightvale to finish the Cart Run. Hey, champ, you can do it!",
+       "emote": "happy",
+       "next": "shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "shop",
+       "who": "smith_hilde",
+       "text": "I sell Heart Apples, which heal you in a pinch. Hero's Hearts add one max heart. Arrow Bundles refill your bow. Pay in Gold Crowns.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "farmer_tobin_talk",
+     "npc": "farmer_tobin",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_bandit_camp",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_bandit_camp",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m2_elras_letter",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "farmer_tobin",
+       "text": "Sir Knight, thank you for the letter. Bandits fill the roads, I am sorry to say. Come back when you are ready to help.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "offer",
+       "who": "farmer_tobin",
+       "text": "Sir Knight, Reach the Bandit Camp in Thornwood and clear out the bandits. I will give you my Hunter's Bow. Sorry to ask so much.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "farmer_tobin",
+       "text": "Reach the Bandit Camp in Thornwood and beat the bandits. Then come back for the Hunter's Bow. Sorry to rush you.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "farmer_tobin",
+       "text": "The roads are safe now, Sir Knight. The Hunter's Bow is yours. Ranger Wyn in Thornwood needs help next.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ranger_wyn_talk",
+     "npc": "ranger_wyn",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m4_escort_wyn",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "next_step",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_escort_wyn",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "offer",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_bandit_camp",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "ranger_wyn",
+       "text": "Kid, clear the Bandit Camp first. Then come back and I will need an escort.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "offer",
+       "who": "ranger_wyn",
+       "text": "Kid, Talk to Ranger Wyn at Ranger's Hut starts our trip. I will give you the Ember Shield at the end. Ready?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Yes, let's go (start the escort)",
+         "next": "next_step",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_escort_wyn",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Not yet (come back later)",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "next_step",
+       "who": "ranger_wyn",
+       "text": "Take Ranger Wyn to the Stone Bridge in Thornwood. Stay close. Tip: Pyrrax's fireballs can be blocked and sent back.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "ranger_wyn",
+       "text": "Good work, kid. Use the Ember Shield to block fireballs at the last moment. Then Captain Elra has more for you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "pyrrax",
+     "intro": "I am Pyrrax, Dragon of Stormcrag! My fireballs fly straight at you. Raise your Ember Shield just as they hit to send them back!",
+     "defeat": "My own fire burns me! Pyrrax falls. Stormcrag is safe, and the kingdom is free. Go home, Aric.",
+     "drops": [
+      {
+       "item": "gold_crowns",
+       "chance": 1
+      },
+      {
+       "item": "heart_apple",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "I charge in a straight line. Step to the side before I run!",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Burn! Ember Drakes, to me! Shadows on the floor show where I land. Move away!",
+       "attacks": [
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "ember_drake"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "I will burn it all! Block my fireballs with your shield and they hit me instead!",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "spiral",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "brightvale",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "goldfield_farms",
+     "enemies": [
+      {
+       "enemy": "road_bandit",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "thornwood",
+     "enemies": [
+      {
+       "enemy": "thorn_boar",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "bramble_lurker",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "road_bandit",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 1.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "stormcrag",
+     "enemies": [
+      {
+       "enemy": "crag_bat",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "thorn_boar",
+       "weight": 1.5,
+       "when": "day"
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "bramble_lurker",
+       "weight": 1.5,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dragons_roost",
+     "enemies": [
+      {
+       "enemy": "ember_drake",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "roost_brute",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "crag_bat",
+       "weight": 2,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Pyrrax in Dragon's Roost to save the kingdom.",
+   "tagline": "Ride Sunny between villages, help the people, then defeat Pyrrax in Dragon's Roost.",
+   "synopsis": "You are Aric, a young knight of Brightvale, riding your horse Sunny across farms, forests and windy cliffs. Finish jobs for the villagers to win gear, then block Pyrrax's fireballs with the Ember Shield and send them back at the dragon.",
+   "intro": [
+    "Defeat Pyrrax in Dragon's Roost to save the kingdom.",
+    "Start in Brightvale. Talk to Captain Elra at the Old Watchtower.",
+    "Pyrrax's fire is burning the valleys, and Captain Elra needs a young knight to stop it."
+   ],
+   "items": [
+    {
+     "id": "gold_crowns",
+     "desc": "Spend at Smith Hilde's forge in Brightvale to buy potions and Hero's Hearts. Found in the Thornwood Bandit Camp chest."
+    },
+    {
+     "id": "watch_horn",
+     "desc": "Bring to Captain Elra at the Old Watchtower in Brightvale to finish her first job."
+    },
+    {
+     "id": "elras_letter",
+     "desc": "Deliver to Farmer Tobin at Tobin's Barn in Goldfield Farms."
+    },
+    {
+     "id": "ember_shield",
+     "desc": "Lets you block with shield_block. A timed block reflects Pyrrax's fireballs back at the dragon."
+    },
+    {
+     "id": "miners_lantern",
+     "desc": "Lets you light up dark rooms. Use it to see inside Dragon's Roost."
+    },
+    {
+     "id": "roost_key",
+     "desc": "Opens the Roost Gate at the Old Mine in Stormcrag."
+    },
+    {
+     "id": "heart_apple",
+     "desc": "Restores one heart when you eat it."
+    },
+    {
+     "id": "heros_heart",
+     "desc": "Adds one max heart. Smith Hilde sells it in Brightvale."
+    },
+    {
+     "id": "hunters_bow_pickup",
+     "desc": "Lets you shoot bandits and bats from range. Tobin hid it under the hay in Goldfield Farms."
+    },
+    {
+     "id": "arrow_bundle",
+     "desc": "Gives you Arrows for the Hunter's Bow. Smith Hilde sells it in Brightvale."
+    },
+    {
+     "id": "arrows",
+     "desc": "Ammo for the Hunter's Bow. Shoot enemies you cannot reach with your sword."
+    }
+   ],
+   "winText": "You defeated Pyrrax in the Dragon's Nest. Brightvale and the whole kingdom are safe, and Sunny gallops home in the sunshine.",
+   "loseText": "Pyrrax's fire knocked you out in Dragon's Roost. Watch its fireballs and raise your Ember Shield to block them, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "triumphant",
+     "explore": "adventurous",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "brightvale",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "goldfield_farms",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "thornwood",
+     "palette": "verdant_dawn"
+    },
+    {
+     "region": "stormcrag",
+     "palette": "storm_teal"
+    },
+    {
+     "region": "dragons_roost",
+     "palette": "lava_core"
+    }
+   ]
+  },
+  "open": {
+   "family": "core",
+   "briefOpen": {
+    "family": "core",
+    "size": "M",
+    "home": "town_well",
+    "goal": "",
+    "dayLength": 3,
+    "startHour": 8,
+    "nights": 1,
+    "law": "",
+    "maxStars": 1,
+    "heat": 1,
+    "arsenal": false,
+    "startVehicle": "sunny",
+    "deathCost": 1,
+    "map": "explore",
+    "vehicles": [
+     {
+      "name": "Sunny",
+      "kind": "mount"
+     },
+     {
+      "name": "Swift Courser",
+      "kind": "mount"
+     },
+     {
+      "name": "Hay Cart",
+      "kind": "cart"
+     },
+     {
+      "name": "Farm Pony",
+      "kind": "mount"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Brightvale Guard",
+      "kind": "guild"
+     },
+     {
+      "name": "Thornwood Bandits",
+      "kind": "raiders"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "brightvale",
+      "style": "village",
+      "density": 2,
+      "traffic": 1,
+      "peds": 3,
+      "water": "river",
+      "safe": true,
+      "turf": ""
+     },
+     {
+      "region": "goldfield_farms",
+      "style": "farmland",
+      "density": 1,
+      "traffic": 1,
+      "peds": 2,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "thornwood",
+      "style": "wilds",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "river",
+      "safe": false,
+      "turf": "thornwood_bandits"
+     },
+     {
+      "region": "stormcrag",
+      "style": "highlands",
+      "density": 1,
+      "traffic": 0,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     }
+    ],
+    "places": [
+     {
+      "landmark": "town_well",
+      "poi": "safehouse",
+      "interior": false
+     },
+     {
+      "landmark": "hildes_forge",
+      "poi": "shop",
+      "interior": true
+     },
+     {
+      "landmark": "old_watchtower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "tobins_barn",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "windmill_hill",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "race_post",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "bandit_camp",
+      "poi": "camp",
+      "interior": false
+     },
+     {
+      "landmark": "rangers_hut",
+      "poi": "hangout",
+      "interior": false
+     },
+     {
+      "landmark": "stone_bridge",
+      "poi": "landmark",
+      "interior": false
+     },
+     {
+      "landmark": "shepherds_hut",
+      "poi": "clinic",
+      "interior": true
+     },
+     {
+      "landmark": "eagle_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "old_mine",
+      "poi": "cave",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "sunny",
+      "name": "Sunny",
+      "kind": "mount",
+      "lookTags": "chestnut horse, white blaze on the nose, blue saddle blanket",
+      "speed": 3,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "swift_courser",
+      "name": "Swift Courser",
+      "kind": "mount",
+      "lookTags": "tall grey horse, silver mane, red bridle",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 1,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "goldfield_farms",
+       "thornwood"
+      ]
+     },
+     {
+      "id": "hay_cart",
+      "name": "Hay Cart",
+      "kind": "cart",
+      "lookTags": "wooden two-wheel cart, golden hay pile, green painted rim",
+      "speed": 1,
+      "handling": 2,
+      "toughness": 3,
+      "traffic": 2,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "brightvale",
+       "goldfield_farms"
+      ]
+     },
+     {
+      "id": "farm_pony",
+      "name": "Farm Pony",
+      "kind": "mount",
+      "lookTags": "short brown pony, shaggy black mane, rope reins",
+      "speed": 2,
+      "handling": 4,
+      "toughness": 2,
+      "traffic": 3,
+      "price": 1,
+      "siren": false,
+      "regions": [
+       "brightvale",
+       "goldfield_farms",
+       "thornwood"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "brightvale_guard",
+      "name": "Brightvale Guard",
+      "kind": "guild",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "farm_pony"
+      ],
+      "turf": [],
+      "rivals": [
+       "thornwood_bandits"
+      ],
+      "allies": [
+       "captain_elra",
+       "smith_hilde",
+       "farmer_tobin",
+       "ranger_wyn"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "thornwood_bandits",
+      "name": "Thornwood Bandits",
+      "kind": "raiders",
+      "attitude": "hostile",
+      "members": [
+       "road_bandit",
+       "bandit_archer",
+       "thorn_boar"
+      ],
+      "vehicles": [
+       "farm_pony"
+      ],
+      "turf": [
+       "thornwood"
+      ],
+      "rivals": [
+       "brightvale_guard"
+      ],
+      "allies": [],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "villager_farmer",
+      "name": "Villager",
+      "lookTags": "straw hat, brown tunic, green apron",
+      "regions": [
+       "brightvale",
+       "goldfield_farms"
+      ]
+     },
+     {
+      "id": "villager_merchant",
+      "name": "Merchant",
+      "lookTags": "yellow cap, red vest, basket of apples",
+      "regions": [
+       "brightvale"
+      ]
+     },
+     {
+      "id": "villager_child",
+      "name": "Village Child",
+      "lookTags": "small, blue smock, wooden toy sword",
+      "regions": [
+       "brightvale",
+       "goldfield_farms"
+      ]
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "hunters_bow",
+      "ammo": "arrows",
+      "mag": 3
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "m1_watch_horn",
+      "title": "Fetch the Watch Horn",
+      "desc": "Captain Elra needs the Watch Horn from the Old Watchtower in Brightvale. Ride Sunny there and back. Elra pays you and gives you Sunny's saddle.",
+      "kind": "story",
+      "giver": "captain_elra",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightvale_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Old Watchtower in Brightvale",
+        "type": "reach",
+        "ref": "old_watchtower",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "watch_horn",
+         "n": 1,
+         "at": "old_watchtower",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Watch Horn at the Old Watchtower",
+        "type": "collect",
+        "ref": "watch_horn",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Watch Horn to Captain Elra",
+        "type": "deliver",
+        "ref": "watch_horn",
+        "to": "captain_elra",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_vehicle",
+        "ref": "sunny",
+        "n": 0
+       },
+       {
+        "do": "give_item",
+        "ref": "elras_letter",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m2_elras_letter",
+      "title": "Deliver Elra's Letter",
+      "desc": "Ride Sunny to Tobin's Barn in Goldfield Farms and give Elra's Letter to Farmer Tobin. Fight off Road Bandits on the way. You earn Gold Crowns.",
+      "kind": "story",
+      "giver": "captain_elra",
+      "at": "",
+      "requires": [
+       "m1_watch_horn"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightvale_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Ride to Windmill Hill in Goldfield Farms",
+        "type": "reach",
+        "ref": "windmill_hill",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 3,
+         "at": "windmill_hill",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 3 Road Bandits near Windmill Hill",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring Elra's Letter to Farmer Tobin at Tobin's Barn",
+        "type": "deliver",
+        "ref": "elras_letter",
+        "to": "farmer_tobin",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "farms_done",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m3_bandit_camp",
+      "title": "Clear the Bandit Camp",
+      "desc": "Ride to the Bandit Camp in Thornwood and defeat the bandits. Farmer Tobin gives you the Hunter's Bow.",
+      "kind": "story",
+      "giver": "farmer_tobin",
+      "at": "",
+      "requires": [
+       "m2_elras_letter"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "thornwood_bandits",
+        "n": -2
+       },
+       {
+        "faction": "brightvale_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Bandit Camp in Thornwood",
+        "type": "reach",
+        "ref": "bandit_camp",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 4 Road Bandits at the Bandit Camp",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 4,
+         "at": "bandit_camp",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Talk to Farmer Tobin at Tobin's Barn",
+        "type": "talk",
+        "ref": "farmer_tobin",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "hunters_bow_pickup",
+        "n": 1
+       },
+       {
+        "do": "add_rep",
+        "ref": "thornwood_bandits",
+        "n": -1
+       }
+      ]
+     },
+     {
+      "id": "m4_escort_wyn",
+      "title": "Escort Ranger Wyn",
+      "desc": "Take Ranger Wyn from the Ranger's Hut to the Stone Bridge in Thornwood. She gives you the Ember Shield and opens the road to Stormcrag.",
+      "kind": "story",
+      "giver": "ranger_wyn",
+      "at": "",
+      "requires": [
+       "m3_bandit_camp"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightvale_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Talk to Ranger Wyn at the Ranger's Hut",
+        "type": "talk",
+        "ref": "ranger_wyn",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Escort Ranger Wyn to the Stone Bridge",
+        "type": "escort",
+        "ref": "ranger_wyn",
+        "to": "stone_bridge",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "ranger_wyn",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "thorn_boar",
+         "n": 2,
+         "at": "stone_bridge",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "ember_shield",
+        "n": 1
+       },
+       {
+        "do": "grant_ability",
+        "ref": "shield_block",
+        "n": 0
+       },
+       {
+        "do": "set_flag",
+        "ref": "bridge_open",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m5_lantern_key",
+      "title": "Find the Lantern and Key",
+      "desc": "Climb Stormcrag. Take the Miner's Lantern from the Shepherd's Hut, then the Roost Key from the Old Mine. You get light and the key to Dragon's Roost.",
+      "kind": "story",
+      "giver": "captain_elra",
+      "at": "",
+      "requires": [
+       "m4_escort_wyn"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach the Shepherd's Hut in Stormcrag",
+        "type": "reach",
+        "ref": "shepherds_hut",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "crag_bat",
+         "n": 4,
+         "at": "shepherds_hut",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "grant_ability",
+          "ref": "light",
+          "n": 0,
+          "at": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "miners_lantern",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       },
+       {
+        "text": "Defeat 4 Crag Bats at the Shepherd's Hut",
+        "type": "defeat",
+        "ref": "crag_bat",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Reach the Old Mine in Stormcrag",
+        "type": "reach",
+        "ref": "old_mine",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "roost_key",
+         "n": 1,
+         "at": "old_mine",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Roost Key at the Old Mine",
+        "type": "collect",
+        "ref": "roost_key",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "roost_ready",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m6_roost_halls",
+      "title": "Cross Ember Hall",
+      "desc": "Use the Roost Key to enter Dragon's Roost and clear Ember Hall of Ember Drakes. Hilde heals you for free when you finish.",
+      "kind": "story",
+      "giver": "captain_elra",
+      "at": "",
+      "requires": [
+       "m5_lantern_key"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightvale_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Ember Hall in Dragon's Roost",
+        "type": "reach",
+        "ref": "ember_hall",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat 3 Ember Drakes in Ember Hall",
+        "type": "defeat",
+        "ref": "ember_drake",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "ember_drake",
+         "n": 3,
+         "at": "ember_hall",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "heal",
+        "ref": "",
+        "n": 100
+       }
+      ]
+     },
+     {
+      "id": "f_pyrrax",
+      "title": "Defeat Pyrrax",
+      "desc": "Enter the Dragon's Nest and defeat Pyrrax. Block its fireballs with the Ember Shield to send them back.",
+      "kind": "finale",
+      "giver": "captain_elra",
+      "at": "",
+      "requires": [
+       "m6_roost_halls"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightvale_guard",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Dragon's Nest in Dragon's Roost",
+        "type": "reach",
+        "ref": "dragons_nest",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Pyrrax in the Dragon's Nest",
+        "type": "defeat",
+        "ref": "pyrrax",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "a_farm_race",
+      "title": "Goldfield Sprint",
+      "desc": "Ride from Race Post to Windmill Hill through 5 checkpoints before time runs out. Pays Gold Crowns every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "race_post",
+      "requires": [
+       "m1_watch_horn"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race from Race Post to Windmill Hill",
+        "type": "race",
+        "ref": "race_post",
+        "to": "windmill_hill",
+        "n": 5,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "swift_courser",
+         "n": 1,
+         "at": "race_post",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "a_bandit_patrol",
+      "title": "Road Bandit Hunt",
+      "desc": "Defeat 4 Road Bandits near Tobin's Barn in Goldfield Farms. Pays Gold Crowns and Guard goodwill.",
+      "kind": "activity",
+      "giver": "",
+      "at": "tobins_barn",
+      "requires": [
+       "m1_watch_horn"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "brightvale_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Road Bandits near Tobin's Barn",
+        "type": "defeat",
+        "ref": "road_bandit",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "road_bandit",
+         "n": 4,
+         "at": "tobins_barn",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "s_hilde_apples",
+      "title": "Hilde's Cart Run",
+      "desc": "Drive the Hay Cart from Tobin's Barn to Hilde's Forge. Hilde pays you and gives you a Heart Apple.",
+      "kind": "side",
+      "giver": "smith_hilde",
+      "at": "",
+      "requires": [
+       "m2_elras_letter"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "brightvale_guard",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Drive the Hay Cart to Hilde's Forge",
+        "type": "drive",
+        "ref": "car",
+        "to": "hildes_forge",
+        "n": 1,
+        "timer": 2,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "hay_cart",
+         "n": 1,
+         "at": "tobins_barn",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "heart_apple",
+        "n": 2
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 3,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "simplify: mission m6_roost_halls stage 1: reach stage dropped"
+   ],
+   "codes": [
+    "dialogue.unreachable_node",
+    "flag.never_set",
+    "flag.unused",
+    "open.stage_invalid",
+    "rule.never_fires",
+    "item.unobtainable",
+    "world.check",
+    "playtest.open_mission_stuck"
+   ],
+   "runs": [
+    "first: 5.2s, playtests won/won/won/won/softlock/won/won, fail: playtest.open_mission_stuck Mission \"Find the Lantern and Key\" (m5_lantern_key, story, seed 1234) is stuck at Goldfield Farms (open at x 69.5, y 160) on m5_lantern_key ",
+    "seed: 4.6s, playtests won/won/won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Cross Ember Hall\" (m6_roost_halls, story, seed 9153) is stuck at Goldfield Farms (open at x 176.5, y 192.5) on m6_roost_halls stage",
+    "simplify: 4.3s, playtests won/won/won/won/won/softlock/won, fail: playtest.open_mission_stuck Mission \"Cross Ember Hall\" (m6_roost_halls, story, seed 9153) is stuck at Goldfield Farms (open at x 176.5, y 192.5) on m6_roost_halls stage"
+   ],
+   "steps": [
+    "seed",
+    "simplify"
+   ],
+   "cut": [
+    "mission m6_roost_halls stage 1: reach stage dropped"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "unproven mission m6_roost_halls",
+   "playtest.open_mission_stuck quests[5].stages[0]: Mission \"Cross Ember Hall\" (m6_roost_halls, story, seed 9153) is stuck at Goldfield Farms (open at x 176.5, y 192.5) on m6_roost_halls stage 1 (Defeat 3 Ember Drakes in Ember Hall): guide: Defeat 3 Ember Drakes in Dragon's Roost (0 of 3). Its entrance is in Stormcrag.: no progress for 60s; last route problem: guide: Defeat 3 Ember Drakes in Dragon's Roost (0 of 3). Its entrance is in Stormcrag.: no headway for 20s at 176.5,192.5; the target is in Stormcrag; the way from Goldfield Farms is blocked."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Pyrrax in Dragon's Roost to save the kingdom.",
+     "firstStep": "Talk to Captain Elra at the Old Watchtower.",
+     "where": "Old Watchtower",
+     "confusing": "Captain Elra says to reach the Old Watchtower and bring her the Watch Horn, but the screens don't say where the Watch Horn is or how to get it."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 138.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 28.9,
+   "stop": "end_turn",
+   "tokensIn": 8901,
+   "tokensOut": 766,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 41.9,
+   "stop": "end_turn",
+   "tokensIn": 27787,
+   "tokensOut": 4395,
+   "cachedIn": 23673,
+   "cacheWrite": 3669,
+   "images": 0,
+   "usd": 0.1128
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 27720,
+   "tokensOut": 545,
+   "cachedIn": 20876,
+   "cacheWrite": 3669,
+   "images": 0,
+   "usd": 0.0461
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.4,
+   "stop": "end_turn",
+   "tokensIn": 12211,
+   "tokensOut": 1185,
+   "cachedIn": 8390,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0203
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.6,
+   "stop": "end_turn",
+   "tokensIn": 12509,
+   "tokensOut": 935,
+   "cachedIn": 9504,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0326
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.7,
+   "stop": "end_turn",
+   "tokensIn": 31095,
+   "tokensOut": 1557,
+   "cachedIn": 23212,
+   "cacheWrite": 3669,
+   "images": 0,
+   "usd": 0.0355
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.7,
+   "stop": "end_turn",
+   "tokensIn": 29833,
+   "tokensOut": 1647,
+   "cachedIn": 21951,
+   "cacheWrite": 3669,
+   "images": 0,
+   "usd": 0.0363
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "end_turn",
+   "tokensIn": 30084,
+   "tokensOut": 1578,
+   "cachedIn": 22191,
+   "cacheWrite": 3669,
+   "images": 0,
+   "usd": 0.0356
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.2,
+   "stop": "end_turn",
+   "tokensIn": 30457,
+   "tokensOut": 2229,
+   "cachedIn": 22537,
+   "cacheWrite": 3669,
+   "images": 0,
+   "usd": 0.0422
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.5,
+   "stop": "end_turn",
+   "tokensIn": 17982,
+   "tokensOut": 908,
+   "cachedIn": 0,
+   "cacheWrite": 12636,
+   "images": 0,
+   "usd": 0.0514
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.2,
+   "stop": "end_turn",
+   "tokensIn": 23153,
+   "tokensOut": 4517,
+   "cachedIn": 17799,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0577
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 12799,
+   "tokensOut": 1268,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0019
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 17734,
+   "tokensOut": 1122,
+   "cachedIn": 9235,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.5,
+   "stop": "end_turn",
+   "tokensIn": 29997,
+   "tokensOut": 656,
+   "cachedIn": 22244,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0243
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.1,
+   "stop": "end_turn",
+   "tokensIn": 21104,
+   "tokensOut": 3248,
+   "cachedIn": 12735,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0505
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.2,
+   "stop": "end_turn",
+   "tokensIn": 841,
+   "tokensOut": 440,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 40275,
+   "tokensOut": 3596,
+   "cachedIn": 18683,
+   "cacheWrite": 0,
+   "usd": 0.0042,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 68016,
+   "tokensOut": 5875,
+   "cachedIn": 54053,
+   "cacheWrite": 7338,
+   "usd": 0.1915,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 225916,
+   "tokensOut": 17525,
+   "cachedIn": 151059,
+   "cacheWrite": 27312,
+   "usd": 0.3538,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (missions not finished by the playtest: m6_roost_halls; playtest.open_mission_stuck)"
+ ],
+ "usd": 0.5494,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 28895,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 28895,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 70832,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 70834,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 76528,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 101617,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 101617,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 101617,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 121789,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 121789,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 124088,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 124325,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 129564,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 134212,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  }
+ ]
+}

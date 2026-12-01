@@ -1,0 +1,293 @@
+{
+ "at": "2026-12-01T19:01:10.158Z",
+ "runs": [
+  {
+   "prompt": "an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit",
+   "ok": true,
+   "seconds": 143.3,
+   "usd": 1.1787,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35.9,
+    "brief_extras": 5.3,
+    "encounters": 7,
+    "brief_open": 7.5,
+    "skeleton_fighters": 9.7,
+    "skeleton_logic": 9.9,
+    "skeleton_regions": 11.5,
+    "skeleton_people": 13.4,
+    "skeleton": 13.4,
+    "crafting": 18.8,
+    "missions": 20.9,
+    "open_parts": 20.9,
+    "rules": 4.9,
+    "tables": 9.4,
+    "narrative": 14.2,
+    "comprehension": 3.4,
+    "verify_static": 0.2,
+    "verify_full": 56.6,
+    "asset_match": 74.6
+   },
+   "headline": {
+    "title": "Hollowroot",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 8,
+    "dialogueNodes": 16,
+    "rules": 4,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Elder Gloam in Rootheart Hollow to break the curse on the forest.",
+      "firstStep": "Talk to Old Wren at Wren's Stump to start, then make a Workbench and a Wooden Pick.",
+      "where": "Wren's Stump",
+      "confusing": "The title says to fell the Ancient Tree Spirit, but the goal names Elder Gloam, and the screens never say whether they are the same foe. Old Wren also says to talk to him to start while you are already talking to him."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+   "ok": true,
+   "seconds": 172.2,
+   "usd": 1.1871,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 38.4,
+    "brief_extras": 5.7,
+    "encounters": 7.1,
+    "brief_open": 7.3,
+    "skeleton_logic": 8.7,
+    "skeleton_fighters": 11.1,
+    "skeleton_people": 13,
+    "skeleton_regions": 13.1,
+    "skeleton": 13.1,
+    "sandbox": 10.4,
+    "missions": 22,
+    "open_parts": 22,
+    "rules": 6,
+    "asset_match": 12.9,
+    "tables": 13.8,
+    "narrative": 71.4,
+    "comprehension": 3.2,
+    "verify_static": 0.1,
+    "verify_full": 25.3,
+    "content_review": 0
+   },
+   "headline": {
+    "title": "Wet Asphalt",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 10,
+    "dialogueNodes": 4,
+    "rules": 3,
+    "checklist": "7/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Orlo Crane in the Crane Tower and end the Syndicate's hold on the harbor.",
+      "firstStep": "Talk to Rosa Vance at the Vance Garage.",
+      "where": "Vance Garage",
+      "confusing": "Rosa Vance's line is cut off and reads \"Jace to finish her jobs...\", and the map marker says \"Steal a Sedan for Rosa\" while the quest log is empty."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+   "ok": false,
+   "seconds": 138.5,
+   "usd": 0.5494,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "story",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Pyrrax in Dragon's Roost to save the kingdom.",
+      "firstStep": "Talk to Captain Elra at the Old Watchtower.",
+      "where": "Old Watchtower",
+      "confusing": "Captain Elra says to reach the Old Watchtower and bring her the Watch Horn, but the screens don't say where the Watch Horn is or how to get it."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war",
+   "ok": true,
+   "seconds": 109.7,
+   "usd": 0.5152,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 45.8,
+    "brief_extras": 6.1,
+    "brief_open": 7.9,
+    "encounters": 8,
+    "skeleton_logic": 9.9,
+    "skeleton_fighters": 11.2,
+    "skeleton_regions": 13.5,
+    "skeleton_people": 16.4,
+    "skeleton": 16.4,
+    "sandbox": 9.6,
+    "missions": 10.4,
+    "open_parts": 10.4,
+    "rules": 5,
+    "tables": 5.4,
+    "asset_match": 14.6,
+    "narrative": 15.5,
+    "comprehension": 1.2,
+    "verify_static": 0.1,
+    "verify_full": 7.8,
+    "content_review": 16.7
+   },
+   "headline": {
+    "title": "Dead Drop",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 6,
+    "quests": 3,
+    "dialogueNodes": 20,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Vic Halloran in the Halloran Foundry and stop the gun deals that armed both gangs.",
+      "firstStep": "Start in Lantern Row and talk to Nina Vos at the Night Shift Depot.",
+      "where": "Halloran Foundry",
+      "confusing": "Nina Vos's first job says to reach Tilly's Garage and steal a City Sedan, but the opening lines and map only point to talking to Nina Vos at the Night Shift Depot, and the quest log is empty, so it is unclear whether stealing the sedan is required first."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world frozen island where you gather wood and stone, craft warm gear, build a camp, explore old research stations and defeat the ice giant at the summit",
+   "ok": false,
+   "seconds": 145.6,
+   "usd": 0.5331,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Ice Giant at Giant's Crown to end the cold on Rime Island.",
+      "firstStep": "Talk to Wren at the Camp Clearing.",
+      "where": "Camp Clearing",
+      "confusing": "Wren says to make a Wood Pick, but the map marker says \"Chop Wood, Make a Pick\" and the quest log is empty, and it is unclear whether Wren or the Pinefrost Woods step comes first."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  }
+ ]
+}
