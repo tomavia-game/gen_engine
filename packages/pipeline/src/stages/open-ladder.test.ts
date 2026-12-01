@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
+import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { missionFaults, openStep, openVerdict, openWayStep, surePath } from "./open-ladder";
+import { buildWorld, checkOpenWorld } from "@gen/worldgen";
+import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, surePath } from "./open-ladder";
 import { choiceFix } from "./repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -123,6 +124,33 @@ describe("open-world ladder steps", () => {
     expect(r.spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!.fail?.length ?? 0).toBe(failN - 1);
     expect(r.spec.quests.find((q) => q.id === "m4_witness")!.stages.length).toBe(stagesN - 1);
     expect(story(r.spec)).toEqual(story(s));
+  });
+
+  it("the finale comes home: offered by the first giver, its fight entered from the start district", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.id === "m6_finale");
+    const stuckFin: Issue = { code: "playtest.open_mission_stuck", severity: "error", path: `quests[${qi}]`, message: `Mission "x" (m6_finale, finale, seed 1) is stuck at Old Quarter on m6_finale stage 2: no headway for 20s at 131.7,186.6` };
+    const rep = report(story(s).slice(0, -1).map((q) => row(q)), [stuckFin]);
+    expect(finaleStuckOnWay(s, rep)).toBe(true);
+    const r = finaleHome(s, rep);
+    expect(r.kind).toBe("home");
+    const fin = r.spec.quests.find((q) => q.id === "m6_finale")!;
+    const first = r.spec.quests.find((q) => q.mission?.kind === "story")!;
+    expect(fin.mission!.giver).toBe(first.mission!.giver);
+    const tower = r.spec.regions.find((x) => x.boss === "glass_queen")!;
+    expect(tower.connections.map((c) => c.to)).toEqual([r.spec.start]);
+    expect(r.spec.regions.find((x) => x.id === r.spec.start)!.connections.some((c) => c.to === tower.id && !c.gate)).toBe(true);
+    expect(r.spec.regions.filter((x) => x.id !== r.spec.start && x.id !== tower.id).some((x) => x.connections.some((c) => c.to === tower.id))).toBe(false);
+    // Nothing is cut: every district and mission stays.
+    expect(r.spec.regions.length).toBe(s.regions.length);
+    expect(story(r.spec)).toEqual(story(s));
+    expect(r.changes.some((c) => /final fight's entrance is now in/.test(c))).toBe(true);
+    // The generator puts the tower's door in the start district, and the world still checks.
+    const w = buildWorld(r.spec, 1);
+    expect(checkOpenWorld(r.spec, w).issues).toEqual([]);
+    expect(w.areas.open!.exits.some((e) => e.toArea === tower.id && districtAt(w.areas.open!, e.rect.x, e.rect.y) === r.spec.start)).toBe(true);
+    // A finale that was won, or lost in the fight, is not moved.
+    expect(finaleStuckOnWay(s, report(story(s).map((q) => row(q))))).toBe(false);
   });
 
   it("the sure path softens a boss the bot lost to", () => {

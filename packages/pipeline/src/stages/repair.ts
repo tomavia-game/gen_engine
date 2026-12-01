@@ -26,7 +26,7 @@ import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { openStep, openVerdict, openWayStep, stuckOnWorld, surePath } from "./open-ladder";
+import { finaleHome, finaleStuckOnWay, openStep, openVerdict, openWayStep, stuckOnWorld, surePath } from "./open-ladder";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -130,10 +130,10 @@ async function verifyStatic(run: Run, spec: GameSpec) {
 /** Rough wall-clock cost of one full verification (static, playtests, injection, balance), with margin. */
 export const FULL_VERIFY_MS = 20_000;
 
-async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string) {
+async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
   const t0 = run.clock.now();
-  const r = await timed(run, "verify_full", () => runVerify(spec, {}));
+  const r = await timed(run, "verify_full", () => runVerify(spec, options));
   for (const i of r.report.issues) if (i.severity !== "info") log.codes.add(i.code);
   const errs = blocking(r.report);
   log.runs.push(`${after}: ${Math.round((run.clock.now() - t0) / 100) / 10}s, playtests ${r.report.playtests.map((p) => p.outcome).join("/") || "none"}, ${verdict(r.report).pass ? "pass" : "fail"}${errs.length ? `: ${errs.slice(0, 3).map((i) => `${i.code} ${i.message.slice(0, 140)}`).join(" | ")}` : ""}`);
@@ -450,6 +450,27 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
           ladder.cut.push(...sp.changes);
           ladder.path = "simplified";
         }
+      }
+    }
+  }
+  // The last rung: the finale comes home. Still unproven because the bot could not get somewhere: it is offered
+  // where the chain began, its fight is entered from the start district, and a finale stuck on the way from where
+  // the mission before ended is played from its planned start at home. Two seeds; only if it fails does the job.
+  if (!openVerdict(v.spec, v.report).pass && finaleStuckOnWay(v.spec, v.report) && run.deadline.elapsed() <= run.deadline.totalMs + LADDER_GRACE_MS) {
+    const fh = finaleHome(v.spec, v.report);
+    for (let k = 0; k < 2 && !openVerdict(v.spec, v.report).pass; k++) {
+      const s = k === 0 ? fh.spec : seedFix(++seeds).apply(fh.spec).spec;
+      if (k > 0) ladder.seeds.push(s.meta.seed);
+      await run.progress("repair", "running", 90, { note: "Bringing the final mission home" });
+      const w = await verifyFull(run, s, ladder, "finale home", { finaleFromHome: true });
+      ladder.steps.push("home");
+      ladder.fixes.push(`home: ${fh.changes.join("; ") || "the finale played from its start at home"}${k > 0 ? `; world seed ${s.meta.seed}` : ""}`);
+      if (openVerdict(w.spec, w.report).pass || k === 1) {
+        v = w;
+        ladder.cut.push(...fh.changes);
+        ladder.path = "simplified";
+        const restarted = w.report.issues.find((i) => i.code === "playtest.open_finale_home");
+        if (restarted) run.notes.push(restarted.message);
       }
     }
   }
