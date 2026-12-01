@@ -42,7 +42,7 @@ Design and contracts: [OPENWORLD.md](OPENWORLD.md) (its Status table records wha
 
 ### Generated open worlds (the weak part; measure after every change)
 
-Real-model runs with Claude (`packages/pipeline/smoke-results/open-a` to `open-d`), all on 2026-12-01:
+Real-model runs with Claude (`packages/pipeline/smoke-results/open-a` to `open-e`), all on 2026-12-01:
 
 | Run | Prompts | Shipped as a proven open world | Notes |
 |---|---|---|---|
@@ -50,8 +50,9 @@ Real-model runs with Claude (`packages/pipeline/smoke-results/open-a` to `open-d
 | B | 3 | 0 | All three failed honestly with five districts kept: bot routing across rivers and through interiors, an unobtainable mission item, a block with no placing item. |
 | C | 5 | 3 | Both crime cities and the haunted forest: five districts, every kept story mission and the finale won by the bot. Fantasy kingdom and frozen island failed on routes through gated districts; build stages were dropped. |
 | D | 7 | 3 of the 5 that reached the open pipeline | Haunted forest (134 s, $1.18), crime city (186 s, $1.56), gang-war city (169 s, $0.52). Frozen island and desert border town failed on authoring defects no step repaired. Two prompts got no intake answer under the smoke's concurrency and were made as regional games (fixed: intake now reads "open world" from the prompt itself). |
+| E | 7 | 4 | One prompt at a time. Crime city (138 s, $1.37), gang-war city (156 s, $1.38), frozen island (105 s, $0.56, passed first time with all seven story missions), desert border town (156 s, $0.60, through the sure path with all six story missions). Failed: haunted forest (wood needed an axe that needed wood), fantasy kingdom and pirate archipelago (the bot could not reach the finale: a far entrance, and islands it cannot sail between). |
 
-So about three in five open-world prompts end with a proven open world today, in 110 to 190 seconds for $0.50 to $1.60. The rest end in "We couldn't make that game playable this time" after two to three minutes. A game never ships unproven: an open world passes only when the bot won every story mission it keeps and the finale on the final spec.
+So about three in five open-world prompts end with a proven open world today (10 of the 17 in runs C to E), in 105 to 190 seconds for $0.50 to $1.60. Every one of the twelve stored results of runs C and D passes when replayed through the current ladder, so each run's failures were new kinds, not the old ones again. The rest end in "We couldn't make that game playable this time" after two to three minutes. A game never ships unproven: an open world passes only when the bot won every story mission it keeps and the finale on the final spec.
 
 What makes them fail, in the order found:
 
