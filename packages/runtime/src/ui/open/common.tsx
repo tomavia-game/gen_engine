@@ -5,12 +5,16 @@ import { Icon, weaponKindIcon } from "../icons";
 import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import type { OpenAction } from "./keys";
+import { OwIcon } from "./icons";
 
 export function WeaponIcon({ id }: { id: string }): ReactElement {
   const { assets, spec } = useHud();
   const img = resolveSlot(assets, `weapon:${id}`);
   if (img) return <SpriteImg img={img} />;
-  return <Icon name={weaponKindIcon(spec.weapons.find((w) => w.id === id)?.kind)} />;
+  const kind = spec.weapons.find((w) => w.id === id)?.kind ?? "";
+  // No sprite: a drawn glyph by kind, never another item's art.
+  if (kind.startsWith("ranged")) return <OwIcon name="gun" />;
+  return <Icon name={weaponKindIcon(kind)} />;
 }
 
 /**

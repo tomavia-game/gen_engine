@@ -1,10 +1,11 @@
 /** Extra stroke icons for the open-world HUD, in the style of ui/icons.tsx (24 x 24, currentColor). */
-import type { ReactElement } from "react";
+import { useId, type ReactElement } from "react";
 import { MARKER_STYLES, markerStyle } from "./markers";
 import { useHud } from "../context";
 import { resolveSlot } from "../assets";
 import { SpriteImg } from "../SlotImage";
 import { ItemIcon } from "../play/Status";
+import { WeaponIcon } from "./common";
 
 const PATHS = {
   map: "M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6zM9 4v14M15 6v14",
@@ -29,6 +30,7 @@ const PATHS = {
   axe: "M13 4.5c3.5 0 6.5 2.5 6.5 6-2.5-.8-4.5-.6-6.5.5zM13.5 7.5L4 20",
   pick: "M4.5 9.5C8 5 16 5 19.5 9.5M12 7.2L7 20",
   crate: "M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9",
+  gun: "M3 9h15l2-2v4h-5l-3 3v5H8v-6H3z",
 } as const;
 
 export type OwIconName = keyof typeof PATHS;
@@ -58,9 +60,13 @@ export { MARKER_STYLES };
 /** Item art when the game has it, else an icon by the open-world item kinds (tools, blocks, materials, ammo). */
 export function OwItemIcon({ item }: { item: string }): ReactElement {
   const { assets, spec } = useHud();
+  const it = spec.items.find((i) => i.id === item);
+  // Gun pickups have no art of their own and resolve to ammo; draw the weapon instead.
+  if (it?.kind === "weapon" && it.ref) return <WeaponIcon id={it.ref} />;
+  // Block items have no icon: a cube of the block's texture, or its prop (stations, placeables, plants).
+  if (it?.kind === "block" && it.ref) return <BlockIcon block={it.ref} />;
   const img = resolveSlot(assets, `item:${item}`);
   if (img) return <SpriteImg img={img} />;
-  const it = spec.items.find((i) => i.id === item);
   switch (it?.kind) {
     case "tool":
       return <OwIcon name={it.ref === "axe" ? "axe" : it.ref === "pick" ? "pick" : "hammer"} />;
@@ -75,6 +81,35 @@ export function OwItemIcon({ item }: { item: string }): ReactElement {
     default:
       return <ItemIcon item={item} />;
   }
+}
+
+const PROP_KINDS: ReadonlySet<string> = new Set(["tree", "plant", "station", "light"]);
+
+/** A block: its upright prop, or a small cube faced with its top-view texture. */
+export function BlockIcon({ block }: { block: string }): ReactElement {
+  const { assets, spec } = useHud();
+  const id = useId();
+  const def = spec.blocks?.find((b) => b.id === block);
+  const img = resolveSlot(assets, `block:${block}`);
+  if (!img) return <OwIcon name="block" />;
+  if (PROP_KINDS.has(def?.kind ?? "") || def?.object) return <SpriteImg img={img} />;
+  const f = img.frame ?? { x: 0, y: 0, w: img.w || 1, h: img.h || 1 };
+  const pid = `gx-blk-${id.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <svg className="gx-icon gx-ow-cube" viewBox="0 0 24 24" aria-hidden>
+      <defs>
+        <pattern id={pid} patternUnits="userSpaceOnUse" width="18" height="18" x="3" y="3">
+          <image href={img.url} x={(-f.x * 18) / f.w} y={(-f.y * 18) / f.h} width={((img.w || f.w) * 18) / f.w} height={((img.h || f.h) * 18) / f.h} preserveAspectRatio="none" />
+        </pattern>
+      </defs>
+      <path d="M12 3l9 4.5L12 12 3 7.5z" fill={`url(#${pid})`} />
+      <path d="M3 7.5L12 12v9l-9-4.5z" fill={`url(#${pid})`} />
+      <path d="M3 7.5L12 12v9l-9-4.5z" fill="rgba(0,0,0,.28)" />
+      <path d="M12 12l9-4.5v9L12 21z" fill={`url(#${pid})`} />
+      <path d="M12 12l9-4.5v9L12 21z" fill="rgba(0,0,0,.48)" />
+      <path d="M12 3l9 4.5v9L12 21l-9-4.5v-9zM3 7.5L12 12l9-4.5M12 12v9" fill="none" stroke="rgba(0,0,0,.6)" strokeWidth=".8" strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 /** What an item kind is for, in a few words, for the item detail. */
