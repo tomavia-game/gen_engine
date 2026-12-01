@@ -273,6 +273,21 @@ describe("open-world compile fills what the design says code owns", () => {
     for (const n of res.spec.npcs) for (const x of n.shop) if (x.item === "racer_title") expect(x.price).toBe(ECONOMY.price[1]);
   });
 
+  it("a gate nothing opens gets its opener from the mission before the first that needs the way, or goes", () => {
+    const a = city();
+    const m5 = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
+    m5.rewards = m5.rewards.filter((r) => r.ref !== "tower_open");
+    let res = compile(a);
+    expect(res.spec.quests.find((q) => q.id === "m5_relays")!.rewards.some((r) => r.do === "set_flag" && r.ref === "tower_open")).toBe(true);
+    expect(res.repairs.some((r) => /nothing gave flag tower_open; mission m5_relays now does/.test(r))).toBe(true);
+    // A gate in front of the first mission's own district: nothing can come before it, so it is removed.
+    const b = city();
+    const oq = b.skeleton!.regions!.find((r) => r.id === "old_quarter")!;
+    oq.connections!.find((c) => c.to === "harbor_row")!.gate = { kind: "flag", ref: "harbor_pass", n: 1 };
+    res = compile(b);
+    expect(res.spec.regions.find((r) => r.id === "old_quarter")!.connections.find((c) => c.to === "harbor_row")!.gate).toBeUndefined();
+  });
+
   it("a timed destroy stage keeps its timer only with its targets together", () => {
     // Spread over one district: gathered at the first one's place, timer kept.
     const a = city();

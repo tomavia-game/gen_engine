@@ -321,6 +321,62 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
   }
 }
 
+/** Object types whose use sets their flag in the sim (objects/index.ts in @gen/sim). */
+const FLAG_OBJECTS = new Set(["switch", "pressure_plate", "altar", "torch", "campfire"]);
+
+/**
+ * Gates on district and region connections that nothing opens (a flag nothing sets, a key nothing gives:
+ * V1's `flag.never_set`, `item.unobtainable` behind a gate) are repaired: the opener becomes a reward of the
+ * story mission before the first story mission that needs what is behind the gate; with no such mission (the
+ * first one needs it, or none does) the gate is removed. Tool gates are closed by the survival closure.
+ */
+export function openOrphanGates(s: SourceSpec, fix: (m: string) => void): void {
+  const flags = new Set<string>();
+  for (const q of s.quests) for (const a of [...q.rewards, ...q.stages.flatMap((st) => [...(st.then ?? []), ...(st.begin ?? [])])]) if (a.do === "set_flag") flags.add(a.ref);
+  for (const o of s.objects) if (o.flag && FLAG_OBJECTS.has(o.type)) flags.add(o.flag);
+  for (const d of (s as Partial<GameSpec>).dialogues ?? []) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "set_flag") flags.add(a.ref);
+  for (const r of (s as Partial<GameSpec>).rules ?? []) for (const a of r.do) if (a.do === "set_flag") flags.add(a.ref);
+  const items = itemSources(s);
+  for (const d of (s as Partial<GameSpec>).dialogues ?? []) for (const n of d.nodes) for (const a of [...n.do, ...n.choices.flatMap((c) => c.do)]) if (a.do === "give_item") items.set(a.ref, new Set(["other"]));
+  const main = s.quests.filter((q) => q.mission && (q.mission.kind === "story" || q.mission.kind === "finale"));
+  const regionOf = (id: string): string => {
+    if (!id) return "";
+    if (s.regions.some((r) => r.id === id)) return id;
+    const lm = s.regions.find((r) => r.landmarks.some((l) => l.id === id));
+    if (lm) return lm.id;
+    const npc = s.npcs.find((n) => n.id === id);
+    if (npc) return npc.region;
+    const boss = s.regions.find((r) => r.boss === id);
+    if (boss) return boss.id;
+    return s.objects.find((o) => o.id === id)?.region ?? "";
+  };
+  // Regions behind a connection: the target and everything reached only through it (for the first-need test).
+  const needs = (q: Quest, region: string): boolean => {
+    const giver = s.npcs.find((n) => n.id === q.mission?.giver);
+    if (giver?.region === region || regionOf(q.mission?.at ?? "") === region) return true;
+    return q.stages.some((st) => regionOf(st.objective.ref) === region || regionOf(st.objective.to) === region);
+  };
+  for (const r of s.regions) for (const c of r.connections) {
+    const g = c.gate;
+    if (!g || !(g.kind === "flag" || g.kind === "key" || g.kind === "items")) continue;
+    const opened = g.kind === "flag" ? flags.has(g.ref) : !!items.get(g.ref)?.size;
+    if (opened) continue;
+    const first = main.find((q) => needs(q, c.to));
+    const pre = first?.mission?.requires.find((x) => x.kind === "quest")?.ref;
+    const before = pre ? s.quests.find((q) => q.id === pre) : undefined;
+    if (before) {
+      const a: Action = g.kind === "flag" ? { do: "set_flag", ref: g.ref, n: 0, at: "", text: "" } : { do: "give_item", ref: g.ref, n: Math.max(1, g.n), at: "", text: "" };
+      before.rewards = [...before.rewards, a];
+      if (g.kind === "flag") flags.add(g.ref);
+      else items.set(g.ref, new Set(["other"]));
+      fix(`gate ${r.id} -> ${c.to}: nothing gave ${g.kind} ${g.ref}; mission ${before.id} now does, before ${first!.id} needs it`);
+    } else {
+      delete c.gate;
+      fix(`gate ${r.id} -> ${c.to}: nothing gave ${g.kind} ${g.ref} and no mission comes before the way is needed; the gate is removed`);
+    }
+  }
+}
+
 /**
  * A destroy stage needs its targets: an object, a vehicle, or objects sharing
  * the ref as a prefix. When none exist (the objects are written by another
