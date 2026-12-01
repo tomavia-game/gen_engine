@@ -246,16 +246,22 @@ export const CLOCK = {
 /** Vehicles and mounts (S2). Speeds in tiles per second. */
 export const VEHICLE = {
   topSpeed: [10, 13, 16, 20, 25],
-  /** Speed multiplier, collider size in tiles and seconds to top speed, by VEHICLE_KINDS id. */
+  /**
+   * By VEHICLE_KINDS id: speed multiplier, drawn size in tiles (w along the heading, h across), seconds to
+   * top speed, and the handling character: mass (shoves and is shoved in collisions), slide (multiplies grip:
+   * below 1 drifts, above 1 sticks), turn (multiplies turnRate), pivot (share of the turn rate available at a
+   * standstill: 1 turns on the spot like an animal), coast (deceleration with no input, as a share of the
+   * acceleration: low for boats that glide).
+   */
   kind: {
-    car: { speed: 1, w: 1.9, h: 1.0, accel: 2.2 },
-    fast_car: { speed: 1.25, w: 1.9, h: 0.95, accel: 1.8 },
-    heavy: { speed: 0.75, w: 2.8, h: 1.3, accel: 3.4 },
-    bike: { speed: 1.1, w: 1.3, h: 0.6, accel: 1.6 },
-    mount: { speed: 0.7, w: 1.6, h: 0.7, accel: 1.2 },
-    cart: { speed: 0.5, w: 2.2, h: 1.2, accel: 2.5 },
-    boat: { speed: 0.85, w: 2.6, h: 1.2, accel: 2.8 },
-    hover: { speed: 1.05, w: 1.6, h: 0.8, accel: 1.7 },
+    car: { speed: 1, w: 1.9, h: 1.0, accel: 2.2, mass: 1, slide: 1, turn: 1, pivot: 0.3, coast: 0.9 },
+    fast_car: { speed: 1.25, w: 1.9, h: 0.95, accel: 1.8, mass: 0.9, slide: 0.7, turn: 1, pivot: 0.25, coast: 0.8 },
+    heavy: { speed: 0.75, w: 2.8, h: 1.3, accel: 3.4, mass: 2.6, slide: 1.25, turn: 0.75, pivot: 0.2, coast: 1 },
+    bike: { speed: 1.1, w: 1.3, h: 0.6, accel: 1.6, mass: 0.45, slide: 1.35, turn: 1.15, pivot: 0.5, coast: 0.9 },
+    mount: { speed: 0.7, w: 1.6, h: 0.7, accel: 1.2, mass: 0.8, slide: 2, turn: 1.4, pivot: 1, coast: 1.6 },
+    cart: { speed: 0.5, w: 2.2, h: 1.2, accel: 2.5, mass: 1.6, slide: 1.5, turn: 0.85, pivot: 0.4, coast: 1.2 },
+    boat: { speed: 0.85, w: 2.6, h: 1.2, accel: 2.8, mass: 1.5, slide: 0.45, turn: 0.9, pivot: 0.35, coast: 0.35 },
+    hover: { speed: 1.05, w: 1.6, h: 0.8, accel: 1.7, mass: 0.6, slide: 0.5, turn: 1.1, pivot: 0.6, coast: 0.5 },
   },
   /** Turn rate at speed (radians per second) by handling tier. */
   turnRate: [1.6, 2.0, 2.4, 2.9, 3.4],
@@ -274,10 +280,39 @@ export const VEHICLE = {
   explodeRadius: 2.5,
   /** Explosion damage as a percent of the player's max health. */
   explodeDamagePct: 35,
-  /** How close the player must be to get in, tiles. */
+  /** Explosion damage to other walkers and vehicles in the radius. */
+  explodeDamage: 60,
+  /** How close the player must be to get in, tiles (from the vehicle's edge). */
   enterRange: 1.8,
   /** Ambient traffic drives at this share of its top speed. */
   trafficSpeed: 0.5,
+  /** Reverse top speed as a share of top speed; the stick reverses when it points more than `reverseAngle` degrees behind. */
+  reverse: 0.4,
+  reverseAngle: 135,
+  /** Braking against the motion, as a multiple of the acceleration; the handbrake (Dash) brakes at `handbrake` and keeps `handbrakeGrip` of the grip. */
+  brake: 2.6,
+  handbrake: 1.1,
+  handbrakeGrip: 0.22,
+  /** Sharp stick angles slow the vehicle down so corners are forgiving: up to this share of the speed at 90 degrees and more. */
+  cornerSlow: 0.5,
+  /** Mounts: holding Dash gallops at this multiple of top speed (they have no handbrake). */
+  gallop: 1.3,
+  /** Seconds of the getting-in and getting-out animations (input is locked), and the fastest a vehicle may move for the player to get in. */
+  enterTime: 0.3,
+  exitTime: 0.2,
+  enterMaxSpeed: 4,
+  /** Bikes: an impact faster than this throws the rider off, costing `throwDamagePct` of max health. */
+  throwSpeed: 13,
+  throwDamagePct: 10,
+  /** Hostile drivers: a ram is lined up within `ramRange`, delivered within `ramWindow` seconds of the tell, then waits `ramCooldown`. */
+  ramRange: 14,
+  ramWindow: 1.4,
+  ramCooldown: 4,
+  /** AI drivers: seconds without progress before reversing, and before a reset to the nearest road node. */
+  stuckReverse: 1.5,
+  stuckReset: 5,
+  /** Pursuers keep this far behind the player unless ramming. */
+  pursueGap: 5,
 } as const;
 
 /** Ambient life (S2). Indexed 0..5 by a district's traffic or peds tier. */
@@ -290,6 +325,23 @@ export const AMBIENT = {
   despawn: 56,
   /** Pedestrians flee violence within this distance. */
   fleeRadius: 9,
+  /** Ticks between ambient traffic and pedestrian passes, and spawn attempts per pass. */
+  every: 20,
+  tries: 3,
+  /** Traffic looks this far ahead for obstacles, honks after `honkAfter` seconds blocked and overtakes a still obstacle after `passAfter`. */
+  ray: 4,
+  honkAfter: 2,
+  passAfter: 4,
+  /** No new car within this distance of another vehicle. */
+  carGap: 8,
+  /** Pedestrians: walking and running speeds, health, seconds of fleeing, dodge speed and how soon an oncoming vehicle makes them dodge (seconds to impact). */
+  pedSpeed: 1.4,
+  pedRun: 4.6,
+  pedHp: 20,
+  fleeTime: 6,
+  dodgeSpeed: 7,
+  dodgeTime: 0.35,
+  dodgeWarn: 0.9,
 } as const;
 
 /** Wanted level (S3). One star is 1.0 heat. */

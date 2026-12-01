@@ -13,5 +13,6 @@ import "./crime/register";
  * Imported by game.ts (so every Game has them) and by coverage.test.ts.
  */
 import "./core/register";
+import "./vehicles/register";
 import "./crime/register";
 export {};
