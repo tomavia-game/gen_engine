@@ -242,8 +242,10 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     const needDoor = exitSide !== "T" || goalSide === "T" || g?.kind === "key";
     const own = g ? exitDoors.find((d) => sameGate(d.gate, g)) : undefined;
     if (g && own && !placedDoors.some((p) => sameGate(p, g))) {
-      // The spec's own door for this gate stands at this exit (at the foot of its ladder for a roof exit).
-      kit.door(exitSide === "T" ? anchor.x : goalSide === "L" ? gb.x0 - 0.5 : gb.x1 + 0.5, gb.floor, g, {}, own.doorRef);
+      // The spec's own door for this gate stands at this exit: across the top of a roof exit's shaft (a hatch
+      // under the exit, so it blocks the climb and not the floor), else in the outer doorway.
+      if (exitSide === "T") b.spawn("object", own.doorRef, rect.x + 1.5, rect.y + 2, { props: { w: 3, h: 1, gate: { ...g } } });
+      else kit.door(goalSide === "L" ? gb.x0 - 0.5 : gb.x1 + 0.5, gb.floor, g, {}, own.doorRef);
       placedDoors.push(g);
     } else if (g && needDoor && !placedDoors.some((p) => sameGate(p, g))) {
       if (g.kind === "ability" && exitSide !== "T" && raisedSill(kit, g.ref, jEnd, goalSide === "L" ? gb.x0 : gb.x1 - 1, gb.floor)) { /* sill built */ }
