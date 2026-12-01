@@ -14,12 +14,51 @@ import { Tile, type Area, type BeatRef } from "@gen/spec";
 import { AreaBuilder, type GateSpec } from "../canvas";
 import { INDOOR, SIZE_MUL } from "../content";
 import { planHosts, placeHosts, type HostSet } from "../hosts";
-import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
+import { gateReady, gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { abilitiesAt } from "../plan";
 import { canJump, fullJumper, maxGapAt, maxRise } from "../physics";
 import { decorateSide, landmarkSetPiece } from "./finish";
 import { SideKit } from "./kit";
 import { exitGateFor } from "./linear";
+import { sideReach, sideTouch } from "../check/side";
+
+/**
+ * A shortcut is opened from its far side, which must be the side the player
+ * reaches first. Walk the stage from its arrival with every gated door shut,
+ * opening shortcuts whose levers are in reach; a shortcut whose lever is out of
+ * reach while one side of its door is reachable gets its lever moved to that
+ * side. Repeat until settled. A shortcut can then never be a locked door on the
+ * only way forward.
+ */
+function fixShortcutLevers(kit: SideKit, edges: Edge[]) {
+  const b = kit.b;
+  const cuts = edges.filter((e) => e.kind === "shortcut" && e.doorUid && e.switchUid);
+  if (!cuts.length) return;
+  const from = b.anchors.start ?? b.anchors[`from:${kit.plan.from}`] ?? Object.entries(b.anchors).find(([k]) => k.startsWith("from:"))?.[1];
+  if (!from) return;
+  const j = kit.jumper(kit.plan.abilities);
+  const opened = new Set<string>();
+  const isDoor = (s: Area["spawns"][number]) => s.kind === "object" && !!s.props?.gate && (s.objectType === "door" || kit.spec.objects.find((o) => o.id === s.ref)?.type === "door");
+  for (let round = 0; round <= cuts.length; round++) {
+    const closed = new Set(b.spawns.filter((s) => isDoor(s) && !opened.has(s.uid)).map((s) => s.uid));
+    const area = { w: b.w, h: b.h, tiles: b.tiles, spawns: b.spawns } as unknown as Area;
+    const reach = sideReach(area, j, { abilities: new Set(j.abilities), closed }, from);
+    let changed = false;
+    for (const e of cuts) {
+      if (opened.has(e.doorUid!)) continue;
+      const sw = b.spawns.find((s) => s.uid === e.switchUid)!;
+      if (sideTouch(reach, sw.x, sw.y, j.H, false)) { opened.add(e.doorUid!); changed = true; continue; }
+      const left = reach.stand.has(e.fl! * b.w + e.wx! - 1) || reach.stand.has(e.fl! * b.w + e.wx! - 2);
+      const right = reach.stand.has(e.fl! * b.w + e.wx! + 2) || reach.stand.has(e.fl! * b.w + e.wx! + 3);
+      if (!left && !right) continue;
+      sw.x = (left ? e.wx! - 3 : e.wx! + 4) + 0.5;
+      sw.y = e.fl!;
+      opened.add(e.doorUid!);
+      changed = true;
+    }
+    if (!changed) break;
+  }
+}
 
 const CW = 22;
 const CH = 13;
@@ -45,6 +84,11 @@ interface Edge {
   gate?: GateSpec;
   doorRef?: string;
   ability?: string;
+  /** Shortcut bookkeeping, for moving its lever to the side the player reaches first. */
+  doorUid?: string;
+  switchUid?: string;
+  wx?: number;
+  fl?: number;
 }
 
 export function buildSideHub(ctx: LayoutCtx): Area {
@@ -127,6 +171,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   const usedKeys = new Set<string>();
   const placedDoors: GateSpec[] = [];
   const exitDoors: { gate: GateSpec; doorRef: string }[] = [];
+  const lateLeaves: { leaf: Cell; from: Cell; beat: { beat: BeatRef; index: number }; at: string }[] = [];
   // Key doors gate the main edge into the cell holding the key_door beat.
   for (const c of path) for (const m of c.beats) {
     if (m.beat.beat !== "key_door" && m.beat.beat !== "puzzle") continue;
@@ -145,6 +190,19 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       exitDoors.push({ gate, doorRef });
       continue;
     }
+    // A gate the player cannot open yet (its items come from regions beyond this one)
+    // must never stand on the main path: it closes a side branch holding what it guards.
+    const sameRegionKey = gate.kind === "key" && spec.objects.some((o) => o.region === region.id && o.item === gate.ref && o.type !== "door");
+    if (!nook && !sameRegionKey && !gateReady(ctx, gate, m.index)) {
+      const leaf = cells.find((x) => !x.main && !edges.some((y) => y.a === x.id) && !x.beats.length && !x.extras.length && !lateLeaves.some((l) => l.leaf === x));
+      const le = leaf ? edges.find((y) => y.b === leaf.id && y.kind === "open") : undefined;
+      if (leaf && le) {
+        le.kind = "door"; le.gate = gate; le.doorRef = doorRef;
+        placedDoors.push(gate);
+        lateLeaves.push({ leaf, from: c, beat: m, at: spec.objects.find((o) => o.id === doorRef)?.at ?? "" });
+        continue;
+      }
+    }
     e.kind = "door"; e.gate = gate; e.doorRef = doorRef;
     placedDoors.push(gate);
     if (nook) {
@@ -153,6 +211,22 @@ export function buildSideHub(ctx: LayoutCtx): Area {
       const host = before.length ? rng.pick(before) : path[Math.max(0, c.order - 1)]!;
       host.extras.push(nook.item ? "key" : "flag");
       host.nookItem = nook.item; host.nookFlag = nook.flag;
+    }
+  }
+  // Late gates: what the door guards (its landmark and the beats and objects there) moves behind it.
+  for (const { leaf, from, beat, at } of lateLeaves) {
+    const bi = from.beats.indexOf(beat);
+    if (bi >= 0) { from.beats.splice(bi, 1); from.hosts.splice(bi, 1); }
+    if (!at) continue;
+    for (const c of cells) {
+      const k = c.hosts.findIndex((h) => h.landmarks.includes(at));
+      if (k < 0) continue;
+      // Only the set piece moves behind the gate; NPCs and objects stay where they were, as they may open it.
+      const h = c.hosts[k]!;
+      const behind = { landmarks: h.landmarks, npcs: [] as string[], objects: [] as string[] };
+      c.hosts[k] = { landmarks: [], npcs: h.npcs, objects: h.objects };
+      leaf.hosts.push(behind);
+      break;
     }
   }
   // Ability-gated side branches: the first edge into a side subtree.
@@ -284,6 +358,7 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   }
   // Route: the main path, cell by cell along the floors.
   for (const c of path) { const r = box(c); b.waypoint((r.x0 + r.x1) / 2, r.floor); }
+  fixShortcutLevers(kit, edges);
   decorateSide(kit);
   return b.finish();
 }
@@ -313,13 +388,15 @@ function carveEdge(kit: SideKit, a: Cell, c: Cell, e: Edge, box: (c: Cell) => Bo
     b.fill(wx, fl - 3, 2, 3, Tile.Empty, 0);
     keep.push({ x0: wx - 3, x1: wx + 5, y0: fl - 5, y1: fl });
     if (e.kind === "door" || e.kind === "shortcut") {
-      kit.door(wx + 0.5, fl, e.gate, {}, e.doorRef);
+      const d = kit.door(wx + 0.5, fl, e.gate, {}, e.doorRef);
       if (e.kind === "shortcut" && e.gate) {
-        // The lever is on the far (later) side, so the door opens on the way back.
+        // The lever goes on the far (later) side, so the door opens on the way back;
+        // fixShortcutLevers moves it if that side is not the one reached first.
         const far = cells(a, c).far;
         const fr = box(far);
         const sx = fr.x0 > wx ? wx + 4 : wx - 3;
-        kit.object("switch", sx + 0.5, fr.floor, { flag: e.gate.ref });
+        const sw = kit.object("switch", sx + 0.5, fr.floor, { flag: e.gate.ref });
+        e.doorUid = d.uid; e.switchUid = sw.uid; e.wx = wx; e.fl = fl;
       }
     } else if (e.kind === "ability" && e.ability) {
       const toward = c.i > a.i ? 1 : -1;

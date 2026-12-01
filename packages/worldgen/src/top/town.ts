@@ -54,6 +54,13 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     for (let x = 9; x < W - 9; x++) for (let d = 0; d < 2; d++) kit.carve(x, ly + d, true);
   }
   kit.carveRect(sq, true);
+  // Side roads for extra exits are laid before any house, so no building stands across them.
+  for (const [list, y0] of [[plan.exits.filter((e) => !e.back), 1], [plan.exits.filter((e) => e.back), H - 2]] as const)
+    list.forEach((_, k) => {
+      if (list.length === 1) return;
+      const x = mainX(y0) - 1 + (k - (list.length - 1) / 2) * 6;
+      for (let yy = Math.min(y0, crossY); yy <= Math.max(y0, crossY); yy++) for (let d = 0; d < 3; d++) kit.carve(x + d, yy, true);
+    });
   const streets = (x: number, y: number) => b.floor?.[y * W + x] === kit.pathMat;
 
   // The square's centrepiece: the first landmark without a beat of its own, or a well.
@@ -147,9 +154,10 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     const gate = x + rng.int(1, w - 2);
     for (let xx = x; xx < x + w; xx++) { if (xx !== gate) b.set(xx, y, Tile.Low); b.set(xx, y + h - 1, Tile.Low); }
     for (let yy = y; yy < y + h; yy++) { b.set(x, yy, Tile.Low); b.set(x + w - 1, yy, Tile.Low); }
-    for (let yy = y + 1; yy < y + h - 1; yy++) for (let xx = x + 1; xx < x + w - 1; xx++) b.deco(rng.chance(0.6) ? "small" : "bush", xx + 0.5, yy + 0.6, "mid", { sway: organic, scale: 0.8 });
+    // One planting in the plot reads as a garden; a full bed is noise.
+    b.deco(rng.chance(0.5) ? "bush" : "small", x + w / 2, y + h / 2 + 0.1, "mid", { sway: organic, scale: 0.9 });
   }
-  for (let k = 0; k < (W * H) / 90; k++) {
+  for (let k = 0; k < (W * H) / 200; k++) {
     const x = rng.int(5, W - 6), y = rng.int(5, H - 6);
     if (taken({ x, y, w: 1, h: 1 })) continue;
     b.set(x, y, Tile.Solid);
