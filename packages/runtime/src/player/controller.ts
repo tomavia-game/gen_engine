@@ -12,7 +12,7 @@ import type { BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } fr
 import type { AudioEngine, GamePlayerProps, InputSource, Renderer } from "../contracts";
 import { createRenderer2D } from "../render2d";
 import { createRenderer3D } from "../render3d";
-import { createInput } from "../input";
+import { createInput, readFrame } from "../input";
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
 import { HudStoreImpl } from "./hudStore";
@@ -141,7 +141,7 @@ export class PlayerController {
     if (!this.paused && !this.hidden) {
       const step = this.clock.advance(dt);
       for (let i = 0; i < step.steps; i++) {
-        sim.step(input.read(this.aimFrom(sim.state)));
+        sim.step(readFrame(input, { renderer, state: sim.state, spec: this.spec, aimFrom: this.aimFrom(sim.state) }));
         for (const e of sim.drainEvents()) events.push(e);
       }
       alpha = step.alpha;

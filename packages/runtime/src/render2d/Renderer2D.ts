@@ -29,6 +29,7 @@ import { LightApplyFilter, LightLayer } from "./lighting";
 import { Weather } from "./weather";
 import { TelegraphLayer } from "./telegraphs";
 import { BloomFilter, PostFilter, bloomFor, treatmentAccent } from "./post";
+import { buildOpenScene, emptyDecor, openSlotKeys, type OpenScene } from "./open";
 
 /** Above 2x, extra pixels are invisible on a phone but every fullscreen pass (light map, post, bloom) pays for them. */
 const MAX_DPR = 2;
@@ -40,6 +41,8 @@ interface AreaScene {
   terrain: { update(t: number, view: ViewRect): void; breakAt(x: number, y: number): void; destroy(): void; lights: TerrainLight[] };
   decor: DecorBuild;
   containers: Container[];
+  /** Open world (render2d/open): chunked terrain, streamed props, vehicles, clock lighting. */
+  open?: OpenScene;
 }
 
 /** Slot keys an area needs, so textures load before the area is shown. */
@@ -80,6 +83,7 @@ export function areaSlotKeys(spec: GameSpec, area: Area): Set<string> {
     }
   }
   for (const e of spec.enemies) if (e.minion) k.add(`enemy:${e.minion}`);
+  if (area.open) for (const key of openSlotKeys(spec, area)) k.add(key);
   return k;
 }
 
@@ -249,11 +253,16 @@ export class Renderer2D implements Renderer {
     this.cam.resize(this.cssW, this.cssH);
     const sky = new SkyLayer(ctx, area.lighting);
     this.skyRoot.addChild(sky.container);
-    const decor = buildDecor(ctx);
+    const decor = area.open ? emptyDecor() : buildDecor(ctx);
     const containers: Container[] = [];
     this.entities.setEnv(this.entityEnv(ctx.palette, ctx.look, area));
     let terrain: AreaScene["terrain"];
-    if (view === "side") {
+    let open: OpenScene | undefined;
+    if (area.open) {
+      open = buildOpenScene(ctx, this.world, this.entities.layer);
+      terrain = open;
+      containers.push(open.ground, this.entities.layer, this.particles.normal, this.particles.add);
+    } else if (view === "side") {
       const t = buildSideTerrain(ctx);
       terrain = t;
       containers.push(decor.far, t.back, decor.back, t.main, decor.mid);
@@ -266,7 +275,7 @@ export class Renderer2D implements Renderer {
       containers.push(t.ground, decor.far, decor.back, decor.mid, this.entities.layer, this.particles.normal, this.particles.add, decor.front);
     }
     for (const c of containers) this.worldRoot.addChild(c);
-    this.cur = { area, ctx, sky, terrain, decor, containers };
+    this.cur = { area, ctx, sky, terrain, decor, containers, open };
     this.fx.setScene(ctx.palette, ctx.look, view);
     this.telegraphs.setAccent(treatmentAccent(ctx.palette, this.treatment));
     // Rebuild lighting for the palette; the id may change later through ambience.
@@ -435,6 +444,7 @@ export class Renderer2D implements Renderer {
       // A wide faint halo gives the lantern a soft edge instead of a disc.
       this.lights.add(this.cam, pp.x, pp.y - 0.8, preset.player * 1.6, 0xffd9a8, 0.35, 0, 0);
     }
+    this.cur.open?.frame(state, alpha, animDt, this.cam, this.lights);
     for (const l of this.cur.decor.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 1, 1);
     for (const l of this.cur.terrain.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 0.85, 1, 0.6);
     for (const l of this.fx.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 1 - l.life / l.max, 0, 1);
@@ -510,8 +520,8 @@ export class Renderer2D implements Renderer {
   }
 
   /** Debug and test helpers. */
-  get stats(): { particles: number; area: string; ppt: number } {
-    return { particles: this.particles.count, area: this.cur?.area.id ?? "", ppt: this.cam.ppt };
+  get stats(): { particles: number; area: string; ppt: number; open?: OpenScene["stats"] } {
+    return { particles: this.particles.count, area: this.cur?.area.id ?? "", ppt: this.cam.ppt, open: this.cur?.open?.stats };
   }
 
   /** Features switched off for debugging (dev harness): "post", "bloom", "lights". */
