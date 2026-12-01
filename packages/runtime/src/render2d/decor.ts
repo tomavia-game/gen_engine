@@ -10,6 +10,8 @@ import { hashStr } from "../assets/hash";
 import { objectArt, propArt } from "../assets/placeholders";
 import { T, type SceneCtx } from "./context";
 import type { TerrainLight } from "./terrain/side";
+import { planDecor, type DecorPlanStats } from "./decorPlan";
+import { usesNaturalWalls } from "./terrain/top";
 
 export interface DecorItem {
   sprite: Sprite;
@@ -56,6 +58,9 @@ export function categoryOf(key: string): string {
   return "small";
 }
 
+/** What the last decor build kept and dropped (dev harness and reports). */
+export let lastPlanStats: DecorPlanStats | null = null;
+
 export function buildDecor(ctx: SceneCtx): DecorBuild {
   const far = new Container(), back = new Container(), mid = new Container(), front = new Container();
   const sorted: Sprite[] = [];
@@ -63,13 +68,15 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
   const lights: TerrainLight[] = [];
   const haze = hex(ctx.palette.haze);
   const top = ctx.view === "top";
-  for (const d of ctx.area.decor) {
+  const plan = planDecor(ctx.area, categoryOf, (k) => ctx.lib.pool(k), { naturalWalls: top && usesNaturalWalls(ctx) });
+  lastPlanStats = plan.stats;
+  for (const { d, asset } of plan.picks) {
     const cat = categoryOf(d.key);
     // Generators may dress scenery with object looks (a door on a house front): use the object placeholder.
     const objType = d.key.startsWith("objtype:") ? d.key.split(":")[1]! : "";
     const v = objType
-      ? ctx.lib.visual(d.key, `ph:obj:${objType}:${ctx.area.biome}`, () => objectArt(objType, ctx.look, hex(ctx.palette.accent)), d.x, d.y)
-      : ctx.lib.visual(d.key, `prop:${ctx.area.biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, ctx.look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), d.x, d.y);
+      ? ctx.lib.visual(d.key, `ph:obj:${objType}:${ctx.area.biome}`, () => objectArt(objType, ctx.look, hex(ctx.palette.accent)), d.x, d.y, asset)
+      : ctx.lib.visual(d.key, `prop:${ctx.area.biome}:${cat}:${hashStr(d.key + d.x + d.y) % 5}`, () => propArt(cat, ctx.look, `${d.key}:${Math.round(d.x)}:${Math.round(d.y)}`), d.x, d.y, asset);
     const f = v.frames.idle?.[0];
     if (!f) continue;
     const s = new Sprite(f.tex);

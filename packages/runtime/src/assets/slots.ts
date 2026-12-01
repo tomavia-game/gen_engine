@@ -16,17 +16,26 @@ export interface SlotChoice {
  * world position, so the same tree stays the same tree between runs.
  */
 /** Alternates actually used per slot: enough for variety, few enough that an area's textures fit in memory. */
-export const MAX_ALTS = 2;
+export const MAX_ALTS = 4;
 
 /** Only scenery placed at positions varies between alternates; terrain, caps, backdrops and entities use the primary. */
 export const usesAlts = (key: string): boolean => key.startsWith("prop:") || key.startsWith("landmark:");
 
-export function chooseSlot(resolved: ResolvedAssets, key: string, hx?: number, hy?: number): SlotChoice | null {
+/** Asset ids a slot may draw: the primary plus the alternates in use. */
+export function slotPool(resolved: ResolvedAssets, key: string): string[] {
+  const s = resolved.slots[key];
+  if (!s) return [];
+  return [s.asset, ...(usesAlts(key) ? (s.alts ?? []).slice(0, MAX_ALTS) : [])];
+}
+
+/** `force` picks a specific member of the slot's pool (callers that apply their own rules, like no-repeat spacing). */
+export function chooseSlot(resolved: ResolvedAssets, key: string, hx?: number, hy?: number, force?: string): SlotChoice | null {
   const s = resolved.slots[key];
   if (!s) return null;
   let id = s.asset;
-  if (s.alts && s.alts.length && hx !== undefined) {
-    const pool = [s.asset, ...(usesAlts(key) ? s.alts.slice(0, MAX_ALTS) : [])];
+  const pool = slotPool(resolved, key);
+  if (force && pool.includes(force)) id = force;
+  else if (pool.length > 1 && hx !== undefined) {
     id = pool[hash2(Math.floor(hx * 4), Math.floor((hy ?? 0) * 4), hashStr(key)) % pool.length]!;
   }
   return { id, asset: resolved.assets[id], url: id === s.asset ? s.url : undefined, hue: s.hue ?? 0, tint: s.tint, scale: s.scale ?? 1 };
