@@ -563,7 +563,10 @@ export const secret: Chunk = (c) => {
     const heights: number[] = [];
     for (let i = 0; i < mw; i++) heights.push(Math.min(h, r * (i + 1), r * (mw - i)));
     for (let i = 0; i < mw; i++) L.kit.column(L.x++, y - heights[i]!);
-    const ent = heights[0]! >= 2 ? 0 : 1;
+    // The face sits in the second column: the first stays solid as the step up
+    // onto the mound, so smashing the face never leaves a climb taller than
+    // the player can make (rise r is within the envelope, h may not be).
+    const ent = 1;
     for (let yy = y - 2; yy < y; yy++) L.b.set(mx + ent, yy, Tile.Breakable);
     for (let x = mx + ent + 1; x < mx + ent + 5; x++) for (let yy = y - 2; yy < y; yy++) L.b.set(x, yy, Tile.Empty);
     const px = mx + ent + 3.5;
