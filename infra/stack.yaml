@@ -325,7 +325,7 @@ Resources:
                   - dynamodb:PutItem
                   - dynamodb:UpdateItem
                   - dynamodb:Query
-                  - dynamodb:BatchWriteItem
+                  - dynamodb:DeleteItem
                 Resource:
                   - !GetAtt Table.Arn
                   - !Sub "${Table.Arn}/index/gsi1"
@@ -375,7 +375,7 @@ Resources:
                   - dynamodb:PutItem
                   - dynamodb:UpdateItem
                   - dynamodb:Query
-                  - dynamodb:BatchWriteItem
+                  - dynamodb:DeleteItem
                 Resource: !GetAtt Table.Arn
               # Drafts and per-game assets; lib/* write is for adding generated assets to the library.
               - Sid: Objects

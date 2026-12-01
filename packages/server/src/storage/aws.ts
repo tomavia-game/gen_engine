@@ -5,7 +5,7 @@ import {
   PutCommand,
   QueryCommand,
   UpdateCommand,
-  BatchWriteCommand,
+  DeleteCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { S3Client, GetObjectCommand, PutObjectCommand, CopyObjectCommand, NoSuchKey } from "@aws-sdk/client-s3";
 import type { AssetManifest, Job, Shot } from "@gen/spec";
@@ -19,7 +19,8 @@ import { EMPTY_MANIFEST, type PutOptions, type Storage, type StoredGame, type St
  *   game#<id>     / game       doc (JSON string); published games also carry
  *                              gsi1pk="published", gsi1sk=publishedAt for the library listing
  *   ctr#<name>    / ctr        n (number), ttl          per-IP daily jobs, daily spend
- *   shots#<jobId> / <index>    label, dataUrl, ttl 1 day  one item per shot (each < 400 KB)
+ *   shots#<jobId> / s<index>   label, dataUrl, ttl 1 day  one item per shot (each < 400 KB),
+ *                 / ~done      n, written last so readers never see a partial upload
  *
  * S3 holds bundles, per-game assets and the library (lib/...); public URLs go
  * through CloudFront. The library manifest is cached in memory.
@@ -31,23 +32,28 @@ export interface AwsStorageOptions {
   cdnBase: string;
   /** How long the in-memory library manifest is reused. */
   manifestTtlMs?: number;
+  /** Test seam: clients that only need a `send` method. */
+  clients?: { ddb: Pick<DynamoDBDocumentClient, "send">; s3: Pick<S3Client, "send"> };
 }
 
 const DAY = 86_400;
 const JOB_TTL = 30 * DAY;
 const SHOTS_TTL = DAY;
+const SHOTS_DONE = "~done";
 
 export class AwsStorage implements Storage {
   readonly kind = "aws" as const;
-  private ddb: DynamoDBDocumentClient;
-  private s3: S3Client;
+  private ddb: Pick<DynamoDBDocumentClient, "send">;
+  private s3: Pick<S3Client, "send">;
   private manifest?: { value: AssetManifest; at: number };
 
   constructor(private opts: AwsStorageOptions) {
-    this.ddb = DynamoDBDocumentClient.from(new DynamoDBClient({ region: opts.region }), {
-      marshallOptions: { removeUndefinedValues: true },
-    });
-    this.s3 = new S3Client({ region: opts.region });
+    this.ddb =
+      opts.clients?.ddb ??
+      DynamoDBDocumentClient.from(new DynamoDBClient({ region: opts.region }), {
+        marshallOptions: { removeUndefinedValues: true },
+      });
+    this.s3 = opts.clients?.s3 ?? new S3Client({ region: opts.region });
   }
 
   private get table() {
@@ -118,50 +124,53 @@ export class AwsStorage implements Storage {
     const ttl = this.nowSec() + SHOTS_TTL;
     // Clear first so a shorter second upload does not leave stale shots behind.
     await this.deleteShots(jobId);
-    for (let i = 0; i < shots.length; i += 25) {
-      const chunk = shots.slice(i, i + 25);
+    // Items are near the 400 KB limit, so plain puts (no batch: 16 MB request cap, unprocessed items).
+    for (const [i, s] of shots.entries()) {
       await this.ddb.send(
-        new BatchWriteCommand({
-          RequestItems: {
-            [this.table]: chunk.map((s, j) => ({
-              PutRequest: { Item: { pk: `shots#${jobId}`, sk: String(i + j).padStart(3, "0"), label: s.label, dataUrl: s.dataUrl, ttl } },
-            })),
-          },
+        new PutCommand({
+          TableName: this.table,
+          Item: { pk: `shots#${jobId}`, sk: `s${String(i).padStart(3, "0")}`, label: s.label, dataUrl: s.dataUrl, ttl },
         }),
       );
     }
+    // Written last: readers ignore a set without it, so a half-written upload is never consumed.
+    await this.ddb.send(new PutCommand({ TableName: this.table, Item: { pk: `shots#${jobId}`, sk: SHOTS_DONE, n: shots.length, ttl } }));
+  }
+
+  /** All items under shots#<jobId>, following pagination (a few shots exceed one 1 MB query page). */
+  private async shotItems(jobId: string, keysOnly = false): Promise<Record<string, unknown>[]> {
+    const items: Record<string, unknown>[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const res = await this.ddb.send(
+        new QueryCommand({
+          TableName: this.table,
+          KeyConditionExpression: "pk = :p",
+          ExpressionAttributeValues: { ":p": `shots#${jobId}` },
+          ConsistentRead: true,
+          ExclusiveStartKey: start,
+          ...(keysOnly ? { ProjectionExpression: "pk, sk" } : {}),
+        }),
+      );
+      items.push(...(res.Items ?? []));
+      start = res.LastEvaluatedKey;
+    } while (start);
+    return items;
   }
 
   async getShots(jobId: string): Promise<Shot[] | null> {
-    const res = await this.ddb.send(
-      new QueryCommand({
-        TableName: this.table,
-        KeyConditionExpression: "pk = :p",
-        ExpressionAttributeValues: { ":p": `shots#${jobId}` },
-        ConsistentRead: true,
-      }),
-    );
-    const items = res.Items ?? [];
-    if (items.length === 0) return null;
-    return items.map((it) => ({ label: it.label as string, dataUrl: it.dataUrl as string }));
+    const items = await this.shotItems(jobId);
+    const done = items.find((it) => it.sk === SHOTS_DONE);
+    const shots = items.filter((it) => it.sk !== SHOTS_DONE);
+    if (!done || shots.length !== Number(done.n)) return null;
+    return shots
+      .sort((a, b) => String(a.sk).localeCompare(String(b.sk)))
+      .map((it) => ({ label: it.label as string, dataUrl: it.dataUrl as string }));
   }
 
   async deleteShots(jobId: string): Promise<void> {
-    const res = await this.ddb.send(
-      new QueryCommand({
-        TableName: this.table,
-        KeyConditionExpression: "pk = :p",
-        ExpressionAttributeValues: { ":p": `shots#${jobId}` },
-        ProjectionExpression: "pk, sk",
-      }),
-    );
-    const keys = res.Items ?? [];
-    for (let i = 0; i < keys.length; i += 25) {
-      await this.ddb.send(
-        new BatchWriteCommand({
-          RequestItems: { [this.table]: keys.slice(i, i + 25).map((k) => ({ DeleteRequest: { Key: { pk: k.pk, sk: k.sk } } })) },
-        }),
-      );
+    for (const k of await this.shotItems(jobId, true)) {
+      await this.ddb.send(new DeleteCommand({ TableName: this.table, Key: { pk: k.pk, sk: k.sk } }));
     }
   }
 

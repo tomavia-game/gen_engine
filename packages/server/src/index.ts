@@ -15,8 +15,17 @@ import { createApiHandler, type ApiHandler } from "./handler";
 
 let handler: ApiHandler | undefined;
 
-export function handleApi(request: Request, ctx?: ApiContext): Promise<Response> {
-  handler ??= createApiHandler(defaultDeps());
+export async function handleApi(request: Request, ctx?: ApiContext): Promise<Response> {
+  try {
+    handler ??= createApiHandler(defaultDeps());
+  } catch (err) {
+    // Bad configuration (missing env, PIPELINE=real without a pipeline): answer in the API's error shape.
+    console.error("[gen/server] cannot start the API", err);
+    return new Response(JSON.stringify({ error: "The game service is not configured correctly.", code: "internal" }), {
+      status: 500,
+      headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
+    });
+  }
   return handler(request, ctx);
 }
 
