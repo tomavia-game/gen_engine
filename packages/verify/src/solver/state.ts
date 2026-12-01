@@ -45,12 +45,23 @@ export class S {
   }
 
   key(): string {
-    const set = (x: Set<string>) => [...x].sort().join(",");
-    const map = (x: Map<string, number>, keepZero = false) => [...x].filter(([, v]) => keepZero || v !== 0).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join(",");
     return [
-      set(this.regions), map(this.items), set(this.abilities), set(this.flags), map(this.vars), map(this.quests, true),
-      set(this.bosses), set(this.spawned), set(this.opened), set(this.used), set(this.fired), set(this.revealed),
-      this.won, this.lost ? 1 : 0,
+      setKey(this.regions), mapKey(this.items, false), setKey(this.abilities), setKey(this.flags), mapKey(this.vars, false),
+      mapKey(this.quests, true), setKey(this.bosses), setKey(this.spawned), setKey(this.opened), setKey(this.used),
+      setKey(this.fired), setKey(this.revealed), this.won, this.lost ? 1 : 0,
     ].join("|");
   }
+}
+
+function setKey(x: Set<string>): string {
+  if (x.size === 0) return "";
+  if (x.size === 1) return x.values().next().value!;
+  return Array.from(x).sort().join(",");
+}
+
+function mapKey(x: Map<string, number>, keepZero: boolean): string {
+  if (x.size === 0) return "";
+  const parts: string[] = [];
+  for (const [k, v] of x) if (keepZero || v !== 0) parts.push(`${k}=${v}`);
+  return parts.length > 1 ? parts.sort().join(",") : (parts[0] ?? "");
 }

@@ -472,6 +472,15 @@ function checkRefKinds(ctx: Ctx): void {
       }
     }
   }));
+  const cur = spec.progression.currency;
+  if (cur && ix.items.has(cur) && ix.items.get(cur)!.kind !== "currency") {
+    ctx.add("ref.wrong_kind", "progression.currency", `The currency "${cur}" is a ${ix.items.get(cur)!.kind} item, not a currency item.`,
+      `Set item ${cur}'s kind to "currency", or point progression.currency at a currency item.`, "warn");
+  }
+  if (!cur && spec.npcs.some((n) => n.shop.some((s) => s.price > 0))) {
+    ctx.add("ref.missing", "progression.currency", `Shops have prices but progression.currency names no currency, so nothing can be bought.`,
+      `Set progression.currency to a currency item id, or make the shop items free (price 0).`);
+  }
   spec.bosses.forEach((b) => {
     if (ix.enemies.has(b.id)) {
       ctx.add("id.ambiguous", `bosses`, `"${b.id}" is both an enemy id and a boss id, so defeat objectives and triggers are ambiguous.`, `Rename one of them.`);

@@ -146,6 +146,16 @@ const cases: Case[] = [
     want: [{ code: "ref.wrong_kind", severity: "warn", path: "regions[1].connections[0].gate.ref" }],
   },
   {
+    name: "currency that is not a currency item", fixture: L,
+    mutate: (s) => { s.items[4]!.kind = "collectible"; },
+    want: [{ code: "ref.wrong_kind", path: "progression.currency", severity: "warn" }],
+  },
+  {
+    name: "priced shop with no currency", fixture: L,
+    mutate: (s) => { s.progression.currency = ""; },
+    want: [{ code: "ref.missing", path: "progression.currency", severity: "error" }],
+  },
+  {
     name: "npc beat for an NPC placed elsewhere", fixture: L,
     mutate: (s) => { s.regions[1]!.beats[2]!.ref = "baker_fen"; },
     want: [{ code: "ref.npc_elsewhere", path: "regions[1].beats[2].ref" }],

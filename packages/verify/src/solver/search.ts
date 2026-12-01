@@ -79,6 +79,8 @@ export class Engine {
   /** Items whose count matters beyond "held": using them as keys must branch. */
   private readonly countedItems = new Set<string>();
   private readonly currency: string;
+  private readonly regionFoes = new Map<string, string[]>();
+  private readonly bossMinions = new Map<string, string[]>();
   private readonly objectsById: Map<string, Model["objects"][number]>;
   /** Some enemy drops something or some rule listens for enemy defeats. */
   private readonly farmable: boolean;
@@ -95,6 +97,8 @@ export class Engine {
     for (const g of m.gates.values()) if (g.gate.kind === "items") this.countedItems.add(g.gate.ref);
     this.currency = spec.progression.currency;
     this.objectsById = new Map(m.objects.map((o) => [o.value.id, o]));
+    for (const r of spec.regions) this.regionFoes.set(r.id, r.enemies.map((e) => e.enemy));
+    for (const b of spec.bosses) this.bossMinions.set(b.id, b.phases.flatMap((p) => p.attacks.map((a) => a.minion).filter(Boolean)));
     this.farmable = m.rulesOn.has("enemy_defeated") || spec.enemies.some((e) => e.drops.length > 0);
     for (const r of spec.regions) r.beats.forEach((b, i) => {
       if (b.beat !== "teach" || !b.ref || !m.abilitySources.has(b.ref) || spec.player.abilities.includes(b.ref as never)) return;
@@ -173,22 +177,26 @@ export class Engine {
     return this.isOpen(this.m.objectGate.get(id), s);
   }
 
+  /** Enemies the player can meet in this state (region mixes, spawns, boss minions, and their minions). */
   enemies(s: S, P: Map<string, number>): Set<string> {
-    const out = new Set<string>(s.spawned);
-    for (const r of this.m.spec.regions) if (s.regions.has(r.id)) for (const e of r.enemies) out.add(e.enemy);
-    for (const [, b] of this.m.bossAt) {
-      if (!this.at(P, b.region, b.pos)) continue;
-      for (const ph of b.value.phases) for (const a of ph.attacks) if (a.minion) out.add(a.minion);
-    }
-    for (let grew = true; grew;) {
-      grew = false;
-      for (const id of [...out]) {
-        const e = this.m.ix.enemies.get(id);
-        if (e?.minion && !out.has(e.minion)) { out.add(e.minion); grew = true; }
-      }
-    }
-    for (const id of [...out]) if (!this.m.ix.enemies.has(id)) out.delete(id);
+    const out = new Set<string>();
+    const addAll = (ids: readonly string[]) => { for (const id of ids) for (const e of this.minionClosure(id)) out.add(e); };
+    for (const r of s.regions) addAll(this.regionFoes.get(r) ?? []);
+    for (const id of s.spawned) addAll([id]);
+    for (const [, b] of this.m.bossAt) if (this.at(P, b.region, b.pos)) addAll(this.bossMinions.get(b.value.id) ?? []);
     return out;
+  }
+
+  private readonly closureCache = new Map<string, string[]>();
+  /** An enemy plus the minions it brings, transitively; empty for unknown ids. */
+  private minionClosure(id: string): string[] {
+    let c = this.closureCache.get(id);
+    if (!c) {
+      c = [];
+      for (let cur = this.m.ix.enemies.get(id); cur && !c.includes(cur.id); cur = cur.minion ? this.m.ix.enemies.get(cur.minion) : undefined) c.push(cur.id);
+      this.closureCache.set(id, c);
+    }
+    return c;
   }
 
   cond(c: Cond, s: S, region?: string): boolean {
@@ -436,7 +444,7 @@ export class Engine {
     }
     for (const n of m.npcs) {
       if (!n.value.shop.length || !this.at(P, n.region, n.pos)) continue;
-      const rich = !this.currency || s.count(this.currency) >= INF / 2;
+      const rich = !!this.currency && s.count(this.currency) >= INF / 2;
       for (const e of n.value.shop) {
         if (!m.ix.items.has(e.item) || s.count(e.item) >= INF / 2) continue;
         if (e.price === 0 || rich) return (x) => this.give(x, e.item, INF);
