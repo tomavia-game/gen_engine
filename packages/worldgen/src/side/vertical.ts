@@ -15,13 +15,31 @@ import { canJump, fullJumper, maxGapAt, maxRise, type Jumper } from "../physics"
 import { decorateSide, landmarkSetPiece } from "./finish";
 import { SideKit } from "./kit";
 import { exitGateFor } from "./linear";
+import { sideReach } from "../check/side";
 
 const W = 34;
+
+/**
+ * Prove the band with the reachability search; if the climb from the arrival
+ * side to the opening does not hold up (a cramped hop, an awkward ledge), add a
+ * ladder up through the opening. A climb is never left unfinishable.
+ */
+function ensureClimb(kit: SideKit, j: Jumper, F: number, T: number, from: Side, to: Side) {
+  const b = kit.b;
+  const probe = { w: b.w, h: b.h, tiles: b.tiles, spawns: b.spawns } as unknown as Area;
+  const start = { x: from === "L" ? IN0 + 1.5 : IN1 - 1.5, y: F };
+  const reach = sideReach(probe, j, { abilities: new Set(j.abilities), closed: new Set() }, start);
+  const [o0, o1] = openAt(to);
+  for (let x = o0; x < o1; x++) if (reach.stand.has(T * b.w + x)) return;
+  const lx = to === "L" ? o0 + 1 : o1 - 2;
+  for (let y = T; y < F; y++) b.set(lx, y, Tile.Ladder);
+  b.waypoint(lx + 0.5, T);
+}
 const WALL = 2;
 const IN0 = WALL; // first inner column
 const IN1 = W - WALL; // one past the last inner column
 const OPEN_W = 5;
-const MAX_H = 156;
+const MAX_H = 190;
 
 type Side = "L" | "R";
 const other = (s: Side): Side => (s === "L" ? "R" : "L");
@@ -86,7 +104,7 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
     }
   }
   // Fit the height budget.
-  const exitH = 8;
+  const exitH = 12;
   let total = bands.reduce((s, b) => s + b.h + 1, 0) + exitH + 4;
   while (total > MAX_H) {
     const big = bands.reduce((a, b) => (b.h > a.h ? b : a));
@@ -124,13 +142,16 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
     const j = kit.jumper(abilitiesAt(spec, plan, band.index));
     const T = F - band.h - 1;
     // Cross the band only when it is tall enough for a full zigzag; otherwise climb on this side.
-    const r = Math.max(1, Math.min(3, maxRise(j, 2)));
-    const g = Math.max(1, Math.min(3, maxGapAt(j, r) - 2));
+    const j1 = kit.jumper(j.abilities.filter((a) => a !== "double_jump"));
+    const r = Math.max(1, Math.min(3, maxRise(j1, 2)));
+    const g = Math.max(1, Math.min(3, maxGapAt(j1, r) - 2));
     const slotsNeeded = Math.ceil((IN1 - IN0 - 4) / (4 + g)) + 1;
     const ledgesAvail = Math.floor((F - T - 5) / r) + 1;
-    const cross = band.kind !== "climb" && band.kind !== "hazard" && band.kind !== "landing" || ledgesAvail >= slotsNeeded + 1;
+    const dashTeach = band.beat.beat === "teach" && band.beat.ref === "dash";
+    const cross = dashTeach || band.kind !== "climb" && band.kind !== "hazard" && band.kind !== "landing" || ledgesAvail >= slotsNeeded + 1;
     const to = cross ? other(side) : side;
     buildBand(kit, band, j, F, T, side, to, placedDoors);
+    ensureClimb(kit, j, F, T, side, to);
     kit.zone({ x0: 0, x1: W, y0: T, y1: F, beat: band.beat.beat, mood: band.kind === "landing" ? "calm" : band.kind === "room" ? "tense" : "tense" });
     F = T;
     side = to;
@@ -142,8 +163,12 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
   b.fill(IN0, 0, IN1 - IN0, T + 1, Tile.Solid);
   const forward = plan.exits.filter((e) => !e.back);
   const exitSide = other(side);
+  let sill = 0;
   for (const e of forward) {
-    if (e.gate?.kind === "ability" && topGate(kit, e.gate.ref, jEnd, F, side)) { placedDoors.push(gateSpec(e.gate)!); continue; }
+    if (e.gate?.kind === "ability" && !sill) {
+      sill = topGate(kit, e.gate.ref, jEnd, F, side);
+      if (sill) { placedDoors.push(gateSpec(e.gate)!); continue; }
+    }
     if (e.gate && !placedDoors.some((g) => sameGate(g, gateSpec(e.gate)))) {
       const dx = exitSide === "L" ? IN0 + 3 : IN1 - 4;
       b.fill(dx, T + 1, 1, F - 3 - (T + 1), Tile.Solid);
@@ -152,12 +177,12 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
     }
   }
   forward.forEach((e, k) => {
-    const ey = F - 4 - k * 0; // stacked exits share the wall opening
+    const ey = F - 4 - sill; // stacked exits share the wall opening, above any cliff
     const wx = exitSide === "L" ? 0 : W - WALL;
     b.fill(wx, ey, WALL, 4, Tile.Empty, 0);
     const ex = exitSide === "L" ? 0 : W - 1;
     b.exit(e.to, { x: ex, y: ey + k * 0, w: 1, h: 4 }, exitGateFor(e.gate));
-    b.anchor(`to:${e.to}`, exitSide === "L" ? IN0 + 0.5 : IN1 - 0.5, F);
+    b.anchor(`to:${e.to}`, exitSide === "L" ? IN0 + 0.5 : IN1 - 0.5, F - sill);
   });
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, exitSide === "L" ? IN0 + 1.5 : IN1 - 1.5, F);
   if (!forward.length) b.anchor("goal", (IN0 + IN1) / 2, F);
@@ -191,32 +216,35 @@ function slab(kit: SideKit, T: number, open: Side) {
 function ledges(kit: SideKit, j: Jumper, F: number, T: number, from: Side, to: Side, x0 = IN0, x1 = IN1): { x: number; y: number }[] {
   const b = kit.b;
   const rng = kit.rng;
-  const r = Math.max(1, Math.min(3, maxRise(j, 2)));
+  // Single-jump hops only: under a slab a double jump has no headroom, so it never carries the route.
+  const j1 = kit.jumper(j.abilities.filter((a) => a !== "double_jump"));
+  const r = Math.max(1, Math.min(3, maxRise(j1, 2)));
   const pw = 4;
-  const g = Math.max(1, Math.min(3, maxGapAt(j, r) - 2));
+  const g = Math.max(1, Math.min(3, maxGapAt(j1, r) - 2));
   // Ledge columns spaced so neighbours are always one hop apart.
   const span = Math.max(0, x1 - pw - x0);
   const m = span === 0 ? 1 : Math.ceil(span / (pw + g)) + 1;
   const slots: number[] = [];
   for (let i = 0; i < m; i++) slots.push(m === 1 ? x0 : x0 + Math.round((i * span) / (m - 1)));
-  const start = from === "L" ? 0 : m - 1;
+  let start = from === "L" ? 0 : m - 1;
   const target = to === "L" ? 0 : m - 1;
-  const d = Math.abs(target - start);
+  let d = Math.abs(target - start);
   // Heights from the top down: the last ledge is one hop below the slab, the
-  // first one hop above the floor; enough ledges to cross the band.
-  let ys: number[] = [];
-  for (let step = r; step >= 1; step--) {
-    ys = [];
-    let y = T + r;
-    ys.push(y);
-    // Headroom under the slab before the next ledge down.
-    y = Math.max(y + step, T + 4);
-    // The hop onto the stacked pair starts well below the slab so a full jump clears it.
-    if (y < F - 1) { ys.push(y); y += step; }
-    while (y < F - 1) { ys.push(y); y += rng.int(Math.max(1, step - 1), step); }
-    if (!ys.length) return [];
-    if (F - ys[ys.length - 1]! > r) ys.push(F - r);
-    if (ys.length - 2 >= d) break;
+  // next one leaves headroom under it, the first is one hop above the floor.
+  const ys: number[] = [];
+  let y = T + r;
+  ys.push(y);
+  y = y + r;
+  if (y < F - 1) { ys.push(y); y += r; }
+  while (y < F - 1) { ys.push(y); y += rng.int(Math.max(1, r - 1), r); }
+  if (F - ys[ys.length - 1]! > r) ys.push(F - r);
+  // Not enough height to zigzag across: the lowest ledge becomes a walkway
+  // spanning the band, and the climb goes straight up the far side.
+  if (ys.length - 2 < d) {
+    const low = ys[ys.length - 1]!;
+    b.fill(x0, low, x1 - x0, 1, Tile.OneWay);
+    start = target;
+    d = 0;
   }
   // Slot per ledge, bottom first: head for the target, spending spare hops on
   // swings back across the band so the climb zigzags.
@@ -321,7 +349,8 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
       kit.object("moving_platform", lx, F - 1, { path: [{ x: lx, y: F - 1 }, { x: lx, y: T }], period: Math.max(3, (F - T) / 2.5), w: 3, h: 1 });
       b.waypoint(lx, F - 1);
       b.waypoint(lx, T);
-      const perch = to === "L" ? IN1 - 5 : IN0 + 1;
+      // The perch hangs beside the lift so riders can step off onto it.
+      const perch = to === "L" ? Math.floor(lx + 2) : Math.floor(lx - 6);
       b.fill(perch, T + Math.floor((F - T) / 2), 4, 1, Tile.Solid);
       kit.enemies(c.count(1), perch, perch + 4, { pick: (e) => !e.flying, y0: T + 1, y1: F + 1 });
       break;
@@ -367,7 +396,7 @@ function buildBand(kit: SideKit, band: Band, j: Jumper, F: number, T: number, fr
         b.anchor("boss", bx, F);
       } else if (bt === "miniboss") {
         const e = c.toughest();
-        if (e) { const s = kit.placeEnemy(e, ax0 + 2, ax1 - 2, [], { room, y0: T + 1, y1: F + 1 }); if (s) b.anchor("miniboss", s.x, s.y); }
+        if (e) { const s = kit.placeEnemy(e, ax0 + 2, ax1 - 2, [], { room, y0: T + 1, y1: F + 1 }); if (s) b.anchor("miniboss", s.x, F); }
       } else if (bt === "waves") {
         const w = kit.plan.region.waves ?? { count: 3, seconds: 30 };
         for (let i = 1; i <= Math.min(12, w.count); i++) {
@@ -393,29 +422,27 @@ function teachVertical(kit: SideKit, ability: string, j: Jumper, F: number, T: n
   const without = j.abilities.filter((a) => a !== ability);
   const full = fullJumper(kit.spec.player, without);
   if (ability === "double_jump") {
-    // A tall step to a shelf under the opening, then a short hop up.
+    // The last ledge is a walkway too far below the opening for one jump:
+    // double jump straight up through it.
     const rise = maxRise(full, 1) + 1;
-    const [o0] = openAt(to);
-    const r2 = Math.max(1, Math.min(2, maxRise(j, 1)));
-    const shelfY = T + r2;
-    if (F - shelfY < rise) return false;
-    // Ledges up to a ledge `rise` below the shelf, then the shelf.
-    const startY = shelfY + rise;
-    ledges(kit, j, F, startY, from, to);
+    if (!canJump(j, 1, rise) && !canJump(j, 0, rise)) return false;
+    const startY = T + rise;
+    if (F - startY < 3) return false;
+    ledges(kit, j, F, startY, from, other(to));
     b.fill(IN0, startY, IN1 - IN0, 1, Tile.OneWay);
-    b.fill(o0, shelfY, OPEN_W, 1, Tile.Solid);
-    b.fill(o0, shelfY + 1, OPEN_W, startY - shelfY - 1, Tile.Solid);
+    b.waypoint((openAt(to)[0] + openAt(to)[1]) / 2, startY);
     return true;
   }
   if (ability === "dash") {
     const need = maxGapAt(full, 0) + 2;
     if (!canJump(j, need, 0) || need + 6 > IN1 - IN0) return false;
-    const y = Math.floor((F + T) / 2);
-    const lx = from === "L" ? IN0 : IN1 - 3;
-    const rx = from === "L" ? IN0 + 3 + need - 1 : IN1 - 3 - (need - 1) - 3;
+    // Low enough that a full jump with a dash at its top clears the slab above.
+    const y = Math.max(Math.floor((F + T) / 2), T + Math.ceil(j.env.jumpHeight) + 3);
+    if (y > F - 2) return false;
+    // A short ledge by the near wall, the dash gap, then a long ledge to the far wall.
     ledges(kit, j, F, y, from, from);
-    b.fill(Math.min(lx, rx), y, 3, 1, Tile.OneWay);
-    b.fill(Math.max(lx, rx), y, 3, 1, Tile.OneWay);
+    if (from === "L") { b.fill(IN0, y, 3, 1, Tile.OneWay); b.fill(IN0 + 3 + need - 1, y, IN1 - (IN0 + 3 + need - 1), 1, Tile.OneWay); }
+    else { b.fill(IN1 - 3, y, 3, 1, Tile.OneWay); b.fill(IN0, y, IN1 - 3 - (need - 1) - IN0, 1, Tile.OneWay); }
     ledges(kit, j, y, T, other(from), to);
     return true;
   }
@@ -423,18 +450,18 @@ function teachVertical(kit: SideKit, ability: string, j: Jumper, F: number, T: n
 }
 
 /** Ability gate before the exit at the top, built into the last climb. */
-function topGate(kit: SideKit, ability: string, j: Jumper, F: number, side: Side): boolean {
-  if (!j.has(ability)) return false;
+function topGate(kit: SideKit, ability: string, j: Jumper, F: number, side: Side): number {
+  if (!j.has(ability)) return 0;
   const b = kit.b;
   const full = fullJumper(kit.spec.player, j.abilities.filter((a) => a !== ability));
   const exitSide = other(side);
   if (ability === "double_jump") {
     // A cliff across the top floor.
     const rise = maxRise(full, 1) + 1;
-    if (!canJump(j, 1, rise) && !canJump(j, 2, rise)) return false;
+    if (!canJump(j, 1, rise) && !canJump(j, 2, rise)) return 0;
     const cx = exitSide === "L" ? IN0 + 6 : IN1 - 7;
     if (exitSide === "L") b.fill(IN0, F - rise, cx - IN0 + 1, rise, Tile.Solid); else b.fill(cx, F - rise, IN1 - cx, rise, Tile.Solid);
-    return true;
+    return rise;
   }
-  return false;
+  return 0;
 }

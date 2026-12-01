@@ -20,7 +20,7 @@ import { abilityObstacle } from "./obstacles";
 import { INDOOR } from "../content";
 
 const H = 40;
-const MAX_W = 256;
+const MAX_W = 266;
 
 type Step =
   | { t: "beat"; beat: BeatRef; index: number }
@@ -30,10 +30,27 @@ type Step =
 
 const TENSE = new Set(["gauntlet", "hazards", "ambush", "miniboss", "platforming", "moving_platforms", "waves", "vertical", "puzzle"]);
 
+/**
+ * Build, and if a long beat list overflows the stage width, rebuild with
+ * shorter chunks and no filler until it fits.
+ */
 export function buildSideLinear(ctx: LayoutCtx): Area {
-  const { spec, plan, rng } = ctx;
+  let scale = 1;
+  let last: { area: Area; w: number } | undefined;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    last = buildLinearOnce(ctx, scale, attempt === 0, attempt);
+    if (process.env.LIN_DEBUG) console.log("linear attempt", attempt, scale.toFixed(2), last.w);
+    if (last.w <= MAX_W) return last.area;
+    scale *= Math.max(0.45, (MAX_W / last.w) * 0.88);
+  }
+  return last!.area;
+}
+
+function buildLinearOnce(ctx: LayoutCtx, scale: number, allowFillers: boolean, attempt: number): { area: Area; w: number } {
+  const { spec, plan } = ctx;
+  const rng = attempt ? ctx.rng.fork("attempt", attempt) : ctx.rng;
   const region = plan.region;
-  const b = new AreaBuilder(ctx.info, MAX_W + 80, H);
+  const b = new AreaBuilder(ctx.info, MAX_W * 2, H);
   const kit = new SideKit(b, spec, plan, rng.fork("kit"));
   kit.ceiling = INDOOR.has(region.biome);
   const hostPlan = planHosts(spec, kit.content, "side");
@@ -65,7 +82,7 @@ export function buildSideLinear(ctx: LayoutCtx): Area {
     steps.splice(at, 0, { t: "nook", index, ...dp.nook });
   }
   // Larger regions get filler traversal between the tense beats.
-  const fillers = Math.round((SIZE_MUL[region.size] - 0.8) * 4 + Math.max(0, 6 - beats.length) * 0.5);
+  const fillers = !allowFillers ? 0 : Math.round((SIZE_MUL[region.size] - 0.8) * 4 + Math.max(0, 6 - beats.length) * 0.5);
   for (let k = 0; k < fillers; k++) {
     const at = 1 + Math.floor(((k + 1) * (steps.length - 1)) / (fillers + 1));
     steps.splice(at, 0, { t: "filler", index: steps[Math.min(at, steps.length - 1)]?.index ?? 0 });
@@ -73,6 +90,7 @@ export function buildSideLinear(ctx: LayoutCtx): Area {
 
   /* ------------------------------------------------------------------ build */
   const L = new Lin(kit, 0, 28, abilitiesAt(spec, plan, 0));
+  L.scale = scale;
   L.run(2);
   const arrive = { x: 3.5, y: L.gy };
   const backs = plan.exits.filter((e) => e.back);
@@ -92,6 +110,7 @@ export function buildSideLinear(ctx: LayoutCtx): Area {
   let budgetHit = false;
   for (const s of steps) {
     if (L.x > MAX_W - 60) { budgetHit = true; if (s.t === "filler") continue; }
+    if (L.x > MAX_W * 2 - 90) break;
     L.setAbilities(abilitiesAt(spec, plan, s.index));
     const hosts: HostSet = s.t === "beat" ? hostPlan.byBeat[s.index]! : s.t === "extra" ? s.hosts : { landmarks: [], npcs: [], objects: [] };
     const c: ChunkCtx = {
@@ -167,12 +186,13 @@ export function buildSideLinear(ctx: LayoutCtx): Area {
   if (!forward.length) b.anchor("goal", L.x - 3.5, L.gy);
   b.waypoint(L.x - 1.5, L.gy);
   // Bookend walls keep the player in the stage.
+  const fullW = L.x;
   const w = Math.min(L.x, MAX_W);
   b.crop(w);
   for (const x of [0, w - 1]) for (let y = 0; y < b.h; y++) if (b.get(x, y) === Tile.Empty && !(x === w - 1 && forward.length) && !(x === 0 && backs.length)) b.set(x, y, Tile.Solid);
   finishSide(kit);
   decorateSide(kit);
-  return b.finish();
+  return { area: b.finish(), w: fullW };
 }
 
 /**

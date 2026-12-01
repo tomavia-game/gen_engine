@@ -420,7 +420,7 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
       b.room(room, { x: r.x0, y: r.top, w: r.x1 - r.x0, h: r.floor - r.top }, beat.beat, true, true);
       const bossId = kit.plan.region.boss;
       if (beat.beat === "boss" && bossId) { b.spawn("boss", bossId, slotX, r.floor, { room }); b.anchor("boss", slotX, r.floor); }
-      else { const e = content.toughest(); if (e) { const s = kit.placeEnemy(e, r.x0 + 2, r.x1 - 2, [], { room, ...yb }); if (s) b.anchor(beat.beat === "boss" ? "boss" : "miniboss", s.x, s.y); } }
+      else { const e = content.toughest(); if (e) { const s = kit.placeEnemy(e, r.x0 + 2, r.x1 - 2, [], { room, ...yb }); if (s) b.anchor(beat.beat === "boss" ? "boss" : "miniboss", s.x, r.floor); } }
       break;
     }
     case "waves": {
@@ -440,7 +440,13 @@ function fillBeat(kit: SideKit, c: Cell, beat: BeatRef, index: number, hosts: Ho
       kit.enemies(Math.max(2, content.count(3)), r.x0 + 2, r.x1 - 2, { dormant: beat.beat === "ambush", room: beat.beat === "gauntlet" ? undefined : room, ...yb });
       break;
     case "hazards":
-      for (let x = Math.floor(slotX) - 1; x < Math.floor(slotX) - 1 + gapW; x++) if (b.get(x, r.floor - 1) === Tile.Empty && b.get(x, r.floor) === Tile.Solid) b.set(x, r.floor, Tile.Hazard);
+    {
+      // Spikes only where solid floor runs at least three tiles either side, so they never hug a hole or ladder.
+      const x0 = Math.floor(slotX) - 1;
+      let sound = true;
+      for (let x = x0 - 3; x < x0 + gapW + 3; x++) if (b.get(x, r.floor) !== Tile.Solid || b.get(x, r.floor - 1) !== Tile.Empty) sound = false;
+      if (sound) for (let x = x0; x < x0 + gapW; x++) b.set(x, r.floor, Tile.Hazard);
+    }
       break;
     case "platforming": case "vertical": case "moving_platforms": case "maze":
       kit.enemies(content.count(1), r.x0 + 2, r.x1 - 2, { pick: (e) => e.flying, ...yb });

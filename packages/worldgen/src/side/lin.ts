@@ -15,6 +15,8 @@ export class Lin {
   maxGy: number;
   j: Jumper;
   abilities: string[];
+  /** Shrinks chunk lengths when a long beat list would overflow the stage width. */
+  scale = 1;
 
   constructor(readonly kit: SideKit, x: number, gy: number, abilities: string[]) {
     this.x = x;
@@ -90,7 +92,8 @@ export class Lin {
 
   /** A gap sized for the difficulty, landing at a random safe rise. */
   someGap(maxUp = this.rise, maxDown = 3): void {
-    const up = this.rng.int(-maxDown, Math.min(maxUp, this.rise));
+    // Leaps up across a gap keep a tile of margin under the full climb: the lip of the far side has to clear the body.
+    const up = this.rng.int(-maxDown, Math.min(maxUp, this.rise - 1));
     const r = clamp(this.gy - up, this.minGy, this.maxGy);
     const rise = this.gy - r;
     this.gap(this.gapFor(Math.max(0, rise)), rise);

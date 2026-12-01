@@ -182,6 +182,14 @@ export class AreaBuilder {
 
   finish(): Area {
     const i = this.info;
+    // Cells filled in bulk (constructor fill, crop) get their standard material; top-view
+    // walkable cells without a floor get the biome floor.
+    const floorMat = i.view === "top" ? this.material(slot.terrain(i.biome, "floor")) : 0;
+    for (let k = 0; k < this.tiles.length; k++) {
+      const t = this.tiles[k]!;
+      if (!this.mat[k] && t !== Tile.Empty) this.mat[k] = this.matFor(t);
+      if (this.floor && !this.floor[k] && t !== Tile.Solid && t !== Tile.Pit) this.floor[k] = floorMat;
+    }
     const area: Area = {
       id: i.regionId,
       regionId: i.regionId,

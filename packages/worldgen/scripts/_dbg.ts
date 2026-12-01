@@ -6,7 +6,8 @@ import { planWorld } from "../src/plan";
 import { syntheticSpec } from "../src/synthetic";
 
 const [fx = "side_emberwake", areaId = "frozen_stair", y0s = "60", y1s = "100", abs, x0s = "0"] = process.argv.slice(2);
-const spec = fx.startsWith("synthetic:") ? syntheticSpec({ layout: fx.split(":")[1]!, seed: Number(fx.split(":")[2]), size: "M", difficulty: 5 }) : FIXTURES[fx]!;
+const sp = fx.split(":");
+const spec = fx.startsWith("synthetic:") ? syntheticSpec({ layout: sp[1]!, seed: Number(sp[2]), size: (sp[3] ?? "M") as "S", difficulty: Number(sp[4] ?? 5) }) : FIXTURES[fx]!;
 const w = buildWorld(spec);
 const a = w.areas[areaId]!;
 const ab = abs && abs !== "-" ? abs.split(",") : planWorld(spec).regions.get(areaId)!.abilities;

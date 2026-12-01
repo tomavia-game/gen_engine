@@ -141,7 +141,8 @@ export function sideReach(area: Area, j: Jumper, st: SideState, from: { x: numbe
   const bodyClear = (fx: number, fy: number) => {
     const xa = Math.floor(fx - 0.35), xb = Math.floor(fx + 0.35);
     const ya = Math.floor(fy - 1.5), yb = Math.floor(fy - 0.01);
-    for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (!free(x, y)) return false;
+    // Breakables stop a jump: a floor only gives way to a ground pound, a wall to a hit first.
+    for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (!free(x, y) || (y >= 0 && y < h && support[y * w + x] === 3)) return false;
     return true;
   };
 

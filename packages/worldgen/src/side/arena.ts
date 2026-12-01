@@ -19,11 +19,25 @@ import { abilityObstacle } from "./obstacles";
 
 const COMBAT = new Set(["boss", "waves", "miniboss", "ambush", "gauntlet", "combat_room"]);
 
+const MAX_W = 266;
+
 export function buildSideArena(ctx: LayoutCtx): Area {
-  const { spec, plan, rng } = ctx;
+  let scale = 1;
+  let last: { area: Area; w: number } | undefined;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    last = buildArenaOnce(ctx, scale, attempt);
+    if (last.w <= MAX_W) return last.area;
+    scale *= Math.max(0.45, (MAX_W / last.w) * 0.88);
+  }
+  return last!.area;
+}
+
+function buildArenaOnce(ctx: LayoutCtx, scale: number, attempt: number): { area: Area; w: number } {
+  const { spec, plan } = ctx;
+  const rng = attempt ? ctx.rng.fork("attempt", attempt) : ctx.rng;
   const region = plan.region;
   const H = 32;
-  const b = new AreaBuilder(ctx.info, 200, H);
+  const b = new AreaBuilder(ctx.info, MAX_W * 2, H);
   const kit = new SideKit(b, spec, plan, rng.fork("kit"));
   kit.ceiling = INDOOR.has(region.biome);
   const hostPlan = planHosts(spec, kit.content, "side");
@@ -33,6 +47,7 @@ export function buildSideArena(ctx: LayoutCtx): Area {
   if (ci < 0) ci = beats.length;
 
   const L = new Lin(kit, 0, 24, abilitiesAt(spec, plan, 0));
+  L.scale = scale;
   L.minGy = 14;
   L.maxGy = H - 5;
   L.run(2);
@@ -100,12 +115,13 @@ export function buildSideArena(ctx: LayoutCtx): Area {
   for (const from of plan.incoming) if (!b.anchors[`from:${from}`]) b.anchor(`from:${from}`, L.x - 3.5, L.gy);
   if (!forward.length) b.anchor("goal", L.x - 3.5, L.gy);
   b.waypoint(L.x - 1.5, L.gy);
-  const w = L.x;
+  const fullW = L.x;
+  const w = Math.min(L.x, MAX_W);
   b.crop(w);
   for (const x of [0, w - 1]) for (let y = 0; y < b.h; y++) if (b.get(x, y) === Tile.Empty && !(x === w - 1 && forward.length) && !(x === 0 && plan.exits.some((e) => e.back))) b.set(x, y, Tile.Solid);
   finishSide(kit);
   decorateSide(kit);
-  return b.finish();
+  return { area: b.finish(), w: fullW };
 }
 
 /**
@@ -117,7 +133,7 @@ function arena(kit: SideKit, L: Lin, beat: BeatRef, index: number, hosts: HostSe
   const b = kit.b;
   const rng = kit.rng;
   const isBoss = beat.beat === "boss" || (!!bossId && beat.beat !== "waves");
-  const w = Math.round((isBoss ? 38 : 34) * SIZE_MUL[kit.plan.region.size]);
+  const w = Math.max(24, Math.round((isBoss ? 38 : 34) * SIZE_MUL[kit.plan.region.size] * L.scale));
   const exitGate = isBoss && bossId ? { kind: "boss", ref: bossId, n: 1 } : { kind: "clear", ref: "", n: 1 };
   L.run(2);
   const room = `${beat.beat}_${index}`;
@@ -136,19 +152,21 @@ function arena(kit: SideKit, L: Lin, beat: BeatRef, index: number, hosts: HostSe
   const pattern = rng.int(0, 2);
   if (pattern === 0) {
     // Twin ledges and a high centre perch.
-    L.kit.platform(rx + 4, L.gy - r - 1, 5);
-    L.kit.platform(rx + w - 9, L.gy - r - 1, 5);
-    L.kit.platform(cx - 3, L.gy - 2 * r - 2, 6);
+    // Twin ledges and a long high bridge between them, each one hop up.
+    L.kit.platform(rx + 4, L.gy - r, 5);
+    L.kit.platform(rx + w - 9, L.gy - r, 5);
+    L.kit.platform(rx + 10, L.gy - 2 * r, w - 20);
   } else if (pattern === 1) {
     // A low central dais flanked by ledges.
     b.fill(cx - 5, L.gy - 1, 10, 1, Tile.Solid);
-    L.kit.platform(rx + 3, L.gy - r - 2, 4);
-    L.kit.platform(rx + w - 7, L.gy - r - 2, 4);
+    L.kit.platform(rx + 3, L.gy - r, 4);
+    L.kit.platform(rx + w - 7, L.gy - r, 4);
+    L.kit.platform(cx - 3, L.gy - 1 - r, 6);
   } else {
     // Two stubby pillars bridged high.
     b.fill(rx + 8, L.gy - r, 2, r, Tile.Solid);
     b.fill(rx + w - 10, L.gy - r, 2, r, Tile.Solid);
-    L.kit.platform(rx + 10, L.gy - 2 * r - 1, w - 20, Tile.OneWay);
+    L.kit.platform(rx + 10, L.gy - 2 * r, w - 20, Tile.OneWay);
   }
   b.waypoint(d1 + 0.5, L.gy);
   const c = { L, beat, index, hosts, placeHosted: () => {} } as ChunkCtx;
