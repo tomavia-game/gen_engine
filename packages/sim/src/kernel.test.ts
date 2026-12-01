@@ -210,6 +210,29 @@ describe("kernel", () => {
     expect(door.obj!.open).toBe(true);
   });
 
+  it("a room does not seal while the player stands in one of its doorways", () => {
+    const g = game(bareSpec("side"), world({
+      map: `
+        ##############################
+        #............................#
+        #............................#
+        #............................#
+        #.P.......D..........c.......#
+        ##############################`,
+      legend: { c: { spawn: { kind: "enemy", ref: "frost_mite" } }, D: { spawn: { kind: "object", ref: "door", objectType: "door", room: "arena", props: { w: 1, h: 3 } } } },
+      rooms: [{ id: "arena", rect: { x: 9, y: 0, w: 21, h: 5 }, beat: "miniboss", lock: false, seal: true }],
+    }));
+    g.d.pl.godMode = true;
+    const door = (g.state.entities as Entity[]).find((x) => x.variant === "door")!;
+    until(g, () => g.player.x > 9.2, 200, { moveX: 1 });
+    run(g, 8);
+    expect(g.state.roomId).toBe("arena");
+    expect(door.obj!.open).toBe(true);
+    until(g, () => g.player.x > 13, 200, { moveX: 1 });
+    run(g, 8);
+    expect(door.obj!.open).toBe(false);
+  });
+
   it("hit-stop freezes the world and reports timeScale 0", () => {
     const g = game(bareSpec("top"), world({ map: `
       ##########

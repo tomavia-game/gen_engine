@@ -38,7 +38,25 @@ function enterRoom(g: Game, room: Room): void {
       if (e) e.room = room.id;
     }
   }
-  if ((room.seal || hasRoomDoor(g, room.id)) && !g.d.sealed.includes(room.id) && hostilesIn(g, room.id) > 0) seal(g, room, true);
+  trySeal(g, room);
+}
+
+/**
+ * Seal a room with live enemies once the player is properly inside: not
+ * standing in or beside one of its doorways (a room's rect may include the
+ * doorway cells, and a door must never shut the player out of its room).
+ */
+function trySeal(g: Game, room: Room): void {
+  if (g.d.sealed.includes(room.id) || !(room.seal || hasRoomDoor(g, room.id)) || hostilesIn(g, room.id) === 0) return;
+  const p = g.player;
+  const py = g.side ? p.y - p.h / 2 : p.y;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.kind !== "object" || e.obj?.type !== "door") continue;
+    if (e.obj.sealRoom !== room.id) continue;
+    const ey = g.side ? e.y - e.h / 2 : e.y;
+    if (Math.abs(p.x - e.x) < e.w / 2 + p.w / 2 + 0.6 && Math.abs(py - ey) < e.h / 2 + p.h / 2 + 0.2) return;
+  }
+  seal(g, room, true);
 }
 
 /** World convention: a door spawned with `room` set (and no gate) seals while that room has live enemies. */
@@ -85,6 +103,7 @@ export function updateRooms(g: Game): void {
     if (r) enterRoom(g, r);
   }
   const room = findRoom(g, roomId);
+  if (room && p.alive && (g.d.state.tick & 3) === 0) trySeal(g, room);
   const locked = !!room && (room.lock || d.sealed.includes(room.id));
   const list = s.entities as Entity[];
   for (let i = 0; i < list.length; i++) {
