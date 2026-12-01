@@ -9,7 +9,7 @@ import { ROAD_Y, cityVehicleSpec, vehicleWorld } from "./testkit";
 function script(tick: number): InputFrame {
   const phase = Math.floor(tick / 240) % 6;
   const dirs = [[1, 0], [0, 1], [-1, 0.2], [0, -1], [0.7, 0.7], [-1, -1]] as const;
-  const [mx, my] = dirs[phase]!;
+  const [mx, my] = tick < 40 ? [0, 0] : dirs[phase]!;
   let buttons = 0;
   if (tick === 30 || tick === 2000) buttons |= Button.Interact;
   if (tick % 240 > 200) buttons |= Button.Dash;
