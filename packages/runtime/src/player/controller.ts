@@ -264,7 +264,9 @@ export class PlayerController {
     // The first frames of an automatic 3D choice decide whether this device plays in 2D instead.
     if (this.watch && !this.paused && !this.hidden && this.watch.add(gap)) {
       this.watch = null;
+      // The switch drops the renderer now; this frame is skipped and the sim waits for the 2D one.
       void this.switchTo("2d", "slow");
+      return;
     }
     if (input.consumePause()) this.setPaused(!this.paused);
     const events = this.frameEvents;
