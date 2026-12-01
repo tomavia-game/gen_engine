@@ -1,0 +1,118 @@
+{
+ "job": "npc_candy_vendor",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_candy_vendor",
+   "kind": "character",
+   "name": "Candy Vendor",
+   "tags": [
+    "candy",
+    "vendor",
+    "npc",
+    "villager",
+    "sweet",
+    "shop",
+    "humanoid",
+    "merchant",
+    "striped",
+    "apron",
+    "tray",
+    "sweets",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a candy vendor with a striped apron and a tray of sweets.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "character/npc_candy_vendor.webp",
+   "w": 1339,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 211,
+      "h": 320,
+      "px": 112,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 213,
+      "y": 5,
+      "w": 210,
+      "h": 315,
+      "px": 113,
+      "py": 315
+     },
+     {
+      "x": 425,
+      "y": 5,
+      "w": 212,
+      "h": 315,
+      "px": 114,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 639,
+      "y": 25,
+      "w": 218,
+      "h": 295,
+      "px": 96,
+      "py": 295
+     }
+    ],
+    "cast": [
+     {
+      "x": 859,
+      "y": 3,
+      "w": 228,
+      "h": 317,
+      "px": 119,
+      "py": 317
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1089,
+      "y": 13,
+      "w": 250,
+      "h": 307,
+      "px": 183,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.941,
+   "colors": [
+    "#f9d5a7",
+    "#371707",
+    "#f7bb85",
+    "#b75826",
+    "#773619"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "merchant"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_candy_vendor#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:00.291Z"
+}

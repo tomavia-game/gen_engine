@@ -1,0 +1,121 @@
+{
+ "job": "enm_cave_spider",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cave_spider",
+   "kind": "enemy",
+   "name": "Cave Spider",
+   "tags": [
+    "cave",
+    "spider",
+    "enemy",
+    "ambusher",
+    "chaser",
+    "insect",
+    "purple",
+    "glowing",
+    "eyes",
+    "monster"
+   ],
+   "desc": "A cave enemy, a purple cave spider with glowing eyes; suits the ambusher, chaser archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_cave_spider.webp",
+   "w": 2011,
+   "h": 290,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 31,
+      "w": 293,
+      "h": 259,
+      "px": 141,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 295,
+      "y": 32,
+      "w": 332,
+      "h": 258,
+      "px": 137,
+      "py": 258
+     },
+     {
+      "x": 629,
+      "y": 33,
+      "w": 345,
+      "h": 257,
+      "px": 186,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 976,
+      "y": 0,
+      "w": 347,
+      "h": 290,
+      "px": 157,
+      "py": 290
+     }
+    ],
+    "attack": [
+     {
+      "x": 1325,
+      "y": 22,
+      "w": 361,
+      "h": 268,
+      "px": 117,
+      "py": 268
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1688,
+      "y": 22,
+      "w": 323,
+      "h": 268,
+      "px": 125,
+      "py": 268
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 334,
+   "hueShare": 0.615,
+   "colors": [
+    "#573947",
+    "#875b76",
+    "#341d16",
+    "#a77788",
+    "#c69797"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "insect",
+    "ambusher",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cave_spider#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:47.774Z"
+}

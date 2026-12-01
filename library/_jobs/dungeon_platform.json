@@ -1,0 +1,64 @@
+{
+ "job": "dungeon_platform",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_dungeon",
+   "kind": "texture",
+   "name": "Dungeon Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "dungeon",
+    "prison",
+    "dark",
+    "stone",
+    "brick",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for dungeon: a dark stone brick ledge platform.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "texture/dungeon/plat_dungeon.webp",
+   "w": 1024,
+   "h": 102,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 102,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.398,
+   "colors": [
+    "#57474a",
+    "#2a1508",
+    "#352c36",
+    "#796359",
+    "#d8bb94"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_platform#0",
+    "batch": "biome:dungeon"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:33.405Z"
+}

@@ -1,0 +1,352 @@
+{
+ "job": "objects_crypt_states_3",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_flame_jet_crypt",
+   "kind": "prop",
+   "name": "Bone Flame Jet",
+   "tags": [
+    "flame jet",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "flame",
+    "jet",
+    "skull",
+    "mouth",
+    "vent",
+    "off",
+    "on"
+   ],
+   "desc": "Flame Jet object in the bone and crypt family: a skull mouth vent.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_flame_jet_crypt.webp",
+   "w": 546,
+   "h": 322,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 272,
+      "h": 320,
+      "px": 136,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 274,
+      "y": 0,
+      "w": 272,
+      "h": 322,
+      "px": 136,
+      "py": 322
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 272,
+      "h": 320,
+      "px": 136,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.835,
+   "colors": [
+    "#382515",
+    "#dab787",
+    "#685539",
+    "#ebd3aa",
+    "#b68959"
+   ],
+   "roles": [
+    "object",
+    "flame_jet",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_laser_gate_crypt",
+   "kind": "prop",
+   "name": "Bone Laser Gate",
+   "tags": [
+    "laser gate",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "laser",
+    "gate",
+    "pillars",
+    "eye",
+    "sockets",
+    "off",
+    "on"
+   ],
+   "desc": "Laser Gate object in the bone and crypt family: two bone pillars with dark eye sockets.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_laser_gate_crypt.webp",
+   "w": 752,
+   "h": 373,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 375,
+      "h": 372,
+      "px": 188,
+      "py": 372
+     }
+    ],
+    "on": [
+     {
+      "x": 377,
+      "y": 0,
+      "w": 375,
+      "h": 373,
+      "px": 188,
+      "py": 373
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 375,
+      "h": 372,
+      "px": 188,
+      "py": 372
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.902,
+   "colors": [
+    "#3a2613",
+    "#685539",
+    "#e5c797",
+    "#b78955",
+    "#d4ac76"
+   ],
+   "roles": [
+    "object",
+    "laser_gate",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pylon_crypt",
+   "kind": "prop",
+   "name": "Bone Pylon",
+   "tags": [
+    "pylon",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "glowing",
+    "totem",
+    "skull",
+    "on",
+    "off"
+   ],
+   "desc": "Pylon object in the bone and crypt family: a bone totem pylon with a glowing skull.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_pylon_crypt.webp",
+   "w": 556,
+   "h": 451,
+   "frames": {
+    "on": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 277,
+      "h": 448,
+      "px": 139,
+      "py": 448
+     }
+    ],
+    "off": [
+     {
+      "x": 279,
+      "y": 0,
+      "w": 277,
+      "h": 451,
+      "px": 139,
+      "py": 451
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 277,
+      "h": 448,
+      "px": 139,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.96,
+   "colors": [
+    "#392615",
+    "#695539",
+    "#a77947",
+    "#dbb885",
+    "#96472a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#80d0ff"
+   },
+   "roles": [
+    "object",
+    "pylon",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_3#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_bounce_pad_crypt",
+   "kind": "prop",
+   "name": "Bone Bounce Pad",
+   "tags": [
+    "bounce pad",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "bounce",
+    "pad",
+    "drum",
+    "stretched",
+    "hide",
+    "bones",
+    "off",
+    "on"
+   ],
+   "desc": "Bounce Pad object in the bone and crypt family: a drum of stretched hide on bones.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_bounce_pad_crypt.webp",
+   "w": 702,
+   "h": 348,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 350,
+      "h": 320,
+      "px": 175,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 352,
+      "y": 0,
+      "w": 350,
+      "h": 348,
+      "px": 175,
+      "py": 348
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 28,
+      "w": 350,
+      "h": 320,
+      "px": 175,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.993,
+   "colors": [
+    "#d8a868",
+    "#462a15",
+    "#a77847",
+    "#694527",
+    "#e7c896"
+   ],
+   "roles": [
+    "object",
+    "bounce_pad",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_3#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:01.649Z"
+}

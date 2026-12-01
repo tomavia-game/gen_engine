@@ -1,0 +1,115 @@
+{
+ "job": "enm_jungle_monkey",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_jungle_monkey",
+   "kind": "enemy",
+   "name": "Coconut Monkey",
+   "tags": [
+    "coconut",
+    "monkey",
+    "enemy",
+    "jungle",
+    "lobber",
+    "flyer",
+    "animal",
+    "throwing",
+    "coconuts",
+    "monster"
+   ],
+   "desc": "A jungle enemy, a monkey throwing coconuts; suits the lobber, flyer archetypes.",
+   "biomes": [
+    "jungle",
+    "ruins"
+   ],
+   "file": "enemy/enm_jungle_monkey.webp",
+   "w": 1511,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 259,
+      "px": 114,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 217,
+      "y": 2,
+      "w": 217,
+      "h": 257,
+      "px": 110,
+      "py": 257
+     },
+     {
+      "x": 436,
+      "y": 2,
+      "w": 221,
+      "h": 257,
+      "px": 117,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 659,
+      "y": 7,
+      "w": 266,
+      "h": 252,
+      "px": 120,
+      "py": 252
+     }
+    ],
+    "attack": [
+     {
+      "x": 927,
+      "y": 12,
+      "w": 328,
+      "h": 247,
+      "px": 102,
+      "py": 247
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1257,
+      "y": 7,
+      "w": 254,
+      "h": 252,
+      "px": 118,
+      "py": 252
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.784,
+   "colors": [
+    "#47260c",
+    "#9a5425",
+    "#f2ba77",
+    "#753b1b",
+    "#878727"
+   ],
+   "roles": [
+    "animal",
+    "lobber",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_jungle_monkey#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:31.020Z"
+}

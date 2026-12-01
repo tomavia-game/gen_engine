@@ -1,0 +1,524 @@
+{
+ "job": "alien_ground",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_alien_fan_coral_plant",
+   "kind": "prop",
+   "name": "Fan Coral Plant",
+   "tags": [
+    "fan",
+    "coral",
+    "plant",
+    "alien",
+    "bush",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "pink",
+    "uncanny",
+    "foliage"
+   ],
+   "desc": "A pink fan-shaped alien plant, a bush prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_fan_coral_plant.webp",
+   "w": 317,
+   "h": 294,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 317,
+      "h": 294,
+      "px": 159,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 346,
+   "hueShare": 0.686,
+   "colors": [
+    "#e87888",
+    "#c85877",
+    "#f8a697",
+    "#662925",
+    "#fdd7a7"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_eye_bush",
+   "kind": "prop",
+   "name": "Eye Bush",
+   "tags": [
+    "eye",
+    "bush",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "foliage",
+    "berries"
+   ],
+   "desc": "A bush with eye-like berries, a bush prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_eye_bush.webp",
+   "w": 324,
+   "h": 286,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 286,
+      "px": 162,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 203,
+   "hueShare": 0.296,
+   "colors": [
+    "#364758",
+    "#466977",
+    "#493627",
+    "#698578",
+    "#774868"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_spiky_shrub",
+   "kind": "prop",
+   "name": "Spiky Shrub",
+   "tags": [
+    "spiky",
+    "shrub",
+    "alien",
+    "bush",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "teal",
+    "uncanny",
+    "foliage"
+   ],
+   "desc": "A teal spiky shrub, a bush prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_spiky_shrub.webp",
+   "w": 313,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 287,
+      "px": 157,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 194,
+   "hueShare": 0.494,
+   "colors": [
+    "#466a77",
+    "#483726",
+    "#284757",
+    "#489797",
+    "#688778"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_floating_rock",
+   "kind": "prop",
+   "name": "Floating Rock",
+   "tags": [
+    "floating",
+    "rock",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A small floating rock, a rock prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_floating_rock.webp",
+   "w": 248,
+   "h": 281,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 248,
+      "h": 281,
+      "px": 124,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.324,
+   "colors": [
+    "#685766",
+    "#f8c997",
+    "#a77877",
+    "#5a3426",
+    "#d6a698"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_crystal_egg",
+   "kind": "prop",
+   "name": "Crystal Egg",
+   "tags": [
+    "crystal",
+    "egg",
+    "alien",
+    "rock",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "An egg-shaped crystal rock, a rock prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_crystal_egg.webp",
+   "w": 267,
+   "h": 303,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 267,
+      "h": 303,
+      "px": 134,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 266,
+   "hueShare": 0.283,
+   "colors": [
+    "#785777",
+    "#8868b7",
+    "#b786c8",
+    "#f8c8a8",
+    "#582b25"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_porous_rock",
+   "kind": "prop",
+   "name": "Porous Rock",
+   "tags": [
+    "porous",
+    "rock",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "purple",
+    "uncanny",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A porous purple rock, a rock prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_porous_rock.webp",
+   "w": 316,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 277,
+      "px": 158,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 305,
+   "hueShare": 0.571,
+   "colors": [
+    "#694468",
+    "#875a87",
+    "#462c48",
+    "#b77998",
+    "#d897a6"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_alien_sprouts",
+   "kind": "prop",
+   "name": "Alien Sprouts",
+   "tags": [
+    "alien",
+    "sprouts",
+    "small",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "detail",
+    "ground",
+    "curly"
+   ],
+   "desc": "Curly sprouts, a small prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_alien_sprouts.webp",
+   "w": 259,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 259,
+      "h": 310,
+      "px": 130,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.192,
+   "colors": [
+    "#496868",
+    "#57361a",
+    "#784668",
+    "#678777",
+    "#889867"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_glowing_spores",
+   "kind": "prop",
+   "name": "Glowing Spores",
+   "tags": [
+    "glowing",
+    "spores",
+    "alien",
+    "small",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "detail",
+    "ground",
+    "spore",
+    "balls"
+   ],
+   "desc": "Small glowing spore balls, a small prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_glowing_spores.webp",
+   "w": 264,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 264,
+      "h": 302,
+      "px": 132,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 264,
+   "hueShare": 0.279,
+   "colors": [
+    "#8778b6",
+    "#d7a9a9",
+    "#765988",
+    "#fbd898",
+    "#a896c7"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_tiny_crawler",
+   "kind": "prop",
+   "name": "Tiny Crawler",
+   "tags": [
+    "tiny",
+    "crawler",
+    "alien",
+    "small",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "detail",
+    "ground",
+    "bug"
+   ],
+   "desc": "A tiny alien bug, a small prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_tiny_crawler.webp",
+   "w": 250,
+   "h": 239,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 250,
+      "h": 239,
+      "px": 125,
+      "py": 239
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.221,
+   "colors": [
+    "#774769",
+    "#572925",
+    "#567788",
+    "#a86886",
+    "#d68997"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_ground#0",
+    "batch": "biome:alien"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:54.749Z"
+}

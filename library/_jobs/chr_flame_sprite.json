@@ -1,0 +1,125 @@
+{
+ "job": "chr_flame_sprite",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_flame_sprite",
+   "kind": "character",
+   "name": "Flame Sprite",
+   "tags": [
+    "flame",
+    "sprite",
+    "hero",
+    "player",
+    "fire",
+    "volcano",
+    "spirit",
+    "floating",
+    "caster",
+    "smiling",
+    "face",
+    "ember",
+    "hands",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a little flame spirit with a smiling face and ember hands.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "character/chr_flame_sprite.webp",
+   "w": 1592,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 208,
+      "h": 320,
+      "px": 129,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 210,
+      "y": 2,
+      "w": 214,
+      "h": 318,
+      "px": 134,
+      "py": 318
+     },
+     {
+      "x": 426,
+      "y": 1,
+      "w": 223,
+      "h": 319,
+      "px": 136,
+      "py": 319
+     }
+    ],
+    "jump": [
+     {
+      "x": 651,
+      "y": 35,
+      "w": 259,
+      "h": 285,
+      "px": 155,
+      "py": 285
+     }
+    ],
+    "attack": [
+     {
+      "x": 912,
+      "y": 21,
+      "w": 396,
+      "h": 299,
+      "px": 149,
+      "py": 299
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1310,
+      "y": 22,
+      "w": 282,
+      "h": 298,
+      "px": 198,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.816,
+   "colors": [
+    "#fcd878",
+    "#c74836",
+    "#f4772a",
+    "#77442c",
+    "#faa736"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#bfe6ff"
+   },
+   "roles": [
+    "hero",
+    "spirit",
+    "floating",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_flame_sprite#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:37.731Z"
+}

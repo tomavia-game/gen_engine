@@ -1,0 +1,66 @@
+{
+ "job": "beach_platform",
+ "group": "biome:beach",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_beach",
+   "kind": "texture",
+   "name": "Beach Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "beach",
+    "coast",
+    "sand",
+    "sunny",
+    "driftwood",
+    "plank",
+    "rope",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for beach: a driftwood plank platform with rope.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "texture/beach/plat_beach.webp",
+   "w": 1024,
+   "h": 87,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 87,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.981,
+   "colors": [
+    "#775a47",
+    "#987558",
+    "#361b0a",
+    "#573928",
+    "#b79777"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "beach_platform#0",
+    "batch": "biome:beach"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:14.587Z"
+}

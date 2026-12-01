@@ -1,0 +1,116 @@
+{
+ "job": "enm_cactus_walker",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cactus_walker",
+   "kind": "enemy",
+   "name": "Cactus Walker",
+   "tags": [
+    "cactus",
+    "walker",
+    "enemy",
+    "desert",
+    "shooter",
+    "plant",
+    "walking",
+    "angry",
+    "face",
+    "monster"
+   ],
+   "desc": "A desert enemy, a walking cactus with an angry face; suits the walker, shooter archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_cactus_walker.webp",
+   "w": 1437,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 259,
+      "px": 114,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 221,
+      "y": 1,
+      "w": 225,
+      "h": 258,
+      "px": 112,
+      "py": 258
+     },
+     {
+      "x": 448,
+      "y": 2,
+      "w": 228,
+      "h": 257,
+      "px": 112,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 678,
+      "y": 11,
+      "w": 220,
+      "h": 248,
+      "px": 109,
+      "py": 248
+     }
+    ],
+    "attack": [
+     {
+      "x": 900,
+      "y": 16,
+      "w": 315,
+      "h": 243,
+      "px": 115,
+      "py": 243
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1217,
+      "y": 18,
+      "w": 220,
+      "h": 241,
+      "px": 111,
+      "py": 241
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 49,
+   "hueShare": 0.703,
+   "colors": [
+    "#9a9537",
+    "#575827",
+    "#78762c",
+    "#3a250c",
+    "#d76846"
+   ],
+   "roles": [
+    "plant",
+    "walker",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cactus_walker#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:23.114Z"
+}

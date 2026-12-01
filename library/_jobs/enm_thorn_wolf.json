@@ -1,0 +1,120 @@
+{
+ "job": "enm_thorn_wolf",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_thorn_wolf",
+   "kind": "enemy",
+   "name": "Thorn Wolf",
+   "tags": [
+    "thorn",
+    "wolf",
+    "enemy",
+    "forest",
+    "chaser",
+    "charger",
+    "quadruped",
+    "lean",
+    "bramble",
+    "thorns",
+    "along",
+    "monster"
+   ],
+   "desc": "A forest enemy, a lean wolf with bramble thorns along its back; suits the chaser, charger archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_thorn_wolf.webp",
+   "w": 1647,
+   "h": 544,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 404,
+      "h": 259,
+      "px": 210,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 406,
+      "y": 1,
+      "w": 416,
+      "h": 259,
+      "px": 185,
+      "py": 259
+     },
+     {
+      "x": 824,
+      "y": 0,
+      "w": 411,
+      "h": 260,
+      "px": 212,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 1237,
+      "y": 12,
+      "w": 410,
+      "h": 248,
+      "px": 220,
+      "py": 248
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 293,
+      "w": 452,
+      "h": 251,
+      "px": 183,
+      "py": 251
+     }
+    ],
+    "hurt": [
+     {
+      "x": 454,
+      "y": 262,
+      "w": 315,
+      "h": 282,
+      "px": 172,
+      "py": 282
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.915,
+   "colors": [
+    "#866958",
+    "#3a2416",
+    "#584639",
+    "#e6c7a5",
+    "#b58a67"
+   ],
+   "roles": [
+    "quadruped",
+    "chaser",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_thorn_wolf#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:46.338Z"
+}

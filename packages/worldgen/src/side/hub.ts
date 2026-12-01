@@ -180,6 +180,14 @@ export function buildSideHub(ctx: LayoutCtx): Area {
   const keepClear: { x0: number; x1: number; y0: number; y1: number }[] = [];
   const sideOpen = (cell: Cell, d: number) => edges.some((e) => (e.a === cell.id || e.b === cell.id) && cells[e.a === cell.id ? e.b : e.a]!.j === cell.j && cells[e.a === cell.id ? e.b : e.a]!.i === cell.i + d) || (cell === entry && (cell.i === 0 ? -1 : 1) === d) || (cell === goal && (goal.i === 0 ? -1 : goal.i === C - 1 ? 1 : 0) === d);
   for (const e of edges) carveEdge(kit, cells[e.a]!, cells[e.b]!, e, box, keepClear, spec, sideOpen);
+  // Some open neighbours merge into wide halls: the shared wall becomes a
+  // lintel, so chamber sizes vary.
+  for (const e of edges) {
+    const a = cells[e.a]!, c = cells[e.b]!;
+    if (e.kind !== "open" || a.j !== c.j || !rng.chance(0.35)) continue;
+    const l = a.i < c.i ? box(a) : box(c);
+    b.fill(l.x1, l.top + 2, 2, l.floor - l.top - 2, Tile.Empty, 0);
+  }
 
   // Entry and exits.
   const eb = box(entry);
@@ -237,6 +245,12 @@ export function buildSideHub(ctx: LayoutCtx): Area {
     const r = box(c);
     const j = kit.jumper(abilitiesAt(spec, plan, beatIndexAt(c, beats.length, path.length)));
     furnish(kit, c, r, keepClear, j.H);
+    {
+      // A coin on each upper platform: a hint that the high line is worth it.
+      const pts: { x: number; y: number }[] = [];
+      for (let y = r.top + 2; y < r.floor - 1; y++) for (let x = r.x0; x < r.x1; x++) if (b.get(x, y) === Tile.OneWay && b.get(x - 1, y) !== Tile.OneWay) pts.push({ x: x + 1.5, y });
+      kit.trail(pts);
+    }
     const gapW = Math.max(1, Math.min(3, maxGapAt(j, 0) - 2));
     c.beats.forEach((m, k) => fillBeat(kit, c, m.beat, m.index, c.hosts[k] ?? { landmarks: [], npcs: [], objects: [] }, r, k, c.beats.length, gapW));
     for (let k = c.beats.length; k < c.hosts.length; k++) placeHostsIn(kit, c.hosts[k]!, r, k);
@@ -385,7 +399,8 @@ function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; 
     if (y2 > r.top + 3 && x2 > r.x0 + 1 && x2 + w < r.x1 - 1 && !blocked(x2 - 1, x2 + w + 1, y2) && rng.chance(0.6)) b.fill(x2, y2, w, 1, Tile.OneWay);
   }
   // One architectural feature per chamber so no two rooms read the same.
-  const feature = rng.int(0, 3);
+  const f0 = rng.int(0, 3);
+  for (const feature of [f0]) {
   if (feature === 0) {
     // A terrace: a raised shelf against one wall, one step up, with a ledge over it.
     const w = rng.int(5, 7);
@@ -405,7 +420,7 @@ function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; 
   } else if (feature === 2) {
     // A long bridge across the middle of the room.
     const x = r.x0 + 4, w = r.x1 - r.x0 - 8;
-    const y = r.floor - 2 * rise - 1;
+    const y = r.floor - 2 * rise;
     if (y > r.top + 3 && !blocked(x, x + w, y)) {
       b.fill(x, y, w, 1, Tile.OneWay);
       // Steps up to it at both ends.
@@ -416,6 +431,7 @@ function furnish(kit: SideKit, c: Cell, r: Box, keep: { x0: number; x1: number; 
     // A low block or two to vault.
     const x = rng.int(r.x0 + 3, r.x1 - 6);
     if (!blocked(x - 1, x + 4, r.floor - 1)) b.fill(x, r.floor - 1, 3, 1, Tile.Solid);
+  }
   }
   void c;
 }

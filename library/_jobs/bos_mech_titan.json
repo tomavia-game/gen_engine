@@ -1,0 +1,105 @@
+{
+ "job": "bos_mech_titan",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_mech_titan",
+   "kind": "boss",
+   "name": "Mech Titan",
+   "tags": [
+    "mech",
+    "titan",
+    "boss",
+    "machine",
+    "robot",
+    "giant",
+    "laser sweep",
+    "aimed burst",
+    "charge",
+    "war",
+    "cannons",
+    "monster"
+   ],
+   "desc": "A machine boss, a giant war mech with cannons; suits laser_sweep, aimed_burst, charge attack patterns.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "boss/bos_mech_titan.webp",
+   "w": 1687,
+   "h": 969,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 454,
+      "h": 491,
+      "px": 231,
+      "py": 491
+     }
+    ],
+    "tell": [
+     {
+      "x": 456,
+      "y": 3,
+      "w": 519,
+      "h": 488,
+      "px": 278,
+      "py": 488
+     }
+    ],
+    "attack": [
+     {
+      "x": 977,
+      "y": 10,
+      "w": 710,
+      "h": 481,
+      "px": 268,
+      "py": 481
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 493,
+      "w": 561,
+      "h": 476,
+      "px": 290,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.991,
+   "colors": [
+    "#66483a",
+    "#984738",
+    "#38231b",
+    "#896656",
+    "#d88747"
+   ],
+   "roles": [
+    "boss",
+    "robot",
+    "giant",
+    "laser_sweep",
+    "aimed_burst",
+    "charge"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_mech_titan#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:08.891Z"
+}

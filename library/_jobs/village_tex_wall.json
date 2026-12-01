@@ -1,0 +1,69 @@
+{
+ "job": "village_tex_wall",
+ "group": "biome:village",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_village_wall",
+   "kind": "texture",
+   "name": "Village Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "village",
+    "town",
+    "cozy",
+    "rustic",
+    "white",
+    "plaster",
+    "timber",
+    "frame",
+    "side view",
+    "homely"
+   ],
+   "desc": "Seamless wall texture for village: white plaster and timber frame wall.",
+   "biomes": [
+    "village"
+   ],
+   "file": "texture/village/tex_village_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.423,
+   "colors": [
+    "#d3c8b9",
+    "#a68b74",
+    "#b8a898",
+    "#78695d"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "village_tex_wall#0",
+    "batch": "biome:village"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:37.737Z"
+}

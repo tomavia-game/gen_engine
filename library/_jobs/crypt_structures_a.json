@@ -1,0 +1,133 @@
+{
+ "job": "crypt_structures_a",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crypt_mausoleum",
+   "kind": "prop",
+   "name": "Mausoleum",
+   "tags": [
+    "mausoleum",
+    "crypt",
+    "structure",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "building",
+    "landmark",
+    "large",
+    "stone",
+    "pillars"
+   ],
+   "desc": "A small stone mausoleum with pillars, a structure prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_mausoleum.webp",
+   "w": 468,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 468,
+      "h": 640,
+      "px": 234,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.901,
+   "colors": [
+    "#876957",
+    "#483529",
+    "#a88469",
+    "#291b16",
+    "#654d43"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_structures_a#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_crypt_gate",
+   "kind": "prop",
+   "name": "Crypt Gate",
+   "tags": [
+    "crypt",
+    "gate",
+    "structure",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "building",
+    "landmark",
+    "large",
+    "iron",
+    "between"
+   ],
+   "desc": "An iron crypt gate between stone posts, a structure prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_crypt_gate.webp",
+   "w": 567,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 567,
+      "h": 640,
+      "px": 284,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.829,
+   "colors": [
+    "#28140a",
+    "#664838",
+    "#a6866a",
+    "#876a56",
+    "#442d24"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_structures_a#0",
+    "batch": "biome:crypt"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:35.473Z"
+}

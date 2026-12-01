@@ -1,0 +1,118 @@
+{
+ "job": "enm_clockwork_soldier",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_clockwork_soldier",
+   "kind": "enemy",
+   "name": "Clockwork Soldier",
+   "tags": [
+    "clockwork",
+    "soldier",
+    "enemy",
+    "machine",
+    "shooter",
+    "walker",
+    "robot",
+    "wind",
+    "rifle",
+    "monster"
+   ],
+   "desc": "A machine enemy, a wind-up clockwork soldier with a rifle; suits the shooter, walker archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_clockwork_soldier.webp",
+   "w": 1359,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 212,
+      "h": 259,
+      "px": 96,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 214,
+      "y": 2,
+      "w": 210,
+      "h": 257,
+      "px": 89,
+      "py": 257
+     },
+     {
+      "x": 426,
+      "y": 2,
+      "w": 213,
+      "h": 257,
+      "px": 96,
+      "py": 257
+     }
+    ],
+    "tell": [
+     {
+      "x": 641,
+      "y": 5,
+      "w": 218,
+      "h": 254,
+      "px": 99,
+      "py": 254
+     }
+    ],
+    "attack": [
+     {
+      "x": 861,
+      "y": 8,
+      "w": 273,
+      "h": 251,
+      "px": 84,
+      "py": 251
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1136,
+      "y": 12,
+      "w": 223,
+      "h": 247,
+      "px": 117,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.985,
+   "colors": [
+    "#472817",
+    "#674836",
+    "#873527",
+    "#c58938",
+    "#99652a"
+   ],
+   "roles": [
+    "robot",
+    "shooter",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_clockwork_soldier#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:36.717Z"
+}

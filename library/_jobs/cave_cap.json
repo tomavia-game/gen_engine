@@ -1,0 +1,67 @@
+{
+ "job": "cave_cap",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_cave",
+   "kind": "cap",
+   "name": "Cave Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "cave",
+    "underground",
+    "rock",
+    "dark",
+    "rocky",
+    "ledge",
+    "rim",
+    "pebbles"
+   ],
+   "desc": "Top-edge strip for cave terrain: rocky cave ledge rim with pebbles and moss, its bottom edge straight.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "cap/cave/cap_cave.webp",
+   "w": 1024,
+   "h": 98,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 98,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 49,
+   "hueShare": 0.479,
+   "colors": [
+    "#775847",
+    "#a79925",
+    "#9a7458",
+    "#5a5518",
+    "#867819"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_cap#0",
+    "batch": "biome:cave"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:28.651Z"
+}

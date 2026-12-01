@@ -1,0 +1,107 @@
+{
+ "job": "bos_ai_core",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_ai_core",
+   "kind": "boss",
+   "name": "Rogue AI Core",
+   "tags": [
+    "rogue",
+    "core",
+    "boss",
+    "machine",
+    "robot",
+    "flying",
+    "spiral",
+    "laser sweep",
+    "shield phase",
+    "floating",
+    "rotating",
+    "rings",
+    "giant",
+    "monster"
+   ],
+   "desc": "A machine boss, a floating AI core with rotating rings; suits spiral, laser_sweep, shield_phase attack patterns.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "boss/bos_ai_core.webp",
+   "w": 2017,
+   "h": 903,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 600,
+      "h": 450,
+      "px": 301,
+      "py": 450
+     }
+    ],
+    "tell": [
+     {
+      "x": 602,
+      "y": 0,
+      "w": 633,
+      "h": 454,
+      "px": 304,
+      "py": 454
+     }
+    ],
+    "attack": [
+     {
+      "x": 1237,
+      "y": 14,
+      "w": 780,
+      "h": 440,
+      "px": 229,
+      "py": 440
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 456,
+      "w": 656,
+      "h": 447,
+      "px": 265,
+      "py": 447
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.948,
+   "colors": [
+    "#674739",
+    "#976749",
+    "#b78966",
+    "#d7a678",
+    "#452c26"
+   ],
+   "roles": [
+    "boss",
+    "robot",
+    "flying",
+    "spiral",
+    "laser_sweep",
+    "shield_phase"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_ai_core#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:23.173Z"
+}

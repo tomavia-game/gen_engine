@@ -1,0 +1,121 @@
+{
+ "job": "chr_shadow_knight",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_shadow_knight",
+   "kind": "character",
+   "name": "Shadow Knight",
+   "tags": [
+    "shadow",
+    "knight",
+    "hero",
+    "player",
+    "dark",
+    "humanoid",
+    "melee",
+    "purple",
+    "black",
+    "glowing",
+    "armour",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a dark knight in black armour with purple glowing eyes and a greatsword.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "character/chr_shadow_knight.webp",
+   "w": 1793,
+   "h": 630,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 307,
+      "h": 320,
+      "px": 170,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 309,
+      "y": 6,
+      "w": 331,
+      "h": 314,
+      "px": 188,
+      "py": 314
+     },
+     {
+      "x": 642,
+      "y": 6,
+      "w": 338,
+      "h": 314,
+      "px": 212,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 982,
+      "y": 44,
+      "w": 333,
+      "h": 276,
+      "px": 199,
+      "py": 276
+     }
+    ],
+    "attack": [
+     {
+      "x": 1317,
+      "y": 42,
+      "w": 476,
+      "h": 278,
+      "px": 150,
+      "py": 278
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 322,
+      "w": 293,
+      "h": 308,
+      "px": 170,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 343,
+   "hueShare": 0.296,
+   "colors": [
+    "#463839",
+    "#685658",
+    "#281c19",
+    "#955965",
+    "#a68a86"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_shadow_knight#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:41.450Z"
+}

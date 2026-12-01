@@ -1,0 +1,71 @@
+{
+ "job": "sewer_tex_ground",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sewer_ground",
+   "kind": "texture",
+   "name": "Sewer Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "dark",
+    "damp",
+    "brick",
+    "stone",
+    "faint",
+    "side view",
+    "grimy"
+   ],
+   "desc": "Seamless ground texture for sewer: damp dark brick and stone with faint slime.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "texture/sewer/tex_sewer_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.736,
+   "colors": [
+    "#3a3429",
+    "#544c44",
+    "#756757",
+    "#1e1b15",
+    "#8c8272"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "sewer_tex_ground#0",
+    "batch": "biome:sewer"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:43.581Z"
+}

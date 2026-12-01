@@ -1,0 +1,116 @@
+{
+ "job": "chr_mouse_knight",
+ "group": "heroes",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_mouse_knight",
+   "kind": "character",
+   "name": "Mouse Knight",
+   "tags": [
+    "mouse",
+    "knight",
+    "hero",
+    "player",
+    "animal",
+    "tiny",
+    "humanoid",
+    "melee",
+    "needle",
+    "sword",
+    "thimble",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a tiny mouse knight with a needle sword and a thimble helmet.",
+   "biomes": [],
+   "file": "character/chr_mouse_knight.webp",
+   "w": 1851,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 320,
+      "px": 129,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 291,
+      "y": 7,
+      "w": 296,
+      "h": 313,
+      "px": 147,
+      "py": 313
+     },
+     {
+      "x": 589,
+      "y": 6,
+      "w": 280,
+      "h": 314,
+      "px": 138,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 871,
+      "y": 21,
+      "w": 307,
+      "h": 299,
+      "px": 135,
+      "py": 299
+     }
+    ],
+    "attack": [
+     {
+      "x": 1180,
+      "y": 31,
+      "w": 370,
+      "h": 289,
+      "px": 133,
+      "py": 289
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1552,
+      "y": 19,
+      "w": 299,
+      "h": 301,
+      "px": 158,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.956,
+   "colors": [
+    "#472915",
+    "#f4d3a8",
+    "#eda984",
+    "#b64a2d",
+    "#b69878"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_mouse_knight#1",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:32.686Z"
+}

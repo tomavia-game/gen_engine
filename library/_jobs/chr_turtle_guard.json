@@ -1,0 +1,118 @@
+{
+ "job": "chr_turtle_guard",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_turtle_guard",
+   "kind": "character",
+   "name": "Turtle Guard",
+   "tags": [
+    "turtle",
+    "guard",
+    "hero",
+    "player",
+    "animal",
+    "beach",
+    "shield",
+    "humanoid",
+    "sturdy",
+    "shell",
+    "spear",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a sturdy turtle with a shell shield and a spear.",
+   "biomes": [
+    "beach"
+   ],
+   "file": "character/chr_turtle_guard.webp",
+   "w": 1989,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 306,
+      "h": 320,
+      "px": 142,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 308,
+      "y": 12,
+      "w": 303,
+      "h": 312,
+      "px": 122,
+      "py": 312
+     },
+     {
+      "x": 613,
+      "y": 11,
+      "w": 301,
+      "h": 313,
+      "px": 137,
+      "py": 313
+     }
+    ],
+    "jump": [
+     {
+      "x": 916,
+      "y": 44,
+      "w": 311,
+      "h": 280,
+      "px": 134,
+      "py": 280
+     }
+    ],
+    "attack": [
+     {
+      "x": 1229,
+      "y": 34,
+      "w": 439,
+      "h": 290,
+      "px": 129,
+      "py": 290
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1670,
+      "y": 0,
+      "w": 319,
+      "h": 324,
+      "px": 152,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.68,
+   "colors": [
+    "#3a2609",
+    "#878935",
+    "#ebc577",
+    "#a8a446",
+    "#576a66"
+   ],
+   "roles": [
+    "hero",
+    "animal",
+    "humanoid",
+    "shield"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_turtle_guard#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:40.450Z"
+}

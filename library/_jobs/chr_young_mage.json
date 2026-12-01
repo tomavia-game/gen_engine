@@ -1,0 +1,117 @@
+{
+ "job": "chr_young_mage",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_young_mage",
+   "kind": "character",
+   "name": "Young Mage",
+   "tags": [
+    "young",
+    "mage",
+    "hero",
+    "player",
+    "fantasy",
+    "magic",
+    "wizard",
+    "humanoid",
+    "caster",
+    "blue",
+    "pale",
+    "glowing",
+    "boy",
+    "skin",
+    "tall"
+   ],
+   "desc": "Playable hero: a young mage boy with pale skin, a tall blue pointed hat, a star robe and a glowing wand.",
+   "biomes": [],
+   "file": "character/chr_young_mage.webp",
+   "w": 1560,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 320,
+      "px": 95,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 212,
+      "y": 6,
+      "w": 233,
+      "h": 314,
+      "px": 114,
+      "py": 314
+     },
+     {
+      "x": 447,
+      "y": 5,
+      "w": 231,
+      "h": 315,
+      "px": 116,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 680,
+      "y": 59,
+      "w": 261,
+      "h": 261,
+      "px": 114,
+      "py": 261
+     }
+    ],
+    "attack": [
+     {
+      "x": 943,
+      "y": 32,
+      "w": 350,
+      "h": 288,
+      "px": 116,
+      "py": 288
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1295,
+      "y": 41,
+      "w": 265,
+      "h": 279,
+      "px": 155,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.695,
+   "colors": [
+    "#472618",
+    "#663a29",
+    "#444b68",
+    "#686987",
+    "#895538"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "caster"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_young_mage#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:41.419Z"
+}

@@ -1,0 +1,66 @@
+{
+ "job": "lab_platform",
+ "group": "biome:lab",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_lab",
+   "kind": "texture",
+   "name": "Lab Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "lab",
+    "science",
+    "clean",
+    "tech",
+    "blue",
+    "white",
+    "metal",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for lab: a white metal lab platform with a blue stripe.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "texture/lab/plat_lab.webp",
+   "w": 1024,
+   "h": 80,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 80,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 209,
+   "hueShare": 0.267,
+   "colors": [
+    "#29659a",
+    "#d5c9ba",
+    "#482509",
+    "#aaa9a6",
+    "#fefefd"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "lab_platform#0",
+    "batch": "biome:lab"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:49.955Z"
+}

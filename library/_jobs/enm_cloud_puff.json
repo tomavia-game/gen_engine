@@ -1,0 +1,115 @@
+{
+ "job": "enm_cloud_puff",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cloud_puff",
+   "kind": "enemy",
+   "name": "Cloud Puff",
+   "tags": [
+    "cloud",
+    "puff",
+    "enemy",
+    "sky",
+    "flyer",
+    "lobber",
+    "flying",
+    "grumpy",
+    "monster"
+   ],
+   "desc": "A sky enemy, a grumpy little cloud; suits the flyer, lobber archetypes.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "enemy/enm_cloud_puff.webp",
+   "w": 1872,
+   "h": 267,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 272,
+      "h": 259,
+      "px": 138,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 274,
+      "y": 16,
+      "w": 367,
+      "h": 251,
+      "px": 187,
+      "py": 251
+     },
+     {
+      "x": 643,
+      "y": 16,
+      "w": 292,
+      "h": 251,
+      "px": 113,
+      "py": 251
+     }
+    ],
+    "tell": [
+     {
+      "x": 937,
+      "y": 1,
+      "w": 288,
+      "h": 266,
+      "px": 122,
+      "py": 266
+     }
+    ],
+    "attack": [
+     {
+      "x": 1227,
+      "y": 0,
+      "w": 321,
+      "h": 267,
+      "px": 223,
+      "py": 267
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1550,
+      "y": 15,
+      "w": 322,
+      "h": 252,
+      "px": 173,
+      "py": 252
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.354,
+   "colors": [
+    "#f3ddc4",
+    "#3a2318",
+    "#c8b8b9",
+    "#7789b5",
+    "#ebb647"
+   ],
+   "roles": [
+    "flying",
+    "flyer",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cloud_puff#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:53.167Z"
+}

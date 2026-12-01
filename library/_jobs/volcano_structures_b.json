@@ -1,0 +1,133 @@
+{
+ "job": "volcano_structures_b",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_volcano_lava_bridge",
+   "kind": "prop",
+   "name": "Lava Bridge",
+   "tags": [
+    "lava",
+    "bridge",
+    "volcano",
+    "structure",
+    "fire",
+    "ash",
+    "dangerous",
+    "building",
+    "landmark",
+    "large",
+    "stone",
+    "section"
+   ],
+   "desc": "A stone bridge section, a structure prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_lava_bridge.webp",
+   "w": 640,
+   "h": 499,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 640,
+      "h": 499,
+      "px": 320,
+      "py": 499
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 7,
+   "hueShare": 0.887,
+   "colors": [
+    "#583538",
+    "#381a17",
+    "#874639",
+    "#a86758",
+    "#d78965"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_structures_b#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_fortress_gate",
+   "kind": "prop",
+   "name": "Fortress Gate",
+   "tags": [
+    "fortress",
+    "gate",
+    "volcano",
+    "structure",
+    "lava",
+    "fire",
+    "ash",
+    "dark",
+    "dangerous",
+    "building",
+    "landmark",
+    "large"
+   ],
+   "desc": "A dark fortress gate, a structure prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_fortress_gate.webp",
+   "w": 612,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 612,
+      "h": 640,
+      "px": 306,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.848,
+   "colors": [
+    "#472829",
+    "#774a46",
+    "#a76957",
+    "#1b0a08",
+    "#a73625"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_structures_b#0",
+    "batch": "biome:volcano"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:24.289Z"
+}

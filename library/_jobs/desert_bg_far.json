@@ -1,0 +1,65 @@
+{
+ "job": "desert_bg_far",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_desert_far",
+   "kind": "backdrop",
+   "name": "Desert Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "desert",
+    "sand",
+    "dry",
+    "hot",
+    "distant",
+    "dunes",
+    "mesas",
+    "silhouette",
+    "sunbaked"
+   ],
+   "desc": "Far parallax layer for desert: distant dunes and mesas.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "backdrop/desert/bg_desert_far.webp",
+   "w": 1536,
+   "h": 382,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 382,
+      "px": 768,
+      "py": 382
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.745,
+   "colors": [
+    "#d7b7a9",
+    "#ca967c"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_bg_far#0",
+    "batch": "biome:desert"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:11.687Z"
+}

@@ -1,0 +1,364 @@
+{
+ "job": "meadow_interior",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_meadow_flower_box",
+   "kind": "prop",
+   "name": "Flower Box",
+   "tags": [
+    "flower",
+    "box",
+    "meadow",
+    "wall",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "red",
+    "yellow",
+    "cheerful",
+    "wall decoration",
+    "interior",
+    "window"
+   ],
+   "desc": "A window box full of red and yellow flowers, a wall prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_flower_box.webp",
+   "w": 448,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 316,
+      "px": 224,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.656,
+   "colors": [
+    "#b77944",
+    "#e7553b",
+    "#989828",
+    "#794825",
+    "#381907"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_interior#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_trellis",
+   "kind": "prop",
+   "name": "Trellis",
+   "tags": [
+    "trellis",
+    "meadow",
+    "wall",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "wall decoration",
+    "interior",
+    "wooden",
+    "climbing",
+    "ivy"
+   ],
+   "desc": "A small wooden trellis with climbing ivy, a wall prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_trellis.webp",
+   "w": 387,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 387,
+      "h": 448,
+      "px": 194,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.555,
+   "colors": [
+    "#b67b45",
+    "#889536",
+    "#687728",
+    "#87562a",
+    "#371806"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_interior#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_garden_bench",
+   "kind": "prop",
+   "name": "Garden Bench",
+   "tags": [
+    "garden",
+    "bench",
+    "meadow",
+    "furniture",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "interior",
+    "simple",
+    "painted",
+    "wooden"
+   ],
+   "desc": "A simple painted wooden bench, a furniture prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_garden_bench.webp",
+   "w": 448,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 335,
+      "px": 224,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 66,
+   "hueShare": 0.748,
+   "colors": [
+    "#959a69",
+    "#d5cb96",
+    "#5a6545",
+    "#291704",
+    "#464829"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_interior#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_picnic_blanket",
+   "kind": "prop",
+   "name": "Picnic Blanket",
+   "tags": [
+    "picnic",
+    "blanket",
+    "meadow",
+    "furniture",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "interior",
+    "folded",
+    "checked",
+    "teapot"
+   ],
+   "desc": "A folded checked blanket with a teapot and cups, a furniture prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_picnic_blanket.webp",
+   "w": 448,
+   "h": 349,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 349,
+      "px": 224,
+      "py": 349
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.932,
+   "colors": [
+    "#fbe9c6",
+    "#ebc896",
+    "#e99778",
+    "#391606",
+    "#d9644b"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_interior#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_pond_reeds",
+   "kind": "prop",
+   "name": "Pond Reeds",
+   "tags": [
+    "pond",
+    "reeds",
+    "meadow",
+    "water",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "blue",
+    "cheerful",
+    "shore",
+    "clump"
+   ],
+   "desc": "A clump of green reeds with blue irises, a water prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_pond_reeds.webp",
+   "w": 374,
+   "h": 406,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 374,
+      "h": 406,
+      "px": 187,
+      "py": 406
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 65,
+   "hueShare": 0.611,
+   "colors": [
+    "#36380a",
+    "#a7a738",
+    "#788736",
+    "#6769b7",
+    "#475928"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_interior#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_stepping_stones",
+   "kind": "prop",
+   "name": "Stepping Stones",
+   "tags": [
+    "stepping",
+    "stones",
+    "meadow",
+    "water",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "cheerful",
+    "shore",
+    "flat",
+    "row"
+   ],
+   "desc": "Three flat stepping stones in a row, a water prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_stepping_stones.webp",
+   "w": 448,
+   "h": 104,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 104,
+      "px": 224,
+      "py": 104
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.82,
+   "colors": [
+    "#d6b897",
+    "#351a07",
+    "#b79979",
+    "#856849",
+    "#888727"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_interior#0",
+    "batch": "biome:meadow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:01.586Z"
+}

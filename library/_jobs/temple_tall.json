@@ -1,0 +1,246 @@
+{
+ "job": "temple_tall",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_temple_carved_pillar",
+   "kind": "prop",
+   "name": "Carved Pillar",
+   "tags": [
+    "carved",
+    "pillar",
+    "temple",
+    "tall",
+    "sacred",
+    "golden",
+    "stone",
+    "gold",
+    "solemn",
+    "scenery",
+    "sandstone"
+   ],
+   "desc": "A tall sandstone temple pillar with gold bands and carved lotus capital, a tall prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_carved_pillar.webp",
+   "w": 156,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 156,
+      "h": 448,
+      "px": 78,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.999,
+   "colors": [
+    "#e6ba86",
+    "#b78759",
+    "#f3d4a7",
+    "#583719",
+    "#976c46"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_tall#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_guardian_statue",
+   "kind": "prop",
+   "name": "Guardian Statue",
+   "tags": [
+    "guardian",
+    "statue",
+    "temple",
+    "tall",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "scenery"
+   ],
+   "desc": "A tall stone guardian statue holding a spear, a tall prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_guardian_statue.webp",
+   "w": 182,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 448,
+      "px": 91,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.998,
+   "colors": [
+    "#c79a68",
+    "#987856",
+    "#e4bb87",
+    "#695845",
+    "#493826"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_tall#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_incense_tower",
+   "kind": "prop",
+   "name": "Incense Tower",
+   "tags": [
+    "incense",
+    "tower",
+    "temple",
+    "tall",
+    "sacred",
+    "golden",
+    "stone",
+    "bronze",
+    "solemn",
+    "scenery"
+   ],
+   "desc": "A tall bronze incense tower with curling smoke, a tall prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_incense_tower.webp",
+   "w": 182,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 448,
+      "px": 91,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.952,
+   "colors": [
+    "#594628",
+    "#382a16",
+    "#976628",
+    "#d5bca6",
+    "#c78629"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_tall#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_silk_banner",
+   "kind": "prop",
+   "name": "Silk Banner",
+   "tags": [
+    "silk",
+    "banner",
+    "temple",
+    "hanging",
+    "sacred",
+    "golden",
+    "stone",
+    "red",
+    "gold",
+    "solemn",
+    "ceiling",
+    "long"
+   ],
+   "desc": "A long hanging red and gold silk banner with a sun emblem, a hanging prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_silk_banner.webp",
+   "w": 161,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 161,
+      "h": 448,
+      "px": 81,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.999,
+   "colors": [
+    "#a83c27",
+    "#db9536",
+    "#c56a37",
+    "#55280c",
+    "#f2b549"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_tall#0",
+    "batch": "biome:temple"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:30.002Z"
+}

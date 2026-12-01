@@ -1,0 +1,531 @@
+{
+ "job": "village_clutter",
+ "group": "biome:village",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_village_street_lamp",
+   "kind": "prop",
+   "name": "Street Lamp",
+   "tags": [
+    "street",
+    "lamp",
+    "village",
+    "light",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "glowing",
+    "wooden",
+    "post"
+   ],
+   "desc": "A wooden village lamp post with a warm lantern, a light prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_street_lamp.webp",
+   "w": 190,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 331,
+      "px": 95,
+      "py": 331
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.983,
+   "colors": [
+    "#683718",
+    "#c4783c",
+    "#97755a",
+    "#975628",
+    "#c8a888"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_porch_lantern",
+   "kind": "prop",
+   "name": "Porch Lantern",
+   "tags": [
+    "porch",
+    "lantern",
+    "village",
+    "light",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "glowing",
+    "iron",
+    "hook"
+   ],
+   "desc": "An iron porch lantern on a hook post, a light prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_porch_lantern.webp",
+   "w": 201,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 201,
+      "h": 324,
+      "px": 101,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.971,
+   "colors": [
+    "#573927",
+    "#89634a",
+    "#aa8467",
+    "#381b0c",
+    "#fcd877"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_candle_window_lamp",
+   "kind": "prop",
+   "name": "Candle Window Lamp",
+   "tags": [
+    "candle",
+    "window",
+    "lamp",
+    "village",
+    "light",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "glowing",
+    "lantern",
+    "crate"
+   ],
+   "desc": "A lantern on a crate, a light prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_candle_window_lamp.webp",
+   "w": 216,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 326,
+      "px": 108,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.984,
+   "colors": [
+    "#c6793a",
+    "#784828",
+    "#482816",
+    "#f4ca95",
+    "#8a6449"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_apple_barrel",
+   "kind": "prop",
+   "name": "Apple Barrel",
+   "tags": [
+    "apple",
+    "barrel",
+    "village",
+    "container",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "breakable",
+    "apples"
+   ],
+   "desc": "A barrel of apples, a container prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_apple_barrel.webp",
+   "w": 226,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 226,
+      "h": 280,
+      "px": 113,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.955,
+   "colors": [
+    "#d78846",
+    "#985529",
+    "#683619",
+    "#795846",
+    "#d8a876"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_market_crate",
+   "kind": "prop",
+   "name": "Market Crate",
+   "tags": [
+    "market",
+    "crate",
+    "village",
+    "container",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "breakable",
+    "vegetables"
+   ],
+   "desc": "A crate of vegetables, a container prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_market_crate.webp",
+   "w": 304,
+   "h": 269,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 269,
+      "px": 152,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.705,
+   "colors": [
+    "#c5793a",
+    "#f5ca96",
+    "#683617",
+    "#696727",
+    "#985728"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_flour_sacks",
+   "kind": "prop",
+   "name": "Flour Sacks",
+   "tags": [
+    "flour",
+    "sacks",
+    "village",
+    "container",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "breakable"
+   ],
+   "desc": "Two flour sacks, a container prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_flour_sacks.webp",
+   "w": 308,
+   "h": 270,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 270,
+      "px": 154,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.999,
+   "colors": [
+    "#f9d8a7",
+    "#e9ba85",
+    "#c89767",
+    "#a77b56",
+    "#673819"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_village_signpost",
+   "kind": "prop",
+   "name": "Village Signpost",
+   "tags": [
+    "village",
+    "signpost",
+    "sign",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "marker",
+    "arrows"
+   ],
+   "desc": "A village signpost with arrows, a sign prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_village_signpost.webp",
+   "w": 221,
+   "h": 346,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 346,
+      "px": 111,
+      "py": 346
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.953,
+   "colors": [
+    "#d58a46",
+    "#eaa964",
+    "#693617",
+    "#875638",
+    "#b86c33"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_notice_board",
+   "kind": "prop",
+   "name": "Notice Board",
+   "tags": [
+    "notice",
+    "board",
+    "village",
+    "sign",
+    "town",
+    "cozy",
+    "rustic",
+    "homely",
+    "marker",
+    "papers"
+   ],
+   "desc": "A village notice board with papers, a sign prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_notice_board.webp",
+   "w": 332,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 330,
+      "px": 166,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 1,
+   "colors": [
+    "#f5c68a",
+    "#c5773b",
+    "#985529",
+    "#e67857",
+    "#693619"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  },
+  {
+   "id": "prop_village_hanging_flower_basket",
+   "kind": "prop",
+   "name": "Hanging Flower Basket",
+   "tags": [
+    "hanging",
+    "flower",
+    "basket",
+    "village",
+    "town",
+    "cozy",
+    "rustic",
+    "red",
+    "homely",
+    "ceiling",
+    "flowers"
+   ],
+   "desc": "A hanging basket of red flowers, a hanging prop for village scenes.",
+   "biomes": [
+    "village"
+   ],
+   "file": "prop/village/prop_village_hanging_flower_basket.webp",
+   "w": 260,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 260,
+      "h": 309,
+      "px": 130,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.77,
+   "colors": [
+    "#492816",
+    "#684837",
+    "#985726",
+    "#d74a36",
+    "#f46849"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "village_clutter#1",
+    "batch": "biome:village"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:35.492Z"
+}

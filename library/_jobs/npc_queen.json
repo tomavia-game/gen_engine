@@ -1,0 +1,120 @@
+{
+ "job": "npc_queen",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_queen",
+   "kind": "character",
+   "name": "Queen",
+   "tags": [
+    "queen",
+    "npc",
+    "villager",
+    "castle",
+    "royal",
+    "humanoid",
+    "blue",
+    "silver",
+    "tall",
+    "crown",
+    "gown",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a tall queen with a silver crown and a blue gown.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_queen.webp",
+   "w": 1327,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 189,
+      "h": 320,
+      "px": 99,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 191,
+      "y": 13,
+      "w": 220,
+      "h": 319,
+      "px": 113,
+      "py": 319
+     },
+     {
+      "x": 413,
+      "y": 12,
+      "w": 213,
+      "h": 320,
+      "px": 106,
+      "py": 320
+     }
+    ],
+    "jump": [
+     {
+      "x": 628,
+      "y": 9,
+      "w": 214,
+      "h": 323,
+      "px": 130,
+      "py": 323
+     }
+    ],
+    "cast": [
+     {
+      "x": 844,
+      "y": 0,
+      "w": 224,
+      "h": 332,
+      "px": 106,
+      "py": 332
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1070,
+      "y": 6,
+      "w": 257,
+      "h": 326,
+      "px": 136,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.697,
+   "colors": [
+    "#e9b669",
+    "#b77638",
+    "#475679",
+    "#f8d2ac",
+    "#333c58"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "royal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_queen#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:48.232Z"
+}

@@ -39,7 +39,31 @@ export function buildTopArena(ctx: LayoutCtx): Area {
 
   // Mirrored cover: generated on the west half, reflected to the east.
   const clearR = Math.min(arena.w, arena.h) * 0.16;
-  const pieces = Math.round(6 * mul);
+  const pieces = Math.round(5 * mul);
+  const setMirror = (x: number, y: number, t: number) => {
+    for (const mx of [x, Math.round(2 * acx - x - 1)]) for (const my of [y, Math.round(2 * acy - y - 1)])
+      if (kit.isFloor(mx, my) && !kit.keep.has(my * W + mx)) b.set(mx, my, t);
+  };
+  // The bones of the arena: an inner ring of low walls broken at the
+  // diagonals (cover you can shoot over), an outer ring of pillars, and kiting
+  // lanes between them.
+  const rx = arena.w / 2 - 2, ry = arena.h / 2 - 2;
+  for (let a = 0; a < Math.PI / 2; a += 0.03) {
+    const gap = Math.abs(a - Math.PI / 4) < 0.22 || a < 0.12 || a > Math.PI / 2 - 0.12;
+    if (gap) continue;
+    setMirror(Math.round(acx + Math.cos(a) * rx * 0.38), Math.round(acy + Math.sin(a) * ry * 0.38), Tile.Low);
+  }
+  for (let k = 0; k < 3; k++) {
+    const a = (k + 0.5) * (Math.PI / 2 / 3);
+    const x = Math.round(acx + Math.cos(a) * rx * 0.72), y = Math.round(acy + Math.sin(a) * ry * 0.72);
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) setMirror(x + dx!, y + dy!, Tile.Solid);
+  }
+  if (kit.content.difficulty >= 5) {
+    // Spike patches near the rim punish lazy circling.
+    const a = rng.range(0.3, 1.2);
+    const x = Math.round(acx + Math.cos(a) * rx * 0.55), y = Math.round(acy + Math.sin(a) * ry * 0.55);
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) setMirror(x + dx, y + dy, Tile.Hazard);
+  }
   for (let k = 0; k < pieces; k++) {
     const x = Math.round(arena.x + 3 + rng.next() * (arena.w / 2 - 6));
     const y = Math.round(arena.y + 3 + rng.next() * (arena.h - 6));

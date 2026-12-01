@@ -1,0 +1,118 @@
+{
+ "job": "chr_little_viking",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_little_viking",
+   "kind": "character",
+   "name": "Little Viking",
+   "tags": [
+    "viking",
+    "hero",
+    "player",
+    "snow",
+    "warrior",
+    "humanoid",
+    "melee",
+    "blond",
+    "braids",
+    "horned",
+    "helmet",
+    "axe",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a little viking with blond braids, a horned helmet and an axe.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "character/chr_little_viking.webp",
+   "w": 1623,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 320,
+      "px": 102,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 234,
+      "y": 7,
+      "w": 257,
+      "h": 313,
+      "px": 120,
+      "py": 313
+     },
+     {
+      "x": 493,
+      "y": 5,
+      "w": 223,
+      "h": 315,
+      "px": 138,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 718,
+      "y": 19,
+      "w": 242,
+      "h": 301,
+      "px": 128,
+      "py": 301
+     }
+    ],
+    "attack": [
+     {
+      "x": 962,
+      "y": 24,
+      "w": 367,
+      "h": 296,
+      "px": 99,
+      "py": 296
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1331,
+      "y": 16,
+      "w": 292,
+      "h": 304,
+      "px": 145,
+      "py": 304
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.985,
+   "colors": [
+    "#381b04",
+    "#f8c795",
+    "#66391b",
+    "#895528",
+    "#8a7463"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_little_viking#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:29.150Z"
+}

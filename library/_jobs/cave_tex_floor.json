@@ -1,0 +1,69 @@
+{
+ "job": "cave_tex_floor",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_cave_floor",
+   "kind": "texture",
+   "name": "Cave Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "cave",
+    "underground",
+    "rock",
+    "dark",
+    "uneven",
+    "stone",
+    "grit",
+    "top view",
+    "dim"
+   ],
+   "desc": "Seamless floor texture for cave: uneven cave floor of stone and grit.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "texture/cave/tex_cave_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.972,
+   "colors": [
+    "#886649",
+    "#aa835b",
+    "#654c39",
+    "#c8a379",
+    "#897c73"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cave_tex_floor#0",
+    "batch": "biome:cave"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:27.552Z"
+}

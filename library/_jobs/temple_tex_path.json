@@ -1,0 +1,69 @@
+{
+ "job": "temple_tex_path",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_temple_path",
+   "kind": "texture",
+   "name": "Temple Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "temple",
+    "sacred",
+    "golden",
+    "stone",
+    "gold",
+    "tiles",
+    "thin",
+    "top view",
+    "solemn"
+   ],
+   "desc": "Seamless path texture for temple: stone path tiles with thin gold inlay lines.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "texture/temple/tex_temple_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.891,
+   "colors": [
+    "#a89579",
+    "#887b67",
+    "#776848",
+    "#cab394",
+    "#e7b967"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "temple_tex_path#0",
+    "batch": "biome:temple"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:30.822Z"
+}

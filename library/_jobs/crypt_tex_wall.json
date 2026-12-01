@@ -1,0 +1,69 @@
+{
+ "job": "crypt_tex_wall",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_crypt_wall",
+   "kind": "texture",
+   "name": "Crypt Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "crypt",
+    "tomb",
+    "undead",
+    "spooky",
+    "grey",
+    "stone",
+    "niches",
+    "side view",
+    "eerie"
+   ],
+   "desc": "Seamless wall texture for crypt: grey crypt stone with niches.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "texture/crypt/tex_crypt_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 57,
+   "hueShare": 0.004,
+   "colors": [
+    "#686866",
+    "#494a48",
+    "#85837c",
+    "#a29d94",
+    "#2e3132"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "crypt_tex_wall#0",
+    "batch": "biome:crypt"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:35.754Z"
+}

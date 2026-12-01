@@ -1,0 +1,119 @@
+{
+ "job": "enm_repair_bot",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_repair_bot",
+   "kind": "enemy",
+   "name": "Repair Bot",
+   "tags": [
+    "repair",
+    "bot",
+    "enemy",
+    "machine",
+    "healer",
+    "robot",
+    "flying",
+    "floating",
+    "wrench",
+    "arm",
+    "monster"
+   ],
+   "desc": "A machine enemy, a small floating repair bot with a wrench arm; suits the healer archetype.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_repair_bot.webp",
+   "w": 1877,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 259,
+      "px": 175,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 273,
+      "y": 57,
+      "w": 345,
+      "h": 202,
+      "px": 218,
+      "py": 202
+     },
+     {
+      "x": 620,
+      "y": 25,
+      "w": 283,
+      "h": 234,
+      "px": 70,
+      "py": 234
+     }
+    ],
+    "tell": [
+     {
+      "x": 905,
+      "y": 46,
+      "w": 302,
+      "h": 213,
+      "px": 151,
+      "py": 213
+     }
+    ],
+    "attack": [
+     {
+      "x": 1209,
+      "y": 29,
+      "w": 333,
+      "h": 230,
+      "px": 293,
+      "py": 230
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1544,
+      "y": 36,
+      "w": 333,
+      "h": 223,
+      "px": 172,
+      "py": 223
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.985,
+   "colors": [
+    "#462a17",
+    "#f5d7aa",
+    "#684429",
+    "#d8b589",
+    "#c85735"
+   ],
+   "roles": [
+    "robot",
+    "flying",
+    "healer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_repair_bot#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:38.715Z"
+}

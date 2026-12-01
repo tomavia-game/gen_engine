@@ -1,0 +1,117 @@
+{
+ "job": "enm_sentry_turret",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_sentry_turret",
+   "kind": "enemy",
+   "name": "Sentry Turret",
+   "tags": [
+    "sentry",
+    "turret",
+    "enemy",
+    "machine",
+    "sniper",
+    "robot",
+    "gun",
+    "tripod",
+    "monster"
+   ],
+   "desc": "A machine enemy, a sentry gun turret on a tripod; suits the turret, sniper archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_sentry_turret.webp",
+   "w": 1621,
+   "h": 276,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 253,
+      "h": 259,
+      "px": 105,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 255,
+      "y": 17,
+      "w": 259,
+      "h": 259,
+      "px": 71,
+      "py": 259
+     },
+     {
+      "x": 516,
+      "y": 16,
+      "w": 254,
+      "h": 260,
+      "px": 142,
+      "py": 260
+     }
+    ],
+    "tell": [
+     {
+      "x": 772,
+      "y": 0,
+      "w": 254,
+      "h": 276,
+      "px": 118,
+      "py": 276
+     }
+    ],
+    "attack": [
+     {
+      "x": 1028,
+      "y": 31,
+      "w": 332,
+      "h": 245,
+      "px": 118,
+      "py": 245
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1362,
+      "y": 18,
+      "w": 259,
+      "h": 258,
+      "px": 115,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.933,
+   "colors": [
+    "#361809",
+    "#48342a",
+    "#863a29",
+    "#6a5349",
+    "#c5593b"
+   ],
+   "roles": [
+    "robot",
+    "turret",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_sentry_turret#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:36.647Z"
+}

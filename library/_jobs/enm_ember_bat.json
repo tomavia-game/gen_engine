@@ -1,0 +1,115 @@
+{
+ "job": "enm_ember_bat",
+ "group": "enemies",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ember_bat",
+   "kind": "enemy",
+   "name": "Ember Bat",
+   "tags": [
+    "ember",
+    "bat",
+    "enemy",
+    "fire",
+    "flyer",
+    "swarm",
+    "flying",
+    "flaming",
+    "wings",
+    "monster"
+   ],
+   "desc": "A fire enemy, a bat with flaming wings; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_ember_bat.webp",
+   "w": 1724,
+   "h": 237,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 256,
+      "h": 223,
+      "px": 126,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 258,
+      "y": 64,
+      "w": 338,
+      "h": 173,
+      "px": 160,
+      "py": 173
+     },
+     {
+      "x": 598,
+      "y": 5,
+      "w": 248,
+      "h": 232,
+      "px": 110,
+      "py": 232
+     }
+    ],
+    "tell": [
+     {
+      "x": 848,
+      "y": 0,
+      "w": 261,
+      "h": 237,
+      "px": 155,
+      "py": 237
+     }
+    ],
+    "attack": [
+     {
+      "x": 1111,
+      "y": 26,
+      "w": 307,
+      "h": 211,
+      "px": 258,
+      "py": 211
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1420,
+      "y": 36,
+      "w": 304,
+      "h": 201,
+      "px": 145,
+      "py": 201
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 5,
+   "hueShare": 0.823,
+   "colors": [
+    "#793844",
+    "#fba629",
+    "#a85658",
+    "#c73829",
+    "#982826"
+   ],
+   "roles": [
+    "flying",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_ember_bat#2",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:21.741Z"
+}

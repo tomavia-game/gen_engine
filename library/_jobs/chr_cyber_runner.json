@@ -1,0 +1,119 @@
+{
+ "job": "chr_cyber_runner",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_cyber_runner",
+   "kind": "character",
+   "name": "Cyber Runner",
+   "tags": [
+    "cyber",
+    "runner",
+    "hero",
+    "player",
+    "cyberpunk",
+    "city",
+    "neon",
+    "humanoid",
+    "ranged",
+    "visor",
+    "hoodie",
+    "light",
+    "boots",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a runner with neon visor, a hoodie and light boots.",
+   "biomes": [
+    "city"
+   ],
+   "file": "character/chr_cyber_runner.webp",
+   "w": 1577,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 221,
+      "h": 320,
+      "px": 121,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 223,
+      "y": 5,
+      "w": 221,
+      "h": 315,
+      "px": 114,
+      "py": 315
+     },
+     {
+      "x": 446,
+      "y": 6,
+      "w": 220,
+      "h": 314,
+      "px": 116,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 668,
+      "y": 42,
+      "w": 232,
+      "h": 278,
+      "px": 113,
+      "py": 278
+     }
+    ],
+    "attack": [
+     {
+      "x": 902,
+      "y": 14,
+      "w": 379,
+      "h": 306,
+      "px": 100,
+      "py": 306
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1283,
+      "y": 6,
+      "w": 294,
+      "h": 314,
+      "px": 201,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.877,
+   "colors": [
+    "#c9663a",
+    "#974937",
+    "#f9b878",
+    "#674a38",
+    "#482915"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_cyber_runner#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:43.001Z"
+}

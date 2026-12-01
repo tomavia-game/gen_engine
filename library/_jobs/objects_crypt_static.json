@@ -1,0 +1,702 @@
+{
+ "job": "objects_crypt_static",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_push_block_crypt",
+   "kind": "prop",
+   "name": "Bone Push Block",
+   "tags": [
+    "push block",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "push",
+    "block",
+    "heavy",
+    "stone",
+    "skull",
+    "carving"
+   ],
+   "desc": "Push Block object in the bone and crypt family: a heavy stone block with a skull carving.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_push_block_crypt.webp",
+   "w": 305,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 305,
+      "h": 295,
+      "px": 153,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.896,
+   "colors": [
+    "#866a58",
+    "#d6b797",
+    "#584946",
+    "#382419",
+    "#b99578"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "push_block",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_breakable_crypt",
+   "kind": "prop",
+   "name": "Bone Breakable",
+   "tags": [
+    "breakable",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "burial",
+    "urn"
+   ],
+   "desc": "Breakable object in the bone and crypt family: a breakable burial urn.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_breakable_crypt.webp",
+   "w": 249,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 309,
+      "px": 125,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.984,
+   "colors": [
+    "#884737",
+    "#462718",
+    "#c97649",
+    "#e49669",
+    "#996946"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.9
+   },
+   "roles": [
+    "object",
+    "breakable",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_sign_crypt",
+   "kind": "prop",
+   "name": "Bone Sign",
+   "tags": [
+    "sign",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "cracked",
+    "tombstone"
+   ],
+   "desc": "Sign object in the bone and crypt family: a cracked tombstone sign.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_sign_crypt.webp",
+   "w": 307,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 307,
+      "h": 302,
+      "px": 154,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.988,
+   "colors": [
+    "#ba9676",
+    "#98765a",
+    "#785a47",
+    "#392618",
+    "#d8b895"
+   ],
+   "roles": [
+    "object",
+    "sign",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pickup_crypt",
+   "kind": "prop",
+   "name": "Bone Pickup",
+   "tags": [
+    "pickup",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "box",
+    "glint"
+   ],
+   "desc": "Pickup object in the bone and crypt family: a small bone box with a glint.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_pickup_crypt.webp",
+   "w": 281,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 281,
+      "h": 262,
+      "px": 141,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.981,
+   "colors": [
+    "#46291a",
+    "#a65a39",
+    "#d8a56a",
+    "#f5d8a6",
+    "#b98657"
+   ],
+   "roles": [
+    "object",
+    "pickup",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_altar_crypt",
+   "kind": "prop",
+   "name": "Bone Altar",
+   "tags": [
+    "altar",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "candles"
+   ],
+   "desc": "Altar object in the bone and crypt family: a bone altar with candles.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_altar_crypt.webp",
+   "w": 348,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 348,
+      "h": 293,
+      "px": 174,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.952,
+   "colors": [
+    "#886a56",
+    "#3a251a",
+    "#984739",
+    "#695449",
+    "#f5d7a6"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.6
+   },
+   "roles": [
+    "object",
+    "altar",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_spikes_crypt",
+   "kind": "prop",
+   "name": "Bone Spikes",
+   "tags": [
+    "spikes",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "row"
+   ],
+   "desc": "Spikes object in the bone and crypt family: a row of bone spikes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_spikes_crypt.webp",
+   "w": 323,
+   "h": 257,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 323,
+      "h": 257,
+      "px": 162,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.994,
+   "colors": [
+    "#452a19",
+    "#866a57",
+    "#b88656",
+    "#ecc996",
+    "#d8a569"
+   ],
+   "roles": [
+    "object",
+    "spikes",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_saw_crypt",
+   "kind": "prop",
+   "name": "Bone Saw",
+   "tags": [
+    "saw",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "round",
+    "blade"
+   ],
+   "desc": "Saw object in the bone and crypt family: a round bone saw blade.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_saw_crypt.webp",
+   "w": 301,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 301,
+      "h": 295,
+      "px": 151,
+      "py": 148
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.995,
+   "colors": [
+    "#c89967",
+    "#3a2418",
+    "#966847",
+    "#e3ba87",
+    "#684737"
+   ],
+   "roles": [
+    "object",
+    "saw",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_crusher_crypt",
+   "kind": "prop",
+   "name": "Bone Crusher",
+   "tags": [
+    "crusher",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "heavy",
+    "carved",
+    "skull",
+    "block"
+   ],
+   "desc": "Crusher object in the bone and crypt family: a heavy carved skull crusher block.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_crusher_crypt.webp",
+   "w": 290,
+   "h": 302,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 302,
+      "px": 145,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.963,
+   "colors": [
+    "#a88568",
+    "#38241a",
+    "#886a57",
+    "#674838",
+    "#caa787"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "crusher",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_moving_platform_crypt",
+   "kind": "prop",
+   "name": "Bone Moving Platform",
+   "tags": [
+    "moving platform",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "moving",
+    "platform",
+    "floating",
+    "stone",
+    "slab",
+    "chains"
+   ],
+   "desc": "Moving Platform object in the bone and crypt family: a floating stone slab with chains.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_moving_platform_crypt.webp",
+   "w": 402,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 289,
+      "px": 201,
+      "py": 289
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.885,
+   "colors": [
+    "#392419",
+    "#c9a888",
+    "#685549",
+    "#96755a",
+    "#b58b68"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 0.5
+   },
+   "roles": [
+    "object",
+    "moving_platform",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_falling_platform_crypt",
+   "kind": "prop",
+   "name": "Bone Falling Platform",
+   "tags": [
+    "falling platform",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "falling",
+    "platform",
+    "cracked"
+   ],
+   "desc": "Falling Platform object in the bone and crypt family: a cracked bone platform.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_falling_platform_crypt.webp",
+   "w": 451,
+   "h": 177,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 451,
+      "h": 177,
+      "px": 226,
+      "py": 177
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.995,
+   "colors": [
+    "#ebc38a",
+    "#d8a669",
+    "#452a1a",
+    "#b98757",
+    "#966a47"
+   ],
+   "solid": {
+    "w": 1,
+    "h": 0.5
+   },
+   "roles": [
+    "object",
+    "falling_platform",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_ladder_crypt",
+   "kind": "prop",
+   "name": "Bone Ladder",
+   "tags": [
+    "ladder",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "bones",
+    "rope"
+   ],
+   "desc": "Ladder object in the bone and crypt family: a ladder of bones and rope.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_ladder_crypt.webp",
+   "w": 219,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 321,
+      "px": 110,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.997,
+   "colors": [
+    "#462918",
+    "#774727",
+    "#eac38b",
+    "#a67b56",
+    "#d6a56a"
+   ],
+   "roles": [
+    "object",
+    "ladder",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_static#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:00.091Z"
+}

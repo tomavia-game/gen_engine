@@ -1,0 +1,66 @@
+{
+ "job": "mountain_platform",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_mountain",
+   "kind": "texture",
+   "name": "Mountain Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "mountain",
+    "alpine",
+    "rocky",
+    "windy",
+    "grey",
+    "jutting",
+    "rock",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for mountain: a jutting grey rock ledge platform.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "texture/mountain/plat_mountain.webp",
+   "w": 1024,
+   "h": 96,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 96,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.288,
+   "colors": [
+    "#7a7478",
+    "#c9b49a",
+    "#58545a",
+    "#392314",
+    "#a99787"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_platform#0",
+    "batch": "biome:mountain"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:17.975Z"
+}

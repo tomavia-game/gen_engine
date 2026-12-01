@@ -1,0 +1,545 @@
+{
+ "job": "autumn_woods_ground",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_autumn_woods_orange_shrub",
+   "kind": "prop",
+   "name": "Orange Shrub",
+   "tags": [
+    "orange",
+    "shrub",
+    "autumn woods",
+    "bush",
+    "autumn",
+    "fall",
+    "golden",
+    "wistful",
+    "foliage",
+    "round"
+   ],
+   "desc": "A round shrub with orange autumn leaves, a bush prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_orange_shrub.webp",
+   "w": 318,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 266,
+      "px": 159,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 1,
+   "colors": [
+    "#b74827",
+    "#782918",
+    "#f58837",
+    "#d9652a",
+    "#fba855"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_bramble",
+   "kind": "prop",
+   "name": "Bramble",
+   "tags": [
+    "bramble",
+    "autumn woods",
+    "bush",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "dark",
+    "wistful",
+    "foliage",
+    "berries"
+   ],
+   "desc": "A bramble bush with dark berries and red leaves, a bush prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_bramble.webp",
+   "w": 324,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 263,
+      "px": 162,
+      "py": 263
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.965,
+   "colors": [
+    "#973736",
+    "#c74838",
+    "#58271a",
+    "#e66647",
+    "#a8653a"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_dry_ferns",
+   "kind": "prop",
+   "name": "Dry Ferns",
+   "tags": [
+    "dry",
+    "ferns",
+    "autumn woods",
+    "bush",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "gold",
+    "brown",
+    "wistful",
+    "foliage",
+    "clump"
+   ],
+   "desc": "A clump of brown and gold dry ferns, a bush prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_dry_ferns.webp",
+   "w": 320,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 280,
+      "px": 160,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#763a18",
+    "#a65929",
+    "#c7782a",
+    "#e69738",
+    "#4b2713"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_leafy_boulder",
+   "kind": "prop",
+   "name": "Leafy Boulder",
+   "tags": [
+    "leafy",
+    "boulder",
+    "autumn woods",
+    "rock",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "grey",
+    "wistful",
+    "obstacle",
+    "solid",
+    "covered",
+    "fallen"
+   ],
+   "desc": "A grey boulder covered in fallen red leaves, a rock prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_leafy_boulder.webp",
+   "w": 334,
+   "h": 248,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 334,
+      "h": 248,
+      "px": 167,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.916,
+   "colors": [
+    "#b84737",
+    "#6a5548",
+    "#b7957a",
+    "#977a66",
+    "#573827"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_pumpkin_pile",
+   "kind": "prop",
+   "name": "Pumpkin Pile",
+   "tags": [
+    "pumpkin",
+    "pile",
+    "autumn woods",
+    "rock",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "obstacle",
+    "solid",
+    "pumpkins"
+   ],
+   "desc": "A pile of three orange pumpkins, a rock prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_pumpkin_pile.webp",
+   "w": 317,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 317,
+      "h": 277,
+      "px": 159,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#f5882a",
+    "#b84818",
+    "#d9661b",
+    "#a67929",
+    "#fba746"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_mushroom_stump",
+   "kind": "prop",
+   "name": "Mushroom Stump",
+   "tags": [
+    "mushroom",
+    "stump",
+    "autumn woods",
+    "rock",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "obstacle",
+    "solid",
+    "shelf",
+    "fungi"
+   ],
+   "desc": "A stump with shelf fungi, a rock prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_mushroom_stump.webp",
+   "w": 338,
+   "h": 246,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 338,
+      "h": 246,
+      "px": 169,
+      "py": 246
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.997,
+   "colors": [
+    "#885638",
+    "#583825",
+    "#b77649",
+    "#e59958",
+    "#f5b678"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_leaf_pile",
+   "kind": "prop",
+   "name": "Leaf Pile",
+   "tags": [
+    "leaf",
+    "pile",
+    "autumn woods",
+    "small",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "gold",
+    "wistful",
+    "detail",
+    "ground",
+    "leaves"
+   ],
+   "desc": "A small pile of red and gold leaves, a small prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_leaf_pile.webp",
+   "w": 332,
+   "h": 216,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 216,
+      "px": 166,
+      "py": 216
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.971,
+   "colors": [
+    "#c74936",
+    "#772819",
+    "#f49838",
+    "#e66646",
+    "#994624"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_acorns",
+   "kind": "prop",
+   "name": "Acorns",
+   "tags": [
+    "acorns",
+    "autumn woods",
+    "small",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "detail",
+    "ground",
+    "scatter",
+    "chestnuts"
+   ],
+   "desc": "A scatter of acorns and chestnuts, a small prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_acorns.webp",
+   "w": 297,
+   "h": 185,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 297,
+      "h": 185,
+      "px": 149,
+      "py": 185
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.995,
+   "colors": [
+    "#672919",
+    "#d77838",
+    "#884728",
+    "#b74729",
+    "#e89658"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_brown_mushrooms",
+   "kind": "prop",
+   "name": "Brown Mushrooms",
+   "tags": [
+    "brown",
+    "mushrooms",
+    "autumn woods",
+    "small",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "detail",
+    "ground",
+    "cluster"
+   ],
+   "desc": "A cluster of little brown mushrooms, a small prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_brown_mushrooms.webp",
+   "w": 302,
+   "h": 261,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 261,
+      "px": 151,
+      "py": 261
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#b87549",
+    "#995835",
+    "#683619",
+    "#e89659",
+    "#d6583a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_ground#0",
+    "batch": "biome:autumn_woods"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:02.872Z"
+}

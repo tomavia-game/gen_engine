@@ -1,0 +1,117 @@
+{
+ "job": "enm_cultist",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_cultist",
+   "kind": "enemy",
+   "name": "Cultist",
+   "tags": [
+    "cultist",
+    "enemy",
+    "shadow",
+    "healer",
+    "shooter",
+    "humanoid",
+    "robed",
+    "candle",
+    "monster"
+   ],
+   "desc": "A shadow enemy, a robed cultist with a candle; suits the healer, shooter archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_cultist.webp",
+   "w": 1526,
+   "h": 272,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 214,
+      "h": 259,
+      "px": 89,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 216,
+      "y": 17,
+      "w": 222,
+      "h": 255,
+      "px": 91,
+      "py": 255
+     },
+     {
+      "x": 440,
+      "y": 23,
+      "w": 222,
+      "h": 249,
+      "px": 90,
+      "py": 249
+     }
+    ],
+    "tell": [
+     {
+      "x": 664,
+      "y": 0,
+      "w": 239,
+      "h": 272,
+      "px": 98,
+      "py": 272
+     }
+    ],
+    "attack": [
+     {
+      "x": 905,
+      "y": 24,
+      "w": 357,
+      "h": 248,
+      "px": 97,
+      "py": 248
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1264,
+      "y": 2,
+      "w": 262,
+      "h": 270,
+      "px": 145,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.788,
+   "colors": [
+    "#351c15",
+    "#a8453a",
+    "#673539",
+    "#d88846",
+    "#674567"
+   ],
+   "roles": [
+    "humanoid",
+    "healer",
+    "shooter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_cultist#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:51.934Z"
+}

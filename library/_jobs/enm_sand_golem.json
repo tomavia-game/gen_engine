@@ -1,0 +1,117 @@
+{
+ "job": "enm_sand_golem",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_sand_golem",
+   "kind": "enemy",
+   "name": "Sand Golem",
+   "tags": [
+    "sand",
+    "golem",
+    "enemy",
+    "desert",
+    "brute",
+    "shielded",
+    "construct",
+    "crumbling",
+    "packed",
+    "sandstone",
+    "monster"
+   ],
+   "desc": "A desert enemy, a crumbling golem of packed sand and sandstone; suits the brute, shielded archetypes.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_sand_golem.webp",
+   "w": 1721,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 301,
+      "h": 320,
+      "px": 156,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 303,
+      "y": 10,
+      "w": 362,
+      "h": 321,
+      "px": 158,
+      "py": 321
+     },
+     {
+      "x": 667,
+      "y": 19,
+      "w": 330,
+      "h": 312,
+      "px": 143,
+      "py": 312
+     }
+    ],
+    "tell": [
+     {
+      "x": 999,
+      "y": 0,
+      "w": 321,
+      "h": 331,
+      "px": 177,
+      "py": 331
+     }
+    ],
+    "attack": [
+     {
+      "x": 1322,
+      "y": 45,
+      "w": 399,
+      "h": 286,
+      "px": 170,
+      "py": 286
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 333,
+      "w": 375,
+      "h": 307,
+      "px": 192,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.999,
+   "colors": [
+    "#a76838",
+    "#c88747",
+    "#67361a",
+    "#ebb976",
+    "#391a08"
+   ],
+   "roles": [
+    "construct",
+    "brute",
+    "shielded"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_sand_golem#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:01.400Z"
+}

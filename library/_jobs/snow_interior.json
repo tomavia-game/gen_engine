@@ -1,0 +1,350 @@
+{
+ "job": "snow_interior",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_snow_frosted_window",
+   "kind": "prop",
+   "name": "Frosted Window",
+   "tags": [
+    "frosted",
+    "window",
+    "snow",
+    "wall",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "wall decoration",
+    "interior",
+    "frost",
+    "warm",
+    "glow"
+   ],
+   "desc": "A window with frost and a warm glow, a wall prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_frosted_window.webp",
+   "w": 422,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 448,
+      "px": 211,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.632,
+   "colors": [
+    "#885638",
+    "#f4eae8",
+    "#b57948",
+    "#593528",
+    "#d6cbd6"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_interior#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_snowshoes",
+   "kind": "prop",
+   "name": "Snowshoes",
+   "tags": [
+    "snowshoes",
+    "snow",
+    "wall",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "wall decoration",
+    "interior",
+    "crossed",
+    "plaque"
+   ],
+   "desc": "Crossed snowshoes on a plaque, a wall prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snowshoes.webp",
+   "w": 390,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 448,
+      "px": 195,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.877,
+   "colors": [
+    "#885638",
+    "#472618",
+    "#653c28",
+    "#a97448",
+    "#d69749"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_interior#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_fur_stool",
+   "kind": "prop",
+   "name": "Fur Stool",
+   "tags": [
+    "fur",
+    "stool",
+    "snow",
+    "furniture",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "interior",
+    "cover"
+   ],
+   "desc": "A stool with a fur cover, a furniture prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_fur_stool.webp",
+   "w": 418,
+   "h": 388,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 418,
+      "h": 388,
+      "px": 209,
+      "py": 388
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.696,
+   "colors": [
+    "#482717",
+    "#774b35",
+    "#e7d9d7",
+    "#c6a998",
+    "#987768"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_interior#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_stove",
+   "kind": "prop",
+   "name": "Stove",
+   "tags": [
+    "stove",
+    "snow",
+    "furniture",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "interior",
+    "iron"
+   ],
+   "desc": "A little iron stove, a furniture prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_stove.webp",
+   "w": 304,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 304,
+      "h": 448,
+      "px": 152,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.66,
+   "colors": [
+    "#664b47",
+    "#382728",
+    "#866558",
+    "#f4eae8",
+    "#d6cbd7"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_interior#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_frozen_pond_edge",
+   "kind": "prop",
+   "name": "Frozen Pond Edge",
+   "tags": [
+    "frozen",
+    "pond",
+    "edge",
+    "snow",
+    "water",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "shore",
+    "chunks"
+   ],
+   "desc": "Ice chunks, a water prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_frozen_pond_edge.webp",
+   "w": 448,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 329,
+      "px": 224,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 206,
+   "hueShare": 0.516,
+   "colors": [
+    "#e9e5e8",
+    "#6798b8",
+    "#c6c9da",
+    "#97b7c9",
+    "#487aa5"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_interior#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_ice_reeds",
+   "kind": "prop",
+   "name": "Ice Reeds",
+   "tags": [
+    "ice",
+    "reeds",
+    "snow",
+    "water",
+    "winter",
+    "cold",
+    "hushed",
+    "shore",
+    "frozen"
+   ],
+   "desc": "Frozen reeds, a water prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_ice_reeds.webp",
+   "w": 421,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 421,
+      "h": 448,
+      "px": 211,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.525,
+   "colors": [
+    "#e4d9da",
+    "#a87747",
+    "#694737",
+    "#b8b6c9",
+    "#b99577"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_interior#0",
+    "batch": "biome:snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:22.838Z"
+}

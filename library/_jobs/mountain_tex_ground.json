@@ -1,0 +1,70 @@
+{
+ "job": "mountain_tex_ground",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_mountain_ground",
+   "kind": "texture",
+   "name": "Mountain Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "mountain",
+    "alpine",
+    "rocky",
+    "windy",
+    "grey",
+    "layered",
+    "granite",
+    "rock",
+    "side view",
+    "lofty"
+   ],
+   "desc": "Seamless ground texture for mountain: layered grey granite rock.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "texture/mountain/tex_mountain_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 0,
+   "hueShare": 0,
+   "colors": [
+    "#787677",
+    "#58585a",
+    "#999694",
+    "#b6b2ac",
+    "#39393c"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "mountain_tex_ground#0",
+    "batch": "biome:mountain"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:16.815Z"
+}

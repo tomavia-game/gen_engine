@@ -1,0 +1,346 @@
+{
+ "job": "volcano_interior",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_volcano_fire_rune",
+   "kind": "prop",
+   "name": "Fire Rune",
+   "tags": [
+    "fire",
+    "rune",
+    "volcano",
+    "wall",
+    "lava",
+    "ash",
+    "dangerous",
+    "wall decoration",
+    "interior",
+    "carving"
+   ],
+   "desc": "A fire rune carving, a wall prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_fire_rune.webp",
+   "w": 438,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 438,
+      "h": 448,
+      "px": 219,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.969,
+   "colors": [
+    "#774737",
+    "#462618",
+    "#f98719",
+    "#a64a28",
+    "#876557"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_interior#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_forge_vent",
+   "kind": "prop",
+   "name": "Forge Vent",
+   "tags": [
+    "forge",
+    "vent",
+    "volcano",
+    "wall",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "wall decoration",
+    "interior",
+    "iron"
+   ],
+   "desc": "An iron vent, a wall prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_forge_vent.webp",
+   "w": 448,
+   "h": 426,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 426,
+      "px": 224,
+      "py": 426
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.988,
+   "colors": [
+    "#57352a",
+    "#875947",
+    "#371d13",
+    "#853c25",
+    "#a87458"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_interior#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_anvil",
+   "kind": "prop",
+   "name": "Anvil",
+   "tags": [
+    "anvil",
+    "volcano",
+    "furniture",
+    "lava",
+    "fire",
+    "ash",
+    "black",
+    "dangerous",
+    "interior"
+   ],
+   "desc": "A black anvil, a furniture prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_anvil.webp",
+   "w": 448,
+   "h": 344,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 344,
+      "px": 224,
+      "py": 344
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.949,
+   "colors": [
+    "#4a3937",
+    "#774837",
+    "#3b2218",
+    "#896557",
+    "#b67a57"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_interior#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_forge_table",
+   "kind": "prop",
+   "name": "Forge Table",
+   "tags": [
+    "forge",
+    "table",
+    "volcano",
+    "furniture",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "interior",
+    "tools"
+   ],
+   "desc": "A forge table with tools, a furniture prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_forge_table.webp",
+   "w": 448,
+   "h": 415,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 415,
+      "px": 224,
+      "py": 415
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.989,
+   "colors": [
+    "#472618",
+    "#774836",
+    "#a8442b",
+    "#976956",
+    "#e99848"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_interior#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_lava_edge",
+   "kind": "prop",
+   "name": "Lava Edge",
+   "tags": [
+    "lava",
+    "edge",
+    "volcano",
+    "water",
+    "fire",
+    "ash",
+    "dangerous",
+    "shore",
+    "rocks"
+   ],
+   "desc": "Rocks at a lava edge, a water prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_lava_edge.webp",
+   "w": 448,
+   "h": 360,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 360,
+      "px": 224,
+      "py": 360
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.957,
+   "colors": [
+    "#493836",
+    "#775548",
+    "#d84716",
+    "#773a28",
+    "#f56815"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_interior#0",
+    "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_volcano_steam_vent",
+   "kind": "prop",
+   "name": "Steam Vent",
+   "tags": [
+    "steam",
+    "vent",
+    "volcano",
+    "water",
+    "lava",
+    "fire",
+    "ash",
+    "dangerous",
+    "shore",
+    "steaming"
+   ],
+   "desc": "A steaming vent, a water prop for volcano scenes.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "prop/volcano/prop_volcano_steam_vent.webp",
+   "w": 448,
+   "h": 420,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 420,
+      "px": 224,
+      "py": 420
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.94,
+   "colors": [
+    "#563c36",
+    "#e7c5ab",
+    "#c7a897",
+    "#785548",
+    "#452618"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_interior#0",
+    "batch": "biome:volcano"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:22.896Z"
+}

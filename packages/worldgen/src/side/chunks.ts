@@ -32,35 +32,35 @@ export interface Hosts {
   objects: string[];
 }
 
-type Chunk = (c: ChunkCtx) => void;
+export type Chunk = (c: ChunkCtx) => void;
 
-const sz = (L: Lin, n: number) => Math.max(1, Math.round(n * SIZE_MUL[L.kit.plan.region.size] * L.scale));
+export const sz = (L: Lin, n: number) => Math.max(1, Math.round(n * SIZE_MUL[L.kit.plan.region.size] * L.scale));
 
-function zone(c: ChunkCtx, x0: number, mood: "calm" | "tense" | "set", y0?: number, y1?: number) {
+export function zone(c: ChunkCtx, x0: number, mood: "calm" | "tense" | "set", y0?: number, y1?: number) {
   const L = c.L;
   L.kit.zone({ x0, x1: L.x, y0: y0 ?? 0, y1: y1 ?? L.kit.H, beat: c.beat.beat, mood });
 }
 
 /* ------------------------------------------------------------------ calm */
 
-const intro: Chunk = (c) => {
+export const intro: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
-  L.run(sz(L, 7));
+  L.run(sz(L, 5));
   const hint = L.kit.content.hint("move") ?? L.kit.content.hint("jump");
   if (hint) L.kit.sign(L.x - 2.5, L.gy, hint);
   if (L.rng.chance(0.6)) L.step(L.rng.pick([-1, 1]));
-  L.run(sz(L, 6));
+  L.run(sz(L, 4));
   L.wp();
   zone(c, x0, "calm");
 };
 
-const rest: Chunk = (c) => {
+export const rest: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(2);
   L.wp();
-  L.run(sz(L, 9));
+  L.run(sz(L, 8));
   const cx = x0 + Math.floor((L.x - x0) / 2) + 0.5;
   L.kit.checkpoint(cx, L.gy);
   L.b.waypoint(cx, L.gy);
@@ -68,10 +68,10 @@ const rest: Chunk = (c) => {
   zone(c, x0, "calm");
 };
 
-const npc: Chunk = (c) => {
+export const npc: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
-  L.run(sz(L, 13));
+  L.run(sz(L, 10));
   const cx = x0 + Math.floor((L.x - x0) / 2) + 0.5;
   c.placeHosted(cx, L.gy);
   L.kit.safe.push({ x: cx, y: L.gy, r: 6 });
@@ -85,12 +85,12 @@ const npc: Chunk = (c) => {
   zone(c, x0, "calm");
 };
 
-const landmark: Chunk = (c) => {
+export const landmark: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(3);
   if (L.rng.chance(0.5)) L.step(-1);
-  L.run(sz(L, 14));
+  L.run(sz(L, 11));
   const cx = x0 + Math.floor((L.x - x0) / 2) + 0.5;
   c.placeHosted(cx, L.gy);
   L.b.waypoint(cx, L.gy);
@@ -98,7 +98,7 @@ const landmark: Chunk = (c) => {
   zone(c, x0, "set");
 };
 
-const treasure: Chunk = (c) => {
+export const treasure: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(3);
@@ -118,7 +118,7 @@ const treasure: Chunk = (c) => {
 
 /* ------------------------------------------------------------ traversal */
 
-const stones: Chunk = (c) => {
+export const stones: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(3);
@@ -136,7 +136,7 @@ const stones: Chunk = (c) => {
 };
 
 /** Floating one-way platforms over a long pit. */
-const floaters: Chunk = (c) => {
+export const floaters: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(3);
@@ -170,7 +170,7 @@ const floaters: Chunk = (c) => {
 };
 
 /** Stairs up to a lookout, then a leap down. */
-const stairsLeap: Chunk = (c) => {
+export const stairsLeap: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(2);
@@ -189,7 +189,7 @@ const stairsLeap: Chunk = (c) => {
  * A climb over a cliff: one-way ledges alternate across an alcove to a
  * plateau. Turrets like the plateau's lip.
  */
-const climb: Chunk = (c) => {
+export const climb: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const total = Math.min(L.rng.int(5, 8), L.gy - L.minGy);
@@ -217,7 +217,7 @@ const climb: Chunk = (c) => {
 };
 
 /** A drop down a shaft with one-way ledges to break the fall. */
-const descent: Chunk = (c) => {
+export const descent: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const depth = Math.min(L.rng.int(5, 8), L.maxGy - L.gy);
@@ -234,7 +234,7 @@ const descent: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-const movingPlatforms: Chunk = (c) => {
+export const movingPlatforms: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(3);
@@ -281,7 +281,7 @@ const movingPlatforms: Chunk = (c) => {
 
 /* --------------------------------------------------------------- danger */
 
-const hazards: Chunk = (c) => {
+export const hazards: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(3);
@@ -334,7 +334,7 @@ const hazards: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-const gauntlet: Chunk = (c) => {
+export const gauntlet: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const len = sz(L, L.rng.int(24, 30));
@@ -358,7 +358,7 @@ const gauntlet: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-const ambush: Chunk = (c) => {
+export const ambush: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const g = gatedRoom(c, sz(L, 20), "ambush", (rx, rw) => {
@@ -371,7 +371,7 @@ const ambush: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-const miniboss: Chunk = (c) => {
+export const miniboss: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const g = gatedRoom(c, sz(L, 22), "miniboss", (rx, rw) => {
@@ -387,7 +387,7 @@ const miniboss: Chunk = (c) => {
   zone(c, x0, "tense");
 };
 
-const waves: Chunk = (c) => {
+export const waves: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const g = gatedRoom(c, sz(L, 30), "waves", (rx, rw) => {
@@ -442,7 +442,7 @@ export function gatedRoom(c: ChunkCtx, w: number, beat: string, furnish: (x: num
 
 /* ---------------------------------------------------------------- gates */
 
-const puzzle: Chunk = (c) => {
+export const puzzle: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const flag = `${L.kit.plan.region.id}_lever_${c.index}`;
@@ -478,7 +478,7 @@ const puzzle: Chunk = (c) => {
 };
 
 /** A tall gate with a door in it. Uses the spec object when the beat names one. */
-const keyDoor: Chunk = (c) => {
+export const keyDoor: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   L.run(4);
@@ -512,7 +512,7 @@ export const keyNook = (c: ChunkCtx, item: string) => {
   zone(c, x0, "tense");
 };
 
-const teach: Chunk = (c) => {
+export const teach: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const ability = c.beat.ref;
@@ -546,7 +546,7 @@ function teachFallback(c: ChunkCtx, ability: string) {
   if (ability === "shield_block") L.kit.enemies(1, L.x - 6, L.x, { pick: (e) => e.archetype === "shooter" || e.archetype === "turret" });
 }
 
-const secret: Chunk = (c) => {
+export const secret: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const item = L.kit.content.secretItem();
@@ -592,7 +592,7 @@ const secret: Chunk = (c) => {
 
 /* ----------------------------------------------------------------- boss */
 
-const boss: Chunk = (c) => {
+export const boss: Chunk = (c) => {
   const { L } = c;
   const x0 = L.x;
   const bossId = c.bossId;
@@ -612,31 +612,6 @@ const boss: Chunk = (c) => {
 
 /* ----------------------------------------------------------------- table */
 
-export const SIDE_CHUNKS: Record<string, Chunk[]> = {
-  intro: [intro],
-  teach: [teach],
-  platforming: [stones, floaters, stairsLeap],
-  vertical: [climb, descent],
-  moving_platforms: [movingPlatforms],
-  hazards: [hazards],
-  gauntlet: [gauntlet],
-  ambush: [ambush],
-  combat_room: [ambush],
-  puzzle: [puzzle],
-  maze: [stones, floaters],
-  key_door: [keyDoor],
-  treasure: [treasure],
-  choice: [treasure],
-  secret: [secret],
-  rest: [rest],
-  npc: [npc],
-  shop: [npc],
-  landmark: [landmark],
-  waves: [waves],
-  miniboss: [miniboss],
-  boss: [boss],
-};
-
 /** Calm connector between chunks: a few columns and the odd step, so beats breathe. */
 export function connector(L: Lin, tense: boolean) {
   const n = Math.max(1, Math.round((tense ? L.rng.int(3, 5) : L.rng.int(2, 3)) * Math.min(1, L.scale + 0.2)));
@@ -644,10 +619,8 @@ export function connector(L: Lin, tense: boolean) {
   if (L.rng.chance(0.5)) L.step(L.lean() * L.rng.int(1, Math.min(2, L.rise)));
 }
 
-/** Filler traversal used to grow L-size stages. */
-export const FILLERS: Chunk[] = [stones, gauntlet, climb, stairsLeap];
 
-function flyers(c: ChunkCtx, x0: number, base: number) {
+export function flyers(c: ChunkCtx, x0: number, base: number) {
   const { L } = c;
   if (!L.kit.content.flyers.length || L.diff < 3) return;
   L.kit.enemies(L.kit.content.count(base), x0 + 3, L.x - 2, { pick: (e) => L.kit.content.flyers.includes(e) });

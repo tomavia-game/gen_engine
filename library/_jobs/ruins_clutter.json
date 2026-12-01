@@ -1,0 +1,530 @@
+{
+ "job": "ruins_clutter",
+ "group": "biome:ruins",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_ruins_ancient_brazier",
+   "kind": "prop",
+   "name": "Ancient Brazier",
+   "tags": [
+    "ancient",
+    "brazier",
+    "ruins",
+    "light",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "glowing",
+    "carved",
+    "low"
+   ],
+   "desc": "A carved stone brazier with a low flame, a light prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ancient_brazier.webp",
+   "w": 251,
+   "h": 299,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 251,
+      "h": 299,
+      "px": 126,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.924,
+   "colors": [
+    "#977758",
+    "#765b46",
+    "#b89876",
+    "#573b26",
+    "#e68935"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd890"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_glowing_rune_stone",
+   "kind": "prop",
+   "name": "Glowing Rune Stone",
+   "tags": [
+    "glowing",
+    "rune",
+    "stone",
+    "ruins",
+    "light",
+    "ancient",
+    "overgrown",
+    "blue",
+    "mysterious",
+    "mossy"
+   ],
+   "desc": "A mossy stone with a glowing blue rune, a light prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_glowing_rune_stone.webp",
+   "w": 265,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 265,
+      "h": 295,
+      "px": 133,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.796,
+   "colors": [
+    "#786957",
+    "#988469",
+    "#655a28",
+    "#778787",
+    "#473819"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#9fe0ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_torch_stand",
+   "kind": "prop",
+   "name": "Torch Stand",
+   "tags": [
+    "torch",
+    "stand",
+    "ruins",
+    "light",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "glowing",
+    "tall"
+   ],
+   "desc": "A tall stone torch stand with a flame, a light prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_torch_stand.webp",
+   "w": 132,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 317,
+      "px": 66,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.9,
+   "colors": [
+    "#987757",
+    "#b89876",
+    "#765c45",
+    "#573b25",
+    "#d8b796"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd890"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_stone_urn",
+   "kind": "prop",
+   "name": "Stone Urn",
+   "tags": [
+    "stone",
+    "urn",
+    "ruins",
+    "container",
+    "ancient",
+    "overgrown",
+    "mysterious",
+    "breakable",
+    "cracked",
+    "carved"
+   ],
+   "desc": "A cracked carved stone urn, a container prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_stone_urn.webp",
+   "w": 289,
+   "h": 282,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 282,
+      "px": 145,
+      "py": 282
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.931,
+   "colors": [
+    "#977758",
+    "#765c45",
+    "#b89876",
+    "#d9b489",
+    "#573b25"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_amphora",
+   "kind": "prop",
+   "name": "Amphora",
+   "tags": [
+    "amphora",
+    "ruins",
+    "container",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "breakable",
+    "tall",
+    "old",
+    "chipped"
+   ],
+   "desc": "A tall old amphora with a chipped lip, a container prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_amphora.webp",
+   "w": 206,
+   "h": 301,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 206,
+      "h": 301,
+      "px": 103,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.934,
+   "colors": [
+    "#875739",
+    "#d8a777",
+    "#977756",
+    "#c68a58",
+    "#59351a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_relic_chest",
+   "kind": "prop",
+   "name": "Relic Chest",
+   "tags": [
+    "relic",
+    "chest",
+    "ruins",
+    "container",
+    "ancient",
+    "stone",
+    "overgrown",
+    "bronze",
+    "mysterious",
+    "breakable",
+    "old",
+    "weathered"
+   ],
+   "desc": "An old weathered chest with bronze corners, a container prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_relic_chest.webp",
+   "w": 309,
+   "h": 239,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 309,
+      "h": 239,
+      "px": 155,
+      "py": 239
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.904,
+   "colors": [
+    "#7a6557",
+    "#594638",
+    "#a66938",
+    "#472917",
+    "#a68a77"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_ancient_tablet",
+   "kind": "prop",
+   "name": "Ancient Tablet",
+   "tags": [
+    "ancient",
+    "tablet",
+    "ruins",
+    "sign",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "marker",
+    "upright",
+    "carved"
+   ],
+   "desc": "An upright stone tablet carved with pictures, a sign prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ancient_tablet.webp",
+   "w": 269,
+   "h": 342,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 342,
+      "px": 135,
+      "py": 342
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.925,
+   "colors": [
+    "#b89976",
+    "#d7b48a",
+    "#977858",
+    "#76573a",
+    "#574819"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_small_obelisk",
+   "kind": "prop",
+   "name": "Small Obelisk",
+   "tags": [
+    "obelisk",
+    "ruins",
+    "sign",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "marker",
+    "weathered"
+   ],
+   "desc": "A small weathered obelisk, a sign prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_small_obelisk.webp",
+   "w": 219,
+   "h": 349,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 349,
+      "px": 110,
+      "py": 349
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.94,
+   "colors": [
+    "#b79977",
+    "#786956",
+    "#d8b895",
+    "#978737",
+    "#584628"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_broken_chain",
+   "kind": "prop",
+   "name": "Broken Chain",
+   "tags": [
+    "broken",
+    "chain",
+    "ruins",
+    "hanging",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "ceiling",
+    "rusty"
+   ],
+   "desc": "A rusty broken chain hanging with a cracked lamp, a hanging prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_broken_chain.webp",
+   "w": 252,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 252,
+      "h": 329,
+      "px": 126,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.942,
+   "colors": [
+    "#482915",
+    "#785638",
+    "#a77648",
+    "#b79668",
+    "#fbe8a7"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_clutter#0",
+    "batch": "biome:ruins"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:25.971Z"
+}

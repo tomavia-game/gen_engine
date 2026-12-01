@@ -1,0 +1,116 @@
+{
+ "job": "chr_space_cadet",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_space_cadet",
+   "kind": "character",
+   "name": "Space Cadet",
+   "tags": [
+    "space",
+    "cadet",
+    "hero",
+    "player",
+    "scifi",
+    "astronaut",
+    "humanoid",
+    "ranged",
+    "orange",
+    "white",
+    "dark",
+    "skin",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a space cadet with dark skin in a white and orange spacesuit with a clear bubble helmet and a ray gun.",
+   "biomes": [],
+   "file": "character/chr_space_cadet.webp",
+   "w": 1618,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 320,
+      "px": 122,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 234,
+      "y": 4,
+      "w": 233,
+      "h": 316,
+      "px": 115,
+      "py": 316
+     },
+     {
+      "x": 469,
+      "y": 3,
+      "w": 232,
+      "h": 317,
+      "px": 121,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 703,
+      "y": 33,
+      "w": 240,
+      "h": 287,
+      "px": 105,
+      "py": 287
+     }
+    ],
+    "attack": [
+     {
+      "x": 945,
+      "y": 26,
+      "w": 354,
+      "h": 294,
+      "px": 106,
+      "py": 294
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1301,
+      "y": 15,
+      "w": 317,
+      "h": 305,
+      "px": 198,
+      "py": 305
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.878,
+   "colors": [
+    "#573629",
+    "#f6c898",
+    "#c5bbb6",
+    "#c56b34",
+    "#a77957"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_space_cadet#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:25.501Z"
+}

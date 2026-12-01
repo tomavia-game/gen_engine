@@ -1,0 +1,353 @@
+{
+ "job": "crystal_cave_interior",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crystal_cave_crystal_vein",
+   "kind": "prop",
+   "name": "Crystal Vein",
+   "tags": [
+    "crystal",
+    "vein",
+    "crystal cave",
+    "wall",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "wall decoration",
+    "interior",
+    "rock"
+   ],
+   "desc": "A crystal vein in rock, a wall prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_vein.webp",
+   "w": 448,
+   "h": 447,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 447,
+      "px": 224,
+      "py": 447
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 276,
+   "hueShare": 0.403,
+   "colors": [
+    "#584967",
+    "#786678",
+    "#d9b7a7",
+    "#472615",
+    "#a78788"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_interior#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_rune_panel",
+   "kind": "prop",
+   "name": "Rune Panel",
+   "tags": [
+    "rune",
+    "panel",
+    "crystal cave",
+    "wall",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "wall decoration",
+    "interior",
+    "carved"
+   ],
+   "desc": "A carved glowing rune panel, a wall prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_rune_panel.webp",
+   "w": 448,
+   "h": 447,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 447,
+      "px": 224,
+      "py": 447
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 207,
+   "hueShare": 0.487,
+   "colors": [
+    "#576986",
+    "#484a67",
+    "#462716",
+    "#5687a5",
+    "#988787"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_interior#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_table",
+   "kind": "prop",
+   "name": "Crystal Table",
+   "tags": [
+    "crystal",
+    "table",
+    "crystal cave",
+    "furniture",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "interior",
+    "carved"
+   ],
+   "desc": "A table carved from crystal, a furniture prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_table.webp",
+   "w": 448,
+   "h": 284,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 284,
+      "px": 224,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 255,
+   "hueShare": 0.386,
+   "colors": [
+    "#8877c8",
+    "#492616",
+    "#98a7d9",
+    "#c798d8",
+    "#6855a8"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_interior#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_throne_stone",
+   "kind": "prop",
+   "name": "Throne Stone",
+   "tags": [
+    "throne",
+    "stone",
+    "crystal cave",
+    "furniture",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "interior",
+    "seat",
+    "crystals"
+   ],
+   "desc": "A stone seat with crystals, a furniture prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_throne_stone.webp",
+   "w": 422,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 448,
+      "px": 211,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 295,
+   "hueShare": 0.293,
+   "colors": [
+    "#977888",
+    "#664b68",
+    "#492515",
+    "#e6b9a5",
+    "#b89696"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_interior#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_glowing_pool_edge",
+   "kind": "prop",
+   "name": "Glowing Pool Edge",
+   "tags": [
+    "glowing",
+    "pool",
+    "edge",
+    "crystal cave",
+    "water",
+    "crystal",
+    "cave",
+    "magic",
+    "wondrous",
+    "shore",
+    "rocks",
+    "around"
+   ],
+   "desc": "Rocks around a glowing pool, a water prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_glowing_pool_edge.webp",
+   "w": 448,
+   "h": 368,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 368,
+      "px": 224,
+      "py": 368
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 184,
+   "hueShare": 0.404,
+   "colors": [
+    "#685568",
+    "#472716",
+    "#c7a798",
+    "#967678",
+    "#37c8c7"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_interior#0",
+    "batch": "biome:crystal_cave"
+   }
+  },
+  {
+   "id": "prop_crystal_cave_crystal_reeds",
+   "kind": "prop",
+   "name": "Crystal Reeds",
+   "tags": [
+    "crystal",
+    "reeds",
+    "crystal cave",
+    "water",
+    "cave",
+    "glowing",
+    "magic",
+    "wondrous",
+    "shore"
+   ],
+   "desc": "Crystal reeds, a water prop for crystal cave scenes.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "prop/crystal_cave/prop_crystal_cave_crystal_reeds.webp",
+   "w": 394,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 394,
+      "h": 448,
+      "px": 197,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.503,
+   "colors": [
+    "#562917",
+    "#895996",
+    "#b777a7",
+    "#fab678",
+    "#785669"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_interior#0",
+    "batch": "biome:crystal_cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:18.957Z"
+}

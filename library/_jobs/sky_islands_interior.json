@@ -1,0 +1,362 @@
+{
+ "job": "sky_islands_interior",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sky_islands_porthole_window",
+   "kind": "prop",
+   "name": "Porthole Window",
+   "tags": [
+    "porthole",
+    "window",
+    "sky islands",
+    "wall",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "brass",
+    "uplifting",
+    "wall decoration",
+    "interior",
+    "round"
+   ],
+   "desc": "A round brass porthole window, a wall prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_porthole_window.webp",
+   "w": 442,
+   "h": 435,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 435,
+      "px": 221,
+      "py": 435
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.57,
+   "colors": [
+    "#c68937",
+    "#a7c8d9",
+    "#e7d8c8",
+    "#e5aa47",
+    "#48250b"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_interior#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_propeller_plaque",
+   "kind": "prop",
+   "name": "Propeller Plaque",
+   "tags": [
+    "propeller",
+    "plaque",
+    "sky islands",
+    "wall",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "wall decoration",
+    "interior",
+    "wooden",
+    "mounted"
+   ],
+   "desc": "A wooden propeller mounted on a plaque, a wall prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_propeller_plaque.webp",
+   "w": 434,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 434,
+      "h": 448,
+      "px": 217,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.994,
+   "colors": [
+    "#995639",
+    "#c46b2b",
+    "#683928",
+    "#ebc38a",
+    "#39180a"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_interior#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_cloud_bench",
+   "kind": "prop",
+   "name": "Cloud Bench",
+   "tags": [
+    "cloud",
+    "bench",
+    "sky islands",
+    "furniture",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "blue",
+    "white",
+    "uplifting",
+    "interior",
+    "wooden"
+   ],
+   "desc": "A white wooden bench with blue cushions, a furniture prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_cloud_bench.webp",
+   "w": 448,
+   "h": 348,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 348,
+      "px": 224,
+      "py": 348
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.432,
+   "colors": [
+    "#e9d3ba",
+    "#89a4b8",
+    "#6888a6",
+    "#d7b899",
+    "#988578"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_interior#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_brass_telescope",
+   "kind": "prop",
+   "name": "Brass Telescope",
+   "tags": [
+    "brass",
+    "telescope",
+    "sky islands",
+    "furniture",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "interior",
+    "tripod"
+   ],
+   "desc": "A brass telescope on a tripod, a furniture prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_brass_telescope.webp",
+   "w": 417,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 417,
+      "h": 448,
+      "px": 209,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.822,
+   "colors": [
+    "#48250b",
+    "#875827",
+    "#c58a37",
+    "#663b29",
+    "#263748"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_interior#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_edge_waterfall",
+   "kind": "prop",
+   "name": "Edge Waterfall",
+   "tags": [
+    "edge",
+    "waterfall",
+    "sky islands",
+    "water",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "shore",
+    "stream",
+    "pouring",
+    "off",
+    "rocky"
+   ],
+   "desc": "A small stream pouring off a rocky edge, a water prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_edge_waterfall.webp",
+   "w": 448,
+   "h": 403,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 403,
+      "px": 224,
+      "py": 403
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.326,
+   "colors": [
+    "#a7a83a",
+    "#877868",
+    "#97b7c8",
+    "#b89768",
+    "#f8f4e9"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_interior#0",
+    "batch": "biome:sky_islands"
+   }
+  },
+  {
+   "id": "prop_sky_islands_rain_barrel",
+   "kind": "prop",
+   "name": "Rain Barrel",
+   "tags": [
+    "rain",
+    "barrel",
+    "sky islands",
+    "water",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "uplifting",
+    "shore",
+    "lily"
+   ],
+   "desc": "A rain barrel with a water lily, a water prop for sky islands scenes.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "prop/sky_islands/prop_sky_islands_rain_barrel.webp",
+   "w": 358,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 358,
+      "h": 448,
+      "px": 179,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.78,
+   "colors": [
+    "#694537",
+    "#a6684b",
+    "#482917",
+    "#969a36",
+    "#875a26"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sky_islands_interior#0",
+    "batch": "biome:sky_islands"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:00.014Z"
+}

@@ -1,0 +1,352 @@
+{
+ "job": "mountain_interior",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_mountain_rock_carving",
+   "kind": "prop",
+   "name": "Rock Carving",
+   "tags": [
+    "rock",
+    "carving",
+    "mountain",
+    "wall",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "wall decoration",
+    "interior",
+    "carved",
+    "emblem"
+   ],
+   "desc": "A carved mountain emblem in rock, a wall prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_rock_carving.webp",
+   "w": 448,
+   "h": 420,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 420,
+      "px": 224,
+      "py": 420
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.905,
+   "colors": [
+    "#a88668",
+    "#594637",
+    "#786557",
+    "#c8a685",
+    "#392716"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_interior#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_pickaxe_rack",
+   "kind": "prop",
+   "name": "Pickaxe Rack",
+   "tags": [
+    "pickaxe",
+    "rack",
+    "mountain",
+    "wall",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "wall decoration",
+    "interior",
+    "tools",
+    "board"
+   ],
+   "desc": "Tools on a board, a wall prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_pickaxe_rack.webp",
+   "w": 435,
+   "h": 431,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 435,
+      "h": 431,
+      "px": 218,
+      "py": 431
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.962,
+   "colors": [
+    "#96663b",
+    "#684528",
+    "#472a16",
+    "#b88755",
+    "#d8a469"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_interior#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_camp_stool",
+   "kind": "prop",
+   "name": "Camp Stool",
+   "tags": [
+    "camp",
+    "stool",
+    "mountain",
+    "furniture",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "interior",
+    "folding"
+   ],
+   "desc": "A folding stool, a furniture prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_camp_stool.webp",
+   "w": 406,
+   "h": 383,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 406,
+      "h": 383,
+      "px": 203,
+      "py": 383
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.996,
+   "colors": [
+    "#aa5737",
+    "#58341b",
+    "#eac598",
+    "#381c0b",
+    "#c6754a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_interior#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_bedroll",
+   "kind": "prop",
+   "name": "Bedroll",
+   "tags": [
+    "bedroll",
+    "mountain",
+    "furniture",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "interior",
+    "rolled"
+   ],
+   "desc": "A rolled bedroll, a furniture prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_bedroll.webp",
+   "w": 448,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 300,
+      "px": 224,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.887,
+   "colors": [
+    "#884925",
+    "#ebc599",
+    "#361b0a",
+    "#4a4736",
+    "#d5a77a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_interior#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_mountain_spring",
+   "kind": "prop",
+   "name": "Mountain Spring",
+   "tags": [
+    "mountain",
+    "spring",
+    "water",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "shore",
+    "between",
+    "rocks"
+   ],
+   "desc": "A small spring between rocks, a water prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_mountain_spring.webp",
+   "w": 448,
+   "h": 402,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 402,
+      "px": 224,
+      "py": 402
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.731,
+   "colors": [
+    "#776757",
+    "#584937",
+    "#b99676",
+    "#382816",
+    "#dab796"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_interior#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_waterfall_rocks",
+   "kind": "prop",
+   "name": "Waterfall Rocks",
+   "tags": [
+    "waterfall",
+    "rocks",
+    "mountain",
+    "water",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "shore",
+    "wet",
+    "tiny",
+    "falls"
+   ],
+   "desc": "Wet rocks with a tiny falls, a water prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_waterfall_rocks.webp",
+   "w": 448,
+   "h": 410,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 410,
+      "px": 224,
+      "py": 410
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.487,
+   "colors": [
+    "#393428",
+    "#675748",
+    "#877568",
+    "#768789",
+    "#97a6a8"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_interior#0",
+    "batch": "biome:mountain"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:16.659Z"
+}

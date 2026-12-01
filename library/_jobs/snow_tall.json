@@ -1,0 +1,244 @@
+{
+ "job": "snow_tall",
+ "group": "biome:snow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_snow_snowy_pine",
+   "kind": "prop",
+   "name": "Snowy Pine",
+   "tags": [
+    "snowy",
+    "pine",
+    "snow",
+    "tall",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "scenery",
+    "tree",
+    "heavy"
+   ],
+   "desc": "A pine tree heavy with snow, a tall prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_snowy_pine.webp",
+   "w": 201,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 201,
+      "h": 448,
+      "px": 101,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.124,
+   "colors": [
+    "#f9f3ea",
+    "#374739",
+    "#a8b4ca",
+    "#d9d5d6",
+    "#879ab8"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_tall#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_frosted_birch",
+   "kind": "prop",
+   "name": "Frosted Birch",
+   "tags": [
+    "frosted",
+    "birch",
+    "snow",
+    "tall",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "scenery",
+    "bare",
+    "frost"
+   ],
+   "desc": "A bare birch with frost, a tall prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_frosted_birch.webp",
+   "w": 191,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 191,
+      "h": 448,
+      "px": 96,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.39,
+   "colors": [
+    "#988a87",
+    "#f5e8d8",
+    "#583419",
+    "#d9c6b7",
+    "#a7aab8"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_tall#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_ice_spire",
+   "kind": "prop",
+   "name": "Ice Spire",
+   "tags": [
+    "ice",
+    "spire",
+    "snow",
+    "tall",
+    "winter",
+    "cold",
+    "blue",
+    "hushed",
+    "scenery"
+   ],
+   "desc": "A tall blue ice spire, a tall prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_ice_spire.webp",
+   "w": 210,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 448,
+      "px": 105,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 205,
+   "hueShare": 0.727,
+   "colors": [
+    "#4788b8",
+    "#f9f3ea",
+    "#77a7c9",
+    "#a7b9d4",
+    "#d8d6da"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_tall#0",
+    "batch": "biome:snow"
+   }
+  },
+  {
+   "id": "prop_snow_icicles",
+   "kind": "prop",
+   "name": "Icicles",
+   "tags": [
+    "icicles",
+    "snow",
+    "hanging",
+    "winter",
+    "ice",
+    "cold",
+    "hushed",
+    "ceiling",
+    "row"
+   ],
+   "desc": "A row of hanging icicles, a hanging prop for snow scenes.",
+   "biomes": [
+    "snow"
+   ],
+   "file": "prop/snow/prop_snow_icicles.webp",
+   "w": 274,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 274,
+      "h": 448,
+      "px": 137,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 209,
+   "hueShare": 0.539,
+   "colors": [
+    "#f9f3eb",
+    "#88a8c8",
+    "#b7c7d9",
+    "#5889b6",
+    "#5a3418"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "snow_tall#0",
+    "batch": "biome:snow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:21.721Z"
+}

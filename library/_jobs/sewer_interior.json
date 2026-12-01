@@ -1,0 +1,357 @@
+{
+ "job": "sewer_interior",
+ "group": "biome:sewer",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_sewer_wall_grate",
+   "kind": "prop",
+   "name": "Wall Grate",
+   "tags": [
+    "wall",
+    "grate",
+    "sewer",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "wall decoration",
+    "interior",
+    "round",
+    "iron"
+   ],
+   "desc": "A round iron wall grate oozing water, a wall prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_wall_grate.webp",
+   "w": 392,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 392,
+      "h": 448,
+      "px": 196,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.535,
+   "colors": [
+    "#19140b",
+    "#785738",
+    "#46270b",
+    "#987557",
+    "#585717"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_interior#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_valve_wheel",
+   "kind": "prop",
+   "name": "Valve Wheel",
+   "tags": [
+    "valve",
+    "wheel",
+    "sewer",
+    "wall",
+    "pipes",
+    "slime",
+    "underground",
+    "red",
+    "grimy",
+    "wall decoration",
+    "interior",
+    "pipe"
+   ],
+   "desc": "A big red valve wheel on a pipe stub, a wall prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_valve_wheel.webp",
+   "w": 448,
+   "h": 414,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 414,
+      "px": 224,
+      "py": 414
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.915,
+   "colors": [
+    "#493926",
+    "#872919",
+    "#381a07",
+    "#d6482a",
+    "#775639"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_interior#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_worker_bench",
+   "kind": "prop",
+   "name": "Worker Bench",
+   "tags": [
+    "worker",
+    "bench",
+    "sewer",
+    "furniture",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "interior",
+    "rough",
+    "plank",
+    "bricks"
+   ],
+   "desc": "A rough plank bench on bricks, a furniture prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_worker_bench.webp",
+   "w": 448,
+   "h": 247,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 247,
+      "px": 224,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.965,
+   "colors": [
+    "#472809",
+    "#a76837",
+    "#784825",
+    "#c99559",
+    "#e5b779"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_interior#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_tool_chest",
+   "kind": "prop",
+   "name": "Tool Chest",
+   "tags": [
+    "tool",
+    "chest",
+    "sewer",
+    "furniture",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "interior",
+    "rusty",
+    "metal"
+   ],
+   "desc": "A rusty metal tool chest with a wrench, a furniture prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_tool_chest.webp",
+   "w": 448,
+   "h": 371,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 371,
+      "px": 224,
+      "py": 371
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.954,
+   "colors": [
+    "#46260a",
+    "#875936",
+    "#6a6856",
+    "#5a432b",
+    "#b88748"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_interior#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_sludge_ripples",
+   "kind": "prop",
+   "name": "Sludge Ripples",
+   "tags": [
+    "sludge",
+    "ripples",
+    "sewer",
+    "water",
+    "pipes",
+    "slime",
+    "underground",
+    "green",
+    "grimy",
+    "shore",
+    "patch",
+    "bubbles"
+   ],
+   "desc": "A patch of green sludge with bubbles, a water prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_sludge_ripples.webp",
+   "w": 448,
+   "h": 270,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 270,
+      "px": 224,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.994,
+   "colors": [
+    "#57691a",
+    "#79841a",
+    "#a7aa47",
+    "#a39a19",
+    "#c8c776"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_interior#0",
+    "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_sewer_outflow_pipe",
+   "kind": "prop",
+   "name": "Outflow Pipe",
+   "tags": [
+    "outflow",
+    "pipe",
+    "sewer",
+    "water",
+    "pipes",
+    "slime",
+    "underground",
+    "grimy",
+    "shore",
+    "broken",
+    "mouth",
+    "pouring"
+   ],
+   "desc": "A broken pipe mouth pouring water, a water prop for sewer scenes.",
+   "biomes": [
+    "sewer"
+   ],
+   "file": "prop/sewer/prop_sewer_outflow_pipe.webp",
+   "w": 355,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 355,
+      "h": 448,
+      "px": 178,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.404,
+   "colors": [
+    "#25261a",
+    "#976947",
+    "#789687",
+    "#577669",
+    "#474717"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "sewer_interior#0",
+    "batch": "biome:sewer"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:43.568Z"
+}

@@ -1,0 +1,66 @@
+{
+ "job": "cave_tex_wall",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_cave_wall",
+   "kind": "texture",
+   "name": "Cave Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "cave",
+    "underground",
+    "rock",
+    "dark",
+    "rough",
+    "side view",
+    "dim"
+   ],
+   "desc": "Seamless wall texture for cave: rough dark cave wall.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "texture/cave/tex_cave_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.376,
+   "colors": [
+    "#443c36",
+    "#645649",
+    "#24211f",
+    "#806e5d"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "cave_tex_wall#0",
+    "batch": "biome:cave"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:27.270Z"
+}

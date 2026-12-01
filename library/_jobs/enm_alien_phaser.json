@@ -1,0 +1,114 @@
+{
+ "job": "enm_alien_phaser",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_alien_phaser",
+   "kind": "enemy",
+   "name": "Phase Stalker",
+   "tags": [
+    "phase",
+    "stalker",
+    "enemy",
+    "alien",
+    "teleporter",
+    "humanoid",
+    "slender",
+    "phases",
+    "out",
+    "monster"
+   ],
+   "desc": "A alien enemy, a slender alien that phases in and out; suits the teleporter archetype.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "enemy/enm_alien_phaser.webp",
+   "w": 1524,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 208,
+      "h": 259,
+      "px": 105,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 210,
+      "y": 15,
+      "w": 227,
+      "h": 253,
+      "px": 119,
+      "py": 253
+     },
+     {
+      "x": 439,
+      "y": 14,
+      "w": 225,
+      "h": 254,
+      "px": 118,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 666,
+      "y": 12,
+      "w": 219,
+      "h": 256,
+      "px": 93,
+      "py": 256
+     }
+    ],
+    "attack": [
+     {
+      "x": 887,
+      "y": 24,
+      "w": 366,
+      "h": 244,
+      "px": 104,
+      "py": 244
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1255,
+      "y": 0,
+      "w": 269,
+      "h": 268,
+      "px": 180,
+      "py": 268
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 6,
+   "hueShare": 0.305,
+   "colors": [
+    "#977887",
+    "#482826",
+    "#69536a",
+    "#ebd3bc",
+    "#b89798"
+   ],
+   "roles": [
+    "humanoid",
+    "teleporter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_alien_phaser#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:45.720Z"
+}

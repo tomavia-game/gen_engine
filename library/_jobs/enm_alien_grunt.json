@@ -1,0 +1,116 @@
+{
+ "job": "enm_alien_grunt",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_alien_grunt",
+   "kind": "enemy",
+   "name": "Alien Grunt",
+   "tags": [
+    "alien",
+    "grunt",
+    "enemy",
+    "shooter",
+    "chaser",
+    "humanoid",
+    "green",
+    "soldier",
+    "ray",
+    "gun",
+    "monster"
+   ],
+   "desc": "A alien enemy, a small green alien soldier with a ray gun; suits the shooter, chaser archetypes.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "enemy/enm_alien_grunt.webp",
+   "w": 1482,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 225,
+      "h": 259,
+      "px": 88,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 227,
+      "y": 1,
+      "w": 228,
+      "h": 258,
+      "px": 82,
+      "py": 258
+     },
+     {
+      "x": 457,
+      "y": 1,
+      "w": 224,
+      "h": 258,
+      "px": 95,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 683,
+      "y": 9,
+      "w": 223,
+      "h": 250,
+      "px": 116,
+      "py": 250
+     }
+    ],
+    "attack": [
+     {
+      "x": 908,
+      "y": 9,
+      "w": 331,
+      "h": 250,
+      "px": 82,
+      "py": 250
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1241,
+      "y": 6,
+      "w": 241,
+      "h": 253,
+      "px": 115,
+      "py": 253
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 18,
+   "hueShare": 0.566,
+   "colors": [
+    "#37180a",
+    "#b7b834",
+    "#c8cac5",
+    "#663a27",
+    "#e8c797"
+   ],
+   "roles": [
+    "humanoid",
+    "shooter",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_alien_grunt#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:42.421Z"
+}

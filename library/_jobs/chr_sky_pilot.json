@@ -1,0 +1,121 @@
+{
+ "job": "chr_sky_pilot",
+ "group": "heroes",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_sky_pilot",
+   "kind": "character",
+   "name": "Sky Pilot",
+   "tags": [
+    "sky",
+    "pilot",
+    "hero",
+    "player",
+    "aviator",
+    "adventure",
+    "humanoid",
+    "melee",
+    "girl",
+    "leather",
+    "cap",
+    "goggles",
+    "scarf",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: an aviator girl with leather cap, goggles and a scarf holding a wrench.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "character/chr_sky_pilot.webp",
+   "w": 1612,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 320,
+      "px": 133,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 221,
+      "y": 2,
+      "w": 229,
+      "h": 318,
+      "px": 140,
+      "py": 318
+     },
+     {
+      "x": 452,
+      "y": 3,
+      "w": 228,
+      "h": 317,
+      "px": 137,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 682,
+      "y": 40,
+      "w": 250,
+      "h": 280,
+      "px": 141,
+      "py": 280
+     }
+    ],
+    "attack": [
+     {
+      "x": 934,
+      "y": 31,
+      "w": 370,
+      "h": 289,
+      "px": 122,
+      "py": 289
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1306,
+      "y": 24,
+      "w": 306,
+      "h": 296,
+      "px": 216,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.863,
+   "colors": [
+    "#774629",
+    "#361a0b",
+    "#facb95",
+    "#c66936",
+    "#9a633a"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_sky_pilot#1",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:43.054Z"
+}

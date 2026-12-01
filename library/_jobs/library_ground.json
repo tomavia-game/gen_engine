@@ -1,0 +1,528 @@
+{
+ "job": "library_ground",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_library_book_stack",
+   "kind": "prop",
+   "name": "Book Stack",
+   "tags": [
+    "book",
+    "stack",
+    "library",
+    "bush",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "foliage",
+    "tall",
+    "leaning"
+   ],
+   "desc": "A tall leaning stack of books, a bush prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_book_stack.webp",
+   "w": 242,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 242,
+      "h": 320,
+      "px": 121,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.685,
+   "colors": [
+    "#d6a977",
+    "#484549",
+    "#a74839",
+    "#693826",
+    "#472618"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_potted_fern",
+   "kind": "prop",
+   "name": "Potted Fern",
+   "tags": [
+    "potted",
+    "fern",
+    "library",
+    "bush",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "foliage",
+    "pot"
+   ],
+   "desc": "A fern in a pot on books, a bush prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_potted_fern.webp",
+   "w": 309,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 309,
+      "h": 324,
+      "px": 155,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 57,
+   "hueShare": 0.52,
+   "colors": [
+    "#484718",
+    "#666927",
+    "#888728",
+    "#b7a729",
+    "#464549"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_scroll_basket",
+   "kind": "prop",
+   "name": "Scroll Basket",
+   "tags": [
+    "scroll",
+    "basket",
+    "library",
+    "bush",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "foliage",
+    "rolled",
+    "scrolls"
+   ],
+   "desc": "A basket of rolled scrolls, a bush prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_scroll_basket.webp",
+   "w": 277,
+   "h": 315,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 277,
+      "h": 315,
+      "px": 139,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.955,
+   "colors": [
+    "#774826",
+    "#492715",
+    "#d7a976",
+    "#f8d49a",
+    "#a7652b"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_fallen_books",
+   "kind": "prop",
+   "name": "Fallen Books",
+   "tags": [
+    "fallen",
+    "books",
+    "library",
+    "rock",
+    "study",
+    "scholarly",
+    "quiet",
+    "obstacle",
+    "solid",
+    "pile",
+    "open"
+   ],
+   "desc": "A pile of fallen open books, a rock prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_fallen_books.webp",
+   "w": 322,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 322,
+      "h": 287,
+      "px": 161,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.876,
+   "colors": [
+    "#f8d8a6",
+    "#e6bb87",
+    "#ba8657",
+    "#482619",
+    "#996539"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_reading_armchair",
+   "kind": "prop",
+   "name": "Reading Armchair",
+   "tags": [
+    "reading",
+    "armchair",
+    "library",
+    "rock",
+    "books",
+    "study",
+    "scholarly",
+    "red",
+    "quiet",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A red reading armchair, a rock prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_reading_armchair.webp",
+   "w": 312,
+   "h": 341,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 341,
+      "px": 156,
+      "py": 341
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 10,
+   "hueShare": 0.773,
+   "colors": [
+    "#87352c",
+    "#b64a39",
+    "#57271a",
+    "#da6546",
+    "#f3cc95"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_big_tome",
+   "kind": "prop",
+   "name": "Big Tome",
+   "tags": [
+    "tome",
+    "library",
+    "rock",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "obstacle",
+    "solid",
+    "giant",
+    "closed"
+   ],
+   "desc": "A giant closed tome, a rock prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_big_tome.webp",
+   "w": 266,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 266,
+      "h": 330,
+      "px": 133,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.558,
+   "colors": [
+    "#595459",
+    "#b77a38",
+    "#473a38",
+    "#c89867",
+    "#3a2418"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_quill_and_ink",
+   "kind": "prop",
+   "name": "Quill And Ink",
+   "tags": [
+    "quill",
+    "ink",
+    "library",
+    "small",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "detail",
+    "ground",
+    "pot"
+   ],
+   "desc": "A quill in an ink pot, a small prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_quill_and_ink.webp",
+   "w": 225,
+   "h": 315,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 225,
+      "h": 315,
+      "px": 113,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.698,
+   "colors": [
+    "#d6a878",
+    "#fadaa6",
+    "#363b45",
+    "#482918",
+    "#877877"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_open_book",
+   "kind": "prop",
+   "name": "Open Book",
+   "tags": [
+    "open",
+    "book",
+    "library",
+    "small",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "detail",
+    "ground"
+   ],
+   "desc": "A small open book, a small prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_open_book.webp",
+   "w": 345,
+   "h": 236,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 345,
+      "h": 236,
+      "px": 173,
+      "py": 236
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.937,
+   "colors": [
+    "#f8d7a5",
+    "#e6bb87",
+    "#b98757",
+    "#482517",
+    "#683629"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_loose_pages",
+   "kind": "prop",
+   "name": "Loose Pages",
+   "tags": [
+    "loose",
+    "pages",
+    "library",
+    "small",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "detail",
+    "ground"
+   ],
+   "desc": "A few loose pages, a small prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_loose_pages.webp",
+   "w": 308,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 295,
+      "px": 154,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 1,
+   "colors": [
+    "#f6d6a7",
+    "#e8bc86",
+    "#d59947",
+    "#653b1b",
+    "#b6986a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_ground#0",
+    "batch": "biome:library"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:12.130Z"
+}

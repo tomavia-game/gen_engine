@@ -1,0 +1,70 @@
+{
+ "job": "haunted_tex_floor",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_haunted_floor",
+   "kind": "texture",
+   "name": "Haunted Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "haunted",
+    "spooky",
+    "ghost",
+    "night",
+    "dark",
+    "dead",
+    "grass",
+    "soil",
+    "top view",
+    "creepy"
+   ],
+   "desc": "Seamless floor texture for haunted: dead grass and dark soil.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "texture/haunted/tex_haunted_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 1,
+   "colors": [
+    "#785536",
+    "#563c28",
+    "#a77846",
+    "#c89656",
+    "#e7b46a"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "haunted_tex_floor#0",
+    "batch": "biome:haunted"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:38.222Z"
+}

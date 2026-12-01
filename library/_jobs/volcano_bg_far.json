@@ -1,0 +1,64 @@
+{
+ "job": "volcano_bg_far",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_volcano_far",
+   "kind": "backdrop",
+   "name": "Volcano Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "distant",
+    "silhouette",
+    "dangerous"
+   ],
+   "desc": "Far parallax layer for volcano: distant volcano silhouette.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "backdrop/volcano/bg_volcano_far.webp",
+   "w": 1536,
+   "h": 357,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 357,
+      "px": 768,
+      "py": 357
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 164,
+   "hueShare": 0.536,
+   "colors": [
+    "#779589",
+    "#4d726a",
+    "#a7a78b"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_bg_far#0",
+    "batch": "biome:volcano"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:24.302Z"
+}

@@ -1,0 +1,103 @@
+{
+ "job": "bos_dark_knight",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_dark_knight",
+   "kind": "boss",
+   "name": "Fallen Knight",
+   "tags": [
+    "fallen",
+    "knight",
+    "boss",
+    "castle",
+    "humanoid",
+    "dash combo",
+    "sweep melee",
+    "enrage",
+    "black",
+    "huge",
+    "giant",
+    "monster"
+   ],
+   "desc": "A castle boss, a huge fallen knight in black armour; suits dash_combo, sweep_melee, enrage attack patterns.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "boss/bos_dark_knight.webp",
+   "w": 1405,
+   "h": 969,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 652,
+      "h": 483,
+      "px": 304,
+      "py": 483
+     }
+    ],
+    "tell": [
+     {
+      "x": 654,
+      "y": 0,
+      "w": 581,
+      "h": 497,
+      "px": 356,
+      "py": 497
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 513,
+      "w": 839,
+      "h": 456,
+      "px": 285,
+      "py": 456
+     }
+    ],
+    "hurt": [
+     {
+      "x": 841,
+      "y": 499,
+      "w": 564,
+      "h": 470,
+      "px": 360,
+      "py": 470
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.905,
+   "colors": [
+    "#493836",
+    "#98443b",
+    "#765649",
+    "#2a1a17",
+    "#b87748"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "dash_combo",
+    "sweep_melee",
+    "enrage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_dark_knight#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:21.943Z"
+}

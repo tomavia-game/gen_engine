@@ -1,0 +1,113 @@
+{
+ "job": "enm_vulture",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_vulture",
+   "kind": "enemy",
+   "name": "Vulture",
+   "tags": [
+    "vulture",
+    "enemy",
+    "desert",
+    "flyer",
+    "flying",
+    "bald",
+    "monster",
+    "storybook"
+   ],
+   "desc": "A desert enemy, a bald vulture; suits the flyer archetype.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple"
+   ],
+   "file": "enemy/enm_vulture.webp",
+   "w": 1609,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 255,
+      "h": 259,
+      "px": 121,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 257,
+      "y": 101,
+      "w": 316,
+      "h": 158,
+      "px": 126,
+      "py": 158
+     },
+     {
+      "x": 575,
+      "y": 65,
+      "w": 233,
+      "h": 194,
+      "px": 77,
+      "py": 194
+     }
+    ],
+    "tell": [
+     {
+      "x": 810,
+      "y": 68,
+      "w": 250,
+      "h": 191,
+      "px": 101,
+      "py": 191
+     }
+    ],
+    "attack": [
+     {
+      "x": 1062,
+      "y": 28,
+      "w": 277,
+      "h": 231,
+      "px": 186,
+      "py": 231
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1341,
+      "y": 26,
+      "w": 268,
+      "h": 233,
+      "px": 158,
+      "py": 233
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.992,
+   "colors": [
+    "#885946",
+    "#573b35",
+    "#a97455",
+    "#e99679",
+    "#f6d8b4"
+   ],
+   "roles": [
+    "flying",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_vulture#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:24.557Z"
+}

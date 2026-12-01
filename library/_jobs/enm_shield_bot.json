@@ -1,0 +1,118 @@
+{
+ "job": "enm_shield_bot",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_shield_bot",
+   "kind": "enemy",
+   "name": "Shield Bot",
+   "tags": [
+    "shield",
+    "bot",
+    "enemy",
+    "machine",
+    "shielded",
+    "guard",
+    "robot",
+    "large",
+    "riot",
+    "monster"
+   ],
+   "desc": "A machine enemy, a robot with a large riot shield; suits the shielded, guard archetypes.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_shield_bot.webp",
+   "w": 1755,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 259,
+      "px": 134,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 258,
+      "y": 4,
+      "w": 279,
+      "h": 255,
+      "px": 148,
+      "py": 255
+     },
+     {
+      "x": 539,
+      "y": 9,
+      "w": 267,
+      "h": 250,
+      "px": 140,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 808,
+      "y": 4,
+      "w": 303,
+      "h": 255,
+      "px": 146,
+      "py": 255
+     }
+    ],
+    "attack": [
+     {
+      "x": 1113,
+      "y": 6,
+      "w": 324,
+      "h": 253,
+      "px": 145,
+      "py": 253
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1439,
+      "y": 1,
+      "w": 316,
+      "h": 258,
+      "px": 142,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.929,
+   "colors": [
+    "#382417",
+    "#685549",
+    "#4a3b33",
+    "#997558",
+    "#b95339"
+   ],
+   "roles": [
+    "robot",
+    "shielded",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_shield_bot#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:38.713Z"
+}

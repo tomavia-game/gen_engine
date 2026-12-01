@@ -1,0 +1,110 @@
+{
+ "job": "npc_explorer",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_explorer",
+   "kind": "character",
+   "name": "Explorer",
+   "tags": [
+    "explorer",
+    "npc",
+    "villager",
+    "adventure",
+    "humanoid",
+    "map",
+    "compass",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an explorer with a map and a compass.",
+   "biomes": [],
+   "file": "character/npc_explorer.webp",
+   "w": 1253,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 193,
+      "h": 320,
+      "px": 96,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 195,
+      "y": 5,
+      "w": 190,
+      "h": 316,
+      "px": 96,
+      "py": 316
+     },
+     {
+      "x": 387,
+      "y": 6,
+      "w": 191,
+      "h": 315,
+      "px": 92,
+      "py": 315
+     }
+    ],
+    "jump": [
+     {
+      "x": 580,
+      "y": 36,
+      "w": 218,
+      "h": 285,
+      "px": 95,
+      "py": 285
+     }
+    ],
+    "cast": [
+     {
+      "x": 800,
+      "y": 0,
+      "w": 220,
+      "h": 321,
+      "px": 117,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1022,
+      "y": 8,
+      "w": 231,
+      "h": 313,
+      "px": 157,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.925,
+   "colors": [
+    "#fac487",
+    "#67371a",
+    "#371809",
+    "#e5a858",
+    "#965929"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_explorer#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:53.187Z"
+}

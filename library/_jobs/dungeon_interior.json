@@ -1,0 +1,351 @@
+{
+ "job": "dungeon_interior",
+ "group": "biome:dungeon",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_dungeon_sewer_grate",
+   "kind": "prop",
+   "name": "Sewer Grate",
+   "tags": [
+    "sewer",
+    "grate",
+    "dungeon",
+    "wall",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "wall decoration",
+    "interior",
+    "iron"
+   ],
+   "desc": "An iron wall grate, a wall prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_sewer_grate.webp",
+   "w": 434,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 434,
+      "h": 448,
+      "px": 217,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.813,
+   "colors": [
+    "#251c18",
+    "#a68768",
+    "#765a48",
+    "#493529",
+    "#d7aa76"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_interior#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_wall_shackles",
+   "kind": "prop",
+   "name": "Wall Shackles",
+   "tags": [
+    "wall",
+    "shackles",
+    "dungeon",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "wall decoration",
+    "interior",
+    "iron",
+    "bolted"
+   ],
+   "desc": "Iron shackles bolted to a stone, a wall prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_wall_shackles.webp",
+   "w": 406,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 406,
+      "h": 448,
+      "px": 203,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.978,
+   "colors": [
+    "#97785a",
+    "#594536",
+    "#462918",
+    "#c5986a",
+    "#85573a"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_interior#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_prison_cot",
+   "kind": "prop",
+   "name": "Prison Cot",
+   "tags": [
+    "prison",
+    "cot",
+    "dungeon",
+    "furniture",
+    "dark",
+    "stone",
+    "grim",
+    "interior",
+    "wooden",
+    "blanket"
+   ],
+   "desc": "A wooden prison cot with a blanket, a furniture prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_prison_cot.webp",
+   "w": 448,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 295,
+      "px": 224,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.999,
+   "colors": [
+    "#874737",
+    "#482616",
+    "#a66637",
+    "#f5dab7",
+    "#b78a66"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_interior#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_jailer_table",
+   "kind": "prop",
+   "name": "Jailer Table",
+   "tags": [
+    "jailer",
+    "table",
+    "dungeon",
+    "furniture",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "interior",
+    "keys",
+    "candle"
+   ],
+   "desc": "A small table with keys and a candle, a furniture prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_jailer_table.webp",
+   "w": 448,
+   "h": 415,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 415,
+      "px": 224,
+      "py": 415
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.992,
+   "colors": [
+    "#965a34",
+    "#da9755",
+    "#482715",
+    "#673b23",
+    "#b87744"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_interior#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_floor_drain",
+   "kind": "prop",
+   "name": "Floor Drain",
+   "tags": [
+    "floor",
+    "drain",
+    "dungeon",
+    "water",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "shore",
+    "round",
+    "iron"
+   ],
+   "desc": "A round iron floor drain, a water prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_floor_drain.webp",
+   "w": 423,
+   "h": 406,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 423,
+      "h": 406,
+      "px": 212,
+      "py": 406
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.805,
+   "colors": [
+    "#2a2625",
+    "#876857",
+    "#a88469",
+    "#563829",
+    "#c9a586"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_interior#0",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_dripping_puddle",
+   "kind": "prop",
+   "name": "Dripping Puddle",
+   "tags": [
+    "dripping",
+    "puddle",
+    "dungeon",
+    "water",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "shore",
+    "drip"
+   ],
+   "desc": "A puddle under a drip, a water prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_dripping_puddle.webp",
+   "w": 448,
+   "h": 414,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 414,
+      "px": 224,
+      "py": 414
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.453,
+   "colors": [
+    "#59747a",
+    "#45565a",
+    "#a88766",
+    "#77949a",
+    "#786755"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_interior#0",
+    "batch": "biome:dungeon"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:31.622Z"
+}

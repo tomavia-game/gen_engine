@@ -1,0 +1,101 @@
+{
+ "job": "bos_dragon",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_dragon",
+   "kind": "boss",
+   "name": "Red Dragon",
+   "tags": [
+    "red",
+    "dragon",
+    "boss",
+    "fire",
+    "flying",
+    "giant",
+    "fan",
+    "charge",
+    "rain",
+    "wings",
+    "monster"
+   ],
+   "desc": "A fire boss, a red dragon with big wings; suits fan, charge, rain attack patterns.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "boss/bos_dragon.webp",
+   "w": 1382,
+   "h": 926,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 14,
+      "w": 661,
+      "h": 457,
+      "px": 374,
+      "py": 457
+     }
+    ],
+    "tell": [
+     {
+      "x": 663,
+      "y": 0,
+      "w": 620,
+      "h": 471,
+      "px": 316,
+      "py": 471
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 480,
+      "w": 790,
+      "h": 446,
+      "px": 333,
+      "py": 446
+     }
+    ],
+    "hurt": [
+     {
+      "x": 792,
+      "y": 473,
+      "w": 590,
+      "h": 453,
+      "px": 336,
+      "py": 453
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.971,
+   "colors": [
+    "#b74737",
+    "#88362a",
+    "#d96648",
+    "#57271b",
+    "#f6b876"
+   ],
+   "roles": [
+    "boss",
+    "flying",
+    "giant",
+    "fan",
+    "charge",
+    "rain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_dragon#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:12.268Z"
+}

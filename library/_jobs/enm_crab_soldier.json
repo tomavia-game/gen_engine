@@ -1,0 +1,116 @@
+{
+ "job": "enm_crab_soldier",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_crab_soldier",
+   "kind": "enemy",
+   "name": "Crab Soldier",
+   "tags": [
+    "crab",
+    "soldier",
+    "enemy",
+    "sea",
+    "shielded",
+    "walker",
+    "animal",
+    "red",
+    "helmet",
+    "claws",
+    "monster"
+   ],
+   "desc": "A sea enemy, a red crab with a little helmet and big claws; suits the shielded, walker archetypes.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_crab_soldier.webp",
+   "w": 1967,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 19,
+      "w": 314,
+      "h": 259,
+      "px": 122,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 316,
+      "y": 18,
+      "w": 316,
+      "h": 260,
+      "px": 103,
+      "py": 260
+     },
+     {
+      "x": 634,
+      "y": 24,
+      "w": 326,
+      "h": 254,
+      "px": 140,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 962,
+      "y": 2,
+      "w": 313,
+      "h": 276,
+      "px": 154,
+      "py": 276
+     }
+    ],
+    "attack": [
+     {
+      "x": 1277,
+      "y": 38,
+      "w": 382,
+      "h": 240,
+      "px": 132,
+      "py": 240
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1661,
+      "y": 0,
+      "w": 306,
+      "h": 278,
+      "px": 100,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.789,
+   "colors": [
+    "#d96647",
+    "#b84936",
+    "#883a33",
+    "#482517",
+    "#e4ba87"
+   ],
+   "roles": [
+    "animal",
+    "shielded",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_crab_soldier#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:32.344Z"
+}

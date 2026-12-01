@@ -1,0 +1,106 @@
+{
+ "job": "bos_witch_queen",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_witch_queen",
+   "kind": "boss",
+   "name": "Witch Queen",
+   "tags": [
+    "witch",
+    "queen",
+    "boss",
+    "shadow",
+    "humanoid",
+    "caster",
+    "spiral",
+    "teleport strike",
+    "summon",
+    "tall",
+    "crow",
+    "giant",
+    "monster"
+   ],
+   "desc": "A shadow boss, a tall witch queen with a crow staff; suits spiral, teleport_strike, summon attack patterns.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "boss/bos_witch_queen.webp",
+   "w": 2025,
+   "h": 952,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 542,
+      "h": 490,
+      "px": 264,
+      "py": 490
+     }
+    ],
+    "tell": [
+     {
+      "x": 544,
+      "y": 1,
+      "w": 616,
+      "h": 489,
+      "px": 329,
+      "py": 489
+     }
+    ],
+    "attack": [
+     {
+      "x": 1162,
+      "y": 48,
+      "w": 863,
+      "h": 442,
+      "px": 327,
+      "py": 442
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 492,
+      "w": 550,
+      "h": 460,
+      "px": 279,
+      "py": 460
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 342,
+   "hueShare": 0.671,
+   "colors": [
+    "#583945",
+    "#37242b",
+    "#865865",
+    "#863a47",
+    "#aa7458"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "caster",
+    "spiral",
+    "teleport_strike",
+    "summon"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_witch_queen#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:23.554Z"
+}

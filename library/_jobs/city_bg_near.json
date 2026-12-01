@@ -1,0 +1,67 @@
+{
+ "job": "city_bg_near",
+ "group": "biome:city",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_city_near",
+   "kind": "backdrop",
+   "name": "City Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "city",
+    "urban",
+    "street",
+    "town",
+    "lamps",
+    "fences",
+    "silhouette",
+    "bustling"
+   ],
+   "desc": "Near parallax layer for city: street lamps and fences.",
+   "biomes": [
+    "city"
+   ],
+   "file": "backdrop/city/bg_city_near.webp",
+   "w": 1536,
+   "h": 1019,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 1019,
+      "px": 768,
+      "py": 1019
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 350,
+   "hueShare": 0.971,
+   "colors": [
+    "#572b37",
+    "#884449",
+    "#b65957",
+    "#eaa886",
+    "#d37969"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "city_bg_near#1",
+    "batch": "biome:city"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:42.073Z"
+}

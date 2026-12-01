@@ -1,0 +1,133 @@
+{
+ "job": "desert_structures_a",
+ "group": "biome:desert",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_desert_adobe_house",
+   "kind": "prop",
+   "name": "Adobe House",
+   "tags": [
+    "adobe",
+    "house",
+    "desert",
+    "structure",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "building",
+    "landmark",
+    "large",
+    "round",
+    "dome"
+   ],
+   "desc": "A round adobe house with a dome, a structure prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_adobe_house.webp",
+   "w": 584,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 584,
+      "h": 640,
+      "px": 292,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.957,
+   "colors": [
+    "#d7874a",
+    "#f8ba75",
+    "#b86936",
+    "#773916",
+    "#fcd597"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_structures_a#1",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_desert_tent",
+   "kind": "prop",
+   "name": "Desert Tent",
+   "tags": [
+    "desert",
+    "tent",
+    "structure",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "building",
+    "landmark",
+    "large",
+    "striped"
+   ],
+   "desc": "A striped desert tent, a structure prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_desert_tent.webp",
+   "w": 573,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 573,
+      "h": 640,
+      "px": 287,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.931,
+   "colors": [
+    "#a74829",
+    "#f7c589",
+    "#763818",
+    "#e7a868",
+    "#d4683c"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_structures_a#1",
+    "batch": "biome:desert"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:10.469Z"
+}

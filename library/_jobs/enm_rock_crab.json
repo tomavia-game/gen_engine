@@ -1,0 +1,117 @@
+{
+ "job": "enm_rock_crab",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_rock_crab",
+   "kind": "enemy",
+   "name": "Rock Crab",
+   "tags": [
+    "rock",
+    "crab",
+    "enemy",
+    "cave",
+    "shielded",
+    "walker",
+    "quadruped",
+    "boulder",
+    "shell",
+    "monster"
+   ],
+   "desc": "A cave enemy, a crab with a boulder for a shell; suits the shielded, walker archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_rock_crab.webp",
+   "w": 1996,
+   "h": 263,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 4,
+      "w": 314,
+      "h": 259,
+      "px": 180,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 316,
+      "y": 7,
+      "w": 329,
+      "h": 256,
+      "px": 151,
+      "py": 256
+     },
+     {
+      "x": 647,
+      "y": 9,
+      "w": 332,
+      "h": 254,
+      "px": 179,
+      "py": 254
+     }
+    ],
+    "tell": [
+     {
+      "x": 981,
+      "y": 10,
+      "w": 321,
+      "h": 253,
+      "px": 138,
+      "py": 253
+     }
+    ],
+    "attack": [
+     {
+      "x": 1304,
+      "y": 13,
+      "w": 381,
+      "h": 250,
+      "px": 167,
+      "py": 250
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1687,
+      "y": 0,
+      "w": 309,
+      "h": 263,
+      "px": 95,
+      "py": 263
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.801,
+   "colors": [
+    "#29150a",
+    "#775649",
+    "#c7573a",
+    "#a77757",
+    "#583b36"
+   ],
+   "roles": [
+    "quadruped",
+    "shielded",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_rock_crab#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:47.772Z"
+}

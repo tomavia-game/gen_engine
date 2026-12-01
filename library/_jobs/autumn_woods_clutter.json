@@ -1,0 +1,544 @@
+{
+ "job": "autumn_woods_clutter",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_autumn_woods_pumpkin_lantern",
+   "kind": "prop",
+   "name": "Pumpkin Lantern",
+   "tags": [
+    "pumpkin",
+    "lantern",
+    "autumn woods",
+    "light",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "glowing",
+    "wistful",
+    "carved"
+   ],
+   "desc": "A carved glowing pumpkin lantern with a friendly face, a light prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_pumpkin_lantern.webp",
+   "w": 259,
+   "h": 300,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 259,
+      "h": 300,
+      "px": 130,
+      "py": 300
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.914,
+   "colors": [
+    "#c84715",
+    "#ea661a",
+    "#571809",
+    "#fdf597",
+    "#f78934"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb35c"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_brazier",
+   "kind": "prop",
+   "name": "Brazier",
+   "tags": [
+    "brazier",
+    "autumn woods",
+    "light",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "glowing",
+    "iron",
+    "warm",
+    "fire"
+   ],
+   "desc": "A small iron brazier with a warm fire, a light prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_brazier.webp",
+   "w": 236,
+   "h": 296,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 236,
+      "h": 296,
+      "px": 118,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.901,
+   "colors": [
+    "#67372a",
+    "#f97815",
+    "#37140c",
+    "#97553a",
+    "#c93607"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb35c"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_hanging_lamp",
+   "kind": "prop",
+   "name": "Hanging Lamp",
+   "tags": [
+    "hanging",
+    "lamp",
+    "autumn woods",
+    "light",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "glowing",
+    "wooden",
+    "post",
+    "paper"
+   ],
+   "desc": "A wooden post with an orange paper lamp, a light prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_hanging_lamp.webp",
+   "w": 246,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 246,
+      "h": 310,
+      "px": 123,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.953,
+   "colors": [
+    "#884629",
+    "#47190a",
+    "#f88727",
+    "#fdb847",
+    "#fdd768"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb35c"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_apple_crate",
+   "kind": "prop",
+   "name": "Apple Crate",
+   "tags": [
+    "apple",
+    "crate",
+    "autumn woods",
+    "container",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "wistful",
+    "breakable",
+    "wooden",
+    "apples"
+   ],
+   "desc": "A wooden crate of red apples, a container prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_apple_crate.webp",
+   "w": 287,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 287,
+      "h": 291,
+      "px": 144,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.967,
+   "colors": [
+    "#a55b35",
+    "#582816",
+    "#e5a977",
+    "#b73629",
+    "#d85636"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_cider_barrel",
+   "kind": "prop",
+   "name": "Cider Barrel",
+   "tags": [
+    "cider",
+    "barrel",
+    "autumn woods",
+    "container",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "breakable",
+    "tap"
+   ],
+   "desc": "A barrel with a tap, a container prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_cider_barrel.webp",
+   "w": 281,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 281,
+      "h": 307,
+      "px": 141,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.993,
+   "colors": [
+    "#894528",
+    "#b96537",
+    "#572817",
+    "#d8844a",
+    "#996755"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_acorn_sack",
+   "kind": "prop",
+   "name": "Acorn Sack",
+   "tags": [
+    "acorn",
+    "sack",
+    "autumn woods",
+    "container",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "breakable",
+    "burlap",
+    "acorns"
+   ],
+   "desc": "A burlap sack of acorns, a container prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_acorn_sack.webp",
+   "w": 305,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 305,
+      "h": 310,
+      "px": 153,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.999,
+   "colors": [
+    "#b87646",
+    "#d7965a",
+    "#985a36",
+    "#461b0b",
+    "#68341b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_harvest_sign",
+   "kind": "prop",
+   "name": "Harvest Sign",
+   "tags": [
+    "harvest",
+    "sign",
+    "autumn woods",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "marker",
+    "wooden",
+    "painted",
+    "leaf"
+   ],
+   "desc": "A wooden sign with a painted leaf, a sign prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_harvest_sign.webp",
+   "w": 272,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 272,
+      "h": 307,
+      "px": 136,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.999,
+   "colors": [
+    "#c77a45",
+    "#e9a667",
+    "#c94733",
+    "#572918",
+    "#86482a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_scarecrow_post",
+   "kind": "prop",
+   "name": "Scarecrow Post",
+   "tags": [
+    "scarecrow",
+    "post",
+    "autumn woods",
+    "sign",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "marker",
+    "straw",
+    "doll"
+   ],
+   "desc": "A small post with a straw doll, a sign prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_scarecrow_post.webp",
+   "w": 216,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 325,
+      "px": 108,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.986,
+   "colors": [
+    "#e79847",
+    "#b86629",
+    "#f8b966",
+    "#57260c",
+    "#974a1a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_hanging_gourds",
+   "kind": "prop",
+   "name": "Hanging Gourds",
+   "tags": [
+    "hanging",
+    "gourds",
+    "autumn woods",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "ceiling",
+    "string"
+   ],
+   "desc": "A string of small hanging gourds, a hanging prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_hanging_gourds.webp",
+   "w": 349,
+   "h": 215,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 349,
+      "h": 215,
+      "px": 175,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.915,
+   "colors": [
+    "#56250c",
+    "#f99716",
+    "#776729",
+    "#d7690a",
+    "#988638"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_clutter#0",
+    "batch": "biome:autumn_woods"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:02.879Z"
+}

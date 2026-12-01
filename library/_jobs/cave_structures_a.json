@@ -1,0 +1,132 @@
+{
+ "job": "cave_structures_a",
+ "group": "biome:cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_cave_mine_scaffold",
+   "kind": "prop",
+   "name": "Mine Scaffold",
+   "tags": [
+    "mine",
+    "scaffold",
+    "cave",
+    "structure",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "building",
+    "landmark",
+    "large",
+    "wooden"
+   ],
+   "desc": "A wooden mine scaffold, a structure prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_mine_scaffold.webp",
+   "w": 552,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 552,
+      "h": 640,
+      "px": 276,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.701,
+   "colors": [
+    "#985638",
+    "#261c27",
+    "#673728",
+    "#685658",
+    "#c67946"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_structures_a#0",
+    "batch": "biome:cave"
+   }
+  },
+  {
+   "id": "prop_cave_cave_shrine",
+   "kind": "prop",
+   "name": "Cave Shrine",
+   "tags": [
+    "cave",
+    "shrine",
+    "structure",
+    "underground",
+    "rock",
+    "dark",
+    "dim",
+    "building",
+    "landmark",
+    "large",
+    "stone"
+   ],
+   "desc": "A small stone shrine, a structure prop for cave scenes.",
+   "biomes": [
+    "cave"
+   ],
+   "file": "prop/cave/prop_cave_cave_shrine.webp",
+   "w": 488,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 488,
+      "h": 640,
+      "px": 244,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.533,
+   "colors": [
+    "#241c29",
+    "#584648",
+    "#977768",
+    "#b89578",
+    "#786737"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "cave_structures_a#0",
+    "batch": "biome:cave"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:27.227Z"
+}

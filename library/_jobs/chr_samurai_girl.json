@@ -1,0 +1,118 @@
+{
+ "job": "chr_samurai_girl",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_samurai_girl",
+   "kind": "character",
+   "name": "Samurai Girl",
+   "tags": [
+    "samurai",
+    "girl",
+    "hero",
+    "player",
+    "temple",
+    "warrior",
+    "humanoid",
+    "melee",
+    "blue",
+    "black",
+    "ponytail",
+    "armour",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a samurai girl with a black ponytail, blue armour and a katana.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "character/chr_samurai_girl.webp",
+   "w": 1525,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 210,
+      "h": 320,
+      "px": 130,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 212,
+      "y": 1,
+      "w": 208,
+      "h": 320,
+      "px": 127,
+      "py": 320
+     },
+     {
+      "x": 422,
+      "y": 0,
+      "w": 214,
+      "h": 321,
+      "px": 135,
+      "py": 321
+     }
+    ],
+    "jump": [
+     {
+      "x": 638,
+      "y": 41,
+      "w": 222,
+      "h": 280,
+      "px": 126,
+      "py": 280
+     }
+    ],
+    "attack": [
+     {
+      "x": 862,
+      "y": 27,
+      "w": 360,
+      "h": 294,
+      "px": 98,
+      "py": 294
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1224,
+      "y": 29,
+      "w": 301,
+      "h": 292,
+      "px": 193,
+      "py": 292
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.593,
+   "colors": [
+    "#352b28",
+    "#574945",
+    "#f7c699",
+    "#b68b66",
+    "#5b6477"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_samurai_girl#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:39.239Z"
+}

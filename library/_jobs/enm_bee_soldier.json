@@ -1,0 +1,121 @@
+{
+ "job": "enm_bee_soldier",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bee_soldier",
+   "kind": "enemy",
+   "name": "Bee Soldier",
+   "tags": [
+    "bee",
+    "soldier",
+    "enemy",
+    "forest",
+    "flyer",
+    "swarm",
+    "flying",
+    "insect",
+    "striped",
+    "tiny",
+    "spear",
+    "monster"
+   ],
+   "desc": "A forest enemy, a striped bee soldier with a tiny spear; suits the flyer, swarm archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_bee_soldier.webp",
+   "w": 1388,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 195,
+      "h": 223,
+      "px": 56,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 197,
+      "y": 39,
+      "w": 252,
+      "h": 184,
+      "px": 96,
+      "py": 184
+     },
+     {
+      "x": 451,
+      "y": 12,
+      "w": 227,
+      "h": 211,
+      "px": 57,
+      "py": 211
+     }
+    ],
+    "tell": [
+     {
+      "x": 680,
+      "y": 3,
+      "w": 204,
+      "h": 220,
+      "px": 69,
+      "py": 220
+     }
+    ],
+    "attack": [
+     {
+      "x": 886,
+      "y": 35,
+      "w": 269,
+      "h": 188,
+      "px": 233,
+      "py": 188
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1157,
+      "y": 32,
+      "w": 231,
+      "h": 191,
+      "px": 133,
+      "py": 191
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.76,
+   "colors": [
+    "#583428",
+    "#ebd3b9",
+    "#361d19",
+    "#eba946",
+    "#86492b"
+   ],
+   "roles": [
+    "flying",
+    "insect",
+    "flyer",
+    "swarm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_bee_soldier#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:05.674Z"
+}

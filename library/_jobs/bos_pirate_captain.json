@@ -1,0 +1,103 @@
+{
+ "job": "bos_pirate_captain",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_pirate_captain",
+   "kind": "boss",
+   "name": "Ghost Captain",
+   "tags": [
+    "ghost",
+    "captain",
+    "boss",
+    "sea",
+    "undead",
+    "humanoid",
+    "sweep melee",
+    "teleport strike",
+    "wall",
+    "pirate",
+    "huge",
+    "giant",
+    "monster"
+   ],
+   "desc": "A sea boss, a ghost pirate captain with a huge anchor; suits sweep_melee, teleport_strike, wall attack patterns.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "boss/bos_pirate_captain.webp",
+   "w": 2015,
+   "h": 978,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 624,
+      "h": 483,
+      "px": 337,
+      "py": 483
+     }
+    ],
+    "tell": [
+     {
+      "x": 626,
+      "y": 0,
+      "w": 599,
+      "h": 500,
+      "px": 331,
+      "py": 500
+     }
+    ],
+    "attack": [
+     {
+      "x": 1227,
+      "y": 26,
+      "w": 788,
+      "h": 474,
+      "px": 439,
+      "py": 474
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 502,
+      "w": 682,
+      "h": 476,
+      "px": 322,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 3.2,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.446,
+   "colors": [
+    "#574749",
+    "#382827",
+    "#a65a57",
+    "#786559",
+    "#96b9a8"
+   ],
+   "roles": [
+    "boss",
+    "undead",
+    "humanoid",
+    "sweep_melee",
+    "teleport_strike",
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_pirate_captain#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:20.937Z"
+}

@@ -1,0 +1,133 @@
+{
+ "job": "factory_structures_b",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_factory_steam_press",
+   "kind": "prop",
+   "name": "Steam Press",
+   "tags": [
+    "steam",
+    "press",
+    "factory",
+    "structure",
+    "industrial",
+    "machine",
+    "clanking",
+    "building",
+    "landmark",
+    "large",
+    "huge"
+   ],
+   "desc": "A huge steam press machine, a structure prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_steam_press.webp",
+   "w": 508,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 508,
+      "h": 640,
+      "px": 254,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.789,
+   "colors": [
+    "#583728",
+    "#786658",
+    "#888479",
+    "#28150c",
+    "#b67a46"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_structures_b#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_water_tower",
+   "kind": "prop",
+   "name": "Water Tower",
+   "tags": [
+    "water",
+    "tower",
+    "factory",
+    "structure",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "building",
+    "landmark",
+    "large",
+    "iron",
+    "legs"
+   ],
+   "desc": "An iron water tower on legs, a structure prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_water_tower.webp",
+   "w": 391,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 391,
+      "h": 640,
+      "px": 196,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.739,
+   "colors": [
+    "#372b25",
+    "#674737",
+    "#786758",
+    "#b86748",
+    "#989588"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_structures_b#0",
+    "batch": "biome:factory"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:46.471Z"
+}

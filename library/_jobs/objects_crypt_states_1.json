@@ -1,0 +1,347 @@
+{
+ "job": "objects_crypt_states_1",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_chest_crypt",
+   "kind": "prop",
+   "name": "Bone Chest",
+   "tags": [
+    "chest",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "closed",
+    "trimmed",
+    "open"
+   ],
+   "desc": "Chest object in the bone and crypt family: a closed dark bone-trimmed chest with a skull lock.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_chest_crypt.webp",
+   "w": 701,
+   "h": 366,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 46,
+      "w": 356,
+      "h": 320,
+      "px": 178,
+      "py": 320
+     }
+    ],
+    "open": [
+     {
+      "x": 358,
+      "y": 0,
+      "w": 343,
+      "h": 366,
+      "px": 172,
+      "py": 366
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 46,
+      "w": 356,
+      "h": 320,
+      "px": 178,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.794,
+   "colors": [
+    "#2a1609",
+    "#694438",
+    "#c59968",
+    "#e6c598",
+    "#462c26"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "chest",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_door_crypt",
+   "kind": "prop",
+   "name": "Bone Door",
+   "tags": [
+    "door",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "closed",
+    "heavy",
+    "open"
+   ],
+   "desc": "Door object in the bone and crypt family: a closed heavy crypt door of dark stone with a skull carving.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_door_crypt.webp",
+   "w": 799,
+   "h": 435,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 396,
+      "h": 422,
+      "px": 198,
+      "py": 422
+     }
+    ],
+    "open": [
+     {
+      "x": 398,
+      "y": 0,
+      "w": 401,
+      "h": 435,
+      "px": 201,
+      "py": 435
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 13,
+      "w": 396,
+      "h": 422,
+      "px": 198,
+      "py": 422
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.748,
+   "colors": [
+    "#66564a",
+    "#473b35",
+    "#877766",
+    "#151a12",
+    "#c9a786"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "door",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_switch_crypt",
+   "kind": "prop",
+   "name": "Bone Switch",
+   "tags": [
+    "switch",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "lever",
+    "skull",
+    "socket",
+    "tilted",
+    "off",
+    "on"
+   ],
+   "desc": "Switch object in the bone and crypt family: a bone lever in a skull socket tilted left.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_switch_crypt.webp",
+   "w": 542,
+   "h": 332,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 274,
+      "h": 320,
+      "px": 137,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 276,
+      "y": 0,
+      "w": 266,
+      "h": 332,
+      "px": 133,
+      "py": 332
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 274,
+      "h": 320,
+      "px": 137,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.899,
+   "colors": [
+    "#584739",
+    "#2a170a",
+    "#dab688",
+    "#896547",
+    "#c4996a"
+   ],
+   "roles": [
+    "object",
+    "switch",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pressure_plate_crypt",
+   "kind": "prop",
+   "name": "Bone Pressure Plate",
+   "tags": [
+    "pressure plate",
+    "object",
+    "interactive",
+    "bone",
+    "crypt",
+    "spooky",
+    "dark",
+    "pressure",
+    "plate",
+    "raised",
+    "tiled",
+    "off",
+    "on"
+   ],
+   "desc": "Pressure Plate object in the bone and crypt family: a raised bone-tiled pressure plate.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "volcano",
+    "crystal_cave"
+   ],
+   "file": "prop/objects/obj_pressure_plate_crypt.webp",
+   "w": 732,
+   "h": 233,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 366,
+      "h": 233,
+      "px": 183,
+      "py": 233
+     }
+    ],
+    "on": [
+     {
+      "x": 368,
+      "y": 20,
+      "w": 364,
+      "h": 213,
+      "px": 182,
+      "py": 213
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 366,
+      "h": 233,
+      "px": 183,
+      "py": 233
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.818,
+   "colors": [
+    "#58463a",
+    "#786857",
+    "#cba578",
+    "#2a170b",
+    "#a88759"
+   ],
+   "roles": [
+    "object",
+    "pressure_plate",
+    "crypt"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_crypt_states_1#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:00.909Z"
+}

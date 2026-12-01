@@ -1,0 +1,136 @@
+{
+ "job": "swamp_structures_a",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_swamp_swamp_hut",
+   "kind": "prop",
+   "name": "Swamp Hut",
+   "tags": [
+    "swamp",
+    "hut",
+    "structure",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "building",
+    "landmark",
+    "large",
+    "crooked",
+    "stilts",
+    "patched"
+   ],
+   "desc": "A crooked hut on stilts with a patched roof, a structure prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_swamp_hut.webp",
+   "w": 483,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 483,
+      "h": 640,
+      "px": 242,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.678,
+   "colors": [
+    "#372718",
+    "#865a38",
+    "#574629",
+    "#b8bcb4",
+    "#a67749"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_structures_a#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_witch_house",
+   "kind": "prop",
+   "name": "Witch House",
+   "tags": [
+    "witch",
+    "house",
+    "swamp",
+    "structure",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "building",
+    "landmark",
+    "large",
+    "lopsided",
+    "witchs",
+    "crooked"
+   ],
+   "desc": "A lopsided witch's house with a crooked chimney, a structure prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_witch_house.webp",
+   "w": 487,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 487,
+      "h": 640,
+      "px": 244,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.646,
+   "colors": [
+    "#483627",
+    "#685638",
+    "#281b15",
+    "#b6b4aa",
+    "#987757"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_structures_a#0",
+    "batch": "biome:swamp"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:08.277Z"
+}

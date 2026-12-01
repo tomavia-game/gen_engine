@@ -1,0 +1,118 @@
+{
+ "job": "enm_zombie_shambler",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_zombie_shambler",
+   "kind": "enemy",
+   "name": "Shambler",
+   "tags": [
+    "shambler",
+    "enemy",
+    "undead",
+    "walker",
+    "chaser",
+    "humanoid",
+    "green",
+    "zombie",
+    "rags",
+    "monster"
+   ],
+   "desc": "A undead enemy, a green zombie in rags; suits the walker, chaser archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_zombie_shambler.webp",
+   "w": 1265,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 259,
+      "px": 55,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 169,
+      "y": 7,
+      "w": 184,
+      "h": 252,
+      "px": 78,
+      "py": 252
+     },
+     {
+      "x": 355,
+      "y": 6,
+      "w": 182,
+      "h": 253,
+      "px": 78,
+      "py": 253
+     }
+    ],
+    "tell": [
+     {
+      "x": 539,
+      "y": 7,
+      "w": 231,
+      "h": 252,
+      "px": 88,
+      "py": 252
+     }
+    ],
+    "attack": [
+     {
+      "x": 772,
+      "y": 19,
+      "w": 268,
+      "h": 240,
+      "px": 77,
+      "py": 240
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1042,
+      "y": 10,
+      "w": 223,
+      "h": 249,
+      "px": 113,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 36,
+   "hueShare": 0.936,
+   "colors": [
+    "#766938",
+    "#39230c",
+    "#baa655",
+    "#998644",
+    "#563a29"
+   ],
+   "roles": [
+    "undead",
+    "humanoid",
+    "walker",
+    "chaser"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_zombie_shambler#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:10.503Z"
+}

@@ -1,0 +1,70 @@
+{
+ "job": "crypt_tex_ground",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_crypt_ground",
+   "kind": "texture",
+   "name": "Crypt Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "crypt",
+    "tomb",
+    "undead",
+    "spooky",
+    "dark",
+    "packed",
+    "earth",
+    "bones",
+    "side view",
+    "eerie"
+   ],
+   "desc": "Seamless ground texture for crypt: dark packed earth with small bones.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "texture/crypt/tex_crypt_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.998,
+   "colors": [
+    "#462c1b",
+    "#674429",
+    "#855a37",
+    "#997656",
+    "#b9936b"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "crypt_tex_ground#0",
+    "batch": "biome:crypt"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:35.534Z"
+}

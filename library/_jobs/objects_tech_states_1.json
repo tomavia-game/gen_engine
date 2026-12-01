@@ -1,0 +1,361 @@
+{
+ "job": "objects_tech_states_1",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_chest_tech",
+   "kind": "prop",
+   "name": "Metal Chest",
+   "tags": [
+    "chest",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "glowing",
+    "closed",
+    "supply",
+    "crate",
+    "open"
+   ],
+   "desc": "Chest object in the metal and tech family: a closed metal supply crate chest with a glowing lock panel.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_chest_tech.webp",
+   "w": 683,
+   "h": 374,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 65,
+      "w": 352,
+      "h": 309,
+      "px": 176,
+      "py": 309
+     }
+    ],
+    "open": [
+     {
+      "x": 354,
+      "y": 0,
+      "w": 329,
+      "h": 374,
+      "px": 165,
+      "py": 374
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 65,
+      "w": 352,
+      "h": 309,
+      "px": 176,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.619,
+   "colors": [
+    "#595658",
+    "#291408",
+    "#876957",
+    "#483629",
+    "#898687"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "chest",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_door_tech",
+   "kind": "prop",
+   "name": "Metal Door",
+   "tags": [
+    "door",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "red",
+    "closed",
+    "sliding",
+    "blast",
+    "open"
+   ],
+   "desc": "Door object in the metal and tech family: a closed sliding metal blast door in a frame with a red light.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_door_tech.webp",
+   "w": 840,
+   "h": 383,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 419,
+      "h": 372,
+      "px": 210,
+      "py": 372
+     }
+    ],
+    "open": [
+     {
+      "x": 421,
+      "y": 0,
+      "w": 419,
+      "h": 383,
+      "px": 210,
+      "py": 383
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 11,
+      "w": 419,
+      "h": 372,
+      "px": 210,
+      "py": 372
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.471,
+   "colors": [
+    "#776b66",
+    "#281408",
+    "#474546",
+    "#968578",
+    "#362c26"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "door",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_switch_tech",
+   "kind": "prop",
+   "name": "Metal Switch",
+   "tags": [
+    "switch",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "red",
+    "wall",
+    "mounted",
+    "box",
+    "off",
+    "on"
+   ],
+   "desc": "Switch object in the metal and tech family: a wall-mounted metal switch box with a red light and lever down.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_switch_tech.webp",
+   "w": 427,
+   "h": 327,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 215,
+      "h": 320,
+      "px": 108,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 217,
+      "y": 0,
+      "w": 210,
+      "h": 327,
+      "px": 105,
+      "py": 327
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 215,
+      "h": 320,
+      "px": 108,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.5,
+   "colors": [
+    "#877668",
+    "#291307",
+    "#675c57",
+    "#494545",
+    "#362c27"
+   ],
+   "roles": [
+    "object",
+    "switch",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pressure_plate_tech",
+   "kind": "prop",
+   "name": "Metal Pressure Plate",
+   "tags": [
+    "pressure plate",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "pressure",
+    "plate",
+    "dark",
+    "raised",
+    "round",
+    "pad",
+    "off",
+    "on"
+   ],
+   "desc": "Pressure Plate object in the metal and tech family: a raised round metal pressure pad with a dark ring.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_pressure_plate_tech.webp",
+   "w": 666,
+   "h": 232,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 232,
+      "px": 166,
+      "py": 232
+     }
+    ],
+    "on": [
+     {
+      "x": 334,
+      "y": 12,
+      "w": 332,
+      "h": 220,
+      "px": 166,
+      "py": 220
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 232,
+      "px": 166,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.386,
+   "colors": [
+    "#2a1408",
+    "#a7958b",
+    "#575557",
+    "#393638",
+    "#857b78"
+   ],
+   "roles": [
+    "object",
+    "pressure_plate",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_1#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:59.703Z"
+}

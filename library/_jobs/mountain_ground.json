@@ -1,0 +1,524 @@
+{
+ "job": "mountain_ground",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_mountain_alpine_shrub",
+   "kind": "prop",
+   "name": "Alpine Shrub",
+   "tags": [
+    "alpine",
+    "shrub",
+    "mountain",
+    "bush",
+    "rocky",
+    "windy",
+    "lofty",
+    "foliage",
+    "low",
+    "hardy"
+   ],
+   "desc": "A low hardy shrub, a bush prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_alpine_shrub.webp",
+   "w": 318,
+   "h": 203,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 318,
+      "h": 203,
+      "px": 159,
+      "py": 203
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.662,
+   "colors": [
+    "#493717",
+    "#686728",
+    "#888737",
+    "#a9a448",
+    "#975629"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_edelweiss_clump",
+   "kind": "prop",
+   "name": "Edelweiss Clump",
+   "tags": [
+    "edelweiss",
+    "clump",
+    "mountain",
+    "bush",
+    "alpine",
+    "rocky",
+    "windy",
+    "white",
+    "lofty",
+    "foliage",
+    "flowers"
+   ],
+   "desc": "A clump of white mountain flowers, a bush prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_edelweiss_clump.webp",
+   "w": 281,
+   "h": 222,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 281,
+      "h": 222,
+      "px": 141,
+      "py": 222
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 56,
+   "hueShare": 0.704,
+   "colors": [
+    "#f6e5c9",
+    "#676828",
+    "#49461a",
+    "#878836",
+    "#a8a647"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_juniper",
+   "kind": "prop",
+   "name": "Juniper",
+   "tags": [
+    "juniper",
+    "mountain",
+    "bush",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "foliage"
+   ],
+   "desc": "A juniper bush, a bush prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_juniper.webp",
+   "w": 340,
+   "h": 245,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 340,
+      "h": 245,
+      "px": 170,
+      "py": 245
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 56,
+   "hueShare": 0.717,
+   "colors": [
+    "#473818",
+    "#777837",
+    "#565935",
+    "#979846",
+    "#b78658"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_granite_boulder",
+   "kind": "prop",
+   "name": "Granite Boulder",
+   "tags": [
+    "granite",
+    "boulder",
+    "mountain",
+    "rock",
+    "alpine",
+    "rocky",
+    "windy",
+    "grey",
+    "lofty",
+    "obstacle",
+    "solid"
+   ],
+   "desc": "A grey granite boulder, a rock prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_granite_boulder.webp",
+   "w": 313,
+   "h": 252,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 252,
+      "px": 157,
+      "py": 252
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.221,
+   "colors": [
+    "#686568",
+    "#888587",
+    "#b7a799",
+    "#eadac5",
+    "#494648"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_scree_pile",
+   "kind": "prop",
+   "name": "Scree Pile",
+   "tags": [
+    "scree",
+    "pile",
+    "mountain",
+    "rock",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "obstacle",
+    "solid",
+    "loose"
+   ],
+   "desc": "A pile of loose scree, a rock prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_scree_pile.webp",
+   "w": 330,
+   "h": 210,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 330,
+      "h": 210,
+      "px": 165,
+      "py": 210
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.515,
+   "colors": [
+    "#dac8b6",
+    "#776659",
+    "#978678",
+    "#493627",
+    "#b9a796"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_cracked_rock",
+   "kind": "prop",
+   "name": "Cracked Rock",
+   "tags": [
+    "cracked",
+    "rock",
+    "mountain",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "obstacle",
+    "solid",
+    "lichen"
+   ],
+   "desc": "A cracked rock with lichen, a rock prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_cracked_rock.webp",
+   "w": 315,
+   "h": 251,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 251,
+      "px": 158,
+      "py": 251
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.443,
+   "colors": [
+    "#a79888",
+    "#585657",
+    "#877769",
+    "#c6b7a7",
+    "#c7b977"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_mountain_flowers",
+   "kind": "prop",
+   "name": "Mountain Flowers",
+   "tags": [
+    "mountain",
+    "flowers",
+    "small",
+    "alpine",
+    "rocky",
+    "windy",
+    "purple",
+    "lofty",
+    "detail",
+    "ground"
+   ],
+   "desc": "Small purple flowers, a small prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_mountain_flowers.webp",
+   "w": 249,
+   "h": 208,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 249,
+      "h": 208,
+      "px": 125,
+      "py": 208
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.532,
+   "colors": [
+    "#ab77c5",
+    "#686729",
+    "#888836",
+    "#473917",
+    "#a9a547"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_lichen_stones",
+   "kind": "prop",
+   "name": "Lichen Stones",
+   "tags": [
+    "lichen",
+    "stones",
+    "mountain",
+    "small",
+    "alpine",
+    "rocky",
+    "windy",
+    "orange",
+    "lofty",
+    "detail",
+    "ground"
+   ],
+   "desc": "Stones with orange lichen, a small prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_lichen_stones.webp",
+   "w": 340,
+   "h": 214,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 340,
+      "h": 214,
+      "px": 170,
+      "py": 214
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.898,
+   "colors": [
+    "#786558",
+    "#b69b86",
+    "#584639",
+    "#d77828",
+    "#d5b799"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_goat_skull",
+   "kind": "prop",
+   "name": "Goat Skull",
+   "tags": [
+    "goat",
+    "skull",
+    "mountain",
+    "small",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "detail",
+    "ground"
+   ],
+   "desc": "A small goat skull, a small prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_goat_skull.webp",
+   "w": 280,
+   "h": 253,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 253,
+      "px": 140,
+      "py": 253
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.917,
+   "colors": [
+    "#f7e5c8",
+    "#e6caa7",
+    "#785637",
+    "#b68859",
+    "#462b16"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_ground#0",
+    "batch": "biome:mountain"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:15.764Z"
+}

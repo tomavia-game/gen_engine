@@ -1,0 +1,247 @@
+{
+ "job": "jungle_tall",
+ "group": "biome:jungle",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_jungle_kapok_tree",
+   "kind": "prop",
+   "name": "Kapok Tree",
+   "tags": [
+    "kapok",
+    "tree",
+    "jungle",
+    "tall",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "scenery",
+    "giant",
+    "buttress"
+   ],
+   "desc": "A giant jungle tree with buttress roots, a tall prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_kapok_tree.webp",
+   "w": 207,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 207,
+      "h": 448,
+      "px": 104,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.598,
+   "colors": [
+    "#374719",
+    "#775827",
+    "#587727",
+    "#b7b827",
+    "#879827"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_tall#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_palm_cluster",
+   "kind": "prop",
+   "name": "Palm Cluster",
+   "tags": [
+    "palm",
+    "cluster",
+    "jungle",
+    "tall",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "scenery",
+    "fan"
+   ],
+   "desc": "A tall jungle palm with fan leaves, a tall prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_palm_cluster.webp",
+   "w": 180,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 448,
+      "px": 90,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 74,
+   "hueShare": 0.68,
+   "colors": [
+    "#486827",
+    "#688628",
+    "#38390b",
+    "#98a528",
+    "#775728"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_tall#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_banana_plant",
+   "kind": "prop",
+   "name": "Banana Plant",
+   "tags": [
+    "banana",
+    "plant",
+    "jungle",
+    "tall",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "scenery",
+    "huge",
+    "leaves"
+   ],
+   "desc": "A banana plant with huge leaves and a bunch of bananas, a tall prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_banana_plant.webp",
+   "w": 217,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 217,
+      "h": 448,
+      "px": 109,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 74,
+   "hueShare": 0.713,
+   "colors": [
+    "#587618",
+    "#385719",
+    "#b8b627",
+    "#789527",
+    "#776935"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_tall#1",
+    "batch": "biome:jungle"
+   }
+  },
+  {
+   "id": "prop_jungle_liana_vines",
+   "kind": "prop",
+   "name": "Liana Vines",
+   "tags": [
+    "liana",
+    "vines",
+    "jungle",
+    "hanging",
+    "tropical",
+    "lush",
+    "green",
+    "wild",
+    "ceiling",
+    "thick",
+    "lianas"
+   ],
+   "desc": "Thick hanging jungle lianas with leaves, a hanging prop for jungle scenes.",
+   "biomes": [
+    "jungle"
+   ],
+   "file": "prop/jungle/prop_jungle_liana_vines.webp",
+   "w": 171,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 171,
+      "h": 448,
+      "px": 86,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 54,
+   "hueShare": 0.751,
+   "colors": [
+    "#46390a",
+    "#675719",
+    "#698518",
+    "#987728",
+    "#98a727"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "jungle_tall#1",
+    "batch": "biome:jungle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:05.842Z"
+}

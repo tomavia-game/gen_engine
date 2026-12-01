@@ -1,0 +1,71 @@
+{
+ "job": "meadow_tex_wall",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_meadow_wall",
+   "kind": "texture",
+   "name": "Meadow Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "pale",
+    "neat",
+    "dry",
+    "stone",
+    "flat",
+    "side view"
+   ],
+   "desc": "Seamless wall texture for meadow: neat dry stone wall of flat pale stones.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "texture/meadow/tex_meadow_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.586,
+   "colors": [
+    "#c5b69a",
+    "#a79b86",
+    "#857c67",
+    "#5a5647",
+    "#ddd1ba"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "meadow_tex_wall#0",
+    "batch": "biome:meadow"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:01.837Z"
+}

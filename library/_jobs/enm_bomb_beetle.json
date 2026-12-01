@@ -1,0 +1,115 @@
+{
+ "job": "enm_bomb_beetle",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bomb_beetle",
+   "kind": "enemy",
+   "name": "Bomb Beetle",
+   "tags": [
+    "bomb",
+    "beetle",
+    "enemy",
+    "fire",
+    "exploder",
+    "insect",
+    "black",
+    "lit",
+    "fuse",
+    "back",
+    "monster"
+   ],
+   "desc": "A fire enemy, a black beetle with a lit fuse on its back; suits the exploder archetype.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_bomb_beetle.webp",
+   "w": 1772,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 274,
+      "h": 259,
+      "px": 108,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 276,
+      "y": 6,
+      "w": 272,
+      "h": 260,
+      "px": 93,
+      "py": 260
+     },
+     {
+      "x": 550,
+      "y": 0,
+      "w": 284,
+      "h": 266,
+      "px": 114,
+      "py": 266
+     }
+    ],
+    "tell": [
+     {
+      "x": 836,
+      "y": 13,
+      "w": 279,
+      "h": 253,
+      "px": 135,
+      "py": 253
+     }
+    ],
+    "attack": [
+     {
+      "x": 1117,
+      "y": 26,
+      "w": 365,
+      "h": 240,
+      "px": 139,
+      "py": 240
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1484,
+      "y": 20,
+      "w": 288,
+      "h": 246,
+      "px": 101,
+      "py": 246
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.916,
+   "colors": [
+    "#371909",
+    "#493329",
+    "#674b45",
+    "#e99638",
+    "#b8482a"
+   ],
+   "roles": [
+    "insect",
+    "exploder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_bomb_beetle#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:21.638Z"
+}

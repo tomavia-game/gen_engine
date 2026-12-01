@@ -1,0 +1,68 @@
+{
+ "job": "dungeon_tex_path",
+ "group": "biome:dungeon",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_dungeon_path",
+   "kind": "texture",
+   "name": "Dungeon Path",
+   "tags": [
+    "path",
+    "texture",
+    "seamless",
+    "tileable",
+    "dungeon",
+    "prison",
+    "dark",
+    "stone",
+    "worn",
+    "brick",
+    "top view",
+    "grim"
+   ],
+   "desc": "Seamless path texture for dungeon: dark worn brick path.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "texture/dungeon/tex_dungeon_path.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.623,
+   "colors": [
+    "#574946",
+    "#3a332c",
+    "#786359",
+    "#998378",
+    "#1e1c1a"
+   ],
+   "roles": [
+    "path",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "dungeon_tex_path#1",
+    "batch": "biome:dungeon"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:33.403Z"
+}

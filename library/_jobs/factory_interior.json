@@ -1,0 +1,353 @@
+{
+ "job": "factory_interior",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_factory_gauge_panel",
+   "kind": "prop",
+   "name": "Gauge Panel",
+   "tags": [
+    "gauge",
+    "panel",
+    "factory",
+    "wall",
+    "industrial",
+    "machine",
+    "steam",
+    "brass",
+    "clanking",
+    "wall decoration",
+    "interior",
+    "round"
+   ],
+   "desc": "A wall panel of round brass gauges, a wall prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_gauge_panel.webp",
+   "w": 392,
+   "h": 412,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 392,
+      "h": 412,
+      "px": 196,
+      "py": 412
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.906,
+   "colors": [
+    "#f5c987",
+    "#393528",
+    "#766848",
+    "#b87527",
+    "#673a16"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_interior#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_lever_panel",
+   "kind": "prop",
+   "name": "Lever Panel",
+   "tags": [
+    "lever",
+    "panel",
+    "factory",
+    "wall",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "wall decoration",
+    "interior",
+    "box",
+    "levers"
+   ],
+   "desc": "A wall box with three levers, a wall prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_lever_panel.webp",
+   "w": 387,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 387,
+      "h": 448,
+      "px": 194,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.93,
+   "colors": [
+    "#776749",
+    "#a86827",
+    "#473828",
+    "#361a08",
+    "#78441a"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_interior#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_workbench",
+   "kind": "prop",
+   "name": "Workbench",
+   "tags": [
+    "workbench",
+    "factory",
+    "furniture",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "interior",
+    "vice",
+    "tools"
+   ],
+   "desc": "A workbench with a vice and tools, a furniture prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_workbench.webp",
+   "w": 448,
+   "h": 409,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 409,
+      "px": 224,
+      "py": 409
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.951,
+   "colors": [
+    "#975a26",
+    "#382618",
+    "#776746",
+    "#584936",
+    "#d5883a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_interior#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_control_desk",
+   "kind": "prop",
+   "name": "Control Desk",
+   "tags": [
+    "control",
+    "desk",
+    "factory",
+    "furniture",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "interior",
+    "dials",
+    "buttons"
+   ],
+   "desc": "A desk with dials and big buttons, a furniture prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_control_desk.webp",
+   "w": 448,
+   "h": 383,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 383,
+      "px": 224,
+      "py": 383
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 37,
+   "hueShare": 0.93,
+   "colors": [
+    "#776747",
+    "#463a28",
+    "#a78958",
+    "#28190a",
+    "#f9d897"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_interior#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_coolant_tank",
+   "kind": "prop",
+   "name": "Coolant Tank",
+   "tags": [
+    "coolant",
+    "tank",
+    "factory",
+    "water",
+    "industrial",
+    "machine",
+    "steam",
+    "blue",
+    "clanking",
+    "shore",
+    "glass"
+   ],
+   "desc": "A glass coolant tank with blue liquid, a water prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_coolant_tank.webp",
+   "w": 353,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 353,
+      "h": 448,
+      "px": 177,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.694,
+   "colors": [
+    "#673818",
+    "#371a08",
+    "#885728",
+    "#2998a7",
+    "#887855"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_interior#0",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_steam_vent",
+   "kind": "prop",
+   "name": "Steam Vent",
+   "tags": [
+    "steam",
+    "vent",
+    "factory",
+    "water",
+    "industrial",
+    "machine",
+    "clanking",
+    "shore",
+    "floor",
+    "puffing"
+   ],
+   "desc": "A floor vent puffing steam, a water prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_steam_vent.webp",
+   "w": 409,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 409,
+      "h": 448,
+      "px": 205,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.764,
+   "colors": [
+    "#ebd4b9",
+    "#cbb4a5",
+    "#a99896",
+    "#765839",
+    "#a88659"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_interior#0",
+    "batch": "biome:factory"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:46.325Z"
+}

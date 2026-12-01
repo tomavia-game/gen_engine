@@ -1,0 +1,103 @@
+{
+ "job": "bos_storm_roc",
+ "group": "bosses",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_storm_roc",
+   "kind": "boss",
+   "name": "Storm Roc",
+   "tags": [
+    "storm",
+    "roc",
+    "boss",
+    "sky",
+    "flying",
+    "giant",
+    "dash combo",
+    "rain",
+    "laser sweep",
+    "bird",
+    "lightning",
+    "monster"
+   ],
+   "desc": "A sky boss, a giant storm bird with lightning; suits dash_combo, rain, laser_sweep attack patterns.",
+   "biomes": [
+    "sky_islands",
+    "mountain",
+    "meadow"
+   ],
+   "file": "boss/bos_storm_roc.webp",
+   "w": 1356,
+   "h": 971,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 590,
+      "h": 482,
+      "px": 317,
+      "py": 482
+     }
+    ],
+    "tell": [
+     {
+      "x": 592,
+      "y": 0,
+      "w": 683,
+      "h": 483,
+      "px": 233,
+      "py": 483
+     }
+    ],
+    "attack": [
+     {
+      "x": 0,
+      "y": 502,
+      "w": 781,
+      "h": 469,
+      "px": 291,
+      "py": 469
+     }
+    ],
+    "hurt": [
+     {
+      "x": 783,
+      "y": 485,
+      "w": 573,
+      "h": 486,
+      "px": 274,
+      "py": 486
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.424,
+   "colors": [
+    "#e6c6a9",
+    "#675769",
+    "#877888",
+    "#c8a897",
+    "#483637"
+   ],
+   "roles": [
+    "boss",
+    "flying",
+    "giant",
+    "dash_combo",
+    "rain",
+    "laser_sweep"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_storm_roc#1",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:13.397Z"
+}

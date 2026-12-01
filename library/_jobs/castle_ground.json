@@ -1,0 +1,534 @@
+{
+ "job": "castle_ground",
+ "group": "biome:castle",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_castle_topiary",
+   "kind": "prop",
+   "name": "Topiary",
+   "tags": [
+    "topiary",
+    "castle",
+    "bush",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "foliage",
+    "trimmed",
+    "cone"
+   ],
+   "desc": "A trimmed topiary cone in a stone pot, a bush prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_topiary.webp",
+   "w": 184,
+   "h": 340,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 184,
+      "h": 340,
+      "px": 92,
+      "py": 340
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.47,
+   "colors": [
+    "#38462a",
+    "#b69779",
+    "#6a752a",
+    "#796458",
+    "#97962b"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_potted_fern",
+   "kind": "prop",
+   "name": "Potted Fern",
+   "tags": [
+    "potted",
+    "fern",
+    "castle",
+    "bush",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "foliage",
+    "urn"
+   ],
+   "desc": "A potted fern in a stone urn, a bush prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_potted_fern.webp",
+   "w": 325,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 326,
+      "px": 163,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.609,
+   "colors": [
+    "#596628",
+    "#373817",
+    "#775a47",
+    "#a7a836",
+    "#c7a888"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_rose_planter",
+   "kind": "prop",
+   "name": "Rose Planter",
+   "tags": [
+    "rose",
+    "planter",
+    "castle",
+    "bush",
+    "medieval",
+    "stone",
+    "royal",
+    "red",
+    "stately",
+    "foliage",
+    "roses"
+   ],
+   "desc": "A stone planter of red roses, a bush prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_rose_planter.webp",
+   "w": 332,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 316,
+      "px": 166,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.709,
+   "colors": [
+    "#b69779",
+    "#982718",
+    "#383718",
+    "#977b66",
+    "#676926"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_stone_block",
+   "kind": "prop",
+   "name": "Stone Block",
+   "tags": [
+    "stone",
+    "block",
+    "castle",
+    "rock",
+    "medieval",
+    "royal",
+    "stately",
+    "obstacle",
+    "solid",
+    "fallen",
+    "cut"
+   ],
+   "desc": "A fallen cut stone block, a rock prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_stone_block.webp",
+   "w": 284,
+   "h": 202,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 284,
+      "h": 202,
+      "px": 142,
+      "py": 202
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.989,
+   "colors": [
+    "#876a56",
+    "#d5b898",
+    "#b79778",
+    "#664c38",
+    "#472b17"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_cannon",
+   "kind": "prop",
+   "name": "Cannon",
+   "tags": [
+    "cannon",
+    "castle",
+    "rock",
+    "medieval",
+    "stone",
+    "royal",
+    "black",
+    "stately",
+    "obstacle",
+    "solid",
+    "iron",
+    "wooden"
+   ],
+   "desc": "A small black iron cannon on a wooden carriage, a rock prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_cannon.webp",
+   "w": 319,
+   "h": 254,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 319,
+      "h": 254,
+      "px": 160,
+      "py": 254
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.795,
+   "colors": [
+    "#362b27",
+    "#77472a",
+    "#685a56",
+    "#897467",
+    "#a6673b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_cannonball_pile",
+   "kind": "prop",
+   "name": "Cannonball Pile",
+   "tags": [
+    "cannonball",
+    "pile",
+    "castle",
+    "rock",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "obstacle",
+    "solid",
+    "pyramid",
+    "iron",
+    "cannonballs"
+   ],
+   "desc": "A pyramid of iron cannonballs, a rock prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_cannonball_pile.webp",
+   "w": 285,
+   "h": 242,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 285,
+      "h": 242,
+      "px": 143,
+      "py": 242
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.869,
+   "colors": [
+    "#483428",
+    "#68544a",
+    "#967a67",
+    "#271b16",
+    "#b79579"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_dropped_helmet",
+   "kind": "prop",
+   "name": "Dropped Helmet",
+   "tags": [
+    "dropped",
+    "helmet",
+    "castle",
+    "small",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "detail",
+    "ground",
+    "dented",
+    "knights"
+   ],
+   "desc": "A dented knight's helmet, a small prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_dropped_helmet.webp",
+   "w": 254,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 254,
+      "h": 319,
+      "px": 127,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.84,
+   "colors": [
+    "#765a48",
+    "#c6a68a",
+    "#977a66",
+    "#271b13",
+    "#563a28"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_golden_goblet",
+   "kind": "prop",
+   "name": "Golden Goblet",
+   "tags": [
+    "golden",
+    "goblet",
+    "castle",
+    "small",
+    "medieval",
+    "stone",
+    "royal",
+    "gold",
+    "stately",
+    "detail",
+    "ground"
+   ],
+   "desc": "A golden goblet, a small prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_golden_goblet.webp",
+   "w": 204,
+   "h": 311,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 311,
+      "px": 102,
+      "py": 311
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.98,
+   "colors": [
+    "#965a1a",
+    "#b77826",
+    "#e6a738",
+    "#48260b",
+    "#f7c857"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  },
+  {
+   "id": "prop_castle_scattered_straw",
+   "kind": "prop",
+   "name": "Scattered Straw",
+   "tags": [
+    "scattered",
+    "straw",
+    "castle",
+    "small",
+    "medieval",
+    "stone",
+    "royal",
+    "stately",
+    "detail",
+    "ground",
+    "bit",
+    "feather"
+   ],
+   "desc": "A bit of straw and a feather, a small prop for castle scenes.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "prop/castle/prop_castle_scattered_straw.webp",
+   "w": 334,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 334,
+      "h": 192,
+      "px": 167,
+      "py": 192
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.984,
+   "colors": [
+    "#875926",
+    "#a87736",
+    "#ca9546",
+    "#e6caa8",
+    "#e8b559"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "castle_ground#1",
+    "batch": "biome:castle"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:31.798Z"
+}

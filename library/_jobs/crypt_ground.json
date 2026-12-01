@@ -1,0 +1,529 @@
+{
+ "job": "crypt_ground",
+ "group": "biome:crypt",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_crypt_grave_moss",
+   "kind": "prop",
+   "name": "Grave Moss",
+   "tags": [
+    "grave",
+    "moss",
+    "crypt",
+    "bush",
+    "tomb",
+    "undead",
+    "spooky",
+    "pale",
+    "eerie",
+    "foliage"
+   ],
+   "desc": "Pale grave moss, a bush prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_grave_moss.webp",
+   "w": 315,
+   "h": 221,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 221,
+      "px": 158,
+      "py": 221
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 49,
+   "hueShare": 0.981,
+   "colors": [
+    "#473717",
+    "#d6ca97",
+    "#888558",
+    "#b6a968",
+    "#6a6746"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_dead_flowers",
+   "kind": "prop",
+   "name": "Dead Flowers",
+   "tags": [
+    "dead",
+    "flowers",
+    "crypt",
+    "bush",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "foliage",
+    "bunch",
+    "dried"
+   ],
+   "desc": "A bunch of dried dead flowers, a bush prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_dead_flowers.webp",
+   "w": 245,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 317,
+      "px": 123,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.942,
+   "colors": [
+    "#472917",
+    "#684528",
+    "#976839",
+    "#b88547",
+    "#d9a867"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_bone_cluster",
+   "kind": "prop",
+   "name": "Bone Cluster",
+   "tags": [
+    "bone",
+    "cluster",
+    "crypt",
+    "bush",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "foliage",
+    "heap",
+    "bones",
+    "skull"
+   ],
+   "desc": "A heap of bones and a skull, a bush prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_bone_cluster.webp",
+   "w": 330,
+   "h": 195,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 330,
+      "h": 195,
+      "px": 165,
+      "py": 195
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.952,
+   "colors": [
+    "#e5caa7",
+    "#392617",
+    "#c9a986",
+    "#897566",
+    "#594537"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_sarcophagus",
+   "kind": "prop",
+   "name": "Sarcophagus",
+   "tags": [
+    "sarcophagus",
+    "crypt",
+    "rock",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "obstacle",
+    "solid",
+    "stone"
+   ],
+   "desc": "A stone sarcophagus, a rock prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_sarcophagus.webp",
+   "w": 347,
+   "h": 246,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 347,
+      "h": 246,
+      "px": 174,
+      "py": 246
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.839,
+   "colors": [
+    "#897668",
+    "#a99585",
+    "#685649",
+    "#d4b999",
+    "#473b36"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_cracked_tomb",
+   "kind": "prop",
+   "name": "Cracked Tomb",
+   "tags": [
+    "cracked",
+    "tomb",
+    "crypt",
+    "rock",
+    "undead",
+    "spooky",
+    "eerie",
+    "obstacle",
+    "solid",
+    "slab"
+   ],
+   "desc": "A cracked tomb slab, a rock prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_cracked_tomb.webp",
+   "w": 282,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 282,
+      "h": 330,
+      "px": 141,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.946,
+   "colors": [
+    "#a58b77",
+    "#c4a98a",
+    "#7a6758",
+    "#786728",
+    "#493627"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_coffin",
+   "kind": "prop",
+   "name": "Coffin",
+   "tags": [
+    "coffin",
+    "crypt",
+    "rock",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "obstacle",
+    "solid",
+    "wooden"
+   ],
+   "desc": "A wooden coffin, a rock prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_coffin.webp",
+   "w": 215,
+   "h": 340,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 340,
+      "px": 108,
+      "py": 340
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 16,
+   "hueShare": 0.981,
+   "colors": [
+    "#784737",
+    "#9a6349",
+    "#492a25",
+    "#2a130b",
+    "#b9845a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_skull",
+   "kind": "prop",
+   "name": "Skull",
+   "tags": [
+    "skull",
+    "crypt",
+    "small",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "detail",
+    "ground",
+    "single",
+    "old"
+   ],
+   "desc": "A single old skull, a small prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_skull.webp",
+   "w": 228,
+   "h": 247,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 247,
+      "px": 114,
+      "py": 247
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.977,
+   "colors": [
+    "#e7caa6",
+    "#3a2617",
+    "#c9a887",
+    "#674629",
+    "#977966"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_candle_stubs",
+   "kind": "prop",
+   "name": "Candle Stubs",
+   "tags": [
+    "candle",
+    "stubs",
+    "crypt",
+    "small",
+    "tomb",
+    "undead",
+    "spooky",
+    "white",
+    "eerie",
+    "detail",
+    "ground",
+    "melted"
+   ],
+   "desc": "Melted white candle stubs, a small prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_candle_stubs.webp",
+   "w": 323,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 323,
+      "h": 278,
+      "px": 162,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.951,
+   "colors": [
+    "#e6c699",
+    "#c8a986",
+    "#f7e5c7",
+    "#a78868",
+    "#886847"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  },
+  {
+   "id": "prop_crypt_rib_bones",
+   "kind": "prop",
+   "name": "Rib Bones",
+   "tags": [
+    "rib",
+    "bones",
+    "crypt",
+    "small",
+    "tomb",
+    "undead",
+    "spooky",
+    "eerie",
+    "detail",
+    "ground",
+    "scattered"
+   ],
+   "desc": "A few scattered rib bones, a small prop for crypt scenes.",
+   "biomes": [
+    "crypt"
+   ],
+   "file": "prop/crypt/prop_crypt_rib_bones.webp",
+   "w": 290,
+   "h": 220,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 220,
+      "px": 145,
+      "py": 220
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.994,
+   "colors": [
+    "#876a57",
+    "#e6caa6",
+    "#462a16",
+    "#a78668",
+    "#c9a886"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crypt_ground#0",
+    "batch": "biome:crypt"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:34.041Z"
+}

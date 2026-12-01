@@ -1,0 +1,119 @@
+{
+ "job": "enm_gargoyle",
+ "group": "enemies",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_gargoyle",
+   "kind": "enemy",
+   "name": "Gargoyle",
+   "tags": [
+    "gargoyle",
+    "enemy",
+    "shadow",
+    "ambusher",
+    "flyer",
+    "flying",
+    "construct",
+    "stone",
+    "wings",
+    "monster"
+   ],
+   "desc": "A shadow enemy, a stone gargoyle with wings; suits the ambusher, flyer archetypes.",
+   "biomes": [
+    "haunted",
+    "castle",
+    "dungeon",
+    "temple",
+    "library"
+   ],
+   "file": "enemy/enm_gargoyle.webp",
+   "w": 1604,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 228,
+      "h": 259,
+      "px": 115,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 230,
+      "y": 76,
+      "w": 323,
+      "h": 183,
+      "px": 108,
+      "py": 183
+     },
+     {
+      "x": 555,
+      "y": 65,
+      "w": 241,
+      "h": 194,
+      "px": 146,
+      "py": 194
+     }
+    ],
+    "tell": [
+     {
+      "x": 798,
+      "y": 48,
+      "w": 223,
+      "h": 211,
+      "px": 174,
+      "py": 211
+     }
+    ],
+    "attack": [
+     {
+      "x": 1023,
+      "y": 22,
+      "w": 301,
+      "h": 237,
+      "px": 218,
+      "py": 237
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1326,
+      "y": 21,
+      "w": 278,
+      "h": 238,
+      "px": 183,
+      "py": 238
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 15,
+   "hueShare": 0.262,
+   "colors": [
+    "#5a4657",
+    "#866977",
+    "#392527",
+    "#a68887",
+    "#c8a898"
+   ],
+   "roles": [
+    "flying",
+    "construct",
+    "ambusher",
+    "flyer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_gargoyle#1",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:51.865Z"
+}

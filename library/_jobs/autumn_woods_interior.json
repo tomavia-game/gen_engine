@@ -1,0 +1,362 @@
+{
+ "job": "autumn_woods_interior",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_autumn_woods_wreath",
+   "kind": "prop",
+   "name": "Wreath",
+   "tags": [
+    "wreath",
+    "autumn woods",
+    "wall",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "wall decoration",
+    "interior",
+    "leaves",
+    "berries"
+   ],
+   "desc": "A wreath of autumn leaves and berries, a wall prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_wreath.webp",
+   "w": 448,
+   "h": 428,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 428,
+      "px": 224,
+      "py": 428
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 1,
+   "colors": [
+    "#491804",
+    "#ba4428",
+    "#c97617",
+    "#69340a",
+    "#982b18"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_interior#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_drying_herbs",
+   "kind": "prop",
+   "name": "Drying Herbs",
+   "tags": [
+    "drying",
+    "herbs",
+    "autumn woods",
+    "wall",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "wall decoration",
+    "interior",
+    "bundles",
+    "hanging",
+    "wooden"
+   ],
+   "desc": "Bundles of herbs hanging on a wooden board, a wall prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_drying_herbs.webp",
+   "w": 448,
+   "h": 358,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 358,
+      "px": 224,
+      "py": 358
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.804,
+   "colors": [
+    "#9a6436",
+    "#784825",
+    "#492509",
+    "#696647",
+    "#89835b"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_interior#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_rocking_chair",
+   "kind": "prop",
+   "name": "Rocking Chair",
+   "tags": [
+    "rocking",
+    "chair",
+    "autumn woods",
+    "furniture",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "interior",
+    "wooden",
+    "blanket"
+   ],
+   "desc": "A wooden rocking chair with a blanket, a furniture prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_rocking_chair.webp",
+   "w": 400,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 400,
+      "h": 448,
+      "px": 200,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.997,
+   "colors": [
+    "#683617",
+    "#461b07",
+    "#975829",
+    "#c86839",
+    "#e8ba85"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_interior#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_harvest_table",
+   "kind": "prop",
+   "name": "Harvest Table",
+   "tags": [
+    "harvest",
+    "table",
+    "autumn woods",
+    "furniture",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "interior",
+    "pie",
+    "candle"
+   ],
+   "desc": "A small table with a pie and a candle, a furniture prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_harvest_table.webp",
+   "w": 435,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 435,
+      "h": 448,
+      "px": 218,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.99,
+   "colors": [
+    "#e4b987",
+    "#683719",
+    "#96592b",
+    "#391707",
+    "#f5d6a8"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_interior#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_leafy_puddle",
+   "kind": "prop",
+   "name": "Leafy Puddle",
+   "tags": [
+    "leafy",
+    "puddle",
+    "autumn woods",
+    "water",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "red",
+    "wistful",
+    "shore",
+    "floating",
+    "leaves"
+   ],
+   "desc": "A small puddle with floating red leaves, a water prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_leafy_puddle.webp",
+   "w": 448,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 287,
+      "px": 224,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.487,
+   "colors": [
+    "#7a7776",
+    "#c64929",
+    "#989796",
+    "#b5b6b8",
+    "#54463b"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_interior#0",
+    "batch": "biome:autumn_woods"
+   }
+  },
+  {
+   "id": "prop_autumn_woods_creek_stones",
+   "kind": "prop",
+   "name": "Creek Stones",
+   "tags": [
+    "creek",
+    "stones",
+    "autumn woods",
+    "water",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wistful",
+    "shore",
+    "mossy",
+    "leaves"
+   ],
+   "desc": "Mossy stones with orange leaves, a water prop for autumn woods scenes.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "prop/autumn_woods/prop_autumn_woods_creek_stones.webp",
+   "w": 448,
+   "h": 323,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 323,
+      "px": 224,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.954,
+   "colors": [
+    "#796448",
+    "#796619",
+    "#584b36",
+    "#a68866",
+    "#c86718"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_interior#0",
+    "batch": "biome:autumn_woods"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:03.497Z"
+}

@@ -1,0 +1,69 @@
+{
+ "job": "castle_tex_ground",
+ "group": "biome:castle",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_castle_ground",
+   "kind": "texture",
+   "name": "Castle Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "castle",
+    "medieval",
+    "stone",
+    "royal",
+    "grey",
+    "foundation",
+    "mortar",
+    "side view",
+    "stately"
+   ],
+   "desc": "Seamless ground texture for castle: grey castle foundation stone and mortar.",
+   "biomes": [
+    "castle"
+   ],
+   "file": "texture/castle/tex_castle_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0,
+   "colors": [
+    "#7a7776",
+    "#9a9693",
+    "#5b5857",
+    "#b9b2aa",
+    "#3c3b3c"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "castle_tex_ground#0",
+    "batch": "biome:castle"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:32.725Z"
+}

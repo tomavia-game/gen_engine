@@ -1,0 +1,120 @@
+{
+ "job": "enm_bramble_archer",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bramble_archer",
+   "kind": "enemy",
+   "name": "Bramble Archer",
+   "tags": [
+    "bramble",
+    "archer",
+    "enemy",
+    "forest",
+    "shooter",
+    "sniper",
+    "humanoid",
+    "goblin",
+    "leafy",
+    "hood",
+    "bow",
+    "monster"
+   ],
+   "desc": "A forest enemy, a goblin archer in a leafy hood with a bow; suits the shooter, sniper archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_bramble_archer.webp",
+   "w": 1326,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 193,
+      "h": 259,
+      "px": 93,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 195,
+      "y": 5,
+      "w": 210,
+      "h": 254,
+      "px": 91,
+      "py": 254
+     },
+     {
+      "x": 407,
+      "y": 3,
+      "w": 197,
+      "h": 256,
+      "px": 84,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 606,
+      "y": 13,
+      "w": 250,
+      "h": 246,
+      "px": 105,
+      "py": 246
+     }
+    ],
+    "attack": [
+     {
+      "x": 858,
+      "y": 15,
+      "w": 222,
+      "h": 244,
+      "px": 109,
+      "py": 244
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1082,
+      "y": 19,
+      "w": 244,
+      "h": 240,
+      "px": 137,
+      "py": 240
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 34,
+   "hueShare": 0.811,
+   "colors": [
+    "#361b0a",
+    "#573619",
+    "#774929",
+    "#867729",
+    "#a79638"
+   ],
+   "roles": [
+    "humanoid",
+    "shooter",
+    "sniper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_bramble_archer#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:47.731Z"
+}

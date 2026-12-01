@@ -1,0 +1,67 @@
+{
+ "job": "alien_bg_far",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_alien_far",
+   "kind": "backdrop",
+   "name": "Alien Far Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "far",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "distant",
+    "mountains",
+    "ringed",
+    "planet",
+    "silhouette",
+    "uncanny"
+   ],
+   "desc": "Far parallax layer for alien: distant alien mountains and a ringed planet.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "backdrop/alien/bg_alien_far.webp",
+   "w": 1536,
+   "h": 377,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 377,
+      "px": 768,
+      "py": 377
+     }
+    ]
+   },
+   "tiles": 8,
+   "facing": "none",
+   "hue": 178,
+   "hueShare": 0.222,
+   "colors": [
+    "#779896",
+    "#abc3ba",
+    "#cadbd2"
+   ],
+   "roles": [
+    "far",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_bg_far#0",
+    "batch": "biome:alien"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:57.813Z"
+}

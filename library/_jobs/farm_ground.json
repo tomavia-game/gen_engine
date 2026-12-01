@@ -1,0 +1,529 @@
+{
+ "job": "farm_ground",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_farm_pumpkin_vine",
+   "kind": "prop",
+   "name": "Pumpkin Vine",
+   "tags": [
+    "pumpkin",
+    "vine",
+    "farm",
+    "bush",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "foliage"
+   ],
+   "desc": "A pumpkin vine with a big pumpkin, a bush prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_pumpkin_vine.webp",
+   "w": 324,
+   "h": 276,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 324,
+      "h": 276,
+      "px": 162,
+      "py": 276
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.562,
+   "colors": [
+    "#573809",
+    "#667928",
+    "#f9861b",
+    "#899835",
+    "#c9550b"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_cabbage_row",
+   "kind": "prop",
+   "name": "Cabbage Row",
+   "tags": [
+    "cabbage",
+    "row",
+    "farm",
+    "bush",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "foliage",
+    "cabbages"
+   ],
+   "desc": "A row of three cabbages, a bush prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_cabbage_row.webp",
+   "w": 331,
+   "h": 164,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 331,
+      "h": 164,
+      "px": 166,
+      "py": 164
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 74,
+   "hueShare": 0.665,
+   "colors": [
+    "#5a7638",
+    "#774728",
+    "#97a747",
+    "#373918",
+    "#c8c966"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_sunflower_clump",
+   "kind": "prop",
+   "name": "Sunflower Clump",
+   "tags": [
+    "sunflower",
+    "clump",
+    "farm",
+    "bush",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "foliage",
+    "sunflowers"
+   ],
+   "desc": "A clump of sunflowers, a bush prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_sunflower_clump.webp",
+   "w": 306,
+   "h": 293,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 293,
+      "px": 153,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.583,
+   "colors": [
+    "#f6a805",
+    "#667827",
+    "#773605",
+    "#463a0a",
+    "#89952a"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_hay_bale",
+   "kind": "prop",
+   "name": "Hay Bale",
+   "tags": [
+    "hay",
+    "bale",
+    "farm",
+    "rock",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "obstacle",
+    "solid",
+    "square",
+    "twine"
+   ],
+   "desc": "A square hay bale with twine, a rock prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_hay_bale.webp",
+   "w": 295,
+   "h": 244,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 244,
+      "px": 148,
+      "py": 244
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 1,
+   "colors": [
+    "#f7b838",
+    "#d78819",
+    "#b76a16",
+    "#753a0a",
+    "#fdd767"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_wheelbarrow",
+   "kind": "prop",
+   "name": "Wheelbarrow",
+   "tags": [
+    "wheelbarrow",
+    "farm",
+    "rock",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "obstacle",
+    "solid",
+    "wooden",
+    "soil"
+   ],
+   "desc": "A wooden wheelbarrow with soil, a rock prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_wheelbarrow.webp",
+   "w": 295,
+   "h": 294,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 294,
+      "px": 148,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.999,
+   "colors": [
+    "#a86835",
+    "#784726",
+    "#482816",
+    "#c88547",
+    "#e7aa66"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_water_trough",
+   "kind": "prop",
+   "name": "Water Trough",
+   "tags": [
+    "water",
+    "trough",
+    "farm",
+    "rock",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "obstacle",
+    "solid",
+    "wooden"
+   ],
+   "desc": "A wooden water trough, a rock prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_water_trough.webp",
+   "w": 344,
+   "h": 205,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 344,
+      "h": 205,
+      "px": 172,
+      "py": 205
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.803,
+   "colors": [
+    "#98592a",
+    "#b7753a",
+    "#673819",
+    "#e7aa65",
+    "#599697"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_yellow_chick",
+   "kind": "prop",
+   "name": "Yellow Chick",
+   "tags": [
+    "yellow",
+    "chick",
+    "farm",
+    "small",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "detail",
+    "ground",
+    "fluffy"
+   ],
+   "desc": "A fluffy yellow chick, a small prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_yellow_chick.webp",
+   "w": 241,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 241,
+      "h": 310,
+      "px": 121,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 39,
+   "hueShare": 0.988,
+   "colors": [
+    "#fdd758",
+    "#f6b936",
+    "#da9527",
+    "#763909",
+    "#fde986"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_carrots",
+   "kind": "prop",
+   "name": "Carrots",
+   "tags": [
+    "carrots",
+    "farm",
+    "small",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "detail",
+    "ground",
+    "leafy",
+    "tops"
+   ],
+   "desc": "A few carrots with leafy tops, a small prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_carrots.webp",
+   "w": 332,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 332,
+      "h": 319,
+      "px": 166,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.514,
+   "colors": [
+    "#fb8825",
+    "#899527",
+    "#57470c",
+    "#e96814",
+    "#687825"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_egg_basket",
+   "kind": "prop",
+   "name": "Egg Basket",
+   "tags": [
+    "egg",
+    "basket",
+    "farm",
+    "small",
+    "rural",
+    "fields",
+    "harvest",
+    "brown",
+    "friendly",
+    "detail",
+    "ground",
+    "eggs"
+   ],
+   "desc": "A small basket of brown eggs, a small prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_egg_basket.webp",
+   "w": 296,
+   "h": 315,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 296,
+      "h": 315,
+      "px": 148,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.996,
+   "colors": [
+    "#c77729",
+    "#f7a857",
+    "#f9d8a7",
+    "#884718",
+    "#58260a"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_ground#0",
+    "batch": "biome:farm"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:17.756Z"
+}

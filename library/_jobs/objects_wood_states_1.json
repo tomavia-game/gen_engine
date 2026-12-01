@@ -1,0 +1,402 @@
+{
+ "job": "objects_wood_states_1",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_chest_wood",
+   "kind": "prop",
+   "name": "Wood Chest",
+   "tags": [
+    "chest",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "closed",
+    "wooden",
+    "treasure",
+    "iron",
+    "open"
+   ],
+   "desc": "Chest object in the wood and stone family: a closed wooden treasure chest with iron bands and a lock.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_chest_wood.webp",
+   "w": 673,
+   "h": 370,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 338,
+      "h": 320,
+      "px": 169,
+      "py": 320
+     }
+    ],
+    "open": [
+     {
+      "x": 340,
+      "y": 0,
+      "w": 333,
+      "h": 370,
+      "px": 167,
+      "py": 370
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 50,
+      "w": 338,
+      "h": 320,
+      "px": 169,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.941,
+   "colors": [
+    "#864b27",
+    "#482714",
+    "#6a5447",
+    "#a96635",
+    "#ca8545"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.8
+   },
+   "roles": [
+    "object",
+    "chest",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_door_wood",
+   "kind": "prop",
+   "name": "Wood Door",
+   "tags": [
+    "door",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "closed",
+    "arched",
+    "wooden",
+    "open"
+   ],
+   "desc": "Door object in the wood and stone family: a closed arched wooden door in a stone frame.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_door_wood.webp",
+   "w": 740,
+   "h": 442,
+   "frames": {
+    "closed": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 367,
+      "h": 409,
+      "px": 184,
+      "py": 409
+     }
+    ],
+    "open": [
+     {
+      "x": 369,
+      "y": 0,
+      "w": 371,
+      "h": 442,
+      "px": 186,
+      "py": 442
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 33,
+      "w": 367,
+      "h": 409,
+      "px": 184,
+      "py": 409
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.815,
+   "colors": [
+    "#251818",
+    "#b69978",
+    "#784427",
+    "#4a3934",
+    "#a86535"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 1
+   },
+   "roles": [
+    "object",
+    "door",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_switch_wood",
+   "kind": "prop",
+   "name": "Wood Switch",
+   "tags": [
+    "switch",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "wooden",
+    "lever",
+    "base",
+    "tilted",
+    "off",
+    "on"
+   ],
+   "desc": "Switch object in the wood and stone family: a wooden lever on a stone base tilted left.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_switch_wood.webp",
+   "w": 604,
+   "h": 336,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 300,
+      "h": 320,
+      "px": 150,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 302,
+      "y": 0,
+      "w": 302,
+      "h": 336,
+      "px": 151,
+      "py": 336
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 16,
+      "w": 300,
+      "h": 320,
+      "px": 150,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.958,
+   "colors": [
+    "#695649",
+    "#b79778",
+    "#2a160b",
+    "#967a64",
+    "#4a3b36"
+   ],
+   "roles": [
+    "object",
+    "switch",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_1#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_pressure_plate_wood",
+   "kind": "prop",
+   "name": "Wood Pressure Plate",
+   "tags": [
+    "pressure plate",
+    "object",
+    "interactive",
+    "wood",
+    "stone",
+    "rustic",
+    "fantasy",
+    "pressure",
+    "plate",
+    "raised",
+    "square",
+    "off",
+    "on"
+   ],
+   "desc": "Pressure Plate object in the wood and stone family: a raised square stone pressure plate with a carved circle.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "jungle",
+    "village",
+    "farm",
+    "cave",
+    "mountain",
+    "castle",
+    "ruins",
+    "temple",
+    "desert",
+    "beach",
+    "snow",
+    "swamp",
+    "sky_islands",
+    "library",
+    "candyland"
+   ],
+   "file": "prop/objects/obj_pressure_plate_wood.webp",
+   "w": 736,
+   "h": 242,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 365,
+      "h": 242,
+      "px": 183,
+      "py": 242
+     }
+    ],
+    "on": [
+     {
+      "x": 367,
+      "y": 26,
+      "w": 369,
+      "h": 216,
+      "px": 185,
+      "py": 216
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 365,
+      "h": 242,
+      "px": 183,
+      "py": 242
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.95,
+   "colors": [
+    "#b79879",
+    "#7a6455",
+    "#382417",
+    "#57453b",
+    "#d5b898"
+   ],
+   "roles": [
+    "object",
+    "pressure_plate",
+    "wood"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_wood_states_1#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:59.306Z"
+}

@@ -1,0 +1,114 @@
+{
+ "job": "enm_ice_slime",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ice_slime",
+   "kind": "enemy",
+   "name": "Ice Slime",
+   "tags": [
+    "ice",
+    "slime",
+    "enemy",
+    "hopper",
+    "splitter",
+    "blue",
+    "pale",
+    "cube",
+    "monster"
+   ],
+   "desc": "A ice enemy, a pale blue slime with an ice cube inside; suits the hopper, splitter archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_ice_slime.webp",
+   "w": 1814,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 274,
+      "h": 259,
+      "px": 137,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 276,
+      "y": 9,
+      "w": 289,
+      "h": 257,
+      "px": 158,
+      "py": 257
+     },
+     {
+      "x": 567,
+      "y": 7,
+      "w": 286,
+      "h": 259,
+      "px": 109,
+      "py": 259
+     }
+    ],
+    "tell": [
+     {
+      "x": 855,
+      "y": 0,
+      "w": 270,
+      "h": 266,
+      "px": 134,
+      "py": 266
+     }
+    ],
+    "attack": [
+     {
+      "x": 1127,
+      "y": 13,
+      "w": 401,
+      "h": 253,
+      "px": 124,
+      "py": 253
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1530,
+      "y": 34,
+      "w": 284,
+      "h": 232,
+      "px": 129,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 205,
+   "hueShare": 0.656,
+   "colors": [
+    "#96b8cb",
+    "#473629",
+    "#6996b9",
+    "#c7d6d9",
+    "#e7eae6"
+   ],
+   "roles": [
+    "slime",
+    "hopper",
+    "splitter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_ice_slime#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:17.145Z"
+}

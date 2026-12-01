@@ -1,0 +1,248 @@
+{
+ "job": "ruins_tall",
+ "group": "biome:ruins",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_ruins_broken_pillar",
+   "kind": "prop",
+   "name": "Broken Pillar",
+   "tags": [
+    "broken",
+    "pillar",
+    "ruins",
+    "tall",
+    "ancient",
+    "stone",
+    "overgrown",
+    "white",
+    "mysterious",
+    "scenery",
+    "marble"
+   ],
+   "desc": "A tall broken white marble pillar wrapped in ivy, a tall prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_broken_pillar.webp",
+   "w": 140,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 448,
+      "px": 70,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.815,
+   "colors": [
+    "#e8c9a6",
+    "#a78a77",
+    "#c8a688",
+    "#574817",
+    "#f9e6c5"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_tall#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_ruined_statue",
+   "kind": "prop",
+   "name": "Ruined Statue",
+   "tags": [
+    "ruined",
+    "statue",
+    "ruins",
+    "tall",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "scenery",
+    "weathered",
+    "robed"
+   ],
+   "desc": "A tall weathered statue of a robed figure missing one arm, a tall prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ruined_statue.webp",
+   "w": 141,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 141,
+      "h": 448,
+      "px": 71,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.923,
+   "colors": [
+    "#d8b897",
+    "#b89678",
+    "#967b67",
+    "#583916",
+    "#f3dab7"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_tall#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_ancient_tree",
+   "kind": "prop",
+   "name": "Ancient Tree",
+   "tags": [
+    "ancient",
+    "tree",
+    "ruins",
+    "tall",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "scenery",
+    "old",
+    "twisted",
+    "growing"
+   ],
+   "desc": "An old twisted tree growing up through fallen stones, a tall prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ancient_tree.webp",
+   "w": 239,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 239,
+      "h": 448,
+      "px": 120,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 43,
+   "hueShare": 0.748,
+   "colors": [
+    "#483716",
+    "#586737",
+    "#b7a937",
+    "#865937",
+    "#878935"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_tall#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_ivy_curtain",
+   "kind": "prop",
+   "name": "Ivy Curtain",
+   "tags": [
+    "ivy",
+    "curtain",
+    "ruins",
+    "hanging",
+    "ancient",
+    "stone",
+    "overgrown",
+    "white",
+    "mysterious",
+    "ceiling",
+    "long"
+   ],
+   "desc": "A long curtain of hanging ivy with small white flowers, a hanging prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ivy_curtain.webp",
+   "w": 167,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 448,
+      "px": 84,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 57,
+   "hueShare": 0.863,
+   "colors": [
+    "#767928",
+    "#49390b",
+    "#495629",
+    "#969736",
+    "#f6e6c8"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_tall#0",
+    "batch": "biome:ruins"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:25.961Z"
+}

@@ -1,0 +1,527 @@
+{
+ "job": "mountain_clutter",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_mountain_signal_fire",
+   "kind": "prop",
+   "name": "Signal Fire",
+   "tags": [
+    "signal",
+    "fire",
+    "mountain",
+    "light",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "glowing",
+    "stone",
+    "bowl"
+   ],
+   "desc": "A stone signal fire bowl, a light prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_signal_fire.webp",
+   "w": 287,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 287,
+      "h": 332,
+      "px": 144,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.936,
+   "colors": [
+    "#765a46",
+    "#482915",
+    "#987659",
+    "#a84829",
+    "#ba9775"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd08a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_miner_lantern",
+   "kind": "prop",
+   "name": "Miner Lantern",
+   "tags": [
+    "miner",
+    "lantern",
+    "mountain",
+    "light",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "glowing",
+    "pick",
+    "handle"
+   ],
+   "desc": "A lantern on a pick handle, a light prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_miner_lantern.webp",
+   "w": 252,
+   "h": 324,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 252,
+      "h": 324,
+      "px": 126,
+      "py": 324
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.979,
+   "colors": [
+    "#48240c",
+    "#674a37",
+    "#856a56",
+    "#975828",
+    "#b97439"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd08a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_beacon_post",
+   "kind": "prop",
+   "name": "Beacon Post",
+   "tags": [
+    "beacon",
+    "post",
+    "mountain",
+    "light",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "glowing",
+    "hanging"
+   ],
+   "desc": "A post with a hanging beacon, a light prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_beacon_post.webp",
+   "w": 306,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 306,
+      "h": 335,
+      "px": 153,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.976,
+   "colors": [
+    "#774827",
+    "#48240c",
+    "#a76935",
+    "#c78648",
+    "#786655"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd08a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_supply_crate",
+   "kind": "prop",
+   "name": "Supply Crate",
+   "tags": [
+    "supply",
+    "crate",
+    "mountain",
+    "container",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "breakable",
+    "rope",
+    "tied"
+   ],
+   "desc": "A rope-tied supply crate, a container prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_supply_crate.webp",
+   "w": 305,
+   "h": 253,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 305,
+      "h": 253,
+      "px": 153,
+      "py": 253
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.994,
+   "colors": [
+    "#a86935",
+    "#e8bb85",
+    "#482814",
+    "#774827",
+    "#c88647"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_water_barrel",
+   "kind": "prop",
+   "name": "Water Barrel",
+   "tags": [
+    "water",
+    "barrel",
+    "mountain",
+    "container",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "breakable"
+   ],
+   "desc": "A small barrel, a container prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_water_barrel.webp",
+   "w": 218,
+   "h": 250,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 250,
+      "px": 109,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.975,
+   "colors": [
+    "#774828",
+    "#a86735",
+    "#ca8446",
+    "#482915",
+    "#574b44"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_backpack",
+   "kind": "prop",
+   "name": "Backpack",
+   "tags": [
+    "backpack",
+    "mountain",
+    "container",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "breakable",
+    "hikers"
+   ],
+   "desc": "A hiker's backpack, a container prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_backpack.webp",
+   "w": 314,
+   "h": 279,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 314,
+      "h": 279,
+      "px": 157,
+      "py": 279
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.995,
+   "colors": [
+    "#79653b",
+    "#58462a",
+    "#47240c",
+    "#a67945",
+    "#e8bb85"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_trail_sign",
+   "kind": "prop",
+   "name": "Trail Sign",
+   "tags": [
+    "trail",
+    "sign",
+    "mountain",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "marker",
+    "wooden"
+   ],
+   "desc": "A wooden trail sign, a sign prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_trail_sign.webp",
+   "w": 260,
+   "h": 347,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 260,
+      "h": 347,
+      "px": 130,
+      "py": 347
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.973,
+   "colors": [
+    "#b7763b",
+    "#774927",
+    "#47240c",
+    "#d79755",
+    "#796655"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_stone_cairn",
+   "kind": "prop",
+   "name": "Stone Cairn",
+   "tags": [
+    "stone",
+    "cairn",
+    "mountain",
+    "sign",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "marker"
+   ],
+   "desc": "A small stone cairn marker, a sign prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_stone_cairn.webp",
+   "w": 295,
+   "h": 315,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 295,
+      "h": 315,
+      "px": 148,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.975,
+   "colors": [
+    "#685847",
+    "#a78868",
+    "#d8b48a",
+    "#472a14",
+    "#a84729"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  },
+  {
+   "id": "prop_mountain_climbing_rope",
+   "kind": "prop",
+   "name": "Climbing Rope",
+   "tags": [
+    "climbing",
+    "rope",
+    "mountain",
+    "hanging",
+    "alpine",
+    "rocky",
+    "windy",
+    "lofty",
+    "ceiling",
+    "hook"
+   ],
+   "desc": "A hanging climbing rope with a hook, a hanging prop for mountain scenes.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "prop/mountain/prop_mountain_climbing_rope.webp",
+   "w": 172,
+   "h": 346,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 346,
+      "px": 86,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.987,
+   "colors": [
+    "#482913",
+    "#966b46",
+    "#694528",
+    "#b78659",
+    "#e7b987"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_clutter#0",
+    "batch": "biome:mountain"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:15.770Z"
+}

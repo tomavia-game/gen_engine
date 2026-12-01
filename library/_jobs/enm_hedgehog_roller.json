@@ -1,0 +1,119 @@
+{
+ "job": "enm_hedgehog_roller",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_hedgehog_roller",
+   "kind": "enemy",
+   "name": "Spike Hedgehog",
+   "tags": [
+    "spike",
+    "hedgehog",
+    "enemy",
+    "forest",
+    "charger",
+    "walker",
+    "quadruped",
+    "curls",
+    "spiky",
+    "ball",
+    "monster"
+   ],
+   "desc": "A forest enemy, a hedgehog that curls into a spiky ball; suits the charger, walker archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_hedgehog_roller.webp",
+   "w": 1875,
+   "h": 286,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 27,
+      "w": 312,
+      "h": 259,
+      "px": 157,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 314,
+      "y": 28,
+      "w": 317,
+      "h": 258,
+      "px": 146,
+      "py": 258
+     },
+     {
+      "x": 633,
+      "y": 28,
+      "w": 317,
+      "h": 258,
+      "px": 163,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 952,
+      "y": 14,
+      "w": 306,
+      "h": 272,
+      "px": 166,
+      "py": 272
+     }
+    ],
+    "attack": [
+     {
+      "x": 1260,
+      "y": 7,
+      "w": 298,
+      "h": 279,
+      "px": 152,
+      "py": 279
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1560,
+      "y": 0,
+      "w": 315,
+      "h": 286,
+      "px": 170,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.952,
+   "colors": [
+    "#895535",
+    "#663c25",
+    "#361b0d",
+    "#e9c499",
+    "#b5774a"
+   ],
+   "roles": [
+    "quadruped",
+    "charger",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_hedgehog_roller#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:05.767Z"
+}

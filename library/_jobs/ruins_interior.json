@@ -1,0 +1,352 @@
+{
+ "job": "ruins_interior",
+ "group": "biome:ruins",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_ruins_carved_relief",
+   "kind": "prop",
+   "name": "Carved Relief",
+   "tags": [
+    "carved",
+    "relief",
+    "ruins",
+    "wall",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "wall decoration",
+    "interior",
+    "lion"
+   ],
+   "desc": "A carved stone relief of a lion, a wall prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_carved_relief.webp",
+   "w": 442,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 448,
+      "px": 221,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 37,
+   "hueShare": 0.921,
+   "colors": [
+    "#876948",
+    "#b89569",
+    "#d6b589",
+    "#5a4528",
+    "#898628"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_interior#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_arched_window",
+   "kind": "prop",
+   "name": "Arched Window",
+   "tags": [
+    "arched",
+    "window",
+    "ruins",
+    "wall",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "wall decoration",
+    "interior",
+    "cracked"
+   ],
+   "desc": "A cracked arched stone window with ivy, a wall prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_arched_window.webp",
+   "w": 399,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 399,
+      "h": 448,
+      "px": 200,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.875,
+   "colors": [
+    "#b7956a",
+    "#866949",
+    "#584629",
+    "#d6b589",
+    "#888729"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_interior#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_stone_bench",
+   "kind": "prop",
+   "name": "Stone Bench",
+   "tags": [
+    "stone",
+    "bench",
+    "ruins",
+    "furniture",
+    "ancient",
+    "overgrown",
+    "mysterious",
+    "interior",
+    "worn",
+    "carved"
+   ],
+   "desc": "A worn carved stone bench, a furniture prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_stone_bench.webp",
+   "w": 448,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 314,
+      "px": 224,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 37,
+   "hueShare": 0.945,
+   "colors": [
+    "#b7956a",
+    "#987957",
+    "#d6b689",
+    "#695539",
+    "#483619"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_interior#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_broken_altar",
+   "kind": "prop",
+   "name": "Broken Altar",
+   "tags": [
+    "broken",
+    "altar",
+    "ruins",
+    "furniture",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "interior",
+    "moss"
+   ],
+   "desc": "A broken stone altar with moss, a furniture prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_broken_altar.webp",
+   "w": 448,
+   "h": 349,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 349,
+      "px": 224,
+      "py": 349
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.983,
+   "colors": [
+    "#b7956a",
+    "#977957",
+    "#d6b789",
+    "#765a39",
+    "#483619"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_interior#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_fountain_basin",
+   "kind": "prop",
+   "name": "Fountain Basin",
+   "tags": [
+    "fountain",
+    "basin",
+    "ruins",
+    "water",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "shore",
+    "broken",
+    "round"
+   ],
+   "desc": "A broken round fountain basin with water, a water prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_fountain_basin.webp",
+   "w": 448,
+   "h": 394,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 394,
+      "px": 224,
+      "py": 394
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 38,
+   "hueShare": 0.78,
+   "colors": [
+    "#786548",
+    "#b79569",
+    "#e4cba5",
+    "#584728",
+    "#3a2914"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_interior#0",
+    "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_ruins_ruin_reeds",
+   "kind": "prop",
+   "name": "Ruin Reeds",
+   "tags": [
+    "ruin",
+    "reeds",
+    "ruins",
+    "water",
+    "ancient",
+    "stone",
+    "overgrown",
+    "mysterious",
+    "shore",
+    "growing",
+    "between",
+    "fallen"
+   ],
+   "desc": "Reeds growing between fallen stones, a water prop for ruins scenes.",
+   "biomes": [
+    "ruins"
+   ],
+   "file": "prop/ruins/prop_ruins_ruin_reeds.webp",
+   "w": 448,
+   "h": 383,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 383,
+      "px": 224,
+      "py": 383
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 39,
+   "hueShare": 0.91,
+   "colors": [
+    "#866a49",
+    "#d6b688",
+    "#b89569",
+    "#473716",
+    "#676726"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ruins_interior#0",
+    "batch": "biome:ruins"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:27.189Z"
+}

@@ -1,0 +1,133 @@
+{
+ "job": "temple_structures_b",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_temple_pagoda",
+   "kind": "prop",
+   "name": "Pagoda",
+   "tags": [
+    "pagoda",
+    "temple",
+    "structure",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "building",
+    "landmark",
+    "large",
+    "tier"
+   ],
+   "desc": "A three-tier pagoda, a structure prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_pagoda.webp",
+   "w": 436,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 436,
+      "h": 640,
+      "px": 218,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.784,
+   "colors": [
+    "#883924",
+    "#582716",
+    "#b99874",
+    "#b64b2b",
+    "#f6d7a7"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_structures_b#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_bell_tower",
+   "kind": "prop",
+   "name": "Bell Tower",
+   "tags": [
+    "bell",
+    "tower",
+    "temple",
+    "structure",
+    "sacred",
+    "golden",
+    "stone",
+    "bronze",
+    "solemn",
+    "building",
+    "landmark",
+    "large",
+    "wooden"
+   ],
+   "desc": "A wooden bell tower with a big bronze bell, a structure prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_bell_tower.webp",
+   "w": 511,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 511,
+      "h": 640,
+      "px": 256,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.776,
+   "colors": [
+    "#b89677",
+    "#482718",
+    "#773826",
+    "#a74a2a",
+    "#597567"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_structures_b#0",
+    "batch": "biome:temple"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:30.594Z"
+}

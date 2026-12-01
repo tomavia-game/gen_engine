@@ -1,0 +1,118 @@
+{
+ "job": "chr_ninja",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_ninja",
+   "kind": "character",
+   "name": "Ninja",
+   "tags": [
+    "ninja",
+    "hero",
+    "player",
+    "stealth",
+    "night",
+    "humanoid",
+    "ranged",
+    "melee",
+    "red",
+    "blue",
+    "dark",
+    "suit",
+    "headband",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a small ninja in a dark blue suit with a red headband and shuriken.",
+   "biomes": [],
+   "file": "character/chr_ninja.webp",
+   "w": 1768,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 259,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 261,
+      "y": 2,
+      "w": 266,
+      "h": 318,
+      "px": 155,
+      "py": 318
+     },
+     {
+      "x": 529,
+      "y": 3,
+      "w": 262,
+      "h": 317,
+      "px": 147,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 793,
+      "y": 31,
+      "w": 265,
+      "h": 289,
+      "px": 136,
+      "py": 289
+     }
+    ],
+    "attack": [
+     {
+      "x": 1060,
+      "y": 29,
+      "w": 393,
+      "h": 291,
+      "px": 124,
+      "py": 291
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1455,
+      "y": 18,
+      "w": 313,
+      "h": 302,
+      "px": 204,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.496,
+   "colors": [
+    "#45465a",
+    "#2a150b",
+    "#c54a3c",
+    "#98342b",
+    "#342d35"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_ninja#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:30.502Z"
+}

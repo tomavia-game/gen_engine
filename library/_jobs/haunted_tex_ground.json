@@ -1,0 +1,69 @@
+{
+ "job": "haunted_tex_ground",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_haunted_ground",
+   "kind": "texture",
+   "name": "Haunted Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "haunted",
+    "spooky",
+    "ghost",
+    "night",
+    "dark",
+    "soil",
+    "roots",
+    "side view",
+    "creepy"
+   ],
+   "desc": "Seamless ground texture for haunted: dark soil with roots.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "texture/haunted/tex_haunted_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.985,
+   "colors": [
+    "#392619",
+    "#67442a",
+    "#966a45",
+    "#b58457",
+    "#d1b391"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "haunted_tex_ground#0",
+    "batch": "biome:haunted"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:38.358Z"
+}

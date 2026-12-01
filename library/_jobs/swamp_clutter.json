@@ -1,0 +1,531 @@
+{
+ "job": "swamp_clutter",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_swamp_swamp_lantern",
+   "kind": "prop",
+   "name": "Swamp Lantern",
+   "tags": [
+    "swamp",
+    "lantern",
+    "light",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "glowing",
+    "crooked",
+    "post"
+   ],
+   "desc": "A crooked post with a green lantern, a light prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_swamp_lantern.webp",
+   "w": 219,
+   "h": 316,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 219,
+      "h": 316,
+      "px": 110,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 43,
+   "hueShare": 0.886,
+   "colors": [
+    "#493617",
+    "#675827",
+    "#86772b",
+    "#a89639",
+    "#c79757"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#b8ff7a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_will_o_wisp_jar",
+   "kind": "prop",
+   "name": "Will O Wisp Jar",
+   "tags": [
+    "will",
+    "wisp",
+    "jar",
+    "swamp",
+    "light",
+    "murky",
+    "bog",
+    "green",
+    "blue",
+    "gloomy",
+    "glowing",
+    "floating"
+   ],
+   "desc": "A jar with a floating blue light, a light prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_will_o_wisp_jar.webp",
+   "w": 232,
+   "h": 283,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 232,
+      "h": 283,
+      "px": 116,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.431,
+   "colors": [
+    "#462a14",
+    "#597659",
+    "#694626",
+    "#986639",
+    "#d69958"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#8ad8ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_glowing_toadstools",
+   "kind": "prop",
+   "name": "Glowing Toadstools",
+   "tags": [
+    "glowing",
+    "toadstools",
+    "swamp",
+    "light",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "tall"
+   ],
+   "desc": "Tall glowing green toadstools, a light prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_glowing_toadstools.webp",
+   "w": 241,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 241,
+      "h": 307,
+      "px": 121,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.846,
+   "colors": [
+    "#493715",
+    "#686728",
+    "#979739",
+    "#b7b648",
+    "#667756"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#b8ff7a"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_rotten_crate",
+   "kind": "prop",
+   "name": "Rotten Crate",
+   "tags": [
+    "rotten",
+    "crate",
+    "swamp",
+    "container",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "breakable",
+    "damp",
+    "mossy"
+   ],
+   "desc": "A damp mossy crate, a container prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_rotten_crate.webp",
+   "w": 303,
+   "h": 261,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 303,
+      "h": 261,
+      "px": 152,
+      "py": 261
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.964,
+   "colors": [
+    "#886845",
+    "#493826",
+    "#685827",
+    "#a98558",
+    "#371c0c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_clay_pot",
+   "kind": "prop",
+   "name": "Clay Pot",
+   "tags": [
+    "clay",
+    "pot",
+    "swamp",
+    "container",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "breakable",
+    "cracked"
+   ],
+   "desc": "A cracked clay pot, a container prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_clay_pot.webp",
+   "w": 290,
+   "h": 257,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 257,
+      "px": 145,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.966,
+   "colors": [
+    "#694627",
+    "#462916",
+    "#975a37",
+    "#b87646",
+    "#d59759"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_fish_trap",
+   "kind": "prop",
+   "name": "Fish Trap",
+   "tags": [
+    "fish",
+    "trap",
+    "swamp",
+    "container",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "breakable",
+    "woven"
+   ],
+   "desc": "A woven fish trap, a container prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_fish_trap.webp",
+   "w": 300,
+   "h": 255,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 255,
+      "px": 150,
+      "py": 255
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.948,
+   "colors": [
+    "#462a17",
+    "#674729",
+    "#886539",
+    "#b78856",
+    "#d7a768"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_warning_sign",
+   "kind": "prop",
+   "name": "Warning Sign",
+   "tags": [
+    "warning",
+    "sign",
+    "swamp",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "marker",
+    "crooked",
+    "wooden",
+    "skull"
+   ],
+   "desc": "A crooked wooden sign with a skull mark, a sign prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_warning_sign.webp",
+   "w": 250,
+   "h": 329,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 250,
+      "h": 329,
+      "px": 125,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.961,
+   "colors": [
+    "#785736",
+    "#462b16",
+    "#997547",
+    "#dcc499",
+    "#c8a779"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_marker_stick",
+   "kind": "prop",
+   "name": "Marker Stick",
+   "tags": [
+    "marker",
+    "stick",
+    "swamp",
+    "sign",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "hanging",
+    "rag"
+   ],
+   "desc": "A stick with a hanging rag, a sign prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_marker_stick.webp",
+   "w": 263,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 263,
+      "h": 330,
+      "px": 132,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 34,
+   "hueShare": 0.972,
+   "colors": [
+    "#462a15",
+    "#675827",
+    "#b79976",
+    "#967958",
+    "#86772c"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_dangling_roots",
+   "kind": "prop",
+   "name": "Dangling Roots",
+   "tags": [
+    "dangling",
+    "roots",
+    "swamp",
+    "hanging",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "ceiling",
+    "tangled"
+   ],
+   "desc": "Tangled dangling roots, a hanging prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_dangling_roots.webp",
+   "w": 311,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 311,
+      "h": 327,
+      "px": 156,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.941,
+   "colors": [
+    "#462a14",
+    "#66472a",
+    "#876639",
+    "#b58957",
+    "#dab578"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_clutter#0",
+    "batch": "biome:swamp"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:07.435Z"
+}

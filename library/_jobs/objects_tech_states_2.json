@@ -1,0 +1,366 @@
+{
+ "job": "objects_tech_states_2",
+ "group": "objects",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "obj_checkpoint_tech",
+   "kind": "prop",
+   "name": "Metal Checkpoint",
+   "tags": [
+    "checkpoint",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "dark",
+    "inactive",
+    "beacon",
+    "off",
+    "on"
+   ],
+   "desc": "Checkpoint object in the metal and tech family: an inactive metal checkpoint beacon with a dark bulb.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_checkpoint_tech.webp",
+   "w": 557,
+   "h": 422,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 278,
+      "h": 412,
+      "px": 139,
+      "py": 412
+     }
+    ],
+    "on": [
+     {
+      "x": 280,
+      "y": 0,
+      "w": 277,
+      "h": 422,
+      "px": 139,
+      "py": 422
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 278,
+      "h": 412,
+      "px": 139,
+      "py": 412
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.631,
+   "colors": [
+    "#685549",
+    "#3a2415",
+    "#787874",
+    "#977658",
+    "#b69978"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd070"
+   },
+   "roles": [
+    "object",
+    "checkpoint",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_torch_tech",
+   "kind": "prop",
+   "name": "Metal Torch",
+   "tags": [
+    "torch",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "unlit",
+    "floor",
+    "lamp",
+    "off",
+    "on"
+   ],
+   "desc": "Torch object in the metal and tech family: an unlit metal floor lamp.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_torch_tech.webp",
+   "w": 446,
+   "h": 321,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 211,
+      "h": 320,
+      "px": 106,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 213,
+      "y": 0,
+      "w": 233,
+      "h": 321,
+      "px": 117,
+      "py": 321
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 211,
+      "h": 320,
+      "px": 106,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.802,
+   "colors": [
+    "#685549",
+    "#361b0c",
+    "#563a28",
+    "#887767",
+    "#f5ebd6"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "object",
+    "torch",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_campfire_tech",
+   "kind": "prop",
+   "name": "Metal Campfire",
+   "tags": [
+    "campfire",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "cold",
+    "portable",
+    "heater",
+    "off",
+    "on"
+   ],
+   "desc": "Campfire object in the metal and tech family: a cold portable heater.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_campfire_tech.webp",
+   "w": 482,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 320,
+      "px": 120,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 242,
+      "y": 2,
+      "w": 240,
+      "h": 318,
+      "px": 120,
+      "py": 318
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 320,
+      "px": 120,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.812,
+   "colors": [
+    "#47342a",
+    "#867668",
+    "#675c55",
+    "#361a0c",
+    "#b69878"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff9030"
+   },
+   "roles": [
+    "object",
+    "campfire",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_2#0",
+    "batch": "objects"
+   }
+  },
+  {
+   "id": "obj_portal_tech",
+   "kind": "prop",
+   "name": "Metal Portal",
+   "tags": [
+    "portal",
+    "object",
+    "interactive",
+    "metal",
+    "tech",
+    "scifi",
+    "industrial",
+    "inactive",
+    "teleporter",
+    "gate",
+    "ring",
+    "off",
+    "on"
+   ],
+   "desc": "Portal object in the metal and tech family: an inactive metal teleporter gate ring.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer",
+    "alien",
+    "underwater"
+   ],
+   "file": "prop/objects/obj_portal_tech.webp",
+   "w": 796,
+   "h": 431,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 397,
+      "h": 431,
+      "px": 199,
+      "py": 431
+     }
+    ],
+    "on": [
+     {
+      "x": 399,
+      "y": 0,
+      "w": 397,
+      "h": 431,
+      "px": 199,
+      "py": 431
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 397,
+      "h": 431,
+      "px": 199,
+      "py": 431
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.479,
+   "colors": [
+    "#786658",
+    "#574b45",
+    "#3a2416",
+    "#67e7e7",
+    "#18a8b8"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#a080ff"
+   },
+   "roles": [
+    "object",
+    "portal",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "objects_tech_states_2#0",
+    "batch": "objects"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:00.086Z"
+}

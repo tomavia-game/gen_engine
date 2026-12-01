@@ -1,0 +1,69 @@
+{
+ "job": "lab_tex_floor",
+ "group": "biome:lab",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_lab_floor",
+   "kind": "texture",
+   "name": "Lab Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "lab",
+    "science",
+    "clean",
+    "tech",
+    "grey",
+    "pale",
+    "tiles",
+    "top view",
+    "sterile"
+   ],
+   "desc": "Seamless floor texture for lab: clean pale grey floor tiles.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "texture/lab/tex_lab_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 51,
+   "hueShare": 0,
+   "colors": [
+    "#bab8b5",
+    "#9b9a95",
+    "#d6d2cc",
+    "#7b7b76",
+    "#67665b"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "lab_tex_floor#1",
+    "batch": "biome:lab"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:49.867Z"
+}

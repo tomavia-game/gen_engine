@@ -1,0 +1,67 @@
+{
+ "job": "autumn_woods_platform",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_autumn_woods",
+   "kind": "texture",
+   "name": "Autumn Woods Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "autumn woods",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "wooden",
+    "plank",
+    "strewn",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for autumn woods: a wooden plank platform strewn with orange leaves.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "texture/autumn_woods/plat_autumn_woods.webp",
+   "w": 1024,
+   "h": 80,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 80,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.985,
+   "colors": [
+    "#a65826",
+    "#783818",
+    "#c77935",
+    "#471a06",
+    "#e89639"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "autumn_woods_platform#0",
+    "batch": "biome:autumn_woods"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:04.079Z"
+}

@@ -1,0 +1,135 @@
+{
+ "job": "forest_structures_b",
+ "group": "biome:forest",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_forest_forest_shrine",
+   "kind": "prop",
+   "name": "Forest Shrine",
+   "tags": [
+    "forest",
+    "shrine",
+    "structure",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "building",
+    "landmark",
+    "large",
+    "mossy",
+    "stone",
+    "arch"
+   ],
+   "desc": "A small mossy stone shrine with an arch, a structure prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_forest_shrine.webp",
+   "w": 498,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 498,
+      "h": 640,
+      "px": 249,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 43,
+   "hueShare": 0.889,
+   "colors": [
+    "#977659",
+    "#685737",
+    "#b99776",
+    "#473817",
+    "#87781a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_structures_b#0",
+    "batch": "biome:forest"
+   }
+  },
+  {
+   "id": "prop_forest_stone_well",
+   "kind": "prop",
+   "name": "Stone Well",
+   "tags": [
+    "stone",
+    "well",
+    "forest",
+    "structure",
+    "woodland",
+    "green",
+    "nature",
+    "calm",
+    "building",
+    "landmark",
+    "large",
+    "old",
+    "wooden"
+   ],
+   "desc": "An old stone well with a little wooden roof and a bucket, a structure prop for forest scenes.",
+   "biomes": [
+    "forest"
+   ],
+   "file": "prop/forest/prop_forest_stone_well.webp",
+   "w": 483,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 483,
+      "h": 640,
+      "px": 242,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.793,
+   "colors": [
+    "#784727",
+    "#c77947",
+    "#482914",
+    "#a88767",
+    "#675848"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "forest_structures_b#0",
+    "batch": "biome:forest"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:18.948Z"
+}

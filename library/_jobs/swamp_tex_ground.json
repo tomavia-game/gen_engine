@@ -1,0 +1,71 @@
+{
+ "job": "swamp_tex_ground",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_swamp_ground",
+   "kind": "texture",
+   "name": "Swamp Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "swamp",
+    "murky",
+    "bog",
+    "green",
+    "dark",
+    "wet",
+    "peat",
+    "soil",
+    "roots",
+    "side view",
+    "gloomy"
+   ],
+   "desc": "Seamless ground texture for swamp: dark wet peat soil with roots.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "texture/swamp/tex_swamp_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.745,
+   "colors": [
+    "#382519",
+    "#66452b",
+    "#150e0a",
+    "#886547",
+    "#b58659"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "swamp_tex_ground#0",
+    "batch": "biome:swamp"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:08.287Z"
+}

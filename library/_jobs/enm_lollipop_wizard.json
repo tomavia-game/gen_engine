@@ -1,0 +1,113 @@
+{
+ "job": "enm_lollipop_wizard",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_lollipop_wizard",
+   "kind": "enemy",
+   "name": "Lollipop Wizard",
+   "tags": [
+    "lollipop",
+    "wizard",
+    "enemy",
+    "sweet",
+    "shooter",
+    "healer",
+    "humanoid",
+    "staff",
+    "monster"
+   ],
+   "desc": "A sweet enemy, a small wizard with a lollipop staff; suits the shooter, healer archetypes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "enemy/enm_lollipop_wizard.webp",
+   "w": 1548,
+   "h": 261,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 237,
+      "h": 259,
+      "px": 95,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 239,
+      "y": 3,
+      "w": 245,
+      "h": 258,
+      "px": 106,
+      "py": 258
+     },
+     {
+      "x": 486,
+      "y": 6,
+      "w": 236,
+      "h": 255,
+      "px": 107,
+      "py": 255
+     }
+    ],
+    "tell": [
+     {
+      "x": 724,
+      "y": 0,
+      "w": 234,
+      "h": 261,
+      "px": 107,
+      "py": 261
+     }
+    ],
+    "attack": [
+     {
+      "x": 960,
+      "y": 10,
+      "w": 334,
+      "h": 251,
+      "px": 115,
+      "py": 251
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1296,
+      "y": 11,
+      "w": 252,
+      "h": 250,
+      "px": 107,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 5,
+   "hueShare": 0.797,
+   "colors": [
+    "#572817",
+    "#fad9b6",
+    "#c8535a",
+    "#884945",
+    "#e7a887"
+   ],
+   "roles": [
+    "humanoid",
+    "shooter",
+    "healer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_lollipop_wizard#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:46.998Z"
+}

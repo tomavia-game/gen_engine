@@ -1,0 +1,70 @@
+{
+ "job": "farm_tex_ground",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_farm_ground",
+   "kind": "texture",
+   "name": "Farm Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "brown",
+    "tilled",
+    "soil",
+    "layers",
+    "side view",
+    "friendly"
+   ],
+   "desc": "Seamless ground texture for farm: brown tilled soil layers.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "texture/farm/tex_farm_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 1,
+   "colors": [
+    "#794522",
+    "#a66736",
+    "#542e16",
+    "#b78556",
+    "#cba276"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "farm_tex_ground#0",
+    "batch": "biome:farm"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:20.164Z"
+}

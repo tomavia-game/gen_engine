@@ -1,0 +1,67 @@
+{
+ "job": "volcano_cap",
+ "group": "biome:volcano",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_volcano",
+   "kind": "cap",
+   "name": "Volcano Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "volcano",
+    "lava",
+    "fire",
+    "ash",
+    "dark",
+    "rock",
+    "rim",
+    "faint"
+   ],
+   "desc": "Top-edge strip for volcano terrain: dark rock rim with ash and faint embers, its bottom edge straight.",
+   "biomes": [
+    "volcano"
+   ],
+   "file": "cap/volcano/cap_volcano.webp",
+   "w": 1024,
+   "h": 74,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 74,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 6,
+   "hueShare": 0.955,
+   "colors": [
+    "#452a2a",
+    "#381407",
+    "#664a47",
+    "#977469",
+    "#c59b84"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "volcano_cap#0",
+    "batch": "biome:volcano"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:24.291Z"
+}

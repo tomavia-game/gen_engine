@@ -1,0 +1,120 @@
+{
+ "job": "enm_goblin_scout",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_goblin_scout",
+   "kind": "enemy",
+   "name": "Goblin Scout",
+   "tags": [
+    "goblin",
+    "scout",
+    "enemy",
+    "forest",
+    "chaser",
+    "guard",
+    "humanoid",
+    "green",
+    "dagger",
+    "leather",
+    "cap",
+    "monster"
+   ],
+   "desc": "A forest enemy, a green goblin with a dagger and a leather cap; suits the chaser, guard archetypes.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "enemy/enm_goblin_scout.webp",
+   "w": 1468,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 225,
+      "h": 259,
+      "px": 89,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 227,
+      "y": 9,
+      "w": 228,
+      "h": 250,
+      "px": 92,
+      "py": 250
+     },
+     {
+      "x": 457,
+      "y": 9,
+      "w": 206,
+      "h": 250,
+      "px": 107,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 665,
+      "y": 0,
+      "w": 238,
+      "h": 259,
+      "px": 109,
+      "py": 259
+     }
+    ],
+    "attack": [
+     {
+      "x": 905,
+      "y": 15,
+      "w": 294,
+      "h": 244,
+      "px": 80,
+      "py": 244
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1201,
+      "y": 22,
+      "w": 267,
+      "h": 237,
+      "px": 156,
+      "py": 237
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 33,
+   "hueShare": 0.971,
+   "colors": [
+    "#583618",
+    "#361c09",
+    "#97562b",
+    "#a68a37",
+    "#695922"
+   ],
+   "roles": [
+    "humanoid",
+    "chaser",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_goblin_scout#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:07.033Z"
+}

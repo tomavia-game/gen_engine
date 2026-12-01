@@ -1,0 +1,538 @@
+{
+ "job": "alien_clutter",
+ "group": "biome:alien",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_alien_glow_pod",
+   "kind": "prop",
+   "name": "Glow Pod",
+   "tags": [
+    "glow",
+    "pod",
+    "alien",
+    "light",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "glowing",
+    "uncanny",
+    "plant"
+   ],
+   "desc": "A glowing pod plant, a light prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_glow_pod.webp",
+   "w": 242,
+   "h": 315,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 242,
+      "h": 315,
+      "px": 121,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 5,
+   "hueShare": 0.498,
+   "colors": [
+    "#573627",
+    "#685857",
+    "#a75967",
+    "#fde5a9",
+    "#fbc788"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#80ffd0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_light_orb_plant",
+   "kind": "prop",
+   "name": "Light Orb Plant",
+   "tags": [
+    "light",
+    "orb",
+    "plant",
+    "alien",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "glowing",
+    "uncanny"
+   ],
+   "desc": "A plant with a glowing orb, a light prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_light_orb_plant.webp",
+   "w": 299,
+   "h": 313,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 299,
+      "h": 313,
+      "px": 150,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 195,
+   "hueShare": 0.241,
+   "colors": [
+    "#664858",
+    "#553728",
+    "#676877",
+    "#688896",
+    "#79e5e7"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_bio_lamp",
+   "kind": "prop",
+   "name": "Bio Lamp",
+   "tags": [
+    "bio",
+    "lamp",
+    "alien",
+    "light",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "glowing",
+    "uncanny",
+    "jelly"
+   ],
+   "desc": "A glowing jelly lamp, a light prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_bio_lamp.webp",
+   "w": 271,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 271,
+      "h": 325,
+      "px": 136,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 6,
+   "hueShare": 0.29,
+   "colors": [
+    "#fdd7a9",
+    "#8896ca",
+    "#e8a8a7",
+    "#b886a7",
+    "#683a36"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#c080ff"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_egg_pod",
+   "kind": "prop",
+   "name": "Egg Pod",
+   "tags": [
+    "egg",
+    "pod",
+    "alien",
+    "container",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "green",
+    "uncanny",
+    "breakable",
+    "leathery"
+   ],
+   "desc": "A leathery green alien egg pod with a seam, a container prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_egg_pod.webp",
+   "w": 269,
+   "h": 280,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 280,
+      "px": 135,
+      "py": 280
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.618,
+   "colors": [
+    "#686656",
+    "#988759",
+    "#482819",
+    "#58473a",
+    "#b9a56a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_crystal_cache",
+   "kind": "prop",
+   "name": "Crystal Cache",
+   "tags": [
+    "crystal",
+    "cache",
+    "alien",
+    "container",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "violet",
+    "pale",
+    "uncanny",
+    "breakable",
+    "box",
+    "grown"
+   ],
+   "desc": "A box grown from pale violet crystal, a container prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_crystal_cache.webp",
+   "w": 316,
+   "h": 275,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 275,
+      "px": 158,
+      "py": 275
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 276,
+   "hueShare": 0.409,
+   "colors": [
+    "#b787b8",
+    "#d7a7c8",
+    "#8867a9",
+    "#f6d7d9",
+    "#694887"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_spore_sack",
+   "kind": "prop",
+   "name": "Spore Sack",
+   "tags": [
+    "spore",
+    "sack",
+    "alien",
+    "container",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "glowing",
+    "uncanny",
+    "breakable",
+    "bulging",
+    "translucent"
+   ],
+   "desc": "A bulging translucent sack of glowing spores, a container prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_spore_sack.webp",
+   "w": 269,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 278,
+      "px": 135,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.18,
+   "colors": [
+    "#8797a8",
+    "#a7b987",
+    "#768977",
+    "#563829",
+    "#f7e799"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_glyph_post",
+   "kind": "prop",
+   "name": "Glyph Post",
+   "tags": [
+    "glyph",
+    "post",
+    "alien",
+    "sign",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "glowing",
+    "uncanny",
+    "marker",
+    "slim",
+    "stone"
+   ],
+   "desc": "A slim stone post with one glowing glyph, a sign prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_glyph_post.webp",
+   "w": 172,
+   "h": 327,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 172,
+      "h": 327,
+      "px": 86,
+      "py": 327
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.18,
+   "colors": [
+    "#685a66",
+    "#877578",
+    "#48291a",
+    "#b69897",
+    "#587a87"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_beacon_stone",
+   "kind": "prop",
+   "name": "Beacon Stone",
+   "tags": [
+    "beacon",
+    "stone",
+    "alien",
+    "sign",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "marker",
+    "round",
+    "pulsing",
+    "light"
+   ],
+   "desc": "A round stone with a pulsing light in its centre, a sign prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_beacon_stone.webp",
+   "w": 309,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 309,
+      "h": 291,
+      "px": 155,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 344,
+   "hueShare": 0.322,
+   "colors": [
+    "#695967",
+    "#867987",
+    "#583748",
+    "#b8a8a8",
+    "#47291a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_alien_pod_cluster",
+   "kind": "prop",
+   "name": "Pod Cluster",
+   "tags": [
+    "pod",
+    "cluster",
+    "alien",
+    "hanging",
+    "strange",
+    "bioluminescent",
+    "otherworldly",
+    "uncanny",
+    "ceiling",
+    "seed",
+    "pods"
+   ],
+   "desc": "Hanging seed pods, a hanging prop for alien scenes.",
+   "biomes": [
+    "alien"
+   ],
+   "file": "prop/alien/prop_alien_pod_cluster.webp",
+   "w": 313,
+   "h": 305,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 313,
+      "h": 305,
+      "px": 157,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 13,
+   "hueShare": 0.556,
+   "colors": [
+    "#573627",
+    "#674748",
+    "#788877",
+    "#985657",
+    "#f8a768"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "alien_clutter#0",
+    "batch": "biome:alien"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:54.960Z"
+}

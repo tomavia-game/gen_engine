@@ -14,11 +14,11 @@ import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { exitGateFor } from "../side/linear";
 import { decorateTop, landmarkTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
-import { carveRoom, centre, fillPockets, furnishRoom, type Interior, type Shape } from "./rooms";
+import { alcoves, carveRoom, centre, fillPockets, furnishPurpose, type Purpose, type Shape } from "./rooms";
 import { roomBeat, terrainFirst } from "./beats";
 
-const CW = 15;
-const CH = 12;
+const CW = 18;
+const CH = 14;
 
 interface Cell {
   i: number;
@@ -44,7 +44,7 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
   const { spec, plan, rng } = ctx;
   const region = plan.region;
   const mul = SIZE_MUL[region.size];
-  const gx = Math.max(3, Math.min(7, Math.round(5 * mul))), gy = Math.max(3, Math.min(7, Math.round(4 * mul)));
+  const gx = Math.max(3, Math.min(6, Math.round(5 * mul))), gy = Math.max(3, Math.min(6, Math.round(4 * mul)));
   const W = gx * CW + 1, H = gy * CH + 1;
   const b = new AreaBuilder(ctx.info, W, H, Tile.Solid);
   const kit = new TopKit(b, spec, plan, rng.fork("kit"));
@@ -176,17 +176,33 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
 
   /* ----------------------------------------------------------- geometry */
   const shapes: Shape[] = ["rect", "cut", "round", "cross", "ell"];
+  // Room sizes follow purpose: calm rooms and side rooms are small chambers,
+  // fights get the full hall.
+  const purposeOf = (r: Room): Purpose => {
+    const bs = r.beats.map((m) => m.beat.beat);
+    if (bs.includes("boss")) return "boss";
+    if (bs.some((x) => SEALED.has(x) || x === "gauntlet")) return "combat";
+    if (bs.includes("hazards")) return "hazard";
+    if (bs.includes("treasure") || bs.includes("choice") || r.nook?.item) return "treasure";
+    if (r.order === 0 || bs.some((x) => ["rest", "npc", "shop", "landmark", "intro"].includes(x))) return "calm";
+    return "plain";
+  };
+  for (const r of rooms) {
+    const p = purposeOf(r);
+    if (r.cells.length === 1 && (p === "treasure" || p === "calm" || !r.main) && r.order !== 0 && r.beats.length <= 1) {
+      const w = Math.min(r.rect.w, rng.int(8, 10)), h = Math.min(r.rect.h, rng.int(6, 8));
+      r.rect = { x: r.rect.x + Math.floor((r.rect.w - w) / 2), y: r.rect.y + Math.floor((r.rect.h - h) / 2), w, h };
+    }
+  }
   for (const r of rooms) {
     const shape: Shape = r.cells.length > 1 ? rng.pick(["rect", "cut"] as Shape[]) : r.order === 0 ? "rect" : rng.pick(shapes);
     carveRoom(kit, r.rect, shape);
   }
   for (const l of links) corridorBetween(kit, l, r2r(l));
   for (const r of rooms) {
-    const style: Interior = r.order === 0 || r.beats.some((m) => ["rest", "npc", "shop", "landmark"].includes(m.beat.beat)) ? "none"
-      : r.beats.some((m) => m.beat.beat === "boss") ? rng.pick(["pillars", "none"] as Interior[])
-      : r.beats.some((m) => m.beat.beat === "hazards") ? "spikes"
-      : rng.pick(["pillars", "low", "pits", "water", "rubble", "none"] as Interior[]);
-    furnishRoom(kit, r.rect, style);
+    const p = purposeOf(r);
+    furnishPurpose(kit, r.rect, p);
+    if (p !== "boss" && r.rect.w >= 10) alcoves(kit, r.rect);
     const c = centre(r.rect);
     fillPockets(kit, r.rect, c.x, c.y);
   }
@@ -301,6 +317,14 @@ export function corridorBetween(kit: TopKit, l: Link, c: Corr) {
     const x0 = Math.min(c.ax, c.bx), x1 = Math.max(c.ax, c.bx);
     for (let x = x0; x <= x1 + 1; x++) { keep(x, c.mid); keep(x, c.mid + 1); }
     for (let y = c.mid; y <= c.by; y++) { keep(c.bx, y); keep(c.bx + 1, y); }
+  }
+  // Torches at the bend, and a widened landing on long runs.
+  const bx = c.horiz ? c.mid : Math.min(c.ax, c.bx), by = c.horiz ? Math.min(c.ay, c.by) : c.mid;
+  kit.b.deco("light", bx + (c.horiz ? 2.6 : -0.6), by + (c.horiz ? -0.4 : 2.6), "back", { light: { r: 3.5, color: "#ffb35c" }, scale: 0.8 });
+  const long = c.horiz ? c.bx - c.ax : c.by - c.ay;
+  if (long > 9 && !l.secret) {
+    for (let d = -1; d <= 2; d++) for (let e = -1; e <= 2; e++) kit.carve(c.horiz ? c.mid + d : c.ax + d, c.horiz ? c.by + e : c.mid + e);
+    kit.b.deco("rock", (c.horiz ? c.mid : c.ax) - 0.4, (c.horiz ? c.by : c.mid) - 0.5, "mid", { scale: 0.8 });
   }
   // Secret side rooms hide behind a cracked wall in the corridor.
   if (l.secret) {

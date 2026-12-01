@@ -1,0 +1,118 @@
+{
+ "job": "enm_ice_crystal_turret",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_ice_crystal_turret",
+   "kind": "enemy",
+   "name": "Frost Crystal",
+   "tags": [
+    "frost",
+    "crystal",
+    "enemy",
+    "ice",
+    "turret",
+    "construct",
+    "rooted",
+    "fires",
+    "shards",
+    "monster"
+   ],
+   "desc": "A ice enemy, a rooted ice crystal that fires shards; suits the turret archetype.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_ice_crystal_turret.webp",
+   "w": 1563,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 243,
+      "h": 259,
+      "px": 124,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 245,
+      "y": 10,
+      "w": 240,
+      "h": 258,
+      "px": 98,
+      "py": 258
+     },
+     {
+      "x": 487,
+      "y": 12,
+      "w": 245,
+      "h": 256,
+      "px": 123,
+      "py": 256
+     }
+    ],
+    "tell": [
+     {
+      "x": 734,
+      "y": 0,
+      "w": 240,
+      "h": 268,
+      "px": 119,
+      "py": 268
+     }
+    ],
+    "attack": [
+     {
+      "x": 976,
+      "y": 9,
+      "w": 338,
+      "h": 259,
+      "px": 121,
+      "py": 259
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1316,
+      "y": 19,
+      "w": 247,
+      "h": 249,
+      "px": 98,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 202,
+   "hueShare": 0.53,
+   "colors": [
+    "#382717",
+    "#c7d7da",
+    "#88b5c8",
+    "#6799b8",
+    "#4879a5"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#a0d8ff"
+   },
+   "roles": [
+    "construct",
+    "turret"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_ice_crystal_turret#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:17.147Z"
+}

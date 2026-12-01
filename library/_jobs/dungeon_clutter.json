@@ -1,0 +1,535 @@
+{
+ "job": "dungeon_clutter",
+ "group": "biome:dungeon",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_dungeon_wall_torch",
+   "kind": "prop",
+   "name": "Wall Torch",
+   "tags": [
+    "wall",
+    "torch",
+    "dungeon",
+    "light",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "glowing",
+    "flaming",
+    "iron",
+    "bracket"
+   ],
+   "desc": "A flaming torch in an iron bracket, a light prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_wall_torch.webp",
+   "w": 199,
+   "h": 357,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 199,
+      "h": 357,
+      "px": 100,
+      "py": 357
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.906,
+   "colors": [
+    "#987967",
+    "#684639",
+    "#482518",
+    "#e64a03",
+    "#fc8705"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa050"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_fire_brazier",
+   "kind": "prop",
+   "name": "Fire Brazier",
+   "tags": [
+    "fire",
+    "brazier",
+    "dungeon",
+    "light",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "glowing",
+    "iron",
+    "coals"
+   ],
+   "desc": "A small iron brazier with coals, a light prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_fire_brazier.webp",
+   "w": 275,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 275,
+      "h": 271,
+      "px": 138,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 13,
+   "hueShare": 0.95,
+   "colors": [
+    "#573b35",
+    "#371b15",
+    "#875846",
+    "#78281a",
+    "#b83517"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa050"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_candle_stub",
+   "kind": "prop",
+   "name": "Candle Stub",
+   "tags": [
+    "candle",
+    "stub",
+    "dungeon",
+    "light",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "glowing",
+    "cluster",
+    "melted",
+    "candles"
+   ],
+   "desc": "A cluster of melted candles, a light prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_candle_stub.webp",
+   "w": 284,
+   "h": 337,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 284,
+      "h": 337,
+      "px": 142,
+      "py": 337
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.976,
+   "colors": [
+    "#d79758",
+    "#fac777",
+    "#fde8a7",
+    "#a87957",
+    "#fdf9d7"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa050"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_dungeon_barrel",
+   "kind": "prop",
+   "name": "Dungeon Barrel",
+   "tags": [
+    "dungeon",
+    "barrel",
+    "container",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "breakable",
+    "old",
+    "iron",
+    "hoops"
+   ],
+   "desc": "An old barrel with iron hoops, a container prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_dungeon_barrel.webp",
+   "w": 258,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 258,
+      "h": 309,
+      "px": 129,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.967,
+   "colors": [
+    "#975837",
+    "#673a29",
+    "#472619",
+    "#c67a45",
+    "#6a524a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_dungeon_crate",
+   "kind": "prop",
+   "name": "Dungeon Crate",
+   "tags": [
+    "dungeon",
+    "crate",
+    "container",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "breakable",
+    "battered"
+   ],
+   "desc": "A battered crate, a container prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_dungeon_crate.webp",
+   "w": 292,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 292,
+      "h": 288,
+      "px": 146,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.97,
+   "colors": [
+    "#975a38",
+    "#b77746",
+    "#663b28",
+    "#472619",
+    "#d79658"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_grain_sack",
+   "kind": "prop",
+   "name": "Grain Sack",
+   "tags": [
+    "grain",
+    "sack",
+    "dungeon",
+    "container",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "breakable",
+    "tied"
+   ],
+   "desc": "A tied grain sack, a container prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_grain_sack.webp",
+   "w": 289,
+   "h": 308,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 289,
+      "h": 308,
+      "px": 145,
+      "py": 308
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.994,
+   "colors": [
+    "#986946",
+    "#b98555",
+    "#dba467",
+    "#472618",
+    "#694735"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_cell_plaque",
+   "kind": "prop",
+   "name": "Cell Plaque",
+   "tags": [
+    "cell",
+    "plaque",
+    "dungeon",
+    "sign",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "marker",
+    "carved",
+    "key"
+   ],
+   "desc": "A stone plaque carved with a key symbol and no numbers or letters, a sign prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_cell_plaque.webp",
+   "w": 267,
+   "h": 309,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 267,
+      "h": 309,
+      "px": 134,
+      "py": 309
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.984,
+   "colors": [
+    "#a98974",
+    "#886a57",
+    "#664939",
+    "#c7a588",
+    "#39241a"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_wanted_poster",
+   "kind": "prop",
+   "name": "Wanted Poster",
+   "tags": [
+    "wanted",
+    "poster",
+    "dungeon",
+    "sign",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "marker",
+    "board"
+   ],
+   "desc": "A wanted poster on a board, a sign prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_wanted_poster.webp",
+   "w": 276,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 276,
+      "h": 326,
+      "px": 138,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.991,
+   "colors": [
+    "#885637",
+    "#e7b579",
+    "#d5985a",
+    "#663b28",
+    "#a87549"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  },
+  {
+   "id": "prop_dungeon_cobwebs",
+   "kind": "prop",
+   "name": "Cobwebs",
+   "tags": [
+    "cobwebs",
+    "dungeon",
+    "hanging",
+    "prison",
+    "dark",
+    "stone",
+    "grim",
+    "ceiling",
+    "dusty",
+    "cobweb",
+    "spider"
+   ],
+   "desc": "A big dusty cobweb with a small spider, a hanging prop for dungeon scenes.",
+   "biomes": [
+    "dungeon"
+   ],
+   "file": "prop/dungeon/prop_dungeon_cobwebs.webp",
+   "w": 291,
+   "h": 341,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 291,
+      "h": 341,
+      "px": 146,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.989,
+   "colors": [
+    "#876957",
+    "#a98975",
+    "#c6a58a",
+    "#644d44",
+    "#e4c6a9"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "dungeon_clutter#1",
+    "batch": "biome:dungeon"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:30.614Z"
+}

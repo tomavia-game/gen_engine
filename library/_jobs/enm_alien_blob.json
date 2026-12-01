@@ -1,0 +1,115 @@
+{
+ "job": "enm_alien_blob",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_alien_blob",
+   "kind": "enemy",
+   "name": "Space Blob",
+   "tags": [
+    "space",
+    "blob",
+    "enemy",
+    "alien",
+    "splitter",
+    "hopper",
+    "slime",
+    "purple",
+    "translucent",
+    "monster"
+   ],
+   "desc": "A alien enemy, a translucent purple alien blob; suits the splitter, hopper archetypes.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "enemy/enm_alien_blob.webp",
+   "w": 1596,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 218,
+      "h": 259,
+      "px": 111,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 220,
+      "y": 8,
+      "w": 234,
+      "h": 251,
+      "px": 97,
+      "py": 251
+     },
+     {
+      "x": 456,
+      "y": 14,
+      "w": 249,
+      "h": 245,
+      "px": 127,
+      "py": 245
+     }
+    ],
+    "tell": [
+     {
+      "x": 707,
+      "y": 27,
+      "w": 243,
+      "h": 232,
+      "px": 107,
+      "py": 232
+     }
+    ],
+    "attack": [
+     {
+      "x": 952,
+      "y": 16,
+      "w": 373,
+      "h": 243,
+      "px": 115,
+      "py": 243
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1327,
+      "y": 2,
+      "w": 269,
+      "h": 257,
+      "px": 117,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 305,
+   "hueShare": 0.552,
+   "colors": [
+    "#b887b8",
+    "#58261b",
+    "#885897",
+    "#b75798",
+    "#d6a7c7"
+   ],
+   "roles": [
+    "slime",
+    "splitter",
+    "hopper"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_alien_blob#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:42.372Z"
+}

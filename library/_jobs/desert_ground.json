@@ -1,0 +1,524 @@
+{
+ "job": "desert_ground",
+ "group": "biome:desert",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_desert_round_cactus",
+   "kind": "prop",
+   "name": "Round Cactus",
+   "tags": [
+    "round",
+    "cactus",
+    "desert",
+    "bush",
+    "sand",
+    "dry",
+    "hot",
+    "pink",
+    "sunbaked",
+    "foliage",
+    "barrel"
+   ],
+   "desc": "A round barrel cactus with a pink flower, a bush prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_round_cactus.webp",
+   "w": 287,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 287,
+      "h": 278,
+      "px": 144,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 49,
+   "hueShare": 0.706,
+   "colors": [
+    "#595528",
+    "#797538",
+    "#a69947",
+    "#e78887",
+    "#39361a"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_dry_scrub",
+   "kind": "prop",
+   "name": "Dry Scrub",
+   "tags": [
+    "dry",
+    "scrub",
+    "desert",
+    "bush",
+    "sand",
+    "hot",
+    "sunbaked",
+    "foliage"
+   ],
+   "desc": "A dry desert scrub bush, a bush prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_dry_scrub.webp",
+   "w": 315,
+   "h": 258,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 315,
+      "h": 258,
+      "px": 158,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.952,
+   "colors": [
+    "#5a351a",
+    "#875836",
+    "#877a56",
+    "#a69769",
+    "#c6b887"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_agave",
+   "kind": "prop",
+   "name": "Agave",
+   "tags": [
+    "agave",
+    "desert",
+    "bush",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "foliage",
+    "spiky",
+    "plant"
+   ],
+   "desc": "A spiky agave plant, a bush prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_agave.webp",
+   "w": 316,
+   "h": 268,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 268,
+      "px": 158,
+      "py": 268
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 36,
+   "hueShare": 0.308,
+   "colors": [
+    "#687767",
+    "#485549",
+    "#899578",
+    "#583519",
+    "#b7b788"
+   ],
+   "roles": [
+    "bush",
+    "foliage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_sandstone_boulder",
+   "kind": "prop",
+   "name": "Sandstone Boulder",
+   "tags": [
+    "sandstone",
+    "boulder",
+    "desert",
+    "rock",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "obstacle",
+    "solid",
+    "layered"
+   ],
+   "desc": "A layered sandstone boulder, a rock prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_sandstone_boulder.webp",
+   "w": 308,
+   "h": 258,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 308,
+      "h": 258,
+      "px": 154,
+      "py": 258
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 1,
+   "colors": [
+    "#984728",
+    "#fad698",
+    "#e9a768",
+    "#986549",
+    "#c87946"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_ox_skull_rock",
+   "kind": "prop",
+   "name": "Ox Skull Rock",
+   "tags": [
+    "skull",
+    "rock",
+    "desert",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "obstacle",
+    "solid",
+    "bleached",
+    "horned"
+   ],
+   "desc": "A rock with a bleached horned skull, a rock prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_ox_skull_rock.webp",
+   "w": 326,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 326,
+      "h": 259,
+      "px": 163,
+      "py": 259
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.982,
+   "colors": [
+    "#784936",
+    "#f3dab8",
+    "#c77b55",
+    "#986746",
+    "#4a2716"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_sand_dune_mound",
+   "kind": "prop",
+   "name": "Sand Dune Mound",
+   "tags": [
+    "sand",
+    "dune",
+    "mound",
+    "desert",
+    "rock",
+    "dry",
+    "hot",
+    "sunbaked",
+    "obstacle",
+    "solid",
+    "rounded"
+   ],
+   "desc": "A small rounded sand mound, a rock prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_sand_dune_mound.webp",
+   "w": 339,
+   "h": 177,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 339,
+      "h": 177,
+      "px": 170,
+      "py": 177
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 1,
+   "colors": [
+    "#e8a856",
+    "#f8c976",
+    "#cb8546",
+    "#7a441b",
+    "#a96539"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "rock"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_desert_flowers",
+   "kind": "prop",
+   "name": "Desert Flowers",
+   "tags": [
+    "desert",
+    "flowers",
+    "small",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "detail",
+    "ground",
+    "tiny"
+   ],
+   "desc": "Tiny desert flowers, a small prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_desert_flowers.webp",
+   "w": 270,
+   "h": 250,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 270,
+      "h": 250,
+      "px": 135,
+      "py": 250
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.974,
+   "colors": [
+    "#f4b739",
+    "#66451b",
+    "#998648",
+    "#796836",
+    "#b7a866"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_bones",
+   "kind": "prop",
+   "name": "Bones",
+   "tags": [
+    "bones",
+    "desert",
+    "small",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "detail",
+    "ground",
+    "bleached"
+   ],
+   "desc": "A few bleached bones, a small prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_bones.webp",
+   "w": 310,
+   "h": 239,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 239,
+      "px": 155,
+      "py": 239
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.968,
+   "colors": [
+    "#f3dab7",
+    "#b68b65",
+    "#d5a978",
+    "#5b341a",
+    "#986a47"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_desert_pebbles",
+   "kind": "prop",
+   "name": "Pebbles",
+   "tags": [
+    "pebbles",
+    "desert",
+    "small",
+    "sand",
+    "dry",
+    "hot",
+    "sunbaked",
+    "detail",
+    "ground",
+    "smooth"
+   ],
+   "desc": "Smooth desert pebbles, a small prop for desert scenes.",
+   "biomes": [
+    "desert"
+   ],
+   "file": "prop/desert/prop_desert_pebbles.webp",
+   "w": 321,
+   "h": 214,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 214,
+      "px": 161,
+      "py": 214
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.976,
+   "colors": [
+    "#b89a87",
+    "#866758",
+    "#d48b66",
+    "#e8c9a6",
+    "#573726"
+   ],
+   "roles": [
+    "small",
+    "detail"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "desert_ground#0",
+    "batch": "biome:desert"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:09.432Z"
+}

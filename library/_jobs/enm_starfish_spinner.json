@@ -1,0 +1,114 @@
+{
+ "job": "enm_starfish_spinner",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_starfish_spinner",
+   "kind": "enemy",
+   "name": "Starfish Spinner",
+   "tags": [
+    "starfish",
+    "spinner",
+    "enemy",
+    "sea",
+    "orbiter",
+    "charger",
+    "aquatic",
+    "spinning",
+    "monster"
+   ],
+   "desc": "A sea enemy, a spinning starfish; suits the orbiter, charger archetypes.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "enemy/enm_starfish_spinner.webp",
+   "w": 1699,
+   "h": 289,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 30,
+      "w": 275,
+      "h": 259,
+      "px": 136,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 277,
+      "y": 35,
+      "w": 267,
+      "h": 254,
+      "px": 111,
+      "py": 254
+     },
+     {
+      "x": 546,
+      "y": 37,
+      "w": 271,
+      "h": 252,
+      "px": 186,
+      "py": 252
+     }
+    ],
+    "tell": [
+     {
+      "x": 819,
+      "y": 41,
+      "w": 271,
+      "h": 248,
+      "px": 139,
+      "py": 248
+     }
+    ],
+    "attack": [
+     {
+      "x": 1092,
+      "y": 0,
+      "w": 322,
+      "h": 289,
+      "px": 147,
+      "py": 289
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1416,
+      "y": 43,
+      "w": 283,
+      "h": 246,
+      "px": 166,
+      "py": 246
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 13,
+   "hueShare": 0.781,
+   "colors": [
+    "#e97758",
+    "#a84639",
+    "#37170a",
+    "#596848",
+    "#f4c998"
+   ],
+   "roles": [
+    "aquatic",
+    "orbiter",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_starfish_spinner#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:34.849Z"
+}

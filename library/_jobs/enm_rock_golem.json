@@ -1,0 +1,117 @@
+{
+ "job": "enm_rock_golem",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_rock_golem",
+   "kind": "enemy",
+   "name": "Pebble Golem",
+   "tags": [
+    "pebble",
+    "golem",
+    "enemy",
+    "cave",
+    "brute",
+    "walker",
+    "construct",
+    "stacked",
+    "rocks",
+    "monster"
+   ],
+   "desc": "A cave enemy, a small golem of stacked rocks; suits the brute, walker archetypes.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_rock_golem.webp",
+   "w": 1866,
+   "h": 681,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 41,
+      "w": 304,
+      "h": 320,
+      "px": 152,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 306,
+      "y": 42,
+      "w": 372,
+      "h": 319,
+      "px": 164,
+      "py": 319
+     },
+     {
+      "x": 680,
+      "y": 42,
+      "w": 358,
+      "h": 319,
+      "px": 191,
+      "py": 319
+     }
+    ],
+    "tell": [
+     {
+      "x": 1040,
+      "y": 0,
+      "w": 377,
+      "h": 361,
+      "px": 168,
+      "py": 361
+     }
+    ],
+    "attack": [
+     {
+      "x": 1419,
+      "y": 36,
+      "w": 447,
+      "h": 325,
+      "px": 154,
+      "py": 325
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 363,
+      "w": 329,
+      "h": 318,
+      "px": 157,
+      "py": 318
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.898,
+   "colors": [
+    "#775748",
+    "#b99677",
+    "#3a2316",
+    "#56392a",
+    "#a67a58"
+   ],
+   "roles": [
+    "construct",
+    "brute",
+    "walker"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_rock_golem#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:09.335Z"
+}

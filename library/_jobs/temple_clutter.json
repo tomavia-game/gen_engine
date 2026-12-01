@@ -1,0 +1,537 @@
+{
+ "job": "temple_clutter",
+ "group": "biome:temple",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_temple_golden_brazier",
+   "kind": "prop",
+   "name": "Golden Brazier",
+   "tags": [
+    "golden",
+    "brazier",
+    "temple",
+    "light",
+    "sacred",
+    "stone",
+    "gold",
+    "solemn",
+    "glowing",
+    "legs",
+    "bright"
+   ],
+   "desc": "A golden brazier on three legs with a bright flame, a light prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_golden_brazier.webp",
+   "w": 279,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 279,
+      "h": 331,
+      "px": 140,
+      "py": 331
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.982,
+   "colors": [
+    "#a66a25",
+    "#784816",
+    "#c98834",
+    "#e8a846",
+    "#552a09"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd070"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_paper_lantern",
+   "kind": "prop",
+   "name": "Paper Lantern",
+   "tags": [
+    "paper",
+    "lantern",
+    "temple",
+    "light",
+    "sacred",
+    "golden",
+    "stone",
+    "red",
+    "solemn",
+    "glowing",
+    "carved"
+   ],
+   "desc": "A red paper lantern on a carved stand, a light prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_paper_lantern.webp",
+   "w": 245,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 332,
+      "px": 123,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 14,
+   "hueShare": 0.936,
+   "colors": [
+    "#873c28",
+    "#662918",
+    "#e85735",
+    "#b5553b",
+    "#fb8647"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd070"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_candle_stand",
+   "kind": "prop",
+   "name": "Candle Stand",
+   "tags": [
+    "candle",
+    "stand",
+    "temple",
+    "light",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "glowing",
+    "tall",
+    "iron"
+   ],
+   "desc": "A tall iron candle stand with five candles, a light prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_candle_stand.webp",
+   "w": 280,
+   "h": 336,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 336,
+      "px": 140,
+      "py": 336
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.989,
+   "colors": [
+    "#664b35",
+    "#472916",
+    "#876548",
+    "#fcd897",
+    "#eab777"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd070"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_offering_urn",
+   "kind": "prop",
+   "name": "Offering Urn",
+   "tags": [
+    "offering",
+    "urn",
+    "temple",
+    "container",
+    "sacred",
+    "golden",
+    "stone",
+    "gold",
+    "solemn",
+    "breakable",
+    "trimmed"
+   ],
+   "desc": "A gold-trimmed offering urn, a container prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_offering_urn.webp",
+   "w": 297,
+   "h": 288,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 297,
+      "h": 288,
+      "px": 149,
+      "py": 288
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 35,
+   "hueShare": 0.736,
+   "colors": [
+    "#c78837",
+    "#565a49",
+    "#a66b28",
+    "#e7a847",
+    "#f8c867"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_relic_box",
+   "kind": "prop",
+   "name": "Relic Box",
+   "tags": [
+    "relic",
+    "box",
+    "temple",
+    "container",
+    "sacred",
+    "golden",
+    "stone",
+    "red",
+    "gold",
+    "solemn",
+    "breakable",
+    "lacquered"
+   ],
+   "desc": "A lacquered red relic box with gold clasps, a container prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_relic_box.webp",
+   "w": 310,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 310,
+      "h": 223,
+      "px": 155,
+      "py": 223
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 11,
+   "hueShare": 0.783,
+   "colors": [
+    "#a63b29",
+    "#c9543a",
+    "#d8953a",
+    "#682718",
+    "#f4b858"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_fruit_offering",
+   "kind": "prop",
+   "name": "Fruit Offering",
+   "tags": [
+    "fruit",
+    "offering",
+    "temple",
+    "container",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "breakable",
+    "bowl",
+    "peaches",
+    "grapes"
+   ],
+   "desc": "A bowl of peaches and grapes, a container prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_fruit_offering.webp",
+   "w": 300,
+   "h": 248,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 248,
+      "px": 150,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.704,
+   "colors": [
+    "#99652a",
+    "#f99877",
+    "#c78837",
+    "#878835",
+    "#e7a846"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_prayer_plaque",
+   "kind": "prop",
+   "name": "Prayer Plaque",
+   "tags": [
+    "prayer",
+    "plaque",
+    "temple",
+    "sign",
+    "sacred",
+    "golden",
+    "stone",
+    "solemn",
+    "marker",
+    "wooden",
+    "ribbons"
+   ],
+   "desc": "A wooden prayer plaque with ribbons, a sign prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_prayer_plaque.webp",
+   "w": 325,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 325,
+      "h": 291,
+      "px": 163,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 17,
+   "hueShare": 0.969,
+   "colors": [
+    "#d89856",
+    "#c74836",
+    "#993528",
+    "#b8773a",
+    "#692415"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_stone_tablet",
+   "kind": "prop",
+   "name": "Stone Tablet",
+   "tags": [
+    "stone",
+    "tablet",
+    "temple",
+    "sign",
+    "sacred",
+    "golden",
+    "solemn",
+    "marker",
+    "upright",
+    "carved"
+   ],
+   "desc": "An upright carved stone tablet, a sign prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_stone_tablet.webp",
+   "w": 260,
+   "h": 371,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 260,
+      "h": 371,
+      "px": 130,
+      "py": 371
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.985,
+   "colors": [
+    "#baa488",
+    "#796756",
+    "#9a846b",
+    "#574839",
+    "#dac4a6"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_temple_temple_bells",
+   "kind": "prop",
+   "name": "Temple Bells",
+   "tags": [
+    "temple",
+    "bells",
+    "hanging",
+    "sacred",
+    "golden",
+    "stone",
+    "bronze",
+    "solemn",
+    "ceiling",
+    "cluster"
+   ],
+   "desc": "A cluster of hanging bronze bells on cords, a hanging prop for temple scenes.",
+   "biomes": [
+    "temple"
+   ],
+   "file": "prop/temple/prop_temple_temple_bells.webp",
+   "w": 316,
+   "h": 356,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 316,
+      "h": 356,
+      "px": 158,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.984,
+   "colors": [
+    "#985639",
+    "#492815",
+    "#68462a",
+    "#a98558",
+    "#c74a37"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "temple_clutter#0",
+    "batch": "biome:temple"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:29.704Z"
+}

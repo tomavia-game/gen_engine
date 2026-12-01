@@ -1,0 +1,245 @@
+{
+ "job": "farm_tall",
+ "group": "biome:farm",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_farm_apple_tree",
+   "kind": "prop",
+   "name": "Apple Tree",
+   "tags": [
+    "apple",
+    "tree",
+    "farm",
+    "tall",
+    "rural",
+    "fields",
+    "harvest",
+    "red",
+    "friendly",
+    "scenery",
+    "apples"
+   ],
+   "desc": "An apple tree with red apples, a tall prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_apple_tree.webp",
+   "w": 257,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 257,
+      "h": 448,
+      "px": 129,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.531,
+   "colors": [
+    "#374719",
+    "#b7a925",
+    "#576826",
+    "#88881c",
+    "#784519"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_tall#2",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_corn_stalks",
+   "kind": "prop",
+   "name": "Corn Stalks",
+   "tags": [
+    "corn",
+    "stalks",
+    "farm",
+    "tall",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "scenery"
+   ],
+   "desc": "Tall corn stalks, a tall prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_corn_stalks.webp",
+   "w": 190,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 448,
+      "px": 95,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 61,
+   "hueShare": 0.834,
+   "colors": [
+    "#565a16",
+    "#373a0b",
+    "#78761a",
+    "#a59a27",
+    "#78460a"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_tall#2",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_scarecrow",
+   "kind": "prop",
+   "name": "Scarecrow",
+   "tags": [
+    "scarecrow",
+    "farm",
+    "tall",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "scenery",
+    "straw",
+    "hat"
+   ],
+   "desc": "A scarecrow with a straw hat, a tall prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_scarecrow.webp",
+   "w": 242,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 242,
+      "h": 448,
+      "px": 121,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 3.4,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.796,
+   "colors": [
+    "#784516",
+    "#49260a",
+    "#676959",
+    "#454b47",
+    "#b77827"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "pillar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_tall#2",
+    "batch": "biome:farm"
+   }
+  },
+  {
+   "id": "prop_farm_drying_corn",
+   "kind": "prop",
+   "name": "Drying Corn",
+   "tags": [
+    "drying",
+    "corn",
+    "farm",
+    "hanging",
+    "rural",
+    "fields",
+    "harvest",
+    "friendly",
+    "ceiling",
+    "bundles",
+    "cobs"
+   ],
+   "desc": "Bundles of drying corn cobs hanging, a hanging prop for farm scenes.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "prop/farm/prop_farm_drying_corn.webp",
+   "w": 167,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 448,
+      "px": 84,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 1,
+   "colors": [
+    "#b86604",
+    "#d88707",
+    "#562b08",
+    "#daa658",
+    "#784618"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "farm_tall#2",
+    "batch": "biome:farm"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:19.042Z"
+}

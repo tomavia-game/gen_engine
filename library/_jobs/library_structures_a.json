@@ -1,0 +1,136 @@
+{
+ "job": "library_structures_a",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_library_spiral_stair",
+   "kind": "prop",
+   "name": "Spiral Stair",
+   "tags": [
+    "spiral",
+    "stair",
+    "library",
+    "structure",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "building",
+    "landmark",
+    "large",
+    "wooden",
+    "staircase"
+   ],
+   "desc": "A wooden spiral staircase, a structure prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_spiral_stair.webp",
+   "w": 422,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 640,
+      "px": 211,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.972,
+   "colors": [
+    "#874926",
+    "#562b18",
+    "#c87636",
+    "#e99746",
+    "#584637"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_structures_a#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_reading_nook",
+   "kind": "prop",
+   "name": "Reading Nook",
+   "tags": [
+    "reading",
+    "nook",
+    "library",
+    "structure",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "building",
+    "landmark",
+    "large",
+    "cosy",
+    "window",
+    "seat"
+   ],
+   "desc": "A cosy window seat nook with cushions, a structure prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_reading_nook.webp",
+   "w": 518,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 518,
+      "h": 640,
+      "px": 259,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.774,
+   "colors": [
+    "#b86933",
+    "#874925",
+    "#b7d3e5",
+    "#562b16",
+    "#f4c788"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_structures_a#0",
+    "batch": "biome:library"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:14.375Z"
+}

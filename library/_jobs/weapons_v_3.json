@@ -1,0 +1,329 @@
+{
+ "job": "weapons_v_3",
+ "group": "weapons",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "wpn_battle_axe",
+   "kind": "weapon",
+   "name": "Battle Axe",
+   "tags": [
+    "battle",
+    "axe",
+    "weapon",
+    "held",
+    "vertical",
+    "long",
+    "handle",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a battle axe with a long handle, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_battle_axe.webp",
+   "w": 132,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 132,
+      "h": 384,
+      "px": 66,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.832,
+   "colors": [
+    "#48230c",
+    "#975729",
+    "#77371b",
+    "#b86936",
+    "#a89888"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_3#1",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_woodcutter_axe",
+   "kind": "weapon",
+   "name": "Woodcutter Axe",
+   "tags": [
+    "woodcutter",
+    "axe",
+    "weapon",
+    "held",
+    "vertical",
+    "woodcutters",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a woodcutter's axe, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_woodcutter_axe.webp",
+   "w": 95,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 95,
+      "h": 384,
+      "px": 48,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.784,
+   "colors": [
+    "#48230c",
+    "#975729",
+    "#68371a",
+    "#676769",
+    "#c47938"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_3#1",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_war_hammer",
+   "kind": "weapon",
+   "name": "War Hammer",
+   "tags": [
+    "war",
+    "hammer",
+    "weapon",
+    "held",
+    "vertical",
+    "heavy",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a heavy war hammer, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_war_hammer.webp",
+   "w": 107,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 107,
+      "h": 384,
+      "px": 54,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.884,
+   "colors": [
+    "#673818",
+    "#3a1b09",
+    "#675648",
+    "#974725",
+    "#b76735"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_3#1",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_mallet",
+   "kind": "weapon",
+   "name": "Mallet",
+   "tags": [
+    "mallet",
+    "weapon",
+    "held",
+    "vertical",
+    "wooden",
+    "equipment",
+    "melee",
+    "storybook"
+   ],
+   "desc": "Held weapon sprite: a big wooden mallet, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_mallet.webp",
+   "w": 116,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 116,
+      "h": 384,
+      "px": 58,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.997,
+   "colors": [
+    "#683818",
+    "#985726",
+    "#c57937",
+    "#3b1c09",
+    "#e4a55a"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_3#1",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_mace",
+   "kind": "weapon",
+   "name": "Mace",
+   "tags": [
+    "mace",
+    "weapon",
+    "held",
+    "vertical",
+    "spiked",
+    "equipment",
+    "melee",
+    "storybook"
+   ],
+   "desc": "Held weapon sprite: a spiked mace, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_mace.webp",
+   "w": 107,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 107,
+      "h": 384,
+      "px": 54,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.838,
+   "colors": [
+    "#582912",
+    "#574638",
+    "#884924",
+    "#766758",
+    "#b66836"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_3#1",
+    "batch": "weapons"
+   }
+  },
+  {
+   "id": "wpn_spear",
+   "kind": "weapon",
+   "name": "Spear",
+   "tags": [
+    "spear",
+    "weapon",
+    "held",
+    "vertical",
+    "long",
+    "leaf",
+    "blade",
+    "equipment",
+    "melee"
+   ],
+   "desc": "Held weapon sprite: a long spear with a leaf blade, drawn upright with the grip at the bottom.",
+   "biomes": [],
+   "file": "weapon/wpn_spear.webp",
+   "w": 38,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 38,
+      "h": 384,
+      "px": 19,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.916,
+   "colors": [
+    "#49240d",
+    "#79431b",
+    "#c57939",
+    "#a6592a",
+    "#cab499"
+   ],
+   "roles": [
+    "weapon",
+    "vertical",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "weapons_v_3#1",
+    "batch": "weapons"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:27.351Z"
+}

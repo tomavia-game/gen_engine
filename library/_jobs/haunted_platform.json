@@ -1,0 +1,66 @@
+{
+ "job": "haunted_platform",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "plat_haunted",
+   "kind": "texture",
+   "name": "Haunted Platform",
+   "tags": [
+    "platform",
+    "ledge",
+    "strip",
+    "haunted",
+    "spooky",
+    "ghost",
+    "night",
+    "dark",
+    "crooked",
+    "wooden",
+    "side view"
+   ],
+   "desc": "Horizontally tiling platform strip for haunted: a crooked dark wooden platform.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "texture/haunted/plat_haunted.webp",
+   "w": 1024,
+   "h": 89,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 89,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.75,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.884,
+   "colors": [
+    "#683a25",
+    "#291309",
+    "#895436",
+    "#c88648",
+    "#dba567"
+   ],
+   "roles": [
+    "platform"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_platform#0",
+    "batch": "biome:haunted"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:39.188Z"
+}

@@ -1,0 +1,116 @@
+{
+ "job": "enm_robot_factory",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_robot_factory",
+   "kind": "enemy",
+   "name": "Bot Assembler",
+   "tags": [
+    "bot",
+    "assembler",
+    "enemy",
+    "machine",
+    "spawner",
+    "robot",
+    "construct",
+    "monster"
+   ],
+   "desc": "A machine enemy, a small robot assembler machine; suits the spawner archetype.",
+   "biomes": [
+    "factory",
+    "lab",
+    "space_station",
+    "city",
+    "sewer"
+   ],
+   "file": "enemy/enm_robot_factory.webp",
+   "w": 1715,
+   "h": 296,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 267,
+      "h": 295,
+      "px": 120,
+      "py": 295
+     }
+    ],
+    "walk": [
+     {
+      "x": 269,
+      "y": 0,
+      "w": 267,
+      "h": 296,
+      "px": 117,
+      "py": 296
+     },
+     {
+      "x": 538,
+      "y": 2,
+      "w": 268,
+      "h": 294,
+      "px": 125,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 808,
+      "y": 11,
+      "w": 310,
+      "h": 285,
+      "px": 146,
+      "py": 285
+     }
+    ],
+    "attack": [
+     {
+      "x": 1120,
+      "y": 27,
+      "w": 320,
+      "h": 269,
+      "px": 106,
+      "py": 269
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1442,
+      "y": 3,
+      "w": 273,
+      "h": 293,
+      "px": 136,
+      "py": 293
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.978,
+   "colors": [
+    "#381707",
+    "#68351a",
+    "#974729",
+    "#966848",
+    "#d6a779"
+   ],
+   "roles": [
+    "robot",
+    "construct",
+    "spawner"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_robot_factory#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:40.885Z"
+}

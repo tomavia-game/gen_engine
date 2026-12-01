@@ -1,0 +1,67 @@
+{
+ "job": "library_tex_floor",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_library_floor",
+   "kind": "texture",
+   "name": "Library Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "library",
+    "books",
+    "study",
+    "scholarly",
+    "polished",
+    "parquet",
+    "top view",
+    "quiet"
+   ],
+   "desc": "Seamless floor texture for library: polished parquet floor.",
+   "biomes": [
+    "library"
+   ],
+   "file": "texture/library/tex_library_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 1,
+   "colors": [
+    "#c8763b",
+    "#a75c34",
+    "#e4954a",
+    "#7c4528"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "library_tex_floor#0",
+    "batch": "biome:library"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:15.078Z"
+}

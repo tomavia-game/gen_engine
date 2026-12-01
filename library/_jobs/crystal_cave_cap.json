@@ -1,0 +1,68 @@
+{
+ "job": "crystal_cave_cap",
+ "group": "biome:crystal_cave",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_crystal_cave",
+   "kind": "cap",
+   "name": "Crystal Cave Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "crystal cave",
+    "crystal",
+    "cave",
+    "glowing",
+    "magic",
+    "rock",
+    "rim",
+    "crystals",
+    "bottom"
+   ],
+   "desc": "Top-edge strip for crystal cave terrain: rock rim with small glowing crystals, its bottom edge straight.",
+   "biomes": [
+    "crystal_cave"
+   ],
+   "file": "cap/crystal_cave/cap_crystal_cave.webp",
+   "w": 1024,
+   "h": 82,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 82,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 15,
+   "hueShare": 0.688,
+   "colors": [
+    "#785658",
+    "#d9a579",
+    "#573c45",
+    "#a77767",
+    "#482617"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "crystal_cave_cap#0",
+    "batch": "biome:crystal_cave"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:20.074Z"
+}

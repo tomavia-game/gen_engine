@@ -1,0 +1,137 @@
+{
+ "job": "meadow_structures_a",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_meadow_windmill",
+   "kind": "prop",
+   "name": "Windmill",
+   "tags": [
+    "windmill",
+    "meadow",
+    "structure",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "white",
+    "cheerful",
+    "building",
+    "landmark",
+    "large",
+    "sails"
+   ],
+   "desc": "A white windmill with four sails, a structure prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_windmill.webp",
+   "w": 481,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 481,
+      "h": 640,
+      "px": 241,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.648,
+   "colors": [
+    "#fbe8c7",
+    "#eac598",
+    "#b77738",
+    "#885529",
+    "#788626"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_structures_a#0",
+    "batch": "biome:meadow"
+   }
+  },
+  {
+   "id": "prop_meadow_gazebo",
+   "kind": "prop",
+   "name": "Gazebo",
+   "tags": [
+    "gazebo",
+    "meadow",
+    "structure",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "red",
+    "white",
+    "cheerful",
+    "building",
+    "landmark",
+    "large",
+    "round",
+    "wooden"
+   ],
+   "desc": "A round white wooden gazebo with a red roof, a structure prop for meadow scenes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "prop/meadow/prop_meadow_gazebo.webp",
+   "w": 506,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 506,
+      "h": 640,
+      "px": 253,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.628,
+   "colors": [
+    "#866c55",
+    "#d86749",
+    "#b7a798",
+    "#462a16",
+    "#687726"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_structures_a#0",
+    "batch": "biome:meadow"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:01.351Z"
+}

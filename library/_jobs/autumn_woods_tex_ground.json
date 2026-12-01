@@ -1,0 +1,71 @@
+{
+ "job": "autumn_woods_tex_ground",
+ "group": "biome:autumn_woods",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_autumn_woods_ground",
+   "kind": "texture",
+   "name": "Autumn Woods Ground",
+   "tags": [
+    "ground",
+    "texture",
+    "seamless",
+    "tileable",
+    "autumn woods",
+    "autumn",
+    "fall",
+    "orange",
+    "golden",
+    "brown",
+    "dark",
+    "soil",
+    "buried",
+    "leaves",
+    "side view"
+   ],
+   "desc": "Seamless ground texture for autumn woods: dark brown soil with buried leaves.",
+   "biomes": [
+    "autumn_woods"
+   ],
+   "file": "texture/autumn_woods/tex_autumn_woods_ground.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.995,
+   "colors": [
+    "#472b1b",
+    "#694329",
+    "#97653a",
+    "#b68557",
+    "#1d140f"
+   ],
+   "roles": [
+    "ground",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "autumn_woods_tex_ground#0",
+    "batch": "biome:autumn_woods"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:03.723Z"
+}

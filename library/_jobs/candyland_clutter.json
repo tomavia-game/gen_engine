@@ -1,0 +1,535 @@
+{
+ "job": "candyland_clutter",
+ "group": "biome:candyland",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_candyland_candy_lamp",
+   "kind": "prop",
+   "name": "Candy Lamp",
+   "tags": [
+    "candy",
+    "lamp",
+    "candyland",
+    "light",
+    "sweets",
+    "pastel",
+    "sugary",
+    "glowing",
+    "playful",
+    "post"
+   ],
+   "desc": "A lamp post with a glowing candy bulb, a light prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_candy_lamp.webp",
+   "w": 151,
+   "h": 335,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 151,
+      "h": 335,
+      "px": 76,
+      "py": 335
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.816,
+   "colors": [
+    "#fcd6a9",
+    "#662908",
+    "#c76926",
+    "#f5b988",
+    "#e68837"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb0e0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_glowing_gummy",
+   "kind": "prop",
+   "name": "Glowing Gummy",
+   "tags": [
+    "glowing",
+    "gummy",
+    "candyland",
+    "light",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "bear"
+   ],
+   "desc": "A glowing gummy bear, a light prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_glowing_gummy.webp",
+   "w": 240,
+   "h": 297,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 240,
+      "h": 297,
+      "px": 120,
+      "py": 297
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.924,
+   "colors": [
+    "#fa7818",
+    "#fda707",
+    "#fc9737",
+    "#f55838",
+    "#682807"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff90c0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_candle_cupcake",
+   "kind": "prop",
+   "name": "Candle Cupcake",
+   "tags": [
+    "candle",
+    "cupcake",
+    "candyland",
+    "light",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "glowing",
+    "lit"
+   ],
+   "desc": "A cupcake with a lit candle, a light prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_candle_cupcake.webp",
+   "w": 229,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 229,
+      "h": 328,
+      "px": 115,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 15,
+   "hueShare": 0.849,
+   "colors": [
+    "#fde9d6",
+    "#f6b7a7",
+    "#f36967",
+    "#e79888",
+    "#d87718"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffb0e0"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_candy_jar",
+   "kind": "prop",
+   "name": "Candy Jar",
+   "tags": [
+    "candy",
+    "jar",
+    "candyland",
+    "container",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "breakable",
+    "glass"
+   ],
+   "desc": "A glass jar of sweets, a container prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_candy_jar.webp",
+   "w": 231,
+   "h": 301,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 231,
+      "h": 301,
+      "px": 116,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 13,
+   "hueShare": 0.666,
+   "colors": [
+    "#f77976",
+    "#fde7c6",
+    "#c8b7a8",
+    "#e75a56",
+    "#f9c798"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_cookie_box",
+   "kind": "prop",
+   "name": "Cookie Box",
+   "tags": [
+    "cookie",
+    "box",
+    "candyland",
+    "container",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "breakable",
+    "tin",
+    "cookies"
+   ],
+   "desc": "A tin box of cookies, a container prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_cookie_box.webp",
+   "w": 276,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 276,
+      "h": 291,
+      "px": 138,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.744,
+   "colors": [
+    "#fddcb5",
+    "#e65956",
+    "#fab757",
+    "#773617",
+    "#fa8677"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_gift_box",
+   "kind": "prop",
+   "name": "Gift Box",
+   "tags": [
+    "gift",
+    "box",
+    "candyland",
+    "container",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "pink",
+    "playful",
+    "breakable",
+    "bow"
+   ],
+   "desc": "A pink gift box with a bow, a container prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_gift_box.webp",
+   "w": 290,
+   "h": 285,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 290,
+      "h": 285,
+      "px": 145,
+      "py": 285
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 1,
+   "hueShare": 0.878,
+   "colors": [
+    "#fb8588",
+    "#fcd5aa",
+    "#da646a",
+    "#c74848",
+    "#fca7a7"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_candy_sign",
+   "kind": "prop",
+   "name": "Candy Sign",
+   "tags": [
+    "candy",
+    "sign",
+    "candyland",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "marker",
+    "lollipop",
+    "signpost"
+   ],
+   "desc": "A lollipop signpost, a sign prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_candy_sign.webp",
+   "w": 193,
+   "h": 359,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 193,
+      "h": 359,
+      "px": 97,
+      "py": 359
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.696,
+   "colors": [
+    "#fcd6aa",
+    "#f8757a",
+    "#f6b788",
+    "#e7575a",
+    "#66280c"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_cookie_marker",
+   "kind": "prop",
+   "name": "Cookie Marker",
+   "tags": [
+    "cookie",
+    "marker",
+    "candyland",
+    "sign",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "stick"
+   ],
+   "desc": "A cookie on a stick, a sign prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_cookie_marker.webp",
+   "w": 223,
+   "h": 349,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 349,
+      "px": 112,
+      "py": 349
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.76,
+   "colors": [
+    "#f6a847",
+    "#e48928",
+    "#c76818",
+    "#fa8588",
+    "#fcdab6"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  },
+  {
+   "id": "prop_candyland_gumdrop_garland",
+   "kind": "prop",
+   "name": "Gumdrop Garland",
+   "tags": [
+    "gumdrop",
+    "garland",
+    "candyland",
+    "hanging",
+    "candy",
+    "sweets",
+    "pastel",
+    "sugary",
+    "playful",
+    "ceiling",
+    "string",
+    "gumdrops"
+   ],
+   "desc": "A hanging string of gumdrops, a hanging prop for candyland scenes.",
+   "biomes": [
+    "candyland"
+   ],
+   "file": "prop/candyland/prop_candyland_gumdrop_garland.webp",
+   "w": 365,
+   "h": 190,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 365,
+      "h": 190,
+      "px": 183,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 12,
+   "hueShare": 0.588,
+   "colors": [
+    "#f77779",
+    "#f87806",
+    "#fbb708",
+    "#a75995",
+    "#f55a57"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "candyland_clutter#0",
+    "batch": "biome:candyland"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:09.207Z"
+}

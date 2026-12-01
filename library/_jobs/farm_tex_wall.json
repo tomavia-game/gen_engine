@@ -1,0 +1,70 @@
+{
+ "job": "farm_tex_wall",
+ "group": "biome:farm",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_farm_wall",
+   "kind": "texture",
+   "name": "Farm Wall",
+   "tags": [
+    "wall",
+    "texture",
+    "seamless",
+    "tileable",
+    "farm",
+    "rural",
+    "fields",
+    "harvest",
+    "red",
+    "barn",
+    "wood",
+    "planks",
+    "side view",
+    "friendly"
+   ],
+   "desc": "Seamless wall texture for farm: red barn wood planks.",
+   "biomes": [
+    "farm"
+   ],
+   "file": "texture/farm/tex_farm_wall.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 6,
+   "hueShare": 1,
+   "colors": [
+    "#c84637",
+    "#99362a",
+    "#d96953",
+    "#67281c",
+    "#e9936d"
+   ],
+   "roles": [
+    "wall",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "farm_tex_wall#0",
+    "batch": "biome:farm"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:20.081Z"
+}

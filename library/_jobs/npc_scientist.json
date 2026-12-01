@@ -1,0 +1,118 @@
+{
+ "job": "npc_scientist",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_scientist",
+   "kind": "character",
+   "name": "Scientist",
+   "tags": [
+    "scientist",
+    "npc",
+    "villager",
+    "lab",
+    "science",
+    "quirky",
+    "humanoid",
+    "scholar",
+    "white",
+    "wild",
+    "hair",
+    "coat",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a scientist with wild white hair, a lab coat and a beaker.",
+   "biomes": [
+    "lab"
+   ],
+   "file": "character/npc_scientist.webp",
+   "w": 1336,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 200,
+      "h": 320,
+      "px": 116,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 202,
+      "y": 9,
+      "w": 199,
+      "h": 317,
+      "px": 117,
+      "py": 317
+     },
+     {
+      "x": 403,
+      "y": 9,
+      "w": 200,
+      "h": 317,
+      "px": 117,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 605,
+      "y": 30,
+      "w": 227,
+      "h": 296,
+      "px": 119,
+      "py": 296
+     }
+    ],
+    "cast": [
+     {
+      "x": 834,
+      "y": 0,
+      "w": 250,
+      "h": 326,
+      "px": 124,
+      "py": 326
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1086,
+      "y": 9,
+      "w": 250,
+      "h": 317,
+      "px": 165,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.919,
+   "colors": [
+    "#f4dab7",
+    "#36190a",
+    "#f9c38a",
+    "#a88877",
+    "#775935"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "scholar"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_scientist#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:54.560Z"
+}

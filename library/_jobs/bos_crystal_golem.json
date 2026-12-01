@@ -1,0 +1,104 @@
+{
+ "job": "bos_crystal_golem",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_crystal_golem",
+   "kind": "boss",
+   "name": "Crystal Colossus",
+   "tags": [
+    "crystal",
+    "colossus",
+    "boss",
+    "cave",
+    "construct",
+    "giant",
+    "ring",
+    "shield phase",
+    "slam",
+    "huge",
+    "golem",
+    "monster"
+   ],
+   "desc": "A cave boss, a huge crystal golem; suits ring, shield_phase, slam attack patterns.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "boss/bos_crystal_golem.webp",
+   "w": 1853,
+   "h": 965,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 485,
+      "h": 487,
+      "px": 248,
+      "py": 487
+     }
+    ],
+    "tell": [
+     {
+      "x": 487,
+      "y": 11,
+      "w": 598,
+      "h": 476,
+      "px": 330,
+      "py": 476
+     }
+    ],
+    "attack": [
+     {
+      "x": 1087,
+      "y": 6,
+      "w": 766,
+      "h": 481,
+      "px": 259,
+      "py": 481
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 489,
+      "w": 561,
+      "h": 476,
+      "px": 259,
+      "py": 476
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.431,
+   "colors": [
+    "#483737",
+    "#685559",
+    "#876a67",
+    "#c8a697",
+    "#a88579"
+   ],
+   "roles": [
+    "boss",
+    "construct",
+    "giant",
+    "ring",
+    "shield_phase",
+    "slam"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_crystal_golem#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:15.057Z"
+}

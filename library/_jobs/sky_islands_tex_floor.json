@@ -1,0 +1,71 @@
+{
+ "job": "sky_islands_tex_floor",
+ "group": "biome:sky_islands",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_sky_islands_floor",
+   "kind": "texture",
+   "name": "Sky Islands Floor",
+   "tags": [
+    "floor",
+    "texture",
+    "seamless",
+    "tileable",
+    "sky islands",
+    "sky",
+    "floating",
+    "clouds",
+    "airy",
+    "green",
+    "soft",
+    "bright",
+    "turf",
+    "top view",
+    "uplifting"
+   ],
+   "desc": "Seamless floor texture for sky islands: soft bright green turf.",
+   "biomes": [
+    "sky_islands"
+   ],
+   "file": "texture/sky_islands/tex_sky_islands_floor.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 84,
+   "hueShare": 0.977,
+   "colors": [
+    "#97c838",
+    "#68a72b",
+    "#488a27",
+    "#b7db55",
+    "#e7e9b7"
+   ],
+   "roles": [
+    "floor",
+    "terrain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "sky_islands_tex_floor#0",
+    "batch": "biome:sky_islands"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:00.448Z"
+}

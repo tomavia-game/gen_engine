@@ -1,0 +1,117 @@
+{
+ "job": "enm_bog_frog",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_bog_frog",
+   "kind": "enemy",
+   "name": "Bog Frog",
+   "tags": [
+    "bog",
+    "frog",
+    "enemy",
+    "swamp",
+    "hopper",
+    "ambusher",
+    "animal",
+    "fat",
+    "long",
+    "tongue",
+    "monster"
+   ],
+   "desc": "A swamp enemy, a fat bog frog with a long tongue; suits the hopper, ambusher archetypes.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_bog_frog.webp",
+   "w": 2022,
+   "h": 296,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 37,
+      "w": 308,
+      "h": 259,
+      "px": 138,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 310,
+      "y": 30,
+      "w": 330,
+      "h": 266,
+      "px": 127,
+      "py": 266
+     },
+     {
+      "x": 642,
+      "y": 35,
+      "w": 312,
+      "h": 261,
+      "px": 149,
+      "py": 261
+     }
+    ],
+    "tell": [
+     {
+      "x": 956,
+      "y": 51,
+      "w": 311,
+      "h": 245,
+      "px": 142,
+      "py": 245
+     }
+    ],
+    "attack": [
+     {
+      "x": 1269,
+      "y": 43,
+      "w": 438,
+      "h": 253,
+      "px": 139,
+      "py": 253
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1709,
+      "y": 0,
+      "w": 313,
+      "h": 296,
+      "px": 159,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 46,
+   "hueShare": 0.904,
+   "colors": [
+    "#877925",
+    "#564919",
+    "#39250a",
+    "#d7ba76",
+    "#a79636"
+   ],
+   "roles": [
+    "animal",
+    "hopper",
+    "ambusher"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_bog_frog#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:28.455Z"
+}

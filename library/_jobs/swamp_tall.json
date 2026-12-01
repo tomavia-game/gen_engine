@@ -1,0 +1,249 @@
+{
+ "job": "swamp_tall",
+ "group": "biome:swamp",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_swamp_twisted_cypress",
+   "kind": "prop",
+   "name": "Twisted Cypress",
+   "tags": [
+    "twisted",
+    "cypress",
+    "swamp",
+    "tall",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "scenery",
+    "knobby"
+   ],
+   "desc": "A twisted swamp cypress with knobby roots, a tall prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_twisted_cypress.webp",
+   "w": 205,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 205,
+      "h": 448,
+      "px": 103,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 42,
+   "hueShare": 0.982,
+   "colors": [
+    "#594628",
+    "#3a2815",
+    "#966938",
+    "#b8a736",
+    "#76671b"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_tall#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_willow_tree",
+   "kind": "prop",
+   "name": "Willow Tree",
+   "tags": [
+    "willow",
+    "tree",
+    "swamp",
+    "tall",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "scenery",
+    "drooping",
+    "long",
+    "hanging"
+   ],
+   "desc": "A drooping willow with long hanging fronds, a tall prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_willow_tree.webp",
+   "w": 211,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 211,
+      "h": 448,
+      "px": 106,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 56,
+   "hueShare": 0.806,
+   "colors": [
+    "#575927",
+    "#777837",
+    "#979747",
+    "#483519",
+    "#c6ba57"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_tall#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_dead_snag",
+   "kind": "prop",
+   "name": "Dead Snag",
+   "tags": [
+    "dead",
+    "snag",
+    "swamp",
+    "tall",
+    "murky",
+    "bog",
+    "green",
+    "gloomy",
+    "scenery",
+    "crooked",
+    "tree",
+    "moss"
+   ],
+   "desc": "A crooked dead tree with moss, a tall prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_dead_snag.webp",
+   "w": 201,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 201,
+      "h": 448,
+      "px": 101,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.994,
+   "colors": [
+    "#695637",
+    "#493419",
+    "#967848",
+    "#b79866",
+    "#d5b987"
+   ],
+   "solid": {
+    "w": 0.2,
+    "h": 0.15
+   },
+   "roles": [
+    "tall",
+    "tree"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_tall#0",
+    "batch": "biome:swamp"
+   }
+  },
+  {
+   "id": "prop_swamp_spanish_moss",
+   "kind": "prop",
+   "name": "Spanish Moss",
+   "tags": [
+    "spanish",
+    "moss",
+    "swamp",
+    "hanging",
+    "murky",
+    "bog",
+    "green",
+    "grey",
+    "gloomy",
+    "ceiling",
+    "long"
+   ],
+   "desc": "Long hanging grey-green moss, a hanging prop for swamp scenes.",
+   "biomes": [
+    "swamp"
+   ],
+   "file": "prop/swamp/prop_swamp_spanish_moss.webp",
+   "w": 162,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 162,
+      "h": 448,
+      "px": 81,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 55,
+   "hueShare": 0.995,
+   "colors": [
+    "#797856",
+    "#585638",
+    "#99936b",
+    "#b5ac82",
+    "#7a7428"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "swamp_tall#0",
+    "batch": "biome:swamp"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:07.495Z"
+}

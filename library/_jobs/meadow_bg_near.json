@@ -1,0 +1,71 @@
+{
+ "job": "meadow_bg_near",
+ "group": "biome:meadow",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_meadow_near",
+   "kind": "backdrop",
+   "name": "Meadow Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "meadow",
+    "grassland",
+    "green",
+    "sunny",
+    "pastoral",
+    "tall",
+    "grass",
+    "wildflowers",
+    "round",
+    "bushes",
+    "silhouette",
+    "cheerful"
+   ],
+   "desc": "Near parallax layer for meadow: tall grass, wildflowers and round bushes.",
+   "biomes": [
+    "meadow"
+   ],
+   "file": "backdrop/meadow/bg_meadow_near.webp",
+   "w": 1536,
+   "h": 912,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 912,
+      "px": 768,
+      "py": 912
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 85,
+   "hueShare": 0.412,
+   "colors": [
+    "#193726",
+    "#37572c",
+    "#597634",
+    "#87973a",
+    "#d6ca97"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "meadow_bg_near#0",
+    "batch": "biome:meadow"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:02.876Z"
+}

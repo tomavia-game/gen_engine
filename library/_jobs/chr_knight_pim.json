@@ -1,0 +1,117 @@
+{
+ "job": "chr_knight_pim",
+ "group": "heroes",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_knight_pim",
+   "kind": "character",
+   "name": "Small Knight",
+   "tags": [
+    "knight",
+    "hero",
+    "player",
+    "fantasy",
+    "medieval",
+    "brave",
+    "humanoid",
+    "melee",
+    "red",
+    "silver",
+    "armour",
+    "plume",
+    "short",
+    "chibi",
+    "character"
+   ],
+   "desc": "Playable hero: a small knight in silver armour with a red plume and a short sword.",
+   "biomes": [],
+   "file": "character/chr_knight_pim.webp",
+   "w": 1730,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 261,
+      "h": 320,
+      "px": 138,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 263,
+      "y": 6,
+      "w": 264,
+      "h": 314,
+      "px": 136,
+      "py": 314
+     },
+     {
+      "x": 529,
+      "y": 12,
+      "w": 257,
+      "h": 308,
+      "px": 131,
+      "py": 308
+     }
+    ],
+    "jump": [
+     {
+      "x": 788,
+      "y": 45,
+      "w": 275,
+      "h": 275,
+      "px": 130,
+      "py": 275
+     }
+    ],
+    "attack": [
+     {
+      "x": 1065,
+      "y": 36,
+      "w": 360,
+      "h": 284,
+      "px": 108,
+      "py": 284
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1427,
+      "y": 39,
+      "w": 303,
+      "h": 281,
+      "px": 226,
+      "py": 281
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 16,
+   "hueShare": 0.76,
+   "colors": [
+    "#472818",
+    "#b84638",
+    "#782b25",
+    "#786766",
+    "#f9c799"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "melee"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_knight_pim#0",
+    "batch": "heroes"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:41.128Z"
+}

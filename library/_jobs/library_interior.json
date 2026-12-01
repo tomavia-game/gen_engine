@@ -1,0 +1,352 @@
+{
+ "job": "library_interior",
+ "group": "biome:library",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_library_owl_portrait",
+   "kind": "prop",
+   "name": "Owl Portrait",
+   "tags": [
+    "owl",
+    "portrait",
+    "library",
+    "wall",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "wall decoration",
+    "interior",
+    "framed",
+    "wise"
+   ],
+   "desc": "A framed portrait of a wise owl, a wall prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_owl_portrait.webp",
+   "w": 359,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 359,
+      "h": 448,
+      "px": 180,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.817,
+   "colors": [
+    "#672a23",
+    "#985727",
+    "#ba7536",
+    "#37180b",
+    "#d99647"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_interior#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_framed_map",
+   "kind": "prop",
+   "name": "Framed Map",
+   "tags": [
+    "framed",
+    "map",
+    "library",
+    "wall",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "wall decoration",
+    "interior",
+    "old"
+   ],
+   "desc": "A framed old map, a wall prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_framed_map.webp",
+   "w": 448,
+   "h": 350,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 350,
+      "px": 224,
+      "py": 350
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.997,
+   "colors": [
+    "#ebb976",
+    "#d89a56",
+    "#96572b",
+    "#67371b",
+    "#38190b"
+   ],
+   "roles": [
+    "wall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_interior#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_reading_desk",
+   "kind": "prop",
+   "name": "Reading Desk",
+   "tags": [
+    "reading",
+    "desk",
+    "library",
+    "furniture",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "interior",
+    "wooden",
+    "open"
+   ],
+   "desc": "A wooden reading desk with an open book, a furniture prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_reading_desk.webp",
+   "w": 448,
+   "h": 439,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 439,
+      "px": 224,
+      "py": 439
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.969,
+   "colors": [
+    "#97552b",
+    "#572a17",
+    "#f7d499",
+    "#e8b778",
+    "#c8854a"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_interior#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_lectern",
+   "kind": "prop",
+   "name": "Lectern",
+   "tags": [
+    "lectern",
+    "library",
+    "furniture",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "interior",
+    "carved",
+    "wooden"
+   ],
+   "desc": "A carved wooden lectern, a furniture prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_lectern.webp",
+   "w": 383,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 383,
+      "h": 448,
+      "px": 192,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.98,
+   "colors": [
+    "#a96536",
+    "#874a27",
+    "#572a16",
+    "#f9dba6",
+    "#c98548"
+   ],
+   "solid": {
+    "w": 0.8,
+    "h": 0.5
+   },
+   "roles": [
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_interior#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_giant_inkwell",
+   "kind": "prop",
+   "name": "Giant Inkwell",
+   "tags": [
+    "giant",
+    "inkwell",
+    "library",
+    "water",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "shore",
+    "large",
+    "quill"
+   ],
+   "desc": "A large inkwell with a quill, a water prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_giant_inkwell.webp",
+   "w": 342,
+   "h": 448,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 342,
+      "h": 448,
+      "px": 171,
+      "py": 448
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.634,
+   "colors": [
+    "#353958",
+    "#f7d8a8",
+    "#a86728",
+    "#dbb487",
+    "#c98537"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_interior#0",
+    "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_library_fishbowl",
+   "kind": "prop",
+   "name": "Fishbowl",
+   "tags": [
+    "fishbowl",
+    "library",
+    "water",
+    "books",
+    "study",
+    "scholarly",
+    "quiet",
+    "shore",
+    "round",
+    "goldfish"
+   ],
+   "desc": "A round fishbowl with a goldfish, a water prop for library scenes.",
+   "biomes": [
+    "library"
+   ],
+   "file": "prop/library/prop_library_fishbowl.webp",
+   "w": 448,
+   "h": 440,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 448,
+      "h": 440,
+      "px": 224,
+      "py": 440
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.363,
+   "colors": [
+    "#76998a",
+    "#a8b6a8",
+    "#677836",
+    "#e9c796",
+    "#a96625"
+   ],
+   "roles": [
+    "water"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "library_interior#0",
+    "batch": "biome:library"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:13.834Z"
+}

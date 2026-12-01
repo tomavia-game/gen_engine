@@ -1,0 +1,100 @@
+{
+ "job": "bos_yeti_king",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_yeti_king",
+   "kind": "boss",
+   "name": "Yeti King",
+   "tags": [
+    "yeti",
+    "king",
+    "boss",
+    "ice",
+    "humanoid",
+    "giant",
+    "slam",
+    "leap",
+    "rain",
+    "monster"
+   ],
+   "desc": "A ice boss, a giant yeti king with an ice crown; suits slam, leap, rain attack patterns.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "boss/bos_yeti_king.webp",
+   "w": 1990,
+   "h": 982,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 543,
+      "h": 489,
+      "px": 250,
+      "py": 489
+     }
+    ],
+    "tell": [
+     {
+      "x": 545,
+      "y": 7,
+      "w": 660,
+      "h": 482,
+      "px": 324,
+      "py": 482
+     }
+    ],
+    "attack": [
+     {
+      "x": 1207,
+      "y": 28,
+      "w": 783,
+      "h": 461,
+      "px": 304,
+      "py": 461
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 491,
+      "w": 637,
+      "h": 491,
+      "px": 354,
+      "py": 491
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.228,
+   "colors": [
+    "#f4dbc8",
+    "#c8b9b6",
+    "#573738",
+    "#878798",
+    "#a7565b"
+   ],
+   "roles": [
+    "boss",
+    "humanoid",
+    "giant",
+    "slam",
+    "leap",
+    "rain"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_yeti_king#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:24.392Z"
+}

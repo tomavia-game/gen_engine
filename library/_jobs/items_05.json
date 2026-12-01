@@ -1,0 +1,863 @@
+{
+ "job": "items_05",
+ "group": "items",
+ "attempt": 2,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_smoke_bomb",
+   "kind": "item",
+   "name": "Smoke Bomb",
+   "tags": [
+    "smoke",
+    "bomb",
+    "item",
+    "icon",
+    "consumable",
+    "grey",
+    "pouch",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A grey smoke bomb pouch, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_smoke_bomb.webp",
+   "w": 185,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.918,
+   "colors": [
+    "#79635b",
+    "#594945",
+    "#a68978",
+    "#3a2b26",
+    "#c7ab95"
+   ],
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_roast_meat",
+   "kind": "item",
+   "name": "Roast Meat",
+   "tags": [
+    "roast",
+    "meat",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "roasted",
+    "drumstick",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A roasted meat drumstick, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_roast_meat.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.993,
+   "colors": [
+    "#a84718",
+    "#793419",
+    "#d5691a",
+    "#492415",
+    "#f8d599"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_green_gem",
+   "kind": "item",
+   "name": "Green Gem",
+   "tags": [
+    "green",
+    "gem",
+    "item",
+    "icon",
+    "currency",
+    "cut",
+    "emerald",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A cut green emerald, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_green_gem.webp",
+   "w": 192,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 187,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 139,
+   "hueShare": 0.864,
+   "colors": [
+    "#17673a",
+    "#56b869",
+    "#254727",
+    "#279754",
+    "#c4e6aa"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_locket",
+   "kind": "item",
+   "name": "Locket",
+   "tags": [
+    "locket",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "heart",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A heart-shaped locket, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_locket.webp",
+   "w": 173,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.94,
+   "colors": [
+    "#d99736",
+    "#ba7727",
+    "#683918",
+    "#b84734",
+    "#975a24"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_iron_boots",
+   "kind": "item",
+   "name": "Iron Boots",
+   "tags": [
+    "iron",
+    "boots",
+    "item",
+    "icon",
+    "ability",
+    "heavy",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "Heavy iron boots, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_iron_boots.webp",
+   "w": 192,
+   "h": 184,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 184,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.94,
+   "colors": [
+    "#58433b",
+    "#392a26",
+    "#866858",
+    "#a78976",
+    "#c7ab95"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_pierce_token",
+   "kind": "item",
+   "name": "Pierce Token",
+   "tags": [
+    "pierce",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "arrow",
+    "through",
+    "ring",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A token with an arrow through a ring, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_pierce_token.webp",
+   "w": 192,
+   "h": 177,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 177,
+      "px": 96,
+      "py": 89
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.998,
+   "colors": [
+    "#d6964a",
+    "#794724",
+    "#482915",
+    "#ebb766",
+    "#b87736"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_short_bow",
+   "kind": "item",
+   "name": "Short Bow",
+   "tags": [
+    "short",
+    "bow",
+    "item",
+    "icon",
+    "weapon",
+    "wooden",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A short wooden bow, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_short_bow.webp",
+   "w": 151,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 151,
+      "h": 192,
+      "px": 76,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.996,
+   "colors": [
+    "#774625",
+    "#492917",
+    "#c98647",
+    "#a76936",
+    "#e8b876"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_music_note",
+   "kind": "item",
+   "name": "Music Note",
+   "tags": [
+    "music",
+    "note",
+    "item",
+    "icon",
+    "collectible",
+    "gold",
+    "golden",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A golden music note, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_music_note.webp",
+   "w": 174,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.988,
+   "colors": [
+    "#7a431b",
+    "#f6c657",
+    "#eaaa35",
+    "#552d13",
+    "#c67919"
+   ],
+   "roles": [
+    "collectible",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_flame_key",
+   "kind": "item",
+   "name": "Flame Key",
+   "tags": [
+    "flame",
+    "key",
+    "item",
+    "icon",
+    "red",
+    "bow",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A red key with a flame-shaped bow, an item icon for a key item.",
+   "biomes": [],
+   "file": "item/itm_flame_key.webp",
+   "w": 129,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 129,
+      "h": 192,
+      "px": 65,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 12,
+   "hueShare": 0.991,
+   "colors": [
+    "#68261a",
+    "#e66837",
+    "#c8462a",
+    "#963727",
+    "#f7c698"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "key",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_fire_scroll",
+   "kind": "item",
+   "name": "Fire Scroll",
+   "tags": [
+    "fire",
+    "scroll",
+    "item",
+    "icon",
+    "consumable",
+    "rolled",
+    "flame",
+    "seal",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A rolled scroll with a flame seal, an item icon for a consumable item.",
+   "biomes": [],
+   "file": "item/itm_fire_scroll.webp",
+   "w": 192,
+   "h": 150,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 150,
+      "px": 96,
+      "py": 75
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.929,
+   "colors": [
+    "#f7d8a7",
+    "#a83825",
+    "#e6b679",
+    "#57261a",
+    "#b57a48"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#fff0b0"
+   },
+   "roles": [
+    "consumable",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_fish_skewer",
+   "kind": "item",
+   "name": "Fish Skewer",
+   "tags": [
+    "fish",
+    "skewer",
+    "item",
+    "icon",
+    "heal",
+    "healing",
+    "grilled",
+    "stick",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A grilled fish on a stick, an item icon for a heal item.",
+   "biomes": [],
+   "file": "item/itm_fish_skewer.webp",
+   "w": 192,
+   "h": 183,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 183,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.997,
+   "colors": [
+    "#482a18",
+    "#774826",
+    "#a66a35",
+    "#da8628",
+    "#e9b668"
+   ],
+   "roles": [
+    "heal",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_purple_gem",
+   "kind": "item",
+   "name": "Purple Gem",
+   "tags": [
+    "purple",
+    "gem",
+    "item",
+    "icon",
+    "currency",
+    "cut",
+    "amethyst",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A cut purple amethyst, an item icon for a currency item.",
+   "biomes": [],
+   "file": "item/itm_purple_gem.webp",
+   "w": 174,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 284,
+   "hueShare": 0.706,
+   "colors": [
+    "#683a86",
+    "#895598",
+    "#c796b9",
+    "#aa75a8",
+    "#eac9d7"
+   ],
+   "roles": [
+    "currency",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_music_box",
+   "kind": "item",
+   "name": "Music Box",
+   "tags": [
+    "music",
+    "box",
+    "item",
+    "icon",
+    "quest",
+    "quest item",
+    "wooden",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A small wooden music box, an item icon for a quest item.",
+   "biomes": [],
+   "file": "item/itm_music_box.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.991,
+   "colors": [
+    "#794527",
+    "#b46a38",
+    "#482817",
+    "#e8a867",
+    "#d99736"
+   ],
+   "roles": [
+    "quest",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_swim_flippers",
+   "kind": "item",
+   "name": "Swim Flippers",
+   "tags": [
+    "swim",
+    "flippers",
+    "item",
+    "icon",
+    "ability",
+    "blue",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "Blue swim flippers, an item icon for a ability item.",
+   "biomes": [],
+   "file": "item/itm_swim_flippers.webp",
+   "w": 192,
+   "h": 181,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 181,
+      "px": 96,
+      "py": 91
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 208,
+   "hueShare": 0.752,
+   "colors": [
+    "#77bbc3",
+    "#293856",
+    "#375579",
+    "#5877a6",
+    "#a7d6d4"
+   ],
+   "roles": [
+    "ability",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_area_token",
+   "kind": "item",
+   "name": "Area Token",
+   "tags": [
+    "area",
+    "token",
+    "item",
+    "icon",
+    "upgrade",
+    "circle",
+    "burst",
+    "pickup",
+    "inventory"
+   ],
+   "desc": "A token with a big circle burst, an item icon for a upgrade item.",
+   "biomes": [],
+   "file": "item/itm_area_token.webp",
+   "w": 188,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 188,
+      "h": 192,
+      "px": 94,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.998,
+   "colors": [
+    "#b9661b",
+    "#fbe5a8",
+    "#e5a749",
+    "#8a5426",
+    "#f5c568"
+   ],
+   "roles": [
+    "upgrade",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  },
+  {
+   "id": "itm_crossbow",
+   "kind": "item",
+   "name": "Crossbow",
+   "tags": [
+    "crossbow",
+    "item",
+    "icon",
+    "weapon",
+    "pickup",
+    "inventory",
+    "storybook",
+    "painted"
+   ],
+   "desc": "A small crossbow, an item icon for a weapon item.",
+   "biomes": [],
+   "file": "item/itm_crossbow.webp",
+   "w": 192,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 157,
+      "px": 96,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.991,
+   "colors": [
+    "#774627",
+    "#c88549",
+    "#482a19",
+    "#a86938",
+    "#796357"
+   ],
+   "roles": [
+    "weapon",
+    "item"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "items_05#2",
+    "batch": "items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:24.482Z"
+}

@@ -1,0 +1,117 @@
+{
+ "job": "enm_mummy",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_mummy",
+   "kind": "enemy",
+   "name": "Mummy",
+   "tags": [
+    "mummy",
+    "enemy",
+    "undead",
+    "walker",
+    "brute",
+    "humanoid",
+    "wrapped",
+    "bandages",
+    "monster"
+   ],
+   "desc": "A undead enemy, a mummy wrapped in bandages; suits the walker, brute archetypes.",
+   "biomes": [
+    "crypt",
+    "haunted",
+    "dungeon",
+    "ruins"
+   ],
+   "file": "enemy/enm_mummy.webp",
+   "w": 1814,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 272,
+      "h": 320,
+      "px": 114,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 274,
+      "y": 14,
+      "w": 275,
+      "h": 318,
+      "px": 110,
+      "py": 318
+     },
+     {
+      "x": 551,
+      "y": 18,
+      "w": 292,
+      "h": 314,
+      "px": 131,
+      "py": 314
+     }
+    ],
+    "tell": [
+     {
+      "x": 845,
+      "y": 13,
+      "w": 273,
+      "h": 319,
+      "px": 147,
+      "py": 319
+     }
+    ],
+    "attack": [
+     {
+      "x": 1120,
+      "y": 40,
+      "w": 364,
+      "h": 292,
+      "px": 114,
+      "py": 292
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1486,
+      "y": 0,
+      "w": 328,
+      "h": 332,
+      "px": 175,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.967,
+   "colors": [
+    "#e9c997",
+    "#391606",
+    "#d5aa77",
+    "#b68a67",
+    "#f7e2b7"
+   ],
+   "roles": [
+    "undead",
+    "humanoid",
+    "walker",
+    "brute"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_mummy#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:12.520Z"
+}

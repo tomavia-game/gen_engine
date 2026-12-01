@@ -1,0 +1,535 @@
+{
+ "job": "factory_clutter",
+ "group": "biome:factory",
+ "attempt": 1,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_factory_work_lamp",
+   "kind": "prop",
+   "name": "Work Lamp",
+   "tags": [
+    "work",
+    "lamp",
+    "factory",
+    "light",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "glowing",
+    "adjustable",
+    "stand"
+   ],
+   "desc": "An adjustable work lamp on a stand, a light prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_work_lamp.webp",
+   "w": 237,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 321,
+      "px": 119,
+      "py": 321
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.878,
+   "colors": [
+    "#492815",
+    "#87765a",
+    "#685847",
+    "#989478",
+    "#f8b748"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffc060"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_furnace_window",
+   "kind": "prop",
+   "name": "Furnace Window",
+   "tags": [
+    "furnace",
+    "window",
+    "factory",
+    "light",
+    "industrial",
+    "machine",
+    "steam",
+    "orange",
+    "glowing",
+    "clanking",
+    "door"
+   ],
+   "desc": "A small furnace with a glowing orange door, a light prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_furnace_window.webp",
+   "w": 288,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 288,
+      "h": 328,
+      "px": 144,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 19,
+   "hueShare": 0.917,
+   "colors": [
+    "#795649",
+    "#482517",
+    "#663a28",
+    "#977666",
+    "#e7c9a8"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ff9030"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_warning_beacon",
+   "kind": "prop",
+   "name": "Warning Beacon",
+   "tags": [
+    "warning",
+    "beacon",
+    "factory",
+    "light",
+    "industrial",
+    "machine",
+    "steam",
+    "orange",
+    "clanking",
+    "glowing",
+    "rotating"
+   ],
+   "desc": "An orange rotating warning light, a light prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_warning_beacon.webp",
+   "w": 227,
+   "h": 239,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 227,
+      "h": 239,
+      "px": 114,
+      "py": 239
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.909,
+   "colors": [
+    "#ea5506",
+    "#fb7519",
+    "#694639",
+    "#886657",
+    "#482515"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa020"
+   },
+   "roles": [
+    "light"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_oil_drum",
+   "kind": "prop",
+   "name": "Oil Drum",
+   "tags": [
+    "oil",
+    "drum",
+    "factory",
+    "container",
+    "industrial",
+    "machine",
+    "steam",
+    "blue",
+    "clanking",
+    "breakable"
+   ],
+   "desc": "A blue oil drum, a container prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_oil_drum.webp",
+   "w": 210,
+   "h": 291,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 291,
+      "px": 105,
+      "py": 291
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 211,
+   "hueShare": 0.414,
+   "colors": [
+    "#475668",
+    "#5a7389",
+    "#472617",
+    "#674838",
+    "#889399"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_parts_crate",
+   "kind": "prop",
+   "name": "Parts Crate",
+   "tags": [
+    "parts",
+    "crate",
+    "factory",
+    "container",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "breakable",
+    "wooden"
+   ],
+   "desc": "A wooden crate of machine parts, a container prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_parts_crate.webp",
+   "w": 298,
+   "h": 274,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 298,
+      "h": 274,
+      "px": 149,
+      "py": 274
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.989,
+   "colors": [
+    "#a96734",
+    "#874b25",
+    "#492616",
+    "#c88548",
+    "#a78a75"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_coal_hopper",
+   "kind": "prop",
+   "name": "Coal Hopper",
+   "tags": [
+    "coal",
+    "hopper",
+    "factory",
+    "container",
+    "industrial",
+    "machine",
+    "steam",
+    "clanking",
+    "breakable",
+    "metal",
+    "legs"
+   ],
+   "desc": "A metal coal hopper on legs, a container prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_coal_hopper.webp",
+   "w": 299,
+   "h": 298,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 299,
+      "h": 298,
+      "px": 150,
+      "py": 298
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 21,
+   "hueShare": 0.904,
+   "colors": [
+    "#866a58",
+    "#695449",
+    "#472617",
+    "#a88469",
+    "#473e42"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.8
+   },
+   "roles": [
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_danger_sign",
+   "kind": "prop",
+   "name": "Danger Sign",
+   "tags": [
+    "danger",
+    "sign",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "yellow",
+    "clanking",
+    "marker",
+    "gear"
+   ],
+   "desc": "A yellow danger sign with a gear, a sign prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_danger_sign.webp",
+   "w": 283,
+   "h": 257,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 283,
+      "h": 257,
+      "px": 142,
+      "py": 257
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 33,
+   "hueShare": 0.999,
+   "colors": [
+    "#fab419",
+    "#694935",
+    "#542c15",
+    "#d78a19",
+    "#a86827"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_chalk_board",
+   "kind": "prop",
+   "name": "Chalk Board",
+   "tags": [
+    "chalk",
+    "board",
+    "factory",
+    "sign",
+    "industrial",
+    "machine",
+    "steam",
+    "green",
+    "clanking",
+    "marker",
+    "chalkboard",
+    "stand",
+    "covered"
+   ],
+   "desc": "A green chalkboard on a stand covered in chalk doodles of gears and tally marks, no writing, a sign prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_chalk_board.webp",
+   "w": 323,
+   "h": 301,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 323,
+      "h": 301,
+      "px": 162,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 95,
+   "hueShare": 0.552,
+   "colors": [
+    "#475a38",
+    "#a86837",
+    "#482614",
+    "#c8c9b6",
+    "#876a57"
+   ],
+   "roles": [
+    "sign"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  },
+  {
+   "id": "prop_factory_pendant_lamp",
+   "kind": "prop",
+   "name": "Pendant Lamp",
+   "tags": [
+    "pendant",
+    "lamp",
+    "factory",
+    "hanging",
+    "industrial",
+    "machine",
+    "steam",
+    "green",
+    "clanking",
+    "ceiling"
+   ],
+   "desc": "An industrial green pendant lamp on a chain, a hanging prop for factory scenes.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "prop/factory/prop_factory_pendant_lamp.webp",
+   "w": 253,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 253,
+      "h": 321,
+      "px": 127,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 2.5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.68,
+   "colors": [
+    "#492815",
+    "#767a44",
+    "#575a34",
+    "#da953a",
+    "#959858"
+   ],
+   "roles": [
+    "hanging"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_clutter#1",
+    "batch": "biome:factory"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:34:50.850Z"
+}

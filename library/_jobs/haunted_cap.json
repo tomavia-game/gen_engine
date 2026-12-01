@@ -1,0 +1,68 @@
+{
+ "job": "haunted_cap",
+ "group": "biome:haunted",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_haunted",
+   "kind": "cap",
+   "name": "Haunted Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "haunted",
+    "spooky",
+    "ghost",
+    "night",
+    "grey",
+    "dead",
+    "grass",
+    "fringe",
+    "bottom"
+   ],
+   "desc": "Top-edge strip for haunted terrain: dead grey grass fringe, its bottom edge straight.",
+   "biomes": [
+    "haunted"
+   ],
+   "file": "cap/haunted/cap_haunted.webp",
+   "w": 1024,
+   "h": 70,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 70,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.339,
+   "colors": [
+    "#968879",
+    "#746c65",
+    "#b8a995",
+    "#483526",
+    "#d4c3aa"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "haunted_cap#0",
+    "batch": "biome:haunted"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:38.361Z"
+}

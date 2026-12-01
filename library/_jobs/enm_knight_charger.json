@@ -1,0 +1,114 @@
+{
+ "job": "enm_knight_charger",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_knight_charger",
+   "kind": "enemy",
+   "name": "Lance Knight",
+   "tags": [
+    "lance",
+    "knight",
+    "enemy",
+    "castle",
+    "charger",
+    "humanoid",
+    "monster",
+    "storybook"
+   ],
+   "desc": "A castle enemy, a knight with a lance; suits the charger archetype.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "enemy/enm_knight_charger.webp",
+   "w": 1744,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 269,
+      "h": 259,
+      "px": 95,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 271,
+      "y": 1,
+      "w": 277,
+      "h": 258,
+      "px": 112,
+      "py": 258
+     },
+     {
+      "x": 550,
+      "y": 1,
+      "w": 271,
+      "h": 258,
+      "px": 125,
+      "py": 258
+     }
+    ],
+    "tell": [
+     {
+      "x": 823,
+      "y": 9,
+      "w": 267,
+      "h": 250,
+      "px": 126,
+      "py": 250
+     }
+    ],
+    "attack": [
+     {
+      "x": 1092,
+      "y": 16,
+      "w": 358,
+      "h": 243,
+      "px": 113,
+      "py": 243
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1452,
+      "y": 10,
+      "w": 292,
+      "h": 249,
+      "px": 142,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.968,
+   "colors": [
+    "#472716",
+    "#a8462a",
+    "#785847",
+    "#c49b75",
+    "#9a7459"
+   ],
+   "roles": [
+    "humanoid",
+    "charger"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_knight_charger#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:55.877Z"
+}

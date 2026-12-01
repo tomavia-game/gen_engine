@@ -1,0 +1,116 @@
+{
+ "job": "npc_fisherman",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_fisherman",
+   "kind": "character",
+   "name": "Fisherman",
+   "tags": [
+    "fisherman",
+    "npc",
+    "villager",
+    "beach",
+    "sea",
+    "fishing",
+    "humanoid",
+    "yellow",
+    "raincoat",
+    "rod",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a fisherman in a yellow raincoat with a fishing rod.",
+   "biomes": [
+    "beach",
+    "underwater"
+   ],
+   "file": "character/npc_fisherman.webp",
+   "w": 1405,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 217,
+      "h": 320,
+      "px": 132,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 219,
+      "y": 3,
+      "w": 226,
+      "h": 317,
+      "px": 131,
+      "py": 317
+     },
+     {
+      "x": 447,
+      "y": 3,
+      "w": 230,
+      "h": 317,
+      "px": 132,
+      "py": 317
+     }
+    ],
+    "jump": [
+     {
+      "x": 679,
+      "y": 37,
+      "w": 228,
+      "h": 283,
+      "px": 112,
+      "py": 283
+     }
+    ],
+    "cast": [
+     {
+      "x": 909,
+      "y": 3,
+      "w": 252,
+      "h": 317,
+      "px": 134,
+      "py": 317
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1163,
+      "y": 3,
+      "w": 242,
+      "h": 317,
+      "px": 176,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.915,
+   "colors": [
+    "#f9b728",
+    "#391507",
+    "#784526",
+    "#d7881a",
+    "#fbc58b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_fisherman#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:44.424Z"
+}

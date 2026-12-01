@@ -1,0 +1,119 @@
+{
+ "job": "npc_princess",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_princess",
+   "kind": "character",
+   "name": "Princess",
+   "tags": [
+    "princess",
+    "npc",
+    "villager",
+    "castle",
+    "royal",
+    "humanoid",
+    "pink",
+    "young",
+    "tiara",
+    "dress",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: a young princess with a tiara and a pink dress.",
+   "biomes": [
+    "castle",
+    "dungeon",
+    "village",
+    "city"
+   ],
+   "file": "character/npc_princess.webp",
+   "w": 1204,
+   "h": 321,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 180,
+      "h": 320,
+      "px": 107,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 182,
+      "y": 6,
+      "w": 189,
+      "h": 315,
+      "px": 101,
+      "py": 315
+     },
+     {
+      "x": 373,
+      "y": 7,
+      "w": 193,
+      "h": 314,
+      "px": 100,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 568,
+      "y": 22,
+      "w": 191,
+      "h": 299,
+      "px": 98,
+      "py": 299
+     }
+    ],
+    "cast": [
+     {
+      "x": 761,
+      "y": 0,
+      "w": 207,
+      "h": 321,
+      "px": 103,
+      "py": 321
+     }
+    ],
+    "hurt": [
+     {
+      "x": 970,
+      "y": 6,
+      "w": 234,
+      "h": 315,
+      "px": 155,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.767,
+   "colors": [
+    "#fac667",
+    "#fac69a",
+    "#d98639",
+    "#ed8489",
+    "#c64b57"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "royal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_princess#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:48.316Z"
+}

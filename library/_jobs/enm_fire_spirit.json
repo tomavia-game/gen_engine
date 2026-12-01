@@ -1,0 +1,121 @@
+{
+ "job": "enm_fire_spirit",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_fire_spirit",
+   "kind": "enemy",
+   "name": "Will o Flame",
+   "tags": [
+    "will",
+    "flame",
+    "enemy",
+    "fire",
+    "orbiter",
+    "teleporter",
+    "spirit",
+    "flying",
+    "living",
+    "eyes",
+    "monster"
+   ],
+   "desc": "A fire enemy, a living flame with eyes; suits the orbiter, teleporter archetypes.",
+   "biomes": [
+    "volcano",
+    "desert"
+   ],
+   "file": "enemy/enm_fire_spirit.webp",
+   "w": 1576,
+   "h": 259,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 259,
+      "px": 139,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 239,
+      "y": 66,
+      "w": 310,
+      "h": 193,
+      "px": 142,
+      "py": 193
+     },
+     {
+      "x": 551,
+      "y": 25,
+      "w": 253,
+      "h": 234,
+      "px": 94,
+      "py": 234
+     }
+    ],
+    "tell": [
+     {
+      "x": 806,
+      "y": 48,
+      "w": 215,
+      "h": 211,
+      "px": 118,
+      "py": 211
+     }
+    ],
+    "attack": [
+     {
+      "x": 1023,
+      "y": 31,
+      "w": 283,
+      "h": 228,
+      "px": 226,
+      "py": 228
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1308,
+      "y": 46,
+      "w": 268,
+      "h": 213,
+      "px": 97,
+      "py": 213
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.985,
+   "colors": [
+    "#d94625",
+    "#67240c",
+    "#fbba36",
+    "#fbd488",
+    "#e97726"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "spirit",
+    "flying",
+    "orbiter",
+    "teleporter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_fire_spirit#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:32:21.640Z"
+}

@@ -1,0 +1,67 @@
+{
+ "job": "mountain_cap",
+ "group": "biome:mountain",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "cap_mountain",
+   "kind": "cap",
+   "name": "Mountain Cap",
+   "tags": [
+    "cap",
+    "edge",
+    "strip",
+    "terrain top",
+    "mountain",
+    "alpine",
+    "rocky",
+    "windy",
+    "rim",
+    "tufts",
+    "hardy",
+    "grass"
+   ],
+   "desc": "Top-edge strip for mountain terrain: rocky rim with tufts of hardy grass, its bottom edge straight.",
+   "biomes": [
+    "mountain"
+   ],
+   "file": "cap/mountain/cap_mountain.webp",
+   "w": 1024,
+   "h": 98,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1024,
+      "h": 98,
+      "px": 512,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.685,
+   "colors": [
+    "#594837",
+    "#361c05",
+    "#967659",
+    "#b9b43b",
+    "#989627"
+   ],
+   "roles": [
+    "cap"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "mountain_cap#0",
+    "batch": "biome:mountain"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:16.839Z"
+}

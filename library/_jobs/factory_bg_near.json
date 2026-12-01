@@ -1,0 +1,68 @@
+{
+ "job": "factory_bg_near",
+ "group": "biome:factory",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bg_factory_near",
+   "kind": "backdrop",
+   "name": "Factory Near Layer",
+   "tags": [
+    "backdrop",
+    "parallax",
+    "near",
+    "factory",
+    "industrial",
+    "machine",
+    "steam",
+    "machines",
+    "girders",
+    "chains",
+    "silhouette",
+    "clanking"
+   ],
+   "desc": "Near parallax layer for factory: machines, girders and chains.",
+   "biomes": [
+    "factory"
+   ],
+   "file": "backdrop/factory/bg_factory_near.webp",
+   "w": 1536,
+   "h": 860,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 1536,
+      "h": 860,
+      "px": 768,
+      "py": 860
+     }
+    ]
+   },
+   "tiles": 6,
+   "facing": "none",
+   "hue": 194,
+   "hueShare": 0.727,
+   "colors": [
+    "#36484a",
+    "#1b2c36",
+    "#666858",
+    "#968967",
+    "#b7ab85"
+   ],
+   "roles": [
+    "near",
+    "backdrop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "factory_bg_near#0",
+    "batch": "biome:factory"
+   },
+   "tile": "x"
+  }
+ ],
+ "finishedAt": "2026-12-01T05:30:48.156Z"
+}

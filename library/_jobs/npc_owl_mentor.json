@@ -1,0 +1,120 @@
+{
+ "job": "npc_owl_mentor",
+ "group": "npcs",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "npc_owl_mentor",
+   "kind": "character",
+   "name": "Owl Mentor",
+   "tags": [
+    "owl",
+    "mentor",
+    "npc",
+    "villager",
+    "animal",
+    "forest",
+    "wise",
+    "elder",
+    "old",
+    "cane",
+    "chibi",
+    "character"
+   ],
+   "desc": "NPC: an old owl mentor with a cane.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village"
+   ],
+   "file": "character/npc_owl_mentor.webp",
+   "w": 1625,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 243,
+      "h": 320,
+      "px": 118,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 245,
+      "y": 4,
+      "w": 253,
+      "h": 316,
+      "px": 127,
+      "py": 316
+     },
+     {
+      "x": 500,
+      "y": 6,
+      "w": 244,
+      "h": 314,
+      "px": 124,
+      "py": 314
+     }
+    ],
+    "jump": [
+     {
+      "x": 746,
+      "y": 17,
+      "w": 289,
+      "h": 303,
+      "px": 131,
+      "py": 303
+     }
+    ],
+    "cast": [
+     {
+      "x": 1037,
+      "y": 1,
+      "w": 289,
+      "h": 319,
+      "px": 114,
+      "py": 319
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1328,
+      "y": 4,
+      "w": 297,
+      "h": 316,
+      "px": 169,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.925,
+   "colors": [
+    "#381b08",
+    "#b64a27",
+    "#683717",
+    "#f6d6a8",
+    "#977925"
+   ],
+   "roles": [
+    "npc",
+    "animal",
+    "elder"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "npc_owl_mentor#0",
+    "batch": "npcs"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:31:57.996Z"
+}

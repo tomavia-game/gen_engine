@@ -1,0 +1,122 @@
+{
+ "job": "enm_frost_wisp",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_frost_wisp",
+   "kind": "enemy",
+   "name": "Frost Wisp",
+   "tags": [
+    "frost",
+    "wisp",
+    "enemy",
+    "ice",
+    "swarm",
+    "orbiter",
+    "spirit",
+    "flying",
+    "glowing",
+    "tiny",
+    "snowflake",
+    "monster"
+   ],
+   "desc": "A ice enemy, a tiny glowing snowflake spirit; suits the swarm, orbiter archetypes.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "enemy/enm_frost_wisp.webp",
+   "w": 1247,
+   "h": 223,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 178,
+      "h": 223,
+      "px": 85,
+      "py": 223
+     }
+    ],
+    "walk": [
+     {
+      "x": 180,
+      "y": 49,
+      "w": 248,
+      "h": 174,
+      "px": 94,
+      "py": 174
+     },
+     {
+      "x": 430,
+      "y": 47,
+      "w": 185,
+      "h": 176,
+      "px": 90,
+      "py": 176
+     }
+    ],
+    "tell": [
+     {
+      "x": 617,
+      "y": 45,
+      "w": 193,
+      "h": 178,
+      "px": 95,
+      "py": 178
+     }
+    ],
+    "attack": [
+     {
+      "x": 812,
+      "y": 79,
+      "w": 215,
+      "h": 144,
+      "px": 144,
+      "py": 144
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1029,
+      "y": 33,
+      "w": 218,
+      "h": 190,
+      "px": 83,
+      "py": 190
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 223,
+   "hueShare": 0.269,
+   "colors": [
+    "#d8d9d8",
+    "#a8b7c9",
+    "#4a332a",
+    "#8887b7",
+    "#676aa5"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#ffa040"
+   },
+   "roles": [
+    "spirit",
+    "flying",
+    "swarm",
+    "orbiter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_frost_wisp#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:53.213Z"
+}

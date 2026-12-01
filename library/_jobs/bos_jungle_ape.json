@@ -1,0 +1,101 @@
+{
+ "job": "bos_jungle_ape",
+ "group": "bosses",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "bos_jungle_ape",
+   "kind": "boss",
+   "name": "Jungle Ape",
+   "tags": [
+    "jungle",
+    "ape",
+    "boss",
+    "animal",
+    "giant",
+    "leap",
+    "slam",
+    "enrage",
+    "silverback",
+    "ritual",
+    "monster"
+   ],
+   "desc": "A jungle boss, a giant silverback ape with ritual paint; suits leap, slam, enrage attack patterns.",
+   "biomes": [
+    "jungle",
+    "ruins"
+   ],
+   "file": "boss/bos_jungle_ape.webp",
+   "w": 1774,
+   "h": 986,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 9,
+      "w": 495,
+      "h": 475,
+      "px": 244,
+      "py": 475
+     }
+    ],
+    "tell": [
+     {
+      "x": 497,
+      "y": 0,
+      "w": 486,
+      "h": 484,
+      "px": 266,
+      "py": 484
+     }
+    ],
+    "attack": [
+     {
+      "x": 985,
+      "y": 22,
+      "w": 789,
+      "h": 462,
+      "px": 211,
+      "py": 462
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 486,
+      "w": 541,
+      "h": 500,
+      "px": 188,
+      "py": 500
+     }
+    ]
+   },
+   "tiles": 4,
+   "facing": "right",
+   "hue": 21,
+   "hueShare": 0.762,
+   "colors": [
+    "#473937",
+    "#765c55",
+    "#392517",
+    "#977669",
+    "#e9c6a7"
+   ],
+   "roles": [
+    "boss",
+    "animal",
+    "giant",
+    "leap",
+    "slam",
+    "enrage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "bos_jungle_ape#0",
+    "batch": "bosses"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:33:17.818Z"
+}

@@ -1,0 +1,116 @@
+{
+ "job": "enm_mole_bomber",
+ "group": "enemies",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_mole_bomber",
+   "kind": "enemy",
+   "name": "Mole Bomber",
+   "tags": [
+    "mole",
+    "bomber",
+    "enemy",
+    "cave",
+    "lobber",
+    "quadruped",
+    "goggles",
+    "throwing",
+    "bombs",
+    "monster"
+   ],
+   "desc": "A cave enemy, a mole in goggles throwing little bombs; suits the lobber archetype.",
+   "biomes": [
+    "cave",
+    "crystal_cave",
+    "mountain",
+    "dungeon"
+   ],
+   "file": "enemy/enm_mole_bomber.webp",
+   "w": 1650,
+   "h": 277,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 241,
+      "h": 259,
+      "px": 106,
+      "py": 259
+     }
+    ],
+    "walk": [
+     {
+      "x": 243,
+      "y": 24,
+      "w": 246,
+      "h": 253,
+      "px": 101,
+      "py": 253
+     },
+     {
+      "x": 491,
+      "y": 27,
+      "w": 249,
+      "h": 250,
+      "px": 135,
+      "py": 250
+     }
+    ],
+    "tell": [
+     {
+      "x": 742,
+      "y": 0,
+      "w": 283,
+      "h": 277,
+      "px": 129,
+      "py": 277
+     }
+    ],
+    "attack": [
+     {
+      "x": 1027,
+      "y": 23,
+      "w": 353,
+      "h": 254,
+      "px": 109,
+      "py": 254
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1382,
+      "y": 10,
+      "w": 268,
+      "h": 267,
+      "px": 127,
+      "py": 267
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "right",
+   "hue": 22,
+   "hueShare": 0.95,
+   "colors": [
+    "#684738",
+    "#361908",
+    "#e3ac77",
+    "#955828",
+    "#b57b54"
+   ],
+   "roles": [
+    "quadruped",
+    "lobber"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_mole_bomber#0",
+    "batch": "enemies"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T05:29:48.984Z"
+}

@@ -15,7 +15,7 @@ import { roomBeat, terrainFirst } from "./beats";
 import { decorateTop } from "./decor";
 import { corridorBetween, placeDoors, r2r, type Link, type Room } from "./dungeon";
 import { TopKit } from "./kit";
-import { carveRoom, centre, fillPockets, furnishRoom, type Interior, type Shape } from "./rooms";
+import { alcoves, carveRoom, centre, fillPockets, furnishPurpose, type Shape } from "./rooms";
 
 const COMBAT = new Set(["combat_room", "ambush", "waves", "miniboss", "boss", "gauntlet", "hazards", "maze", "puzzle"]);
 const SW = 24, SH = 22;
@@ -122,7 +122,9 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
   for (const r of all) carveRoom(kit, r.rect, r.seal ? rng.pick(shapes) : rng.pick(["rect", "cut"] as Shape[]));
   for (const l of links) corridorBetween(kit, l, r2r(l));
   for (const r of all) {
-    if (r.seal) furnishRoom(kit, r.rect, rng.pick(["pillars", "low", "pits", "rubble", "water"] as Interior[]));
+    const bs = r.beats.map((m) => m.beat.beat);
+    furnishPurpose(kit, r.rect, bs.includes("boss") ? "boss" : r.seal ? "combat" : bs.includes("hazards") ? "hazard" : bs.includes("treasure") ? "treasure" : bs.some((x) => ["rest", "npc", "shop"].includes(x)) ? "calm" : "plain");
+    if (r.rect.w >= 12 && !bs.includes("boss")) alcoves(kit, r.rect);
     const c = centre(r.rect);
     fillPockets(kit, r.rect, c.x, c.y);
   }
