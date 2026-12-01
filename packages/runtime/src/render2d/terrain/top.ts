@@ -1,0 +1,318 @@
+/**
+ * Top-view terrain: textured floors with soft variation and path materials,
+ * walls drawn with a front face and a raised top for a 2.5D feel (one sorted
+ * strip per row so entities pass behind and in front correctly), pits with a
+ * visible drop, animated water and readable hazards.
+ */
+import { Container, FillGradient, Graphics, Sprite, TilingSprite, type Texture } from "pixi.js";
+import { Tile } from "@gen/spec";
+import { css, darken, hex, lighten, mix } from "../../assets/color";
+import { rng } from "../../assets/hash";
+import { makeCanvas } from "../../assets/procedural";
+import { T, tileAt, type SceneCtx, type ViewRect } from "../context";
+import { flat, roundLoop, rowRuns, toShapes, traceLoops } from "./contours";
+import { surfaceFill } from "./surfaces";
+import type { TerrainLight } from "./side";
+
+/** Visual height of a full wall and a low obstacle, in tiles. */
+export const WALL_H = 0.85;
+export const LOW_H = 0.4;
+
+export interface TopTerrainBuild {
+  ground: Container;
+  /** Children to depth-sort with entities; each has zIndex set to its foot line. */
+  sorted: Container[];
+  lights: TerrainLight[];
+  update(t: number, view: ViewRect): void;
+  breakAt(x: number, y: number): void;
+  destroy(): void;
+}
+
+const isWall = (v: number) => v === Tile.Solid || v === Tile.Breakable;
+
+export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
+  const { area, look, palette } = ctx;
+  const ground = new Container();
+  const sorted: Container[] = [];
+  const lights: TerrainLight[] = [];
+  const animated: { update(t: number): void }[] = [];
+  const at = (x: number, y: number) => tileAt(area, x, y);
+  const shadowCol = hex(palette.shadow);
+  const floorCol = mix(look.floor, hex(palette.near), 0.1);
+
+  // Base floor across the whole area, in the most common floor material.
+  const counts = new Map<number, number>();
+  if (area.floor) for (const f of area.floor) if (f) counts.set(f, (counts.get(f) ?? 0) + 1);
+  const baseMat = [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+  const baseFill = surfaceFill(ctx, [area.materials[baseMat]?.key, `terrain:${area.biome}:floor`], look.floorStyle, floorCol, 3, "floor");
+  const floorG = new Graphics();
+  floorG.rect(-2 * T, -2 * T, (area.w + 4) * T, (area.h + 4) * T).fill({ texture: baseFill.texture, matrix: baseFill.matrix, textureSpace: "global" });
+  ground.addChild(floorG);
+
+  // Soft tonal variation so large floors never look stamped.
+  const vary = new Container();
+  const r = rng(area.w * 131 + area.h);
+  const count = Math.floor((area.w * area.h) / (ctx.quality === "low" ? 18 : 7));
+  for (let i = 0; i < count; i++) {
+    const s = new Sprite(ctx.tex.glow);
+    s.anchor.set(0.5);
+    s.position.set(r() * area.w * T, r() * area.h * T);
+    const k = 2 + r() * 3;
+    s.scale.set((k * T) / 128, (k * T * (0.6 + r() * 0.4)) / 128);
+    s.tint = r() < 0.55 ? darken(floorCol, 0.4) : lighten(floorCol, 0.35);
+    s.alpha = 0.12 + r() * 0.1;
+    vary.addChild(s);
+  }
+  ground.addChild(vary);
+
+  // Path materials as rounded shapes with a soft rim.
+  if (area.floor) {
+    const others = [...counts.keys()].filter((m) => m !== baseMat);
+    const pathG = new Graphics();
+    for (const m of others) {
+      const col = mix(look.path, hex(palette.near), 0.1);
+      const pf = surfaceFill(ctx, [area.materials[m]?.key, `terrain:${area.biome}:path`], look.pathStyle, col, 3, `path${m}`);
+      const shapes = toShapes(traceLoops(area.w, area.h, (x, y) => area.floor![y * area.w + x] === m));
+      for (const s of shapes) {
+        const outer = flat(roundLoop(s.outer, 0.45, 4), T);
+        pathG.poly(outer).stroke({ width: 0.3 * T, color: darken(col, 0.25), alpha: 0.35, alignment: 0, join: "round" });
+        pathG.poly(outer).fill({ texture: pf.texture, matrix: pf.matrix, textureSpace: "global" });
+        if (s.holes.length) {
+          for (const h of s.holes) pathG.poly(flat(roundLoop(h, 0.45, 4), T));
+          pathG.cut();
+        }
+        pathG.poly(outer).stroke({ width: 0.14 * T, color: darken(col, 0.3), alpha: 0.3, alignment: 1, join: "round" });
+      }
+    }
+    ground.addChild(pathG);
+  }
+
+  // Pits: a dark drop with the far lip visible as a face.
+  const pitG = new Graphics();
+  const pitShapes = toShapes(traceLoops(area.w, area.h, (x, y) => at(x, y) === Tile.Pit));
+  const pitDark = mix(0x05040a, shadowCol, 0.4);
+  for (const s of pitShapes) {
+    const outer = flat(roundLoop(s.outer, 0.22, 3), T);
+    pitG.poly(outer).fill(pitDark);
+    if (s.holes.length) {
+      for (const h of s.holes) pitG.poly(flat(roundLoop(h, 0.22, 3), T));
+      pitG.cut();
+    }
+  }
+  for (const run of rowRuns(area.w, area.h, (x, y) => at(x, y) === Tile.Pit && at(x, y - 1) !== Tile.Pit)) {
+    const x = run.x0 * T + 0.05 * T, w = (run.x1 - run.x0) * T - 0.1 * T, y = run.y * T;
+    const grad = new FillGradient({ end: { x: 0, y: 1 }, colorStops: [{ offset: 0, color: darken(floorCol, 0.35) }, { offset: 1, color: pitDark }] });
+    pitG.roundRect(x, y, w, 0.55 * T, 0.12 * T).fill(grad);
+  }
+  for (const s of pitShapes) {
+    const outer = flat(roundLoop(s.outer, 0.22, 3), T);
+    pitG.poly(outer).stroke({ width: 0.08 * T, color: lighten(floorCol, 0.15), alpha: 0.5, alignment: 0, join: "round" });
+  }
+  ground.addChild(pitG);
+
+  // Water and liquid hazards.
+  const liquidHaz = look.hazard === "lava" || look.hazard === "acid";
+  const liquids: [number, number, boolean][] = [[Tile.Water, look.water, false]];
+  if (liquidHaz) liquids.push([Tile.Hazard, look.hazard === "lava" ? 0xff6a1f : 0x8aff4a, true]);
+  for (const [tile, col, glow] of liquids) {
+    const tex = ctx.lib.canvasTexture(`topwater:${col}:${glow}`, () => waterCanvas(col, glow));
+    const shore = new Graphics();
+    for (const s of toShapes(traceLoops(area.w, area.h, (x, y) => at(x, y) === tile))) {
+      // One tiling sprite per body, masked to the rounded outline.
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of s.outer) {
+        x0 = Math.min(x0, p.x);
+        y0 = Math.min(y0, p.y);
+        x1 = Math.max(x1, p.x);
+        y1 = Math.max(y1, p.y);
+      }
+      const ts = new TilingSprite({ texture: tex as Texture, width: (x1 - x0) * T, height: (y1 - y0) * T });
+      ts.position.set(x0 * T, y0 * T);
+      ts.tileScale.set((2.5 * T) / 256);
+      const mask = new Graphics();
+      mask.poly(flat(roundLoop(s.outer, 0.4, 4), T)).fill(0xffffff);
+      if (s.holes.length) {
+        for (const h of s.holes) mask.poly(flat(roundLoop(h, 0.4, 4), T));
+        mask.cut();
+      }
+      ts.mask = mask;
+      ground.addChild(ts, mask);
+      const ph = x0 * 0.37 + y0 * 0.21;
+      animated.push({ update: (t) => ts.tilePosition.set(t * (glow ? 4 : 9) + ph, Math.sin(t * 0.6 + ph) * 6) });
+      if (glow) for (let x = Math.floor(x0); x < x1; x += 3) for (let y = Math.floor(y0); y < y1; y += 3) if (at(x, y) === tile) lights.push({ x: x + 1.5, y: y + 1.5, r: 3, color: col });
+      for (const loop of [s.outer, ...s.holes]) {
+        const pts = flat(roundLoop(loop, 0.4, 4), T);
+        const hole = loop !== s.outer;
+        shore.poly(pts).stroke({ width: 0.4 * T, color: darken(col, 0.5), alpha: 0.35, alignment: hole ? 0 : 1, join: "round" });
+        shore.poly(pts).stroke({ width: 0.09 * T, color: glow ? lighten(col, 0.6) : 0xffffff, alpha: glow ? 0.8 : 0.6, alignment: hole ? 0 : 1, join: "round" });
+        shore.poly(pts).stroke({ width: 0.16 * T, color: darken(floorCol, 0.5), alpha: 0.55, alignment: hole ? 1 : 0, join: "round" });
+      }
+    }
+    ground.addChild(shore);
+  }
+
+  // Spike hazards: studded plates.
+  if (!liquidHaz) {
+    const sp = new Graphics();
+    const metal = look.hazard === "ice" ? 0xcff0ff : look.hazard === "thorns" ? mix(look.foliage, 0x3a2a1a, 0.5) : 0xb9bec8;
+    for (let y = 0; y < area.h; y++)
+      for (let x = 0; x < area.w; x++) {
+        if (at(x, y) !== Tile.Hazard) continue;
+        sp.roundRect(x * T + 3, y * T + 3, T - 6, T - 6, 8).fill({ color: darken(floorCol, 0.5), alpha: 0.6 });
+        for (let i = 0; i < 3; i++)
+          for (let j = 0; j < 3; j++) {
+            const cx = (x + 0.2 + i * 0.3) * T, cy = (y + 0.25 + j * 0.3) * T;
+            sp.poly([cx - 0.1 * T, cy + 0.06 * T, cx, cy - 0.16 * T, cx + 0.1 * T, cy + 0.06 * T]).fill(metal).stroke({ width: 2, color: darken(metal, 0.6) });
+            sp.poly([cx - 0.1 * T, cy + 0.06 * T, cx, cy - 0.16 * T, cx, cy + 0.06 * T]).fill({ color: 0xffffff, alpha: 0.35 });
+          }
+      }
+    ground.addChild(sp);
+  }
+
+  // Contact shadows south of walls, drawn on the floor.
+  const contact = new Graphics();
+  for (const run of rowRuns(area.w, area.h, (x, y) => (isWall(at(x, y)) || at(x, y) === Tile.Low) && !isWall(at(x, y + 1)) && at(x, y + 1) !== Tile.Low)) {
+    for (let k = 0; k < 3; k++) contact.rect(run.x0 * T, (run.y + 1) * T, (run.x1 - run.x0) * T, (0.12 + k * 0.1) * T).fill({ color: shadowCol, alpha: 0.12 });
+  }
+  // Soft shadow cast east of walls, as if lit from the upper left.
+  for (let y = 0; y < area.h; y++)
+    for (let x = 0; x < area.w; x++) {
+      const v = at(x, y);
+      if (!(isWall(v) || v === Tile.Low) || isWall(at(x + 1, y)) || at(x + 1, y) === Tile.Low) continue;
+      for (let k = 0; k < 3; k++) contact.rect((x + 1) * T, y * T, (0.1 + k * 0.1) * T, T).fill({ color: shadowCol, alpha: 0.1 });
+    }
+  ground.addChild(contact);
+
+  // Walls, one strip per row, sorted with entities by their foot line.
+  // Walls use the material most solid cells carry, then the biome's wall slot.
+  const wallMats = new Map<number, number>();
+  for (let i = 0; i < area.tiles.length; i++) if (isWall(area.tiles[i]!) && area.mat[i]) wallMats.set(area.mat[i]!, (wallMats.get(area.mat[i]!) ?? 0) + 1);
+  const wallMat = [...wallMats.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 0;
+  let wallFace = surfaceFill(ctx, [area.materials[wallMat]?.key, `terrain:${area.biome}:wall`], look.wallStyle, mix(look.wall, hex(palette.mid), 0.1), 2.5, "wall");
+  // Outdoors, solid masses read as hedges and overgrown cliffs (a dark leafy top) where the biome is green;
+  // indoors and in bare biomes they keep the masonry or rock of the wall.
+  const leafy = !look.indoor && (look.floorStyle === "grass" || look.capKind === "grass" || look.capKind === "moss" || look.capKind === "leaves");
+  if (leafy && !wallFace.real) wallFace = surfaceFill(ctx, [], "grass", mix(darken(look.foliage, 0.45), shadowCol, 0.3), 2.5, "wallface-leafy");
+  const wallTopFill = leafy
+    ? surfaceFill(ctx, [], "grass", mix(darken(look.foliage, 0.25), shadowCol, 0.25), 2.5, "walltop-leafy")
+    : surfaceFill(ctx, look.indoor ? [`terrain:${area.biome}:wall`] : [`terrain:${area.biome}:ground`], look.indoor ? look.wallStyle : look.wallStyle, look.wallTop, 2.5, "walltop");
+  const outline = mix(darken(look.wall, 0.65), shadowCol, 0.5);
+  const breakables = new Map<number, Graphics>();
+  for (let y = 0; y < area.h; y++) {
+    const strip = new Graphics();
+    let any = false;
+    for (const kind of [Tile.Solid, Tile.Low] as const) {
+      const H = (kind === Tile.Low ? LOW_H : WALL_H) * T;
+      const is = (x: number, yy: number) => (kind === Tile.Solid ? isWall(at(x, yy)) : at(x, yy) === Tile.Low);
+      const runs = rowRuns(area.w, area.h, (x, yy) => yy === y && is(x, yy) && at(x, yy) !== Tile.Breakable);
+      for (const run of runs) {
+        any = true;
+        const x0 = run.x0 * T, w = (run.x1 - run.x0) * T;
+        const southOpen = (x: number) => !is(x, y + 1);
+        // Face, only where the south side is open.
+        for (const face of rowRuns(area.w, area.h, (x, yy) => yy === y && x >= run.x0 && x < run.x1 && southOpen(x))) {
+          const fx = face.x0 * T, fw = (face.x1 - face.x0) * T, fy = (y + 1) * T - H;
+          strip.rect(fx, fy, fw, H).fill({ texture: wallFace.texture, matrix: wallFace.matrix, textureSpace: "global", color: kind === Tile.Low && !look.indoor ? darken(look.foliage, 0.2) : 0xd8d8d8 });
+          strip.rect(fx, fy + H * 0.45, fw, H * 0.55).fill({ color: shadowCol, alpha: 0.18 });
+          strip.rect(fx, fy + H * 0.75, fw, H * 0.25).fill({ color: shadowCol, alpha: 0.2 });
+          strip.rect(fx, fy, fw, 0.05 * T).fill({ color: 0xffffff, alpha: 0.18 });
+          strip.rect(fx, fy, fw, H).stroke({ width: 0.04 * T, color: outline, alignment: 1 });
+        }
+        // Top surface, lifted by the wall height.
+        const ty = y * T - H;
+        // Indoors the wall tops read as dark masonry so rooms pop; outdoors they keep their colour.
+        const topCol = kind === Tile.Low ? (look.indoor ? lighten(look.wall, 0.2) : look.foliage) : look.indoor ? mix(0x7a7a80, shadowCol, 0.35) : 0xffffff;
+        strip.rect(x0, ty, w, T).fill({ texture: wallTopFill.texture, matrix: wallTopFill.matrix, textureSpace: "global", color: topCol });
+        // Outline only on exposed top edges so merged walls read as one mass.
+        for (let x = run.x0; x < run.x1; x++) {
+          const cx = x * T;
+          // Bevel: light from the upper left, so north and west rims catch it and south and east fall away.
+          const b = 0.14 * T;
+          if (!is(x, y - 1)) strip.rect(cx, ty, T, b).fill({ color: 0xffffff, alpha: 0.2 }).rect(cx, ty - 0.02 * T, T, 0.045 * T).fill(outline);
+          if (!is(x - 1, y)) strip.rect(cx, ty, b, T).fill({ color: 0xffffff, alpha: 0.12 }).rect(cx, ty, 0.045 * T, T).fill(outline);
+          if (!is(x + 1, y)) strip.rect(cx + T - b, ty, b, T).fill({ color: shadowCol, alpha: 0.22 }).rect(cx + T - 0.045 * T, ty, 0.045 * T, T).fill(outline);
+          if (!is(x, y + 1)) strip.rect(cx, ty + T - b, T, b).fill({ color: shadowCol, alpha: 0.12 }).rect(cx, ty + T - 0.03 * T, T, 0.05 * T).fill(lighten(look.wallTop, 0.25));
+        }
+      }
+    }
+    // Breakable walls are their own pieces so they can disappear.
+    for (let x = 0; x < area.w; x++) {
+      if (at(x, y) !== Tile.Breakable) continue;
+      const g = new Graphics();
+      const H = WALL_H * T;
+      g.rect(x * T + 2, (y + 1) * T - H, T - 4, H).fill({ texture: wallFace.texture, matrix: wallFace.matrix, textureSpace: "global", color: 0xc0b8b0 }).stroke({ width: 3, color: outline });
+      g.rect(x * T + 2, y * T - H, T - 4, T).fill({ texture: wallTopFill.texture, matrix: wallTopFill.matrix, textureSpace: "global", color: 0xd0c8c0 }).stroke({ width: 3, color: outline });
+      const cx = x * T + T * 0.5;
+      g.moveTo(cx - 0.2 * T, (y + 1) * T - H * 0.9).lineTo(cx + 0.05 * T, (y + 1) * T - H * 0.5).lineTo(cx - 0.1 * T, (y + 1) * T - 4).stroke({ width: 3, color: outline });
+      g.zIndex = (y + 1) * T;
+      breakables.set(y * area.w + x, g);
+      sorted.push(g);
+    }
+    if (any) {
+      strip.zIndex = (y + 1) * T;
+      sorted.push(strip);
+    } else strip.destroy();
+  }
+
+  return {
+    ground,
+    sorted,
+    lights,
+    update(t, view) {
+      for (const a of animated) a.update(t);
+      // Cull the soft variation sprites; there can be a thousand on a big map.
+      const x0 = (view.x0 - 3) * T, x1 = (view.x1 + 3) * T, y0 = (view.y0 - 3) * T, y1 = (view.y1 + 3) * T;
+      for (const s of vary.children) s.visible = s.x > x0 && s.x < x1 && s.y > y0 && s.y < y1;
+    },
+    breakAt(wx, wy) {
+      for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const k = (Math.floor(wy) + dy) * area.w + Math.floor(wx) + dx;
+        const g = breakables.get(k);
+        if (g) {
+          g.visible = false;
+          breakables.delete(k);
+        }
+      }
+    },
+    destroy() {
+      ground.destroy({ children: true });
+      for (const s of sorted) s.destroy({ children: true });
+    },
+  };
+}
+
+/** Seamless water texture with soft caustic bands. */
+function waterCanvas(col: number, glow: boolean): HTMLCanvasElement {
+  const S = 256;
+  const [c, g] = makeCanvas(S, S);
+  g.fillStyle = css(glow ? col : darken(col, 0.1));
+  g.fillRect(0, 0, S, S);
+  const r = rng(glow ? 5 : 3);
+  for (let i = 0; i < 10; i++) {
+    const y0 = r() * S;
+    g.strokeStyle = css(glow ? lighten(col, 0.55) : lighten(col, 0.4), glow ? 0.55 : 0.35);
+    g.lineWidth = 2 + r() * 3;
+    for (const oy of [-S, 0, S]) {
+      g.beginPath();
+      for (let x = 0; x <= S; x += 8) {
+        const y = y0 + oy + Math.sin((x / S) * Math.PI * 2 * 2 + i) * 10 + Math.sin((x / S) * Math.PI * 2 * 3 + i * 2) * 5;
+        (x ? g.lineTo : g.moveTo).call(g, x, y);
+      }
+      g.stroke();
+    }
+  }
+  for (let i = 0; i < 40; i++) {
+    g.fillStyle = css(glow ? 0xfff0a0 : 0xffffff, 0.35);
+    g.fillRect(r() * S, r() * S, 3, 2);
+  }
+  if (glow) {
+    for (let i = 0; i < 14; i++) {
+      g.fillStyle = css(darken(col, 0.45), 0.5);
+      g.beginPath();
+      g.ellipse(r() * S, r() * S, 12 + r() * 20, 6 + r() * 10, r() * 3, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  return c;
+}
+
