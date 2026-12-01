@@ -10,7 +10,7 @@ import { SIZE_MUL } from "../content";
 import { planHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { exitGateFor } from "../side/linear";
-import { roomBeat } from "./beats";
+import { roomBeat, terrainFirst } from "./beats";
 import { decorateTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
 import { fillPockets } from "./rooms";
@@ -67,7 +67,7 @@ export function buildTopArena(ctx: LayoutCtx): Area {
   b.room(room, arena, fight.beat.beat, true, true);
   const usedKeys = new Set<string>();
   const placed: GateSpec[] = [];
-  calm.forEach((m, k) => {
+  terrainFirst(calm).forEach((m, k) => {
     if (m.beat.beat === "key_door") {
       const dp = keyDoorPlan(ctx, kit.content, hostPlan, m.index, m.beat, usedKeys);
       kit.door(gx, yard.y - 2, 3, 1, dp.gate, {}, dp.doorRef);
@@ -98,7 +98,7 @@ export function buildTopArena(ctx: LayoutCtx): Area {
   const fightGate: GateSpec = region.boss && fight.beat.beat === "boss" ? { kind: "boss", ref: region.boss, n: 1 } : { kind: "clear", ref: "", n: 1 };
   plan.exits.filter((e) => !e.back).forEach((e, k) => {
     const x = Math.floor(W / 2) - 1 + (k - 0) * 5 - (k ? 0 : 0);
-    for (let y = 0; y <= arena.y + 2; y++) for (let d = 0; d < 3; d++) { kit.carve(x + d, y, true); b.set(x + d, y, Tile.Empty, 0); kit.keep.add(y * W + x + d); }
+    for (let y = 0; y <= Math.floor(acy) - 4; y++) for (let d = 0; d < 3; d++) { kit.carve(x + d, y, true); b.set(x + d, y, Tile.Empty, 0); kit.keep.add(y * W + x + d); }
     const g = gateSpec(e.gate);
     // The way on opens with the fight's end, and with the connection's gate if it has its own.
     kit.door(x, arena.y - 1, 3, 1, g && !placed.some((p) => sameGate(p, g)) && g.kind !== "boss" ? g : fightGate, { room });

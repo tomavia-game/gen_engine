@@ -199,17 +199,16 @@ const climb: Chunk = (c) => {
   const ax = L.x;
   const aw = 7;
   L.run(aw);
-  let y = L.gy;
-  let left = true;
   const r = L.rise;
   const top = L.gy - total;
-  while (y - r > top) {
-    y -= r;
-    const px = left ? ax : ax + aw - 3;
+  // Ledges from the lip down, so the last hop always starts beside the cliff.
+  const ys: number[] = [];
+  for (let y = top + r; y < L.gy; y += r) ys.push(y);
+  ys.forEach((y, k) => {
+    const px = k % 2 === 0 ? ax + aw - 3 : ax;
     L.kit.platform(px, y, 3);
-    L.b.waypoint(px + 1.5, y);
-    left = !left;
-  }
+  });
+  for (let k = ys.length - 1; k >= 0; k--) L.b.waypoint((k % 2 === 0 ? ax + aw - 1.5 : ax + 1.5), ys[k]!);
   L.gy = top;
   L.run(L.rng.int(5, 8));
   L.wp();

@@ -11,7 +11,7 @@ import { SIZE_MUL } from "../content";
 import { planHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { exitGateFor } from "../side/linear";
-import { roomBeat } from "./beats";
+import { roomBeat, terrainFirst } from "./beats";
 import { decorateTop } from "./decor";
 import { corridorBetween, placeDoors, r2r, type Link, type Room } from "./dungeon";
 import { TopKit } from "./kit";
@@ -153,7 +153,7 @@ export function buildTopChambers(ctx: LayoutCtx): Area {
   for (const r of all) {
     const room = r.seal ? r.id : undefined;
     b.room(r.id, r.rect, r.beats[0]?.beat.beat ?? "room", true, r.seal);
-    r.beats.forEach((m, k) => roomBeat(kit, r.rect, m.beat, Math.max(0, Math.floor(m.index)), m.hosts, k, r.beats.length, room, r === first));
+    terrainFirst(r.beats).forEach((m, k) => roomBeat(kit, r.rect, m.beat, Math.max(0, Math.floor(m.index)), m.hosts, k, r.beats.length, room, r === first));
     if (r.nook?.item) { const p = kit.freeNear(r.rect.x + 2, r.rect.y + 2); kit.chest(p.x, p.y, r.nook.item); }
     if (r.nook?.flag) { const p = kit.freeNear(r.rect.x + r.rect.w - 3, r.rect.y + 2); kit.object("switch", p.x, p.y, { flag: r.nook.flag }); }
     kit.zone({ ...r.rect, beat: r.beats[0]?.beat.beat ?? "room", mood: r.seal ? "tense" : "calm" });

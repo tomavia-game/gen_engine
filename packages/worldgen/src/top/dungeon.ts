@@ -15,7 +15,7 @@ import { exitGateFor } from "../side/linear";
 import { decorateTop, landmarkTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
 import { carveRoom, centre, fillPockets, furnishRoom, type Interior, type Shape } from "./rooms";
-import { roomBeat } from "./beats";
+import { roomBeat, terrainFirst } from "./beats";
 
 const CW = 15;
 const CH = 12;
@@ -229,7 +229,7 @@ export function buildTopDungeon(ctx: LayoutCtx): Area {
   for (const r of rooms) {
     const room = r.seal ? r.id : undefined;
     b.room(r.id, r.rect, r.beats[0]?.beat.beat ?? (r.nook ? "key" : "room"), true, r.seal);
-    r.beats.forEach((m, k) => roomBeat(kit, r.rect, m.beat, m.index, m.hosts, k, r.beats.length, room, r.order === 0));
+    terrainFirst(r.beats).forEach((m, k) => roomBeat(kit, r.rect, m.beat, m.index, m.hosts, k, r.beats.length, room, r.order === 0));
     if (r.nook?.item) {
       const p = kit.freeNear(r.rect.x + r.rect.w - 3, r.rect.y + 2);
       kit.chest(p.x, p.y, r.nook.item);

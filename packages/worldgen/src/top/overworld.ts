@@ -15,7 +15,7 @@ import { planHosts, type HostSet } from "../hosts";
 import { gateSpec, keyDoorPlan, sameGate, type LayoutCtx } from "../layout";
 import { exitGateFor } from "../side/linear";
 import { DASH_PIT } from "../check/top";
-import { roomBeat } from "./beats";
+import { roomBeat, terrainFirst } from "./beats";
 import { decorateTop } from "./decor";
 import { TopKit, type Rect } from "./kit";
 
@@ -84,6 +84,13 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
       s.t = (k + 0.5) / sites.length;
       s.x = Math.round(W / 2 + (k % 2 ? 1 : -1) * rng.range(0.12, 0.3) * W);
     });
+    // Never run off the top: squash the column into the map, keeping the order.
+    const top = sites[sites.length - 1]?.y ?? 10;
+    const lim = 9 + (sites[sites.length - 1]?.r ?? 0);
+    if (top < lim) {
+      const y0 = sites[0]!.y;
+      for (const s of sites) s.y = Math.round(y0 - ((y0 - s.y) * (y0 - lim)) / Math.max(1, y0 - top));
+    }
   }
   // Side clearings hang off the main site nearest their beat position, farther out.
   for (const m of side) {
@@ -99,7 +106,11 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
   // Meadows and ponds first, so the path cuts bridges through the ponds.
   for (const s of mainSites) {
     // Meadows either side of each clearing keep the map open rather than a corridor.
-    for (let k = 0; k < 2; k++) if (rng.chance(0.75)) kit.carveBlob(s.x + rng.pick([-1, 1]) * rng.int(6, 12), s.y + rng.int(-4, 4), rng.int(5, 9), rng.int(3, 6));
+    for (let k = 0; k < 2; k++) if (rng.chance(0.75)) {
+      const mx = s.x + rng.pick([-1, 1]) * rng.int(6, 12), my = s.y + rng.int(-4, 4);
+      kit.carveBlob(mx, my, rng.int(5, 9), rng.int(3, 6));
+      kit.carvePath(mx, my, s.x, s.y, 3, 0.2);
+    }
     if (rng.chance(0.3)) pond(kit, s.x + rng.pick([-1, 1]) * rng.int(8, 12), s.y + rng.int(-4, 4), rng.int(2, 4));
   }
   kit.carveBlob(arrive.x, arrive.y - 3, 5, 3);
@@ -122,12 +133,13 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
   const usedKeys = new Set<string>();
   const placedDoors: GateSpec[] = [];
   const doorSites: { y: number; gate: GateSpec; ref?: string }[] = [];
+  const nooks: [Site, { item?: string; flag?: string }][] = [];
   for (const s of mainSites) for (const m of s.beats) {
     if (m.beat.beat === "key_door") {
       const dp = keyDoorPlan(ctx, kit.content, hostPlan, m.index, m.beat, usedKeys);
       doorSites.push({ y: s.y + s.r + 2, gate: dp.gate, ref: dp.doorRef });
       placedDoors.push(dp.gate);
-      if (dp.nook) nookBefore(kit, mainSites, s, dp.nook);
+      if (dp.nook) nooks.push([s, dp.nook]);
     }
   }
   for (const e of hostPlan.extras) if (e.kind === "door") {
@@ -140,6 +152,8 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
     for (const id of e.hosts.landmarks) host.beats.push({ beat: { beat: "landmark", ref: id }, index: e.before, hosts: { landmarks: [id], npcs: [], objects: [] } });
   }
   for (const d of doorSites) cliffLine(kit, d.y, d.gate, d.ref);
+  // Key nooks after the cliff lines so a line never buries them.
+  for (const [s, nook] of nooks) nookBefore(kit, mainSites, s, nook);
 
   // Exits.
   const forward = plan.exits.filter((e) => !e.back);
@@ -196,7 +210,7 @@ export function buildTopOverworld(ctx: LayoutCtx): Area {
     const fight = s.beats.find((m) => ["ambush", "miniboss", "waves", "boss", "combat_room", "gauntlet"].includes(m.beat.beat));
     const roomId = fight ? `${fight.beat.beat}_${fight.index}` : undefined;
     if (roomId) b.room(roomId, rect, fight!.beat.beat, fight!.beat.beat === "boss" || fight!.beat.beat === "waves", false);
-    s.beats.forEach((m, k) => roomBeat(kit, rect, m.beat, Math.floor(m.index), m.hosts, k, s.beats.length, roomId, false));
+    terrainFirst(s.beats).forEach((m, k) => roomBeat(kit, rect, m.beat, Math.floor(m.index), m.hosts, k, s.beats.length, roomId, false));
     // Encounters in the open: the region mix along the way, scaled by difficulty.
     if (!s.side && !s.beats.some((m) => ["rest", "npc", "shop", "intro"].includes(m.beat.beat)) && !fight) kit.enemies(kit.content.count(1.6), rect);
     if (!s.side) b.waypoint(s.x + 0.5, s.y + 0.5);
@@ -218,6 +232,22 @@ function pond(kit: TopKit, cx: number, cy: number, r: number) {
       if (x < 2 || y < 2 || x >= kit.w - 2 || y >= kit.h - 2) continue;
       if (((x - cx) / (r + 1)) ** 2 + ((y - cy) / r) ** 2 <= 1 && !kit.keep.has(y * kit.w + x)) { kit.b.set(x, y, Tile.Water, 0); kit.b.setFloor(x, y, kit.floorMat); }
     }
+}
+
+/** Walkable cells reachable from (x, y) without leaving the rows `keep` allows. */
+function flood(kit: TopKit, x: number, y: number, keep: (y: number) => boolean): Set<number> {
+  const seen = new Set<number>();
+  const q: [number, number][] = [[x, y]];
+  while (q.length) {
+    const [cx, cy] = q.pop()!;
+    const k = cy * kit.w + cx;
+    if (seen.has(k) || !keep(cy) || cx < 0 || cy < 0 || cx >= kit.w || cy >= kit.h) continue;
+    const t = kit.get(cx, cy);
+    if (t === Tile.Solid || t === Tile.Low || t === Tile.Pit) continue;
+    seen.add(k);
+    q.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
+  }
+  return seen;
 }
 
 /** A secret clearing's trail is screened by a hedge of breakable brush. */
@@ -243,6 +273,23 @@ function cliffLine(kit: TopKit, y: number, gate: GateSpec, ref?: string) {
   const gx = (pathCells.length ? pathCells[Math.floor(pathCells.length / 2)]! : open[Math.floor(open.length / 2)]!) - 1;
   for (const x of open) if (x < gx || x > gx + 2) { b.set(x, y, Tile.Solid); b.set(x, y + 1, Tile.Solid); }
   for (let x = gx; x <= gx + 2; x++) { kit.carve(x, y); kit.carve(x, y + 1); kit.carve(x, y - 1, true); kit.carve(x, y + 2, true); }
+  // The line can strand pockets on either side; run a trail from each back to the gate.
+  for (const [sy, north] of [[y - 1, true], [y + 2, false]] as const) {
+    for (let guard = 0; guard < 12; guard++) {
+      const seen = flood(kit, gx + 1, sy, (yy) => (north ? yy < y : yy > y + 1));
+      let orphan: { x: number; y: number } | undefined;
+      for (let yy = 1; yy < kit.h - 1 && !orphan; yy++) {
+        if (north ? yy >= y : yy <= y + 1) continue;
+        for (let x = 1; x < kit.w - 1; x++) if (kit.isFloor(x, yy) && !seen.has(yy * kit.w + x)) { orphan = { x, y: yy }; break; }
+      }
+      if (!orphan) break;
+      // A straight trail on this side of the line: along the orphan column to the gate row, then across.
+      for (let yy = Math.min(orphan.y, sy); yy <= Math.max(orphan.y, sy); yy++) { kit.carve(orphan.x, yy, true); kit.carve(orphan.x + 1, yy, true); }
+      for (let xx = Math.min(orphan.x, gx + 1); xx <= Math.max(orphan.x, gx + 1); xx++) { kit.carve(xx, sy, true); kit.carve(xx, sy + (north ? -1 : 1), true); }
+      for (const x of open) if (x < gx || x > gx + 2) { b.set(x, y, Tile.Solid); b.set(x, y + 1, Tile.Solid); }
+      for (let x = 0; x < kit.w; x++) if ((x < gx || x > gx + 2) && b.get(x, y) !== Tile.Solid) { b.set(x, y, Tile.Solid); b.set(x, y + 1, Tile.Solid); }
+    }
+  }
   kit.door(gx, y, 3, 1, gate, {}, ref);
   b.deco("structure", gx - 1.5, y + 0.5, "mid", { scale: 1.1 });
   b.deco("structure", gx + 4.5, y + 0.5, "mid", { scale: 1.1, flip: true });

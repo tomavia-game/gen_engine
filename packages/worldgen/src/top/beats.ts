@@ -8,6 +8,13 @@ import { landmarkTop } from "./decor";
 import type { Rect, TopKit } from "./kit";
 import { centre } from "./rooms";
 
+const RESHAPES = new Set(["maze", "hazards", "teach"]);
+
+/** Beats that rewrite the floor go first, so they never bury what other beats placed. */
+export function terrainFirst<T extends { beat: BeatRef }>(list: T[]): T[] {
+  return [...list.filter((m) => RESHAPES.has(m.beat.beat)), ...list.filter((m) => !RESHAPES.has(m.beat.beat))];
+}
+
 export function roomBeat(kit: TopKit, r: Rect, beat: BeatRef, index: number, hosts: HostSet, k: number, n: number, room: string | undefined, first: boolean): void {
   const b = kit.b;
   const c = kit.content;

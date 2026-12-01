@@ -1,5 +1,5 @@
 /**
- * Seeded randomness for the generators. Never use Math.random in worldgen:
+ * Seeded randomness for the generators. Worldgen never reads the platform RNG:
  * the same spec and seed must always produce the same world.
  */
 

@@ -40,7 +40,8 @@ export function buildTopTown(ctx: LayoutCtx): Area {
   for (let y = 4; y < H - 4; y++) for (let x = 4; x < W - 4; x++) if (Math.abs(x - W / 2) < W / 2 - 7 && Math.abs(y - H / 2) < H / 2 - 6) kit.carve(x, y);
 
   // Streets.
-  const mainX = (y: number) => Math.round(W / 2 + Math.sin(y * 0.11 + rng.range(0, 3)) * 2);
+  const phase = rng.range(0, 3);
+  const mainX = (y: number) => Math.round(W / 2 + Math.sin(y * 0.11 + phase) * 2);
   const sq: Rect = { x: Math.round(W / 2 - 7), y: Math.round(H * 0.45 - 5), w: 14, h: 10 };
   const crossY = sq.y + Math.floor(sq.h / 2) - 1;
   for (let y = 1; y < H - 1; y++) for (let d = -1; d <= 1; d++) kit.carve(mainX(y) + d, y, true);
@@ -125,6 +126,7 @@ export function buildTopTown(ctx: LayoutCtx): Area {
     kit.zone({ x: l.x - 1, y: l.y - 1, w: l.w + 2, h: l.h + 2, beat: beat.beat, mood: "calm" });
   };
   let squareUsed = false;
+  const corners: Rect[] = [];
   for (const m of beats) {
     const bt = m.beat.beat;
     if (BUILDING_BEATS.has(bt) || m.hosts.npcs.length) {
@@ -139,7 +141,13 @@ export function buildTopTown(ctx: LayoutCtx): Area {
       continue;
     }
     // Anything else gets an open corner of town.
-    const corner: Rect = { x: rng.pick([6, W - 18]), y: rng.int(8, H - 18), w: 12, h: 10 };
+    // Corners never overlap, so one beat cannot bury another.
+    let corner: Rect = { x: 6, y: 8, w: 12, h: 10 };
+    for (let t = 0; t < 12; t++) {
+      corner = { x: rng.pick([6, W - 18]), y: rng.int(8, H - 18), w: 12, h: 10 };
+      if (!corners.some((c) => c.x === corner.x && Math.abs(c.y - corner.y) < 11)) break;
+    }
+    corners.push(corner);
     kit.carveRect({ x: corner.x + 1, y: corner.y + 1, w: corner.w - 2, h: corner.h - 2 });
     kit.carvePath(corner.x + corner.w / 2, corner.y + corner.h / 2, mainX(crossY), crossY + 1, 2, 0.2);
     roomBeat(kit, corner, m.beat, Math.floor(m.index), m.hosts, 0, 1, undefined, false);
