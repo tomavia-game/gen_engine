@@ -81,10 +81,36 @@ export class Combat {
   private strafe = new WeakMap<Telegraph, number>();
   private lastDodge: Option | null = null;
   target: EntityView | null = null;
+  /**
+   * Foes the bot fought without getting them any lower (out of its line of
+   * fire, or healed as fast as it hits): by entity id, its best (lowest) health
+   * and when it last got there. A player would leave such a foe and walk on.
+   */
+  private headway = new Map<number, { hp: number; t: number; since: number }>();
+  /** Entity id -> tick until which it is not targeted. */
+  private ignored = new Map<number, number>();
   /** Last evasion decision, for debugging. */
   note = "";
 
   constructor(readonly bot: Bot) {}
+
+  /** Fighting `e` now: give up on it for a while after 8 s without a new low in its health. */
+  private noteHeadway(e: EntityView, t: number): void {
+    const h = this.headway.get(e.id);
+    if (!h || t - h.t > 120) {
+      // A fresh engagement (or one long interrupted) starts the clock again.
+      this.headway.set(e.id, { hp: e.hp, t, since: t });
+      return;
+    }
+    h.t = t;
+    if (e.hp < h.hp - 0.01) {
+      h.hp = e.hp;
+      h.since = t;
+    } else if (t - h.since > 8 * 60) {
+      this.ignored.set(e.id, t + 20 * 60);
+      this.headway.delete(e.id);
+    }
+  }
 
   private bodyY(e: EntityView): number {
     return this.bot.side ? e.y - e.h / 2 : e.y;
@@ -282,6 +308,7 @@ export class Combat {
       // Shield pylons are raised by the boss (they have no spec entry); a spec's own pylon is scenery or a defend target.
       const pylon = e.kind === "object" && e.variant === "pylon" && e.hp > 0 && bossShielded && !bot.spec.objects.some((o) => o.id === e.ref);
       if (!pylon && ((e.kind !== "enemy" && e.kind !== "boss") || e.hp <= 0 || e.anim === "dead" || (e.flags & Flag.Hidden) || !(e.flags & Flag.Hostile))) continue;
+      if (e.kind === "enemy" && (this.ignored.get(e.id) ?? -1) > t && !opts.huntRefs?.includes(e.ref)) continue;
       const d = Math.hypot(e.x - px, this.bodyY(e) - py);
       let score = d;
       const arch = e.kind === "enemy" ? this.arch(e.ref) : "";
@@ -312,6 +339,7 @@ export class Combat {
       // With nothing that hurts enemies (a peaceful game), the bot only gets out of their way.
       if (dist <= engageR && bot.canFight()) {
         out.engaged = true;
+        if (target.kind === "enemy" && !wanted) this.noteHeadway(target, t);
         out.aim = { x: dx, y: dy };
         const invuln = (target.flags & (Flag.Invulnerable | Flag.Shielded)) !== 0 && !pylon;
         const sideOk = !side || Math.abs(dy) < 1.3 + target.h / 2;
