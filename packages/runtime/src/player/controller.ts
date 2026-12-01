@@ -131,6 +131,9 @@ export class PlayerController {
     this.switching = true;
     const old = this.renderer;
     this.renderer = null;
+    // The old renderer's context is released on purpose: not a "graphics device was reset".
+    this.unwatchContext?.();
+    this.unwatchContext = null;
     old?.destroy();
     let next: Renderer | null = null;
     let got = kind;

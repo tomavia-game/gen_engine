@@ -127,21 +127,27 @@ try {
     const before = await S();
     await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.kind === "2d", null, { timeout: 600000, polling: 500 });
     await page.waitForSelector("[data-gen-fallback]", { timeout: 60000 });
-    await waitTicks(30);
+    // The notice stays 15 s of real time; headless software rendering is slow, so read it at once.
+    const notice = await page.textContent("[data-gen-fallback]");
+    await page.screenshot({ path: join(out, `${tag}_fallback_2d.png`) });
+    // Keep the notice for the Back to 3D click below (it would time out while the slow page answers).
+    const back = await ctl(() => !!document.querySelector("[data-gen-fallback] button"));
     const after = await S();
     report.checks.fallback = {
-      notice: await page.textContent("[data-gen-fallback]"),
-      kind: after.kind, tickBefore: before.tick, tickAfter: after.tick, areaKept: before.area === after.area,
+      notice, kind: after.kind, tickBefore: before.tick, tickAfter: after.tick, areaKept: before.area === after.area,
       moved: Math.hypot(after.x - before.x, after.y - before.y), canvases: await ctl(() => document.querySelectorAll("[data-gen-player] > canvas").length),
     };
-    console.log("fallback:", JSON.stringify(report.checks.fallback));
-    await page.screenshot({ path: join(out, `${tag}_fallback_2d.png`) });
-    await page.click("[data-gen-fallback] button");
+    console.log("fallback:", JSON.stringify(report.checks.fallback), "button still shown:", back);
+    // Back to 3D through the pause menu's setting, which keeps the same choice as the notice's button.
+    await page.keyboard.press("Escape");
+    await page.waitForSelector("[data-gx-graphics]", { timeout: 120000 });
+    await page.click("[data-gx-graphics]");
+    await page.keyboard.press("Escape");
     await page.waitForFunction(() => document.querySelector("[data-gen-player]")?.__genPlayer?.kind === "3d", null, { timeout: 300000, polling: 500 });
     await settle();
     report.checks.backTo3d = { kind: (await S()).kind, notice: !!(await page.$("[data-gen-fallback]")) };
     await page.screenshot({ path: join(out, `${tag}_back_3d.png`) });
-    // The pause menu's Graphics setting.
+    // The pause menu's Graphics setting again, to 2D.
     await page.keyboard.press("Escape");
     await page.waitForSelector("[data-gx-graphics]", { timeout: 60000 });
     await page.screenshot({ path: join(out, `${tag}_pause_graphics.png`) });

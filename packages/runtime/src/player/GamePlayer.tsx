@@ -112,7 +112,7 @@ export function GamePlayer(props: GamePlayerProps) {
 function FallbackNotice({ reason, onBack, onClose }: { reason: "slow" | "failed"; onBack?: () => void; onClose: () => void }) {
   const btn: CSSProperties = { font: "inherit", fontWeight: 700, color: "inherit", background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.35)", borderRadius: 6, padding: "4px 10px", cursor: "pointer" };
   return (
-    <div role="status" data-gen-fallback={reason} data-gx-ui="" style={{ position: "absolute", top: 10, left: "50%", transform: "translateX(-50%)", zIndex: 20, display: "flex", alignItems: "center", gap: 10, maxWidth: "calc(100% - 24px)", boxSizing: "border-box", padding: "7px 10px 7px 14px", borderRadius: 8, background: "rgba(16,12,22,0.86)", color: "#f4ecdf", font: "14px/1.3 system-ui, sans-serif", boxShadow: "0 4px 18px rgba(0,0,0,0.35)" }}>
+    <div role="status" data-gen-fallback={reason} data-gx-ui="" style={{ position: "absolute", bottom: 84, left: "50%", transform: "translateX(-50%)", zIndex: 20, display: "flex", alignItems: "center", gap: 10, maxWidth: "calc(100% - 24px)", boxSizing: "border-box", padding: "7px 10px 7px 14px", borderRadius: 8, background: "rgba(16,12,22,0.86)", color: "#f4ecdf", font: "14px/1.3 system-ui, sans-serif", boxShadow: "0 4px 18px rgba(0,0,0,0.35)" }}>
       <span>{reason === "slow" ? "3D was running slowly here, so the game switched to 2D." : "3D graphics are not available here; playing in 2D."}</span>
       {onBack && <button type="button" style={btn} onClick={onBack}>Back to 3D</button>}
       <button type="button" aria-label="Dismiss" style={{ ...btn, background: "transparent", border: "none", padding: "4px 6px" }} onClick={onClose}>✕</button>
