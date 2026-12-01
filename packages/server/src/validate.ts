@@ -47,7 +47,9 @@ export function parseAnswers(value: unknown, questions: OnboardingQuestion[]): R
 const DATA_URL_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;
 
 export function parseShots(value: unknown): Shot[] {
-  if (!Array.isArray(value) || value.length === 0) throw badRequest("shots must be a non-empty array.");
+  // An empty list is valid: it is how the client says "I could not render screenshots", and lets
+  // the pipeline skip the visual check at once instead of waiting out the timeout.
+  if (!Array.isArray(value)) throw badRequest("shots must be an array.");
   if (value.length > SHOT_LIMITS.maxShots) throw badRequest(`At most ${SHOT_LIMITS.maxShots} screenshots.`);
   return value.map((s, i) => {
     if (!s || typeof s !== "object") throw badRequest(`shots[${i}] must be an object.`);

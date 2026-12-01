@@ -214,7 +214,7 @@ describe("validation and errors", () => {
     await expectError(handler(req("POST", `/api/jobs/${job.id}/start`, {})), 409, "conflict");
 
     await pollJob(handler, job.id, (j) => j.status === "needs_shots");
-    await expectError(handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [] })), 400, "bad_request");
+    await expectError(handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: "none" })), 400, "bad_request");
     await expectError(handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [{ label: "x", dataUrl: "data:text/html;base64,AAAA" }] })), 400, "bad_request");
     await expectError(
       handler(req("POST", `/api/jobs/${job.id}/shots`, { shots: [{ label: "x", dataUrl: `data:image/webp;base64,${"A".repeat(400_000)}` }] })),

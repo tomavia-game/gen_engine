@@ -112,7 +112,8 @@ export class JobHost implements PipelineHost {
     const deadline = Date.now() + config.shotsWaitMs;
     for (;;) {
       shots = await storage.getShots(this.job.id);
-      if (shots && shots.length > 0) break;
+      // Any answer ends the wait, including an empty list (the client could not render).
+      if (shots) break;
       const left = deadline - Date.now();
       if (left <= 0) break;
       await sleep(Math.min(config.shotsPollMs, left));
