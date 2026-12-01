@@ -186,6 +186,20 @@ export function questSignal(g: Game, _type: string, _ref: string, _n: number): v
   updateQuests(g);
 }
 
+/** Does an active quest want an item delivered to `to` that the player holds now? */
+export function deliveryWanted(g: Game, to: string): boolean {
+  for (const q of g.d.quests) {
+    if (q.state !== "active") continue;
+    const qd = def(g, q.id)!;
+    for (let i = q.stage; i < qd.stages.length; i++) {
+      const o = qd.stages[i]!.objective;
+      if (o.type !== "deliver" || o.to !== to) continue;
+      if ((g.d.delivered[`${o.ref}>${to}`] ?? 0) < o.n && (g.d.state.player.inventory[o.ref] ?? 0) > 0) return true;
+    }
+  }
+  return false;
+}
+
 /** Hand quest items to an NPC or altar when an active quest wants them delivered there. */
 export function tryDeliver(g: Game, to: string): void {
   for (const q of g.d.quests) {
