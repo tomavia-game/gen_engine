@@ -1,0 +1,121 @@
+# The generation pipeline
+
+`@gen/pipeline` turns a prompt and the player's onboarding answers into a verified `GameBundle`. It exports `runIntake` and `runPipeline`, which a host (the server's worker, or a CLI script) calls through the `PipelineHost` seam in `packages/spec/src/pipeline.ts`. Entry point: `packages/pipeline/src/run.ts`.
+
+## Stages
+
+| # | Stage | Model role (default model) | Effort | What it produces | Source |
+|---|---|---|---|---|---|
+| 1 | Intake | moderation (`omni-moderation-latest`, free) and `small` (Claude Haiku 5.5) in parallel | low | Safety verdict, references to existing games mapped to mechanics, design axes, two or three tailored onboarding questions with defaults, a one-line summary | `stages/intake.ts` |
+| 2 | Brief | `top` (Claude Opus 5.5) | medium | Title, tagline, tone, loop, fantasy, twist, player, cast, weapons, enemies, bosses, items, regions | `stages/design.ts` |
+| 2b | Brief extras | `top` | low | Requirement checklist, loading-screen design notes, title-card scene; runs while the skeleton is written | `stages/design.ts` |
+| 3 | Skeleton | `mid` (Claude Sonnet 5.5), four parallel calls | low | `fighters` (player, weapons, enemies, bosses), `people` (npcs, items, upgrades, progression), `regions` (regions, start), `logic` (objects, quests, win, lose) | `stages/design.ts` |
+| 4 | Encounters | `mid` | low | Enemy mixes per region, boss phases and attacks, waves, custom behaviours; starts alongside the skeleton | `stages/fill.ts` |
+| 4 | Tables | `small` | low | Tagline, synopsis, intro lines, tutorial hints, item descriptions, win and lose text, and the look (treatment, UI theme, music, sound kit); starts alongside the skeleton | `stages/fill.ts` |
+| 4 | Narrative | `mid` | low | Dialogue graphs written from the NPC bibles | `stages/fill.ts` |
+| 4 | Rules | `mid` | low | Event-condition-action rules, written once every id they may reference exists | `stages/fill.ts` |
+| 4 | Asset matching | `small` | low | Choice among each entity slot's library shortlist, hue shifts | `assets/resolve.ts` |
+| 4 | Title card | image (`gpt-image-2.6-sunburst`) | | 1536x1024 JPEG, no text; starts right after the brief | `assets/resolve.ts` |
+| 4 | Custom sprites | image (`gpt-image-2.6-sunburst`; `gpt-image-2.6-flare` for enemies) | | Only where the library match is poor: hero, then bosses, then signature enemies, within the image cap | `assets/resolve.ts` |
+| 5 | Compile | code | | Canonical `GameSpec` from the authoring sections | `compile/` |
+| 5 | Verify | code (`@gen/verify`) | | Static checks, progression solver, bot playtest, state injection, auto-balance | `adapters/verify.ts` |
+| 5 | Repair | `mid`, at most two rounds | low | Replacement authoring sections for the parts an issue points at | `stages/repair.ts` |
+| 6 | Visual check | `small` with images | low | Verdict on three client screenshots and up to three fixes (palette, lighting, rematch an asset) | `stages/visual.ts` |
+
+Stage order in `run.ts`: intake (separately, during `POST /api/jobs`), then brief; title card and brief extras start in the background; skeleton parts, encounters and tables run in parallel; the skeleton is compiled and decompiled once so every later stage sees final ids; then asset matching starts in the background and narrative and rules run; then compile, verify and repair; then asset resolution finishes; then the visual check; then the bundle is returned. Only the brief and the skeleton are required. Every other model stage degrades to code defaults if it fails, and a skeleton part that fails is rebuilt from the brief.
+
+## Prompts and schemas
+
+- `prompts/stages.ts` holds the system prompt for each stage. Each system prompt is byte-stable for a given view so it can sit in the cached prefix. A separate `context` block carries the retrieved genre recipe and pattern cards from `@gen/design`; the `user` message carries everything specific to this game.
+- `prompts/vocab.ts` renders the vocabulary from `@gen/spec` with `describe()`, filtered by view and memoised, so prompts cannot drift from the engine.
+- `authoring/schemas.ts` defines the flat sections each stage fills, built with the small schema builder in `schema/builder.ts`. Vocabulary enums are filtered per view. Sentinels: `""` means none, `0` means default, `[]` means no entries.
+- `authoring/axes.ts` holds the design axes (view, genre, combat, structure, progression, narrative, tone, length, difficulty), the engaging defaults used when the prompt does not settle an axis, and how answers change them.
+
+**Strict decoding and the schema size limit.** Every structured call first asks for strict JSON-schema output. Measurement with `scripts/schema-probe.ts` (results in `smoke-results/_probe.json`, 2026-12-01) showed Claude's strict decoding accepts schemas of about 60 nodes and rejects ones of about 70 ("compiled grammar is too large"). That is why the skeleton is split into four parts, the brief into core and extras, and repair requests into one call per stage and skeleton part. The router (`providers/router.ts`) handles rejections: it retries with large enums turned into described strings, and if the grammar is too large, goes straight to instructed JSON, validates the reply against the schema, and retries once with the problems listed. The level that worked is remembered per model and schema.
+
+**Anthropic specifics** (`providers/anthropic.ts`): adaptive thinking with an explicit effort; `cache_control` breakpoints on the system prompt and on the retrieved context when it is long enough.
+
+**OpenAI specifics** (`providers/openai.ts`): the Responses API with strict `json_schema` output, the moderation endpoint, and image generation.
+
+## Model routing and environment
+
+The pipeline reads its configuration from `host.env`. On AWS these are Lambda environment variables set from stack parameters; locally they come from the shell.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ANTHROPIC_API_KEY` (or `ANTHROPIC_AUTH_TOKEN`) | none | Without it, every `anthropic:` role runs on the OpenAI stand-in of the same tier and the job's cost notes say so. |
+| `OPENAI_API_KEY` | none | Moderation, images and the stand-in text models. |
+| `MODEL_SMALL`, `MODEL_MID`, `MODEL_TOP` | `anthropic:claude-haiku-5-5`, `anthropic:claude-sonnet-5-5`, `anthropic:claude-opus-5-5` | `"<provider>:<model id>"` per role. |
+| (stand-ins) | `openai:gpt-6-luna`, `openai:gpt-6.2-sol`, `openai:gpt-6.2-astra` | Used per tier when no Claude credential is present. |
+| `MODEL_IMAGE`, `MODEL_IMAGE_FAST` | `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` | Image models. |
+| `MAX_IMAGES_PER_GAME` | 4 in code, 6 on the stack | Image cap per game (title card included), clamped to 0..12. |
+| `MAX_USD_PER_GAME` | 1.5 in code, 1 on the stack | No new image is started if the game's metered spend plus $0.06 would exceed this. It does not stop text stages. |
+| `PIPELINE_DEADLINE_MS` | 170000 | Overall deadline. |
+| `PIPELINE_NO_IMAGES` | unset | `1` turns image generation off (smoke runs do this unless a prompt asks for images). |
+| `PIPELINE_MAX_TOKENS` | unset | Test hook: `"narrative:300,tables:200"` caps a stage's output tokens to exercise truncation handling. |
+
+The server adds its own guards before the pipeline runs: a per-IP daily job limit and a global daily spend cap (see [OPERATIONS.md](OPERATIONS.md)).
+
+## Compile and repair
+
+`compile()` (`compile/compile.ts`) is pure and deterministic. It reads every field defensively (a failed stage is `null`; an instructed-JSON reply may be slightly off schema), applies defaults, clamps tiers and ranges, slugs and de-duplicates ids, remaps dangling references to the nearest valid id or drops them, remaps vocabulary that is invalid for the view, orders regions and guarantees lock-and-key placement (`compile/solver.ts`), prunes dangling content, and validates with `parseSpec`. Every non-trivial repair is logged and ends up in the report as a `compile.repair` issue. `decompile()` is the inverse; the pipeline compiles and decompiles the skeleton once so later stages see the canonical ids.
+
+After compile, `renameProtected` replaces any name of an existing game, character or franchise found in game text (the list is in `@gen/design`).
+
+`verifyAndRepair` (`stages/repair.ts`):
+
+1. Verify the compiled spec. The verify options shrink with the time left: auto-balance is skipped with less than 45 s left, playtests with less than 30 s, and the playtest cap drops from 600 to 240 simulated seconds with less than 60 s.
+2. If blocking errors remain, map each issue to the authoring sections it implicates (by its path, its code, and every spec path cited in its message) and ask the `mid` model for replacements of only those sections, one request per stage or skeleton part, with the issue list and hints. Round 1 needs 40 s left, round 2 needs 55 s.
+3. If errors still remain, **degrade**: stop consuming keys when a dead end is reported, remove side quests, rules, objects, gates or custom behaviours that issues point at, and re-verify, up to three passes. Checklist misses become warnings. A job is never failed for a verification problem.
+
+## The deadline
+
+`Deadline` (`util/clock.ts`) tracks the overall budget (170 s by default). Every model call gets a timeout derived from what is left; the provider-level single retry is allowed only with at least 25 s left; required stages get one more attempt only with 120 s (brief) or 80 s (skeleton) left. When behind, optional work is skipped rather than overrunning: the second repair round, custom sprites, playtests and balance, and the visual check (which needs 25 s left and waits at most 45 s for screenshots). Skips are recorded as `pipeline.note` issues in the report.
+
+## Cost accounting
+
+`CostMeter` (`providers/cost.ts`) records every call: label, model, token usage (including cached reads and cache writes), images, time, success, stop reason. Prices are in `providers/prices.ts`: Anthropic list prices; OpenAI text prices as supplied by the owner, with cached input charged at full price because the discount is unconfirmed; images by token usage, or $0.045 per image when no usage comes back. Unknown models are priced like the most expensive known model of their tier, so cost is never understated.
+
+The host receives cumulative cost with every progress update. `JobHost` adds intake cost, stores the total on the job (`job.cost`) and charges only the increase to the daily spend counter.
+
+## Measured time and cost
+
+From the pipeline smoke runs in `packages/pipeline/smoke-results/` (eleven complete games plus one prompt refused at intake, run in GitHub Actions on 2026-12-01 between 05:46 and 06:29 UTC, Claude Opus 5.5, Sonnet 5.5 and Haiku 5.5):
+
+| | Range | Notes |
+|---|---|---|
+| Wall time, intake to bundle | 56 to 108 s | median about 75 s |
+| Cost per game | $0.30 to $0.80 | median about $0.39 |
+| Brief alone | about 20 to 40 s | the longest single call |
+| Skeleton (four parallel parts) | about 13 to 22 s | |
+| A repair round, when needed | up to about 60 s | the slowest run (108 s) had one |
+| Images | three runs had images on | $0.39, $0.62, $0.80 |
+
+These runs predate two parts of the live path: they ran before the bot playtest, injection and balance stages were wired into `verify()` (every result shows `playtests: 0`), and the smoke host returns no screenshots, so the visual check was skipped. Through the live site, including bot playtests and client screenshots, the lead measured about 150 seconds per game; that figure is not recorded in the repo. Re-run the smoke workflow to get current numbers.
+
+## Running a generation
+
+**Locally, one prompt** (OpenAI stand-ins unless `ANTHROPIC_API_KEY` is set; in the build workspace the OpenAI key is injected by the proxy):
+
+```bash
+pnpm --filter @gen/pipeline gen "a heist where a raccoon sneaks into a mansion" --no-images
+#   options: --out DIR  --seed N  --answer <question id>=<option id>  --deadline MS
+```
+
+It writes `intake.json`, `bundle.json`, `report.json`, `debug.json` (timings, cost per call, routing, authoring sections) and any generated images to `packages/pipeline/out/<slug>/`.
+
+**Through the web app**: `pnpm dev` (see the [README](../README.md)).
+
+**With Claude, through the smoke workflow** (`.github/workflows/pipeline-smoke.yml`): edit `packages/pipeline/smoke-request` and push it to the `v1-pipeline` branch, or start the workflow by hand (`gh workflow run pipeline-smoke.yml --ref <branch>`). The request file takes one prompt per line; `[images]` turns images on for a prompt; `[example] <dir>: <prompt>` also writes the bundle to `packages/pipeline/examples/<dir>/`; `[intake] <prompt>` runs intake only; `@env KEY=VALUE` sets an override for the prompts after it; `@probe [model]` runs the schema probe. The workflow commits one JSON result per prompt to `smoke-results/` on the same branch and prints a headline annotation per prompt, which you can read with `gh api` (see [AGENTS.md](../AGENTS.md)). `scripts/smoke-report.ts` prints a summary of a results folder.
+
+Other scripts in `packages/pipeline/scripts/` (run with `pnpm --filter @gen/pipeline exec tsx scripts/<name>.ts`): `build-samples.ts` (resolved bundles for the fixtures, no API calls), `verify-examples.ts`, `degrade-check.ts`, `slot-coverage.ts`, `library-survey.ts`, `prompt-sizes.ts`, `schema-probe.ts`.
+
+## Tuning prompts safely
+
+1. Keep numbers out. Prompts and schemas speak in tiers and vocabulary ids; balance belongs in `tuning.ts`.
+2. Change vocabulary descriptions in `@gen/spec/vocab.ts`, not by restating them in a prompt.
+3. Keep each schema under about 60 nodes. If you add fields, run the probe (`@probe` line in the smoke request) and split the schema if strict decoding rejects it.
+4. Remember the cache: each system prompt is a cached prefix per view, so put anything game-specific in the `user` message.
+5. Run the offline tests: `pnpm vitest run packages/pipeline`. `run.test.ts` drives the whole pipeline with fake models on a virtual clock (`testing/fake.ts`) and checks the deadline behaviour; `compile.test.ts` and `units.test.ts` cover compile and helpers.
+6. Run a smoke batch with the same prompts before and after the change, and compare `smoke-results/` (time, cost, repair rounds, verify warnings, checklist score). Include at least one side-view and one top-view prompt, one with images, and one that should be refused.
+7. Read a generated game, not just the numbers: play the example bundle in the web app or the runtime harness.
