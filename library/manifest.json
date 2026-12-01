@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-01T10:25:42.001Z",
+ "generatedAt": "2026-12-01T10:33:45.999Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -122455,6 +122455,2691 @@
    "tile": "x"
   },
   {
+   "id": "veh_ambulance",
+   "kind": "vehicle",
+   "name": "Ambulance",
+   "tags": [
+    "ambulance",
+    "vehicle",
+    "car",
+    "modern",
+    "city",
+    "medical",
+    "siren",
+    "red",
+    "blue",
+    "white",
+    "boxy",
+    "van",
+    "broad",
+    "directional"
+   ],
+   "desc": "Vehicle: small boxy white ambulance van with a broad red stripe along the sides and red and blue roof lights. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_ambulance.webp",
+   "w": 1870,
+   "h": 334,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 334,
+      "px": 123,
+      "py": 334
+     },
+     {
+      "x": 247,
+      "y": 0,
+      "w": 312,
+      "h": 334,
+      "px": 156,
+      "py": 334
+     },
+     {
+      "x": 561,
+      "y": 57,
+      "w": 375,
+      "h": 277,
+      "px": 188,
+      "py": 277
+     },
+     {
+      "x": 938,
+      "y": 4,
+      "w": 309,
+      "h": 330,
+      "px": 155,
+      "py": 330
+     },
+     {
+      "x": 1249,
+      "y": 6,
+      "w": 235,
+      "h": 328,
+      "px": 118,
+      "py": 328
+     }
+    ],
+    "top": [
+     {
+      "x": 1486,
+      "y": 68,
+      "w": 384,
+      "h": 266,
+      "px": 192,
+      "py": 133
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 334,
+      "px": 123,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.495,
+   "colors": [
+    "#f7e3cb",
+    "#d4bca6",
+    "#5a7488",
+    "#c84939",
+    "#695a54"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#7fb0ff"
+   },
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "medical",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_ambulance#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_armoured_van",
+   "kind": "vehicle",
+   "name": "Armoured Police Van",
+   "tags": [
+    "armoured",
+    "police",
+    "van",
+    "vehicle",
+    "heavy",
+    "modern",
+    "city",
+    "law",
+    "siren",
+    "red",
+    "blue",
+    "navy",
+    "directional"
+   ],
+   "desc": "Vehicle: heavy armoured police van with navy blue plating, small barred windows and a red and blue light bar. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_armoured_van.webp",
+   "w": 1788,
+   "h": 316,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 204,
+      "h": 310,
+      "px": 102,
+      "py": 310
+     },
+     {
+      "x": 206,
+      "y": 4,
+      "w": 304,
+      "h": 312,
+      "px": 152,
+      "py": 312
+     },
+     {
+      "x": 512,
+      "y": 66,
+      "w": 374,
+      "h": 250,
+      "px": 187,
+      "py": 250
+     },
+     {
+      "x": 888,
+      "y": 11,
+      "w": 308,
+      "h": 305,
+      "px": 154,
+      "py": 305
+     },
+     {
+      "x": 1198,
+      "y": 0,
+      "w": 204,
+      "h": 316,
+      "px": 102,
+      "py": 316
+     }
+    ],
+    "top": [
+     {
+      "x": 1404,
+      "y": 97,
+      "w": 384,
+      "h": 219,
+      "px": 192,
+      "py": 110
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 6,
+      "w": 204,
+      "h": 310,
+      "px": 102,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 237,
+   "hueShare": 0.389,
+   "colors": [
+    "#45455a",
+    "#65657a",
+    "#292528",
+    "#867569",
+    "#888594"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#7fb0ff"
+   },
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_armoured_van#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_box_truck",
+   "kind": "vehicle",
+   "name": "Box Truck",
+   "tags": [
+    "box",
+    "truck",
+    "vehicle",
+    "heavy",
+    "modern",
+    "city",
+    "cargo",
+    "red",
+    "medium",
+    "cab",
+    "plain",
+    "directional"
+   ],
+   "desc": "Vehicle: medium box truck with a red cab and a plain cream cargo box with a roll-up rear door. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_box_truck.webp",
+   "w": 1754,
+   "h": 339,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 198,
+      "h": 338,
+      "px": 99,
+      "py": 338
+     },
+     {
+      "x": 200,
+      "y": 0,
+      "w": 283,
+      "h": 339,
+      "px": 142,
+      "py": 339
+     },
+     {
+      "x": 485,
+      "y": 81,
+      "w": 373,
+      "h": 258,
+      "px": 187,
+      "py": 258
+     },
+     {
+      "x": 860,
+      "y": 6,
+      "w": 307,
+      "h": 333,
+      "px": 154,
+      "py": 333
+     },
+     {
+      "x": 1169,
+      "y": 17,
+      "w": 199,
+      "h": 322,
+      "px": 100,
+      "py": 322
+     }
+    ],
+    "top": [
+     {
+      "x": 1370,
+      "y": 134,
+      "w": 384,
+      "h": 205,
+      "px": 192,
+      "py": 103
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 198,
+      "h": 338,
+      "px": 99,
+      "py": 338
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.827,
+   "colors": [
+    "#f3dbb6",
+    "#d7ba95",
+    "#584b44",
+    "#da654a",
+    "#b74b37"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_box_truck#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_brown_horse",
+   "kind": "vehicle",
+   "name": "Brown Horse",
+   "tags": [
+    "brown",
+    "horse",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "rural",
+    "animal",
+    "dark",
+    "riding",
+    "mane",
+    "leather",
+    "directional"
+   ],
+   "desc": "Mount: brown riding horse with a dark mane, a leather saddle and bridle, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_brown_horse.webp",
+   "w": 1446,
+   "h": 372,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 60,
+      "w": 128,
+      "h": 312,
+      "px": 64,
+      "py": 312
+     },
+     {
+      "x": 130,
+      "y": 69,
+      "w": 217,
+      "h": 303,
+      "px": 109,
+      "py": 303
+     },
+     {
+      "x": 349,
+      "y": 107,
+      "w": 356,
+      "h": 265,
+      "px": 178,
+      "py": 265
+     },
+     {
+      "x": 707,
+      "y": 2,
+      "w": 211,
+      "h": 370,
+      "px": 106,
+      "py": 370
+     },
+     {
+      "x": 920,
+      "y": 0,
+      "w": 140,
+      "h": 372,
+      "px": 70,
+      "py": 372
+     }
+    ],
+    "top": [
+     {
+      "x": 1062,
+      "y": 231,
+      "w": 384,
+      "h": 141,
+      "px": 192,
+      "py": 71
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 60,
+      "w": 128,
+      "h": 312,
+      "px": 64,
+      "py": 312
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.94,
+   "colors": [
+    "#975a36",
+    "#38241a",
+    "#58443b",
+    "#b87448",
+    "#7a6358"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy",
+    "horse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_brown_horse#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_city_bus",
+   "kind": "vehicle",
+   "name": "City Bus",
+   "tags": [
+    "city",
+    "bus",
+    "vehicle",
+    "heavy",
+    "modern",
+    "transit",
+    "green",
+    "long",
+    "cream",
+    "paint",
+    "directional"
+   ],
+   "desc": "Vehicle: long city bus with green and cream paint, a row of big side windows and a flat front. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_city_bus.webp",
+   "w": 1609,
+   "h": 306,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 21,
+      "w": 158,
+      "h": 285,
+      "px": 79,
+      "py": 285
+     },
+     {
+      "x": 160,
+      "y": 30,
+      "w": 272,
+      "h": 276,
+      "px": 136,
+      "py": 276
+     },
+     {
+      "x": 434,
+      "y": 150,
+      "w": 384,
+      "h": 156,
+      "px": 192,
+      "py": 156
+     },
+     {
+      "x": 820,
+      "y": 12,
+      "w": 262,
+      "h": 294,
+      "px": 131,
+      "py": 294
+     },
+     {
+      "x": 1084,
+      "y": 0,
+      "w": 143,
+      "h": 306,
+      "px": 72,
+      "py": 306
+     }
+    ],
+    "top": [
+     {
+      "x": 1229,
+      "y": 174,
+      "w": 380,
+      "h": 132,
+      "px": 190,
+      "py": 66
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 21,
+      "w": 158,
+      "h": 285,
+      "px": 79,
+      "py": 285
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.654,
+   "colors": [
+    "#f5dcb4",
+    "#576b42",
+    "#4a5867",
+    "#d8bc94",
+    "#687576"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_city_bus#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_covered_wagon",
+   "kind": "vehicle",
+   "name": "Covered Wagon",
+   "tags": [
+    "covered",
+    "wagon",
+    "vehicle",
+    "cart",
+    "fantasy",
+    "rural",
+    "western",
+    "cargo",
+    "brown",
+    "cream",
+    "canvas",
+    "wooden",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: covered wagon with a cream canvas top and wooden wheels, pulled by one brown horse in harness, no driver. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_covered_wagon.webp",
+   "w": 1522,
+   "h": 320,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 320,
+      "px": 71,
+      "py": 320
+     },
+     {
+      "x": 144,
+      "y": 28,
+      "w": 228,
+      "h": 292,
+      "px": 114,
+      "py": 292
+     },
+     {
+      "x": 374,
+      "y": 121,
+      "w": 369,
+      "h": 199,
+      "px": 185,
+      "py": 199
+     },
+     {
+      "x": 745,
+      "y": 35,
+      "w": 232,
+      "h": 285,
+      "px": 116,
+      "py": 285
+     },
+     {
+      "x": 979,
+      "y": 3,
+      "w": 157,
+      "h": 317,
+      "px": 79,
+      "py": 317
+     }
+    ],
+    "top": [
+     {
+      "x": 1138,
+      "y": 168,
+      "w": 384,
+      "h": 152,
+      "px": 192,
+      "py": 76
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 320,
+      "px": 71,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 2.2,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.978,
+   "colors": [
+    "#f6d7a9",
+    "#462b1a",
+    "#a86838",
+    "#694429",
+    "#d9b48a"
+   ],
+   "roles": [
+    "cart",
+    "vehicle",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_covered_wagon#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_delivery_van",
+   "kind": "vehicle",
+   "name": "Delivery Van",
+   "tags": [
+    "delivery",
+    "van",
+    "vehicle",
+    "heavy",
+    "modern",
+    "city",
+    "white",
+    "grey",
+    "tall",
+    "boxy",
+    "sliding",
+    "directional"
+   ],
+   "desc": "Vehicle: tall boxy white delivery van with a sliding side door and a plain grey stripe. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_delivery_van.webp",
+   "w": 1768,
+   "h": 326,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 326,
+      "px": 108,
+      "py": 326
+     },
+     {
+      "x": 217,
+      "y": 4,
+      "w": 279,
+      "h": 322,
+      "px": 140,
+      "py": 322
+     },
+     {
+      "x": 498,
+      "y": 95,
+      "w": 376,
+      "h": 231,
+      "px": 188,
+      "py": 231
+     },
+     {
+      "x": 876,
+      "y": 28,
+      "w": 296,
+      "h": 298,
+      "px": 148,
+      "py": 298
+     },
+     {
+      "x": 1174,
+      "y": 24,
+      "w": 208,
+      "h": 302,
+      "px": 104,
+      "py": 302
+     }
+    ],
+    "top": [
+     {
+      "x": 1384,
+      "y": 106,
+      "w": 384,
+      "h": 220,
+      "px": 192,
+      "py": 110
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 215,
+      "h": 326,
+      "px": 108,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.518,
+   "colors": [
+    "#ead4bb",
+    "#cab5a5",
+    "#483b35",
+    "#291b15",
+    "#a89589"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_delivery_van#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_dirt_bike",
+   "kind": "vehicle",
+   "name": "Dirt Bike",
+   "tags": [
+    "dirt",
+    "bike",
+    "vehicle",
+    "modern",
+    "offroad",
+    "rural",
+    "orange",
+    "plastic",
+    "panels",
+    "high",
+    "directional"
+   ],
+   "desc": "Vehicle: dirt bike with orange plastic panels, a high front mudguard and knobbly tyres, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_dirt_bike.webp",
+   "w": 1527,
+   "h": 318,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 162,
+      "h": 315,
+      "px": 81,
+      "py": 315
+     },
+     {
+      "x": 164,
+      "y": 51,
+      "w": 231,
+      "h": 267,
+      "px": 116,
+      "py": 267
+     },
+     {
+      "x": 397,
+      "y": 83,
+      "w": 349,
+      "h": 235,
+      "px": 175,
+      "py": 235
+     },
+     {
+      "x": 748,
+      "y": 20,
+      "w": 227,
+      "h": 298,
+      "px": 114,
+      "py": 298
+     },
+     {
+      "x": 977,
+      "y": 0,
+      "w": 164,
+      "h": 318,
+      "px": 82,
+      "py": 318
+     }
+    ],
+    "top": [
+     {
+      "x": 1143,
+      "y": 140,
+      "w": 384,
+      "h": 178,
+      "px": 192,
+      "py": 89
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 3,
+      "w": 162,
+      "h": 315,
+      "px": 81,
+      "py": 315
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.916,
+   "colors": [
+    "#483627",
+    "#291609",
+    "#786459",
+    "#f7751a",
+    "#a5876a"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_dirt_bike#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_garbage_truck",
+   "kind": "vehicle",
+   "name": "Garbage Truck",
+   "tags": [
+    "garbage",
+    "truck",
+    "vehicle",
+    "heavy",
+    "modern",
+    "city",
+    "utility",
+    "green",
+    "white",
+    "paint",
+    "cab",
+    "directional"
+   ],
+   "desc": "Vehicle: garbage truck with green paint, a white cab and a big rear loader hopper. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_garbage_truck.webp",
+   "w": 1705,
+   "h": 294,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 178,
+      "h": 294,
+      "px": 89,
+      "py": 294
+     },
+     {
+      "x": 180,
+      "y": 7,
+      "w": 293,
+      "h": 287,
+      "px": 147,
+      "py": 287
+     },
+     {
+      "x": 475,
+      "y": 77,
+      "w": 377,
+      "h": 217,
+      "px": 189,
+      "py": 217
+     },
+     {
+      "x": 854,
+      "y": 19,
+      "w": 282,
+      "h": 275,
+      "px": 141,
+      "py": 275
+     },
+     {
+      "x": 1138,
+      "y": 6,
+      "w": 181,
+      "h": 288,
+      "px": 91,
+      "py": 288
+     }
+    ],
+    "top": [
+     {
+      "x": 1321,
+      "y": 112,
+      "w": 384,
+      "h": 182,
+      "px": 192,
+      "py": 91
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 178,
+      "h": 294,
+      "px": 89,
+      "py": 294
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 93,
+   "hueShare": 0.536,
+   "colors": [
+    "#5a7646",
+    "#354929",
+    "#78945b",
+    "#ebd9c6",
+    "#282718"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_garbage_truck#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_grey_horse",
+   "kind": "vehicle",
+   "name": "Grey Horse",
+   "tags": [
+    "grey",
+    "horse",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "rural",
+    "animal",
+    "red",
+    "white",
+    "dapple",
+    "riding",
+    "mane",
+    "directional"
+   ],
+   "desc": "Mount: dapple grey riding horse with a white mane, a red saddle blanket and a saddle, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_grey_horse.webp",
+   "w": 1464,
+   "h": 373,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 48,
+      "w": 126,
+      "h": 325,
+      "px": 63,
+      "py": 325
+     },
+     {
+      "x": 128,
+      "y": 57,
+      "w": 228,
+      "h": 316,
+      "px": 114,
+      "py": 316
+     },
+     {
+      "x": 358,
+      "y": 93,
+      "w": 362,
+      "h": 280,
+      "px": 181,
+      "py": 280
+     },
+     {
+      "x": 722,
+      "y": 0,
+      "w": 220,
+      "h": 373,
+      "px": 110,
+      "py": 373
+     },
+     {
+      "x": 944,
+      "y": 1,
+      "w": 134,
+      "h": 372,
+      "px": 67,
+      "py": 372
+     }
+    ],
+    "top": [
+     {
+      "x": 1080,
+      "y": 239,
+      "w": 384,
+      "h": 134,
+      "px": 192,
+      "py": 67
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 48,
+      "w": 126,
+      "h": 325,
+      "px": 63,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.788,
+   "colors": [
+    "#d7bba5",
+    "#b99a86",
+    "#47271a",
+    "#985538",
+    "#78635a"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy",
+    "horse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_grey_horse#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_hatchback",
+   "kind": "vehicle",
+   "name": "Compact Hatchback",
+   "tags": [
+    "compact",
+    "hatchback",
+    "vehicle",
+    "car",
+    "modern",
+    "city",
+    "civilian",
+    "small",
+    "yellow",
+    "dark",
+    "rounded",
+    "door",
+    "sunny",
+    "directional"
+   ],
+   "desc": "Vehicle: small rounded two-door compact hatchback car with sunny yellow paint, round headlights and dark windows. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_hatchback.webp",
+   "w": 1881,
+   "h": 302,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 302,
+      "px": 123,
+      "py": 302
+     },
+     {
+      "x": 247,
+      "y": 0,
+      "w": 324,
+      "h": 302,
+      "px": 162,
+      "py": 302
+     },
+     {
+      "x": 573,
+      "y": 44,
+      "w": 368,
+      "h": 258,
+      "px": 184,
+      "py": 258
+     },
+     {
+      "x": 943,
+      "y": 16,
+      "w": 322,
+      "h": 286,
+      "px": 161,
+      "py": 286
+     },
+     {
+      "x": 1267,
+      "y": 19,
+      "w": 228,
+      "h": 283,
+      "px": 114,
+      "py": 283
+     }
+    ],
+    "top": [
+     {
+      "x": 1497,
+      "y": 50,
+      "w": 384,
+      "h": 252,
+      "px": 192,
+      "py": 126
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 245,
+      "h": 302,
+      "px": 123,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 36,
+   "hueShare": 0.81,
+   "colors": [
+    "#fab829",
+    "#474548",
+    "#38251a",
+    "#d78a16",
+    "#fcdb88"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_hatchback#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_hover_bike",
+   "kind": "vehicle",
+   "name": "Hover Bike",
+   "tags": [
+    "hover",
+    "bike",
+    "vehicle",
+    "scifi",
+    "future",
+    "fast",
+    "cyan",
+    "purple",
+    "white",
+    "glowing",
+    "sleek",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: sleek hover bike with no wheels, white and purple panels and two glowing cyan thruster pads underneath, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_hover_bike.webp",
+   "w": 1621,
+   "h": 270,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 270,
+      "px": 87,
+      "py": 270
+     },
+     {
+      "x": 176,
+      "y": 26,
+      "w": 235,
+      "h": 244,
+      "px": 118,
+      "py": 244
+     },
+     {
+      "x": 413,
+      "y": 95,
+      "w": 379,
+      "h": 175,
+      "px": 190,
+      "py": 175
+     },
+     {
+      "x": 794,
+      "y": 17,
+      "w": 267,
+      "h": 253,
+      "px": 134,
+      "py": 253
+     },
+     {
+      "x": 1063,
+      "y": 11,
+      "w": 172,
+      "h": 259,
+      "px": 86,
+      "py": 259
+     }
+    ],
+    "top": [
+     {
+      "x": 1237,
+      "y": 79,
+      "w": 384,
+      "h": 191,
+      "px": 192,
+      "py": 96
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 174,
+      "h": 270,
+      "px": 87,
+      "py": 270
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 312,
+   "hueShare": 0.189,
+   "colors": [
+    "#473938",
+    "#675754",
+    "#dbc4b7",
+    "#975789",
+    "#f8e6d6"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_hover_bike#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_hover_car",
+   "kind": "vehicle",
+   "name": "Hover Car",
+   "tags": [
+    "hover",
+    "car",
+    "vehicle",
+    "scifi",
+    "future",
+    "city",
+    "teal",
+    "cyan",
+    "silver",
+    "glowing",
+    "rounded",
+    "bubble",
+    "canopy",
+    "wheels",
+    "directional"
+   ],
+   "desc": "Vehicle: rounded bubble-canopy hover car with no wheels, silver and teal body and glowing cyan pads underneath. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_hover_car.webp",
+   "w": 1985,
+   "h": 288,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 276,
+      "h": 286,
+      "px": 138,
+      "py": 286
+     },
+     {
+      "x": 278,
+      "y": 3,
+      "w": 327,
+      "h": 285,
+      "px": 164,
+      "py": 285
+     },
+     {
+      "x": 607,
+      "y": 37,
+      "w": 384,
+      "h": 251,
+      "px": 192,
+      "py": 251
+     },
+     {
+      "x": 993,
+      "y": 6,
+      "w": 314,
+      "h": 282,
+      "px": 157,
+      "py": 282
+     },
+     {
+      "x": 1309,
+      "y": 0,
+      "w": 290,
+      "h": 288,
+      "px": 145,
+      "py": 288
+     }
+    ],
+    "top": [
+     {
+      "x": 1601,
+      "y": 8,
+      "w": 384,
+      "h": 280,
+      "px": 192,
+      "py": 140
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 2,
+      "w": 276,
+      "h": 286,
+      "px": 138,
+      "py": 286
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 176,
+   "hueShare": 0.239,
+   "colors": [
+    "#386865",
+    "#c6b6aa",
+    "#978b84",
+    "#473828",
+    "#886b54"
+   ],
+   "roles": [
+    "hover",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_hover_car#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_moon_rover",
+   "kind": "vehicle",
+   "name": "Moon Rover",
+   "tags": [
+    "moon",
+    "rover",
+    "vehicle",
+    "car",
+    "scifi",
+    "space",
+    "orange",
+    "white",
+    "six",
+    "wheeled",
+    "buggy",
+    "directional"
+   ],
+   "desc": "Vehicle: six-wheeled moon rover buggy with a white and orange frame, an open seat and a dish antenna. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_moon_rover.webp",
+   "w": 1911,
+   "h": 365,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 365,
+      "px": 119,
+      "py": 365
+     },
+     {
+      "x": 239,
+      "y": 7,
+      "w": 333,
+      "h": 358,
+      "px": 167,
+      "py": 358
+     },
+     {
+      "x": 574,
+      "y": 40,
+      "w": 367,
+      "h": 325,
+      "px": 184,
+      "py": 325
+     },
+     {
+      "x": 943,
+      "y": 40,
+      "w": 338,
+      "h": 325,
+      "px": 169,
+      "py": 325
+     },
+     {
+      "x": 1283,
+      "y": 78,
+      "w": 242,
+      "h": 287,
+      "px": 121,
+      "py": 287
+     }
+    ],
+    "top": [
+     {
+      "x": 1527,
+      "y": 105,
+      "w": 384,
+      "h": 260,
+      "px": 192,
+      "py": 130
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 237,
+      "h": 365,
+      "px": 119,
+      "py": 365
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.514,
+   "colors": [
+    "#554949",
+    "#f4dbc5",
+    "#352b29",
+    "#c8a996",
+    "#766869"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_moon_rover#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_motorbike",
+   "kind": "vehicle",
+   "name": "Street Motorbike",
+   "tags": [
+    "street",
+    "motorbike",
+    "vehicle",
+    "bike",
+    "modern",
+    "city",
+    "fast",
+    "blue",
+    "black",
+    "fuel",
+    "tank",
+    "directional"
+   ],
+   "desc": "Vehicle: street motorbike with a blue fuel tank, black seat and chrome exhaust, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_motorbike.webp",
+   "w": 1561,
+   "h": 333,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 170,
+      "h": 316,
+      "px": 85,
+      "py": 316
+     },
+     {
+      "x": 172,
+      "y": 49,
+      "w": 241,
+      "h": 284,
+      "px": 121,
+      "py": 284
+     },
+     {
+      "x": 415,
+      "y": 76,
+      "w": 366,
+      "h": 257,
+      "px": 183,
+      "py": 257
+     },
+     {
+      "x": 783,
+      "y": 1,
+      "w": 242,
+      "h": 332,
+      "px": 121,
+      "py": 332
+     },
+     {
+      "x": 1027,
+      "y": 0,
+      "w": 148,
+      "h": 333,
+      "px": 74,
+      "py": 333
+     }
+    ],
+    "top": [
+     {
+      "x": 1177,
+      "y": 134,
+      "w": 384,
+      "h": 199,
+      "px": 192,
+      "py": 100
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 17,
+      "w": 170,
+      "h": 316,
+      "px": 85,
+      "py": 316
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.685,
+   "colors": [
+    "#47352a",
+    "#695548",
+    "#27150b",
+    "#967a66",
+    "#a99687"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_motorbike#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_muscle_car",
+   "kind": "vehicle",
+   "name": "Muscle Car",
+   "tags": [
+    "muscle",
+    "car",
+    "vehicle",
+    "fast car",
+    "modern",
+    "retro",
+    "fast",
+    "racing",
+    "orange",
+    "black",
+    "long",
+    "bonnet",
+    "deep",
+    "directional"
+   ],
+   "desc": "Vehicle: long-bonnet muscle car with deep orange paint, two black stripes and a raised bonnet scoop. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_muscle_car.webp",
+   "w": 1749,
+   "h": 242,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 195,
+      "h": 241,
+      "px": 98,
+      "py": 241
+     },
+     {
+      "x": 197,
+      "y": 13,
+      "w": 287,
+      "h": 229,
+      "px": 144,
+      "py": 229
+     },
+     {
+      "x": 486,
+      "y": 69,
+      "w": 382,
+      "h": 173,
+      "px": 191,
+      "py": 173
+     },
+     {
+      "x": 870,
+      "y": 9,
+      "w": 297,
+      "h": 233,
+      "px": 149,
+      "py": 233
+     },
+     {
+      "x": 1169,
+      "y": 0,
+      "w": 194,
+      "h": 242,
+      "px": 97,
+      "py": 242
+     }
+    ],
+    "top": [
+     {
+      "x": 1365,
+      "y": 57,
+      "w": 384,
+      "h": 185,
+      "px": 192,
+      "py": 93
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 195,
+      "h": 241,
+      "px": 98,
+      "py": 241
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 22,
+   "hueShare": 0.817,
+   "colors": [
+    "#e65b15",
+    "#45352c",
+    "#261b15",
+    "#384b55",
+    "#a8390a"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_muscle_car#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_pickup",
+   "kind": "vehicle",
+   "name": "Pickup Truck",
+   "tags": [
+    "pickup",
+    "truck",
+    "vehicle",
+    "heavy",
+    "modern",
+    "rural",
+    "civilian",
+    "red",
+    "rust",
+    "paint",
+    "open",
+    "directional"
+   ],
+   "desc": "Vehicle: pickup truck with rust red paint, an open cargo bed and big wheels. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_pickup.webp",
+   "w": 1811,
+   "h": 303,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 303,
+      "px": 98,
+      "py": 303
+     },
+     {
+      "x": 198,
+      "y": 1,
+      "w": 316,
+      "h": 302,
+      "px": 158,
+      "py": 302
+     },
+     {
+      "x": 516,
+      "y": 55,
+      "w": 384,
+      "h": 248,
+      "px": 192,
+      "py": 248
+     },
+     {
+      "x": 902,
+      "y": 15,
+      "w": 316,
+      "h": 288,
+      "px": 158,
+      "py": 288
+     },
+     {
+      "x": 1220,
+      "y": 10,
+      "w": 214,
+      "h": 293,
+      "px": 107,
+      "py": 293
+     }
+    ],
+    "top": [
+     {
+      "x": 1436,
+      "y": 82,
+      "w": 375,
+      "h": 221,
+      "px": 188,
+      "py": 111
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 303,
+      "px": 98,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.891,
+   "colors": [
+    "#984635",
+    "#c86549",
+    "#584539",
+    "#38251b",
+    "#87644b"
+   ],
+   "roles": [
+    "heavy",
+    "vehicle",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_pickup#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_pirate_sloop",
+   "kind": "vehicle",
+   "name": "Sloop",
+   "tags": [
+    "sloop",
+    "vehicle",
+    "boat",
+    "water",
+    "fantasy",
+    "adventure",
+    "ship",
+    "pirate",
+    "grey",
+    "brown",
+    "dark",
+    "wooden",
+    "hull",
+    "directional"
+   ],
+   "desc": "Vehicle: small wooden sloop ship with a dark brown hull, one patched grey square sail and a little crow's nest. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_pirate_sloop.webp",
+   "w": 1600,
+   "h": 369,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 189,
+      "h": 362,
+      "px": 95,
+      "py": 362
+     },
+     {
+      "x": 191,
+      "y": 8,
+      "w": 231,
+      "h": 361,
+      "px": 116,
+      "py": 361
+     },
+     {
+      "x": 424,
+      "y": 28,
+      "w": 352,
+      "h": 341,
+      "px": 176,
+      "py": 341
+     },
+     {
+      "x": 778,
+      "y": 2,
+      "w": 249,
+      "h": 367,
+      "px": 125,
+      "py": 367
+     },
+     {
+      "x": 1029,
+      "y": 0,
+      "w": 185,
+      "h": 369,
+      "px": 93,
+      "py": 369
+     }
+    ],
+    "top": [
+     {
+      "x": 1216,
+      "y": 125,
+      "w": 384,
+      "h": 244,
+      "px": 192,
+      "py": 122
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 7,
+      "w": 189,
+      "h": 362,
+      "px": 95,
+      "py": 362
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.885,
+   "colors": [
+    "#583727",
+    "#885736",
+    "#b8a697",
+    "#988578",
+    "#b67948"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "fantasy",
+    "pirate"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_pirate_sloop#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_police_cruiser",
+   "kind": "vehicle",
+   "name": "Police Cruiser",
+   "tags": [
+    "police",
+    "cruiser",
+    "vehicle",
+    "car",
+    "modern",
+    "city",
+    "law",
+    "siren",
+    "red",
+    "blue",
+    "white",
+    "door",
+    "patrol",
+    "navy",
+    "directional"
+   ],
+   "desc": "Vehicle: four-door police patrol car with navy blue body and white doors, a red and blue light bar on the roof and a push bar on the front. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_police_cruiser.webp",
+   "w": 1812,
+   "h": 284,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 284,
+      "px": 102,
+      "py": 284
+     },
+     {
+      "x": 206,
+      "y": 21,
+      "w": 314,
+      "h": 263,
+      "px": 157,
+      "py": 263
+     },
+     {
+      "x": 522,
+      "y": 91,
+      "w": 381,
+      "h": 193,
+      "px": 191,
+      "py": 193
+     },
+     {
+      "x": 905,
+      "y": 21,
+      "w": 312,
+      "h": 263,
+      "px": 156,
+      "py": 263
+     },
+     {
+      "x": 1219,
+      "y": 3,
+      "w": 207,
+      "h": 281,
+      "px": 104,
+      "py": 281
+     }
+    ],
+    "top": [
+     {
+      "x": 1428,
+      "y": 76,
+      "w": 384,
+      "h": 208,
+      "px": 192,
+      "py": 104
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 284,
+      "px": 102,
+      "py": 284
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 231,
+   "hueShare": 0.309,
+   "colors": [
+    "#474b64",
+    "#f5e8d6",
+    "#586979",
+    "#dbc8b5",
+    "#372a26"
+   ],
+   "light": {
+    "r": 2,
+    "color": "#7fb0ff"
+   },
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "police",
+    "law",
+    "siren"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_police_cruiser#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_riding_lizard",
+   "kind": "vehicle",
+   "name": "Riding Lizard",
+   "tags": [
+    "riding",
+    "lizard",
+    "vehicle",
+    "mount",
+    "fantasy",
+    "animal",
+    "exotic",
+    "green",
+    "giant",
+    "frilled",
+    "neck",
+    "directional"
+   ],
+   "desc": "Mount: giant green riding lizard with a frilled neck, a leather saddle and reins, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_riding_lizard.webp",
+   "w": 1478,
+   "h": 295,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 155,
+      "h": 277,
+      "px": 78,
+      "py": 277
+     },
+     {
+      "x": 157,
+      "y": 23,
+      "w": 208,
+      "h": 272,
+      "px": 104,
+      "py": 272
+     },
+     {
+      "x": 367,
+      "y": 108,
+      "w": 355,
+      "h": 187,
+      "px": 178,
+      "py": 187
+     },
+     {
+      "x": 724,
+      "y": 0,
+      "w": 204,
+      "h": 295,
+      "px": 102,
+      "py": 295
+     },
+     {
+      "x": 930,
+      "y": 0,
+      "w": 162,
+      "h": 295,
+      "px": 81,
+      "py": 295
+     }
+    ],
+    "top": [
+     {
+      "x": 1094,
+      "y": 124,
+      "w": 384,
+      "h": 171,
+      "px": 192,
+      "py": 86
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 18,
+      "w": 155,
+      "h": 277,
+      "px": 78,
+      "py": 277
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.581,
+   "colors": [
+    "#372719",
+    "#565936",
+    "#a69849",
+    "#867939",
+    "#a65639"
+   ],
+   "roles": [
+    "mount",
+    "vehicle",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_riding_lizard#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_roadster",
+   "kind": "vehicle",
+   "name": "Roadster",
+   "tags": [
+    "roadster",
+    "vehicle",
+    "fast car",
+    "modern",
+    "retro",
+    "fast",
+    "open top",
+    "teal",
+    "open",
+    "seat",
+    "car",
+    "paint",
+    "directional"
+   ],
+   "desc": "Vehicle: small open-top two-seat roadster car with teal paint, tan leather seats and spoked wheels. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_roadster.webp",
+   "w": 1823,
+   "h": 284,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 217,
+      "h": 283,
+      "px": 109,
+      "py": 283
+     },
+     {
+      "x": 219,
+      "y": 15,
+      "w": 309,
+      "h": 269,
+      "px": 155,
+      "py": 269
+     },
+     {
+      "x": 530,
+      "y": 74,
+      "w": 380,
+      "h": 210,
+      "px": 190,
+      "py": 210
+     },
+     {
+      "x": 912,
+      "y": 8,
+      "w": 308,
+      "h": 276,
+      "px": 154,
+      "py": 276
+     },
+     {
+      "x": 1222,
+      "y": 0,
+      "w": 215,
+      "h": 284,
+      "px": 108,
+      "py": 284
+     }
+    ],
+    "top": [
+     {
+      "x": 1439,
+      "y": 79,
+      "w": 384,
+      "h": 205,
+      "px": 192,
+      "py": 103
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 217,
+      "h": 283,
+      "px": 109,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.437,
+   "colors": [
+    "#463828",
+    "#37584a",
+    "#497667",
+    "#779a84",
+    "#975828"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_roadster#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_rowboat",
+   "kind": "vehicle",
+   "name": "Rowboat",
+   "tags": [
+    "rowboat",
+    "vehicle",
+    "boat",
+    "water",
+    "rustic",
+    "fantasy",
+    "small",
+    "wooden",
+    "oars",
+    "resting",
+    "inside",
+    "plank",
+    "directional"
+   ],
+   "desc": "Vehicle: small wooden rowboat with two oars resting inside and a plank seat. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_rowboat.webp",
+   "w": 1755,
+   "h": 329,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 329,
+      "px": 112,
+      "py": 329
+     },
+     {
+      "x": 225,
+      "y": 9,
+      "w": 258,
+      "h": 320,
+      "px": 129,
+      "py": 320
+     },
+     {
+      "x": 485,
+      "y": 134,
+      "w": 374,
+      "h": 195,
+      "px": 187,
+      "py": 195
+     },
+     {
+      "x": 861,
+      "y": 12,
+      "w": 281,
+      "h": 317,
+      "px": 141,
+      "py": 317
+     },
+     {
+      "x": 1144,
+      "y": 2,
+      "w": 225,
+      "h": 327,
+      "px": 113,
+      "py": 327
+     }
+    ],
+    "top": [
+     {
+      "x": 1371,
+      "y": 110,
+      "w": 384,
+      "h": 219,
+      "px": 192,
+      "py": 110
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 223,
+      "h": 329,
+      "px": 112,
+      "py": 329
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.996,
+   "colors": [
+    "#864b2a",
+    "#e89858",
+    "#48281a",
+    "#a96437",
+    "#f9b975"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_rowboat#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_sailboat",
+   "kind": "vehicle",
+   "name": "Sailboat",
+   "tags": [
+    "sailboat",
+    "vehicle",
+    "boat",
+    "water",
+    "harbor",
+    "calm",
+    "blue",
+    "white",
+    "wooden",
+    "hull",
+    "triangular",
+    "directional"
+   ],
+   "desc": "Vehicle: small sailboat with a blue wooden hull and one white triangular sail. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_sailboat.webp",
+   "w": 1527,
+   "h": 384,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 384,
+      "px": 91,
+      "py": 384
+     },
+     {
+      "x": 183,
+      "y": 10,
+      "w": 243,
+      "h": 374,
+      "px": 122,
+      "py": 374
+     },
+     {
+      "x": 428,
+      "y": 51,
+      "w": 331,
+      "h": 333,
+      "px": 166,
+      "py": 333
+     },
+     {
+      "x": 761,
+      "y": 27,
+      "w": 225,
+      "h": 357,
+      "px": 113,
+      "py": 357
+     },
+     {
+      "x": 988,
+      "y": 23,
+      "w": 188,
+      "h": 361,
+      "px": 94,
+      "py": 361
+     }
+    ],
+    "top": [
+     {
+      "x": 1178,
+      "y": 185,
+      "w": 349,
+      "h": 199,
+      "px": 175,
+      "py": 100
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 181,
+      "h": 384,
+      "px": 91,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.734,
+   "colors": [
+    "#76482b",
+    "#f9e5c9",
+    "#e9a569",
+    "#476886",
+    "#472a1b"
+   ],
+   "roles": [
+    "boat",
+    "vehicle"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_sailboat#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_scooter",
+   "kind": "vehicle",
+   "name": "Motor Scooter",
+   "tags": [
+    "motor",
+    "scooter",
+    "vehicle",
+    "bike",
+    "modern",
+    "city",
+    "civilian",
+    "small",
+    "green",
+    "mint",
+    "panels",
+    "round",
+    "directional"
+   ],
+   "desc": "Vehicle: small motor scooter with mint green panels, a round headlight and a little seat, no rider. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_scooter.webp",
+   "w": 1685,
+   "h": 361,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 202,
+      "h": 349,
+      "px": 101,
+      "py": 349
+     },
+     {
+      "x": 204,
+      "y": 25,
+      "w": 282,
+      "h": 336,
+      "px": 141,
+      "py": 336
+     },
+     {
+      "x": 488,
+      "y": 47,
+      "w": 360,
+      "h": 314,
+      "px": 180,
+      "py": 314
+     },
+     {
+      "x": 850,
+      "y": 4,
+      "w": 255,
+      "h": 357,
+      "px": 128,
+      "py": 357
+     },
+     {
+      "x": 1107,
+      "y": 0,
+      "w": 193,
+      "h": 361,
+      "px": 97,
+      "py": 361
+     }
+    ],
+    "top": [
+     {
+      "x": 1302,
+      "y": 110,
+      "w": 383,
+      "h": 251,
+      "px": 192,
+      "py": 126
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 12,
+      "w": 202,
+      "h": 349,
+      "px": 101,
+      "py": 349
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.582,
+   "colors": [
+    "#37271a",
+    "#ba744c",
+    "#97b58b",
+    "#657858",
+    "#574638"
+   ],
+   "roles": [
+    "bike",
+    "vehicle",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_scooter#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
    "id": "veh_sedan",
    "kind": "vehicle",
    "name": "Family Sedan",
@@ -122564,6 +125249,650 @@
     "batch": "vehicles"
    },
    "dirs": 5
+  },
+  {
+   "id": "veh_speedboat",
+   "kind": "vehicle",
+   "name": "Speedboat",
+   "tags": [
+    "speedboat",
+    "vehicle",
+    "boat",
+    "modern",
+    "water",
+    "fast",
+    "harbor",
+    "orange",
+    "white",
+    "motor",
+    "hull",
+    "stripe",
+    "directional"
+   ],
+   "desc": "Vehicle: motor speedboat with a white hull, an orange stripe, a small windscreen and an outboard motor. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_speedboat.webp",
+   "w": 1687,
+   "h": 323,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 323,
+      "px": 95,
+      "py": 323
+     },
+     {
+      "x": 191,
+      "y": 53,
+      "w": 259,
+      "h": 270,
+      "px": 130,
+      "py": 270
+     },
+     {
+      "x": 452,
+      "y": 170,
+      "w": 378,
+      "h": 153,
+      "px": 189,
+      "py": 153
+     },
+     {
+      "x": 832,
+      "y": 59,
+      "w": 268,
+      "h": 264,
+      "px": 134,
+      "py": 264
+     },
+     {
+      "x": 1102,
+      "y": 20,
+      "w": 199,
+      "h": 303,
+      "px": 100,
+      "py": 303
+     }
+    ],
+    "top": [
+     {
+      "x": 1303,
+      "y": 145,
+      "w": 384,
+      "h": 178,
+      "px": 192,
+      "py": 89
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 189,
+      "h": 323,
+      "px": 95,
+      "py": 323
+     }
+    ]
+   },
+   "tiles": 2.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.712,
+   "colors": [
+    "#f5dab9",
+    "#d8b797",
+    "#c8662a",
+    "#57555a",
+    "#87654b"
+   ],
+   "roles": [
+    "boat",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_speedboat#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_sports_coupe",
+   "kind": "vehicle",
+   "name": "Sports Coupe",
+   "tags": [
+    "sports",
+    "coupe",
+    "vehicle",
+    "fast car",
+    "modern",
+    "city",
+    "fast",
+    "racing",
+    "red",
+    "white",
+    "low",
+    "sleek",
+    "door",
+    "bright",
+    "directional"
+   ],
+   "desc": "Vehicle: low sleek two-door sports coupe with bright red paint and one wide white stripe over the bonnet and roof. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_sports_coupe.webp",
+   "w": 1827,
+   "h": 248,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 248,
+      "px": 105,
+      "py": 248
+     },
+     {
+      "x": 212,
+      "y": 4,
+      "w": 309,
+      "h": 244,
+      "px": 155,
+      "py": 244
+     },
+     {
+      "x": 523,
+      "y": 71,
+      "w": 385,
+      "h": 177,
+      "px": 193,
+      "py": 177
+     },
+     {
+      "x": 910,
+      "y": 18,
+      "w": 302,
+      "h": 230,
+      "px": 151,
+      "py": 230
+     },
+     {
+      "x": 1214,
+      "y": 5,
+      "w": 230,
+      "h": 243,
+      "px": 115,
+      "py": 243
+     }
+    ],
+    "top": [
+     {
+      "x": 1446,
+      "y": 31,
+      "w": 381,
+      "h": 217,
+      "px": 191,
+      "py": 109
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 210,
+      "h": 248,
+      "px": 105,
+      "py": 248
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 10,
+   "hueShare": 0.691,
+   "colors": [
+    "#d94736",
+    "#b83527",
+    "#edd9c4",
+    "#372b26",
+    "#545c64"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_sports_coupe#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_station_wagon",
+   "kind": "vehicle",
+   "name": "Station Wagon",
+   "tags": [
+    "station",
+    "wagon",
+    "vehicle",
+    "car",
+    "modern",
+    "suburbs",
+    "civilian",
+    "retro",
+    "green",
+    "long",
+    "boxy",
+    "sage",
+    "directional"
+   ],
+   "desc": "Vehicle: long boxy station wagon car with sage green paint, wood-look side panels and a roof rack. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_station_wagon.webp",
+   "w": 1761,
+   "h": 302,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 302,
+      "px": 99,
+      "py": 302
+     },
+     {
+      "x": 200,
+      "y": 12,
+      "w": 301,
+      "h": 290,
+      "px": 151,
+      "py": 290
+     },
+     {
+      "x": 503,
+      "y": 107,
+      "w": 379,
+      "h": 195,
+      "px": 190,
+      "py": 195
+     },
+     {
+      "x": 884,
+      "y": 21,
+      "w": 296,
+      "h": 281,
+      "px": 148,
+      "py": 281
+     },
+     {
+      "x": 1182,
+      "y": 9,
+      "w": 193,
+      "h": 293,
+      "px": 97,
+      "py": 293
+     }
+    ],
+    "top": [
+     {
+      "x": 1377,
+      "y": 106,
+      "w": 384,
+      "h": 196,
+      "px": 192,
+      "py": 98
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 198,
+      "h": 302,
+      "px": 99,
+      "py": 302
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.389,
+   "colors": [
+    "#a6a668",
+    "#475956",
+    "#878a56",
+    "#473728",
+    "#89552a"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "civilian"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_station_wagon#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_taxi",
+   "kind": "vehicle",
+   "name": "Taxi",
+   "tags": [
+    "taxi",
+    "vehicle",
+    "car",
+    "modern",
+    "city",
+    "civilian",
+    "yellow",
+    "black",
+    "door",
+    "bright",
+    "paint",
+    "directional"
+   ],
+   "desc": "Vehicle: four-door taxi car with bright yellow paint, a black chequered band along the sides and a plain unlit box sign on the roof. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_taxi.webp",
+   "w": 1812,
+   "h": 299,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 299,
+      "px": 108,
+      "py": 299
+     },
+     {
+      "x": 218,
+      "y": 15,
+      "w": 315,
+      "h": 284,
+      "px": 158,
+      "py": 284
+     },
+     {
+      "x": 535,
+      "y": 82,
+      "w": 383,
+      "h": 217,
+      "px": 192,
+      "py": 217
+     },
+     {
+      "x": 920,
+      "y": 34,
+      "w": 306,
+      "h": 265,
+      "px": 153,
+      "py": 265
+     },
+     {
+      "x": 1228,
+      "y": 15,
+      "w": 199,
+      "h": 284,
+      "px": 100,
+      "py": 284
+     }
+    ],
+    "top": [
+     {
+      "x": 1429,
+      "y": 77,
+      "w": 383,
+      "h": 222,
+      "px": 192,
+      "py": 111
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 216,
+      "h": 299,
+      "px": 108,
+      "py": 299
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 37,
+   "hueShare": 0.817,
+   "colors": [
+    "#fab917",
+    "#e89806",
+    "#473628",
+    "#687579",
+    "#947b69"
+   ],
+   "roles": [
+    "car",
+    "vehicle",
+    "modern",
+    "civilian",
+    "taxi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_taxi#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  },
+  {
+   "id": "veh_wreck_bike",
+   "kind": "vehicle",
+   "name": "Burnt Bike",
+   "tags": [
+    "burnt",
+    "bike",
+    "wreck",
+    "vehicle",
+    "black",
+    "brown",
+    "out",
+    "motorbike",
+    "lying",
+    "destroyed",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every bike of that size class: a burnt-out motorbike wreck lying on its side, charred black and rust brown, bent frame.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_bike.webp",
+   "w": 384,
+   "h": 278,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 278,
+      "px": 192,
+      "py": 278
+     }
+    ],
+    "wreck": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 278,
+      "px": 192,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.865,
+   "colors": [
+    "#372a24",
+    "#58433a",
+    "#78635a",
+    "#a77658",
+    "#c89776"
+   ],
+   "roles": [
+    "wreck",
+    "bike"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_wrecks#0",
+    "batch": "vehicles"
+   }
+  },
+  {
+   "id": "veh_wreck_car",
+   "kind": "vehicle",
+   "name": "Burnt Car",
+   "tags": [
+    "burnt",
+    "car",
+    "wreck",
+    "vehicle",
+    "black",
+    "grey",
+    "brown",
+    "out",
+    "charred",
+    "destroyed",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every car of that size class: a burnt-out car wreck, charred black and rust brown, windows gone, flat tyres, a thin wisp of grey smoke.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_car.webp",
+   "w": 369,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 369,
+      "h": 384,
+      "px": 185,
+      "py": 384
+     }
+    ],
+    "wreck": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 369,
+      "h": 384,
+      "px": 185,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.832,
+   "colors": [
+    "#271b16",
+    "#48342a",
+    "#876758",
+    "#764b37",
+    "#a68778"
+   ],
+   "roles": [
+    "wreck",
+    "car"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_wrecks#0",
+    "batch": "vehicles"
+   }
+  },
+  {
+   "id": "veh_wreck_truck",
+   "kind": "vehicle",
+   "name": "Burnt Truck",
+   "tags": [
+    "burnt",
+    "truck",
+    "wreck",
+    "vehicle",
+    "heavy",
+    "black",
+    "grey",
+    "brown",
+    "out",
+    "box",
+    "destroyed",
+    "debris"
+   ],
+   "desc": "Wrecked vehicle for every heavy of that size class: a burnt-out box truck wreck, charred black and rust brown, cargo box crumpled, flat tyres, a thin wisp of grey smoke.",
+   "biomes": [],
+   "file": "vehicle/veh_wreck_truck.webp",
+   "w": 374,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 374,
+      "h": 384,
+      "px": 187,
+      "py": 384
+     }
+    ],
+    "wreck": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 374,
+      "h": 384,
+      "px": 187,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 2.8,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.849,
+   "colors": [
+    "#271b16",
+    "#47342a",
+    "#775748",
+    "#977668",
+    "#c78658"
+   ],
+   "roles": [
+    "wreck",
+    "heavy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_wrecks#0",
+    "batch": "vehicles"
+   }
   }
  ]
 }

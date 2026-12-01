@@ -1,0 +1,120 @@
+{
+ "job": "veh_roadster",
+ "group": "vehicles",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "veh_roadster",
+   "kind": "vehicle",
+   "name": "Roadster",
+   "tags": [
+    "roadster",
+    "vehicle",
+    "fast car",
+    "modern",
+    "retro",
+    "fast",
+    "open top",
+    "teal",
+    "open",
+    "seat",
+    "car",
+    "paint",
+    "directional"
+   ],
+   "desc": "Vehicle: small open-top two-seat roadster car with teal paint, tan leather seats and spoked wheels. Directional sprite set: five angled views and a top view.",
+   "biomes": [],
+   "file": "vehicle/veh_roadster.webp",
+   "w": 1823,
+   "h": 284,
+   "frames": {
+    "dir": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 217,
+      "h": 283,
+      "px": 109,
+      "py": 283
+     },
+     {
+      "x": 219,
+      "y": 15,
+      "w": 309,
+      "h": 269,
+      "px": 155,
+      "py": 269
+     },
+     {
+      "x": 530,
+      "y": 74,
+      "w": 380,
+      "h": 210,
+      "px": 190,
+      "py": 210
+     },
+     {
+      "x": 912,
+      "y": 8,
+      "w": 308,
+      "h": 276,
+      "px": 154,
+      "py": 276
+     },
+     {
+      "x": 1222,
+      "y": 0,
+      "w": 215,
+      "h": 284,
+      "px": 108,
+      "py": 284
+     }
+    ],
+    "top": [
+     {
+      "x": 1439,
+      "y": 79,
+      "w": 384,
+      "h": 205,
+      "px": 192,
+      "py": 103
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 1,
+      "w": 217,
+      "h": 283,
+      "px": 109,
+      "py": 283
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.437,
+   "colors": [
+    "#463828",
+    "#37584a",
+    "#497667",
+    "#779a84",
+    "#975828"
+   ],
+   "roles": [
+    "fast_car",
+    "vehicle",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "veh_roadster#0",
+    "batch": "vehicles"
+   },
+   "dirs": 5
+  }
+ ],
+ "finishedAt": "2026-12-01T10:28:06.211Z"
+}
