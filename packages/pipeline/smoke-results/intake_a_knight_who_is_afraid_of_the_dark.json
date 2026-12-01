@@ -1,0 +1,172 @@
+{
+ "prompt": "a knight who is afraid of the dark",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:19:06.173Z",
+ "intake": {
+  "ok": true,
+  "summary": "A brave but nervous knight must push through dark places, using lantern light and courage to face what hides in the shadows.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Classic adventure",
+      "hint": "A village, the wilds beyond and a dungeon with a monster at the bottom."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "top_down_adventure"
+   },
+   {
+    "id": "combat",
+    "text": "How should the knight deal with the things lurking in the dark?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Sword up close",
+      "hint": "Strike and dodge at short range, facing fears head on."
+     },
+     {
+      "id": "mixed",
+      "label": "Sword plus throwing light",
+      "hint": "Close strikes plus a lantern or flask to throw at shadows."
+     },
+     {
+      "id": "none",
+      "label": "Sneak and avoid",
+      "hint": "Slip past monsters using light and quiet, with no fighting."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "tone",
+    "text": "Should the dark feel creepy and tense, or more like a gentle, playful scare?",
+    "options": [
+     {
+      "id": "spooky",
+      "label": "Creepy and tense",
+      "hint": "Creaking crypts and shadows that move, with a real chill."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music and goofy monsters that make the fear easy to laugh at."
+     },
+     {
+      "id": "mysterious",
+      "label": "Quiet and mysterious",
+      "hint": "Fog, ruins and hidden secrets rather than jump scares."
+     }
+    ],
+    "default": "spooky"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7326,
+   "tokensOut": 787,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "close",
+   "structure": "town_and_dungeons",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "seconds": 4,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4,
+   "stop": "end_turn",
+   "tokensIn": 7326,
+   "tokensOut": 787,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7326,
+   "tokensOut": 787,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "usd": 0.0005,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0005,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4016,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

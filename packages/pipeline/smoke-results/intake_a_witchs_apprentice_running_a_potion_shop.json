@@ -1,0 +1,145 @@
+{
+ "prompt": "a witch's apprentice running a potion shop",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:19:11.777Z",
+ "intake": {
+  "ok": true,
+  "summary": "A young witch's apprentice tends a potion shop, brewing and selling potions to townsfolk.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What should the shop days feel like?",
+    "options": [
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle wandering and errands",
+      "hint": "Relaxed town life with herb gathering and friendly customers."
+     },
+     {
+      "id": "top_down_adventure",
+      "label": "Shop plus forest adventures",
+      "hint": "Brew potions in the day, then venture into dungeons for rare ingredients."
+     },
+     {
+      "id": "collectathon",
+      "label": "Hunt rare ingredients",
+      "hint": "Stages packed with herbs and treasures to gather for orders."
+     }
+    ],
+    "default": "cozy_exploration"
+   },
+   {
+    "id": "length",
+    "text": "How long should one stretch of shop life last?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A coffee break",
+      "hint": "About five to eight minutes with a short ending."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "A full week of brewing",
+      "hint": "Twenty to thirty minutes with more customers and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7328,
+   "tokensOut": 745,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "cozy_exploration",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "cozy_exploration",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "seconds": 3.7,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.7,
+   "stop": "end_turn",
+   "tokensIn": 7328,
+   "tokensOut": 745,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7328,
+   "tokensOut": 745,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "usd": 0.0004,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0004,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3731,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

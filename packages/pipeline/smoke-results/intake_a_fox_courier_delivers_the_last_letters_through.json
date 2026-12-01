@@ -1,0 +1,167 @@
+{
+ "prompt": "a fox courier delivers the last letters through a haunted marsh at night",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:19:02.890Z",
+ "intake": {
+  "ok": true,
+  "summary": "A fox courier carries the final letters across a haunted marsh at night, braving spirits and fog to get each one delivered.",
+  "questions": [
+   {
+    "id": "combat",
+    "text": "How does the fox deal with the marsh spirits?",
+    "options": [
+     {
+      "id": "none",
+      "label": "Slip past them",
+      "hint": "Sneak around spirits with lantern light and timing, no fighting."
+     },
+     {
+      "id": "close",
+      "label": "Swat them with a lantern",
+      "hint": "Short-range swings to drive off spirits up close."
+     },
+     {
+      "id": "mixed",
+      "label": "Lantern and thrown charms",
+      "hint": "Close swings plus charms thrown at spirits from a distance."
+     }
+    ],
+    "default": "mixed"
+   },
+   {
+    "id": "progression",
+    "text": "How does the fox grow stronger for the marsh crossing?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "Find new gear for paths",
+      "hint": "Boots or tools unlock shortcuts and blocked marsh paths."
+     },
+     {
+      "id": "story",
+      "label": "Earn trust from the locals",
+      "hint": "Helping marsh folk unlocks passage and favours."
+     },
+     {
+      "id": "collection",
+      "label": "Gather lost trinkets",
+      "hint": "Hidden trinkets open the way through the fog."
+     }
+    ],
+    "default": "abilities"
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 7336,
+   "tokensOut": 804,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "spooky",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "seconds": 4.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 7336,
+   "tokensOut": 804,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7336,
+   "tokensOut": 804,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "usd": 0.0005,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0005,
+ "progress": [
+  {
+   "t": 4,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4509,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

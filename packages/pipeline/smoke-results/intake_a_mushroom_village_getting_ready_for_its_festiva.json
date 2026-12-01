@@ -1,0 +1,167 @@
+{
+ "prompt": "a mushroom village getting ready for its festival",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:19:07.400Z",
+ "intake": {
+  "ok": true,
+  "summary": "A cosy mushroom village prepares for its festival by gathering things for the celebration.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of festival prep sounds right for your village?",
+    "options": [
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle wander and helping",
+      "hint": "Roam the village and nearby meadows, helping neighbours get ready at your own pace."
+     },
+     {
+      "id": "collectathon",
+      "label": "Gather festival treasures",
+      "hint": "Hunt across the land for lanterns, mushrooms and decorations to complete the festival."
+     },
+     {
+      "id": "story_adventure",
+      "label": "Choices shape the festival",
+      "hint": "Help villagers with problems, and your choices decide how the festival turns out."
+     }
+    ],
+    "default": "cozy_exploration"
+   },
+   {
+    "id": "combat",
+    "text": "Should anything in the wild push back against your village?",
+    "options": [
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Pure gathering and helping; the wilds hold only puzzles and friendly critters."
+     },
+     {
+      "id": "mixed",
+      "label": "Light defence now and then",
+      "hint": "Shoo away the odd pesky beetle with a quick swat or a thrown spore."
+     }
+    ],
+    "default": "none"
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "cozy"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7328,
+   "tokensOut": 738,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "cozy_exploration",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "cozy_exploration",
+   "combat": "none",
+   "structure": "town_and_dungeons",
+   "progression": "story",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "seconds": 4.4,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.7,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 7328,
+   "tokensOut": 738,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7328,
+   "tokensOut": 738,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "usd": 0.0004,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0004,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4376,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

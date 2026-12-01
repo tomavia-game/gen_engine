@@ -1,0 +1,167 @@
+{
+ "prompt": "a lost balloon drifting over the city",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:19:10.189Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small lost balloon drifts over a city at dusk, trying to find its way back to a child who let it go.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "How should the balloon's journey feel across the city?",
+    "options": [
+     {
+      "id": "cozy_exploration",
+      "label": "Gentle wandering drift",
+      "hint": "No pressure, just float, help people and find little treasures."
+     },
+     {
+      "id": "collectathon",
+      "label": "Hunt the lost trinkets",
+      "hint": "Stages packed with scattered things to collect along the way."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Find the way up",
+      "hint": "A connected city where new lift powers open paths you saw earlier."
+     }
+    ],
+    "default": "cozy_exploration"
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "cozy"
+   },
+   {
+    "id": "view",
+    "text": "Should we watch the balloon from the side or from above?",
+    "options": [
+     {
+      "id": "side",
+      "label": "Side view, rising skyline",
+      "hint": "Drift up and down between rooftops and towers like a storybook."
+     },
+     {
+      "id": "top",
+      "label": "Overhead city map",
+      "hint": "Glide freely over streets, parks and rooftops from above."
+     }
+    ],
+    "default": "side"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7326,
+   "tokensOut": 677,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "cozy_exploration",
+  "view": "side",
+  "combat": "none",
+  "choice": {
+   "view": "side",
+   "genre": "cozy_exploration",
+   "combat": "none",
+   "structure": "connected",
+   "progression": "collection",
+   "narrative": "some",
+   "tone": "cozy",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "seconds": 3.6,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.6,
+   "stop": "end_turn",
+   "tokensIn": 7326,
+   "tokensOut": 677,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7326,
+   "tokensOut": 677,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "usd": 0.0004,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0004,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3572,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}

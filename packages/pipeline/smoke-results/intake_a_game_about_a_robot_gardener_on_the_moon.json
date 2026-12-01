@@ -1,0 +1,167 @@
+{
+ "prompt": "a game about a robot gardener on the moon",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T06:19:02.894Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small robot tends a moonlight garden, growing plants in low gravity and restoring life to a dim lunar base.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "cozy_exploration",
+      "label": "Cosy wander",
+      "hint": "No pressure: explore, help people and find little treasures."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "cozy_exploration"
+   },
+   {
+    "id": "tone",
+    "text": "Should the moon feel calm and cosy or a little lonely and wistful?",
+    "options": [
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft glowing domes, friendly sounds and gentle music."
+     },
+     {
+      "id": "bittersweet",
+      "label": "Quiet and wistful",
+      "hint": "A lonely base slowly coming back to life with a hopeful ending."
+     },
+     {
+      "id": "retro_scifi",
+      "label": "Neon sci-fi",
+      "hint": "Glowing domes and synth music under a bright Earthrise."
+     }
+    ],
+    "default": "retro_scifi"
+   },
+   {
+    "id": "view",
+    "text": "How should we look at the moon garden?",
+    "options": [
+     {
+      "id": "top",
+      "label": "From above, roaming",
+      "hint": "Wander freely across domes, craters and greenhouses."
+     },
+     {
+      "id": "side",
+      "label": "From the side, hopping",
+      "hint": "Hop between planter ledges and crater platforms."
+     }
+    ],
+    "default": "top"
+   }
+  ],
+  "cost": {
+   "usd": 0.0004,
+   "tokensIn": 7327,
+   "tokensOut": 578,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "cozy_exploration",
+  "view": "top",
+  "combat": "none",
+  "choice": {
+   "view": "top",
+   "genre": "cozy_exploration",
+   "combat": "none",
+   "structure": "connected",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "retro_scifi",
+   "length": "standard",
+   "difficulty": "relaxed"
+  }
+ },
+ "ok": true,
+ "seconds": 3.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.3,
+   "stop": "end_turn",
+   "tokensIn": 7327,
+   "tokensOut": 578,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 1,
+   "tokensIn": 7327,
+   "tokensOut": 578,
+   "cachedIn": 7298,
+   "cacheWrite": 0,
+   "usd": 0.0004,
+   "images": 0
+  }
+ },
+ "meterNotes": [],
+ "usd": 0.0004,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 3277,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  }
+ ]
+}
