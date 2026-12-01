@@ -30,6 +30,8 @@ export interface P {
   add: boolean;
   /** Lie flat on the ground (rings, splashes) instead of facing the camera. */
   flat: boolean;
+  /** Ground height at the emission point (open worlds); z is measured from it. */
+  g?: number;
 }
 
 const VERT = /* glsl */ `
@@ -140,9 +142,12 @@ export class Particles {
     return { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, max: 0.5, size: 0.3, size1: 0.3, color: 0xffffff, alpha: 1, alpha1: 0, rot: 0, vr: 0, drag: 0, gravity: 0, cell: PCELL.dot, add: true, flat: false };
   }
 
+  /** Ground height lookup for open worlds with elevation; null keeps everything at height 0. */
+  ground: ((x: number, y: number) => number) | null = null;
+
   emit(p: P): void {
     if (this.ps.length >= this.cap) this.ps.shift();
-    this.ps.push({ ...p, life: 0 });
+    this.ps.push({ ...p, life: 0, g: this.ground ? this.ground(p.x, p.y) : 0 });
   }
 
   get count(): number {
@@ -173,7 +178,7 @@ export class Particles {
       const t = p.life / p.max;
       const b = p.add ? this.add : this.normal;
       const i = p.add ? na++ : nn++;
-      b.pos.set([p.x, p.z, p.y, p.size + (p.size1 - p.size) * t], i * 4);
+      b.pos.set([p.x, p.z + (p.g ?? 0), p.y, p.size + (p.size1 - p.size) * t], i * 4);
       this.tmp.set(p.color);
       b.col.set([this.tmp.r, this.tmp.g, this.tmp.b, p.alpha + (p.alpha1 - p.alpha) * t], i * 4);
       b.misc[i * 2] = p.rot;
