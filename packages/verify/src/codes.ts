@@ -1,0 +1,115 @@
+/**
+ * Every issue code @gen/verify can emit, with its usual severity.
+ *
+ * Codes are a stable contract: the pipeline's repair prompts and dashboards key
+ * on them. Add new codes freely; never rename or repurpose an existing one.
+ * A code whose fix is applied by code is reported with `fixed: true`, usually
+ * as a warning so the repair stage can see what changed.
+ */
+import type { Severity } from "@gen/spec";
+
+export const CODES = {
+  /* ids and references */
+  "id.duplicate": { severity: "warn", desc: "Two entries in one table share an id; the later one was renamed." },
+  "id.ambiguous": { severity: "warn", desc: "An id is used in two tables that one reference field can point at." },
+  "ref.missing": { severity: "error", desc: "A reference does not resolve (fixed when the reference was optional)." },
+  "ref.wrong_kind": { severity: "error", desc: "A reference resolves to something of the wrong kind." },
+  "ref.npc_elsewhere": { severity: "warn", desc: "A beat names an NPC who is placed in another region." },
+  "vocab.disabled": { severity: "error", desc: "A vocabulary id that the engine has disabled." },
+
+  /* view compatibility */
+  "view.ability": { severity: "warn", desc: "An ability that does not exist in this view." },
+  "view.layout": { severity: "error", desc: "A region layout that does not exist in this view." },
+  "view.beat": { severity: "warn", desc: "A beat that does not exist in this view." },
+  "view.object": { severity: "warn", desc: "An object type that does not exist in this view." },
+  "view.aim": { severity: "warn", desc: "An aim mode that does not exist in this view." },
+  "view.render": { severity: "warn", desc: "3D rendering is only available for the top view." },
+
+  /* structure */
+  "region.disconnected": { severity: "error", desc: "No chain of connections leads from start to this region." },
+  "region.no_beats": { severity: "error", desc: "A region has no beats left." },
+  "region.layout_beats": { severity: "warn", desc: "A region has no beat that suits its layout, or a beat that clashes with it." },
+  "region.boss_beat_missing": { severity: "warn", desc: "A region names a boss but has no boss beat (added by code)." },
+  "region.boss_beat_orphan": { severity: "error", desc: "A boss beat in a region that names no boss." },
+  "region.multiple_boss_beats": { severity: "error", desc: "More than one boss beat in a region." },
+  "region.waves_missing": { severity: "error", desc: "A waves beat without waves settings." },
+  "boss.multiple_regions": { severity: "warn", desc: "The same boss is placed in more than one region." },
+  "boss.unplaced": { severity: "warn", desc: "A boss that no region places." },
+  "enemy.unused": { severity: "warn", desc: "An enemy that never appears." },
+  "cleanup.empty": { severity: "info", desc: "An empty optional structure was removed." },
+  "tier.clamped": { severity: "warn", desc: "A tier or difficulty was out of range and was clamped." },
+
+  /* lock and key, win and lose */
+  "progress.region_unreachable": { severity: "error", desc: "The region can never be entered." },
+  "progress.circular": { severity: "error", desc: "A requirement chain loops back on itself." },
+  "progress.gate_unsatisfiable": { severity: "error", desc: "A gate that can never be opened." },
+  "progress.softlock": { severity: "error", desc: "Some order of play leaves the game unwinnable." },
+  "progress.search_truncated": { severity: "info", desc: "The state search hit its cap; results are partial." },
+  "progress.teach_order": { severity: "warn", desc: "A teach beat comes before the player can have the ability." },
+  "progress.difficulty_curve": { severity: "warn", desc: "Difficulty drops sharply along the critical path." },
+  "item.unobtainable": { severity: "warn", desc: "An item that nothing gives the player." },
+  "item.key_unused": { severity: "warn", desc: "A key that no gate uses." },
+  "win.unreachable": { severity: "error", desc: "The win condition can never be met." },
+  "win.bypass": { severity: "warn", desc: "A win action can fire before the win condition is met." },
+  "win.not_main": { severity: "error", desc: "The win quest is not a main quest." },
+  "win.survive_time": { severity: "error", desc: "A survive win with a time that is not sensible." },
+  "lose.time_limit": { severity: "error", desc: "The time limit conflicts with the win condition or game length." },
+  "lose.permadeath_long": { severity: "warn", desc: "Permadeath in a long game." },
+
+  /* quests */
+  "quest.never_started": { severity: "error", desc: "A non-auto quest that nothing starts." },
+  "quest.main_chain": { severity: "error", desc: "Main quests do not form exactly one chain ending at the win quest." },
+  "quest.next_cycle": { severity: "error", desc: "Quest next links form a loop." },
+  "quest.enemy_absent": { severity: "error", desc: "A defeat objective names an enemy that never appears." },
+  "quest.item_unobtainable": { severity: "error", desc: "A collect or deliver objective needs more of an item than can be had." },
+  "quest.npc_unplaced": { severity: "error", desc: "An objective names an NPC in an unreachable region." },
+  "quest.activate_invalid": { severity: "error", desc: "An activate or defend objective names nothing usable." },
+  "quest.clear_no_enemies": { severity: "error", desc: "A clear objective names a region with no enemies." },
+  "quest.choice_flag_unset": { severity: "error", desc: "A choice objective names a flag no dialogue choice sets." },
+  "quest.survive_time": { severity: "warn", desc: "A survive objective with a time that is not sensible." },
+  "quest.stage_unreachable": { severity: "error", desc: "A quest stage can never be completed." },
+
+  /* dialogue */
+  "dialogue.unreachable_node": { severity: "warn", desc: "A node no start or link reaches." },
+  "dialogue.last_start_conditional": { severity: "warn", desc: "The last start had conditions (removed by code)." },
+  "dialogue.start_shadowed": { severity: "warn", desc: "A start after an unconditional start can never be used." },
+  "dialogue.dead_end": { severity: "error", desc: "A node from which the conversation can never reach end." },
+  "dialogue.choices_may_all_fail": { severity: "warn", desc: "Every choice of a node is conditional; all may be disabled." },
+  "dialogue.too_many_nodes": { severity: "warn", desc: "A dialogue or the whole game has more nodes than is sensible." },
+  "dialogue.unused": { severity: "warn", desc: "A dialogue no NPC or action opens." },
+  "flag.never_set": { severity: "warn", desc: "A flag is read but nothing sets it." },
+  "flag.unused": { severity: "warn", desc: "A flag is set but nothing reads it." },
+
+  /* rules */
+  "rule.trigger_impossible": { severity: "error", desc: "A rule's trigger can never fire." },
+  "rule.never_fires": { severity: "warn", desc: "The state search never fired this rule." },
+  "rule.win_at_start": { severity: "error", desc: "A rule ends the game at game start." },
+  "rule.loop": { severity: "error", desc: "Repeating rules re-trigger each other forever." },
+  "rule.empty": { severity: "warn", desc: "A rule lost all its actions to fixes and was removed." },
+  "rule.contradiction": { severity: "warn", desc: "A rule's conditions contradict each other." },
+
+  /* fairness and balance */
+  "boss.phase_order": { severity: "warn", desc: "Boss phase thresholds were not strictly descending to 0 (normalised by code)." },
+  "boss.phase_passive": { severity: "error", desc: "A boss phase with no real attack." },
+  "boss.minion_missing": { severity: "error", desc: "summon or shield_phase without a valid minion." },
+  "boss.too_tough": { severity: "warn", desc: "A boss takes an absurd number of hits." },
+  "enemy.too_tough": { severity: "warn", desc: "An enemy takes an absurd number of hits." },
+  "enemy.minion_missing": { severity: "error", desc: "A spawner or splitter without a valid minion." },
+  "enemy.minion_loop": { severity: "warn", desc: "A spawner or splitter whose minion chain loops." },
+  "player.cannot_damage": { severity: "error", desc: "The player has no way to damage enemies they must defeat." },
+  "fair.tell_floor": { severity: "error", desc: "A tell time below the fairness floor." },
+
+  /* text */
+  "text.empty": { severity: "error", desc: "A required string is empty." },
+  "text.too_long": { severity: "error", desc: "A string exceeds its length limit." },
+  "text.duplicate_name": { severity: "warn", desc: "Two entries of one table share a display name." },
+  "text.protected_name": { severity: "error", desc: "Text contains a protected name of an existing work." },
+  "text.hint_about": { severity: "warn", desc: "A hint is about something the game does not have." },
+
+  /* checklist and pipeline */
+  "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
+  "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },
+  "verify.stage_failed": { severity: "error", desc: "A verification stage threw." },
+} as const satisfies Record<string, { severity: Severity; desc: string }>;
+
+export type IssueCode = keyof typeof CODES;

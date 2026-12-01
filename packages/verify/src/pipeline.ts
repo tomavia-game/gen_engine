@@ -1,0 +1,107 @@
+/**
+ * verify: a pipeline of named stages over one spec.
+ *
+ * Static stages (code-first fixes and static checks, then the checklist) are
+ * defined here. Dynamic stages (headless playtests, state injection,
+ * auto-balance) live in ./dynamic.ts and are appended after the static ones;
+ * they read and may replace `ctx.spec`, and fill `ctx.report.playtests` and
+ * `ctx.report.balance`.
+ */
+import type { GameSpec, Issue, Verify, VerifyOptions, VerifyReport } from "@gen/spec";
+import type { Ctx, StaticOptions } from "./context";
+import { runStatic } from "./static";
+import { evaluateChecklist } from "./checklist";
+import { DYNAMIC_STAGES } from "./dynamic";
+
+export interface StageContext {
+  /** The spec as given to verify. Never mutated. */
+  readonly input: GameSpec;
+  /** The current spec. Stages that fix or rebalance replace it. */
+  spec: GameSpec;
+  readonly options: VerifyOptions;
+  readonly report: VerifyReport;
+  /** The static run: its notes hold the progression model and search result ("progress"). */
+  static?: Ctx;
+  /** Names of the stages that have run, in order. */
+  readonly ran: string[];
+}
+
+export interface VerifyStage {
+  name: string;
+  /** Dynamic stages are skipped when options.staticOnly is set. */
+  kind: "static" | "dynamic";
+  /** Extra skip rule, e.g. balance honours options.noBalance. */
+  skip?(ctx: StageContext): boolean;
+  run(ctx: StageContext): void | Promise<void>;
+}
+
+export const hasErrors = (issues: readonly Issue[]) => issues.some((i) => i.severity === "error" && !i.fixed);
+
+export function staticStage(options: StaticOptions = {}): VerifyStage {
+  return {
+    name: "static",
+    kind: "static",
+    run(ctx) {
+      const s = runStatic(ctx.spec, options);
+      ctx.static = s;
+      ctx.spec = s.spec;
+      ctx.report.issues.push(...s.issues);
+    },
+  };
+}
+
+export const checklistStage: VerifyStage = {
+  name: "checklist",
+  kind: "static",
+  run(ctx) {
+    ctx.report.checklist = evaluateChecklist(ctx.spec);
+  },
+};
+
+export interface CreateVerifyOptions {
+  /** Options for the static stage (protected-names finder, search cap). */
+  static?: StaticOptions;
+  /** Replace the stage list entirely (tests, custom pipelines). */
+  stages?: VerifyStage[];
+}
+
+/** The default stage list: static, checklist, then every registered dynamic stage. */
+export function defaultStages(options: StaticOptions = {}): VerifyStage[] {
+  return [staticStage(options), checklistStage, ...DYNAMIC_STAGES];
+}
+
+export function createVerify(opts: CreateVerifyOptions = {}): Verify {
+  return async (spec, options = {}) => {
+    const t0 = performance.now();
+    const report: VerifyReport = { ok: false, issues: [], playtests: [], balance: {}, checklist: [], ms: 0 };
+    const ctx: StageContext = { input: spec, spec, options, report, ran: [] };
+    const stages = opts.stages ?? defaultStages(opts.static);
+    for (const stage of stages) {
+      if (stage.kind === "dynamic" && options.staticOnly) continue;
+      if (stage.skip?.(ctx)) continue;
+      try {
+        await stage.run(ctx);
+        ctx.ran.push(stage.name);
+      } catch (err) {
+        report.issues.push({
+          code: "verify.stage_failed", severity: "error", path: "",
+          message: `Verification stage ${stage.name} threw: ${err instanceof Error ? err.message : String(err)}.`,
+          hint: "This is an engine bug, not a spec problem; report it.",
+        });
+      }
+    }
+    const dynamicRan = stages.some((s) => s.kind === "dynamic" && ctx.ran.includes(s.name));
+    if (!dynamicRan) {
+      report.issues.push({
+        code: "verify.playtests_skipped", severity: "info", path: "",
+        message: "No playtest stage ran, so ok reflects static checks only.",
+      });
+    }
+    // Contract: ok needs no errors and a winning playtest. Until playtests exist (or when skipped), static issues decide.
+    report.ok = !hasErrors(report.issues) && (report.playtests.length === 0 || report.playtests.some((p) => p.outcome === "won"));
+    report.ms = performance.now() - t0;
+    return { spec: ctx.spec, report };
+  };
+}
+
+export const verify: Verify = createVerify();

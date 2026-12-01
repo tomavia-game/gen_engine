@@ -1,0 +1,85 @@
+/**
+ * Brief checklist evaluation: each machine check against the finished spec.
+ */
+import type { ChecklistItem, GameSpec, VerifyReport } from "@gen/spec";
+import { forEachActionList } from "./view";
+import { usedEnemies } from "./structure";
+
+export type ChecklistResult = VerifyReport["checklist"][number];
+
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+/** Abilities the player has at start or can gain. */
+export function obtainableAbilities(spec: GameSpec): Set<string> {
+  const out = new Set<string>(spec.player.abilities);
+  for (const it of spec.items) if (it.kind === "ability" && it.ref) out.add(it.ref);
+  forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "grant_ability") out.add(a.ref); }));
+  return out;
+}
+
+export function evaluateItem(spec: GameSpec, c: ChecklistItem): ChecklistResult {
+  const res = (pass: boolean, note: string): ChecklistResult => ({ id: c.id, pass, note });
+  const atLeast = (have: number, what: string, need = Math.max(1, c.n)) => res(have >= need, `${plural(have, what)} (need ${need})`);
+  switch (c.check) {
+    case "has_ability": {
+      const all = obtainableAbilities(spec);
+      return res(all.has(c.ref), all.has(c.ref) ? `${c.ref} is available` : `${c.ref} is never available (has: ${[...all].join(", ") || "none"})`);
+    }
+    case "min_regions": return atLeast(spec.regions.length, "region");
+    case "min_enemies": return atLeast(spec.enemies.length, "enemy type");
+    case "has_boss": {
+      const placed = spec.bosses.filter((b) => spec.regions.some((r) => r.boss === b.id));
+      if (c.ref) return res(placed.some((b) => b.id === c.ref), placed.some((b) => b.id === c.ref) ? `${c.ref} is placed` : `${c.ref} is not placed in any region`);
+      return atLeast(placed.length, "placed boss");
+    }
+    case "boss_min_phases": {
+      const bosses = c.ref ? spec.bosses.filter((b) => b.id === c.ref) : spec.bosses;
+      if (!bosses.length) return res(false, c.ref ? `no boss ${c.ref}` : "no bosses");
+      const best = Math.max(...bosses.map((b) => b.phases.length));
+      return atLeast(best, "phase");
+    }
+    case "min_npcs": return atLeast(spec.npcs.length, "NPC");
+    case "has_objective": {
+      const n = spec.quests.reduce((k, q) => k + q.stages.filter((s) => s.objective.type === c.ref).length, 0);
+      return atLeast(n, `${c.ref} objective`);
+    }
+    case "min_quests": return atLeast(spec.quests.length, "quest");
+    case "has_choice": {
+      const n = spec.dialogues.reduce((k, d) => k + d.nodes.filter((x) => x.choices.length >= 2).length, 0);
+      return atLeast(n, "dialogue node with a choice");
+    }
+    case "has_shop": {
+      const n = spec.npcs.filter((x) => x.shop.length > 0).length;
+      return atLeast(n, "shopkeeper");
+    }
+    case "has_upgrades": {
+      let n = spec.progression.xp ? spec.progression.draft.length : 0;
+      n += spec.items.filter((i) => i.kind === "upgrade").length;
+      forEachActionList(spec, (arr) => arr.forEach((a) => { if (a.do === "grant_upgrade") n++; }));
+      return atLeast(n, "upgrade source");
+    }
+    case "uses_archetype": {
+      const used = usedEnemies(spec);
+      const n = spec.enemies.filter((e) => e.archetype === c.ref && used.has(e.id)).length;
+      return atLeast(n, `${c.ref} enemy`, 1);
+    }
+    case "uses_layout": return atLeast(spec.regions.filter((r) => r.layout === c.ref).length, `${c.ref} region`, 1);
+    case "uses_weapon_kind": {
+      const ids = new Set([spec.player.primary, spec.player.secondary, spec.player.special]);
+      for (const it of spec.items) if (it.kind === "weapon") ids.add(it.ref);
+      const n = spec.weapons.filter((w) => w.kind === c.ref && ids.has(w.id)).length;
+      return atLeast(n, `${c.ref} weapon the player can use`, 1);
+    }
+    case "has_item_kind": return atLeast(spec.items.filter((i) => i.kind === c.ref).length, `${c.ref} item`);
+    case "min_dialogue_nodes": return atLeast(spec.dialogues.reduce((k, d) => k + d.nodes.length, 0), "dialogue node");
+    case "has_waves": {
+      const n = spec.regions.filter((r) => r.waves && r.beats.some((b) => b.beat === "waves")).length;
+      return atLeast(n, "region with waves");
+    }
+    case "manual": return res(true, "manual check: not machine-verified");
+  }
+}
+
+export function evaluateChecklist(spec: GameSpec): ChecklistResult[] {
+  return spec.brief.checklist.map((c) => evaluateItem(spec, c));
+}
