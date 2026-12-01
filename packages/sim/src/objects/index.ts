@@ -507,7 +507,10 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       o.always = true;
       o.t = o.t ?? 0;
       o.period ||= 4;
+      // World convention: side-view platform positions and path points are the top-centre of the platform.
+      if (g.side) topToFeet(e);
       if (!o.path?.length) o.path = [{ x: e.x, y: e.y }, { x: e.x + 4, y: e.y }];
+      else if (g.side) o.path = o.path.map((p: { x: number; y: number }) => ({ x: p.x, y: p.y + e.h }));
       g.platforms.push(e);
     },
   },
@@ -516,6 +519,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const o = e.obj!;
       o.platform = true;
       o.always = true;
+      if (g.side) topToFeet(e);
       o.homeX = e.x;
       o.homeY = e.y;
       o.st = "idle";
@@ -602,6 +606,13 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
 };
 
 /* --------------------------------------------------------- object helpers */
+
+/** Side view: move an object placed by its top-centre so its y is the bottom of its box like every other entity. */
+function topToFeet(e: Entity): void {
+  if (e.obj!.placed) return;
+  e.obj!.placed = true;
+  e.y += e.h;
+}
 
 function toggleSwitch(g: Game, e: Entity): void {
   const o = e.obj!;

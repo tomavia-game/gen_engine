@@ -95,7 +95,7 @@ describe("kernel", () => {
         #............................#
         #............................#
         ##############################`,
-      spawns: [{ uid: "plat", kind: "object", ref: "moving_platform", objectType: "moving_platform", x: 4, y: 5.5, props: { path: [{ x: 4, y: 5.5 }, { x: 12, y: 5.5 }], period: 4, w: 3, h: 0.5 } }],
+      spawns: [{ uid: "plat", kind: "object", ref: "moving_platform", objectType: "moving_platform", x: 4, y: 5, props: { path: [{ x: 4, y: 5 }, { x: 12, y: 5 }], period: 4, w: 3, h: 0.5 } }],
     }));
     run(g, 5);
     run(g, 10, { moveX: 1 });
@@ -118,7 +118,7 @@ describe("kernel", () => {
         #............................#
         #............................#
         ##############################`,
-      spawns: [{ uid: "fp", kind: "object", ref: "falling_platform", objectType: "falling_platform", x: 3.5, y: 3.5, props: { w: 2, h: 0.5 } }],
+      spawns: [{ uid: "fp", kind: "object", ref: "falling_platform", objectType: "falling_platform", x: 3.5, y: 3, props: { w: 2, h: 0.5 } }],
     }));
     const plat = (g.state.entities as Entity[]).find((e) => e.variant === "falling_platform")!;
     run(g, 5);
