@@ -12,7 +12,7 @@
  */
 import * as THREE from "three";
 import type { AssetLibrary } from "../../assets/library";
-import { glassMask, writeGlassAlpha } from "./glass";
+import { glassFacade, writeGlassAlpha } from "./glass";
 
 export interface LayerSpec {
   id: string;
@@ -23,8 +23,8 @@ export interface LayerSpec {
   /**
    * Facade layers: the fallback spans FACADE_W tiles; library art is written once across the
    * whole layer and the shader samples it this many times as often, so it keeps full
-   * resolution. Art layers with it are marked in alpha (250 glazed, 244 not) so the shader
-   * knows their windows are not on the fallback grid.
+   * resolution. Art layers with it carry their glass in alpha (glass.ts) so the shader
+   * knows where their windows are.
    */
   repeatX?: number;
   make(size: number): HTMLCanvasElement;
@@ -106,7 +106,10 @@ export class LayerSet {
     }
     const px = this.g.getImageData(0, 0, s, s).data;
     // Library facades carry their window mask in alpha for the world shader (glass.ts).
-    if (mark) writeGlassAlpha(px, s, glassMask(px, s));
+    if (mark) {
+      const g = glassFacade(px, s);
+      writeGlassAlpha(px, s, g?.mask ?? null, g?.curtain);
+    }
     this.data.set(px, i * s * s * 4);
   }
 

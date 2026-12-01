@@ -147,8 +147,8 @@ export class OpenWorld3D {
     const look = openLook(area.biome);
     this.water = {
       uTime: { value: 0 },
-      uDeep: { value: new THREE.Color(mix(look.water, 0x0a1a2a, 0.45)) },
-      uShallow: { value: new THREE.Color(mix(look.water, 0xffffff, 0.1)) },
+      uDeep: { value: new THREE.Color(mix(look.water, 0x06121e, 0.55)) },
+      uShallow: { value: new THREE.Color(mix(look.water, 0x7fd6c8, 0.3)) },
       uSky: { value: new THREE.Color(0xc0d8f0) },
       uLight: { value: 1 },
       uSun: { value: new THREE.Vector3(0, 1, 0) },
@@ -306,6 +306,8 @@ export class OpenWorld3D {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.Float32BufferAttribute(nrm, 3));
+    // The open sea beyond the edge is deep water (the water shader reads the shore distance from aUvw.x).
+    g.setAttribute("aUvw", new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2).fill(1), 2));
     const m = sea ? new THREE.Mesh(g, this.waterMat) : new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: mix(look.floor, 0x3a3a30, 0.2) }));
     m.position.y = sea ? this.heights.waterAt(0, 0) : this.heights.at(1, 1) - 0.3;
     m.renderOrder = sea ? 2 : 0;

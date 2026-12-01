@@ -99,7 +99,7 @@ describe("ground with no holes", () => {
       blockDef: (b: number) => defs[b], biomeAt: () => a.biome, asCube: (d: { kind: string }) => CUBE_KINDS.has(d.kind) || d.kind === "station" || d.kind === "built",
     };
     const C = a.open!.chunk, cols = Math.ceil(a.w / C), rows = Math.ceil(a.h / C);
-    const by = new Map<number, typeof a.open.buildings>();
+    const by = new Map<number, NonNullable<typeof a.open>["buildings"]>();
     for (const b of a.open!.buildings) {
       const k = Math.min(rows - 1, Math.floor((b.rect.y + b.rect.h / 2) / C)) * cols + Math.min(cols - 1, Math.floor((b.rect.x + b.rect.w / 2) / C));
       (by.get(k) ?? by.set(k, []).get(k)!).push(b);
