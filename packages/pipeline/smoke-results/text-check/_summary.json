@@ -1,0 +1,72 @@
+{
+ "at": "2026-12-01T09:49:17.231Z",
+ "runs": [
+  {
+   "prompt": "a small ember spirit carries fire up a frozen mountain to relight the great beacon",
+   "ok": true,
+   "seconds": 113.2,
+   "usd": 0.9534,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "mixed",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 28.4,
+    "brief_extras": 6.2,
+    "encounters": 6.6,
+    "skeleton_fighters": 8.9,
+    "skeleton_regions": 10.4,
+    "skeleton_people": 11,
+    "skeleton_logic": 14.4,
+    "skeleton": 14.4,
+    "asset_match": 3.7,
+    "tables": 4.4,
+    "rules": 5.4,
+    "narrative": 10.5,
+    "comprehension": 2.4,
+    "verify_static": 0.3,
+    "repair_skeleton": 46.3,
+    "verify_full": 11.3
+   },
+   "headline": {
+    "title": "Kindle Peak",
+    "view": "side",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 1,
+    "dialogueNodes": 13,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Frost Warden in Beacon Summit, then use the Great Beacon.",
+      "firstStep": "Talk to Gran Hearth in Frostfoot Village.",
+      "where": "Hearth Cottage",
+      "confusing": "Gran Hearth says to find the Dash Ember in Frostfoot Village, but quest step 2 says to find it at the Old Bell Tower, and the screens never say where to get the 5 Ember Shards she asks for."
+     }
+    }
+   ]
+  }
+ ]
+}
