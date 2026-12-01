@@ -24,6 +24,7 @@ import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
 import { openSign, requestTransition, setCheckpoint, openCampfire } from "../modes";
 import { setFlagValue } from "../logic";
+import { outsideDoor } from "../rooms";
 
 export interface ObjectImpl {
   init(g: Game, e: Entity): void;
@@ -116,7 +117,11 @@ function rhythm(g: Game, e: Entity): number {
 
 function doorShouldOpen(g: Game, e: Entity): boolean {
   const o = e.obj!;
-  if (o.sealed) return false;
+  if (o.sealed) {
+    // Never shut a sealed room's door with the player on its outer side (knocked back into the doorway).
+    const room = o.sealRoom ? g.area.rooms.find((r) => r.id === o.sealRoom) : undefined;
+    return !!room && outsideDoor(g, e, room) && !!o.open;
+  }
   if (o.forced === "open") return true;
   if (o.forced === "close") return false;
   if (o.unlocked) return true;

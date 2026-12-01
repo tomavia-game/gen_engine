@@ -48,15 +48,27 @@ function enterRoom(g: Game, room: Room): void {
  */
 function trySeal(g: Game, room: Room): void {
   if (g.d.sealed.includes(room.id) || !(room.seal || hasRoomDoor(g, room.id)) || hostilesIn(g, room.id) === 0) return;
-  const p = g.player;
-  const py = g.side ? p.y - p.h / 2 : p.y;
   for (const e of g.d.state.entities as Entity[]) {
-    if (e.kind !== "object" || e.obj?.type !== "door") continue;
-    if (e.obj.sealRoom !== room.id) continue;
-    const ey = g.side ? e.y - e.h / 2 : e.y;
-    if (Math.abs(p.x - e.x) < e.w / 2 + p.w / 2 + 0.6 && Math.abs(py - ey) < e.h / 2 + p.h / 2 + 0.2) return;
+    if (e.kind === "object" && e.obj?.type === "door" && e.obj.sealRoom === room.id && outsideDoor(g, e, room)) return;
   }
   seal(g, room, true);
+}
+
+/** Is the player in or on the outer side of this doorway of the room (near it)? */
+export function outsideDoor(g: Game, door: Entity, room: Room): boolean {
+  const p = g.player;
+  const py = g.side ? p.y - p.h / 2 : p.y;
+  const dy = g.side ? door.y - door.h / 2 : door.y;
+  const cx = room.rect.x + room.rect.w / 2;
+  const cy = room.rect.y + room.rect.h / 2;
+  if (door.h >= door.w) {
+    if (Math.abs(py - dy) > door.h / 2 + p.h / 2 + 1) return false;
+    const inward = Math.sign(cx - door.x) || 1;
+    return (p.x - door.x) * inward < door.w / 2 + p.w / 2 + 0.05 && Math.abs(p.x - door.x) < 3;
+  }
+  if (Math.abs(p.x - door.x) > door.w / 2 + p.w / 2 + 1) return false;
+  const inward = Math.sign(cy - dy) || 1;
+  return (py - dy) * inward < door.h / 2 + p.h / 2 + 0.05 && Math.abs(py - dy) < 3;
 }
 
 /** World convention: a door spawned with `room` set (and no gate) seals while that room has live enemies. */
