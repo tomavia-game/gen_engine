@@ -11,6 +11,7 @@ import * as THREE from "three";
 import { Flag, type Anim, type AnimName, type EntityView, type GameSpec } from "@gen/spec";
 import type { Palette } from "@gen/design";
 import { elementColor, hex, lighten, mix } from "../assets/color";
+import { interactBubble } from "../ui/labels";
 import { creatureArt, itemArt, objectArt } from "../assets/placeholders";
 import type { AssetLibrary, Visual } from "../assets/library";
 import type { BiomeLook } from "../assets/biomes";
@@ -587,7 +588,7 @@ export class Entities3 {
   }
 
   private drawMarker(g: Ent, e: EntityView, x: number, y: number, top: number): void {
-    const on = (e.flags & Flag.Interactable) !== 0;
+    const on = interactBubble(e, this.env.spec);
     if (!on) {
       if (g.marker) g.marker.mesh.visible = false;
       return;
