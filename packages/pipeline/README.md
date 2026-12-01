@@ -24,6 +24,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 | `src/assets/` | Offline resolver, model matching, title card and custom sprites |
 | `src/providers/` | Anthropic and OpenAI clients, router, prices, cost meter |
 | `src/testing/` | Fake models and a virtual clock for tests |
+| open worlds | `src/authoring/open.ts` (sections), `src/compile/open/` (compile, closure, decompile), `src/stages/open.ts` (stages and the enable switch), `src/stages/open-repair.ts` (repair mapping), `src/text/open.ts` (objective lines); see [docs/PIPELINE.md](../../docs/PIPELINE.md#open-worlds) |
 | `examples/` | Generated bundles (with Claude) and resolved fixture bundles |
 | `smoke-results/` | Results of the CI smoke runs |
 
@@ -33,6 +34,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 pnpm --filter @gen/pipeline typecheck
 pnpm vitest run packages/pipeline            # offline: fake models on a virtual clock
 pnpm --filter @gen/pipeline gen "a raccoon heist in a mansion" --no-images   # one real generation, output in out/<slug>/
+pnpm --filter @gen/pipeline gen "an open world crime city" --no-images --open --static   # an open world before the engine plays them, stopped after static checks
 pnpm --filter @gen/pipeline exec tsx scripts/smoke-report.ts smoke-results
 pnpm --filter @gen/pipeline skills                # regenerate src/skills/bundle.gen.ts after editing skills/*/SKILL.md
 pnpm --filter @gen/pipeline exec tsx scripts/text-dump.ts smoke-results/<run>   # every game's text as a readable file
@@ -49,3 +51,4 @@ Stages, routing, environment variables, deadline, cost and measured numbers: [do
 - `packages/pipeline/out/` is local output and is git-ignored.
 - Skills are bundled, not read at run time: after editing a `SKILL.md`, run `pnpm --filter @gen/pipeline skills` or `skills.test.ts` fails.
 - Player-facing text follows the skills in `skills/`; the text pass checks it and rewrites what fails. Do not add prompt guidance that asks for sparse, lyrical or mysterious prose.
+- Open worlds are generated only when the engine enables the `top_open` layout or `PIPELINE_OPEN_WORLD=1` is set; otherwise an open-world request becomes a regional top-view adventure. Open-world prompts and schemas are variants (`open = true`); every other game's prompts and schemas are byte-identical to before.

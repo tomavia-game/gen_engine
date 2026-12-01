@@ -59,6 +59,35 @@ The pipeline reads its configuration from `host.env`. On AWS these are Lambda en
 
 The server adds its own guards before the pipeline runs: a per-IP daily job limit and a global daily spend cap (see [OPERATIONS.md](OPERATIONS.md)).
 
+## Open worlds
+
+The design is in [OPENWORLD.md](OPENWORLD.md), "Generation". A game is an open world when its genre is one of the open-world recipes (`city_sandbox`, `survival_sandbox`, `open_adventure`; the onboarding answer "A big open world" implies them) and open worlds are switched on: the engine enables the `top_open` layout, or `PIPELINE_OPEN_WORLD=1` is set (development and smoke runs; `gen.ts --open`). Until then an open-world request is made as a regional top-view adventure and the job notes say so. Families: `city_sandbox` is city, `survival_sandbox` survival, `open_adventure` core, a city genre with a survival secondary genre is both.
+
+**Stages.** The brief is written as today with the open-world prompt variant. Then, in parallel: the brief extras, the four skeleton parts (the logic part writes only objects, win and lose), the encounters, and the open chain: `brief_open` (top model, low effort: world settings, the shared plan of vehicle, faction and material names, district settings, point-of-interest kinds), followed by `sandbox` (city, core, both), `crafting` (survival, both) and `missions` (always) on the mid model in parallel. The skeleton is compiled and decompiled once with the open sections, so every later stage sees final ids. Every open stage is optional: compile fills a failed one from code defaults.
+
+| Section | Schema nodes | Contents |
+|---|---|---|
+| `brief_open` | 42 | family, size, home, goal, clock, wanted, arsenal, start vehicle, death cost, map; plan of vehicles, factions, natural materials; district settings; point-of-interest kinds |
+| `sandbox` | 48 | vehicles, factions (members, turf, rivals, allies, law ranks), pedestrians, guns and their ammo |
+| `crafting` | 42 | blocks (natural, seals, placeable), recipes, tools, materials |
+| `missions` | 44 | missions with giver or place, requirements, reward tier, reputation, two to four stages (objective, timer tier, fail condition, begin action, completion actions), rewards |
+| skeleton logic (open) | 24 | objects, win, lose |
+| brief core (open) | 62 | same shape as every brief, open-world enums (falls back to instructed JSON like the regular brief) |
+
+Counts are `schemaSize` as `scripts/schema-probe.ts` measures; the probe lists the open sections (`open.*`), and they still need a run with Claude to confirm.
+
+**Prompts and skills.** Open worlds use the open-world variant of each system prompt (`briefSystem(view, true)` and so on): the vocabulary adds the open-world ids and tables, and the stage's design skills (`OPEN_STAGE_SKILLS` in `prompts/skills.ts`) follow the writing skills. Skills: `openworld-layout` (brief, brief_open, skeleton), `mission-design` (missions, repair), `mission-chains` (brief, missions), `sandbox-systems` (sandbox, skeleton and rules), `survival-loop` (crafting, missions), `traversal-vehicles` (brief, brief_open, sandbox), `openworld-onboarding` (missions, tables), `side-activities` (missions). Every other game's prompts and schemas are byte-identical to before.
+
+**Compile** (`compile/open/`) builds `spec.open`, district settings by biome where missing, points of interest on district landmarks, the home landmark (created in the start district when missing), vehicles, factions, pedestrians, blocks and recipes, and missions as quests with `mission` metadata; it sets `meta.render = "3d"` and `lose.death = "respawn"`. It fills what the design gives code: story missions chain to the previous one, activities require the first story mission, exactly one finale (the win condition), a giver or place for every mission; timers only on route objectives with a `time_out` fail; `spawn_vehicle` for steal and chase targets, `give_vehicle` for races, `npc_dies` for escorts, `target_escapes` for chases, breakable objects for destroy targets nobody wrote; objectives that name a block read as gathering its drop (or, for a seal, entering the district behind it); law ranks from members by toughness, `open.wanted.faction`, shop prices from tiers (`ECONOMY.price`), ammo sold with every gun; the survival closure (station blocks and their recipes, a tool item and recipe for every tool gate tier, seal blocks, abundance for needed drops). Open-world vocabulary counts as available while compiling an open world (`withOpenVocab`), so open worlds compile before the sim enables the ids. `decompile` is the inverse; both reference games round-trip (`compile/open.test.ts`).
+
+**Repair.** `stages/open-repair.ts` maps issues in the open-world tables and missions (by path, by code prefix, by paths cited in the message) to the open sections and sends one request per section; `repairRound` calls it from one place. The code-prefix table is meant to grow as the open-world issue codes land in `@gen/verify`.
+
+**Text.** The comprehension check takes the first mission offered on the map and its giver; character briefings tell each giver to state their mission's job, place and reward; `text/open.ts` writes plain lines for the new objectives.
+
+**Time.** Measured locally with the OpenAI stand-ins (two runs each, stopped after static checks): brief 42 to 50 s, then `brief_open` 11 to 13 s and the open parts 35 to 49 s while the skeleton took 31 to 33 s, so the open chain adds 15 to 30 s to the critical path; narrative 25 to 40 s; total 127 to 139 s before verification. With Claude the brief is 20 to 40 s and the skeleton 13 to 22 s, so the expected wall time is about 100 to 120 s to the text pass, plus static verification and at most one repair round (about 40 s) within the 170 s deadline; per-mission playtests (V2) must fit the remaining verify window.
+
+**Running.** `pnpm --filter @gen/pipeline gen "<prompt>" --no-images --open --static` writes an open world and stops after the text pass with one compile and static verification (`RunDeps.stopAfter = "static"`), for looking at authored output before the engine plays open worlds. The summary lists the open settings and every mission.
+
 ## Game text
 
 Players must be able to tell, from the text alone, what the goal is, what to do next and where. The rules are in the skills (`plain-game-language` underneath `writing-objectives`, `writing-briefings`, `writing-directive-dialogue`, `writing-feedback-text`, `writing-item-and-ability-text` and `writing-endings`). The engine composes the quest tracker's instruction, the next-step guide and the control hints itself; the models write everything else.

@@ -8,6 +8,8 @@ import { arbitrary, schemaSize } from "../schema/builder";
 import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema } from "../authoring/open";
 import { briefSchema, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { rng } from "../util/text";
+import { firstLook, renderFirstLook, truthOf } from "../text/comprehension";
+import { stepPhrase } from "../text/templates";
 
 const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x));
 const fromFixture = (spec: GameSpec): Authoring => {
@@ -157,11 +159,40 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(spec.objects.some((o) => o.id.startsWith("oak_tree"))).toBe(false);
   });
 
+  it("gathers what blocks drop: a loose name never turns into a tool", () => {
+    const a = survival();
+    Object.assign(a.open!.missions!.missions[3]!.stages[1]!, { type: "gather", ref: "iron", n: 6 });
+    const { spec } = compile(a);
+    expect(spec.quests[3]!.stages[1]!.objective).toEqual({ type: "gather", ref: "iron_ore", to: "", n: 6 });
+  });
+
   it("creates destroy targets a mission names when the objects part did not write them", () => {
     const a = city();
     a.skeleton!.objects = a.skeleton!.objects!.filter((o) => !o.id.startsWith("relay_box"));
     const { spec } = compile(a);
     expect(spec.objects.filter((o) => o.id.startsWith("relay_box_"))).toHaveLength(3);
+  });
+});
+
+describe("open-world text", () => {
+  it("starts the comprehension check at the first mission's marker and giver", () => {
+    const spec = OPEN_FIXTURES.open_saltmarrow!;
+    const t = truthOf(spec);
+    expect(t.firstStep).toBe("Talk to Rook at Rook's Garage");
+    const look = firstLook(spec);
+    expect(look.quest).toBeNull();
+    expect(look.marker).toContain("Wheels of Your Own");
+    expect(renderFirstLook(look)).toContain("Guide line");
+  });
+
+  it("describes every new objective with its target and place", () => {
+    for (const spec of Object.values(OPEN_FIXTURES)) {
+      for (const q of spec.quests) for (const st of q.stages) expect(stepPhrase(spec, st.objective), `${q.id} ${st.objective.type}`).not.toBe("Press on");
+    }
+    const city = OPEN_FIXTURES.open_saltmarrow!;
+    expect(stepPhrase(city, city.quests[0]!.stages[0]!.objective)).toBe("Steal the Courier Van and drive it to Rook's Garage in Old Quarter");
+    const vale = OPEN_FIXTURES.open_sundered_vale!;
+    expect(stepPhrase(vale, vale.quests[0]!.stages[0]!.objective)).toBe("Gather 3 Oak Logs in Greenhollow");
   });
 });
 

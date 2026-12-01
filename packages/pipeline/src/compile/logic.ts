@@ -364,12 +364,17 @@ function fromBlock(type: string, x: Record<string, unknown>, ctx: Ctx): Objectiv
   if (type !== "destroy" && type !== "gather") return null;
   const r = str(x.ref).trim();
   if (!r) return null;
-  // Items win over blocks for gather: "stone" may be both.
-  if (type === "gather" && ctx.t.item.resolve(r, undefined, 0.9)) return null;
+  // An exact item wins over a block for gather ("stone" may be both); fuzzy matching must not turn "iron" into the Iron Pick.
+  if (type === "gather" && ctx.t.item.resolve(r, undefined, 1.01)) return null;
+  const n = clamp(Math.round(num(x.n, 1)) || 1, 1, 99);
   const id = ctx.t.block.resolve(r, undefined, 0.75);
   const b = id ? ctx.blocks!.get(id) : undefined;
-  if (!b) return null;
-  const n = clamp(Math.round(num(x.n, 1)) || 1, 1, 99);
+  if (!b) {
+    // Gathering is of what blocks drop: prefer a drop that matches the name.
+    const drops = [...new Set([...ctx.blocks!.values()].map((x) => x.drop).filter(Boolean))];
+    const drop = type === "gather" ? ctx.t.item.resolve(r, drops) : "";
+    return drop ? { type: "gather", ref: drop, to: "", n } : null;
+  }
   if (b.kind === "seal") return b.region ? { type: "reach", ref: b.region, to: "", n: 1 } : null;
   return b.drop ? { type: "gather", ref: b.drop, to: "", n } : null;
 }

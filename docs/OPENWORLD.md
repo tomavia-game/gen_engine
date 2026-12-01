@@ -528,7 +528,8 @@ phase 1 W1 ─┬─ S1 ─┬─ S2 ─┬─ S3 ─┐                       A
 | Package | State |
 |---|---|
 | Contracts and fixtures | done on `openworld-arch` |
-| W1, S1 to S5, V1, V2, R1, R2, U1, P1, M1, A1 | not started |
+| W1, S1 to S5, V1, V2, R1, R2, U1, M1, A1 | not started |
+| P1 | done on `openworld-p1`: three genre recipes, the "A big open world" answer, 12 cards, 8 skills, the four open sections (42 to 48 nodes; probe with Claude pending), compile and decompile (both fixtures round-trip), stages behind `PIPELINE_OPEN_WORLD=1` until `top_open` is enabled, repair mapping (code prefixes to re-check against V1's codes). Deviation: the family comes from the axes, so the brief has no `open` field; brief_open runs before the open parts (not alongside them) so they share one name plan. |
 
 ## Risks and what to cut
 

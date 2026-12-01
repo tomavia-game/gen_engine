@@ -23,6 +23,8 @@ export interface FirstLook {
   intro: string[];
   conversation: { who: string; lines: string[] } | null;
   quest: { title: string; stages: string[] } | null;
+  /** Open worlds: the first mission's map marker and the guide line; the quest log is empty until it is accepted. */
+  marker?: string;
 }
 
 export interface Truth {
@@ -117,6 +119,16 @@ export function firstConversation(spec: Spec): FirstLook["conversation"] {
 
 export function firstLook(spec: Spec): FirstLook {
   const q = firstQuest(spec);
+  if (spec.open && q?.mission) {
+    // An open world starts with a marker on the map and the engine's guide line, not an active quest.
+    const t = truthOf(spec);
+    const g = missionGiver(spec, q);
+    return {
+      title: spec.meta.title, tagline: spec.meta.tagline, goal: spec.text.goal, intro: spec.text.intro,
+      conversation: firstConversation(spec), quest: null,
+      marker: `Map: a mission marker for "${q.title}"${g ? ` at ${g.name}` : ""}. Guide line: "${t.firstStep}".`,
+    };
+  }
   return {
     title: spec.meta.title,
     tagline: spec.meta.tagline,
@@ -133,6 +145,7 @@ export function renderFirstLook(l: FirstLook): string {
     l.goal ? `Goal shown on the title screen: ${l.goal}` : "",
     l.intro.length ? `Opening lines:\n${l.intro.map((x) => `- ${x}`).join("\n")}` : "Opening lines: (none)",
     l.quest ? `Quest log: "${l.quest.title}"\n${l.quest.stages.map((s, i) => `- step ${i + 1}: ${s}`).join("\n")}` : "Quest log: (empty)",
+    l.marker ?? "",
     l.conversation ? `Your first conversation (with ${l.conversation.who}):\n${l.conversation.lines.join("\n")}` : "No one talks to you at the start.",
   ].filter(Boolean).join("\n\n");
 }

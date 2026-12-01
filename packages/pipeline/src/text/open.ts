@@ -22,7 +22,9 @@ const placeName = (spec: Spec, id: string) => {
 };
 const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
 /** "3 Oak Logs", "1 Stone"; a name already ending in s is kept. */
-const many = (n: number, name: string) => (n === 1 ? `${n} ${name}` : `${n} ${/s$/i.test(name) ? name : `${name}s`}`);
+const many = (n: number, name: string) => (n === 1 ? `${n} ${name}` : `${n} ${plural(name)}`);
+const plural = (name: string) =>
+  /s$/i.test(name) ? name : /(x|z|ch|sh)$/i.test(name) ? `${name}es` : /[^aeiou]y$/i.test(name) ? `${name.slice(0, -1)}ies` : `${name}s`;
 
 /** The instruction for an open-world objective, or "" for any other objective type. */
 export function openStepPhrase(spec: Spec, o: Objective): string {
