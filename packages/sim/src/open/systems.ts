@@ -36,6 +36,13 @@ export interface OpenSystem {
   prePlayer?(g: Game): boolean | void;
   /** Update an entity whose kind the core does not handle ("vehicle", "ped"). Return true if handled. */
   entity?(g: Game, e: Entity): boolean;
+  /**
+   * Keep an entity active (updated, in the spatial hash) beyond the room range
+   * (FEEL.activeRange) around the player. Asked each tick, before the spatial hash is
+   * built, only for entities the range would deactivate. Return true to keep it active
+   * (S2: traffic and pursuers driving toward the player from the spawn ring).
+   */
+  active?(g: Game, e: Entity): boolean;
   /** After every entity moved and contact damage, before rules and quests. */
   world?(g: Game): void;
   /** After the core views are synced: fill state.open. */
@@ -82,6 +89,12 @@ export function openPrePlayer(g: Game): boolean {
 export function openEntity(g: Game, e: Entity): void {
   if (!g.spec.open) return;
   for (const s of OPEN_SYSTEMS) if (s.entity?.(g, e)) return;
+}
+
+export function openActive(g: Game, e: Entity): boolean {
+  if (!g.spec.open) return false;
+  for (const s of OPEN_SYSTEMS) if (s.active?.(g, e)) return true;
+  return false;
 }
 
 export function openWorld(g: Game): void {
