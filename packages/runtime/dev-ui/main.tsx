@@ -7,6 +7,7 @@
  *   card=1            use a title card image instead of the generated one
  *   bare=1            hide the dev toolbar (screenshots)
  *   noproject=1       no projection (a harness without a renderer: no waypoint)
+ *   state=ow_*        open-world scenarios (openMocks.ts); game=city|survival overrides the reference game
  * The page runs a fake sim at 60 Hz, so every menu can be driven with the
  * real input layer. `window.__dev` exposes the sim for automated checks.
  */
@@ -16,11 +17,14 @@ import { FIXTURES } from "@gen/spec/fixtures";
 import { UI_THEMES, type GameSpec } from "@gen/spec";
 import { Hud } from "../src/ui";
 import { createDomInput, type GameInput } from "../src/input/dom";
+import { readFrame } from "../src/input/camera";
 import type { InputKind } from "../src/contracts";
-import { MockSim, PLAYER_AT, SCENARIOS, mockAssets, scenario, type Scenario } from "./mocks";
+import { MockSim, PLAYER_AT, SCENARIOS, mockAssets, scenario, type Scenario, type ScenarioSetup } from "./mocks";
+import { OPEN_SCENARIOS, openScenario, openUi, type OpenScenario, type OpenSetup } from "./openMocks";
 import { Scene } from "./Scene";
 
 const q = new URLSearchParams(location.search);
+const openName = (OPEN_SCENARIOS as readonly string[]).includes(q.get("state") ?? "") ? (q.get("state") as OpenScenario) : null;
 const name = (SCENARIOS as readonly string[]).includes(q.get("state") ?? "") ? (q.get("state") as Scenario) : "playing";
 const fixture = q.get("game") === "top" ? FIXTURES.top_lanternfox! : FIXTURES.side_emberwake!;
 const theme = q.get("theme");
@@ -32,10 +36,34 @@ function App(): ReactElement {
     () => (theme && theme in UI_THEMES ? { ...fixture, look: { ...fixture.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : fixture),
     [],
   );
-  const setup = useMemo(() => scenario(base, name), [base]);
+  const setup: ScenarioSetup & Partial<OpenSetup> = useMemo(() => {
+    if (!openName) return scenario(base, name);
+    const o = openScenario(openName, q.get("game"));
+    const themed = theme && theme in UI_THEMES ? { ...o.spec, look: { ...o.spec.look, uiTheme: theme as GameSpec["look"]["uiTheme"] } } : o.spec;
+    return { ...o, spec: themed };
+  }, [base]);
   const spec = setup.spec;
   const assets = useMemo(() => mockAssets(spec, q.get("card") === "1"), [spec]);
-  const sim = useMemo(() => new MockSim(spec, setup), [spec, setup]);
+  const sim = useMemo(() => new MockSim(spec, setup, openName ? openUi : undefined), [spec, setup]);
+  const yaw = setup.yaw ?? 0;
+  const camera = useMemo(() => () => ({ yaw }), [yaw]);
+  const saves = useMemo(() => {
+    if (!setup.save) return undefined;
+    const save = setup.save;
+    return {
+      peek: () => save,
+      continueGame: () => {
+        sim.log.push({ type: "continue" });
+        sim.patch({ mode: "playing" });
+        return true;
+      },
+    };
+  }, [setup, sim]);
+  // The point the fake camera centres on: the player of the scenario.
+  const at = useMemo(() => {
+    const pe = setup.state.entities.find((e) => e.id === setup.state.player.entity);
+    return openName && pe ? { x: pe.x, y: pe.y } : PLAYER_AT;
+  }, [setup]);
   const gameRef = useRef<HTMLDivElement>(null);
   const [input, setInput] = useState<GameInput | null>(null);
   const [paused, setPaused] = useState(setup.paused);
@@ -53,11 +81,11 @@ function App(): ReactElement {
       const w = el?.clientWidth ?? 0, h = el?.clientHeight ?? 0;
       const ppt = h / 11;
       const ax = spec.meta.view === "side" ? 0.38 : 0.5, ay = spec.meta.view === "side" ? 0.8 : 0.68;
-      const x = w * ax + (wx - PLAYER_AT.x - cam.current.dx) * ppt;
-      const y = h * ay + (wy - PLAYER_AT.y - cam.current.dy) * ppt;
+      const x = w * ax + (wx - at.x - cam.current.dx) * ppt;
+      const y = h * ay + (wy - at.y - cam.current.dy) * ppt;
       return { x, y, visible: x >= 0 && x <= w && y >= 0 && y <= h };
     };
-  }, [spec]);
+  }, [spec, at]);
 
   useEffect(() => {
     const i = createDomInput({
@@ -70,7 +98,8 @@ function App(): ReactElement {
     gameRef.current!.focus();
     const id = setInterval(() => {
       if (i.consumePause()) setPaused((p) => !p);
-      if (!pausedRef.current) sim.step(i.read({ x: 400, y: 300 }));
+      // Open worlds read through the input layer's frame builder, as the shell does: menu keys become UI commands.
+      if (!pausedRef.current) sim.step(openName ? readFrame(i, { renderer: null, state: sim.state, spec, aimFrom: { x: 400, y: 300 } }) : i.read({ x: 400, y: 300 }));
     }, 1000 / 60);
     (window as unknown as { __dev: unknown }).__dev = {
       sim, input: i, setPaused,
@@ -89,7 +118,9 @@ function App(): ReactElement {
     <>
       {q.get("bare") === "1" ? null : (
         <nav className="dev-bar">
-          {SCENARIOS.map((s) => <a key={s} href={`?${new URLSearchParams({ ...Object.fromEntries(q), state: s })}`} className={s === name ? "on" : ""}>{s}</a>)}
+          {SCENARIOS.map((s) => <a key={s} href={`?${new URLSearchParams({ ...Object.fromEntries(q), state: s })}`} className={s === name && !openName ? "on" : ""}>{s}</a>)}
+          <span>|</span>
+          {OPEN_SCENARIOS.map((s) => <a key={s} href={`?${new URLSearchParams({ ...Object.fromEntries(q), state: s })}`} className={s === openName ? "on" : ""}>{s}</a>)}
           <span>|</span>
           {Object.keys(UI_THEMES).map((t) => <a key={t} href={`?${new URLSearchParams({ ...Object.fromEntries(q), theme: t })}`} className={t === spec.look.uiTheme ? "on" : ""}>{t}</a>)}
           <span>|</span>
@@ -110,6 +141,9 @@ function App(): ReactElement {
             onRestart={() => location.reload()}
             onVolume={(m, s) => setVolume(`music ${m.toFixed(2)} sfx ${s.toFixed(2)}`)}
             project={project}
+            world={setup.world}
+            view={openName ? camera : undefined}
+            saves={saves}
           />
         ) : null}
       </div>

@@ -14,7 +14,7 @@ import { waypointTarget } from "../objectives";
 import { dodge, formatDistance, nearFade, placeWaypoint, type Rect } from "../waypoint";
 
 /** Widgets the edge arrow keeps off. Re-measured every few frames. */
-const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*";
+const AVOID = ".gx-tl,.gx-tr,.gx-br,.gx-bc>*,.gx-tc>*,.gx-tbtn,.gx-center>*,[data-gx-avoid]";
 
 function rectOf(el: Element, origin: DOMRect): Rect {
   const r = el.getBoundingClientRect();

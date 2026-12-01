@@ -46,6 +46,29 @@ A first-time player must always see the goal, the next step and which way to go.
 
 The HUD dev page (`node packages/runtime/dev-ui/build.mjs`, then open `packages/runtime/dev-ui/index.html`) has a scenario for each: `guide`, `marker`, `briefing`, `help`, `objective`, `dlgquest`, `hints`. `node packages/runtime/dev-ui/flows.cjs` drives them with keyboard, a fake gamepad and touch; `dev-ui/shoot.cjs` takes screenshots.
 
+## Open-world HUD and saves (U1)
+
+Games with `spec.open` (docs/OPENWORLD.md) get an extra layer, all in `src/ui/open/`; a game without `state.open` renders exactly the HUD above. Every word about what to do still comes from the sim (`QuestView.instruction`, `fails`, `timeLeft`, `MissionOfferView`, `OpenView.failed.why`); the HUD places it.
+
+| Piece | File | What it shows |
+|---|---|---|
+| Mission panel | `OpenHud.tsx` | Replaces the tracker: one active mission with its kind, title, step, the engine instruction, a timer (red under 15 s), race checkpoints or counts, its fail conditions, and the guide's **Next** line when something is in the way. With no mission, the next step and a pointer to the map. |
+| Minimap cluster | `OpenHud.tsx`, `Minimap.tsx` | Circular minimap (turns with `HudProps.view().yaw`, zooms out with speed), the district, the route chip (target and distance, the same straight-line distance as the on-screen marker), wanted stars with the escape fill and what to do, clock with the dusk warning, money with a rising +n, Map / Items or Crafting / Build / Weapons buttons. Bottom-left; top-left on touch. |
+| Gauges | `OpenHud.tsx` | Vehicle (speed, condition), current weapon (magazine, spare, reload ring; tap for the wheel), the build bar (block hotbar, and the reason when the ghost is red). |
+| Offer, failed, sleep | `MissionCards.tsx` | Mode `offer`: kind, giver, description, the first step and where, the reward, Accept / Not now. Mode `failed`: why, Retry (from the step's start) and Abandon, each explained. Mode `sleep`. |
+| Map | `MapScreen.tsx` | Menu `map`: drag, wheel or pinch to zoom, click or tap to set a waypoint; a list of the next step, missions on offer (with kind and district) and places found, which centres the map on focus and sets the waypoint on choose; legend; fog over unexplored chunks. |
+| Items and crafting | `BagScreen.tsx` | Menus `inventory` and `craft`: item grid with counts and a Place button for blocks; recipes by station (by hand, stations in reach, the rest), ready first, with "You need 2 more Stone" or "Needs a Furnace nearby", Make 1 / Make 5. |
+| Weapon wheel | `WeaponWheel.tsx` | Menu `weapons`. |
+| Title | `Title.tsx` | Continue (where and when it was saved) and New game, which asks first. |
+| Notices | `status.ts` | Mission passed (with the reward), checkpoints, discoveries, crafted items, weapon pickups, night and dawn, through the existing lanes. |
+
+Pure helpers have tests in `open/open.test.ts`: `geo.ts` (which map to show, the explored bitset, the road route by A*, chunk pixels), `markers.ts` (icon, colour and legend name per marker), `missions.ts`, `crafting.ts`, `status.ts`. The map ground is drawn from one cached canvas per 32-tile chunk (`mapdraw.ts`), rebuilt only for chunks the player's edits touch.
+
+Controls come from the input layer ("Open worlds" below): it turns the map, crafting, bag and build keys into UI commands, and the HUD names them with `controlLabel(action, kind, view, input.profile)` (glyphs, hint tokens such as `{map}`, `{reload}`, `{build}` in open-world games, and the What now? list from `openControlGroups`). The HUD itself only opens the weapon wheel when Next is held (V or RB, `open/keys.tsx`). On touch it draws the input layer's `touchLayout` (`open/OpenTouch.tsx`: the foot layout's extras, the drive layout with Brake, Drift, Get out and Horn, the build layout with Place, Mine and tap-to-target) and its top row beside the minimap.
+
+**Saves** (`player/saves.ts`): on the sim's `save` event the shell writes a `SaveGame` to local storage under `gen:save:<game id>` (`GamePlayerProps.gameId`, else a slug of the title), keeping the previous one as `:backup`, and adds a "Saved" toast when the write worked. A save whose `specHash` or `seed` differs from the running game is never loaded. Storage that is missing, blocked or full only means no saves. `HudProps.saves` gives the title screen Continue.
+
+Dev page scenarios (`?state=ow_city`, `ow_offer`, `ow_drive`, `ow_race`, `ow_failed`, `ow_wheel`, `ow_map`, `ow_passed`, `ow_interior`, `ow_dusk`, `ow_craft`, `ow_items`, `ow_build`, `ow_sleep`, `ow_title`; `&game=city|survival`) run on hand-built worlds (`dev-ui/openWorld.ts`) and mock states (`dev-ui/openMocks.ts`), reading input through `readFrame` as the shell does. `node packages/runtime/dev-ui/flows-open.cjs` drives them by keyboard, gamepad and touch. `open/live.test.ts` runs the HUD on the real sim core (S1) and its test world.
 ## Open worlds (docs/OPENWORLD.md, work package R2)
 
 Everything here applies only to games with `spec.open`; every other game keeps its bindings, sounds and renderer exactly.
