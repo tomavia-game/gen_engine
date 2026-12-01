@@ -596,6 +596,11 @@ export interface Injection {
   recipes?: string[];
   /** Reveal the whole map. */
   explore?: boolean;
+  /**
+   * Seal block ids whose walls in the open area are already broken through (a playthrough
+   * mined them on the way): every tile of those blocks is cleared.
+   */
+  seals?: string[];
 }
 
 export interface Sim {
