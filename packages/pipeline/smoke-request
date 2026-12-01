@@ -1,7 +1,10 @@
-# Open-world run B (run from the integration branch): the same three prompts as run A, with the open-world ladder (failing missions
-# are simplified or cut, districts and the story chain stay), real per-mission playtests deciding
-# the verdict, and the generated-world bot fixes (doors, interiors, seals, chases).
-@out open-b
+# Open-world run C (from the integration branch after G2): the three prompts of runs A and B plus
+# two more. Since run B: the bot routes round water and walls and fights with guns, compile gives
+# every built block a placing item, makes shop heals carried, keeps timed destroy targets together
+# and puts down items nothing gives, and the ladder no longer cuts missions for navigation faults.
+@out open-c
 [mature] an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor
 an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit
 an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain
+[mature] an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war
+an open-world frozen island where you gather wood and stone, craft warm gear, build a camp, explore old research stations and defeat the ice giant at the summit
