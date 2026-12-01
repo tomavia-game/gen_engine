@@ -132,7 +132,8 @@ function arrive(g: Game, areaId: string, anchor: string): void {
   const fromRegion = g.area.regionId;
   const t = g.d.transition!;
   const area = g.world.areas[areaId]!;
-  const a = area.anchors[anchor] ?? area.anchors[`exit:${fromRegion}`] ?? undefined;
+  // World convention: arrival points are "from:<region>"; "exit:<region>" is the older name.
+  const a = area.anchors[anchor] ?? area.anchors[`from:${fromRegion}`] ?? area.anchors[`exit:${fromRegion}`] ?? undefined;
   const pos = !Number.isNaN(t.x) ? { x: t.x, y: t.y } : a ?? null;
   loadArea(g, areaId, anchor, pos);
   g.d.exitGuard = true;

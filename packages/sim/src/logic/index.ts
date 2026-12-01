@@ -264,7 +264,7 @@ export const ACTION_IMPLS: Record<string, (g: Game, a: Action) => void> = {
         g.player.vx = g.player.vy = 0;
         g.d.exitGuard = true;
       }
-    } else requestTransition(g, area, a.at || `exit:${g.area.regionId}`);
+    } else requestTransition(g, area, a.at || `from:${g.area.regionId}`);
   },
   grant_ability: (g, a) => grantAbility(g, a.ref),
   grant_upgrade: (g, a) => applyUpgrade(g, a.ref),

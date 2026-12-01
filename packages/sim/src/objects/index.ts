@@ -336,7 +336,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       if (!to) return;
       g.signal("interact", e.ref, 0);
       evt(g, e, "use");
-      requestTransition(g, to, o.toAnchor || `exit:${g.area.regionId}`);
+      requestTransition(g, to, o.toAnchor || `from:${g.area.regionId}`);
     },
   },
   /** A pickup object becomes a pickup entity (see spawnObject). */
