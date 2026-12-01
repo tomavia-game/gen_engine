@@ -1,0 +1,76 @@
+{
+ "job": "ow_facade_brick_apartments",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_facade_brick_apartments",
+   "kind": "texture",
+   "name": "Brick Apartments Facade",
+   "tags": [
+    "brick",
+    "apartments",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "downtown",
+    "city",
+    "wall",
+    "building",
+    "residential",
+    "brown",
+    "apartment",
+    "front view"
+   ],
+   "desc": "Seamless facade texture: a brown brick apartment wall: one storey with two windows with small balconies and a stone ledge along the bottom.",
+   "biomes": [
+    "downtown",
+    "city"
+   ],
+   "file": "texture/tex_facade_brick_apartments.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.9,
+   "colors": [
+    "#a76649",
+    "#c89975",
+    "#784b37",
+    "#686b74",
+    "#47392b"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "apartments",
+    "brick",
+    "residential"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_brick_apartments#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:49.735Z"
+}

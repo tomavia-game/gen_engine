@@ -1,0 +1,121 @@
+{
+ "job": "chr_m_bartender",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_bartender",
+   "kind": "character",
+   "name": "Bartender",
+   "tags": [
+    "bartender",
+    "npc",
+    "modern",
+    "adult",
+    "city",
+    "bar",
+    "nightlife",
+    "humanoid",
+    "merchant",
+    "black",
+    "waistcoat",
+    "bow",
+    "tie",
+    "character"
+   ],
+   "desc": "NPC: an adult bartender in a black waistcoat and bow tie polishing a glass.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_bartender.webp",
+   "w": 888,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 10,
+      "w": 96,
+      "h": 320,
+      "px": 36,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 98,
+      "y": 16,
+      "w": 169,
+      "h": 314,
+      "px": 84,
+      "py": 314
+     },
+     {
+      "x": 269,
+      "y": 15,
+      "w": 172,
+      "h": 315,
+      "px": 84,
+      "py": 315
+     }
+    ],
+    "cast": [
+     {
+      "x": 443,
+      "y": 0,
+      "w": 146,
+      "h": 330,
+      "px": 42,
+      "py": 330
+     },
+     {
+      "x": 591,
+      "y": 3,
+      "w": 134,
+      "h": 327,
+      "px": 44,
+      "py": 327
+     }
+    ],
+    "hurt": [
+     {
+      "x": 727,
+      "y": 13,
+      "w": 161,
+      "h": 317,
+      "px": 86,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.96,
+   "colors": [
+    "#564638",
+    "#372c24",
+    "#e8c699",
+    "#e9a768",
+    "#87552b"
+   ],
+   "roles": [
+    "npc",
+    "humanoid",
+    "npc",
+    "merchant",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_bartender#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:40:19.033Z"
+}

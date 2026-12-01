@@ -1,0 +1,125 @@
+{
+ "job": "enm_m_bog_wisp",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_bog_wisp",
+   "kind": "enemy",
+   "name": "Bog Wisp",
+   "tags": [
+    "bog",
+    "wisp",
+    "enemy",
+    "swamp",
+    "flyer",
+    "orbiter",
+    "flying",
+    "spirit",
+    "night",
+    "green",
+    "sickly",
+    "will",
+    "long"
+   ],
+   "desc": "A swamp enemy, a sickly green will-o-wisp with a long trailing tail of light; suits the flyer, orbiter archetypes.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "sewer"
+   ],
+   "file": "enemy/enm_m_bog_wisp.webp",
+   "w": 1940,
+   "h": 568,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 8,
+      "w": 350,
+      "h": 268,
+      "px": 147,
+      "py": 268
+     }
+    ],
+    "walk": [
+     {
+      "x": 352,
+      "y": 58,
+      "w": 437,
+      "h": 218,
+      "px": 152,
+      "py": 218
+     },
+     {
+      "x": 791,
+      "y": 14,
+      "w": 393,
+      "h": 262,
+      "px": 257,
+      "py": 262
+     }
+    ],
+    "tell": [
+     {
+      "x": 1186,
+      "y": 0,
+      "w": 338,
+      "h": 276,
+      "px": 193,
+      "py": 276
+     }
+    ],
+    "attack": [
+     {
+      "x": 1526,
+      "y": 33,
+      "w": 414,
+      "h": 243,
+      "px": 354,
+      "py": 243
+     }
+    ],
+    "hurt": [
+     {
+      "x": 0,
+      "y": 278,
+      "w": 349,
+      "h": 290,
+      "px": 77,
+      "py": 290
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 74,
+   "hueShare": 0.596,
+   "colors": [
+    "#a6b965",
+    "#789766",
+    "#566958",
+    "#d7db87",
+    "#48361a"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#90ff90"
+   },
+   "roles": [
+    "flying",
+    "spirit",
+    "night",
+    "flyer",
+    "orbiter"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_bog_wisp#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:42:42.954Z"
+}

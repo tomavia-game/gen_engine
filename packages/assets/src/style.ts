@@ -60,6 +60,34 @@ export function statePrompt(opts: { what: string; items: { a: string; b: string 
   ].join(" ");
 }
 
+/**
+ * The six views of a directional sheet, in reading order. Cells 1 to 5 are the
+ * compass directions the 3D renderer draws (south, south-east, east, north-east,
+ * north; west is mirrored), seen from above and behind as its camera sees them;
+ * cell 6 is the straight-down view the 2D renderer rotates by heading.
+ */
+export const DIR_VIEWS = [
+  "facing the viewer: its front points straight down toward the bottom of the image, so we see the front and a little of the top",
+  "turned to face down and to the right: a front three-quarter view, front toward the lower right, showing its front and its right side",
+  "facing right: a side view with its front at the right, showing the whole right side and a little of the top",
+  "turned to face up and to the right: a rear three-quarter view, front toward the upper right, showing its back and its right side",
+  "facing away from the viewer: its back toward us, front pointing straight up the image, showing the rear and a little of the top",
+  "seen from directly above as a flat top-down plan view, front pointing to the right",
+];
+
+/** A directional sheet: one vehicle or mount drawn from six fixed angles in a three by two grid. */
+export function dirPrompt(opts: { subject: string; extra?: string }): string {
+  return [
+    STYLE_BIBLE,
+    `Subject: a game vehicle turnaround sheet of the SAME ${opts.subject} drawn six times in a clean three by two grid (three columns, two rows) with wide even gaps, identical design, colours, markings and proportions in every cell, drawn at the same scale, each drawing fully separated, not touching another or the image edge.`,
+    "The first five views are seen from above at about a fifty degree downward camera angle, like a third-person game camera behind and above; only the direction it faces changes between them.",
+    `Views in reading order, left to right then top to bottom: ${DIR_VIEWS.map((v, i) => `${i + 1}) ${v}`).join("; ")}.`,
+    "No driver or rider unless the subject says so, no road, no water, no ground, no shadow, no lettering, no logos, no number plates.",
+    opts.extra ?? "",
+    "Transparent background.",
+  ].filter(Boolean).join(" ");
+}
+
 export function texturePrompt(subject: string, view: "top" | "side"): string {
   return [
     STYLE_BIBLE_SCENERY,

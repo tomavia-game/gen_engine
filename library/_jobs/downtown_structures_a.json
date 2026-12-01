@@ -1,0 +1,136 @@
+{
+ "job": "downtown_structures_a",
+ "group": "biome:downtown",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_downtown_glass_office_block",
+   "kind": "prop",
+   "name": "Glass Office Block",
+   "tags": [
+    "glass",
+    "office",
+    "block",
+    "downtown",
+    "structure",
+    "city",
+    "urban",
+    "modern",
+    "teal",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "tall"
+   ],
+   "desc": "A tall glass office building with many teal windows, a structure prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_glass_office_block.webp",
+   "w": 392,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 392,
+      "h": 640,
+      "px": 196,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 176,
+   "hueShare": 0.346,
+   "colors": [
+    "#dbc6b5",
+    "#386769",
+    "#679787",
+    "#b6a8a5",
+    "#2a4747"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_structures_a#0",
+    "batch": "biome:downtown"
+   }
+  },
+  {
+   "id": "prop_downtown_brick_walk_up",
+   "kind": "prop",
+   "name": "Brick Walk-Up",
+   "tags": [
+    "brick",
+    "walk",
+    "downtown",
+    "structure",
+    "city",
+    "urban",
+    "modern",
+    "brown",
+    "bustling",
+    "building",
+    "landmark",
+    "large",
+    "storey"
+   ],
+   "desc": "A four-storey brown brick walk-up with fire escapes, a structure prop for downtown scenes.",
+   "biomes": [
+    "downtown"
+   ],
+   "file": "prop/downtown/prop_downtown_brick_walk_up.webp",
+   "w": 381,
+   "h": 640,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 381,
+      "h": 640,
+      "px": 191,
+      "py": 640
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.717,
+   "colors": [
+    "#a85738",
+    "#38352a",
+    "#585846",
+    "#784734",
+    "#d8a67a"
+   ],
+   "solid": {
+    "w": 0.9,
+    "h": 0.5
+   },
+   "roles": [
+    "structure",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "downtown_structures_a#0",
+    "batch": "biome:downtown"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:50:29.058Z"
+}

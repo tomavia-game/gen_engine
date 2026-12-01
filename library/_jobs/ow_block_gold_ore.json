@@ -1,0 +1,66 @@
+{
+ "job": "ow_block_gold_ore",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_gold_ore",
+   "kind": "texture",
+   "name": "Gold Ore Block",
+   "tags": [
+    "gold",
+    "ore",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "stone",
+    "grey",
+    "shiny",
+    "nuggets"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: grey stone with shiny gold nuggets.",
+   "biomes": [],
+   "file": "texture/tex_blk_gold_ore.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.493,
+   "colors": [
+    "#867769",
+    "#a59888",
+    "#675c54",
+    "#a78858",
+    "#c5b8a7"
+   ],
+   "roles": [
+    "block",
+    "ore",
+    "gold",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_gold_ore#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:37:05.604Z"
+}

@@ -1,0 +1,122 @@
+{
+ "job": "chr_m_driver",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "chr_m_driver",
+   "kind": "character",
+   "name": "Getaway Driver",
+   "tags": [
+    "getaway",
+    "driver",
+    "hero",
+    "modern",
+    "adult",
+    "city",
+    "crime",
+    "humanoid",
+    "ranged",
+    "brown",
+    "man",
+    "slicked",
+    "hair",
+    "character"
+   ],
+   "desc": "Playable hero: an adult man getaway driver with slicked hair, a brown leather jacket and driving gloves.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "character/chr_m_driver.webp",
+   "w": 1194,
+   "h": 320,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 93,
+      "h": 320,
+      "px": 43,
+      "py": 320
+     }
+    ],
+    "walk": [
+     {
+      "x": 95,
+      "y": 14,
+      "w": 186,
+      "h": 306,
+      "px": 91,
+      "py": 306
+     },
+     {
+      "x": 283,
+      "y": 10,
+      "w": 202,
+      "h": 310,
+      "px": 96,
+      "py": 310
+     }
+    ],
+    "jump": [
+     {
+      "x": 487,
+      "y": 106,
+      "w": 181,
+      "h": 214,
+      "px": 114,
+      "py": 214
+     }
+    ],
+    "attack": [
+     {
+      "x": 670,
+      "y": 20,
+      "w": 315,
+      "h": 300,
+      "px": 109,
+      "py": 300
+     }
+    ],
+    "hurt": [
+     {
+      "x": 987,
+      "y": 17,
+      "w": 207,
+      "h": 303,
+      "px": 102,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.984,
+   "colors": [
+    "#573827",
+    "#875738",
+    "#2b1c13",
+    "#e4aa78",
+    "#a8744b"
+   ],
+   "roles": [
+    "hero",
+    "humanoid",
+    "ranged",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "chr_m_driver#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:38:37.498Z"
+}

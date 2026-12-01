@@ -1,0 +1,77 @@
+{
+ "job": "ow_facade_shop_fronts",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_facade_shop_fronts",
+   "kind": "texture",
+   "name": "Shop Fronts Facade",
+   "tags": [
+    "shop",
+    "fronts",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "city",
+    "downtown",
+    "wall",
+    "building",
+    "shops",
+    "awning",
+    "commercial",
+    "row",
+    "display"
+   ],
+   "desc": "Seamless facade texture: a row of two small shop fronts: big display windows under striped awnings, no lettering, a step along the bottom.",
+   "biomes": [
+    "city",
+    "downtown"
+   ],
+   "file": "texture/tex_facade_shop_fronts.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.659,
+   "colors": [
+    "#877868",
+    "#c6a88a",
+    "#dbc4a5",
+    "#b77968",
+    "#8a9497"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building",
+    "shops",
+    "awning",
+    "commercial"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_facade_shop_fronts#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:53.446Z"
+}

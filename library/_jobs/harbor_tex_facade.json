@@ -1,0 +1,70 @@
+{
+ "job": "harbor_tex_facade",
+ "group": "ow_textures",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_harbor_facade",
+   "kind": "texture",
+   "name": "Harbor Facade",
+   "tags": [
+    "harbor",
+    "facade",
+    "texture",
+    "seamless",
+    "street",
+    "wall",
+    "building",
+    "red",
+    "rusty",
+    "corrugated",
+    "metal",
+    "front view"
+   ],
+   "desc": "Seamless facade texture for harbor: a rusty red corrugated metal warehouse wall: one storey with one small square window and a steel ledge along the bottom.",
+   "biomes": [
+    "harbor"
+   ],
+   "file": "texture/harbor/tex_harbor_facade.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 11,
+   "hueShare": 0.929,
+   "colors": [
+    "#a83928",
+    "#c9543a",
+    "#575758",
+    "#975747",
+    "#793627"
+   ],
+   "roles": [
+    "facade",
+    "terrain",
+    "wall",
+    "building"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "harbor_tex_facade#0",
+    "batch": "ow_textures"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:35:28.801Z"
+}

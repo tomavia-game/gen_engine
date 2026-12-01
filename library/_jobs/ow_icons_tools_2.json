@@ -1,0 +1,471 @@
+{
+ "job": "ow_icons_tools_2",
+ "group": "ow_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_iron_shovel",
+   "kind": "item",
+   "name": "Iron Shovel",
+   "tags": [
+    "iron",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier3",
+    "plain",
+    "head"
+   ],
+   "desc": "A iron shovel with a plain iron head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_shovel.webp",
+   "w": 104,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 104,
+      "h": 192,
+      "px": 52,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.344,
+   "colors": [
+    "#776b65",
+    "#988b84",
+    "#271409",
+    "#b5a59b",
+    "#3a3636"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier3",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crystal_shovel",
+   "kind": "item",
+   "name": "Crystal Shovel",
+   "tags": [
+    "crystal",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier4",
+    "blue",
+    "pale"
+   ],
+   "desc": "A crystal shovel with a pale blue crystal head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_shovel.webp",
+   "w": 102,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 102,
+      "h": 192,
+      "px": 51,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 198,
+   "hueShare": 0.629,
+   "colors": [
+    "#66a8c8",
+    "#26150a",
+    "#d7f5f9",
+    "#a8e7f5",
+    "#367ba7"
+   ],
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier4",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunsteel_shovel",
+   "kind": "item",
+   "name": "Sunsteel Shovel",
+   "tags": [
+    "sunsteel",
+    "shovel",
+    "item",
+    "icon",
+    "inventory",
+    "tool",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "golden",
+    "head"
+   ],
+   "desc": "A sunsteel shovel with a golden sunsteel head glowing faintly orange, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunsteel_shovel.webp",
+   "w": 107,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 107,
+      "h": 192,
+      "px": 54,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.942,
+   "colors": [
+    "#f7a728",
+    "#b96617",
+    "#fcd958",
+    "#381504",
+    "#77370b"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "tool",
+    "shovel",
+    "tier5",
+    "sunsteel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_wooden_sword_2",
+   "kind": "item",
+   "name": "Wooden Sword",
+   "tags": [
+    "wooden",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier1",
+    "carved",
+    "head"
+   ],
+   "desc": "A wooden sword with a carved wooden head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_wooden_sword_2.webp",
+   "w": 85,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 85,
+      "h": 192,
+      "px": 43,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.928,
+   "colors": [
+    "#97582a",
+    "#371808",
+    "#c98647",
+    "#683719",
+    "#e7a966"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier1",
+    "wooden"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_stone_sword",
+   "kind": "item",
+   "name": "Stone Sword",
+   "tags": [
+    "stone",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier2",
+    "grey",
+    "chipped"
+   ],
+   "desc": "A stone sword with a chipped grey stone head lashed with cord, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_stone_sword.webp",
+   "w": 82,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 82,
+      "h": 192,
+      "px": 41,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.627,
+   "colors": [
+    "#685a55",
+    "#26140a",
+    "#aa9389",
+    "#897369",
+    "#483b36"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier2",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_iron_sword",
+   "kind": "item",
+   "name": "Iron Sword",
+   "tags": [
+    "iron",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier3",
+    "plain",
+    "head"
+   ],
+   "desc": "A iron sword with a plain iron head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_iron_sword.webp",
+   "w": 79,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 79,
+      "h": 192,
+      "px": 40,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 21,
+   "hueShare": 0.189,
+   "colors": [
+    "#756a69",
+    "#bbaaa4",
+    "#180b05",
+    "#564a48",
+    "#d6cac4"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier3",
+    "iron"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_crystal_sword",
+   "kind": "item",
+   "name": "Crystal Sword",
+   "tags": [
+    "crystal",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier4",
+    "blue",
+    "pale"
+   ],
+   "desc": "A crystal sword with a pale blue crystal head, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_crystal_sword.webp",
+   "w": 74,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 74,
+      "h": 192,
+      "px": 37,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 203,
+   "hueShare": 0.711,
+   "colors": [
+    "#b7e8f7",
+    "#57b8e9",
+    "#3888c7",
+    "#e8f9fb",
+    "#181617"
+   ],
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier4",
+    "crystal"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  },
+  {
+   "id": "itm_sunsteel_sword",
+   "kind": "item",
+   "name": "Sunsteel Sword",
+   "tags": [
+    "sunsteel",
+    "sword",
+    "item",
+    "icon",
+    "inventory",
+    "weapon",
+    "tier5",
+    "orange",
+    "gold",
+    "glowing",
+    "golden",
+    "head"
+   ],
+   "desc": "A sunsteel sword with a golden sunsteel head glowing faintly orange, an inventory icon.",
+   "biomes": [],
+   "file": "item/itm_sunsteel_sword.webp",
+   "w": 86,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 86,
+      "h": 192,
+      "px": 43,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.951,
+   "colors": [
+    "#f5a945",
+    "#d77717",
+    "#fcd758",
+    "#b7590b",
+    "#873907"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#ffd080"
+   },
+   "roles": [
+    "item",
+    "weapon",
+    "sword",
+    "tier5",
+    "sunsteel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_icons_tools_2#0",
+    "batch": "ow_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:45:52.546Z"
+}

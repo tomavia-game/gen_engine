@@ -1,0 +1,120 @@
+{
+ "job": "enm_m_riot_officer",
+ "group": "modern",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "enm_m_riot_officer",
+   "kind": "enemy",
+   "name": "Riot Officer",
+   "tags": [
+    "riot",
+    "officer",
+    "enemy",
+    "modern",
+    "shielded",
+    "guard",
+    "law",
+    "police",
+    "adult",
+    "helmet"
+   ],
+   "desc": "A modern enemy, an adult riot police officer in a helmet and padded armour behind a big clear shield; suits the shielded, guard archetypes.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "enemy/enm_m_riot_officer.webp",
+   "w": 1235,
+   "h": 304,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 144,
+      "h": 304,
+      "px": 65,
+      "py": 304
+     }
+    ],
+    "walk": [
+     {
+      "x": 146,
+      "y": 11,
+      "w": 174,
+      "h": 293,
+      "px": 84,
+      "py": 293
+     },
+     {
+      "x": 322,
+      "y": 10,
+      "w": 174,
+      "h": 294,
+      "px": 88,
+      "py": 294
+     }
+    ],
+    "tell": [
+     {
+      "x": 498,
+      "y": 7,
+      "w": 200,
+      "h": 297,
+      "px": 91,
+      "py": 297
+     }
+    ],
+    "attack": [
+     {
+      "x": 700,
+      "y": 24,
+      "w": 331,
+      "h": 280,
+      "px": 96,
+      "py": 280
+     }
+    ],
+    "hurt": [
+     {
+      "x": 1033,
+      "y": 26,
+      "w": 202,
+      "h": 278,
+      "px": 123,
+      "py": 278
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 0.395,
+   "colors": [
+    "#574848",
+    "#776768",
+    "#392417",
+    "#d5cbc7",
+    "#978887"
+   ],
+   "roles": [
+    "humanoid",
+    "modern",
+    "law",
+    "police",
+    "shielded",
+    "guard"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "enm_m_riot_officer#0",
+    "batch": "modern"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:41:13.474Z"
+}

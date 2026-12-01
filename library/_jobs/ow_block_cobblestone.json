@@ -1,0 +1,68 @@
+{
+ "job": "ow_block_cobblestone",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "tex_blk_cobblestone",
+   "kind": "texture",
+   "name": "Cobblestone Block",
+   "tags": [
+    "cobblestone",
+    "block",
+    "texture",
+    "seamless",
+    "top view",
+    "built",
+    "stone",
+    "grey",
+    "rounded",
+    "cobblestones",
+    "set",
+    "mortar"
+   ],
+   "desc": "Block texture, top view, drawn on cubes and tiles: rounded grey cobblestones set in mortar.",
+   "biomes": [],
+   "file": "texture/tex_blk_cobblestone.webp",
+   "w": 512,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 512,
+      "px": 0,
+      "py": 0
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.069,
+   "colors": [
+    "#8a8685",
+    "#a9a29c",
+    "#6a6867",
+    "#c4bcb3",
+    "#4c4a49"
+   ],
+   "roles": [
+    "block",
+    "built",
+    "cobblestone",
+    "stone"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "ow_block_cobblestone#0",
+    "batch": "ow_blocks"
+   },
+   "tile": "xy"
+  }
+ ],
+ "finishedAt": "2026-12-01T10:36:21.375Z"
+}

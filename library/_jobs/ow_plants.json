@@ -1,0 +1,359 @@
+{
+ "job": "ow_plants",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_tall_pale_grass",
+   "kind": "prop",
+   "name": "Tall Pale Grass",
+   "tags": [
+    "tall",
+    "pale",
+    "grass",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "bush",
+    "fibre",
+    "yellow",
+    "green",
+    "clump"
+   ],
+   "desc": "A clump of tall pale yellow-green grass.",
+   "biomes": [],
+   "file": "prop/prop_tall_pale_grass.webp",
+   "w": 446,
+   "h": 425,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 446,
+      "h": 425,
+      "px": 223,
+      "py": 425
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 58,
+   "hueShare": 0.971,
+   "colors": [
+    "#687629",
+    "#979829",
+    "#68540d",
+    "#bab438",
+    "#d7cb56"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "bush",
+    "grass",
+    "fibre"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_berry_bush",
+   "kind": "prop",
+   "name": "Berry Bush",
+   "tags": [
+    "berry",
+    "bush",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "berries",
+    "food",
+    "red",
+    "green",
+    "round",
+    "clusters"
+   ],
+   "desc": "A round green bush with clusters of red berries.",
+   "biomes": [],
+   "file": "prop/prop_berry_bush.webp",
+   "w": 478,
+   "h": 425,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 478,
+      "h": 425,
+      "px": 239,
+      "py": 425
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 65,
+   "hueShare": 0.646,
+   "colors": [
+    "#465928",
+    "#798628",
+    "#a7aa35",
+    "#363916",
+    "#c9c346"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "bush",
+    "berries",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_cotton_plant",
+   "kind": "prop",
+   "name": "Cotton Plant",
+   "tags": [
+    "cotton",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "bush",
+    "fibre",
+    "white",
+    "fluffy",
+    "bolls"
+   ],
+   "desc": "A small plant with white fluffy cotton bolls.",
+   "biomes": [],
+   "file": "prop/prop_cotton_plant.webp",
+   "w": 384,
+   "h": 426,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 426,
+      "px": 192,
+      "py": 426
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.508,
+   "colors": [
+    "#f8ebd6",
+    "#593713",
+    "#586728",
+    "#798735",
+    "#d5bba6"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "bush",
+    "cotton",
+    "fibre"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_wheat_crop",
+   "kind": "prop",
+   "name": "Wheat Crop",
+   "tags": [
+    "wheat",
+    "crop",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "small",
+    "farming",
+    "gold",
+    "patch",
+    "golden",
+    "ripe"
+   ],
+   "desc": "A small patch of golden ripe wheat.",
+   "biomes": [],
+   "file": "prop/prop_wheat_crop.webp",
+   "w": 415,
+   "h": 491,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 415,
+      "h": 491,
+      "px": 208,
+      "py": 491
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.993,
+   "colors": [
+    "#77480a",
+    "#e7a837",
+    "#c98725",
+    "#f7c657",
+    "#a76816"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "small",
+    "wheat",
+    "crop",
+    "farming"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_mushroom_cluster",
+   "kind": "prop",
+   "name": "Mushroom Cluster",
+   "tags": [
+    "mushroom",
+    "cluster",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "small",
+    "food",
+    "red",
+    "brown",
+    "capped",
+    "mushrooms"
+   ],
+   "desc": "A cluster of brown and red capped mushrooms.",
+   "biomes": [],
+   "file": "prop/prop_mushroom_cluster.webp",
+   "w": 471,
+   "h": 433,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 471,
+      "h": 433,
+      "px": 236,
+      "py": 433
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.817,
+   "colors": [
+    "#96683a",
+    "#db9546",
+    "#663916",
+    "#ebc896",
+    "#ea653a"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "small",
+    "mushroom",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_reeds",
+   "kind": "prop",
+   "name": "Reeds",
+   "tags": [
+    "reeds",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "water",
+    "green",
+    "brown",
+    "clump",
+    "cattail"
+   ],
+   "desc": "A clump of green reeds with brown cattail heads.",
+   "biomes": [],
+   "file": "prop/prop_reeds.webp",
+   "w": 470,
+   "h": 487,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 470,
+      "h": 487,
+      "px": 235,
+      "py": 487
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 58,
+   "hueShare": 0.768,
+   "colors": [
+    "#58470c",
+    "#878929",
+    "#a9a736",
+    "#586728",
+    "#b76a25"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "water",
+    "reeds"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:55:25.920Z"
+}

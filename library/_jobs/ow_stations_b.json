@@ -1,0 +1,192 @@
+{
+ "job": "ow_stations_b",
+ "group": "ow_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_storage_crate",
+   "kind": "prop",
+   "name": "Storage Crate",
+   "tags": [
+    "storage",
+    "crate",
+    "placeable",
+    "block",
+    "building",
+    "built",
+    "object",
+    "container",
+    "wooden",
+    "iron",
+    "corners"
+   ],
+   "desc": "A big wooden storage crate with iron corners and a lid.",
+   "biomes": [],
+   "file": "prop/objects/prop_storage_crate.webp",
+   "w": 481,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 481,
+      "h": 512,
+      "px": 241,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.899,
+   "colors": [
+    "#974a27",
+    "#b96436",
+    "#584747",
+    "#58291a",
+    "#36160a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "storage",
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_b#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_lantern_post",
+   "kind": "prop",
+   "name": "Lantern Post",
+   "tags": [
+    "lantern",
+    "post",
+    "placeable",
+    "block",
+    "building",
+    "light",
+    "torch",
+    "glowing",
+    "standing",
+    "wooden",
+    "iron"
+   ],
+   "desc": "A standing wooden post with a glowing iron lantern on top.",
+   "biomes": [],
+   "file": "prop/prop_lantern_post.webp",
+   "w": 154,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 154,
+      "h": 512,
+      "px": 77,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.827,
+   "colors": [
+    "#974b25",
+    "#2a1308",
+    "#765849",
+    "#483937",
+    "#c76725"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "block",
+    "light",
+    "lantern",
+    "torch"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_b#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_plank_door",
+   "kind": "prop",
+   "name": "Plank Door",
+   "tags": [
+    "plank",
+    "door",
+    "placeable",
+    "block",
+    "building",
+    "built",
+    "object",
+    "sturdy",
+    "wooden",
+    "simple"
+   ],
+   "desc": "A sturdy wooden plank door in a simple frame.",
+   "biomes": [],
+   "file": "prop/objects/prop_plank_door.webp",
+   "w": 386,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 386,
+      "h": 512,
+      "px": 193,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.93,
+   "colors": [
+    "#994826",
+    "#c66836",
+    "#371609",
+    "#582719",
+    "#765b54"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "door"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_b#0",
+    "batch": "ow_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:55:27.277Z"
+}
