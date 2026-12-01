@@ -1,0 +1,199 @@
+/** Shop, level-up draft, death, results. */
+import { useRef, useState, type ReactElement } from "react";
+import { useHud } from "../context";
+import { useMenu, NAV_ATTR } from "../nav";
+import { Glyph } from "../Glyph";
+import { Icon, statIcon } from "../icons";
+import { ItemIcon } from "../play/Status";
+import { formatTime } from "../labels";
+import { humanize } from "../notices";
+import { TICK_HZ } from "@gen/spec";
+import { TitleBackdrop } from "./TitleIntro";
+
+const navAttr = { [NAV_ATTR]: "" };
+
+/* -------------------------------------------------------------------- shop */
+
+export function ShopScreen({ active }: { active: boolean }): ReactElement | null {
+  const { state, spec, send, sound } = useHud();
+  const ref = useRef<HTMLDivElement>(null);
+  const shop = state.shop;
+  const close = () => {
+    sound("ui_back");
+    send({ type: "close" });
+  };
+  useMenu(ref, { active: active && !!shop, onBack: close, onMove: () => sound("ui_move") });
+  if (!shop) return null;
+  const npc = spec.npcs.find((n) => n.id === shop.npc);
+  const cur = spec.progression.currency;
+  const wallet = cur ? state.player.inventory[cur] ?? 0 : 0;
+  return (
+    <div className="gx-screen gx-scrim">
+      <div className="gx-panel gx-modal gx-shop" ref={ref} role="dialog" aria-label={`${npc?.name ?? "Shop"}`}>
+        <div className="gx-modal-head">
+          <div>
+            <h2 className="gx-modal-title gx-display">{npc?.name ?? "Shop"}</h2>
+            {npc?.role ? <div className="gx-modal-sub">{npc.role}</div> : null}
+          </div>
+          {cur ? (
+            <span className="gx-wallet" aria-label={`You have ${wallet}`}><ItemIcon item={cur} />{wallet}</span>
+          ) : null}
+        </div>
+        <div className="gx-shop-list" data-gx-scroll="">
+          {shop.items.map((s) => {
+            const item = spec.items.find((i) => i.id === s.item);
+            const owned = state.player.inventory[s.item] ?? 0;
+            return (
+              <button
+                key={s.item}
+                type="button"
+                className="gx-btn gx-shop-row"
+                {...navAttr}
+                aria-disabled={!s.affordable}
+                aria-label={`${item?.name ?? s.item}, ${s.price}${s.affordable ? "" : ", not enough"}`}
+                onClick={() => {
+                  if (!s.affordable) return;
+                  sound("ui_select");
+                  send({ type: "shop_buy", item: s.item });
+                }}
+              >
+                <span className="gx-shop-icon"><ItemIcon item={s.item} /></span>
+                <span style={{ minWidth: 0 }}>
+                  <span className="gx-shop-name">{item?.name ?? humanize(s.item)}{owned ? <span className="gx-owned">owned {owned}</span> : null}</span>
+                  {item?.desc ? <span className="gx-shop-desc">{item.desc}</span> : null}
+                </span>
+                <span className={`gx-price${s.affordable ? "" : " is-short"}`}>
+                  {cur ? <ItemIcon item={cur} /> : null}{s.price}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" className="gx-btn" {...navAttr} onClick={close}>
+          Leave <Glyph action="back" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ level up */
+
+export function LevelUpScreen({ active, onPause }: { active: boolean; onPause(): void }): ReactElement | null {
+  const { state, spec, send, sound } = useHud();
+  const ref = useRef<HTMLDivElement>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const key = state.draft.join(",");
+  // Guard against a mashed attack button picking a card before the player has read them.
+  useMenu(ref, { active: active && state.draft.length > 0, horizontal: true, guardMs: 450, onBack: onPause, onMove: () => sound("ui_move") });
+  if (!state.draft.length) return null;
+  return (
+    <div className="gx-screen gx-scrim">
+      <div className="gx-panel gx-modal gx-levelup" role="dialog" aria-label="Level up">
+        <div className="gx-modal-head">
+          <div>
+            <h2 className="gx-modal-title gx-display">Level {state.player.level}</h2>
+            <div className="gx-modal-sub">Choose an upgrade</div>
+          </div>
+        </div>
+        <div className="gx-cards" ref={ref}>
+          {state.draft.map((id, i) => {
+            const u = spec.upgrades.find((x) => x.id === id);
+            const have = state.player.upgrades[id] ?? 0;
+            const max = u?.maxStacks ?? 1;
+            return (
+              <button
+                key={`${key}:${id}:${i}`}
+                type="button"
+                className="gx-btn gx-card"
+                {...navAttr}
+                onClick={() => {
+                  if (picked === key) return;
+                  setPicked(key);
+                  sound("ui_select");
+                  send({ type: "pick_upgrade", index: i });
+                }}
+              >
+                <span className="gx-card-icon"><Icon name={statIcon(u?.stat ?? "")} /></span>
+                <span style={{ display: "flex", flexDirection: "column", gap: ".3em", alignItems: "inherit", minWidth: 0, flex: 1 }}>
+                  <span className="gx-card-name">{u?.name ?? humanize(id)}</span>
+                  <span className="gx-card-desc">{u?.desc ?? ""}</span>
+                  <span className="gx-card-stacks" aria-label={`${have} of ${max}`}>
+                    {have === 0 ? <span className="gx-new">New</span> : null}
+                    {max > 1 ? Array.from({ length: max }, (_, k) => (
+                      <i key={k} className={`gx-star${k < have ? " is-on" : k === have ? " is-next" : ""}`} />
+                    )) : null}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------- dead */
+
+export function DeadScreen({ active }: { active: boolean }): ReactElement {
+  const { spec, state, send, sound } = useHud();
+  const ref = useRef<HTMLDivElement>(null);
+  const sent = useRef(false);
+  const respawn = () => {
+    if (sent.current) return;
+    sent.current = true;
+    sound("ui_select");
+    send({ type: "respawn" });
+  };
+  useMenu(ref, { active, guardMs: 600 });
+  return (
+    <div className="gx-screen gx-dead" ref={ref} role="dialog" aria-label="You fell">
+      <h2 className="gx-dead-title gx-display">You fell</h2>
+      {spec.lose.text ? <p className="gx-dead-sub">{spec.lose.text}</p> : null}
+      <button type="button" className="gx-btn" {...navAttr} onClick={respawn} style={{ minWidth: "12em" }}>
+        <Icon name="restart" /> Try again
+      </button>
+      {state.stats.deaths > 0 ? <p className="gx-dead-sub" style={{ fontSize: ".8em", fontStyle: "normal", opacity: 0.6 }}>Falls: {state.stats.deaths}</p> : null}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- won/lost */
+
+export function EndScreen({ active, onRestart }: { active: boolean; onRestart(): void }): ReactElement {
+  const { spec, state, notices, sound } = useHud();
+  const ref = useRef<HTMLDivElement>(null);
+  const won = state.mode === "won";
+  useMenu(ref, { active, guardMs: 800 });
+  const text = notices.endText || (won ? spec.win.text : spec.lose.text);
+  const s = state.stats;
+  const stats: [string, string | number][] = [
+    ["Time", formatTime(s.ticks / TICK_HZ)],
+    ["Defeated", s.kills],
+    ["Falls", s.deaths],
+    ["Damage dealt", Math.round(s.damageDealt)],
+    ["Damage taken", Math.round(s.damageTaken)],
+    [s.secretsFound > 0 ? "Secrets" : "Items", s.secretsFound > 0 ? s.secretsFound : s.itemsCollected],
+  ];
+  return (
+    <div className="gx-screen" style={{ background: "#000" }}>
+      <TitleBackdrop dim />
+      <div className="gx-screen gx-scrim" style={{ animation: "none" }}>
+        <div className={`gx-panel gx-modal gx-end${won ? "" : " is-lost"}`} ref={ref} role="dialog" aria-label={won ? "Victory" : "Game over"}>
+          <span className="gx-end-kicker">{won ? "Victory" : "Game over"}</span>
+          <h2 className="gx-modal-title gx-display" style={{ fontSize: "2.2em" }}>{spec.meta.title}</h2>
+          {text ? <p className="gx-end-text">{text}</p> : null}
+          <div className="gx-stats">
+            {stats.map(([k, v]) => (
+              <div key={k} className="gx-stat"><span className="gx-stat-v">{v}</span><span className="gx-stat-k">{k}</span></div>
+            ))}
+          </div>
+          <button type="button" className="gx-btn" {...navAttr} style={{ minWidth: "14em" }} onClick={() => { sound("ui_select"); onRestart(); }}>
+            <Icon name="restart" /> Play again
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

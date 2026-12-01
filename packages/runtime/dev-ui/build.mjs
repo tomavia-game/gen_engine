@@ -1,0 +1,24 @@
+// Bundle the HUD dev page: node packages/runtime/dev-ui/build.mjs [--watch]
+import { build, context } from "esbuild";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const options = {
+  entryPoints: [join(here, "main.tsx")],
+  outfile: join(here, "dist/dev.js"),
+  bundle: true,
+  format: "iife",
+  target: "es2022",
+  jsx: "automatic",
+  sourcemap: "inline",
+  define: { "process.env.NODE_ENV": '"development"' },
+  logLevel: "info",
+};
+
+if (process.argv.includes("--watch")) {
+  const ctx = await context(options);
+  await ctx.watch();
+} else {
+  await build(options);
+}
