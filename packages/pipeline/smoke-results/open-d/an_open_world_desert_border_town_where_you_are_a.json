@@ -1,0 +1,6509 @@
+{
+ "prompt": "an open-world desert border town where you are a smuggler with a pickup truck, run contraband past the sheriff's patrols, buy guns from a scrapyard dealer and finally storm the cartel boss's ranch",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T20:37:53.149Z",
+ "intake": {
+  "ok": true,
+  "summary": "Roam a dusty open border town in a pickup, smuggle goods past police patrols, buy weapons from a scrapyard dealer, then assault a crime boss's ranch.",
+  "questions": [
+   {
+    "id": "tone",
+    "text": "Should the desert feel tense or more playful?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Tense and dangerous",
+      "hint": "Hard patrols, pounding music and a grim, risky feel."
+     },
+     {
+      "id": "mysterious",
+      "label": "Dusty and mysterious",
+      "hint": "Quiet roads, hidden stashes and a slower, watchful mood."
+     },
+     {
+      "id": "playful",
+      "label": "Bold and playful",
+      "hint": "Bright colours, bouncy music and lighter, silly patrols."
+     }
+    ],
+    "default": "intense"
+   },
+   {
+    "id": "narrative",
+    "text": "How much story should come with the smuggling?",
+    "options": [
+     {
+      "id": "some",
+      "label": "A few characters",
+      "hint": "The dealer and a contact give jobs and a clear goal."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side jobs and a choice that changes the ending."
+     },
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two of setup, then straight to driving and deals."
+     }
+    ],
+    "default": "some"
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard"
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 8926,
+   "tokensOut": 819,
+   "images": 0
+  },
+  "mature": [
+   "violence",
+   "guns",
+   "crime",
+   "police",
+   "drugs"
+  ]
+ },
+ "axes": {
+  "genre": "city_sandbox",
+  "view": "top",
+  "combat": "ranged",
+  "choice": {
+   "view": "top",
+   "genre": "city_sandbox",
+   "combat": "ranged",
+   "structure": "open_world",
+   "progression": "gear",
+   "narrative": "some",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at openLadder (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/stages/repair.ts:457:15)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/runner/work/gen_engine/gen_engine/packages/pipeline/src/run.ts:170:10)\n    at async runOne (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:133:33)\n    at async <anonymous> (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:226:19)\n    at async Promise.all (index 1)\n    at async main (/home/runner/work/gen_engine/gen_engine/packages/pipeline/scripts/smoke.ts:223:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Dust Run",
+   "tagline": "Haul contraband past sheriff patrols, then fight your way up to Teodoro Vela's roof.",
+   "synopsis": "You are Cass Reyes, a broke smuggler who owes the cartel and knows every dirt road to the border. Run crates for Lupe, shake off Sheriff's Patrols, and buy guns from Hatch to survive the cartel's men. Break into Vela Ranch and defeat Teodoro Vela on the Hacienda Roof.",
+   "seed": 9153,
+   "view": "top",
+   "render": "3d",
+   "tone": "Gritty, dusty and tense: a dangerous border road trip with hard patrols, real",
+   "minutes": 20,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Drive cargo across the desert, dodge or shake sheriff patrols, shoot your way out when caught, then spend the cash on guns.",
+   "fantasy": "You are a border smuggler with a battered pickup, outrunning the law and outgunning the cartel.",
+   "twist": "Carrying contraband makes you a target: patrols that see your truck by day add wanted stars, but nights are safer.",
+   "checklist": [
+    {
+     "id": "c_min_regions_4",
+     "text": "The game is an open world with at least 4 districts to drive through.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_ability_hotwire",
+     "text": "You start with hotwire so you can take your impounded pickup and other trucks.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_2",
+     "text": "Hatch's Scrapyard sells guns, ammo and vests for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "You shoot from a distance with real guns like the Pistol.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_shooter",
+     "text": "Sheriff's patrols include gunners who shoot at you from range.",
+     "check": "uses_archetype",
+     "ref": "shooter",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "You choose to give the Vela Ledger to Sheriff Cady or sell it to Hatch.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_teodoro_vela",
+     "text": "The finale is a three-phase fight with Teodoro Vela at Vela Ranch.",
+     "check": "boss_min_phases",
+     "ref": "teodoro_vela",
+     "n": 3
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "bar",
+   "music": {
+    "title": "tense",
+    "explore": "tense",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Cass Reyes",
+   "look": {
+    "tags": "wiry woman, dusty denim jacket, red bandana, sun-faded cap, pistol in hand, rust-orange pickup"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "twin_stick",
+   "abilities": [
+    "sprint",
+    "hotwire"
+   ],
+   "primary": "tire_iron",
+   "secondary": "pistol",
+   "special": "",
+   "items": [
+    {
+     "item": "pistol_rounds",
+     "n": 3
+    },
+    {
+     "item": "cash",
+     "n": 1
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "tire_iron",
+    "name": "Tire Iron",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short rusty steel tire iron, scuffed grey, black grip tape"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "pistol",
+    "name": "Pistol",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "worn black semi-auto pistol, scratched slide, small yellow muzzle flash"
+    },
+    "damage": 2,
+    "speed": 4,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_rounds",
+    "mag": 3
+   },
+   {
+    "id": "hunting_rifle",
+    "name": "Hunting Rifle",
+    "kind": "ranged_charge",
+    "look": {
+     "tags": "bolt-action rifle, walnut stock, blued barrel, brass scope"
+    },
+    "damage": 5,
+    "speed": 2,
+    "range": 5,
+    "knockback": 3,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 2,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "rifle_rounds",
+    "mag": 1
+   },
+   {
+    "id": "submachine_gun",
+    "name": "Submachine Gun",
+    "kind": "ranged_auto",
+    "look": {
+     "tags": "compact black submachine gun, long magazine, taped grip"
+    },
+    "damage": 1,
+    "speed": 5,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 6,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false,
+    "ammo": "pistol_rounds",
+    "mag": 4
+   }
+  ],
+  "enemies": [
+   {
+    "id": "deputy",
+    "name": "Deputy",
+    "archetype": "chaser",
+    "look": {
+     "tags": "sheriff's deputy, tan uniform, brown hat, star badge, baton"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     },
+     {
+      "item": "pistol_rounds",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "sheriffs_patrol"
+   },
+   {
+    "id": "patrol_gunner",
+    "name": "Patrol Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "highway patrolman, khaki shirt, mirrored sunglasses, aiming pistol"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "pistol_rounds",
+      "chance": 0.4
+     },
+     {
+      "item": "cash",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "sheriffs_patrol"
+   },
+   {
+    "id": "cartel_lookout",
+    "name": "Cartel Lookout",
+    "archetype": "sniper",
+    "look": {
+     "tags": "rifleman in black vest, sombrero-free dark cap, long rifle, red laser"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "",
+    "faction": "sheriffs_patrol"
+   },
+   {
+    "id": "cartel_bruiser",
+    "name": "Cartel Bruiser",
+    "archetype": "charger",
+    "look": {
+     "tags": "huge bald enforcer, sleeveless black shirt, gold chain, tattooed arms"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.25
+     }
+    ],
+    "behavior": "",
+    "faction": "vela_cartel"
+   },
+   {
+    "id": "riot_deputy",
+    "name": "Riot Deputy",
+    "archetype": "shielded",
+    "look": {
+     "tags": "deputy in dark armor vest, clear riot shield, helmet, baton"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "pistol_rounds",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "sheriffs_patrol"
+   },
+   {
+    "id": "ranch_guard",
+    "name": "Ranch Guard",
+    "archetype": "guard",
+    "look": {
+     "tags": "ranch hand gunman, straw hat, leather vest, long machete"
+    },
+    "toughness": 4,
+    "speed": 3,
+    "power": 4,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.3
+     }
+    ],
+    "behavior": "",
+    "faction": "vela_cartel"
+   }
+  ],
+  "bosses": [
+   {
+    "id": "teodoro_vela",
+    "name": "Teodoro Vela",
+    "title": "Patron of Coyote Bend",
+    "look": {
+     "tags": "heavy man, white suit stained with dust, gold rings, grey slicked hair, silver revolver",
+     "scale": 1.4
+    },
+    "toughness": 3,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "cartel_bruiser"
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my hand. Shots come where you stand, so keep moving sideways."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "shield_phase",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": "ranch_guard"
+       }
+      ],
+      "bark": "Break the pylons to drop my shield. Then shoot me."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "laser_sweep",
+        "power": 3,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The red beam sweeps slowly. Run the other way, then fire back."
+     }
+    ],
+    "intro": "You came to my ranch, Reyes. My Bruisers charge in straight lines. Step aside when they wind up.",
+    "defeat": "Vela falls. The border road is open, and the cartel has no boss left.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "lupe",
+    "name": "Lupe",
+    "role": "Main quest giver. Runs Lupe's Cantina and the smuggling",
+    "look": {
+     "tags": "middle-aged woman, black braid, white apron over a red shirt, silver cross necklace, dusty cantina"
+    },
+    "bible": {
+     "personality": "Hard, tired and sharp. The cartel killed her brother and she wants Vela gone. She trusts nobody until they deliver.",
+     "voice": "Short, flat sentences. Dry humor. Calls the player 'Reyes'. Says one mild curse when angry.",
+     "wants": "Wants you to haul cargo, break the cartel and make Teodoro Vela pay for her brother."
+    },
+    "dialogue": "lupe_talk",
+    "shop": [
+     {
+      "item": "med_kit",
+      "price": 20
+     }
+    ],
+    "region": "dry_wells",
+    "at": "lupes_cantina",
+    "faction": "cantina_crew"
+   },
+   {
+    "id": "hatch",
+    "name": "Hatch",
+    "role": "Scrapyard gun dealer. Shopkeeper and second giver.",
+    "look": {
+     "tags": "burly man, grease-black coveralls, welding goggles on forehead, gray beard, scrapyard of wrecked cars"
+    },
+    "bible": {
+     "personality": "Greedy, chatty and nervous. He sells guns to anyone with cash and quietly launders cartel money.",
+     "voice": "Fast talker with a gravel laugh. Haggles out loud. Calls the player 'kid'.",
+     "wants": "Wants cash, and wants the Vela Ledger so no one finds his name in it."
+    },
+    "dialogue": "hatch_talk",
+    "shop": [
+     {
+      "item": "pistol_rounds",
+      "price": 20
+     },
+     {
+      "item": "med_kit",
+      "price": 20
+     },
+     {
+      "item": "kevlar_vest",
+      "price": 150
+     },
+     {
+      "item": "hunting_rifle_pickup",
+      "price": 400
+     },
+     {
+      "item": "submachine_gun_pickup",
+      "price": 400
+     },
+     {
+      "item": "rifle_rounds",
+      "price": 20
+     }
+    ],
+    "region": "dead_mule_flats",
+    "at": "hatchs_scrapyard",
+    "faction": "cantina_crew"
+   },
+   {
+    "id": "sheriff_cady",
+    "name": "Sheriff Cady",
+    "role": "Rival. Sheriff whose patrols hunt you.",
+    "look": {
+     "tags": "tall weathered man, tan sheriff uniform, brown hat, star badge, mirrored sunglasses, holstered revolver"
+    },
+    "bible": {
+     "personality": "Tired, by-the-book and quietly honest. He hates the cartel more than he hates smugglers, but he will arrest you anyway.",
+     "voice": "Slow and calm. Speaks in plain warnings. Calls the player 'Miss Reyes'.",
+     "wants": "Wants the Vela Ledger to bring down the cartel, and will thin his patrols in return."
+    },
+    "dialogue": "cady_talk",
+    "shop": [],
+    "region": "dry_wells",
+    "at": "sheriffs_office",
+    "faction": "sheriffs_patrol"
+   },
+   {
+    "id": "rosa",
+    "name": "Rosa",
+    "role": "Witness. The cartel's bookkeeper who wants out.",
+    "look": {
+     "tags": "slim woman, gray cardigan over a white blouse, round glasses, leather satchel, frightened eyes"
+    },
+    "bible": {
+     "personality": "Scared but determined. She knows where Vela keeps his stash barns and wants to live.",
+     "voice": "Quiet and fast. Full short sentences. Calls the player 'señorita Reyes'.",
+     "wants": "Wants a safe escort to the Old Mine, away from the cartel."
+    },
+    "dialogue": "rosa_talk",
+    "shop": [],
+    "region": "red_mesa",
+    "at": "old_mine",
+    "faction": "vela_cartel"
+   }
+  ],
+  "items": [
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "folded green banknotes bundle tied with a rubber band"
+    },
+    "desc": "Buys guns, ammo, vests and the fast car at Hatch's Scrapyard in Dead Mule Flats.",
+    "ref": "",
+    "n": 10
+   },
+   {
+    "id": "contraband_crate",
+    "name": "Contraband Crate",
+    "kind": "quest",
+    "look": {
+     "tags": "battered wooden crate, black stencil marks, rope handles, wrapped in tarp"
+    },
+    "desc": "The cargo you haul to Lupe's Cantina. Carrying it by day draws Sheriff's Patrol stars.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "vela_ledger",
+    "name": "Vela Ledger",
+    "kind": "quest",
+    "look": {
+     "tags": "thick black account book, red cloth spine, stained pages, rubber strap"
+    },
+    "desc": "Cartel records. Give it to Sheriff Cady to clear your stars, or sell it to Hatch for the Hunting Rifle.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "ranch_gate_key",
+    "name": "Ranch Gate Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key, rusty brown, red ribbon, large round head"
+    },
+    "desc": "Opens the Ranch Gate door into Vela Ranch. Find it by finishing the work in Coyote Bend.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "pistol_rounds",
+    "name": "Pistol Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "small cardboard box of brass bullets, yellow label"
+    },
+    "desc": "Refills your Pistol and Submachine Gun. Buy them at Hatch's Scrapyard or find them in the scrapyard cache.",
+    "ref": "pistol",
+    "n": 3
+   },
+   {
+    "id": "med_kit",
+    "name": "Med Kit",
+    "kind": "consumable",
+    "look": {
+     "tags": "white metal box, red cross, bandage roll sticking out"
+    },
+    "desc": "Restores your health right away. Keep one ready before a long fight.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "kevlar_vest",
+    "name": "Kevlar Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "dark gray body armor vest, straps, scuffed canvas"
+    },
+    "desc": "Permanent armor upgrade from Hatch. It takes less damage in gunfights.",
+    "ref": "armor_vest",
+    "n": 0
+   },
+   {
+    "id": "hunting_rifle_pickup",
+    "name": "Hunting Rifle",
+    "kind": "weapon",
+    "look": {
+     "tags": "long wooden-stock bolt rifle, scope, brown and steel"
+    },
+    "desc": "Long-range rifle bought from Hatch. Hold to charge a heavy shot at cliff snipers.",
+    "ref": "hunting_rifle",
+    "n": 0
+   },
+   {
+    "id": "submachine_gun_pickup",
+    "name": "Submachine Gun",
+    "kind": "weapon",
+    "look": {
+     "tags": "compact black submachine gun, short barrel, long magazine"
+    },
+    "desc": "Fires fast bursts at close range. Bought from Hatch and fed with Pistol Rounds.",
+    "ref": "submachine_gun",
+    "n": 0
+   },
+   {
+    "id": "pistol_pickup",
+    "name": "Pistol",
+    "kind": "weapon",
+    "look": {
+     "tags": "dark steel semi-automatic pistol, worn grip"
+    },
+    "desc": "Your sidearm from the first job. Shoot patrols and lookouts from a distance.",
+    "ref": "pistol",
+    "n": 0
+   },
+   {
+    "id": "rifle_rounds",
+    "name": "Rifle Rounds",
+    "kind": "ammo",
+    "look": {
+     "tags": "rifle rounds box"
+    },
+    "desc": "Refills the Hunting Rifle. Buy them at Hatch's Scrapyard.",
+    "ref": "hunting_rifle",
+    "n": 2
+   },
+   {
+    "id": "ranch_gate_key_spare",
+    "name": "Ranch Gate Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key, rusty brown, red ribbon, large round head"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "armor_vest",
+    "name": "Kevlar Vest",
+    "desc": "Take less damage from every hit.",
+    "stat": "armor",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "tough_hide",
+    "name": "Tough Hide",
+    "desc": "Raises your maximum health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "home_safehouse",
+    "type": "safehouse",
+    "name": "Rattler Motel Room",
+    "look": {
+     "tags": "faded motel room door, peeling turquoise paint, neon vacancy sign, dusty parking spot"
+    },
+    "region": "dry_wells",
+    "at": "rattler_motel",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "impound_gate",
+    "type": "door",
+    "name": "Impound Lot Gate",
+    "look": {
+     "tags": "chain-link gate, rusty padlock, barbed wire top, sandy lot behind"
+    },
+    "region": "dry_wells",
+    "at": "sheriffs_office",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "cantina_sign",
+    "type": "sign",
+    "name": "Dry Wells Road Sign",
+    "look": {
+     "tags": "weathered wooden signpost, hand-painted arrows, sun-bleached boards"
+    },
+    "region": "dry_wells",
+    "at": "lupes_cantina",
+    "item": "",
+    "flag": "",
+    "text": "East: Dead Mule Flats and Hatch's Scrapyard. Patrols stop trucks with cargo by day.",
+    "hidden": false
+   },
+   {
+    "id": "scrapyard_garage",
+    "type": "garage",
+    "name": "Hatch's Garage Bay",
+    "look": {
+     "tags": "corrugated tin garage, oil drums, hanging tires, orange sodium lamp"
+    },
+    "region": "dead_mule_flats",
+    "at": "hatchs_scrapyard",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "scrapyard_cache",
+    "type": "chest",
+    "name": "Scrap Cache",
+    "look": {
+     "tags": "dented green ammo box, rusty latches, half buried in sand"
+    },
+    "region": "dead_mule_flats",
+    "at": "water_tower",
+    "item": "pistol_rounds",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pass_medkit",
+    "type": "chest",
+    "name": "Canyon Med Kit",
+    "look": {
+     "tags": "white metal first aid box, red cross, scratched paint, wedged between rocks"
+    },
+    "region": "red_mesa",
+    "at": "smugglers_pass",
+    "item": "med_kit",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "mine_door",
+    "type": "door",
+    "name": "Old Mine Gate",
+    "look": {
+     "tags": "timber mine entrance, iron bars, rotten beams, rail tracks into darkness"
+    },
+    "region": "red_mesa",
+    "at": "old_mine",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stash_barn_a",
+    "type": "breakable",
+    "name": "Stash Barn North",
+    "look": {
+     "tags": "red wooden barn, stacked sealed crates, hay bales, padlocked doors"
+    },
+    "region": "coyote_bend",
+    "at": "stash_barns",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stash_barn_b",
+    "type": "breakable",
+    "name": "Stash Barn East",
+    "look": {
+     "tags": "red wooden barn, stacked sealed crates, hay bales, padlocked doors"
+    },
+    "region": "coyote_bend",
+    "at": "stash_barns",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "stash_barn_c",
+    "type": "breakable",
+    "name": "Stash Barn South",
+    "look": {
+     "tags": "red wooden barn, stacked sealed crates, hay bales, padlocked doors"
+    },
+    "region": "coyote_bend",
+    "at": "stash_barns",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ranch_gate_door",
+    "type": "door",
+    "name": "Ranch Gate",
+    "look": {
+     "tags": "heavy iron ranch gate, stone posts, skull sign, razor wire"
+    },
+    "region": "coyote_bend",
+    "at": "ranch_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ranch_portal",
+    "type": "portal",
+    "name": "Ranch Entrance",
+    "look": {
+     "tags": "arched adobe entrance, wooden doors, lanterns, red tile roof"
+    },
+    "region": "coyote_bend",
+    "at": "ranch_gate",
+    "item": "",
+    "flag": "",
+    "text": "vela_ranch",
+    "hidden": false
+   },
+   {
+    "id": "roof_pylon",
+    "type": "pylon",
+    "name": "Shield Pylon",
+    "look": {
+     "tags": "steel post with red glowing lamp, sandbags at base, cables"
+    },
+    "region": "vela_ranch",
+    "at": "hacienda_roof",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ledger_to_cady",
+    "type": "switch",
+    "name": "Hand Ledger to Sheriff Cady",
+    "look": {
+     "tags": "wooden desk tray, stamped case folder, brass star badge"
+    },
+    "region": "dry_wells",
+    "at": "sheriffs_office",
+    "gate": {
+     "kind": "items",
+     "ref": "vela_ledger",
+     "n": 1
+    },
+    "item": "med_kit",
+    "flag": "ledger_choice_made",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ledger_to_hatch",
+    "type": "switch",
+    "name": "Sell Ledger to Hatch",
+    "look": {
+     "tags": "scrapyard counter, cash tin, grease-stained scale"
+    },
+    "region": "dead_mule_flats",
+    "at": "hatchs_scrapyard",
+    "gate": {
+     "kind": "items",
+     "ref": "vela_ledger",
+     "n": 1
+    },
+    "item": "hunting_rifle_pickup",
+    "flag": "ledger_choice_made",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "dry_wells",
+    "name": "Dry Wells",
+    "biome": "desert",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "golden_hour",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "lupe"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lupes_cantina"
+     },
+     {
+      "beat": "npc",
+      "ref": "sheriff_cady"
+     },
+     {
+      "beat": "landmark",
+      "ref": "sheriffs_office"
+     },
+     {
+      "beat": "landmark",
+      "ref": "rattler_motel"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "deputy",
+      "weight": 2,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "rattler_motel",
+      "name": "Rattler Motel",
+      "tags": "low roadside motel, peeling turquoise doors, buzzing neon sign, rusty ice machine",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "id": "lupes_cantina",
+      "name": "Lupe's Cantina",
+      "tags": "adobe cantina, faded red awning, string lights, wooden porch, dusty pickup out front",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "id": "sheriffs_office",
+      "name": "Sheriff's Office",
+      "tags": "squat tan brick station, flag pole, fenced impound lot, patrol cars",
+      "poi": "station",
+      "interior": true
+     }
+    ],
+    "connections": [
+     {
+      "to": "dead_mule_flats"
+     }
+    ],
+    "intro": "Dry Wells: Lupe waits at her Cantina with a job for you.",
+    "district": {
+     "style": "oldtown",
+     "density": 3,
+     "traffic": 2,
+     "peds": 3,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "dead_mule_flats",
+    "name": "Dead Mule Flats",
+    "biome": "desert",
+    "layout": "top_open",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "desert_gold",
+    "lighting": "day",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "hatch"
+     },
+     {
+      "beat": "shop",
+      "ref": "hatch"
+     },
+     {
+      "beat": "landmark",
+      "ref": "hatchs_scrapyard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "water_tower"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "patrol_gunner",
+      "weight": 3,
+      "when": "day"
+     },
+     {
+      "enemy": "deputy",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "hatchs_scrapyard",
+      "name": "Hatch's Scrapyard",
+      "tags": "fenced yard of stacked wrecked cars, corrugated shed, welding sparks, gun rack",
+      "poi": "armory"
+     },
+     {
+      "id": "water_tower",
+      "name": "Water Tower",
+      "tags": "tall rusted water tank on steel legs, faded paint, long shadow over cracked road",
+      "poi": "tower"
+     }
+    ],
+    "connections": [
+     {
+      "to": "dry_wells"
+     },
+     {
+      "to": "red_mesa"
+     }
+    ],
+    "intro": "Dead Mule Flats: Patrol Gunners watch the long roads. Hatch sells guns.",
+    "district": {
+     "style": "wasteland",
+     "density": 1,
+     "traffic": 2,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": ""
+    }
+   },
+   {
+    "id": "red_mesa",
+    "name": "Red Mesa",
+    "biome": "mountain",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "autumn_rust",
+    "lighting": "dusk",
+    "weather": "dust",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "smugglers_pass"
+     },
+     {
+      "beat": "npc",
+      "ref": "rosa"
+     },
+     {
+      "beat": "landmark",
+      "ref": "old_mine"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cartel_lookout",
+      "weight": 2
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "patrol_gunner",
+      "weight": 1,
+      "when": "day"
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "smugglers_pass",
+      "name": "Smuggler's Pass",
+      "tags": "narrow canyon road between red cliffs, rockfalls, hand-painted warning signs",
+      "poi": "race_start"
+     },
+     {
+      "id": "old_mine",
+      "name": "Old Mine",
+      "tags": "boarded mine mouth in red rock, rusted ore carts, timber supports, lantern",
+      "poi": "cave"
+     }
+    ],
+    "connections": [
+     {
+      "to": "dead_mule_flats"
+     },
+     {
+      "to": "coyote_bend"
+     }
+    ],
+    "intro": "Red Mesa: Cartel Lookouts snipe from the cliffs. Rosa hides here.",
+    "district": {
+     "style": "highlands",
+     "density": 1,
+     "traffic": 1,
+     "peds": 0,
+     "water": "none",
+     "safe": false,
+     "turf": "vela_cartel"
+    }
+   },
+   {
+    "id": "coyote_bend",
+    "name": "Coyote Bend",
+    "biome": "farm",
+    "layout": "top_open",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "stash_barns"
+     },
+     {
+      "beat": "treasure",
+      "ref": "ranch_gate_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ranch_gate"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "riot_deputy",
+      "weight": 2,
+      "when": "day"
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 3
+     },
+     {
+      "enemy": "cartel_lookout",
+      "weight": 2,
+      "when": "night"
+     },
+     {
+      "enemy": "patrol_gunner",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "stash_barns",
+      "name": "Stash Barns",
+      "tags": "three weathered red barns, hay bales, parked cartel trucks, armed men",
+      "poi": "ruin"
+     },
+     {
+      "id": "ranch_gate",
+      "name": "Ranch Gate",
+      "tags": "tall iron gate with stone posts, barbed wire fence, guard shack, floodlights",
+      "poi": "landmark"
+     }
+    ],
+    "connections": [
+     {
+      "to": "red_mesa"
+     },
+     {
+      "to": "vela_ranch"
+     }
+    ],
+    "waves": {
+     "count": 4,
+     "seconds": 35
+    },
+    "intro": "Coyote Bend: Riot Deputies and cartel guns guard the Stash Barns.",
+    "district": {
+     "style": "farmland",
+     "density": 2,
+     "traffic": 1,
+     "peds": 1,
+     "water": "river",
+     "safe": false,
+     "turf": "vela_cartel"
+    }
+   },
+   {
+    "id": "vela_ranch",
+    "name": "Vela Ranch",
+    "biome": "farm",
+    "layout": "top_dungeon",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "lava_core",
+    "lighting": "night",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "bunkhouse"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "hacienda_roof"
+     },
+     {
+      "beat": "boss",
+      "ref": "teodoro_vela"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "ranch_guard",
+      "weight": 4
+     },
+     {
+      "enemy": "cartel_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "cartel_lookout",
+      "weight": 1
+     }
+    ],
+    "boss": "teodoro_vela",
+    "landmarks": [
+     {
+      "id": "bunkhouse",
+      "name": "Bunkhouse",
+      "tags": "long whitewashed barracks, bunk beds, crates of rifles, hanging bulbs"
+     },
+     {
+      "id": "hacienda_roof",
+      "name": "Hacienda Roof",
+      "tags": "flat clay-tile rooftop, string lights, stone parapet, wide view of the ranch"
+     }
+    ],
+    "connections": [
+     {
+      "to": "coyote_bend"
+     }
+    ],
+    "intro": "Vela Ranch: Ranch Guards hold the halls. Teodoro Vela waits on the roof."
+   }
+  ],
+  "start": "dry_wells",
+  "quests": [
+   {
+    "id": "m1_wheels_back",
+    "title": "Steal Back Your Pickup",
+    "desc": "Lupe says your impounded Rust Pickup sits in the Sheriff's Office lot in Dry Wells. Hotwire it and drive it to Lupe's Cantina. Lupe pays you and gives you a Pistol.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Steal the Rust Pickup at the Sheriff's Office",
+      "objective": {
+       "type": "steal",
+       "ref": "rust_pickup",
+       "to": "lupes_cantina",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "rust_pickup",
+        "n": 1,
+        "at": "sheriffs_office",
+        "text": ""
+       }
+      ],
+      "fail": [
+       {
+        "kind": "vehicle_wrecked",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the Sheriff's Patrol",
+      "objective": {
+       "type": "escape",
+       "ref": "",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 1,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "pistol_pickup",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "pistol_rounds",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "lupe",
+     "at": "",
+     "requires": [],
+     "reward": 1,
+     "rep": [
+      {
+       "faction": "cantina_crew",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m2_first_haul",
+    "title": "Haul the Crate to Lupe",
+    "desc": "Pick up the Contraband Crate at Hatch's Scrapyard in Dead Mule Flats and drive it to Lupe's Cantina. Patrols spot you by day, so shake them. Hatch then sells you guns.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Collect the Contraband Crate at Hatch's Scrapyard",
+      "objective": {
+       "type": "collect",
+       "ref": "contraband_crate",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "contraband_crate",
+        "n": 1,
+        "at": "hatchs_scrapyard",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Bring the Contraband Crate to Lupe's Cantina",
+      "objective": {
+       "type": "deliver",
+       "ref": "contraband_crate",
+       "to": "lupe",
+       "n": 1
+      },
+      "then": [],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "hatch_shop_open",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 2,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "lupe",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_back",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "cantina_crew",
+       "n": 1
+      },
+      {
+       "faction": "sheriffs_patrol",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m3_chase_runner",
+    "title": "Catch the Cartel Runner",
+    "desc": "Chase the cartel runner's Runner Coupe through Red Mesa and wreck it. Take the Vela Ledger from the wreck. You get the Submachine Gun.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach Smuggler's Pass in Red Mesa",
+      "objective": {
+       "type": "reach",
+       "ref": "smugglers_pass",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Catch the Runner Coupe before it reaches the Old Mine in Red Mesa",
+      "objective": {
+       "type": "chase",
+       "ref": "runner_coupe",
+       "to": "old_mine",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_vehicle",
+        "ref": "runner_coupe",
+        "n": 1,
+        "at": "smugglers_pass",
+        "text": "cartel_bruiser"
+       }
+      ],
+      "fail": []
+     },
+     {
+      "text": "Collect the Vela Ledger from the wreck",
+      "objective": {
+       "type": "collect",
+       "ref": "vela_ledger",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_item",
+        "ref": "vela_ledger",
+        "n": 1,
+        "at": "old_mine",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "submachine_gun_pickup",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "hatch",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m2_first_haul",
+       "n": 1
+      }
+     ],
+     "reward": 3,
+     "rep": [
+      {
+       "faction": "vela_cartel",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m4_ledger_choice",
+    "title": "Give the Ledger to Cady",
+    "desc": "Take the Vela Ledger to Sheriff Cady at the Sheriff's Office in Dry Wells. Cady clears your stars and thins his patrols. You also get cash.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Sheriff's Office in Dry Wells",
+      "objective": {
+       "type": "reach",
+       "ref": "sheriffs_office",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Vela Ledger to Sheriff Cady",
+      "objective": {
+       "type": "deliver",
+       "ref": "vela_ledger",
+       "to": "sheriff_cady",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "clear_wanted",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "set_flag",
+      "ref": "ledger_choice_made",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "",
+     "at": "old_mine",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m3_chase_runner",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "sheriffs_patrol",
+       "n": 1
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m6_burn_barns",
+    "title": "Burn the Stash Barns",
+    "desc": "Destroy 3 Stash Barns in Coyote Bend before the cartel closes in, then escape. You get the Ranch Gate Key.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Stash Barns in Coyote Bend",
+      "objective": {
+       "type": "reach",
+       "ref": "stash_barns",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Destroy 3 Stash Barns in Coyote Bend",
+      "objective": {
+       "type": "destroy",
+       "ref": "stash_barn",
+       "to": "",
+       "n": 3
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "riot_deputy",
+        "n": 2,
+        "at": "stash_barns",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "text": "Escape the Vela Cartel",
+      "objective": {
+       "type": "escape",
+       "ref": "vela_cartel",
+       "to": "",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "add_wanted",
+        "ref": "",
+        "n": 2,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "ranch_gate_key",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "story",
+     "giver": "lupe",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m4_ledger_choice",
+       "n": 1
+      }
+     ],
+     "reward": 4,
+     "rep": [
+      {
+       "faction": "vela_cartel",
+       "n": -3
+      },
+      {
+       "faction": "cantina_crew",
+       "n": 2
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "m7_finale_vela",
+    "title": "Storm Vela Ranch",
+    "desc": "Open the Ranch Gate with the Ranch Gate Key and fight through Vela Ranch. Defeat Teodoro Vela on the Hacienda Roof.",
+    "main": true,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Reach the Hacienda Roof at Vela Ranch",
+      "objective": {
+       "type": "reach",
+       "ref": "hacienda_roof",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Teodoro Vela on the Hacienda Roof",
+      "objective": {
+       "type": "defeat",
+       "ref": "teodoro_vela",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You defeated Teodoro Vela on the Hacienda Roof in Vela Ranch. The cartel's grip on the border is broken."
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "finale",
+     "giver": "lupe",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m6_burn_barns",
+       "n": 1
+      }
+     ],
+     "reward": 5,
+     "rep": [
+      {
+       "faction": "cantina_crew",
+       "n": 3
+      }
+     ],
+     "repeat": false
+    }
+   },
+   {
+    "id": "a1_sprint_run",
+    "title": "Dust Road Sprint",
+    "desc": "Race the Desert Racer from Hatch's Scrapyard through 6 checkpoints to the Water Tower. Pays cash every win.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Race to the Water Tower in the Dead Mule Flats",
+      "objective": {
+       "type": "race",
+       "ref": "hatchs_scrapyard",
+       "to": "water_tower",
+       "n": 6
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "desert_racer",
+        "n": 1,
+        "at": "hatchs_scrapyard",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "hatchs_scrapyard",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_back",
+       "n": 1
+      }
+     ],
+     "reward": 1,
+     "rep": [],
+     "repeat": true
+    }
+   },
+   {
+    "id": "a2_border_drop",
+    "title": "Night Cargo Drop",
+    "desc": "Drive the Rust Pickup with a crate from Lupe's Cantina to the Water Tower before time runs out. Pays cash every run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Drive to the Water Tower with the crate",
+      "objective": {
+       "type": "drive",
+       "ref": "",
+       "to": "water_tower",
+       "n": 1
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "give_vehicle",
+        "ref": "rust_pickup",
+        "n": 1,
+        "at": "lupes_cantina",
+        "text": ""
+       }
+      ],
+      "timer": 3,
+      "fail": [
+       {
+        "kind": "time_out",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": "",
+    "mission": {
+     "kind": "activity",
+     "giver": "",
+     "at": "lupes_cantina",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_back",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "cantina_crew",
+       "n": 1
+      }
+     ],
+     "repeat": true
+    }
+   },
+   {
+    "id": "s1_deputy_trouble",
+    "title": "Thin the Deputies",
+    "desc": "Defeat 4 Deputies near the Sheriff's Office in Dry Wells. Lupe pays you for making the streets safer to run.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Defeat 4 Deputys in the Dry Wells",
+      "objective": {
+       "type": "defeat",
+       "ref": "deputy",
+       "to": "",
+       "n": 4
+      },
+      "then": [],
+      "begin": [
+       {
+        "do": "spawn_enemy",
+        "ref": "deputy",
+        "n": 4,
+        "at": "sheriffs_office",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": "",
+    "mission": {
+     "kind": "side",
+     "giver": "lupe",
+     "at": "",
+     "requires": [
+      {
+       "kind": "quest",
+       "ref": "m1_wheels_back",
+       "n": 1
+      }
+     ],
+     "reward": 2,
+     "rep": [
+      {
+       "faction": "sheriffs_patrol",
+       "n": -1
+      }
+     ],
+     "repeat": false
+    }
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "lupe_talk",
+    "starts": [
+     {
+      "node": "l_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m7_finale_vela",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "l_finale",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m6_burn_barns",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "l_barns",
+      "if": []
+     },
+     {
+      "node": "l_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m1_wheels_back",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "l_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "l_first",
+      "who": "lupe",
+      "text": "Steal the Rust Pickup and drive it to Lupe's Cantina in the Dry Wells. It sits in the Sheriff's Office lot. Do it and I pay you and give you work, Reyes.",
+      "emote": "neutral",
+      "next": "l_more",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_more",
+      "who": "lupe",
+      "text": "Then I have a Contraband Crate job, a side job on the deputies, and Med Kits for sale. Vela killed my brother. I want him gone.",
+      "emote": "sad",
+      "next": "l_shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_shop",
+      "who": "lupe",
+      "text": "I sell Med Kits. A Med Kit heals you right away. Buy one before you run.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_repeat",
+      "who": "lupe",
+      "text": "Steal the Rust Pickup and drive it to Lupe's Cantina in the Dry Wells. Then see me for the Haul the Crate job. I sell Med Kits too, Reyes.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_barns",
+      "who": "lupe",
+      "text": "Burn the Stash Barns: Reach the Stash Barns in Coyote Bend, then burn all 3 before the cartel arrives. You get cash and Vela loses his stash.",
+      "emote": "angry",
+      "next": "l_side",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_side",
+      "who": "lupe",
+      "text": "Thin the Deputies is also open: Defeat 4 Deputys near Dry Wells. It pays cash and cools the patrols. Med Kits are still for sale.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_finale",
+      "who": "lupe",
+      "text": "Storm Vela Ranch: Reach the Hacienda Roof in Vela Ranch and beat Teodoro Vela. Use the Ranch Gate Key at Coyote Bend. Make him pay, Reyes.",
+      "emote": "angry",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "l_done",
+      "who": "lupe",
+      "text": "Vela is dead. My brother can rest. Thanks, Reyes. Drinks are free. Med Kits are still for sale.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "hatch_talk",
+    "starts": [
+     {
+      "node": "h_repeat",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "m3_chase_runner",
+        "op": "active",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "h_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "h_first",
+      "who": "hatch",
+      "text": "Reach Smuggler's Pass in Red Mesa and chase the cartel runner. Take the Vela Ledger from him. I pay you well, kid.",
+      "emote": "happy",
+      "next": "h_shop",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "h_shop",
+      "who": "hatch",
+      "text": "I sell Pistol Rounds, Rifle Rounds and Med Kits for ammo and healing. A Kevlar Vest makes you tougher.",
+      "emote": "smug",
+      "next": "h_guns",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "h_guns",
+      "who": "hatch",
+      "text": "The Hunting Rifle is a slow, strong long-range gun. The Submachine Gun fires fast. Pay in Cash, no questions. Haggle all you want.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "h_repeat",
+      "who": "hatch",
+      "text": "Reach Smuggler's Pass in Red Mesa and take the Vela Ledger from the runner. Need ammo, a Kevlar Vest or a Med Kit first, kid?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "cady_talk",
+    "starts": [
+     {
+      "node": "c_ledger",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "vela_ledger",
+        "op": "ge",
+        "n": 1
+       },
+       {
+        "test": "flag",
+        "ref": "ledger_choice_made",
+        "op": "not",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "c_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "cady_met",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "c_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "c_first",
+      "who": "sheriff_cady",
+      "text": "Head on to the Dead Mule Flats next, Miss Reyes. Keep your truck out of my patrols' sight by day.",
+      "emote": "neutral",
+      "next": "c_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "cady_met",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "c_two",
+      "who": "sheriff_cady",
+      "text": "I want the Vela Ledger. Bring it to me and I will clear your stars and thin my patrols. I'd still arrest you otherwise.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "c_repeat",
+      "who": "sheriff_cady",
+      "text": "Head on to the Dead Mule Flats next, Miss Reyes. Bring me the Vela Ledger when you have it.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "c_ledger",
+      "who": "sheriff_cady",
+      "text": "You have the Vela Ledger. Give it to me and I clear your stars and thin my patrols. Or sell it to Hatch for the Hunting Rifle. Your call.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give the Ledger to Cady (stars cleared, fewer patrols)",
+        "next": "c_gave",
+        "if": [],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "vela_ledger",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "clear_flag",
+          "ref": "ledger_sold",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_to_cady",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "clear_flag",
+          "ref": "unused_flag",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "clear_flag",
+          "ref": "unused_flag",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep the Ledger (sell it to Hatch for the Hunting Rifle)",
+        "next": "c_kept",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "ledger_to_hatch",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "ledger_choice_made",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "c_gave",
+      "who": "sheriff_cady",
+      "text": "Thank you, Miss Reyes. Your stars are cleared and my patrols will thin out. Next, see Rosa at Red Mesa.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "clear_flag",
+        "ref": "unused_flag",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "c_kept",
+      "who": "sheriff_cady",
+      "text": "Then take it to Hatch in Dead Mule Flats. Don't expect me to look away next time, Miss Reyes.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "rosa_talk",
+    "starts": [
+     {
+      "node": "r_repeat",
+      "if": []
+     },
+     {
+      "node": "r_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "r_first",
+      "who": "rosa",
+      "text": "Defeat 3 Cartel Lookouts on the cliffs, señorita Reyes. Then take me to the Old Mine. I will show you the road to Coyote Bend.",
+      "emote": "worried",
+      "next": "r_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_two",
+      "who": "rosa",
+      "text": "I kept Vela's books. If I live, you get his stash barn locations. Please hurry.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_repeat",
+      "who": "rosa",
+      "text": "Defeat 3 Cartel Lookouts first, señorita Reyes. Then walk me to the Old Mine. Stay close.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "night_falls_safer",
+    "on": "night_began",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "night",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Night falls. Patrols are thinner. Run your cargo now."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "day_returns_warning",
+    "on": "day_began",
+    "ref": "",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "contraband_crate",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "day",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Morning. Patrols can see your crate again."
+     }
+    ],
+    "once": false
+   },
+   {
+    "id": "vela_phase_three",
+    "on": "boss_phase",
+    "ref": "teodoro_vela",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Vela is enraged. Dodge the laser and keep shooting."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "vehicles": [
+   {
+    "id": "rust_pickup",
+    "name": "Rust Pickup",
+    "kind": "car",
+    "look": {
+     "tags": "rust-orange pickup, dented bed, cracked left headlight"
+    },
+    "speed": 2,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 3,
+    "regions": [],
+    "price": 0
+   },
+   {
+    "id": "patrol_cruiser",
+    "name": "Patrol Cruiser",
+    "kind": "car",
+    "look": {
+     "tags": "white and tan sedan, light bar on the roof, dusty star on the door"
+    },
+    "speed": 3,
+    "handling": 3,
+    "toughness": 3,
+    "seats": 2,
+    "weapon": "",
+    "siren": true,
+    "traffic": 0,
+    "regions": [
+     "dry_wells",
+     "dead_mule_flats",
+     "red_mesa"
+    ],
+    "price": 0
+   },
+   {
+    "id": "dirt_bike",
+    "name": "Dirt Bike",
+    "kind": "bike",
+    "look": {
+     "tags": "faded green dirt bike, knobby tires, taped seat"
+    },
+    "speed": 3,
+    "handling": 5,
+    "toughness": 1,
+    "seats": 1,
+    "weapon": "",
+    "siren": false,
+    "traffic": 2,
+    "regions": [
+     "dry_wells",
+     "dead_mule_flats",
+     "red_mesa"
+    ],
+    "price": 2
+   },
+   {
+    "id": "desert_racer",
+    "name": "Desert Racer",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low sand-yellow buggy, open roll cage, spare tire on the back"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "dead_mule_flats"
+    ],
+    "price": 4
+   },
+   {
+    "id": "cartel_box_truck",
+    "name": "Cartel Box Truck",
+    "kind": "heavy",
+    "look": {
+     "tags": "black box truck, steel-plated cab, painted-over side panel"
+    },
+    "speed": 2,
+    "handling": 1,
+    "toughness": 5,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 1,
+    "regions": [
+     "red_mesa",
+     "coyote_bend"
+    ],
+    "price": 0
+   },
+   {
+    "id": "runner_coupe",
+    "name": "Runner Coupe",
+    "kind": "fast_car",
+    "look": {
+     "tags": "low maroon coupe, tinted windows, dusty gold stripe"
+    },
+    "speed": 5,
+    "handling": 3,
+    "toughness": 2,
+    "seats": 2,
+    "weapon": "",
+    "siren": false,
+    "traffic": 0,
+    "regions": [
+     "red_mesa"
+    ],
+    "price": 0
+   }
+  ],
+  "factions": [
+   {
+    "id": "sheriffs_patrol",
+    "name": "Sheriff's Patrol",
+    "kind": "law",
+    "color": "#3a6fd8",
+    "members": [
+     "deputy",
+     "patrol_gunner",
+     "riot_deputy",
+     "cartel_lookout"
+    ],
+    "vehicles": [
+     "patrol_cruiser"
+    ],
+    "turf": [],
+    "attitude": "neutral",
+    "ranks": [
+     {
+      "stars": 1,
+      "enemy": "deputy",
+      "vehicle": ""
+     },
+     {
+      "stars": 2,
+      "enemy": "deputy",
+      "vehicle": "patrol_cruiser"
+     },
+     {
+      "stars": 3,
+      "enemy": "patrol_gunner",
+      "vehicle": "patrol_cruiser"
+     },
+     {
+      "stars": 4,
+      "enemy": "riot_deputy",
+      "vehicle": "patrol_cruiser"
+     }
+    ],
+    "rivals": []
+   },
+   {
+    "id": "vela_cartel",
+    "name": "Vela Cartel",
+    "kind": "gang",
+    "color": "#d8a93a",
+    "members": [
+     "cartel_bruiser",
+     "cartel_lookout",
+     "ranch_guard"
+    ],
+    "vehicles": [
+     "cartel_box_truck",
+     "runner_coupe"
+    ],
+    "turf": [
+     "red_mesa",
+     "coyote_bend"
+    ],
+    "attitude": "neutral",
+    "ranks": [],
+    "rivals": [
+     "cantina_crew"
+    ]
+   },
+   {
+    "id": "cantina_crew",
+    "name": "Cantina Crew",
+    "kind": "crew",
+    "color": "#8a3ad8",
+    "members": [],
+    "vehicles": [
+     "rust_pickup"
+    ],
+    "turf": [],
+    "attitude": "friendly",
+    "ranks": [],
+    "rivals": [
+     "vela_cartel"
+    ]
+   }
+  ],
+  "peds": [
+   {
+    "id": "dusty_farmhand",
+    "name": "Farmhand",
+    "look": {
+     "tags": "sunburnt man, straw hat, work shirt, canvas gloves"
+    },
+    "regions": []
+   },
+   {
+    "id": "cantina_regular",
+    "name": "Cantina Regular",
+    "look": {
+     "tags": "older woman, faded poncho, turquoise necklace, tired eyes"
+    },
+    "regions": []
+   },
+   {
+    "id": "truck_stop_drifter",
+    "name": "Drifter",
+    "look": {
+     "tags": "lean traveller, long grey coat, backpack, dusty boots"
+    },
+    "regions": []
+   }
+  ],
+  "open": {
+   "family": "city",
+   "size": "M",
+   "home": "rattler_motel",
+   "clock": {
+    "dayLength": 2,
+    "startHour": 10,
+    "nights": 1,
+    "sleep": true
+   },
+   "wanted": {
+    "faction": "sheriffs_patrol",
+    "max": 4,
+    "heat": 3
+   },
+   "arsenal": true,
+   "startVehicle": "rust_pickup",
+   "deathCost": 2,
+   "map": "full"
+  },
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "boss",
+   "ref": "teodoro_vela",
+   "n": 0,
+   "text": "You defeated Teodoro Vela on the Hacienda Roof in Vela Ranch. The cartel's grip on the border is broken."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Teodoro Vela's men cut you down before the roof. Use a Med Kit before each room and take cover from his aimed bursts."
+  },
+  "text": {
+   "goal": "Defeat Teodoro Vela in Vela Ranch.",
+   "intro": [
+    "The Vela Cartel owns this border. Defeat Teodoro Vela in Vela Ranch.",
+    "Start in Dry Wells: talk to Lupe at Lupe's Cantina.",
+    "Your Rust Pickup is locked in the Sheriff's Office lot, so you will need to hotwire it back."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Dust Run",
+   "tagline": "Run contraband in your pickup past sheriff patrols, then storm the cartel boss's ranch.",
+   "tone": "Gritty, dusty and tense: a dangerous border road trip with hard patrols, real guns and few friends.",
+   "minutes": 20,
+   "difficulty": "standard",
+   "fantasy": "You are a border smuggler with a battered pickup, outrunning the law and outgunning the cartel.",
+   "loop": "Drive cargo across the desert, dodge or shake sheriff patrols, shoot your way out when caught, then spend the cash on guns.",
+   "twist": "Carrying contraband makes you a target: patrols that see your truck by day add wanted stars, but nights are safer.",
+   "twistMechanics": "Rule on enter_region with has_item contraband_crate and night 'not' does add_wanted 1; night_began sets lighting night and drops patrol spawns.",
+   "player": {
+    "name": "Cass Reyes",
+    "concept": "A broke smuggler who owes the wrong people and knows every dirt road to the border.",
+    "lookTags": "wiry woman, dusty denim jacket, red bandana, sun-faded cap, pistol in hand, beside a rust-orange pickup",
+    "startAbilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "laterAbilities": []
+   },
+   "weapons": [
+    {
+     "name": "Tire Iron",
+     "kind": "melee_swing",
+     "role": "primary fallback"
+    },
+    {
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "role": "secondary, from mission one"
+    },
+    {
+     "name": "Hunting Rifle",
+     "kind": "ranged_charge",
+     "role": "found later, bought from Hatch"
+    },
+    {
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "role": "found later, bought from Hatch"
+    }
+   ],
+   "items": [
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys guns, ammo, vests and the fast car at Hatch's Scrapyard."
+    },
+    {
+     "name": "Contraband Crate",
+     "kind": "quest",
+     "purpose": "The cargo you run; patrols chase you while you carry it by day."
+    },
+    {
+     "name": "Vela Ledger",
+     "kind": "quest",
+     "purpose": "Cartel records; trade it to Sheriff Cady or Hatch."
+    },
+    {
+     "name": "Ranch Gate Key",
+     "kind": "key",
+     "purpose": "Opens the gate into Vela Ranch for the finale."
+    },
+    {
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "purpose": "Refills the Pistol and Submachine Gun."
+    },
+    {
+     "name": "Med Kit",
+     "kind": "heal",
+     "purpose": "Restores health right away."
+    },
+    {
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "purpose": "Permanent armor upgrade sold by Hatch."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Lupe",
+     "role": "main quest giver",
+     "concept": "Cantina owner who runs the smuggling jobs; the cartel killed her brother and she wants Vela gone.",
+     "region": "Dry Wells"
+    },
+    {
+     "name": "Hatch",
+     "role": "shopkeeper and second giver",
+     "concept": "Scrapyard gun dealer who sells pistols, rifles and a fast car; secretly launders cartel cash.",
+     "region": "Dead Mule Flats"
+    },
+    {
+     "name": "Sheriff Cady",
+     "role": "rival",
+     "concept": "Tired sheriff whose patrols hunt you; he wants Vela's Ledger and will cut a deal for it.",
+     "region": "Dry Wells"
+    },
+    {
+     "name": "Rosa",
+     "role": "witness",
+     "concept": "The cartel's bookkeeper who wants out; she knows where Vela keeps his stash barns.",
+     "region": "Red Mesa"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Dry Wells",
+     "biome": "desert",
+     "layout": "top_open",
+     "difficulty": 2,
+     "purpose": "Home town: take your first job, hotwire your impounded pickup, lose one wanted star.",
+     "gateIn": "",
+     "landmarks": [
+      "Rattler Motel",
+      "Lupe's Cantina",
+      "Sheriff's Office"
+     ]
+    },
+    {
+     "name": "Dead Mule Flats",
+     "biome": "desert",
+     "layout": "top_open",
+     "difficulty": 3,
+     "purpose": "Open wasteland: buy guns, haul cargo and escape two-star patrols on long straight roads.",
+     "gateIn": "",
+     "landmarks": [
+      "Hatch's Scrapyard",
+      "Water Tower"
+     ]
+    },
+    {
+     "name": "Red Mesa",
+     "biome": "mountain",
+     "layout": "top_open",
+     "difficulty": 4,
+     "purpose": "Cliff passes and cartel snipers; chase the runner's fast car through narrow canyons.",
+     "gateIn": "",
+     "landmarks": [
+      "Smuggler's Pass",
+      "Old Mine"
+     ]
+    },
+    {
+     "name": "Coyote Bend",
+     "biome": "farm",
+     "layout": "top_open",
+     "difficulty": 6,
+     "purpose": "Cartel farmland: burn 3 stash barns against the clock under heavy fire.",
+     "gateIn": "Flag rosa_safe from the escort mission",
+     "landmarks": [
+      "Stash Barns",
+      "Ranch Gate"
+     ]
+    },
+    {
+     "name": "Vela Ranch",
+     "biome": "farm",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Fight through ranch guards room by room to Vela on the hacienda roof.",
+     "gateIn": "Ranch Gate Key",
+     "landmarks": [
+      "Bunkhouse",
+      "Hacienda Roof"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Deputy",
+     "archetype": "chaser",
+     "concept": "Sheriff's deputy on foot; runs you down once you have a wanted star.",
+     "region": "Dry Wells"
+    },
+    {
+     "name": "Patrol Gunner",
+     "archetype": "shooter",
+     "concept": "Highway patrolman who stops at range and fires aimed pistol shots after a tell.",
+     "region": "Dead Mule Flats"
+    },
+    {
+     "name": "Cartel Lookout",
+     "archetype": "sniper",
+     "concept": "Rifleman on the cliffs; a red laser sight warns before a heavy shot.",
+     "region": "Red Mesa"
+    },
+    {
+     "name": "Cartel Bruiser",
+     "archetype": "charger",
+     "concept": "Big enforcer who winds up, then rushes you in a straight line.",
+     "region": "Red Mesa"
+    },
+    {
+     "name": "Riot Deputy",
+     "archetype": "shielded",
+     "concept": "Three-star deputy with a riot shield; flank him or shoot after his swing.",
+     "region": "Coyote Bend"
+    },
+    {
+     "name": "Ranch Guard",
+     "archetype": "guard",
+     "concept": "Holds his post at the ranch and swings a machete when you step close.",
+     "region": "Vela Ranch"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Teodoro Vela",
+     "title": "Patron of Coyote Bend",
+     "concept": "The cartel boss who owns the border; his men and shields test your aim, dodging and cover.",
+     "phases": [
+      "aimed_burst, summon cartel bruisers, sweep_melee",
+      "fan, dash_combo, shield_phase with pylons",
+      "laser_sweep, aimed_burst, enrage"
+     ],
+     "region": "Vela Ranch"
+    }
+   ],
+   "progression": "Mission one gives the Pistol; mission two opens Hatch's guns; four sets rosa_safe opening Coyote Bend; five gives the Ranch Gate Key.",
+   "beats": [
+    "Lupe sends you to steal your impounded pickup back from the Sheriff's Office lot.",
+    "Haul Hatch's Contraband Crate to Lupe's Cantina and shake two patrol stars.",
+    "Chase the cartel runner through Red Mesa and take the Vela Ledger.",
+    "Escort Rosa on foot to the Old Mine; she opens the road to Coyote Bend.",
+    "Burn 3 Stash Barns in Coyote Bend before the cartel arrives, then escape.",
+    "Storm Vela Ranch and defeat Teodoro Vela on the Hacienda Roof."
+   ],
+   "choice": "Give the Vela Ledger to Sheriff Cady to clear your stars and thin his patrols, or sell it to Hatch for the Hunting Rifle.",
+   "checklist": [
+    {
+     "text": "The game is an open world with at least 4 districts to drive through.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "You start with hotwire so you can take your impounded pickup and other trucks.",
+     "check": "has_ability",
+     "ref": "hotwire",
+     "n": 0
+    },
+    {
+     "text": "Hatch's Scrapyard sells guns, ammo and vests for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You shoot from a distance with real guns like the Pistol.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "Sheriff's patrols include gunners who shoot at you from range.",
+     "check": "uses_archetype",
+     "ref": "shooter",
+     "n": 0
+    },
+    {
+     "text": "You choose to give the Vela Ledger to Sheriff Cady or sell it to Hatch.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The finale is a three-phase fight with Teodoro Vela at Vela Ranch.",
+     "check": "boss_min_phases",
+     "ref": "Teodoro Vela",
+     "n": 3
+    }
+   ],
+   "designNotes": [
+    "Carry the crate by day and the sheriff sees you coming",
+    "Night roads are darker, and the patrols thin out",
+    "Hatch sells guns from a scrapyard, no questions asked"
+   ],
+   "titleCard": "Cass Reyes kneels behind her rust-orange pickup at dusk, pistol raised, as a lit hacienda burns red on the ridge beyond the dust."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Cass Reyes",
+    "lookTags": "wiry woman, dusty denim jacket, red bandana, sun-faded cap, pistol in hand, rust-orange pickup",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "twin_stick",
+    "abilities": [
+     "sprint",
+     "hotwire"
+    ],
+    "primary": "tire_iron",
+    "secondary": "pistol",
+    "special": "",
+    "startItems": [
+     {
+      "item": "pistol_rounds",
+      "n": 3
+     },
+     {
+      "item": "cash",
+      "n": 1
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "tire_iron",
+     "name": "Tire Iron",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 3,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short rusty steel tire iron, scuffed grey, black grip tape"
+    },
+    {
+     "id": "pistol",
+     "name": "Pistol",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 4,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_rounds",
+     "mag": 3,
+     "lookTags": "worn black semi-auto pistol, scratched slide, small yellow muzzle flash"
+    },
+    {
+     "id": "hunting_rifle",
+     "name": "Hunting Rifle",
+     "kind": "ranged_charge",
+     "damage": 5,
+     "speed": 2,
+     "range": 5,
+     "knockback": 3,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 2,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "rifle_rounds",
+     "mag": 1,
+     "lookTags": "bolt-action rifle, walnut stock, blued barrel, brass scope"
+    },
+    {
+     "id": "submachine_gun",
+     "name": "Submachine Gun",
+     "kind": "ranged_auto",
+     "damage": 1,
+     "speed": 5,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 6,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "ammo": "pistol_rounds",
+     "mag": 4,
+     "lookTags": "compact black submachine gun, long magazine, taped grip"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "deputy",
+     "name": "Deputy",
+     "archetype": "chaser",
+     "lookTags": "sheriff's deputy, tan uniform, brown hat, star badge, baton",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      },
+      {
+       "item": "pistol_rounds",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "patrol_gunner",
+     "name": "Patrol Gunner",
+     "archetype": "shooter",
+     "lookTags": "highway patrolman, khaki shirt, mirrored sunglasses, aiming pistol",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "pistol_rounds",
+       "chance": 0.4
+      },
+      {
+       "item": "cash",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "cartel_lookout",
+     "name": "Cartel Lookout",
+     "archetype": "sniper",
+     "lookTags": "rifleman in black vest, sombrero-free dark cap, long rifle, red laser",
+     "toughness": 2,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "cartel_bruiser",
+     "name": "Cartel Bruiser",
+     "archetype": "charger",
+     "lookTags": "huge bald enforcer, sleeveless black shirt, gold chain, tattooed arms",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "riot_deputy",
+     "name": "Riot Deputy",
+     "archetype": "shielded",
+     "lookTags": "deputy in dark armor vest, clear riot shield, helmet, baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "pistol_rounds",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "ranch_guard",
+     "name": "Ranch Guard",
+     "archetype": "guard",
+     "lookTags": "ranch hand gunman, straw hat, leather vest, long machete",
+     "toughness": 4,
+     "speed": 3,
+     "power": 4,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "teodoro_vela",
+     "name": "Teodoro Vela",
+     "title": "Patron of Coyote Bend",
+     "lookTags": "heavy man, white suit stained with dust, gold rings, grey slicked hair, silver revolver",
+     "toughness": 3,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 1.4
+    }
+   ],
+   "npcs": [
+    {
+     "id": "lupe",
+     "name": "Lupe",
+     "role": "Main quest giver. Runs Lupe's Cantina and the smuggling",
+     "lookTags": "middle-aged woman, black braid, white apron over a red shirt, silver cross necklace, dusty cantina",
+     "personality": "Hard, tired and sharp. The cartel killed her brother and she wants Vela gone. She trusts nobody until they deliver.",
+     "voice": "Short, flat sentences. Dry humor. Calls the player 'Reyes'. Says one mild curse when angry.",
+     "wants": "Wants you to haul cargo, break the cartel and make Teodoro Vela pay for her brother.",
+     "region": "dry_wells",
+     "at": "lupes_cantina",
+     "shop": [
+      {
+       "item": "med_kit",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "hatch",
+     "name": "Hatch",
+     "role": "Scrapyard gun dealer. Shopkeeper and second giver.",
+     "lookTags": "burly man, grease-black coveralls, welding goggles on forehead, gray beard, scrapyard of wrecked cars",
+     "personality": "Greedy, chatty and nervous. He sells guns to anyone with cash and quietly launders cartel money.",
+     "voice": "Fast talker with a gravel laugh. Haggles out loud. Calls the player 'kid'.",
+     "wants": "Wants cash, and wants the Vela Ledger so no one finds his name in it.",
+     "region": "dead_mule_flats",
+     "at": "hatchs_scrapyard",
+     "shop": [
+      {
+       "item": "pistol_rounds",
+       "price": 1
+      },
+      {
+       "item": "med_kit",
+       "price": 1
+      },
+      {
+       "item": "kevlar_vest",
+       "price": 3
+      },
+      {
+       "item": "hunting_rifle_pickup",
+       "price": 4
+      },
+      {
+       "item": "submachine_gun_pickup",
+       "price": 4
+      },
+      {
+       "item": "rifle_rounds",
+       "price": 1
+      }
+     ]
+    },
+    {
+     "id": "sheriff_cady",
+     "name": "Sheriff Cady",
+     "role": "Rival. Sheriff whose patrols hunt you.",
+     "lookTags": "tall weathered man, tan sheriff uniform, brown hat, star badge, mirrored sunglasses, holstered revolver",
+     "personality": "Tired, by-the-book and quietly honest. He hates the cartel more than he hates smugglers, but he will arrest you anyway.",
+     "voice": "Slow and calm. Speaks in plain warnings. Calls the player 'Miss Reyes'.",
+     "wants": "Wants the Vela Ledger to bring down the cartel, and will thin his patrols in return.",
+     "region": "dry_wells",
+     "at": "sheriffs_office",
+     "shop": []
+    },
+    {
+     "id": "rosa",
+     "name": "Rosa",
+     "role": "Witness. The cartel's bookkeeper who wants out.",
+     "lookTags": "slim woman, gray cardigan over a white blouse, round glasses, leather satchel, frightened eyes",
+     "personality": "Scared but determined. She knows where Vela keeps his stash barns and wants to live.",
+     "voice": "Quiet and fast. Full short sentences. Calls the player 'señorita Reyes'.",
+     "wants": "Wants a safe escort to the Old Mine, away from the cartel.",
+     "region": "red_mesa",
+     "at": "old_mine",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "folded green banknotes bundle tied with a rubber band",
+     "ref": "",
+     "n": 10
+    },
+    {
+     "id": "contraband_crate",
+     "name": "Contraband Crate",
+     "kind": "quest",
+     "lookTags": "battered wooden crate, black stencil marks, rope handles, wrapped in tarp",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "vela_ledger",
+     "name": "Vela Ledger",
+     "kind": "quest",
+     "lookTags": "thick black account book, red cloth spine, stained pages, rubber strap",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "ranch_gate_key",
+     "name": "Ranch Gate Key",
+     "kind": "key",
+     "lookTags": "heavy iron key, rusty brown, red ribbon, large round head",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "pistol_rounds",
+     "name": "Pistol Rounds",
+     "kind": "ammo",
+     "lookTags": "small cardboard box of brass bullets, yellow label",
+     "ref": "pistol",
+     "n": 3
+    },
+    {
+     "id": "med_kit",
+     "name": "Med Kit",
+     "kind": "consumable",
+     "lookTags": "white metal box, red cross, bandage roll sticking out",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "kevlar_vest",
+     "name": "Kevlar Vest",
+     "kind": "upgrade",
+     "lookTags": "dark gray body armor vest, straps, scuffed canvas",
+     "ref": "armor_vest",
+     "n": 0
+    },
+    {
+     "id": "hunting_rifle_pickup",
+     "name": "Hunting Rifle",
+     "kind": "weapon",
+     "lookTags": "long wooden-stock bolt rifle, scope, brown and steel",
+     "ref": "hunting_rifle",
+     "n": 0
+    },
+    {
+     "id": "submachine_gun_pickup",
+     "name": "Submachine Gun",
+     "kind": "weapon",
+     "lookTags": "compact black submachine gun, short barrel, long magazine",
+     "ref": "submachine_gun",
+     "n": 0
+    },
+    {
+     "id": "pistol_pickup",
+     "name": "Pistol",
+     "kind": "weapon",
+     "lookTags": "dark steel semi-automatic pistol, worn grip",
+     "ref": "pistol",
+     "n": 0
+    },
+    {
+     "id": "rifle_rounds",
+     "name": "Rifle Rounds",
+     "kind": "ammo",
+     "lookTags": "rifle rounds box",
+     "ref": "hunting_rifle",
+     "n": 2
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "armor_vest",
+     "name": "Kevlar Vest",
+     "desc": "Take less damage from every hit.",
+     "stat": "armor",
+     "amount": 20,
+     "maxStacks": 2
+    },
+    {
+     "id": "tough_hide",
+     "name": "Tough Hide",
+     "desc": "Raises your maximum health.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "home_safehouse",
+     "type": "safehouse",
+     "name": "Rattler Motel Room",
+     "lookTags": "faded motel room door, peeling turquoise paint, neon vacancy sign, dusty parking spot",
+     "region": "dry_wells",
+     "at": "rattler_motel",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "impound_gate",
+     "type": "door",
+     "name": "Impound Lot Gate",
+     "lookTags": "chain-link gate, rusty padlock, barbed wire top, sandy lot behind",
+     "region": "dry_wells",
+     "at": "sheriffs_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cantina_sign",
+     "type": "sign",
+     "name": "Dry Wells Road Sign",
+     "lookTags": "weathered wooden signpost, hand-painted arrows, sun-bleached boards",
+     "region": "dry_wells",
+     "at": "lupes_cantina",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Dead Mule Flats and Hatch's Scrapyard. Patrols stop trucks with cargo by day.",
+     "hidden": false
+    },
+    {
+     "id": "scrapyard_garage",
+     "type": "garage",
+     "name": "Hatch's Garage Bay",
+     "lookTags": "corrugated tin garage, oil drums, hanging tires, orange sodium lamp",
+     "region": "dead_mule_flats",
+     "at": "hatchs_scrapyard",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "scrapyard_cache",
+     "type": "chest",
+     "name": "Scrap Cache",
+     "lookTags": "dented green ammo box, rusty latches, half buried in sand",
+     "region": "dead_mule_flats",
+     "at": "water_tower",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "pistol_rounds",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pass_medkit",
+     "type": "chest",
+     "name": "Canyon Med Kit",
+     "lookTags": "white metal first aid box, red cross, scratched paint, wedged between rocks",
+     "region": "red_mesa",
+     "at": "smugglers_pass",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "med_kit",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "mine_door",
+     "type": "door",
+     "name": "Old Mine Gate",
+     "lookTags": "timber mine entrance, iron bars, rotten beams, rail tracks into darkness",
+     "region": "red_mesa",
+     "at": "old_mine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stash_barn_a",
+     "type": "breakable",
+     "name": "Stash Barn North",
+     "lookTags": "red wooden barn, stacked sealed crates, hay bales, padlocked doors",
+     "region": "coyote_bend",
+     "at": "stash_barns",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stash_barn_b",
+     "type": "breakable",
+     "name": "Stash Barn East",
+     "lookTags": "red wooden barn, stacked sealed crates, hay bales, padlocked doors",
+     "region": "coyote_bend",
+     "at": "stash_barns",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "stash_barn_c",
+     "type": "breakable",
+     "name": "Stash Barn South",
+     "lookTags": "red wooden barn, stacked sealed crates, hay bales, padlocked doors",
+     "region": "coyote_bend",
+     "at": "stash_barns",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ranch_gate_door",
+     "type": "door",
+     "name": "Ranch Gate",
+     "lookTags": "heavy iron ranch gate, stone posts, skull sign, razor wire",
+     "region": "coyote_bend",
+     "at": "ranch_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "ranch_gate_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ranch_portal",
+     "type": "portal",
+     "name": "Ranch Entrance",
+     "lookTags": "arched adobe entrance, wooden doors, lanterns, red tile roof",
+     "region": "coyote_bend",
+     "at": "ranch_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "ranch_gate_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "vela_ranch",
+     "hidden": false
+    },
+    {
+     "id": "roof_pylon",
+     "type": "pylon",
+     "name": "Shield Pylon",
+     "lookTags": "steel post with red glowing lamp, sandbags at base, cables",
+     "region": "vela_ranch",
+     "at": "hacienda_roof",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "dry_wells",
+     "name": "Dry Wells",
+     "biome": "desert",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "lupe"
+      },
+      {
+       "beat": "landmark",
+       "ref": "lupes_cantina"
+      },
+      {
+       "beat": "npc",
+       "ref": "sheriff_cady"
+      },
+      {
+       "beat": "landmark",
+       "ref": "sheriffs_office"
+      },
+      {
+       "beat": "landmark",
+       "ref": "rattler_motel"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "rattler_motel",
+       "name": "Rattler Motel",
+       "tags": "low roadside motel, peeling turquoise doors, buzzing neon sign, rusty ice machine",
+       "poi": "safehouse",
+       "interior": true
+      },
+      {
+       "id": "lupes_cantina",
+       "name": "Lupe's Cantina",
+       "tags": "adobe cantina, faded red awning, string lights, wooden porch, dusty pickup out front",
+       "poi": "hangout",
+       "interior": true
+      },
+      {
+       "id": "sheriffs_office",
+       "name": "Sheriff's Office",
+       "tags": "squat tan brick station, flag pole, fenced impound lot, patrol cars",
+       "poi": "station",
+       "interior": true
+      }
+     ],
+     "connections": [
+      {
+       "to": "dead_mule_flats",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dry Wells: Lupe waits at her Cantina with a job for you."
+    },
+    {
+     "id": "dead_mule_flats",
+     "name": "Dead Mule Flats",
+     "biome": "desert",
+     "layout": "top_open",
+     "size": "L",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "hatch"
+      },
+      {
+       "beat": "shop",
+       "ref": "hatch"
+      },
+      {
+       "beat": "landmark",
+       "ref": "hatchs_scrapyard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "water_tower"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "hatchs_scrapyard",
+       "name": "Hatch's Scrapyard",
+       "tags": "fenced yard of stacked wrecked cars, corrugated shed, welding sparks, gun rack",
+       "poi": "armory"
+      },
+      {
+       "id": "water_tower",
+       "name": "Water Tower",
+       "tags": "tall rusted water tank on steel legs, faded paint, long shadow over cracked road",
+       "poi": "tower"
+      }
+     ],
+     "connections": [
+      {
+       "to": "dry_wells",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "red_mesa",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dead Mule Flats: Patrol Gunners watch the long roads. Hatch sells guns."
+    },
+    {
+     "id": "red_mesa",
+     "name": "Red Mesa",
+     "biome": "mountain",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dusk",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "smugglers_pass"
+      },
+      {
+       "beat": "npc",
+       "ref": "rosa"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_mine"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "smugglers_pass",
+       "name": "Smuggler's Pass",
+       "tags": "narrow canyon road between red cliffs, rockfalls, hand-painted warning signs",
+       "poi": "race_start"
+      },
+      {
+       "id": "old_mine",
+       "name": "Old Mine",
+       "tags": "boarded mine mouth in red rock, rusted ore carts, timber supports, lantern",
+       "poi": "cave"
+      }
+     ],
+     "connections": [
+      {
+       "to": "dead_mule_flats",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "coyote_bend",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Red Mesa: Cartel Lookouts snipe from the cliffs. Rosa hides here."
+    },
+    {
+     "id": "coyote_bend",
+     "name": "Coyote Bend",
+     "biome": "farm",
+     "layout": "top_open",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "stash_barns"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ranch_gate"
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "stash_barns",
+       "name": "Stash Barns",
+       "tags": "three weathered red barns, hay bales, parked cartel trucks, armed men",
+       "poi": "ruin"
+      },
+      {
+       "id": "ranch_gate",
+       "name": "Ranch Gate",
+       "tags": "tall iron gate with stone posts, barbed wire fence, guard shack, floodlights",
+       "poi": "landmark"
+      }
+     ],
+     "connections": [
+      {
+       "to": "red_mesa",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "vela_ranch",
+       "gate": {
+        "kind": "key",
+        "ref": "ranch_gate_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Coyote Bend: Riot Deputies and cartel guns guard the Stash Barns."
+    },
+    {
+     "id": "vela_ranch",
+     "name": "Vela Ranch",
+     "biome": "farm",
+     "layout": "top_dungeon",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "night",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "bunkhouse"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "hacienda_roof"
+      },
+      {
+       "beat": "boss",
+       "ref": "teodoro_vela"
+      }
+     ],
+     "boss": "teodoro_vela",
+     "landmarks": [
+      {
+       "id": "bunkhouse",
+       "name": "Bunkhouse",
+       "tags": "long whitewashed barracks, bunk beds, crates of rifles, hanging bulbs"
+      },
+      {
+       "id": "hacienda_roof",
+       "name": "Hacienda Roof",
+       "tags": "flat clay-tile rooftop, string lights, stone parapet, wide view of the ranch"
+      }
+     ],
+     "connections": [
+      {
+       "to": "coyote_bend",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Vela Ranch: Ranch Guards hold the halls. Teodoro Vela waits on the roof."
+    }
+   ],
+   "start": "dry_wells",
+   "quests": [],
+   "rules": [
+    {
+     "id": "day_crate_spotted",
+     "on": "enter_region",
+     "ref": "",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "contraband_crate",
+       "op": "ge",
+       "n": 1
+      },
+      {
+       "test": "night",
+       "ref": "",
+       "op": "not",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "add_wanted",
+       "ref": "",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "A patrol saw your crate. Wait for night or lose them."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "night_falls_safer",
+     "on": "night_began",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "night",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Night falls. Patrols are thinner. Run your cargo now."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "day_returns_warning",
+     "on": "day_began",
+     "ref": "",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "contraband_crate",
+       "op": "ge",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "day",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Morning. Patrols can see your crate again."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "chose_sheriff_reward",
+     "on": "flag_set",
+     "ref": "chose_give_the_vela_ledger_to_sheriff_cady",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "clear_wanted",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "add_rep",
+       "ref": "vela_cartel",
+       "n": -1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Cady cleared your stars. His patrols will ease off."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "vela_phase_three",
+     "on": "boss_phase",
+     "ref": "teodoro_vela",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Vela is enraged. Dodge the laser and keep shooting."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "boss",
+    "ref": "teodoro_vela",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "lupe_talk",
+     "npc": "lupe",
+     "starts": [
+      {
+       "node": "l_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m7_finale_vela",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "l_finale",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m6_burn_barns",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "l_barns",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m5_escort_rosa",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "l_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m1_wheels_back",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "l_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "l_first",
+       "who": "lupe",
+       "text": "Steal the Rust Pickup and drive it to Lupe's Cantina in the Dry Wells. It sits in the Sheriff's Office lot. Do it and I pay you and give you work, Reyes.",
+       "emote": "neutral",
+       "next": "l_more",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_more",
+       "who": "lupe",
+       "text": "Then I have a Contraband Crate job, a side job on the deputies, and Med Kits for sale. Vela killed my brother. I want him gone.",
+       "emote": "sad",
+       "next": "l_shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_shop",
+       "who": "lupe",
+       "text": "I sell Med Kits. A Med Kit heals you right away. Buy one before you run.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_repeat",
+       "who": "lupe",
+       "text": "Steal the Rust Pickup and drive it to Lupe's Cantina in the Dry Wells. Then see me for the Haul the Crate job. I sell Med Kits too, Reyes.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_barns",
+       "who": "lupe",
+       "text": "Burn the Stash Barns: Reach the Stash Barns in Coyote Bend, then burn all 3 before the cartel arrives. You get cash and Vela loses his stash.",
+       "emote": "angry",
+       "next": "l_side",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_side",
+       "who": "lupe",
+       "text": "Thin the Deputies is also open: Defeat 4 Deputys near Dry Wells. It pays cash and cools the patrols. Med Kits are still for sale.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_finale",
+       "who": "lupe",
+       "text": "Storm Vela Ranch: Reach the Hacienda Roof in Vela Ranch and beat Teodoro Vela. Use the Ranch Gate Key at Coyote Bend. Make him pay, Reyes.",
+       "emote": "angry",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "l_done",
+       "who": "lupe",
+       "text": "Vela is dead. My brother can rest. Thanks, Reyes. Drinks are free. Med Kits are still for sale.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "hatch_talk",
+     "npc": "hatch",
+     "starts": [
+      {
+       "node": "h_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m3_chase_runner",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "h_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "h_first",
+       "who": "hatch",
+       "text": "Reach Smuggler's Pass in Red Mesa and chase the cartel runner. Take the Vela Ledger from him. I pay you well, kid.",
+       "emote": "happy",
+       "next": "h_shop",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "h_shop",
+       "who": "hatch",
+       "text": "I sell Pistol Rounds, Rifle Rounds and Med Kits for ammo and healing. A Kevlar Vest makes you tougher.",
+       "emote": "smug",
+       "next": "h_guns",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "h_guns",
+       "who": "hatch",
+       "text": "The Hunting Rifle is a slow, strong long-range gun. The Submachine Gun fires fast. Pay in Cash, no questions. Haggle all you want.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "h_repeat",
+       "who": "hatch",
+       "text": "Reach Smuggler's Pass in Red Mesa and take the Vela Ledger from the runner. Need ammo, a Kevlar Vest or a Med Kit first, kid?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "cady_talk",
+     "npc": "sheriff_cady",
+     "starts": [
+      {
+       "node": "c_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "cady_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "c_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "c_first",
+       "who": "sheriff_cady",
+       "text": "Head on to the Dead Mule Flats next, Miss Reyes. Keep your truck out of my patrols' sight by day.",
+       "emote": "neutral",
+       "next": "c_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "cady_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "c_two",
+       "who": "sheriff_cady",
+       "text": "I want the Vela Ledger. Bring it to me and I will clear your stars and thin my patrols. I'd still arrest you otherwise.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "c_repeat",
+       "who": "sheriff_cady",
+       "text": "Head on to the Dead Mule Flats next, Miss Reyes. Bring me the Vela Ledger when you have it.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "rosa_talk",
+     "npc": "rosa",
+     "starts": [
+      {
+       "node": "r_repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "m5_escort_rosa",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "r_first",
+       "who": "rosa",
+       "text": "Defeat 3 Cartel Lookouts on the cliffs, señorita Reyes. Then take me to the Old Mine. I will show you the road to Coyote Bend.",
+       "emote": "worried",
+       "next": "r_two",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_two",
+       "who": "rosa",
+       "text": "I kept Vela's books. If I live, you get his stash barn locations. Please hurry.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_repeat",
+       "who": "rosa",
+       "text": "Defeat 3 Cartel Lookouts first, señorita Reyes. Then walk me to the Old Mine. Stay close.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "teodoro_vela",
+     "intro": "You came to my ranch, Reyes. My Bruisers charge in straight lines. Step aside when they wind up.",
+     "defeat": "Vela falls. The border road is open, and the cartel has no boss left.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my hand. Shots come where you stand, so keep moving sideways.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "cartel_bruiser"
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Break the pylons to drop my shield. Then shoot me.",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "ranch_guard"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The red beam sweeps slowly. Run the other way, then fire back.",
+       "attacks": [
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "dry_wells",
+     "enemies": [
+      {
+       "enemy": "deputy",
+       "weight": 2,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dead_mule_flats",
+     "enemies": [
+      {
+       "enemy": "patrol_gunner",
+       "weight": 3,
+       "when": "day"
+      },
+      {
+       "enemy": "deputy",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_gunner",
+       "weight": 1,
+       "when": "night"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "red_mesa",
+     "enemies": [
+      {
+       "enemy": "cartel_lookout",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "patrol_gunner",
+       "weight": 1,
+       "when": "day"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "coyote_bend",
+     "enemies": [
+      {
+       "enemy": "riot_deputy",
+       "weight": 2,
+       "when": "day"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 3,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_lookout",
+       "weight": 2,
+       "when": "night"
+      },
+      {
+       "enemy": "patrol_gunner",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 4,
+     "waveSeconds": 35
+    },
+    {
+     "region": "vela_ranch",
+     "enemies": [
+      {
+       "enemy": "ranch_guard",
+       "weight": 4,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_bruiser",
+       "weight": 2,
+       "when": "any"
+      },
+      {
+       "enemy": "cartel_lookout",
+       "weight": 1,
+       "when": "any"
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Teodoro Vela in Vela Ranch.",
+   "tagline": "Haul contraband past sheriff patrols, then fight your way up to Teodoro Vela's roof.",
+   "synopsis": "You are Cass Reyes, a broke smuggler who owes the cartel and knows every dirt road to the border. Run crates for Lupe, shake off Sheriff's Patrols, and buy guns from Hatch to survive the cartel's men. Break into Vela Ranch and defeat Teodoro Vela on the Hacienda Roof.",
+   "intro": [
+    "The Vela Cartel owns this border. Defeat Teodoro Vela in Vela Ranch.",
+    "Start in Dry Wells: talk to Lupe at Lupe's Cantina.",
+    "Your Rust Pickup is locked in the Sheriff's Office lot, so you will need to hotwire it back."
+   ],
+   "items": [
+    {
+     "id": "cash",
+     "desc": "Buys guns, ammo, vests and the fast car at Hatch's Scrapyard in Dead Mule Flats."
+    },
+    {
+     "id": "contraband_crate",
+     "desc": "The cargo you haul to Lupe's Cantina. Carrying it by day draws Sheriff's Patrol stars."
+    },
+    {
+     "id": "vela_ledger",
+     "desc": "Cartel records. Give it to Sheriff Cady to clear your stars, or sell it to Hatch for the Hunting Rifle."
+    },
+    {
+     "id": "ranch_gate_key",
+     "desc": "Opens the Ranch Gate door into Vela Ranch. Find it by finishing the work in Coyote Bend."
+    },
+    {
+     "id": "pistol_rounds",
+     "desc": "Refills your Pistol and Submachine Gun. Buy them at Hatch's Scrapyard or find them in the scrapyard cache."
+    },
+    {
+     "id": "med_kit",
+     "desc": "Restores your health right away. Keep one ready before a long fight."
+    },
+    {
+     "id": "kevlar_vest",
+     "desc": "Permanent armor upgrade from Hatch. It takes less damage in gunfights."
+    },
+    {
+     "id": "hunting_rifle_pickup",
+     "desc": "Long-range rifle bought from Hatch. Hold to charge a heavy shot at cliff snipers."
+    },
+    {
+     "id": "submachine_gun_pickup",
+     "desc": "Fires fast bursts at close range. Bought from Hatch and fed with Pistol Rounds."
+    },
+    {
+     "id": "pistol_pickup",
+     "desc": "Your sidearm from the first job. Shoot patrols and lookouts from a distance."
+    },
+    {
+     "id": "rifle_rounds",
+     "desc": "Refills the Hunting Rifle. Buy them at Hatch's Scrapyard."
+    }
+   ],
+   "winText": "You defeated Teodoro Vela on the Hacienda Roof in Vela Ranch. The cartel's grip on the border is broken.",
+   "loseText": "Teodoro Vela's men cut you down before the roof. Use a Med Kit before each room and take cover from his aimed bursts.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "bar",
+    "music": {
+     "title": "tense",
+     "explore": "tense",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "dry_wells",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "dead_mule_flats",
+     "palette": "desert_gold"
+    },
+    {
+     "region": "red_mesa",
+     "palette": "autumn_rust"
+    },
+    {
+     "region": "coyote_bend",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "vela_ranch",
+     "palette": "lava_core"
+    }
+   ]
+  },
+  "open": {
+   "family": "city",
+   "briefOpen": {
+    "family": "city",
+    "size": "M",
+    "home": "rattler_motel",
+    "goal": "",
+    "dayLength": 2,
+    "startHour": 10,
+    "nights": 1,
+    "law": "sheriffs_patrol",
+    "maxStars": 4,
+    "heat": 3,
+    "arsenal": true,
+    "startVehicle": "rust_pickup",
+    "deathCost": 2,
+    "map": "full",
+    "vehicles": [
+     {
+      "name": "Rust Pickup",
+      "kind": "car"
+     },
+     {
+      "name": "Patrol Cruiser",
+      "kind": "car"
+     },
+     {
+      "name": "Dirt Bike",
+      "kind": "bike"
+     },
+     {
+      "name": "Desert Racer",
+      "kind": "fast_car"
+     },
+     {
+      "name": "Cartel Box Truck",
+      "kind": "heavy"
+     },
+     {
+      "name": "Runner Coupe",
+      "kind": "fast_car"
+     }
+    ],
+    "factions": [
+     {
+      "name": "Sheriff's Patrol",
+      "kind": "law"
+     },
+     {
+      "name": "Vela Cartel",
+      "kind": "gang"
+     },
+     {
+      "name": "Cantina Crew",
+      "kind": "crew"
+     }
+    ],
+    "materials": [],
+    "districts": [
+     {
+      "region": "dry_wells",
+      "style": "oldtown",
+      "density": 3,
+      "traffic": 2,
+      "peds": 3,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "dead_mule_flats",
+      "style": "wasteland",
+      "density": 1,
+      "traffic": 2,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": ""
+     },
+     {
+      "region": "red_mesa",
+      "style": "highlands",
+      "density": 1,
+      "traffic": 1,
+      "peds": 0,
+      "water": "none",
+      "safe": false,
+      "turf": "vela_cartel"
+     },
+     {
+      "region": "coyote_bend",
+      "style": "farmland",
+      "density": 2,
+      "traffic": 1,
+      "peds": 1,
+      "water": "river",
+      "safe": false,
+      "turf": "vela_cartel"
+     }
+    ],
+    "places": [
+     {
+      "landmark": "rattler_motel",
+      "poi": "safehouse",
+      "interior": true
+     },
+     {
+      "landmark": "lupes_cantina",
+      "poi": "hangout",
+      "interior": true
+     },
+     {
+      "landmark": "sheriffs_office",
+      "poi": "station",
+      "interior": true
+     },
+     {
+      "landmark": "hatchs_scrapyard",
+      "poi": "armory",
+      "interior": false
+     },
+     {
+      "landmark": "water_tower",
+      "poi": "tower",
+      "interior": false
+     },
+     {
+      "landmark": "smugglers_pass",
+      "poi": "race_start",
+      "interior": false
+     },
+     {
+      "landmark": "old_mine",
+      "poi": "cave",
+      "interior": false
+     },
+     {
+      "landmark": "stash_barns",
+      "poi": "ruin",
+      "interior": false
+     },
+     {
+      "landmark": "ranch_gate",
+      "poi": "landmark",
+      "interior": false
+     }
+    ]
+   },
+   "sandbox": {
+    "vehicles": [
+     {
+      "id": "rust_pickup",
+      "name": "Rust Pickup",
+      "kind": "car",
+      "lookTags": "rust-orange pickup, dented bed, cracked left headlight",
+      "speed": 2,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 3,
+      "price": 0,
+      "siren": false,
+      "regions": []
+     },
+     {
+      "id": "patrol_cruiser",
+      "name": "Patrol Cruiser",
+      "kind": "car",
+      "lookTags": "white and tan sedan, light bar on the roof, dusty star on the door",
+      "speed": 3,
+      "handling": 3,
+      "toughness": 3,
+      "traffic": 0,
+      "price": 0,
+      "siren": true,
+      "regions": [
+       "dry_wells",
+       "dead_mule_flats",
+       "red_mesa"
+      ]
+     },
+     {
+      "id": "dirt_bike",
+      "name": "Dirt Bike",
+      "kind": "bike",
+      "lookTags": "faded green dirt bike, knobby tires, taped seat",
+      "speed": 3,
+      "handling": 5,
+      "toughness": 1,
+      "traffic": 2,
+      "price": 2,
+      "siren": false,
+      "regions": [
+       "dry_wells",
+       "dead_mule_flats",
+       "red_mesa"
+      ]
+     },
+     {
+      "id": "desert_racer",
+      "name": "Desert Racer",
+      "kind": "fast_car",
+      "lookTags": "low sand-yellow buggy, open roll cage, spare tire on the back",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 4,
+      "siren": false,
+      "regions": [
+       "dead_mule_flats"
+      ]
+     },
+     {
+      "id": "cartel_box_truck",
+      "name": "Cartel Box Truck",
+      "kind": "heavy",
+      "lookTags": "black box truck, steel-plated cab, painted-over side panel",
+      "speed": 2,
+      "handling": 1,
+      "toughness": 5,
+      "traffic": 1,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "red_mesa",
+       "coyote_bend"
+      ]
+     },
+     {
+      "id": "runner_coupe",
+      "name": "Runner Coupe",
+      "kind": "fast_car",
+      "lookTags": "low maroon coupe, tinted windows, dusty gold stripe",
+      "speed": 5,
+      "handling": 3,
+      "toughness": 2,
+      "traffic": 0,
+      "price": 0,
+      "siren": false,
+      "regions": [
+       "red_mesa"
+      ]
+     }
+    ],
+    "factions": [
+     {
+      "id": "sheriffs_patrol",
+      "name": "Sheriff's Patrol",
+      "kind": "law",
+      "attitude": "neutral",
+      "members": [
+       "deputy",
+       "patrol_gunner",
+       "riot_deputy",
+       "cartel_lookout"
+      ],
+      "vehicles": [
+       "patrol_cruiser"
+      ],
+      "turf": [],
+      "rivals": [],
+      "allies": [
+       "sheriff_cady"
+      ],
+      "ranks": [
+       {
+        "stars": 1,
+        "enemy": "deputy",
+        "vehicle": ""
+       },
+       {
+        "stars": 2,
+        "enemy": "deputy",
+        "vehicle": "patrol_cruiser"
+       },
+       {
+        "stars": 3,
+        "enemy": "patrol_gunner",
+        "vehicle": "patrol_cruiser"
+       },
+       {
+        "stars": 4,
+        "enemy": "riot_deputy",
+        "vehicle": "patrol_cruiser"
+       }
+      ]
+     },
+     {
+      "id": "vela_cartel",
+      "name": "Vela Cartel",
+      "kind": "gang",
+      "attitude": "neutral",
+      "members": [
+       "cartel_bruiser",
+       "cartel_lookout",
+       "ranch_guard"
+      ],
+      "vehicles": [
+       "cartel_box_truck",
+       "runner_coupe"
+      ],
+      "turf": [
+       "red_mesa",
+       "coyote_bend"
+      ],
+      "rivals": [
+       "cantina_crew"
+      ],
+      "allies": [
+       "rosa"
+      ],
+      "ranks": []
+     },
+     {
+      "id": "cantina_crew",
+      "name": "Cantina Crew",
+      "kind": "crew",
+      "attitude": "friendly",
+      "members": [],
+      "vehicles": [
+       "rust_pickup"
+      ],
+      "turf": [],
+      "rivals": [
+       "vela_cartel"
+      ],
+      "allies": [
+       "lupe",
+       "hatch"
+      ],
+      "ranks": []
+     }
+    ],
+    "peds": [
+     {
+      "id": "dusty_farmhand",
+      "name": "Farmhand",
+      "lookTags": "sunburnt man, straw hat, work shirt, canvas gloves",
+      "regions": []
+     },
+     {
+      "id": "cantina_regular",
+      "name": "Cantina Regular",
+      "lookTags": "older woman, faded poncho, turquoise necklace, tired eyes",
+      "regions": []
+     },
+     {
+      "id": "truck_stop_drifter",
+      "name": "Drifter",
+      "lookTags": "lean traveller, long grey coat, backpack, dusty boots",
+      "regions": []
+     }
+    ],
+    "guns": [
+     {
+      "weapon": "pistol",
+      "ammo": "pistol_rounds",
+      "mag": 3
+     },
+     {
+      "weapon": "hunting_rifle",
+      "ammo": "rifle_rounds",
+      "mag": 1
+     },
+     {
+      "weapon": "submachine_gun",
+      "ammo": "pistol_rounds",
+      "mag": 4
+     }
+    ]
+   },
+   "crafting": null,
+   "missions": {
+    "missions": [
+     {
+      "id": "m1_wheels_back",
+      "title": "Steal Back Your Pickup",
+      "desc": "Lupe says your impounded Rust Pickup sits in the Sheriff's Office lot in Dry Wells. Hotwire it and drive it to Lupe's Cantina. Lupe pays you and gives you a Pistol.",
+      "kind": "story",
+      "giver": "lupe",
+      "at": "",
+      "requires": [],
+      "reward": 1,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "cantina_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Steal the Rust Pickup at the Sheriff's Office",
+        "type": "steal",
+        "ref": "rust_pickup",
+        "to": "lupes_cantina",
+        "n": 1,
+        "timer": 0,
+        "fail": "vehicle_wrecked",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "rust_pickup",
+         "n": 1,
+         "at": "sheriffs_office",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Deputies chasing you in Dry Wells",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "pistol_pickup",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "pistol_rounds",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "m2_first_haul",
+      "title": "Haul the Crate to Lupe",
+      "desc": "Pick up the Contraband Crate at Hatch's Scrapyard in Dead Mule Flats and drive it to Lupe's Cantina. Patrols spot you by day, so shake them. Hatch then sells you guns.",
+      "kind": "story",
+      "giver": "lupe",
+      "at": "",
+      "requires": [
+       "m1_wheels_back"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "cantina_crew",
+        "n": 1
+       },
+       {
+        "faction": "sheriffs_patrol",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Collect the Contraband Crate at Hatch's Scrapyard",
+        "type": "collect",
+        "ref": "contraband_crate",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "contraband_crate",
+         "n": 1,
+         "at": "hatchs_scrapyard",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Sheriff's Patrol on the Flats roads",
+        "type": "escape",
+        "ref": "",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Bring the Contraband Crate to Lupe's Cantina",
+        "type": "deliver",
+        "ref": "contraband_crate",
+        "to": "lupe",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "hatch_shop_open",
+        "n": 1
+       },
+       {
+        "do": "give_item",
+        "ref": "med_kit",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "m3_chase_runner",
+      "title": "Catch the Cartel Runner",
+      "desc": "Chase the cartel runner's Runner Coupe through Red Mesa and wreck it. Take the Vela Ledger from the wreck. You get the Submachine Gun.",
+      "kind": "story",
+      "giver": "hatch",
+      "at": "",
+      "requires": [
+       "m2_first_haul"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vela_cartel",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach Smuggler's Pass in Red Mesa",
+        "type": "reach",
+        "ref": "smugglers_pass",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Wreck the Runner Coupe before it reaches the Old Mine",
+        "type": "chase",
+        "ref": "runner_coupe",
+        "to": "old_mine",
+        "n": 1,
+        "timer": 0,
+        "fail": "target_escapes",
+        "failRef": "runner_coupe",
+        "begin": {
+         "do": "spawn_vehicle",
+         "ref": "runner_coupe",
+         "n": 1,
+         "at": "smugglers_pass",
+         "text": "cartel_bruiser"
+        },
+        "then": []
+       },
+       {
+        "text": "Collect the Vela Ledger from the wreck",
+        "type": "collect",
+        "ref": "vela_ledger",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_item",
+         "ref": "vela_ledger",
+         "n": 1,
+         "at": "old_mine",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "submachine_gun_pickup",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m4_ledger_choice",
+      "title": "Decide Who Gets the Ledger",
+      "desc": "Take the Vela Ledger to Sheriff Cady in Dry Wells or sell it to Hatch. Cady clears your stars and thins his patrols. Hatch pays you with a Hunting Rifle.",
+      "kind": "story",
+      "giver": "",
+      "at": "old_mine",
+      "requires": [
+       "m3_chase_runner"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Reach Lupe's Cantina in Dry Wells",
+        "type": "reach",
+        "ref": "lupes_cantina",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Choose: Sheriff Cady or Hatch gets the Ledger",
+        "type": "choice",
+        "ref": "ledger_choice_made",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": [
+         {
+          "do": "add_rep",
+          "ref": "sheriffs_patrol",
+          "n": 1,
+          "at": ""
+         }
+        ]
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "hunting_rifle_pickup",
+        "n": 1
+       },
+       {
+        "do": "give_money",
+        "ref": "",
+        "n": 2
+       }
+      ]
+     },
+     {
+      "id": "m5_escort_rosa",
+      "title": "Escort Rosa to the Old Mine",
+      "desc": "Rosa is the cartel's bookkeeper and wants out. Walk her from Rattler Motel to the Old Mine in Red Mesa. She tells you the road to Coyote Bend and you get cash.",
+      "kind": "story",
+      "giver": "rosa",
+      "at": "",
+      "requires": [
+       "m4_ledger_choice"
+      ],
+      "reward": 3,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vela_cartel",
+        "n": -2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat the 3 Cartel Lookouts near Smuggler's Pass",
+        "type": "defeat",
+        "ref": "cartel_lookout",
+        "to": "",
+        "n": 3,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "rosa",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "cartel_lookout",
+         "n": 3,
+         "at": "smugglers_pass",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Take Rosa to the Old Mine",
+        "type": "escort",
+        "ref": "rosa",
+        "to": "old_mine",
+        "n": 1,
+        "timer": 0,
+        "fail": "npc_dies",
+        "failRef": "rosa",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "set_flag",
+        "ref": "rosa_safe",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m6_burn_barns",
+      "title": "Burn the Stash Barns",
+      "desc": "Destroy 3 Stash Barns in Coyote Bend before the cartel closes in, then escape. Rosa gives you the Ranch Gate Key.",
+      "kind": "story",
+      "giver": "lupe",
+      "at": "",
+      "requires": [
+       "m5_escort_rosa"
+      ],
+      "reward": 4,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "vela_cartel",
+        "n": -3
+       },
+       {
+        "faction": "cantina_crew",
+        "n": 2
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Stash Barns in Coyote Bend",
+        "type": "reach",
+        "ref": "stash_barns",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Destroy 3 Stash Barns in Coyote Bend",
+        "type": "destroy",
+        "ref": "stash_barn",
+        "to": "",
+        "n": 3,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "riot_deputy",
+         "n": 2,
+         "at": "stash_barns",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Lose the Vela Cartel guards",
+        "type": "escape",
+        "ref": "vela_cartel",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "add_wanted",
+         "ref": "",
+         "n": 2,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "ranch_gate_key",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "id": "m7_finale_vela",
+      "title": "Storm Vela Ranch",
+      "desc": "Open the Ranch Gate with the Ranch Gate Key and fight through Vela Ranch. Defeat Teodoro Vela on the Hacienda Roof.",
+      "kind": "finale",
+      "giver": "lupe",
+      "at": "",
+      "requires": [
+       "m6_burn_barns"
+      ],
+      "reward": 5,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "cantina_crew",
+        "n": 3
+       }
+      ],
+      "stages": [
+       {
+        "text": "Reach the Hacienda Roof at Vela Ranch",
+        "type": "reach",
+        "ref": "hacienda_roof",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       },
+       {
+        "text": "Defeat Teodoro Vela on the Hacienda Roof",
+        "type": "defeat",
+        "ref": "teodoro_vela",
+        "to": "",
+        "n": 1,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "win",
+        "ref": "",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "id": "a1_sprint_run",
+      "title": "Dust Road Sprint",
+      "desc": "Race the Desert Racer from Hatch's Scrapyard through 6 checkpoints to the Water Tower. Pays cash every win.",
+      "kind": "activity",
+      "giver": "",
+      "at": "hatchs_scrapyard",
+      "requires": [
+       "m1_wheels_back"
+      ],
+      "reward": 1,
+      "repeat": true,
+      "rep": [],
+      "stages": [
+       {
+        "text": "Race to the Water Tower in 6 checkpoints",
+        "type": "race",
+        "ref": "hatchs_scrapyard",
+        "to": "water_tower",
+        "n": 6,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "desert_racer",
+         "n": 1,
+         "at": "hatchs_scrapyard",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "a2_border_drop",
+      "title": "Night Cargo Drop",
+      "desc": "Drive the Rust Pickup with a crate from Lupe's Cantina to the Water Tower before time runs out. Pays cash every run.",
+      "kind": "activity",
+      "giver": "",
+      "at": "lupes_cantina",
+      "requires": [
+       "m1_wheels_back"
+      ],
+      "reward": 2,
+      "repeat": true,
+      "rep": [
+       {
+        "faction": "cantina_crew",
+        "n": 1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Drive to the Water Tower with the crate",
+        "type": "drive",
+        "ref": "",
+        "to": "water_tower",
+        "n": 1,
+        "timer": 3,
+        "fail": "time_out",
+        "failRef": "",
+        "begin": {
+         "do": "give_vehicle",
+         "ref": "rust_pickup",
+         "n": 1,
+         "at": "lupes_cantina",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": []
+     },
+     {
+      "id": "s1_deputy_trouble",
+      "title": "Thin the Deputies",
+      "desc": "Defeat 4 Deputies near the Sheriff's Office in Dry Wells. Lupe pays you for making the streets safer to run.",
+      "kind": "side",
+      "giver": "lupe",
+      "at": "",
+      "requires": [
+       "m1_wheels_back"
+      ],
+      "reward": 2,
+      "repeat": false,
+      "rep": [
+       {
+        "faction": "sheriffs_patrol",
+        "n": -1
+       }
+      ],
+      "stages": [
+       {
+        "text": "Defeat 4 Deputies at the Sheriff's Office",
+        "type": "defeat",
+        "ref": "deputy",
+        "to": "",
+        "n": 4,
+        "timer": 0,
+        "fail": "",
+        "failRef": "",
+        "begin": {
+         "do": "spawn_enemy",
+         "ref": "deputy",
+         "n": 4,
+         "at": "sheriffs_office",
+         "text": ""
+        },
+        "then": []
+       }
+      ],
+      "rewards": [
+       {
+        "do": "give_item",
+        "ref": "med_kit",
+        "n": 1
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 4,
+   "seeds": [
+    9153
+   ],
+   "fixes": [
+    "seed: another world seed (9153)",
+    "open: the way from coyote_bend to vela_ranch is open (no key gate ranch_gate_key)",
+    "cut_story: mission m2_first_haul stage 2: escape stage dropped; mission m3_chase_runner stage 2: no timer and no fail conditions; story mission m5_escort_rosa cut; the chain goes around it"
+   ],
+   "codes": [
+    "text.duplicate_name",
+    "flag.unused",
+    "item.unobtainable",
+    "item.key_unused",
+    "open.plan_unsourced",
+    "world.count_short",
+    "playtest.open_mission_failed",
+    "playtest.open_mission_stuck",
+    "dialogue.start_shadowed"
+   ],
+   "runs": [
+    "first: 4.9s, playtests won/won/lost/won/won/won/softlock, fail: open.plan_unsourced Mission m1_wheels_back is planned from a start holding ranch_gate_key, which a gate asks for, but nothing a player does before it gives ranc | world.count_short The switch ledger_to_hatch in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be h | world.count_short The switch ledger_to_cady in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be he",
+    "seed: 4.9s, playtests won/softlock/lost/won/softlock/won/softlock, fail: open.plan_unsourced Mission m1_wheels_back is planned from a start holding ranch_gate_key, which a gate asks for, but nothing a player does before it gives ranc | world.count_short The switch ledger_to_hatch in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be h | world.count_short The switch ledger_to_cady in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be he",
+    "open: 10.9s, playtests won/softlock/lost/won/softlock/won/won, fail: world.count_short The switch ledger_to_hatch in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be h | world.count_short The switch ledger_to_cady in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be he | playtest.open_mission_stuck Mission \"Haul the Crate to Lupe\" (m2_first_haul, story, seed 9153) is stuck at Dead Mule Flats (open at x 206, y 103.5) on m2_first_haul sta",
+    "cut_story: 9.7s, playtests won/won/won/won/won/won, fail: world.count_short The switch ledger_to_hatch in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be h | world.count_short The switch ledger_to_cady in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be he"
+   ],
+   "steps": [
+    "seed",
+    "open",
+    "cut_story"
+   ],
+   "cut": [
+    "the way from coyote_bend to vela_ranch is open (no key gate ranch_gate_key)",
+    "mission m2_first_haul stage 2: escape stage dropped",
+    "mission m3_chase_runner stage 2: no timer and no fail conditions",
+    "story mission m5_escort_rosa cut; the chain goes around it"
+   ],
+   "authoredRegions": 5
+  },
+  "issues": [
+   "world.count_short objects[14].gate.n: The switch ledger_to_hatch in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be held when the player gets there.",
+   "world.count_short objects[13].gate.n: The switch ledger_to_cady in dry_wells needs 1 × vela_ledger; the built world places 0 and the spec gives 1 more in play, but none can be held when the player gets there."
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "text repair skipped: behind schedule",
+  "static repair round 2 skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[9].stages[0].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Teodoro Vela in Vela Ranch.",
+     "firstStep": "Talk to Lupe at Lupe's Cantina in Dry Wells.",
+     "where": "Lupe's Cantina",
+     "confusing": "Lupe says to steal the Rust Pickup from the Sheriff's Office lot and drive it to Lupe's Cantina, but the opening lines say the pickup is locked and must be hotwired, and the map marker says \"Steal Back Your Pickup\"; it is unclear whether hotwiring and stealing are the same step."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false,
+  "skipped": "text repair skipped: behind schedule"
+ },
+ "seconds": 160.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 8926,
+   "tokensOut": 819,
+   "cachedIn": 8842,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 41.6,
+   "stop": "end_turn",
+   "tokensIn": 31156,
+   "tokensOut": 4499,
+   "cachedIn": 25975,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.1206
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.7,
+   "stop": "end_turn",
+   "tokensIn": 31035,
+   "tokensOut": 504,
+   "cachedIn": 23178,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0508
+  },
+  {
+   "label": "brief_open",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 14821,
+   "tokensOut": 921,
+   "cachedIn": 11806,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0328
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.6,
+   "stop": "end_turn",
+   "tokensIn": 14443,
+   "tokensOut": 1161,
+   "cachedIn": 10692,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0202
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.4,
+   "stop": "end_turn",
+   "tokensIn": 34366,
+   "tokensOut": 1689,
+   "cachedIn": 25514,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0395
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.6,
+   "stop": "end_turn",
+   "tokensIn": 33104,
+   "tokensOut": 1746,
+   "cachedIn": 24253,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0399
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.9,
+   "stop": "end_turn",
+   "tokensIn": 33728,
+   "tokensOut": 2038,
+   "cachedIn": 24839,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.043
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 33355,
+   "tokensOut": 1897,
+   "cachedIn": 24493,
+   "cacheWrite": 4687,
+   "images": 0,
+   "usd": 0.0415
+  },
+  {
+   "label": "sandbox",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.3,
+   "stop": "end_turn",
+   "tokensIn": 20371,
+   "tokensOut": 1486,
+   "cachedIn": 14938,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0272
+  },
+  {
+   "label": "missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 23.5,
+   "stop": "end_turn",
+   "tokensIn": 25542,
+   "tokensOut": 4475,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0576
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 14236,
+   "tokensOut": 1371,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0021
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.9,
+   "stop": "end_turn",
+   "tokensIn": 32498,
+   "tokensOut": 815,
+   "cachedIn": 24546,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0265
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.7,
+   "stop": "end_turn",
+   "tokensIn": 20206,
+   "tokensOut": 2963,
+   "cachedIn": 11537,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0025
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "end_turn",
+   "tokensIn": 23544,
+   "tokensOut": 2292,
+   "cachedIn": 15037,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0414
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2,
+   "stop": "end_turn",
+   "tokensIn": 932,
+   "tokensOut": 190,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 29911,
+   "tokensOut": 844,
+   "cachedIn": 0,
+   "cacheWrite": 21071,
+   "images": 0,
+   "usd": 0.0788
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.5,
+   "stop": "end_turn",
+   "tokensIn": 33674,
+   "tokensOut": 2585,
+   "cachedIn": 0,
+   "cacheWrite": 22426,
+   "images": 0,
+   "usd": 0.1044
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.9,
+   "stop": "end_turn",
+   "tokensIn": 33625,
+   "tokensOut": 3075,
+   "cachedIn": 0,
+   "cacheWrite": 23254,
+   "images": 0,
+   "usd": 0.1096
+  },
+  {
+   "label": "repair_missions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.9,
+   "stop": "end_turn",
+   "tokensIn": 34060,
+   "tokensOut": 5346,
+   "cachedIn": 20101,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0834
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 34.9,
+   "stop": "end_turn",
+   "tokensIn": 34334,
+   "tokensOut": 5539,
+   "cachedIn": 0,
+   "cacheWrite": 23635,
+   "images": 0,
+   "usd": 0.1359
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 44300,
+   "tokensOut": 5343,
+   "cachedIn": 20985,
+   "cacheWrite": 0,
+   "usd": 0.0053,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 3,
+   "tokensIn": 77012,
+   "tokensOut": 5924,
+   "cachedIn": 60959,
+   "cacheWrite": 9374,
+   "usd": 0.2042,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 14,
+   "tokensIn": 416555,
+   "tokensOut": 34988,
+   "cachedIn": 204514,
+   "cacheWrite": 109134,
+   "usd": 0.8489,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: open world failed after the ladder (blocking errors; world.count_short, world.count_short)"
+ ],
+ "usd": 1.0585,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4416,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4417,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 46024,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 46025,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 51690,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 77043,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 77043,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 77043,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 90634,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 90634,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 92728,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 92838,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 8 problems (round 1)"
+  },
+  {
+   "t": 128399,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 133733,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Trying another world"
+  },
+  {
+   "t": 139126,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  },
+  {
+   "t": 150212,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Simplifying a mission the playtest could not finish"
+  }
+ ]
+}

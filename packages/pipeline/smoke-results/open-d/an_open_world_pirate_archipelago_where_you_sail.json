@@ -1,0 +1,4608 @@
+{
+ "prompt": "an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T20:40:00.904Z",
+ "intake": {
+  "ok": true,
+  "summary": "an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "How do you want to fight?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance",
+      "hint": "Bows, spells or blasters: keep your distance and aim."
+     },
+     {
+      "id": "mixed",
+      "label": "A bit of both",
+      "hint": "A close-range main attack plus something to throw or shoot."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic",
+      "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic"
+   }
+  ],
+  "cost": {
+   "usd": 0,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Brine and Blade",
+  "view": "side",
+  "regions": 4,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 2,
+  "dialogueNodes": 14,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 38.4,
+  "brief_extras": 5.3,
+  "encounters": 6.5,
+  "skeleton_fighters": 10.3,
+  "skeleton_regions": 11.2,
+  "skeleton_people": 13.7,
+  "skeleton_logic": 14.1,
+  "skeleton": 14.1,
+  "tables": 4.5,
+  "rules": 4.7,
+  "asset_match": 4.8,
+  "narrative": 12.1,
+  "comprehension": 2.2,
+  "text_repair": 1.6,
+  "verify_static": 0,
+  "verify_full": 21.8
+ },
+ "pipelineSeconds": 91.6,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 0,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "first",
+   "fullRuns": 1,
+   "seeds": [],
+   "fixes": [],
+   "codes": [],
+   "runs": [
+    "first: 21.8s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [],
+  "checklist": [
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_the_kraken",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_choice_5",
+    "pass": true,
+    "note": "1 dialogue node with a choice (need 1)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "13/13 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.filler_line dialogues[3].nodes[5].text"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat The Kraken in Kraken Cove",
+     "firstStep": "Talk to Captain Marlo at Marlo's Pier",
+     "where": "Marlo's Pier",
+     "confusing": "The quest log says to find the Dash Boots at Harbor Dock, but Captain Marlo says to find them in the Gull Harbor, and it's unclear whether those are the same place."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.7355,
+  "tokensIn": 210896,
+  "tokensOut": 18554,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed full verification first time (1 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Brine and Blade",
+   "tagline": "Run, leap and cutlass across sunny islands, earn new moves, and beat The Kraken.",
+   "synopsis": "You are Skye, a plucky deckhand who wants her own ship. Finish harbor jobs for Captain Marlo, earning the Dash Boots, Gull Feather and Mermaid Scale to reach each new island. Then dive into Kraken Cove and defeat The Kraken.",
+   "seed": 1234,
+   "view": "side",
+   "render": "2d",
+   "tone": "Bright, brave and salty: sunny seas, heroic music, cheeky pirate banter.",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Run, leap and cutlass your way across sunny islands; finish each harbor job to earn a new move that opens the next island.",
+   "fantasy": "You are a young swashbuckler who grows into the hero of the whole archipelago.",
+   "twist": "Every harbor job pays you in a new sea-legs move, and that move is your ticket to the next island.",
+   "checklist": [
+    {
+     "id": "c_has_ability_dash",
+     "text": "Skye earns dash from the Dash Boots in Gull Harbor to open Parrot Peak.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Skye earns double jump from the Gull Feather to reach Raider Fort.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The journey spans four island stages from Gull Harbor to Kraken Cove.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_the_kraken",
+     "text": "The Kraken is fought in Kraken Cove with three phases.",
+     "check": "boss_min_phases",
+     "ref": "the_kraken",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Skye fights up close with the Cutlass swing combo.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Rosa's choice in Raider Fort gives either a damage upgrade or Doubloons and a heart.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Pip sells Coconuts and upgrades for Doubloons at Pip's Stall.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "triumphant",
+    "explore": "adventurous",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Skye",
+   "look": {
+    "tags": "young human pirate girl, red bandana, blue striped shirt, brown boots, short cutlass, flintlock on belt",
+    "asset": "chr_pirate_captain"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump",
+    "stomp"
+   ],
+   "primary": "cutlass",
+   "secondary": "flintlock",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "cutlass",
+    "name": "Cutlass",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short steel cutlass, curved silver blade, brass guard, bright white swing arc",
+     "asset": "wpn_pirate_cutlass"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "flintlock",
+    "name": "Flintlock",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small flintlock pistol, brown wood grip, iron barrel, yellow spark and round lead shot",
+     "asset": "wpn_flintlock_pistol"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "sand_crab",
+    "name": "Sand Crab",
+    "archetype": "walker",
+    "look": {
+     "tags": "small orange crab, wide flat shell, two raised claws, stalk eyes, sandy beach",
+     "asset": "enm_crab_soldier"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloon",
+      "chance": 0.4
+     },
+     {
+      "item": "coconut",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "sea_gull",
+    "name": "Sea Gull",
+    "archetype": "flyer",
+    "look": {
+     "tags": "white seagull, grey wings, yellow beak, orange feet, flapping in the air",
+     "asset": "enm_seagull"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloon",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "raider_gunner",
+    "name": "Raider Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "sea raider with black tricorn hat, red sash, long musket, grey coat, scruffy beard",
+     "asset": "enm_m_mercenary"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloon",
+      "chance": 0.5
+     },
+     {
+      "item": "coconut",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "barrel_raider",
+    "name": "Barrel Raider",
+    "archetype": "charger",
+    "look": {
+     "tags": "raider rolling inside a wooden barrel, only angry face and boots showing, iron hoops",
+     "asset": "enm_m_raider"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloon",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shield_raider",
+    "name": "Shield Raider",
+    "archetype": "shielded",
+    "look": {
+     "tags": "raider holding large wooden hatch-door shield, dark helmet, striped trousers, short sword",
+     "asset": "enm_castle_guard"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloon",
+      "chance": 0.5
+     },
+     {
+      "item": "coconut",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bomb_raider",
+    "name": "Bomb Raider",
+    "archetype": "lobber",
+    "look": {
+     "tags": "stocky raider with black powder kegs, singed green coat, soot face, lit fuse",
+     "asset": "enm_shadow_knight"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloon",
+      "chance": 0.5
+     },
+     {
+      "item": "coconut",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bosun_brute",
+    "name": "Bosun Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge bald raider bosun, bare muscled arms, giant iron anchor on chain, blue tattoos",
+     "asset": "enm_armored_jailer"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "doubloon",
+      "chance": 0.8
+     },
+     {
+      "item": "coconut",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "the_kraken",
+    "name": "The Kraken",
+    "title": "Terror of the Seven Coves",
+    "look": {
+     "tags": "giant purple squid, huge round head, yellow slit eyes, thick suckered tentacles, deep blue water",
+     "scale": 2,
+     "asset": "bos_kraken"
+    },
+    "toughness": 2,
+    "movement": "hover",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 66,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 2,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "Tentacles swing wide. Jump over the swipe or back away!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 3,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": "sand_crab"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Rocks fall on marked spots. Step out of the circles. Crabs, to me!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 3,
+        "speed": 2,
+        "element": "poison",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Ink wall coming! Find the gap and dash through it."
+     }
+    ],
+    "intro": "I am the Kraken! My tentacles rise from the floor after a warning. Move away from the glowing spots!",
+    "defeat": "The Kraken sinks back into the deep. Kraken Cove is calm, and the seas are yours, Skye!",
+    "drops": [
+     {
+      "item": "doubloon",
+      "chance": 1
+     },
+     {
+      "item": "coconut",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "captain_marlo",
+    "name": "Captain Marlo",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "old human sea captain, white beard, navy coat with brass buttons, peg leg, tricorn hat, brown cane",
+     "asset": "chr_m_captain"
+    },
+    "bible": {
+     "personality": "Gruff but kind retired captain. Lost his ship to the Kraken and secretly wants Skye to finish his fight.",
+     "voice": "Short, bossy sentences with sailor words. Calls the player 'lass' or 'deckhand'. Says 'Aye' a lot.",
+     "wants": "To see the Kraken beaten and to hear that Skye is safe."
+    },
+    "dialogue": "marlo_talk",
+    "shop": [],
+    "region": "gull_harbor",
+    "at": "marlos_pier"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small green parrot, red and yellow wing tips, tiny gold hat, perched on a wooden market stall",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Chatty, greedy and cheerful parrot merchant who loves shiny Doubloons.",
+     "voice": "Fast and bouncy. Repeats the price once. Calls the player 'captain' as a joke.",
+     "wants": "A bigger stall and a full pile of Doubloons."
+    },
+    "dialogue": "pip_talk",
+    "shop": [
+     {
+      "item": "coconut",
+      "price": 5
+     },
+     {
+      "item": "sharp_edge",
+      "price": 15
+     },
+     {
+      "item": "salty_vest",
+      "price": 20
+     }
+    ],
+    "region": "gull_harbor",
+    "at": "pips_stall"
+   },
+   {
+    "id": "old_finn",
+    "name": "Old Finn",
+    "role": "quest giver",
+    "look": {
+     "tags": "old human lighthouse keeper, grey beard, yellow raincoat, lantern in hand, wooden clogs",
+     "asset": "npc_frog_sage"
+    },
+    "bible": {
+     "personality": "Patient and a bit forgetful, but sharp about raiders. Proud of his lighthouse.",
+     "voice": "Slow, calm and clear. Gives plain tips. Calls the player 'young one'.",
+     "wants": "To relight his lighthouse so ships can find Parrot Peak."
+    },
+    "dialogue": "finn_talk",
+    "shop": [],
+    "region": "parrot_peak",
+    "at": "finns_lighthouse"
+   },
+   {
+    "id": "rosa",
+    "name": "Rosa",
+    "role": "mystery and choice",
+    "look": {
+     "tags": "young human raider deckhand, black braid, torn red vest, grey trousers, iron shackles on wrists",
+     "asset": "npc_jester"
+    },
+    "bible": {
+     "personality": "Tired of the raiders and scared, but brave. Knows the Kraken's weak spot and wants a fresh start.",
+     "voice": "Quiet and direct. Speaks in full short sentences. Calls the player 'Skye'.",
+     "wants": "To be free of the raider crew and leave the fort."
+    },
+    "dialogue": "rosa_talk",
+    "shop": [],
+    "region": "raider_fort",
+    "at": "rosas_cell"
+   }
+  ],
+  "items": [
+   {
+    "id": "dash_boots",
+    "name": "Dash Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of brown leather boots with small white wings, glowing blue trim",
+     "asset": "itm_winged_boots"
+    },
+    "desc": "Grants dash. Opens the dock portal to Parrot Peak. Found in the Gull Harbor chest.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "gull_feather",
+    "name": "Gull Feather",
+    "kind": "ability",
+    "look": {
+     "tags": "large white gull feather with a grey tip, soft glow",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Grants double jump. Opens the dock portal to Raider Fort. Found at Parrot Peak.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "mermaid_scale",
+    "name": "Mermaid Scale",
+    "kind": "ability",
+    "look": {
+     "tags": "shimmering teal fish scale the size of a hand, pearly shine",
+     "asset": "itm_fairy_wings"
+    },
+    "desc": "Grants swim. Lets you dive into Kraken Cove. Found in Raider Fort.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "sea_chart",
+    "name": "Sea Chart",
+    "kind": "quest",
+    "look": {
+     "tags": "rolled yellow parchment map tied with red string, blue wave marks",
+     "asset": "itm_old_map"
+    },
+    "desc": "Find 1 on each island. Bring 3 Sea Charts to open the way to Kraken Cove.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "fort_key",
+    "name": "Fort Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key with a skull-shaped handle, dark rust",
+     "asset": "itm_iron_key"
+    },
+    "desc": "Opens the Fort Vault door in Raider Fort to get the Mermaid Scale.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "doubloon",
+    "name": "Doubloon",
+    "kind": "currency",
+    "look": {
+     "tags": "round gold coin with a skull stamp, bright shine",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Currency. Spend Doubloons at Pip's Stall for Coconuts and upgrades.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "coconut",
+    "name": "Coconut",
+    "kind": "heal",
+    "look": {
+     "tags": "brown hairy coconut with a straw and a small green leaf",
+     "asset": "itm_green_apple"
+    },
+    "desc": "Heals you. Buy Coconuts from Pip at Pip's Stall in Gull Harbor.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "golden_shell",
+    "name": "Golden Shell",
+    "kind": "collectible",
+    "look": {
+     "tags": "small golden spiral seashell, sparkling",
+     "asset": "itm_seashell"
+    },
+    "desc": "Find 5 Golden Shells and bring them to Captain Marlo for an extra heart.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "sharp_edge",
+    "name": "Sharp Edge",
+    "kind": "upgrade",
+    "look": {
+     "tags": "whetstone with a bright steel shine and blue sparks",
+     "asset": "itm_armor_token"
+    },
+    "desc": "Upgrade from Pip's Stall. Makes your Cutlass hit harder.",
+    "ref": "sharp_edge",
+    "n": 0
+   },
+   {
+    "id": "salty_vest",
+    "name": "Salty Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "thick blue canvas vest with brass buttons and rope trim",
+     "asset": "itm_rope"
+    },
+    "desc": "Upgrade from Pip's Stall. Gives you more health.",
+    "ref": "salty_vest",
+    "n": 0
+   },
+   {
+    "id": "kraken_weak_spot",
+    "name": "Rosa's Tip",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small glowing red squid mark drawn on a torn page",
+     "asset": "itm_ancient_rune"
+    },
+    "desc": "Rosa's Tip. Upgrade that gives you more damage against The Kraken.",
+    "ref": "kraken_slayer",
+    "n": 0
+   },
+   {
+    "id": "extra_heart",
+    "name": "Heart Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red heart-shaped charm on a gold chain",
+     "asset": "itm_red_heart"
+    },
+    "desc": "Heart Charm. Upgrade from Captain Marlo that adds one extra heart.",
+    "ref": "heart_charm",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sharp_edge",
+    "name": "Sharp Edge",
+    "desc": "Your Cutlass hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 2
+   },
+   {
+    "id": "salty_vest",
+    "name": "Salty Vest",
+    "desc": "You take less damage.",
+    "stat": "armor",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "kraken_slayer",
+    "name": "Kraken Slayer",
+    "desc": "Rosa's tip: you hit much harder.",
+    "stat": "damage",
+    "amount": 25,
+    "maxStacks": 1
+   },
+   {
+    "id": "heart_charm",
+    "name": "Heart Charm",
+    "desc": "You get one more heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "sign_harbor",
+    "type": "sign",
+    "name": "Harbor Sign",
+    "look": {
+     "tags": "wooden signpost with rope trim, painted arrow, on white sand",
+     "asset": "prop_beach_beach_sign"
+    },
+    "region": "gull_harbor",
+    "at": "marlos_pier",
+    "item": "",
+    "flag": "",
+    "text": "East: Harbor Dock. The dock to Parrot Peak needs Dash. Talk to Captain Marlo first.",
+    "hidden": false
+   },
+   {
+    "id": "chest_dash_boots",
+    "type": "chest",
+    "name": "Dash Boots Chest",
+    "look": {
+     "tags": "small oak chest with brass bands, blue sail cloth draped over it",
+     "asset": "obj_chest_wood"
+    },
+    "region": "gull_harbor",
+    "at": "harbor_dock",
+    "item": "dash_boots",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "checkpoint_harbor",
+    "type": "checkpoint",
+    "name": "Harbor Flag",
+    "look": {
+     "tags": "tall pole with a red pirate flag, rope coil at base",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "gull_harbor",
+    "at": "pips_stall",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "portal_to_peak",
+    "type": "portal",
+    "name": "Dock to Parrot Peak",
+    "look": {
+     "tags": "wooden dock with small rowboat and rope posts, glowing blue water",
+     "asset": "obj_portal_wood"
+    },
+    "region": "gull_harbor",
+    "at": "harbor_dock",
+    "gate": {
+     "kind": "ability",
+     "ref": "dash",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "parrot_peak",
+    "hidden": false
+   },
+   {
+    "id": "torch_lighthouse",
+    "type": "torch",
+    "name": "Lighthouse Lamp",
+    "look": {
+     "tags": "big brass lamp with glass dome, unlit, atop white stone tower",
+     "asset": "obj_torch_wood"
+    },
+    "region": "parrot_peak",
+    "at": "finns_lighthouse",
+    "item": "",
+    "flag": "lighthouse_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_gull_feather",
+    "type": "chest",
+    "name": "Gull Feather Chest",
+    "look": {
+     "tags": "white driftwood chest with feather carvings, gold latch",
+     "asset": "obj_chest_wood"
+    },
+    "region": "parrot_peak",
+    "at": "vine_falls",
+    "gate": {
+     "kind": "flag",
+     "ref": "lighthouse_lit",
+     "n": 1
+    },
+    "item": "gull_feather",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "portal_to_fort",
+    "type": "portal",
+    "name": "Dock to Raider Fort",
+    "look": {
+     "tags": "rickety cliff dock with black raider flag, rope ladder",
+     "asset": "obj_portal_wood"
+    },
+    "region": "parrot_peak",
+    "at": "finns_lighthouse",
+    "gate": {
+     "kind": "ability",
+     "ref": "double_jump",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "raider_fort",
+    "hidden": false
+   },
+   {
+    "id": "door_fort_vault",
+    "type": "door",
+    "name": "Vault Door",
+    "look": {
+     "tags": "heavy iron-banded oak door with big keyhole, stone arch",
+     "asset": "obj_door_wood"
+    },
+    "region": "raider_fort",
+    "at": "fort_vault",
+    "gate": {
+     "kind": "key",
+     "ref": "fort_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "chest_mermaid_scale",
+    "type": "chest",
+    "name": "Mermaid Scale Chest",
+    "look": {
+     "tags": "teal coral-crusted chest with shimmering scale lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "raider_fort",
+    "at": "fort_vault",
+    "item": "mermaid_scale",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "portal_to_cove",
+    "type": "portal",
+    "name": "Dive to Kraken Cove",
+    "look": {
+     "tags": "deep blue whirlpool in a stone pool, bubbles rising",
+     "asset": "obj_portal_wood"
+    },
+    "region": "raider_fort",
+    "at": "fort_vault",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "kraken_cove",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "gull_harbor",
+    "name": "Gull Harbor",
+    "biome": "beach",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "captain_marlo"
+     },
+     {
+      "beat": "shop",
+      "ref": "pip"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "golden_shell"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "dash_boots"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "treasure",
+      "ref": "golden_shell"
+     },
+     {
+      "beat": "treasure",
+      "ref": "sea_chart"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "sand_crab",
+      "weight": 4
+     },
+     {
+      "enemy": "sea_gull",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "marlos_pier",
+      "name": "Marlo's Pier",
+      "tags": "wooden pier with moored rowboat, rope coils, striped flag, sunny turquoise water"
+     },
+     {
+      "id": "pips_stall",
+      "name": "Pip's Stall",
+      "tags": "small market stall, red striped awning, crates of coconuts, green parrot perch"
+     },
+     {
+      "id": "harbor_dock",
+      "name": "Harbor Dock",
+      "tags": "long wooden dock, small sailing sloop, barrels, lanterns, white sails"
+     }
+    ],
+    "connections": [
+     {
+      "to": "parrot_peak",
+      "gate": {
+       "kind": "ability",
+       "ref": "dash",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Gull Harbor: Sand Crabs and Sea Gulls roam here. Talk to Captain Marlo."
+   },
+   {
+    "id": "parrot_peak",
+    "name": "Parrot Peak",
+    "biome": "jungle",
+    "layout": "side_vertical",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "verdant_dawn",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "vertical",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "vine_falls"
+     },
+     {
+      "beat": "moving_platforms",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_finn"
+     },
+     {
+      "beat": "secret",
+      "ref": "golden_shell"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "gull_feather"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "golden_shell"
+     },
+     {
+      "beat": "treasure",
+      "ref": "sea_chart"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "raider_gunner",
+      "weight": 3
+     },
+     {
+      "enemy": "barrel_raider",
+      "weight": 3
+     },
+     {
+      "enemy": "sea_gull",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "finns_lighthouse",
+      "name": "Finn's Lighthouse",
+      "tags": "tall white tower with red stripes, big unlit lamp on top, mossy stone base"
+     },
+     {
+      "id": "vine_falls",
+      "name": "Vine Falls",
+      "tags": "waterfall over green cliff, thick hanging vines, giant leaves, rainbow mist"
+     }
+    ],
+    "connections": [
+     {
+      "to": "gull_harbor"
+     },
+     {
+      "to": "raider_fort",
+      "gate": {
+       "kind": "ability",
+       "ref": "double_jump",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Parrot Peak: Barrel Raiders charge here. Dash through them."
+   },
+   {
+    "id": "raider_fort",
+    "name": "Raider Fort",
+    "biome": "castle",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "cannon_wall"
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "rosa"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "sea_chart"
+     },
+     {
+      "beat": "treasure",
+      "ref": "fort_key"
+     },
+     {
+      "beat": "key_door",
+      "ref": "door_fort_vault"
+     },
+     {
+      "beat": "treasure",
+      "ref": "mermaid_scale"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "treasure",
+      "ref": "golden_shell"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "shield_raider",
+      "weight": 3
+     },
+     {
+      "enemy": "bomb_raider",
+      "weight": 2.5
+     },
+     {
+      "enemy": "raider_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "bosun_brute",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "cannon_wall",
+      "name": "Cannon Wall",
+      "tags": "tall grey stone rampart, black cannons in a row, cannonballs piled, pirate flags"
+     },
+     {
+      "id": "rosas_cell",
+      "name": "Rosa's Cell",
+      "tags": "small barred stone cell, hanging lantern, straw bed, iron door"
+     },
+     {
+      "id": "fort_vault",
+      "name": "Fort Vault",
+      "tags": "heavy iron vault door, gold coins spilling, treasure chests, torches"
+     }
+    ],
+    "connections": [
+     {
+      "to": "parrot_peak"
+     },
+     {
+      "to": "kraken_cove",
+      "gate": {
+       "kind": "items",
+       "ref": "sea_chart",
+       "n": 3
+      }
+     }
+    ],
+    "intro": "Raider Fort"
+   },
+   {
+    "id": "kraken_cove",
+    "name": "Kraken Cove",
+    "biome": "underwater",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "deep_cave",
+    "lighting": "eerie",
+    "weather": "bubbles",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "sunken_wreck"
+     },
+     {
+      "beat": "boss",
+      "ref": "the_kraken"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "sand_crab",
+      "weight": 2
+     },
+     {
+      "enemy": "sea_gull",
+      "weight": 1.5
+     }
+    ],
+    "boss": "the_kraken",
+    "landmarks": [
+     {
+      "id": "sunken_wreck",
+      "name": "Sunken Wreck",
+      "tags": "broken wooden galleon on the seabed, torn sails, coral, glowing green lanterns"
+     },
+     {
+      "id": "krakens_throne",
+      "name": "Kraken's Throne",
+      "tags": "rocky coral throne, giant purple tentacles, glowing eyes, scattered gold"
+     }
+    ],
+    "connections": [
+     {
+      "to": "raider_fort"
+     }
+    ],
+    "intro": "Kraken Cove: The Kraken waits here."
+   }
+  ],
+  "start": "gull_harbor",
+  "quests": [
+   {
+    "id": "main_kraken",
+    "title": "Defeat the Kraken in Kraken Cove",
+    "desc": "The Kraken sank Captain Marlo's ship and still scares the whole archipelago.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Captain Marlo at Marlo's Pier",
+      "objective": {
+       "type": "talk",
+       "ref": "captain_marlo",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Dash Boots at Harbor Dock",
+      "objective": {
+       "type": "collect",
+       "ref": "dash_boots",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You learned Dash. Use the Dock to Parrot Peak."
+       }
+      ]
+     },
+     {
+      "text": "Light the Lighthouse Lamp on Parrot Peak",
+      "objective": {
+       "type": "activate",
+       "ref": "torch_lighthouse",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The lamp is lit. Open the Gull Feather Chest at Vine Falls."
+       }
+      ]
+     },
+     {
+      "text": "Find the Gull Feather at Vine Falls",
+      "objective": {
+       "type": "collect",
+       "ref": "gull_feather",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach Rosa's Cell in Raider Fort",
+      "objective": {
+       "type": "reach",
+       "ref": "rosas_cell",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Mermaid Scale in Fort Vault",
+      "objective": {
+       "type": "collect",
+       "ref": "mermaid_scale",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat the Kraken in Kraken Cove",
+      "objective": {
+       "type": "defeat",
+       "ref": "the_kraken",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Kraken is beaten. You sail home a hero."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_golden_shells",
+    "title": "Find 5 Golden Shells for Marlo",
+    "desc": "Captain Marlo gives an extra heart for 5 Golden Shells.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Find 5 Golden Shells on the islands",
+      "objective": {
+       "type": "collect",
+       "ref": "golden_shell",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     },
+     {
+      "text": "Bring 5 Golden Shells to Captain Marlo",
+      "objective": {
+       "type": "deliver",
+       "ref": "golden_shell",
+       "to": "captain_marlo",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "marlo_talk",
+    "starts": [
+     {
+      "node": "m_done",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "main_kraken",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "m_repeat",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "dash_boots",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "m_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "m_first",
+      "who": "captain_marlo",
+      "text": "Find the Dash Boots in the Gull Harbor, lass. Fight past the Sand Crabs to reach the chest. Aye, it is your first real job.",
+      "emote": "neutral",
+      "next": "m_two",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_two",
+      "who": "captain_marlo",
+      "text": "Bring me 5 Golden Shells too, and I will give you an extra heart. Then Dash Boots open the dock to Parrot Peak.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_repeat",
+      "who": "captain_marlo",
+      "text": "You have the Dash Boots. Go to Harbor Dock and sail to Parrot Peak, deckhand. Old Finn needs help there.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_done",
+      "who": "captain_marlo",
+      "text": "You beat the Kraken, lass! My ship is avenged. Aye, I am proud of you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "p_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "p_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "p_first",
+      "who": "pip",
+      "text": "I sell Coconuts, Sharp Edge and Salty Vest, captain! Coconut heals you. Sharp Edge and Salty Vest make you stronger. Pay in Doubloons!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "p_repeat",
+      "who": "pip",
+      "text": "Still selling Coconuts to heal, and Sharp Edge and Salty Vest to make you stronger. Bring Doubloons, captain, Doubloons!",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "finn_talk",
+    "starts": [
+     {
+      "node": "f_lit",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "lighthouse_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "f_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "f_first",
+      "who": "old_finn",
+      "text": "Light the Torch at Finn's Lighthouse, young one. Barrel Raiders charge in straight lines, so dash through them.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "f_lit",
+      "who": "old_finn",
+      "text": "Thank you, young one. Head on to Raider Fort next. Shield Raiders block the front, so jump over and hit their backs.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "rosa_talk",
+    "starts": [
+     {
+      "node": "r_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_free_rosa",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "r_after2",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_turn_in_rosa",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "r_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "r_first",
+      "who": "rosa",
+      "text": "Skye, head on to Kraken Cove next. You need the Sea Chart to get through. Please get me out of this cell first.",
+      "emote": "worried",
+      "next": "r_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_choice",
+      "who": "rosa",
+      "text": "I know the Kraken's weak spot. What will you do?",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Free Rosa (she tells you the weak spot: stronger hits)",
+        "next": "r_free",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_free_rosa",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "kraken_slayer",
+          "n": 0,
+          "at": "",
+          "text": "Rosa's Tip: you hit the Kraken harder."
+         }
+        ]
+       },
+       {
+        "text": "Turn her in to Marlo (get Doubloons and a Heart Charm)",
+        "next": "r_turn",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_turn_in_rosa",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "doubloon",
+          "n": 10,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "grant_upgrade",
+          "ref": "heart_charm",
+          "n": 0,
+          "at": "",
+          "text": "Heart Charm: you have an extra heart."
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "r_free",
+      "who": "rosa",
+      "text": "Thank you, Skye. Hit the Kraken when it stops moving. Watch for Shield Raiders on your way: jump over and strike their backs.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_turn",
+      "who": "rosa",
+      "text": "I understand, Skye. Go on to Kraken Cove with the Sea Chart.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_after",
+      "who": "rosa",
+      "text": "Go to Kraken Cove, Skye. You need the Sea Chart and the Mermaid Scale to get in.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "r_after2",
+      "who": "rosa",
+      "text": "Bring 3 Sea Charts, one from each island, to open the way to Kraken Cove. The Mermaid Scale lets you dive in. Good luck, Skye!",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "rule_dash_learned",
+    "on": "item_collected",
+    "ref": "dash_boots",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Dash. Go to the Harbor Dock to sail to Parrot Peak."
+     },
+     {
+      "do": "set_music",
+      "ref": "adventurous",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "rule_feather_learned",
+    "on": "item_collected",
+    "ref": "gull_feather",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You learned Double Jump. Take the dock to Raider Fort."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "rule_free_rosa",
+    "on": "flag_set",
+    "ref": "chose_free_rosa",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "kraken_weak_spot",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Rosa told you the Kraken's weak spot. Your damage went up."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "rule_turn_in_rosa",
+    "on": "flag_set",
+    "ref": "chose_turn_in_rosa",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "give_item",
+      "ref": "doubloon",
+      "n": 30,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "give_item",
+      "ref": "extra_heart",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Marlo paid you 30 Doubloons and gave you a Heart Charm."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "rule_kraken_enrage",
+    "on": "boss_phase",
+    "ref": "the_kraken",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Kraken is enraged. Dodge its ink wall and charge."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "doubloon",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_kraken",
+   "n": 0,
+   "text": "You defeated The Kraken in Kraken Cove. Captain Marlo's ship is avenged and you sail home a hero."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "The Kraken sank you in Kraken Cove. Watch for its tentacle swipes, dash past them, then strike. Try again."
+  },
+  "text": {
+   "goal": "Defeat The Kraken in Kraken Cove.",
+   "intro": [
+    "Defeat The Kraken in Kraken Cove. It sank Captain Marlo's ship.",
+    "Start in Gull Harbor. Talk to Captain Marlo at Marlo's Pier.",
+    "Each harbor job wins you a new move that opens the next island."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Brine and Blade",
+   "tagline": "Do jobs for harbor towns, earn new moves, and beat the Kraken in its cove.",
+   "tone": "Bright, brave and salty: sunny seas, heroic music, cheeky pirate banter.",
+   "minutes": 13,
+   "difficulty": "standard",
+   "fantasy": "You are a young swashbuckler who grows into the hero of the whole archipelago.",
+   "loop": "Run, leap and cutlass your way across sunny islands; finish each harbor job to earn a new move that opens the next island.",
+   "twist": "Every harbor job pays you in a new sea-legs move, and that move is your ticket to the next island.",
+   "twistMechanics": "Each dock portal has an ability gate (dash, double_jump, swim); the job's treasure beat holds the matching ability item, and Kraken Cove also needs 3 Sea Charts.",
+   "player": {
+    "name": "Skye",
+    "concept": "A plucky deckhand who wants her own ship and a name the songs remember.",
+    "lookTags": "young human pirate girl, red bandana, blue striped shirt, brown boots, short cutlass, flintlock on belt",
+    "startAbilities": [
+     "wall_jump",
+     "stomp"
+    ],
+    "laterAbilities": [
+     "dash",
+     "double_jump",
+     "swim"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Cutlass",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Flintlock",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Dash Boots",
+     "kind": "ability",
+     "purpose": "Grants dash; opens the dock to Parrot Peak."
+    },
+    {
+     "name": "Gull Feather",
+     "kind": "ability",
+     "purpose": "Grants double jump; opens the dock to Raider Fort."
+    },
+    {
+     "name": "Mermaid Scale",
+     "kind": "ability",
+     "purpose": "Grants swim; lets you dive into Kraken Cove."
+    },
+    {
+     "name": "Sea Chart",
+     "kind": "quest",
+     "purpose": "One per island; 3 open the way to Kraken Cove."
+    },
+    {
+     "name": "Fort Key",
+     "kind": "key",
+     "purpose": "Opens the treasure gate inside Raider Fort."
+    },
+    {
+     "name": "Doubloon",
+     "kind": "currency",
+     "purpose": "Spent at Pip's stall for Coconuts and upgrades."
+    },
+    {
+     "name": "Coconut",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Golden Shell",
+     "kind": "collectible",
+     "purpose": "Find 5 for Captain Marlo's extra heart."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Captain Marlo",
+     "role": "mentor and quest giver",
+     "concept": "A retired captain who lost his ship to the Kraken and secretly wants you to finish his fight.",
+     "region": "Gull Harbor"
+    },
+    {
+     "name": "Pip",
+     "role": "shopkeeper",
+     "concept": "A chatty parrot merchant who sells Coconuts and Cutlass upgrades for Doubloons.",
+     "region": "Gull Harbor"
+    },
+    {
+     "name": "Old Finn",
+     "role": "quest giver",
+     "concept": "A lighthouse keeper who warns that Barrel Raiders charge in straight lines; dash through them.",
+     "region": "Parrot Peak"
+    },
+    {
+     "name": "Rosa",
+     "role": "mystery and choice",
+     "concept": "A raider deckhand who wants out and secretly knows the Kraken's weak spot.",
+     "region": "Raider Fort"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Gull Harbor",
+     "biome": "beach",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Learn jumping, stomping and the cutlass; finish Marlo's crab job to win the Dash Boots.",
+     "gateIn": "",
+     "landmarks": [
+      "Marlo's Pier",
+      "Pip's Stall",
+      "Harbor Dock"
+     ]
+    },
+    {
+     "name": "Parrot Peak",
+     "biome": "jungle",
+     "layout": "side_vertical",
+     "difficulty": 4,
+     "purpose": "Dash-climb up vine cliffs past raiders to relight Finn's lighthouse.",
+     "gateIn": "dash",
+     "landmarks": [
+      "Finn's Lighthouse",
+      "Vine Falls"
+     ]
+    },
+    {
+     "name": "Raider Fort",
+     "biome": "castle",
+     "layout": "side_linear",
+     "difficulty": 6,
+     "purpose": "Double-jump over cannon walls, fight the raider crew, and free Rosa.",
+     "gateIn": "double_jump",
+     "landmarks": [
+      "Cannon Wall",
+      "Rosa's Cell",
+      "Fort Vault"
+     ]
+    },
+    {
+     "name": "Kraken Cove",
+     "biome": "underwater",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Final exam: jump, dash and read the Kraken's tentacles in its sunken cove.",
+     "gateIn": "swim and 3 Sea Charts",
+     "landmarks": [
+      "Sunken Wreck",
+      "Kraken's Throne"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Sand Crab",
+     "archetype": "walker",
+     "concept": "Slow sideways crab; easy cutlass practice and a perfect stomp step.",
+     "region": "Gull Harbor"
+    },
+    {
+     "name": "Sea Gull",
+     "archetype": "flyer",
+     "concept": "Swooping gull over pits; stomp it to bounce across gaps.",
+     "region": "Gull Harbor"
+    },
+    {
+     "name": "Raider Gunner",
+     "archetype": "shooter",
+     "concept": "Raider with a musket who fires from ledges after a tell.",
+     "region": "Parrot Peak"
+    },
+    {
+     "name": "Barrel Raider",
+     "archetype": "charger",
+     "concept": "Raider rolling in a barrel after a wobble tell; dash through him.",
+     "region": "Parrot Peak"
+    },
+    {
+     "name": "Shield Raider",
+     "archetype": "shielded",
+     "concept": "Raider with a hatch-door shield; jump over and hit his back.",
+     "region": "Raider Fort"
+    },
+    {
+     "name": "Bomb Raider",
+     "archetype": "lobber",
+     "concept": "Lobs powder kegs onto marked spots to push you off safe ground.",
+     "region": "Raider Fort"
+    },
+    {
+     "name": "Bosun Brute",
+     "archetype": "brute",
+     "concept": "Huge anchor-swinging bosun guarding the vault; jump his shockwave.",
+     "region": "Raider Fort"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Kraken",
+     "title": "Terror of the Seven Coves",
+     "concept": "The giant squid that sank Marlo's ship; it tests your jumps, dashes and reading of attacks.",
+     "phases": [
+      "Phase 1: sweep_melee tentacle swipes, spikes of rising tentacles, fan of ink blobs.",
+      "Phase 2: slam, rain of falling rocks, summon Sand Crabs, dash_combo lunges.",
+      "Phase 3: enrage with wall of ink and charge across the cove."
+     ],
+     "region": "Kraken Cove"
+    }
+   ],
+   "progression": "Each job grants a move: Dash Boots open Parrot Peak, Gull Feather opens Raider Fort, Mermaid Scale plus 3 Sea Charts open Kraken Cove.",
+   "beats": [
+    "Captain Marlo hires you to clear crabs from Gull Harbor.",
+    "You win the Dash Boots and sail to Parrot Peak.",
+    "You relight Finn's Lighthouse and earn the Gull Feather.",
+    "You storm Raider Fort and find Rosa locked in a cell.",
+    "With the Mermaid Scale, you dive into Kraken Cove.",
+    "You beat the Kraken and sail home a hero."
+   ],
+   "choice": "Free Rosa and she tells you the Kraken's weak spot (damage upgrade), or turn her in to Marlo for Doubloons and an extra heart.",
+   "checklist": [
+    {
+     "text": "Skye earns dash from the Dash Boots in Gull Harbor to open Parrot Peak.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "text": "Skye earns double jump from the Gull Feather to reach Raider Fort.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "text": "The journey spans four island stages from Gull Harbor to Kraken Cove.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "The Kraken is fought in Kraken Cove with three phases.",
+     "check": "boss_min_phases",
+     "ref": "the_kraken",
+     "n": 3
+    },
+    {
+     "text": "Skye fights up close with the Cutlass swing combo.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 0
+    },
+    {
+     "text": "Rosa's choice in Raider Fort gives either a damage upgrade or Doubloons and a heart.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Pip sells Coconuts and upgrades for Doubloons at Pip's Stall.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every harbor job pays you in a brand new move",
+    "Stomp a Sea Gull to bounce across the gap",
+    "Dash right through a Barrel Raider's charge"
+   ],
+   "titleCard": "Skye leaps from a ship's rail, cutlass raised, as giant tentacles rise from a glittering golden-hour cove."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Skye",
+    "lookTags": "young human pirate girl, red bandana, blue striped shirt, brown boots, short cutlass, flintlock on belt",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "wall_jump",
+     "stomp"
+    ],
+    "primary": "cutlass",
+    "secondary": "flintlock",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "cutlass",
+     "name": "Cutlass",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short steel cutlass, curved silver blade, brass guard, bright white swing arc"
+    },
+    {
+     "id": "flintlock",
+     "name": "Flintlock",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "small flintlock pistol, brown wood grip, iron barrel, yellow spark and round lead shot"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "sand_crab",
+     "name": "Sand Crab",
+     "archetype": "walker",
+     "lookTags": "small orange crab, wide flat shell, two raised claws, stalk eyes, sandy beach",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloon",
+       "chance": 0.4
+      },
+      {
+       "item": "coconut",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "sea_gull",
+     "name": "Sea Gull",
+     "archetype": "flyer",
+     "lookTags": "white seagull, grey wings, yellow beak, orange feet, flapping in the air",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloon",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "raider_gunner",
+     "name": "Raider Gunner",
+     "archetype": "shooter",
+     "lookTags": "sea raider with black tricorn hat, red sash, long musket, grey coat, scruffy beard",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloon",
+       "chance": 0.5
+      },
+      {
+       "item": "coconut",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "barrel_raider",
+     "name": "Barrel Raider",
+     "archetype": "charger",
+     "lookTags": "raider rolling inside a wooden barrel, only angry face and boots showing, iron hoops",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloon",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "shield_raider",
+     "name": "Shield Raider",
+     "archetype": "shielded",
+     "lookTags": "raider holding large wooden hatch-door shield, dark helmet, striped trousers, short sword",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloon",
+       "chance": 0.5
+      },
+      {
+       "item": "coconut",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "bomb_raider",
+     "name": "Bomb Raider",
+     "archetype": "lobber",
+     "lookTags": "stocky raider with black powder kegs, singed green coat, soot face, lit fuse",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloon",
+       "chance": 0.5
+      },
+      {
+       "item": "coconut",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "bosun_brute",
+     "name": "Bosun Brute",
+     "archetype": "brute",
+     "lookTags": "huge bald raider bosun, bare muscled arms, giant iron anchor on chain, blue tattoos",
+     "toughness": 4,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "doubloon",
+       "chance": 0.8
+      },
+      {
+       "item": "coconut",
+       "chance": 0.5
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_kraken",
+     "name": "The Kraken",
+     "title": "Terror of the Seven Coves",
+     "lookTags": "giant purple squid, huge round head, yellow slit eyes, thick suckered tentacles, deep blue water",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "captain_marlo",
+     "name": "Captain Marlo",
+     "role": "mentor and quest giver",
+     "lookTags": "old human sea captain, white beard, navy coat with brass buttons, peg leg, tricorn hat, brown cane",
+     "personality": "Gruff but kind retired captain. Lost his ship to the Kraken and secretly wants Skye to finish his fight.",
+     "voice": "Short, bossy sentences with sailor words. Calls the player 'lass' or 'deckhand'. Says 'Aye' a lot.",
+     "wants": "To see the Kraken beaten and to hear that Skye is safe.",
+     "region": "gull_harbor",
+     "at": "marlos_pier",
+     "shop": []
+    },
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "shopkeeper",
+     "lookTags": "small green parrot, red and yellow wing tips, tiny gold hat, perched on a wooden market stall",
+     "personality": "Chatty, greedy and cheerful parrot merchant who loves shiny Doubloons.",
+     "voice": "Fast and bouncy. Repeats the price once. Calls the player 'captain' as a joke.",
+     "wants": "A bigger stall and a full pile of Doubloons.",
+     "region": "gull_harbor",
+     "at": "pips_stall",
+     "shop": [
+      {
+       "item": "coconut",
+       "price": 5
+      },
+      {
+       "item": "sharp_edge",
+       "price": 15
+      },
+      {
+       "item": "salty_vest",
+       "price": 20
+      }
+     ]
+    },
+    {
+     "id": "old_finn",
+     "name": "Old Finn",
+     "role": "quest giver",
+     "lookTags": "old human lighthouse keeper, grey beard, yellow raincoat, lantern in hand, wooden clogs",
+     "personality": "Patient and a bit forgetful, but sharp about raiders. Proud of his lighthouse.",
+     "voice": "Slow, calm and clear. Gives plain tips. Calls the player 'young one'.",
+     "wants": "To relight his lighthouse so ships can find Parrot Peak.",
+     "region": "parrot_peak",
+     "at": "finns_lighthouse",
+     "shop": []
+    },
+    {
+     "id": "rosa",
+     "name": "Rosa",
+     "role": "mystery and choice",
+     "lookTags": "young human raider deckhand, black braid, torn red vest, grey trousers, iron shackles on wrists",
+     "personality": "Tired of the raiders and scared, but brave. Knows the Kraken's weak spot and wants a fresh start.",
+     "voice": "Quiet and direct. Speaks in full short sentences. Calls the player 'Skye'.",
+     "wants": "To be free of the raider crew and leave the fort.",
+     "region": "raider_fort",
+     "at": "rosas_cell",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "dash_boots",
+     "name": "Dash Boots",
+     "kind": "ability",
+     "lookTags": "pair of brown leather boots with small white wings, glowing blue trim",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "gull_feather",
+     "name": "Gull Feather",
+     "kind": "ability",
+     "lookTags": "large white gull feather with a grey tip, soft glow",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "mermaid_scale",
+     "name": "Mermaid Scale",
+     "kind": "ability",
+     "lookTags": "shimmering teal fish scale the size of a hand, pearly shine",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "sea_chart",
+     "name": "Sea Chart",
+     "kind": "quest",
+     "lookTags": "rolled yellow parchment map tied with red string, blue wave marks",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "fort_key",
+     "name": "Fort Key",
+     "kind": "key",
+     "lookTags": "heavy iron key with a skull-shaped handle, dark rust",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "doubloon",
+     "name": "Doubloon",
+     "kind": "currency",
+     "lookTags": "round gold coin with a skull stamp, bright shine",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "coconut",
+     "name": "Coconut",
+     "kind": "heal",
+     "lookTags": "brown hairy coconut with a straw and a small green leaf",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "golden_shell",
+     "name": "Golden Shell",
+     "kind": "collectible",
+     "lookTags": "small golden spiral seashell, sparkling",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "sharp_edge",
+     "name": "Sharp Edge",
+     "kind": "upgrade",
+     "lookTags": "whetstone with a bright steel shine and blue sparks",
+     "ref": "sharp_edge",
+     "n": 0
+    },
+    {
+     "id": "salty_vest",
+     "name": "Salty Vest",
+     "kind": "upgrade",
+     "lookTags": "thick blue canvas vest with brass buttons and rope trim",
+     "ref": "salty_vest",
+     "n": 0
+    },
+    {
+     "id": "kraken_weak_spot",
+     "name": "Rosa's Tip",
+     "kind": "upgrade",
+     "lookTags": "small glowing red squid mark drawn on a torn page",
+     "ref": "kraken_slayer",
+     "n": 0
+    },
+    {
+     "id": "extra_heart",
+     "name": "Heart Charm",
+     "kind": "upgrade",
+     "lookTags": "small red heart-shaped charm on a gold chain",
+     "ref": "heart_charm",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "sharp_edge",
+     "name": "Sharp Edge",
+     "desc": "Your Cutlass hits harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 2
+    },
+    {
+     "id": "salty_vest",
+     "name": "Salty Vest",
+     "desc": "You take less damage.",
+     "stat": "armor",
+     "amount": 10,
+     "maxStacks": 2
+    },
+    {
+     "id": "kraken_slayer",
+     "name": "Kraken Slayer",
+     "desc": "Rosa's tip: you hit much harder.",
+     "stat": "damage",
+     "amount": 25,
+     "maxStacks": 1
+    },
+    {
+     "id": "heart_charm",
+     "name": "Heart Charm",
+     "desc": "You get one more heart.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "sign_harbor",
+     "type": "sign",
+     "name": "Harbor Sign",
+     "lookTags": "wooden signpost with rope trim, painted arrow, on white sand",
+     "region": "gull_harbor",
+     "at": "marlos_pier",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Harbor Dock. The dock to Parrot Peak needs Dash. Talk to Captain Marlo first.",
+     "hidden": false
+    },
+    {
+     "id": "chest_dash_boots",
+     "type": "chest",
+     "name": "Dash Boots Chest",
+     "lookTags": "small oak chest with brass bands, blue sail cloth draped over it",
+     "region": "gull_harbor",
+     "at": "harbor_dock",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "dash_boots",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "checkpoint_harbor",
+     "type": "checkpoint",
+     "name": "Harbor Flag",
+     "lookTags": "tall pole with a red pirate flag, rope coil at base",
+     "region": "gull_harbor",
+     "at": "pips_stall",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "portal_to_peak",
+     "type": "portal",
+     "name": "Dock to Parrot Peak",
+     "lookTags": "wooden dock with small rowboat and rope posts, glowing blue water",
+     "region": "gull_harbor",
+     "at": "harbor_dock",
+     "gate": {
+      "kind": "ability",
+      "ref": "dash",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "parrot_peak",
+     "hidden": false
+    },
+    {
+     "id": "torch_lighthouse",
+     "type": "torch",
+     "name": "Lighthouse Lamp",
+     "lookTags": "big brass lamp with glass dome, unlit, atop white stone tower",
+     "region": "parrot_peak",
+     "at": "finns_lighthouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "lighthouse_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chest_gull_feather",
+     "type": "chest",
+     "name": "Gull Feather Chest",
+     "lookTags": "white driftwood chest with feather carvings, gold latch",
+     "region": "parrot_peak",
+     "at": "vine_falls",
+     "gate": {
+      "kind": "flag",
+      "ref": "lighthouse_lit",
+      "n": 1
+     },
+     "item": "gull_feather",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "portal_to_fort",
+     "type": "portal",
+     "name": "Dock to Raider Fort",
+     "lookTags": "rickety cliff dock with black raider flag, rope ladder",
+     "region": "parrot_peak",
+     "at": "finns_lighthouse",
+     "gate": {
+      "kind": "ability",
+      "ref": "double_jump",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "raider_fort",
+     "hidden": false
+    },
+    {
+     "id": "door_fort_vault",
+     "type": "door",
+     "name": "Vault Door",
+     "lookTags": "heavy iron-banded oak door with big keyhole, stone arch",
+     "region": "raider_fort",
+     "at": "fort_vault",
+     "gate": {
+      "kind": "key",
+      "ref": "fort_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "chest_mermaid_scale",
+     "type": "chest",
+     "name": "Mermaid Scale Chest",
+     "lookTags": "teal coral-crusted chest with shimmering scale lid",
+     "region": "raider_fort",
+     "at": "fort_vault",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "mermaid_scale",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "portal_to_cove",
+     "type": "portal",
+     "name": "Dive to Kraken Cove",
+     "lookTags": "deep blue whirlpool in a stone pool, bubbles rising",
+     "region": "raider_fort",
+     "at": "fort_vault",
+     "gate": {
+      "kind": "ability",
+      "ref": "swim",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "kraken_cove",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "gull_harbor",
+     "name": "Gull Harbor",
+     "biome": "beach",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "captain_marlo"
+      },
+      {
+       "beat": "shop",
+       "ref": "pip"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "golden_shell"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "dash_boots"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "treasure",
+       "ref": "golden_shell"
+      },
+      {
+       "beat": "treasure",
+       "ref": "sea_chart"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "marlos_pier",
+       "name": "Marlo's Pier",
+       "tags": "wooden pier with moored rowboat, rope coils, striped flag, sunny turquoise water"
+      },
+      {
+       "id": "pips_stall",
+       "name": "Pip's Stall",
+       "tags": "small market stall, red striped awning, crates of coconuts, green parrot perch"
+      },
+      {
+       "id": "harbor_dock",
+       "name": "Harbor Dock",
+       "tags": "long wooden dock, small sailing sloop, barrels, lanterns, white sails"
+      }
+     ],
+     "connections": [
+      {
+       "to": "parrot_peak",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Gull Harbor: Sand Crabs and Sea Gulls roam here. Talk to Captain Marlo."
+    },
+    {
+     "id": "parrot_peak",
+     "name": "Parrot Peak",
+     "biome": "jungle",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "vine_falls"
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "old_finn"
+      },
+      {
+       "beat": "secret",
+       "ref": "golden_shell"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "gull_feather"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "treasure",
+       "ref": "golden_shell"
+      },
+      {
+       "beat": "treasure",
+       "ref": "sea_chart"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "finns_lighthouse",
+       "name": "Finn's Lighthouse",
+       "tags": "tall white tower with red stripes, big unlit lamp on top, mossy stone base"
+      },
+      {
+       "id": "vine_falls",
+       "name": "Vine Falls",
+       "tags": "waterfall over green cliff, thick hanging vines, giant leaves, rainbow mist"
+      }
+     ],
+     "connections": [
+      {
+       "to": "gull_harbor",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "raider_fort",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Parrot Peak: Barrel Raiders charge here. Dash through them."
+    },
+    {
+     "id": "raider_fort",
+     "name": "Raider Fort",
+     "biome": "castle",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dusk",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "cannon_wall"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "rosa"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "sea_chart"
+      },
+      {
+       "beat": "treasure",
+       "ref": "fort_key"
+      },
+      {
+       "beat": "key_door",
+       "ref": "door_fort_vault"
+      },
+      {
+       "beat": "treasure",
+       "ref": "mermaid_scale"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "treasure",
+       "ref": "golden_shell"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "cannon_wall",
+       "name": "Cannon Wall",
+       "tags": "tall grey stone rampart, black cannons in a row, cannonballs piled, pirate flags"
+      },
+      {
+       "id": "rosas_cell",
+       "name": "Rosa's Cell",
+       "tags": "small barred stone cell, hanging lantern, straw bed, iron door"
+      },
+      {
+       "id": "fort_vault",
+       "name": "Fort Vault",
+       "tags": "heavy iron vault door, gold coins spilling, treasure chests, torches"
+      }
+     ],
+     "connections": [
+      {
+       "to": "parrot_peak",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "kraken_cove",
+       "gate": {
+        "kind": "items",
+        "ref": "sea_chart",
+        "n": 3
+       }
+      }
+     ],
+     "intro": "Raider Fort"
+    },
+    {
+     "id": "kraken_cove",
+     "name": "Kraken Cove",
+     "biome": "underwater",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "eerie",
+     "weather": "bubbles",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "sunken_wreck"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_kraken"
+      }
+     ],
+     "boss": "the_kraken",
+     "landmarks": [
+      {
+       "id": "sunken_wreck",
+       "name": "Sunken Wreck",
+       "tags": "broken wooden galleon on the seabed, torn sails, coral, glowing green lanterns"
+      },
+      {
+       "id": "krakens_throne",
+       "name": "Kraken's Throne",
+       "tags": "rocky coral throne, giant purple tentacles, glowing eyes, scattered gold"
+      }
+     ],
+     "connections": [
+      {
+       "to": "raider_fort",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Kraken Cove: The Kraken waits here."
+    }
+   ],
+   "start": "gull_harbor",
+   "quests": [
+    {
+     "id": "main_kraken",
+     "title": "Defeat the Kraken in Kraken Cove",
+     "desc": "The Kraken sank Captain Marlo's ship and still scares the whole archipelago.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Captain Marlo at Marlo's Pier",
+       "objective": {
+        "type": "talk",
+        "ref": "captain_marlo",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Dash Boots at Harbor Dock",
+       "objective": {
+        "type": "collect",
+        "ref": "dash_boots",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You learned Dash. Use the Dock to Parrot Peak."
+        }
+       ]
+      },
+      {
+       "text": "Light the Lighthouse Lamp on Parrot Peak",
+       "objective": {
+        "type": "activate",
+        "ref": "torch_lighthouse",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The lamp is lit. Open the Gull Feather Chest at Vine Falls."
+        }
+       ]
+      },
+      {
+       "text": "Find the Gull Feather at Vine Falls",
+       "objective": {
+        "type": "collect",
+        "ref": "gull_feather",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach Rosa's Cell in Raider Fort",
+       "objective": {
+        "type": "reach",
+        "ref": "rosas_cell",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Mermaid Scale in Fort Vault",
+       "objective": {
+        "type": "collect",
+        "ref": "mermaid_scale",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat the Kraken in Kraken Cove",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_kraken",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Kraken is beaten. You sail home a hero."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "side_golden_shells",
+     "title": "Find 5 Golden Shells for Marlo",
+     "desc": "Captain Marlo gives an extra heart for 5 Golden Shells.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 5 Golden Shells on the islands",
+       "objective": {
+        "type": "collect",
+        "ref": "golden_shell",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      },
+      {
+       "text": "Bring 5 Golden Shells to Captain Marlo",
+       "objective": {
+        "type": "deliver",
+        "ref": "golden_shell",
+        "to": "captain_marlo",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "rule_dash_learned",
+     "on": "item_collected",
+     "ref": "dash_boots",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You learned Dash. Go to the Harbor Dock to sail to Parrot Peak."
+      },
+      {
+       "do": "set_music",
+       "ref": "adventurous",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "rule_feather_learned",
+     "on": "item_collected",
+     "ref": "gull_feather",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You learned Double Jump. Take the dock to Raider Fort."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "rule_free_rosa",
+     "on": "flag_set",
+     "ref": "chose_free_rosa",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "kraken_weak_spot",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Rosa told you the Kraken's weak spot. Your damage went up."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "rule_turn_in_rosa",
+     "on": "flag_set",
+     "ref": "chose_turn_in_rosa",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "give_item",
+       "ref": "doubloon",
+       "n": 30,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "give_item",
+       "ref": "extra_heart",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Marlo paid you 30 Doubloons and gave you a Heart Charm."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "rule_kraken_enrage",
+     "on": "boss_phase",
+     "ref": "the_kraken",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Kraken is enraged. Dodge its ink wall and charge."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "doubloon",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "main_kraken",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "marlo_talk",
+     "npc": "captain_marlo",
+     "starts": [
+      {
+       "node": "m_done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "main_kraken",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "m_repeat",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "dash_boots",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "m_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "m_first",
+       "who": "captain_marlo",
+       "text": "Find the Dash Boots in the Gull Harbor, lass. Fight past the Sand Crabs to reach the chest. Aye, it is your first real job.",
+       "emote": "neutral",
+       "next": "m_two",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_two",
+       "who": "captain_marlo",
+       "text": "Bring me 5 Golden Shells too, and I will give you an extra heart. Then Dash Boots open the dock to Parrot Peak.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_repeat",
+       "who": "captain_marlo",
+       "text": "You have the Dash Boots. Go to Harbor Dock and sail to Parrot Peak, deckhand. Old Finn needs help there.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_done",
+       "who": "captain_marlo",
+       "text": "You beat the Kraken, lass! My ship is avenged. Aye, I am proud of you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pip_talk",
+     "npc": "pip",
+     "starts": [
+      {
+       "node": "p_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pip",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "p_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "p_first",
+       "who": "pip",
+       "text": "I sell Coconuts, Sharp Edge and Salty Vest, captain! Coconut heals you. Sharp Edge and Salty Vest make you stronger. Pay in Doubloons!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pip",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "p_repeat",
+       "who": "pip",
+       "text": "Still selling Coconuts to heal, and Sharp Edge and Salty Vest to make you stronger. Bring Doubloons, captain, Doubloons!",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "finn_talk",
+     "npc": "old_finn",
+     "starts": [
+      {
+       "node": "f_lit",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "lighthouse_lit",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "f_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "f_first",
+       "who": "old_finn",
+       "text": "Light the Torch at Finn's Lighthouse, young one. Barrel Raiders charge in straight lines, so dash through them.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "f_lit",
+       "who": "old_finn",
+       "text": "Thank you, young one. Head on to Raider Fort next. Shield Raiders block the front, so jump over and hit their backs.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "rosa_talk",
+     "npc": "rosa",
+     "starts": [
+      {
+       "node": "r_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_free_rosa",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_after2",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_turn_in_rosa",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "r_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "r_first",
+       "who": "rosa",
+       "text": "Skye, head on to Kraken Cove next. You need the Sea Chart to get through. Please get me out of this cell first.",
+       "emote": "worried",
+       "next": "r_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_choice",
+       "who": "rosa",
+       "text": "I know the Kraken's weak spot. What will you do?",
+       "emote": "worried",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Free Rosa (she tells you the weak spot: stronger hits)",
+         "next": "r_free",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_free_rosa",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "grant_upgrade",
+           "ref": "kraken_slayer",
+           "n": 0,
+           "at": "",
+           "text": "Rosa's Tip: you hit the Kraken harder."
+          }
+         ]
+        },
+        {
+         "text": "Turn her in to Marlo (get Doubloons and a Heart Charm)",
+         "next": "r_turn",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_turn_in_rosa",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "doubloon",
+           "n": 10,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "grant_upgrade",
+           "ref": "heart_charm",
+           "n": 0,
+           "at": "",
+           "text": "Heart Charm: you have an extra heart."
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "r_free",
+       "who": "rosa",
+       "text": "Thank you, Skye. Hit the Kraken when it stops moving. Watch for Shield Raiders on your way: jump over and strike their backs.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_turn",
+       "who": "rosa",
+       "text": "I understand, Skye. Go on to Kraken Cove with the Sea Chart.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_after",
+       "who": "rosa",
+       "text": "Go to Kraken Cove, Skye. You need the Sea Chart and the Mermaid Scale to get in.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "r_after2",
+       "who": "rosa",
+       "text": "Go to Kraken Cove, Skye. You need the Sea Chart and the Mermaid Scale to get in.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_kraken",
+     "intro": "I am the Kraken! My tentacles rise from the floor after a warning. Move away from the glowing spots!",
+     "defeat": "The Kraken sinks back into the deep. Kraken Cove is calm, and the seas are yours, Skye!",
+     "drops": [
+      {
+       "item": "doubloon",
+       "chance": 1
+      },
+      {
+       "item": "coconut",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Tentacles swing wide. Jump over the swipe or back away!",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 1,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Rocks fall on marked spots. Step out of the circles. Crabs, to me!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "sand_crab"
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Ink wall coming! Find the gap and dash through it.",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 2,
+         "element": "poison",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "gull_harbor",
+     "enemies": [
+      {
+       "enemy": "sand_crab",
+       "weight": 4
+      },
+      {
+       "enemy": "sea_gull",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "parrot_peak",
+     "enemies": [
+      {
+       "enemy": "raider_gunner",
+       "weight": 3
+      },
+      {
+       "enemy": "barrel_raider",
+       "weight": 3
+      },
+      {
+       "enemy": "sea_gull",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "raider_fort",
+     "enemies": [
+      {
+       "enemy": "shield_raider",
+       "weight": 3
+      },
+      {
+       "enemy": "bomb_raider",
+       "weight": 2.5
+      },
+      {
+       "enemy": "raider_gunner",
+       "weight": 2
+      },
+      {
+       "enemy": "bosun_brute",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "kraken_cove",
+     "enemies": [
+      {
+       "enemy": "sand_crab",
+       "weight": 2
+      },
+      {
+       "enemy": "sea_gull",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat The Kraken in Kraken Cove.",
+   "tagline": "Run, leap and cutlass across sunny islands, earn new moves, and beat The Kraken.",
+   "synopsis": "You are Skye, a plucky deckhand who wants her own ship. Finish harbor jobs for Captain Marlo, earning the Dash Boots, Gull Feather and Mermaid Scale to reach each new island. Then dive into Kraken Cove and defeat The Kraken.",
+   "intro": [
+    "Defeat The Kraken in Kraken Cove. It sank Captain Marlo's ship.",
+    "Start in Gull Harbor. Talk to Captain Marlo at Marlo's Pier.",
+    "Each harbor job wins you a new move that opens the next island."
+   ],
+   "items": [
+    {
+     "id": "dash_boots",
+     "desc": "Grants dash. Opens the dock portal to Parrot Peak. Found in the Gull Harbor chest."
+    },
+    {
+     "id": "gull_feather",
+     "desc": "Grants double jump. Opens the dock portal to Raider Fort. Found at Parrot Peak."
+    },
+    {
+     "id": "mermaid_scale",
+     "desc": "Grants swim. Lets you dive into Kraken Cove. Found in Raider Fort."
+    },
+    {
+     "id": "sea_chart",
+     "desc": "Find 1 on each island. Bring 3 Sea Charts to open the way to Kraken Cove."
+    },
+    {
+     "id": "fort_key",
+     "desc": "Opens the Fort Vault door in Raider Fort to get the Mermaid Scale."
+    },
+    {
+     "id": "doubloon",
+     "desc": "Currency. Spend Doubloons at Pip's Stall for Coconuts and upgrades."
+    },
+    {
+     "id": "coconut",
+     "desc": "Heals you. Buy Coconuts from Pip at Pip's Stall in Gull Harbor."
+    },
+    {
+     "id": "golden_shell",
+     "desc": "Find 5 Golden Shells and bring them to Captain Marlo for an extra heart."
+    },
+    {
+     "id": "sharp_edge",
+     "desc": "Upgrade from Pip's Stall. Makes your Cutlass hit harder."
+    },
+    {
+     "id": "salty_vest",
+     "desc": "Upgrade from Pip's Stall. Gives you more health."
+    },
+    {
+     "id": "kraken_weak_spot",
+     "desc": "Rosa's Tip. Upgrade that gives you more damage against The Kraken."
+    },
+    {
+     "id": "extra_heart",
+     "desc": "Heart Charm. Upgrade from Captain Marlo that adds one extra heart."
+    }
+   ],
+   "winText": "You defeated The Kraken in Kraken Cove. Captain Marlo's ship is avenged and you sail home a hero.",
+   "loseText": "The Kraken sank you in Kraken Cove. Watch for its tentacle swipes, dash past them, then strike. Try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "triumphant",
+     "explore": "adventurous",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "gull_harbor",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "parrot_peak",
+     "palette": "verdant_dawn"
+    },
+    {
+     "region": "raider_fort",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "kraken_cove",
+     "palette": "deep_cave"
+    }
+   ]
+  },
+  "textFixes": {
+   "dialogues{rosa_talk}.nodes{r_after2}.text": "Bring 3 Sea Charts, one from each island, to open the way to Kraken Cove. The Mermaid Scale lets you dive in. Good luck, Skye!"
+  }
+ },
+ "slots": {
+  "resolved": 135,
+  "generated": 0
+ },
+ "seconds": 125,
+ "calls": [
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 32.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Connection error."
+  },
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 33.3,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 38.4,
+   "stop": "end_turn",
+   "tokensIn": 18446,
+   "tokensOut": 3902,
+   "cachedIn": 0,
+   "cacheWrite": 18035,
+   "images": 0,
+   "usd": 0.1699
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 18240,
+   "tokensOut": 497,
+   "cachedIn": 0,
+   "cacheWrite": 15296,
+   "images": 0,
+   "usd": 0.0982
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.5,
+   "stop": "end_turn",
+   "tokensIn": 11716,
+   "tokensOut": 1018,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0378
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.3,
+   "stop": "end_turn",
+   "tokensIn": 22441,
+   "tokensOut": 1528,
+   "cachedIn": 0,
+   "cacheWrite": 18631,
+   "images": 0,
+   "usd": 0.0695
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 21707,
+   "tokensOut": 1896,
+   "cachedIn": 0,
+   "cacheWrite": 17860,
+   "images": 0,
+   "usd": 0.0713
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.7,
+   "stop": "end_turn",
+   "tokensIn": 21381,
+   "tokensOut": 1933,
+   "cachedIn": 0,
+   "cacheWrite": 17561,
+   "images": 0,
+   "usd": 0.0709
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.1,
+   "stop": "end_turn",
+   "tokensIn": 22927,
+   "tokensOut": 2298,
+   "cachedIn": 0,
+   "cacheWrite": 19094,
+   "images": 0,
+   "usd": 0.0784
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.5,
+   "stop": "end_turn",
+   "tokensIn": 14554,
+   "tokensOut": 1103,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0022
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 20485,
+   "tokensOut": 721,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0554
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 13078,
+   "tokensOut": 1247,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0019
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.1,
+   "stop": "end_turn",
+   "tokensIn": 15549,
+   "tokensOut": 2030,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.056
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.2,
+   "stop": "end_turn",
+   "tokensIn": 880,
+   "tokensOut": 290,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.6,
+   "stop": "end_turn",
+   "tokensIn": 9492,
+   "tokensOut": 91,
+   "cachedIn": 0,
+   "cacheWrite": 7955,
+   "images": 0,
+   "usd": 0.0239
+  }
+ ],
+ "byModel": {
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 28512,
+   "tokensOut": 2640,
+   "cachedIn": 606,
+   "cacheWrite": 8074,
+   "usd": 0.0043,
+   "images": 0
+  },
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36686,
+   "tokensOut": 4399,
+   "cachedIn": 0,
+   "cacheWrite": 33331,
+   "usd": 0.2681,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 8,
+   "tokensIn": 145698,
+   "tokensOut": 11515,
+   "cachedIn": 0,
+   "cacheWrite": 113076,
+   "usd": 0.4632,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed full verification first time (1 full runs)"
+ ],
+ "usd": 0.7355,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 33332,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 33333,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 71706,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 71707,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 77022,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 85861,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 85861,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 85861,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 98086,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 98086,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 101975,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 102010,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 123805,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 124965,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 124965,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 124965,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

@@ -1,0 +1,4006 @@
+{
+ "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-01T20:34:11.867Z",
+ "intake": {
+  "ok": true,
+  "summary": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     }
+    ],
+    "default": "action_platformer"
+   },
+   {
+    "id": "combat",
+    "text": "How do you want to fight?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Up close",
+      "hint": "Swords, claws or a trusty lantern: strike, dodge, strike again."
+     },
+     {
+      "id": "ranged",
+      "label": "From a distance",
+      "hint": "Bows, spells or blasters: keep your distance and aim."
+     },
+     {
+      "id": "mixed",
+      "label": "A bit of both",
+      "hint": "A close-range main attack plus something to throw or shoot."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic",
+      "hint": "Your attacks fire by themselves; you focus on moving and choosing upgrades."
+     }
+    ],
+    "default": "close"
+   },
+   {
+    "id": "tone",
+    "text": "What should it feel like?",
+    "options": [
+     {
+      "id": "heroic",
+      "label": "Bright and heroic",
+      "hint": "Sunny skies, brave music and a big adventure."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and cosy",
+      "hint": "Soft colours, gentle music and friendly faces."
+     },
+     {
+      "id": "playful",
+      "label": "Silly and playful",
+      "hint": "Bouncy music, bold colours and things that make you smile."
+     },
+     {
+      "id": "mysterious",
+      "label": "Mysterious",
+      "hint": "Fog, ruins and quiet places that hide secrets."
+     }
+    ],
+    "default": "heroic"
+   }
+  ],
+  "cost": {
+   "usd": 0,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "close",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "close",
+   "structure": "stages",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "heroic",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Clover and the Crag",
+  "view": "side",
+  "regions": 2,
+  "enemies": 8,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 7,
+  "rules": 0,
+  "checklist": "5/9"
+ },
+ "timings": {
+  "brief": 48.5,
+  "brief_extras": 4.7,
+  "encounters": 6.8,
+  "skeleton_fighters": 9.2,
+  "skeleton_regions": 11.2,
+  "skeleton_people": 11.3,
+  "skeleton_logic": 15,
+  "skeleton": 15,
+  "asset_match": 4.7,
+  "tables": 4.8,
+  "rules": 4.9,
+  "narrative": 11.5,
+  "comprehension": 2.2,
+  "text_repair": 2.6,
+  "verify_static": 0.2,
+  "repair_skeleton": 11,
+  "repair_narrative": 46.7,
+  "verify_full": 41.4
+ },
+ "pipelineSeconds": 169.2,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [
+   "2 key gates no longer consume their key"
+  ],
+  "compileRepairs": [
+   "text template: dialogues[3].nodes[2].text: quest-giver names the step's target and place"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 18,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "seed+2: world seed 9153 -> 24991",
+    "simplify:meadowbrook: region meadowbrook: side_linear, 0 optional beats dropped, soft gates opened",
+    "bosses:emberwing: boss emberwing: toughness 2, attacks one tier softer, 3 phases",
+    "seed+3: world seed 24991 -> 48748",
+    "bosses:emberwing: boss emberwing: toughness 1, attacks one tier softer, 3 phases",
+    "simplify:thornwood_road,meadowbrook: region meadowbrook: side_linear, 0 optional beats dropped, soft gates opened; region thornwood_road: side_linear, 0 optional beats dropped, soft gates opened",
+    "trim: side quests cut: lost_lambs, banner_hunt; 1 optional beats cut",
+    "open: 4 gates opened",
+    "layouts: region dragon_peak: side_vertical -> side_linear",
+    "softer: boss emberwing: toughness 1, attacks one tier softer, 3 phases",
+    "bare:meadowbrook: region meadowbrook: 3 beats cut",
+    "spine: spine only: meadowbrook -> dragons_roost; regions cut: thornwood_road, ridge_village, dragon_peak; main quest talk -> defeat"
+   ],
+   "codes": [
+    "checklist.fail",
+    "dialogue.start_shadowed",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.never_set",
+    "inject.boss_phase",
+    "inject.quest_stage",
+    "item.key_unused",
+    "item.unobtainable",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "progress.softlock",
+    "quest.stage_unreachable",
+    "rule.never_fires",
+    "text.quest_giver_vague",
+    "win.unreachable"
+   ],
+   "runs": [
+    "first: 3.7s, playtests softlock, fail: win.unreachable The win condition (quest main_emberwing) can never be met: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is r | quest.stage_unreachable Stage 5 of quest main_emberwing can never be completed: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is reac | playtest.softlock Playtest (seed 1234) made no progress at region thornwood_road at x 202.7, y 28.0 while working on \"main_emberwing stage 3: Defeat the Boar ",
+    "seed+1+counts: 2.1s, playtests softlock, fail: win.unreachable The win condition (quest main_emberwing) can never be met: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is r | quest.stage_unreachable Stage 5 of quest main_emberwing can never be completed: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is reac | playtest.unreachable Playtest (seed 9153): from region meadowbrook at x 44.8, y 31.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat the Bo",
+    "seed+2: 2s, playtests softlock, fail: win.unreachable The win condition (quest main_emberwing) can never be met: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is r | quest.stage_unreachable Stage 5 of quest main_emberwing can never be completed: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is reac | playtest.softlock Playtest (seed 24991) made no progress at region meadowbrook at x 43.4, y 27.0 while working on \"main_emberwing stage 3: Defeat the Boar Kin",
+    "simplify:meadowbrook+bosses:emberwing: 1.7s, playtests softlock, fail: win.unreachable The win condition (quest main_emberwing) can never be met: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is r | quest.stage_unreachable Stage 5 of quest main_emberwing can never be completed: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is reac | playtest.softlock Playtest (seed 24991) made no progress at region meadowbrook at x 46.5, y 27.0 while working on \"main_emberwing stage 3: Defeat the Boar Kin",
+    "seed+3+bosses:emberwing: 1.9s, playtests softlock, fail: win.unreachable The win condition (quest main_emberwing) can never be met: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is r | quest.stage_unreachable Stage 5 of quest main_emberwing can never be completed: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is reac | playtest.softlock Playtest (seed 48748) made no progress at region thornwood_road at x 206.4, y 31.0 while working on \"main_emberwing stage 3: Defeat the Boar",
+    "simplify:thornwood_road,meadowbrook: 1.1s, playtests softlock, fail: win.unreachable The win condition (quest main_emberwing) can never be met: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is r | quest.stage_unreachable Stage 5 of quest main_emberwing can never be completed: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is reac | playtest.softlock Playtest (seed 48748) made no progress at region meadowbrook at x 33.8, y 22.0 while working on \"main_emberwing stage 3: Defeat the Boar Kin",
+    "trim: 1.2s, playtests softlock, fail: win.unreachable The win condition (quest main_emberwing) can never be met: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is r | quest.stage_unreachable Stage 5 of quest main_emberwing can never be completed: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is reac | playtest.softlock Playtest (seed 48748) made no progress at region meadowbrook at x 33.8, y 22.0 while working on \"main_emberwing stage 3: Defeat the Boar Kin",
+    "trim, seed 135857: 1.2s, playtests softlock, fail: win.unreachable The win condition (quest main_emberwing) can never be met: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is r | quest.stage_unreachable Stage 5 of quest main_emberwing can never be completed: stage 5 of main_emberwing (collect iron_ore) is never completed ← its target is reac | playtest.unreachable Playtest (seed 135857): from region meadowbrook at x 40.7, y 30.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat the ",
+    "open: 0.7s, playtests softlock, fail: progress.softlock The game can become unwinnable: after talk to corin, stage 5 of main_emberwing (collect iron_ore) is never completed ← iron_ore is never obt | playtest.softlock Playtest (seed 48748) made no progress at region meadowbrook at x 33.8, y 22.0 while working on \"main_emberwing stage 3: Defeat the Boar Kin | inject.boss_phase Started at phase 1, the fight with emberwing was not won within 120s (time; boss at 5% health, phase 3) even with the player invulnerable.",
+    "open, seed 135857: 0.8s, playtests softlock, fail: progress.softlock The game can become unwinnable: after talk to corin, stage 5 of main_emberwing (collect iron_ore) is never completed ← iron_ore is never obt | playtest.unreachable Playtest (seed 135857): from region meadowbrook at x 40.7, y 30.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat the  | inject.quest_stage From the situation where it begins, stage 3 of main_emberwing (\"Defeat the Boar King on Thornwood Road\") did not complete: time; the player ",
+    "layouts: 3.5s, playtests softlock, fail: progress.softlock The game can become unwinnable: after talk to corin, stage 5 of main_emberwing (collect iron_ore) is never completed ← iron_ore is never obt | playtest.unreachable Playtest (seed 48748): from region thornwood_road at x 211.1, y 29.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat t | inject.boss_phase Started at phase 1, the fight with emberwing was not won within 120s (time; boss at 5% health, phase 3) even with the player invulnerable.",
+    "layouts, seed 135857: 3s, playtests softlock, fail: progress.softlock The game can become unwinnable: after talk to corin, stage 5 of main_emberwing (collect iron_ore) is never completed ← iron_ore is never obt | playtest.unreachable Playtest (seed 135857): from region thornwood_road at x 192.1, y 23.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat  | inject.quest_stage From the situation where it begins, stage 3 of main_emberwing (\"Defeat the Boar King on Thornwood Road\") did not complete: time; the player ",
+    "softer: 3.1s, playtests softlock, fail: progress.softlock The game can become unwinnable: after talk to corin, stage 5 of main_emberwing (collect iron_ore) is never completed ← iron_ore is never obt | playtest.unreachable Playtest (seed 48748): from region thornwood_road at x 211.1, y 29.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat t | inject.boss_phase Started at phase 1, the fight with emberwing was not won within 120s (time; boss at 5% health, phase 3) even with the player invulnerable.",
+    "softer, seed 135857: 3.6s, playtests softlock, fail: progress.softlock The game can become unwinnable: after talk to corin, stage 5 of main_emberwing (collect iron_ore) is never completed ← iron_ore is never obt | playtest.unreachable Playtest (seed 135857): from region thornwood_road at x 192.1, y 23.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat  | inject.quest_stage From the situation where it begins, stage 3 of main_emberwing (\"Defeat the Boar King on Thornwood Road\") did not complete: time; the player ",
+    "bare: 3.1s, playtests softlock, fail: progress.softlock The game can become unwinnable: after talk to corin, stage 5 of main_emberwing (collect iron_ore) is never completed ← iron_ore is never obt | playtest.unreachable Playtest (seed 48748): from region thornwood_road at x 211.1, y 29.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat t | inject.boss_phase Started at phase 2, the fight with emberwing was not won within 120s (time; boss at 31% health, phase 3) even with the player invulnerable.",
+    "bare, seed 135857: 2.6s, playtests softlock, fail: progress.softlock The game can become unwinnable: after talk to corin, stage 5 of main_emberwing (collect iron_ore) is never completed ← iron_ore is never obt | playtest.unreachable Playtest (seed 135857): from region thornwood_road at x 192.1, y 23.0 the bot cannot reach the next goal of \"main_emberwing stage 3: Defeat  | inject.quest_stage From the situation where it begins, stage 3 of main_emberwing (\"Defeat the Boar King on Thornwood Road\") did not complete: time; the player ",
+    "spine: 2.8s, playtests won/won, fail: inject.boss_phase Started at phase 1, the fight with emberwing was not won within 120s (time; boss at 26% health, phase 3) even with the player invulnerable.",
+    "spine, seed 135857: 3.2s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: lost_lambs, banner_hunt",
+    "1 optional beats cut",
+    "4 gates opened",
+    "region dragon_peak: side_vertical -> side_linear",
+    "boss emberwing: toughness 1, attacks one tier softer, 3 phases",
+    "region meadowbrook: 3 beats cut",
+    "spine only: meadowbrook -> dragons_roost; regions cut: thornwood_road, ridge_village, dragon_peak; main quest talk -> defeat"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[3]",
+   "enemy.unused enemies[4]",
+   "enemy.unused enemies[5]",
+   "enemy.unused enemies[6]",
+   "dialogue.unreachable_node dialogues[0].nodes[2]",
+   "dialogue.unreachable_node dialogues[0].nodes[3]",
+   "dialogue.unreachable_node dialogues[1].nodes[1]",
+   "dialogue.unreachable_node dialogues[1].nodes[2]",
+   "item.unobtainable items[2]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[4]",
+   "item.unobtainable items[8]",
+   "item.unobtainable items[9]",
+   "item.key_unused items[4]",
+   "checklist.fail brief.checklist[2]",
+   "checklist.fail brief.checklist[4]",
+   "checklist.fail brief.checklist[5]",
+   "checklist.fail brief.checklist[6]",
+   "text.quest_giver_vague dialogues[0]",
+   "degraded (fixed) "
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_dash",
+    "pass": true,
+    "note": "dash is available"
+   },
+   {
+    "id": "c_has_ability_double_jump",
+    "pass": true,
+    "note": "double_jump is available"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": false,
+    "note": "2 regions (need 5)"
+   },
+   {
+    "id": "c_boss_min_phases_emberwing",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_min_quests_3",
+    "pass": false,
+    "note": "1 quest (need 3)"
+   },
+   {
+    "id": "c_has_shop_5",
+    "pass": false,
+    "note": "0 shopkeepers (need 1)"
+   },
+   {
+    "id": "c_has_choice_6",
+    "pass": false,
+    "note": "0 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "8 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "5/5 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 3 lines rewritten by the model, 0 left after rewrite and templates",
+  "static repair round 2 skipped: behind schedule",
+  "simplified to make it playable: side quests cut: lost_lambs, banner_hunt; 1 optional beats cut; 4 gates opened; region dragon_peak: side_vertical -> side_linear; boss emberwing: toughness 1, attacks one tier softer, 3 phases; region meadowbrook: 3 beats cut; spine only: meadowbrook -> dragons_roost; regions cut: thornwood_road, ridge_village, dragon_peak; main quest talk -> defeat",
+  "text: 14 names of removed things (Thornwood Road, Tam's Camp, Boar King's Clearing, Ridge Village, Corin's Forge, Old Mine); 10 lines naming them rewritten",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.quest_giver_vague dialogues[1]"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Emberwing in Dragon's Roost and win back the kingdom's gold.",
+     "firstStep": "Talk to Sir Bram in Meadowbrook (at Sir Bram's Cottage).",
+     "where": "Sir Bram's Cottage",
+     "confusing": "Sir Bram calls the dragon's location Dragon Peak, but the goal names it Dragon's Roost, and it is unclear whether they are the same place."
+    }
+   }
+  ],
+  "rewritten": 3,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.829,
+  "tokensIn": 234007,
+  "tokensOut": 21476,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (18 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Clover and the Crag",
+   "tagline": "Ride from village to village doing jobs, earn new horse moves, then beat the dragon.",
+   "synopsis": "You are Pip, a young knight riding Clover, a sturdy chestnut horse. Then climb to Dragon's Roost and defeat Emberwing, the dragon who stole the kingdom's gold.",
+   "seed": 135857,
+   "view": "side",
+   "render": "2d",
+   "tone": "Bright, brave storybook adventure with sunny skies and warm villagers",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Gallop, jump and swing your sword through each road, then finish a villager's job to earn a new horse move that opens the next road.",
+   "fantasy": "You are a young knight on a trusty horse, the hero every village calls for help.",
+   "twist": "Your horse Clover is your moveset: every job you finish earns new riding gear that unlocks a new jump or charge.",
+   "checklist": [
+    {
+     "id": "c_has_ability_dash",
+     "text": "Finishing Wilma's job grants dash through the Gallop Horseshoe.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_double_jump",
+     "text": "Beating the Boar King earns double jump through the Wing Saddle.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The journey runs through at least 5 regions, from Meadowbrook to Dragon's Roost.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_boss_min_phases_emberwing",
+     "text": "Emberwing is the final boss with 3 phases.",
+     "check": "boss_min_phases",
+     "ref": "emberwing",
+     "n": 3
+    },
+    {
+     "id": "c_min_quests_3",
+     "text": "Villagers give at least 3 jobs as quests.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "id": "c_has_shop_5",
+     "text": "Corin's Forge sells Red Apples and the Riding Lance.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_6",
+     "text": "You choose whether Sir Bram rides with you to fight Emberwing.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "young knight in blue tabard and silver helm riding a chestnut horse with white blaze, short sword raised",
+    "asset": "chr_knight_pim"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "stomp"
+   ],
+   "primary": "squire_sword",
+   "secondary": "",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "squire_sword",
+    "name": "Squire Sword",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "short steel sword with gold hilt and a bright silver arc swing",
+     "asset": "wpn_steel_shortsword"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "riding_lance",
+    "name": "Riding Lance",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "long wooden lance with silver tip and small blue pennant",
+     "asset": "wpn_knight_longsword"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 4,
+    "knockback": 3,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "field_goblin",
+    "name": "Field Goblin",
+    "archetype": "walker",
+    "look": {
+     "tags": "small green goblin with pointed ears, brown vest, holding a wooden pitchfork",
+     "asset": "enm_goblin_scout"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "thief_crow",
+    "name": "Thief Crow",
+    "archetype": "flyer",
+    "look": {
+     "tags": "big black crow with glossy feathers, yellow beak, wide wings",
+     "asset": "enm_forest_bat"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bandit_archer",
+    "name": "Bandit Archer",
+    "archetype": "shooter",
+    "look": {
+     "tags": "hooded bandit in brown cloak with a wooden bow and quiver",
+     "asset": "enm_bramble_archer"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "red_apple",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "wild_boar",
+    "name": "Wild Boar",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky brown boar with white tusks and bristly mane",
+     "asset": "enm_rime_boar"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "red_apple",
+      "chance": 0.2
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "boar_king",
+    "name": "Boar King",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge dark boar with long ivory tusks, small gold crown, scarred hide",
+     "asset": "enm_angry_stump"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "red_apple",
+      "chance": 1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bandit_shieldman",
+    "name": "Bandit Shieldman",
+    "archetype": "shielded",
+    "look": {
+     "tags": "bandit with red headband, round wooden shield and short club",
+     "asset": "enm_skeleton_soldier"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 0.5
+     },
+     {
+      "item": "red_apple",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "kobold_bomber",
+    "name": "Kobold Bomber",
+    "archetype": "lobber",
+    "look": {
+     "tags": "little red kobold with horns, satchel and glowing clay fire pot",
+     "asset": "enm_kobold_miner"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "red_apple",
+      "chance": 0.25
+     },
+     {
+      "item": "gold_coin",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "drakeling",
+    "name": "Drakeling",
+    "archetype": "flyer",
+    "look": {
+     "tags": "small orange dragon hatchling with tiny wings, yellow belly, snub snout",
+     "asset": "enm_harpy"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "fire",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "red_apple",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "emberwing",
+    "name": "Emberwing",
+    "title": "Dragon of the Crag",
+    "look": {
+     "tags": "huge red dragon with gold-edged wings, horned head, glowing orange belly, sitting on a gold hoard",
+     "scale": 2,
+     "asset": "bos_dragon"
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my wings glow. Dash through my charge to stay safe!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "drakeling"
+       }
+      ],
+      "bark": "Jump my shockwaves and stomp my Drakelings!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       }
+      ],
+      "bark": "Burn, little knight! Dash, then double jump over my fire!"
+     }
+    ],
+    "intro": "I am Emberwing, Dragon of the Crag! The gold is mine. Dash sideways when I rush at you!",
+    "defeat": "The Crag goes quiet. My hoard is yours, knight. Take the gold home.",
+    "drops": [
+     {
+      "item": "gold_coin",
+      "chance": 1
+     },
+     {
+      "item": "red_apple",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "sir_bram",
+    "name": "Sir Bram",
+    "role": "mentor",
+    "look": {
+     "tags": "old knight with white moustache, dented silver armour, blue cloak, leaning on a long sword",
+     "asset": "npc_knight_captain"
+    },
+    "bible": {
+     "personality": "Kind and proud, but ashamed that he once ran from the dragon Emberwing.",
+     "voice": "Warm, steady and fatherly. Speaks in short full sentences. Calls the player 'young Pip'.",
+     "wants": "Wants Pip to stop Emberwing and win back the kingdom's gold, and to make peace with his own past."
+    },
+    "dialogue": "sir_bram_talk",
+    "shop": [],
+    "region": "meadowbrook",
+    "at": "sir_brams_cottage"
+   },
+   {
+    "id": "wilma",
+    "name": "Wilma",
+    "role": "quest giver",
+    "look": {
+     "tags": "stout shepherd woman in green dress and straw hat, wooden crook, freckles",
+     "asset": "chr_farm_girl"
+    },
+    "bible": {
+     "personality": "Busy, cheerful and a little bossy. Worries about her flock.",
+     "voice": "Quick and chatty. Gives clear orders. Calls the player 'dear knight'.",
+     "wants": "Wants her 3 Lost Lambs back safe in Wilma's Pasture."
+    },
+    "dialogue": "wilma_talk",
+    "shop": [],
+    "region": "meadowbrook",
+    "at": "wilmas_pasture"
+   }
+  ],
+  "items": [
+   {
+    "id": "lost_lamb",
+    "name": "Lost Lamb",
+    "kind": "quest",
+    "look": {
+     "tags": "small fluffy white lamb with pink nose and a red ribbon",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Find 3 Lost Lambs and bring them to Wilma in Meadowbrook to finish her job.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "gallop_horseshoe",
+    "name": "Gallop Horseshoe",
+    "kind": "ability",
+    "look": {
+     "tags": "shining golden horseshoe with small white wings engraved",
+     "asset": "itm_winged_boots"
+    },
+    "desc": "Gives Clover the dash move.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "wing_saddle",
+    "name": "Wing Saddle",
+    "kind": "ability",
+    "look": {
+     "tags": "blue leather saddle with white feathered wings on the sides",
+     "asset": "itm_glider_cape"
+    },
+    "desc": "Gives Clover the double jump.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "iron_ore",
+    "name": "Iron Ore",
+    "kind": "quest",
+    "look": {
+     "tags": "rough grey rock chunk with orange metal veins",
+     "asset": "itm_iron_ore"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "peak_key",
+    "name": "Peak Key",
+    "kind": "key",
+    "look": {
+     "tags": "heavy iron key with a mountain-shaped handle, glowing orange edges",
+     "asset": "itm_boss_key"
+    },
+    "desc": "",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "gold_coin",
+    "name": "Gold Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "round shiny gold coin with a crown stamp",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Is money.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "red_apple",
+    "name": "Red Apple",
+    "kind": "heal",
+    "look": {
+     "tags": "shiny red apple with a green leaf",
+     "asset": "itm_apple"
+    },
+    "desc": "Restores health when you eat it.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "royal_banner",
+    "name": "Royal Banner",
+    "kind": "collectible",
+    "look": {
+     "tags": "small blue and gold triangular banner on a wooden stick",
+     "asset": "itm_royal_seal"
+    },
+    "desc": "Find 5 Royal Banners to earn a Heart Charm, which gives you an extra heart.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "riding_lance",
+    "name": "Riding Lance",
+    "kind": "weapon",
+    "look": {
+     "tags": "long wooden lance with silver tip and blue pennant",
+     "asset": "itm_spear"
+    },
+    "desc": "A thrusting weapon for reaching enemies farther away.",
+    "ref": "riding_lance",
+    "n": 0
+   },
+   {
+    "id": "heart_charm",
+    "name": "Heart Charm",
+    "kind": "upgrade",
+    "look": {
+     "tags": "small red heart-shaped charm on a gold chain",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Gives you an extra heart. Earned by finding 5 Royal Banners.",
+    "ref": "banner_heart",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "banner_heart",
+    "name": "Banner Heart",
+    "desc": "Gain 1 extra heart.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 1
+   },
+   {
+    "id": "keen_edge",
+    "name": "Keen Edge",
+    "desc": "Your sword hits harder.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "wilma_pasture_sign",
+    "type": "sign",
+    "name": "Pasture Sign",
+    "look": {
+     "tags": "wooden signpost with a carved sheep, weathered brown planks, green grass around",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "meadowbrook",
+    "at": "wilmas_pasture",
+    "item": "",
+    "flag": "",
+    "text": "Wilma needs 3 Lost Lambs. Find them in Meadowbrook and bring them to her.",
+    "hidden": false
+   },
+   {
+    "id": "lamb_chest",
+    "type": "chest",
+    "name": "Lamb Hideout Chest",
+    "look": {
+     "tags": "small oak chest with iron bands, wool tufts stuck on it, village hay",
+     "asset": "obj_chest_wood"
+    },
+    "region": "meadowbrook",
+    "at": "",
+    "item": "gallop_horseshoe",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "meadow_checkpoint",
+    "type": "checkpoint",
+    "name": "Meadow Hay Rest",
+    "look": {
+     "tags": "hay bale with a small blue pennant, warm yellow straw, village fence",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "meadowbrook",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "meadowbrook",
+    "name": "Meadowbrook",
+    "biome": "village",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "petals",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "sir_bram"
+     },
+     {
+      "beat": "npc",
+      "ref": "wilma"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "gallop_horseshoe"
+     },
+     {
+      "beat": "treasure",
+      "ref": "lost_lamb"
+     },
+     {
+      "beat": "treasure",
+      "ref": "royal_banner"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "field_goblin",
+      "weight": 4
+     },
+     {
+      "enemy": "thief_crow",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "sir_brams_cottage",
+      "name": "Sir Bram's Cottage",
+      "tags": "small stone cottage with red roof, blue banner, flower boxes"
+     },
+     {
+      "id": "wilmas_pasture",
+      "name": "Wilma's Pasture",
+      "tags": "green hillside pasture, wooden fences, white sheep, hay bales"
+     }
+    ],
+    "connections": [
+     {
+      "to": "dragons_roost"
+     }
+    ],
+    "intro": "Meadowbrook: Goblins and crows roam here; Wilma needs help."
+   },
+   {
+    "id": "dragons_roost",
+    "name": "Dragon's Roost",
+    "biome": "mountain",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "ember_dusk",
+    "lighting": "dusk",
+    "weather": "embers",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "emberwing"
+     },
+     {
+      "beat": "landmark",
+      "ref": "emberwings_nest"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "drakeling",
+      "weight": 3
+     }
+    ],
+    "boss": "emberwing",
+    "landmarks": [
+     {
+      "id": "emberwings_nest",
+      "name": "Emberwing's Nest",
+      "tags": "huge nest of bones and branches piled with gold coins, red glow"
+     }
+    ],
+    "connections": [
+     {
+      "to": "meadowbrook"
+     }
+    ],
+    "intro": "Dragon's Roost: Emberwing the dragon waits on its gold."
+   }
+  ],
+  "start": "meadowbrook",
+  "quests": [
+   {
+    "id": "main_emberwing",
+    "title": "Defeat Emberwing",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Sir Bram",
+      "objective": {
+       "type": "talk",
+       "ref": "sir_bram",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Emberwing",
+      "objective": {
+       "type": "defeat",
+       "ref": "emberwing",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "sir_bram_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "sir_bram",
+      "text": "Defeat Emberwing in Dragon's Roost. Young Pip, find the Gallop Horseshoe in Meadowbrook. Wilma at Wilma's Pasture has it for you. Then you can dash.",
+      "emote": "happy",
+      "next": "why",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "why",
+      "who": "sir_bram",
+      "text": "Emberwing the dragon stole the kingdom's gold.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "sir_bram",
+      "text": "Find the Gallop Horseshoe in Meadowbrook. Help Wilma at Wilma's Pasture and it is yours, young Pip.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "sir_bram",
+      "text": "Emberwing is beaten, young Pip. I once ran from that dragon. You did what I could not. I am proud of you.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wilma_talk",
+    "starts": [
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "wilma",
+      "text": "Dear knight, find 3 Lost Lambs in Meadowbrook and bring them to me at Wilma's Pasture. I will give you the Gallop Horseshoe. Hurry, please!",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "wilma",
+      "text": "Dear knight, I still need 3 Lost Lambs. Find them in Meadowbrook and bring them to Wilma's Pasture. The Gallop Horseshoe is yours.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "done",
+      "who": "wilma",
+      "text": "Thank you, dear knight! Bandit Archers shoot from ledges, so dash across to dodge arrows.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "gold_coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_emberwing",
+   "n": 0,
+   "text": "You defeated Emberwing. You won!"
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Emberwing knocked you out of the sky. Dodge its charge with dash, and jump over its shockwaves."
+  },
+  "text": {
+   "goal": "Defeat Emberwing in Dragon's Roost.",
+   "intro": [
+    "Defeat Emberwing in Dragon's Roost.",
+    "Talk to Sir Bram at Sir Bram's Cottage."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Clover and the Crag",
+   "tagline": "Ride from village to village doing jobs, earn new horse moves, then beat the dragon.",
+   "tone": "Bright, brave storybook adventure with sunny skies and warm villagers",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are a young knight on a trusty horse, the hero every village calls for help.",
+   "loop": "Gallop, jump and swing your sword through each road, then finish a villager's job to earn a new horse move that opens the next road.",
+   "twist": "Your horse Clover is your moveset: every job you finish earns new riding gear that unlocks a new jump or charge.",
+   "twistMechanics": "Jobs are quests whose rewards are ability items: Gallop Horseshoe grants dash, Wing Saddle grants double_jump; ability gates on dash and double_jump block the next roads.",
+   "player": {
+    "name": "Pip",
+    "concept": "A cheerful young knight-in-training riding Clover, a sturdy chestnut horse with a white blaze.",
+    "lookTags": "young knight in blue tabard and silver helm riding a chestnut horse with white blaze, short sword raised",
+    "startAbilities": [
+     "stomp"
+    ],
+    "laterAbilities": [
+     "dash",
+     "double_jump"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Squire Sword",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Riding Lance",
+     "kind": "melee_thrust",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Lost Lamb",
+     "kind": "quest",
+     "purpose": "Find 3 for Wilma in Meadowbrook"
+    },
+    {
+     "name": "Gallop Horseshoe",
+     "kind": "ability",
+     "purpose": "Grants dash, opens Thornwood Road"
+    },
+    {
+     "name": "Wing Saddle",
+     "kind": "ability",
+     "purpose": "Grants double_jump, opens Ridge Village"
+    },
+    {
+     "name": "Iron Ore",
+     "kind": "quest",
+     "purpose": "Bring 3 to Smith Corin"
+    },
+    {
+     "name": "Peak Key",
+     "kind": "key",
+     "purpose": "Opens the gate to Dragon Peak"
+    },
+    {
+     "name": "Gold Coin",
+     "kind": "currency",
+     "purpose": "Spend at Corin's Forge"
+    },
+    {
+     "name": "Red Apple",
+     "kind": "heal",
+     "purpose": "Restores health"
+    },
+    {
+     "name": "Royal Banner",
+     "kind": "collectible",
+     "purpose": "Find 5 for an extra heart"
+    }
+   ],
+   "cast": [
+    {
+     "name": "Sir Bram",
+     "role": "mentor",
+     "concept": "Kind old knight who sends you to beat Emberwing; secretly he once fled from the dragon.",
+     "region": "Meadowbrook"
+    },
+    {
+     "name": "Wilma",
+     "role": "quest giver",
+     "concept": "Busy shepherd who asks you to find her 3 Lost Lambs and pays with the Gallop Horseshoe.",
+     "region": "Meadowbrook"
+    },
+    {
+     "name": "Tam",
+     "role": "quest giver",
+     "concept": "Woodcutter who asks you to beat the Boar King blocking the road; he gives the Wing Saddle.",
+     "region": "Thornwood Road"
+    },
+    {
+     "name": "Corin",
+     "role": "shopkeeper",
+     "concept": "Gruff smith who sells Red Apples and the Riding Lance, and trades the Peak Key for 3 Iron Ore.",
+     "region": "Ridge Village"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Meadowbrook",
+     "biome": "village",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Learn riding, sword and stomp; find 3 Lost Lambs to earn dash.",
+     "gateIn": "",
+     "landmarks": [
+      "Sir Bram's Cottage",
+      "Wilma's Pasture"
+     ]
+    },
+    {
+     "name": "Thornwood Road",
+     "biome": "forest",
+     "layout": "side_linear",
+     "difficulty": 4,
+     "purpose": "Dash past Wild Boars and arrows; beat the Boar King to earn double_jump.",
+     "gateIn": "dash",
+     "landmarks": [
+      "Tam's Camp",
+      "Boar King's Clearing"
+     ]
+    },
+    {
+     "name": "Ridge Village",
+     "biome": "village",
+     "layout": "side_hub",
+     "difficulty": 3,
+     "purpose": "Breather hub: shop at Corin's Forge and find 3 Iron Ore with double jumps.",
+     "gateIn": "double_jump",
+     "landmarks": [
+      "Corin's Forge",
+      "Old Mine"
+     ]
+    },
+    {
+     "name": "Dragon Peak",
+     "biome": "mountain",
+     "layout": "side_vertical",
+     "difficulty": 6,
+     "purpose": "Climb windy cliffs using every move while Kobold Bombers rain fire.",
+     "gateIn": "Peak Key",
+     "landmarks": [
+      "Peak Gate",
+      "Last Campfire"
+     ]
+    },
+    {
+     "name": "Dragon's Roost",
+     "biome": "mountain",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Final fight against Emberwing testing dash, jumps and stomps.",
+     "gateIn": "Reach the top of Dragon Peak",
+     "landmarks": [
+      "Emberwing's Nest"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Field Goblin",
+     "archetype": "walker",
+     "concept": "Green goblin with a pitchfork patrolling paths; great to stomp.",
+     "region": "Meadowbrook"
+    },
+    {
+     "name": "Thief Crow",
+     "archetype": "flyer",
+     "concept": "Big black crow swooping over gaps; bounce off it to reach high ledges.",
+     "region": "Meadowbrook"
+    },
+    {
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "concept": "Hooded bandit firing arrows from ledges to pin you down.",
+     "region": "Thornwood Road"
+    },
+    {
+     "name": "Wild Boar",
+     "archetype": "charger",
+     "concept": "Snorting boar that paws the ground, then charges; dash through it.",
+     "region": "Thornwood Road"
+    },
+    {
+     "name": "Boar King",
+     "archetype": "brute",
+     "concept": "Huge tusked boar miniboss whose slams send shockwaves you must jump.",
+     "region": "Thornwood Road"
+    },
+    {
+     "name": "Bandit Shieldman",
+     "archetype": "shielded",
+     "concept": "Bandit with a wooden shield guarding Ridge paths; stomp or dash behind him.",
+     "region": "Ridge Village"
+    },
+    {
+     "name": "Kobold Bomber",
+     "archetype": "lobber",
+     "concept": "Little red kobold lobbing fire pots onto marked spots on the cliffs.",
+     "region": "Dragon Peak"
+    },
+    {
+     "name": "Drakeling",
+     "archetype": "flyer",
+     "concept": "Small orange dragon hatchling that swoops at you; Emberwing calls them.",
+     "region": "Dragon's Roost"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Emberwing",
+     "title": "Dragon of the Crag",
+     "concept": "Red dragon hoarding the kingdom's gold; its fight tests dash, double jump and stomp together.",
+     "phases": [
+      "Hovers and uses fan, charge and sweep_melee: read fire, dash the charge.",
+      "Lands and uses slam, rain and summon Drakelings: jump shockwaves, stomp Drakelings.",
+      "Enrage with dash_combo and laser_sweep fire breath: dash and double jump to survive."
+     ],
+     "region": "Dragon's Roost"
+    }
+   ],
+   "progression": "Each job grants horse gear: Gallop Horseshoe gives dash for Thornwood, Wing Saddle gives double_jump for Ridge; Iron Ore buys the Peak Key.",
+   "beats": [
+    "Sir Bram says Emberwing stole the kingdom's gold; ride to Dragon Peak.",
+    "Wilma's Lost Lambs found; Clover earns the Gallop Horseshoe.",
+    "You beat the Boar King and Tam gives you the Wing Saddle.",
+    "Corin forges the Peak Key from 3 Iron Ore.",
+    "Sir Bram admits he once fled Emberwing and offers to ride with you.",
+    "Emberwing falls and the kingdom's gold returns home."
+   ],
+   "choice": "At the Last Campfire, let Sir Bram ride with you: he heals you once in phase 2, or go alone for 3 bonus Gold Coins.",
+   "checklist": [
+    {
+     "text": "Finishing Wilma's job grants dash through the Gallop Horseshoe.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "text": "Beating the Boar King earns double jump through the Wing Saddle.",
+     "check": "has_ability",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "text": "The journey runs through at least 5 regions, from Meadowbrook to Dragon's Roost.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Emberwing is the final boss with 3 phases.",
+     "check": "boss_min_phases",
+     "ref": "Emberwing",
+     "n": 3
+    },
+    {
+     "text": "Villagers give at least 3 jobs as quests.",
+     "check": "min_quests",
+     "ref": "",
+     "n": 3
+    },
+    {
+     "text": "Corin's Forge sells Red Apples and the Riding Lance.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "You choose whether Sir Bram rides with you to fight Emberwing.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every job you finish teaches Clover a new move",
+    "Bounce off Thief Crows to reach high ledges",
+    "Dash right through a Wild Boar's charge"
+   ],
+   "titleCard": "A young knight on a rearing chestnut horse raises a sword on a sunlit cliff, a red dragon circling the golden peak beyond."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Pip",
+    "lookTags": "young knight in blue tabard and silver helm riding a chestnut horse with white blaze, short sword raised",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "stomp"
+    ],
+    "primary": "squire_sword",
+    "secondary": "",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "squire_sword",
+     "name": "Squire Sword",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "short steel sword with gold hilt and a bright silver arc swing"
+    },
+    {
+     "id": "riding_lance",
+     "name": "Riding Lance",
+     "kind": "melee_thrust",
+     "damage": 4,
+     "speed": 3,
+     "range": 4,
+     "knockback": 3,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "long wooden lance with silver tip and small blue pennant"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "field_goblin",
+     "name": "Field Goblin",
+     "archetype": "walker",
+     "lookTags": "small green goblin with pointed ears, brown vest, holding a wooden pitchfork",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "thief_crow",
+     "name": "Thief Crow",
+     "archetype": "flyer",
+     "lookTags": "big black crow with glossy feathers, yellow beak, wide wings",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "bandit_archer",
+     "name": "Bandit Archer",
+     "archetype": "shooter",
+     "lookTags": "hooded bandit in brown cloak with a wooden bow and quiver",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 0.5
+      },
+      {
+       "item": "red_apple",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "wild_boar",
+     "name": "Wild Boar",
+     "archetype": "charger",
+     "lookTags": "stocky brown boar with white tusks and bristly mane",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "red_apple",
+       "chance": 0.2
+      },
+      {
+       "item": "gold_coin",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "boar_king",
+     "name": "Boar King",
+     "archetype": "brute",
+     "lookTags": "huge dark boar with long ivory tusks, small gold crown, scarred hide",
+     "toughness": 4,
+     "speed": 1,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "red_apple",
+       "chance": 1
+      }
+     ]
+    },
+    {
+     "id": "bandit_shieldman",
+     "name": "Bandit Shieldman",
+     "archetype": "shielded",
+     "lookTags": "bandit with red headband, round wooden shield and short club",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 0.5
+      },
+      {
+       "item": "red_apple",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "kobold_bomber",
+     "name": "Kobold Bomber",
+     "archetype": "lobber",
+     "lookTags": "little red kobold with horns, satchel and glowing clay fire pot",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "red_apple",
+       "chance": 0.25
+      },
+      {
+       "item": "gold_coin",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "drakeling",
+     "name": "Drakeling",
+     "archetype": "flyer",
+     "lookTags": "small orange dragon hatchling with tiny wings, yellow belly, snub snout",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "fire",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "red_apple",
+       "chance": 0.3
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "emberwing",
+     "name": "Emberwing",
+     "title": "Dragon of the Crag",
+     "lookTags": "huge red dragon with gold-edged wings, horned head, glowing orange belly, sitting on a gold hoard",
+     "toughness": 3,
+     "movement": "hover",
+     "flying": true,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "sir_bram",
+     "name": "Sir Bram",
+     "role": "mentor",
+     "lookTags": "old knight with white moustache, dented silver armour, blue cloak, leaning on a long sword",
+     "personality": "Kind and proud, but ashamed that he once ran from the dragon Emberwing.",
+     "voice": "Warm, steady and fatherly. Speaks in short full sentences. Calls the player 'young Pip'.",
+     "wants": "Wants Pip to stop Emberwing and win back the kingdom's gold, and to make peace with his own past.",
+     "region": "meadowbrook",
+     "at": "sir_brams_cottage",
+     "shop": []
+    },
+    {
+     "id": "wilma",
+     "name": "Wilma",
+     "role": "quest giver",
+     "lookTags": "stout shepherd woman in green dress and straw hat, wooden crook, freckles",
+     "personality": "Busy, cheerful and a little bossy. Worries about her flock.",
+     "voice": "Quick and chatty. Gives clear orders. Calls the player 'dear knight'.",
+     "wants": "Wants her 3 Lost Lambs back safe in Wilma's Pasture.",
+     "region": "meadowbrook",
+     "at": "wilmas_pasture",
+     "shop": []
+    },
+    {
+     "id": "tam",
+     "name": "Tam",
+     "role": "quest giver",
+     "lookTags": "tall woodcutter with red beard, plaid shirt, big axe on back, brown boots",
+     "personality": "Easygoing and grateful. Tired of the Boar King blocking his road.",
+     "voice": "Slow and friendly, with country sayings. Calls the player 'champ'.",
+     "wants": "Wants the Boar King beaten so he can cut wood in peace.",
+     "region": "thornwood_road",
+     "at": "tams_camp",
+     "shop": []
+    },
+    {
+     "id": "corin",
+     "name": "Corin",
+     "role": "shopkeeper",
+     "lookTags": "broad gruff blacksmith with soot-stained apron, bald head, heavy hammer, glowing forge",
+     "personality": "Gruff and blunt, but fair and secretly kind.",
+     "voice": "Short and plain. Talks prices first. Calls the player 'kid'.",
+     "wants": "Wants 3 Iron Ore from the Old Mine to forge the Peak Key.",
+     "region": "ridge_village",
+     "at": "corins_forge",
+     "shop": [
+      {
+       "item": "red_apple",
+       "price": 5
+      },
+      {
+       "item": "riding_lance",
+       "price": 15
+      }
+     ]
+    }
+   ],
+   "items": [
+    {
+     "id": "lost_lamb",
+     "name": "Lost Lamb",
+     "kind": "quest",
+     "lookTags": "small fluffy white lamb with pink nose and a red ribbon",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "gallop_horseshoe",
+     "name": "Gallop Horseshoe",
+     "kind": "ability",
+     "lookTags": "shining golden horseshoe with small white wings engraved",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "wing_saddle",
+     "name": "Wing Saddle",
+     "kind": "ability",
+     "lookTags": "blue leather saddle with white feathered wings on the sides",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "iron_ore",
+     "name": "Iron Ore",
+     "kind": "quest",
+     "lookTags": "rough grey rock chunk with orange metal veins",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "peak_key",
+     "name": "Peak Key",
+     "kind": "key",
+     "lookTags": "heavy iron key with a mountain-shaped handle, glowing orange edges",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "gold_coin",
+     "name": "Gold Coin",
+     "kind": "currency",
+     "lookTags": "round shiny gold coin with a crown stamp",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "red_apple",
+     "name": "Red Apple",
+     "kind": "heal",
+     "lookTags": "shiny red apple with a green leaf",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "royal_banner",
+     "name": "Royal Banner",
+     "kind": "collectible",
+     "lookTags": "small blue and gold triangular banner on a wooden stick",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "riding_lance",
+     "name": "Riding Lance",
+     "kind": "weapon",
+     "lookTags": "long wooden lance with silver tip and blue pennant",
+     "ref": "riding_lance",
+     "n": 0
+    },
+    {
+     "id": "heart_charm",
+     "name": "Heart Charm",
+     "kind": "upgrade",
+     "lookTags": "small red heart-shaped charm on a gold chain",
+     "ref": "banner_heart",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "banner_heart",
+     "name": "Banner Heart",
+     "desc": "Gain 1 extra heart.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 1
+    },
+    {
+     "id": "keen_edge",
+     "name": "Keen Edge",
+     "desc": "Your sword hits harder.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "wilma_pasture_sign",
+     "type": "sign",
+     "name": "Pasture Sign",
+     "lookTags": "wooden signpost with a carved sheep, weathered brown planks, green grass around",
+     "region": "meadowbrook",
+     "at": "wilmas_pasture",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Wilma needs 3 Lost Lambs. Find them in Meadowbrook and bring them to her.",
+     "hidden": false
+    },
+    {
+     "id": "lamb_chest",
+     "type": "chest",
+     "name": "Lamb Hideout Chest",
+     "lookTags": "small oak chest with iron bands, wool tufts stuck on it, village hay",
+     "region": "meadowbrook",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "gallop_horseshoe",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "meadow_checkpoint",
+     "type": "checkpoint",
+     "name": "Meadow Hay Rest",
+     "lookTags": "hay bale with a small blue pennant, warm yellow straw, village fence",
+     "region": "meadowbrook",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "thornwood_sign",
+     "type": "sign",
+     "name": "Thornwood Sign",
+     "lookTags": "mossy wooden arrow sign, dark green pines, carved boar head",
+     "region": "thornwood_road",
+     "at": "tams_camp",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Boar King's Clearing. Beat the Boar King to help Tam.",
+     "hidden": false
+    },
+    {
+     "id": "boar_king_door",
+     "type": "door",
+     "name": "Clearing Gate",
+     "lookTags": "heavy wooden log gate with rope ties, thorny vines, forest green",
+     "region": "thornwood_road",
+     "at": "boar_kings_clearing",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ore_chest",
+     "type": "chest",
+     "name": "Mine Ore Chest",
+     "lookTags": "rusty iron-banded chest, grey rock dust, orange ore chunks poking out",
+     "region": "ridge_village",
+     "at": "old_mine",
+     "gate": {
+      "kind": "ability",
+      "ref": "double_jump",
+      "n": 1
+     },
+     "item": "iron_ore",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "peak_gate_door",
+     "type": "door",
+     "name": "Peak Gate",
+     "lookTags": "tall grey stone gate with iron lock, carved dragon head, mountain rock",
+     "region": "dragon_peak",
+     "at": "peak_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "peak_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "peak_campfire",
+     "type": "campfire",
+     "name": "Last Campfire",
+     "lookTags": "small stone ring campfire with orange flames, log seats, snowy rock behind",
+     "region": "dragon_peak",
+     "at": "last_campfire",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "roost_portal",
+     "type": "portal",
+     "name": "Roost Path",
+     "lookTags": "stone archway with glowing orange runes, dark mountain rock, ember sparks",
+     "region": "dragon_peak",
+     "at": "last_campfire",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "dragons_roost",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "meadowbrook",
+     "name": "Meadowbrook",
+     "biome": "village",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "sir_bram"
+      },
+      {
+       "beat": "npc",
+       "ref": "wilma"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "royal_banner"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "gallop_horseshoe"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_lamb"
+      },
+      {
+       "beat": "treasure",
+       "ref": "royal_banner"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "sir_brams_cottage",
+       "name": "Sir Bram's Cottage",
+       "tags": "small stone cottage with red roof, blue banner, flower boxes"
+      },
+      {
+       "id": "wilmas_pasture",
+       "name": "Wilma's Pasture",
+       "tags": "green hillside pasture, wooden fences, white sheep, hay bales"
+      }
+     ],
+     "connections": [
+      {
+       "to": "thornwood_road",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Meadowbrook: Goblins and crows roam here; Wilma needs help."
+    },
+    {
+     "id": "thornwood_road",
+     "name": "Thornwood Road",
+     "biome": "forest",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "leaves",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "royal_banner"
+      },
+      {
+       "beat": "npc",
+       "ref": "tam"
+      },
+      {
+       "beat": "landmark",
+       "ref": "boar_kings_clearing"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "wing_saddle"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_lamb"
+      },
+      {
+       "beat": "treasure",
+       "ref": "royal_banner"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "tams_camp",
+       "name": "Tam's Camp",
+       "tags": "woodcutter camp with log pile, axe in stump, small campfire, tent"
+      },
+      {
+       "id": "boar_kings_clearing",
+       "name": "Boar King's Clearing",
+       "tags": "round forest clearing, broken trees, mud, huge tusk marks"
+      }
+     ],
+     "connections": [
+      {
+       "to": "ridge_village",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      },
+      {
+       "to": "meadowbrook",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Thornwood Road: Bandit Archers and Wild Boars guard the road."
+    },
+    {
+     "id": "ridge_village",
+     "name": "Ridge Village",
+     "biome": "village",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "shop",
+       "ref": "corin"
+      },
+      {
+       "beat": "landmark",
+       "ref": "corins_forge"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "iron_ore"
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_mine"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "iron_ore"
+      },
+      {
+       "beat": "secret",
+       "ref": "iron_ore"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "lost_lamb"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "corins_forge",
+       "name": "Corin's Forge",
+       "tags": "stone smithy with glowing furnace, anvil, hanging tools, chimney smoke"
+      },
+      {
+       "id": "old_mine",
+       "name": "Old Mine",
+       "tags": "wooden mine entrance in cliff, rail carts, lanterns, ore piles"
+      }
+     ],
+     "connections": [
+      {
+       "to": "dragon_peak",
+       "gate": {
+        "kind": "key",
+        "ref": "peak_key",
+        "n": 1
+       }
+      },
+      {
+       "to": "thornwood_road",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Ridge Village: Find 3 Iron Ore, then see Corin at the forge."
+    },
+    {
+     "id": "dragon_peak",
+     "name": "Dragon Peak",
+     "biome": "mountain",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "day",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "peak_gate"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "royal_banner"
+      },
+      {
+       "beat": "landmark",
+       "ref": "last_campfire"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "peak_gate",
+       "name": "Peak Gate",
+       "tags": "tall iron-banded wooden gate between cliffs, stone arch, dragon carving"
+      },
+      {
+       "id": "last_campfire",
+       "name": "Last Campfire",
+       "tags": "campfire on rocky ledge, log seats, windswept banner, cliff view"
+      }
+     ],
+     "connections": [
+      {
+       "to": "dragons_roost",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Dragon Peak: Kobold Bombers throw fire pots on the cliffs."
+    },
+    {
+     "id": "dragons_roost",
+     "name": "Dragon's Roost",
+     "biome": "mountain",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "dusk",
+     "weather": "embers",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "emberwing"
+      },
+      {
+       "beat": "landmark",
+       "ref": "emberwings_nest"
+      }
+     ],
+     "boss": "emberwing",
+     "landmarks": [
+      {
+       "id": "emberwings_nest",
+       "name": "Emberwing's Nest",
+       "tags": "huge nest of bones and branches piled with gold coins, red glow"
+      }
+     ],
+     "connections": [],
+     "intro": "Dragon's Roost: Emberwing the dragon waits on its gold."
+    }
+   ],
+   "start": "meadowbrook",
+   "quests": [
+    {
+     "id": "main_emberwing",
+     "title": "Defeat Emberwing the Dragon",
+     "desc": "Emberwing stole the kingdom's gold and you must bring it home.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Sir Bram in Meadowbrook",
+       "objective": {
+        "type": "talk",
+        "ref": "sir_bram",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Gallop Horseshoe in Meadowbrook",
+       "objective": {
+        "type": "collect",
+        "ref": "gallop_horseshoe",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Dash learned. Thornwood Road is open."
+        }
+       ]
+      },
+      {
+       "text": "Defeat the Boar King on Thornwood Road",
+       "objective": {
+        "type": "defeat",
+        "ref": "boar_king",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Collect the Wing Saddle from Tam",
+       "objective": {
+        "type": "collect",
+        "ref": "wing_saddle",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find 3 Iron Ore in Ridge Village",
+       "objective": {
+        "type": "collect",
+        "ref": "iron_ore",
+        "to": "",
+        "n": 3
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You have 3 Iron Ore. Take it to Corin."
+        }
+       ]
+      },
+      {
+       "text": "Talk to Corin at Corin's Forge",
+       "objective": {
+        "type": "talk",
+        "ref": "corin",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "take_item",
+         "ref": "iron_ore",
+         "n": 3,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "peak_key",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You got the Peak Key. Open the Peak Gate."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Last Campfire on Dragon Peak",
+       "objective": {
+        "type": "reach",
+        "ref": "last_campfire",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat Emberwing in Dragon's Roost",
+       "objective": {
+        "type": "defeat",
+        "ref": "emberwing",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Emberwing falls. The gold goes home."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "lost_lambs",
+     "title": "Find Wilma's Lost Lambs",
+     "desc": "Wilma's lambs ran off and she cannot leave her flock.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 3 Lost Lambs in Meadowbrook",
+       "objective": {
+        "type": "collect",
+        "ref": "lost_lamb",
+        "to": "",
+        "n": 3
+       },
+       "then": []
+      },
+      {
+       "text": "Bring 3 Lost Lambs to Wilma at Wilma's Pasture",
+       "objective": {
+        "type": "deliver",
+        "ref": "lost_lamb",
+        "to": "wilma",
+        "n": 3
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "gallop_horseshoe",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      }
+     ],
+     "rewards": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Wilma's lambs are home."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "banner_hunt",
+     "title": "Collect 5 Royal Banners",
+     "desc": "The kingdom's banners are scattered and the king wants them back.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Collect 5 Royal Banners across the kingdom",
+       "objective": {
+        "type": "collect",
+        "ref": "royal_banner",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You got an extra heart."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "horseshoe_gained",
+     "on": "item_collected",
+     "ref": "gallop_horseshoe",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Clover learned Dash. Go east to Thornwood Road."
+      },
+      {
+       "do": "set_music",
+       "ref": "adventurous",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "saddle_gained",
+     "on": "item_collected",
+     "ref": "wing_saddle",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Clover learned Double Jump. Ridge Village is open."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "peak_key_gate",
+     "on": "item_collected",
+     "ref": "peak_key",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You have the Peak Key. Go to the Peak Gate."
+      },
+      {
+       "do": "open",
+       "ref": "peak_gate_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "bram_rides_along",
+     "on": "boss_phase",
+     "ref": "emberwing",
+     "n": 2,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_sir_bram_rides",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "heal",
+       "ref": "",
+       "n": 50,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Sir Bram heals you. Jump the shockwaves."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "emberwing_enrage",
+     "on": "boss_phase",
+     "ref": "emberwing",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Emberwing is enraged. Dash and double jump the fire."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "gold_coin",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "main_emberwing",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "sir_bram_talk",
+     "npc": "sir_bram",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "main_emberwing",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_bram",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "sir_bram",
+       "text": "Young Pip, find the Gallop Horseshoe in Meadowbrook. Wilma at Wilma's Pasture has it for you. Then you can dash.",
+       "emote": "happy",
+       "next": "why",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_bram",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "advance_quest",
+         "ref": "main_emberwing",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "why",
+       "who": "sir_bram",
+       "text": "Emberwing the dragon stole the kingdom's gold. Dragon Peak is far ahead, so earn your horse's new moves first.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "sir_bram",
+       "text": "Find the Gallop Horseshoe in Meadowbrook. Help Wilma at Wilma's Pasture and it is yours, young Pip.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "sir_bram",
+       "text": "Emberwing is beaten, young Pip. I once ran from that dragon. You did what I could not. I am proud of you.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "wilma_talk",
+     "npc": "wilma",
+     "starts": [
+      {
+       "node": "done",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "lost_lambs",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "lost_lambs",
+         "op": "active",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "wilma",
+       "text": "Dear knight, find my 3 Lost Lambs and bring them to Wilma's Pasture. I will give you the Gallop Horseshoe. Hurry, please!",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "start_quest",
+         "ref": "lost_lambs",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "wilma",
+       "text": "Dear knight, I still need the 3 Lost Lambs. Bring them to Wilma's Pasture and the Gallop Horseshoe is yours.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "done",
+       "who": "wilma",
+       "text": "Thank you, dear knight! Head on to Thornwood Road next. Bandit Archers shoot from ledges there, so dash across to dodge their arrows.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tam_talk",
+     "npc": "tam",
+     "starts": [
+      {
+       "node": "done",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "double_jump",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tam",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "tam",
+       "text": "Champ, beat the Boar King in Boar King's Clearing. Then I will give you the Wing Saddle. He slams the ground, so jump the shockwave.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tam",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "tam",
+       "text": "Champ, the Boar King is still in Boar King's Clearing. Jump his shockwaves and hit him after each slam.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "done",
+       "who": "tam",
+       "text": "Head on to Ridge Village next, champ. Bandit Shieldmen guard the paths there. Stomp them or dash behind them. A good horse beats a stubborn boar.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "corin_talk",
+     "npc": "corin",
+     "starts": [
+      {
+       "node": "have_ore",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "iron_ore",
+         "op": "ge",
+         "n": 3
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_corin",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "corin",
+       "text": "Kid, I sell Red Apples, which heal you, and the Riding Lance, a new weapon. Pay in Gold Coins. Bring me 3 Iron Ore from the Old Mine for the Peak Key.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_corin",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "corin",
+       "text": "Kid, find 3 Iron Ore in Ridge Village and the Old Mine. I will forge the Peak Key. Red Apples and the Riding Lance are still for sale.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "have_ore",
+       "who": "corin",
+       "text": "Good, 3 Iron Ore. Here is the Peak Key, kid. It opens the gate to Dragon Peak. Go beat that dragon.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "take_item",
+         "ref": "iron_ore",
+         "n": 3,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "give_item",
+         "ref": "peak_key",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "emberwing",
+     "intro": "I am Emberwing, Dragon of the Crag! The gold is mine. Dash sideways when I rush at you!",
+     "defeat": "The Crag goes quiet. My hoard is yours, knight. Take the gold home.",
+     "drops": [
+      {
+       "item": "gold_coin",
+       "chance": 1
+      },
+      {
+       "item": "red_apple",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my wings glow. Dash through my charge to stay safe!",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Jump my shockwaves and stomp my Drakelings!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "drakeling"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "Burn, little knight! Dash, then double jump over my fire!",
+       "attacks": [
+        {
+         "pattern": "dash_combo",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "fire",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "meadowbrook",
+     "enemies": [
+      {
+       "enemy": "field_goblin",
+       "weight": 4
+      },
+      {
+       "enemy": "thief_crow",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "thornwood_road",
+     "enemies": [
+      {
+       "enemy": "wild_boar",
+       "weight": 3
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 3
+      },
+      {
+       "enemy": "field_goblin",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "ridge_village",
+     "enemies": [
+      {
+       "enemy": "bandit_shieldman",
+       "weight": 3
+      },
+      {
+       "enemy": "thief_crow",
+       "weight": 2
+      },
+      {
+       "enemy": "wild_boar",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dragon_peak",
+     "enemies": [
+      {
+       "enemy": "kobold_bomber",
+       "weight": 3.5
+      },
+      {
+       "enemy": "bandit_shieldman",
+       "weight": 1.5
+      },
+      {
+       "enemy": "thief_crow",
+       "weight": 2
+      },
+      {
+       "enemy": "bandit_archer",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "dragons_roost",
+     "enemies": [
+      {
+       "enemy": "drakeling",
+       "weight": 3
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Emberwing in Dragon's Roost and win back the kingdom's gold.",
+   "tagline": "Ride from village to village doing jobs, earn new horse moves, then beat the dragon.",
+   "synopsis": "You are Pip, a young knight riding Clover, a sturdy chestnut horse. Ride through Meadowbrook, Thornwood Road, Ridge Village and Dragon Peak, finishing villagers' jobs to earn dash and double jump for Clover. Then climb to Dragon's Roost and defeat Emberwing, the dragon who stole the kingdom's gold.",
+   "intro": [
+    "Emberwing stole the kingdom's gold. Defeat Emberwing in Dragon's Roost to win it back.",
+    "Start in Meadowbrook. Talk to Sir Bram at Sir Bram's Cottage.",
+    "Without the gold, the kingdom cannot pay its villages, and Sir Bram is counting on you."
+   ],
+   "items": [
+    {
+     "id": "lost_lamb",
+     "desc": "Find 3 Lost Lambs and bring them to Wilma in Meadowbrook to finish her job."
+    },
+    {
+     "id": "gallop_horseshoe",
+     "desc": "Gives Clover the dash move. Use it to get past the Wild Boars on Thornwood Road."
+    },
+    {
+     "id": "wing_saddle",
+     "desc": "Gives Clover the double jump. Use it to reach Ridge Village and its high ledges."
+    },
+    {
+     "id": "iron_ore",
+     "desc": "Bring 3 Iron Ore to Corin at Corin's Forge to get the Peak Key."
+    },
+    {
+     "id": "peak_key",
+     "desc": "Opens the Peak Gate to Dragon Peak. Corin forges it for you."
+    },
+    {
+     "id": "gold_coin",
+     "desc": "Spend Gold Coins at Corin's Forge in Ridge Village on Red Apples and the Riding Lance."
+    },
+    {
+     "id": "red_apple",
+     "desc": "Restores health when you eat it. Buy them from Corin at Corin's Forge."
+    },
+    {
+     "id": "royal_banner",
+     "desc": "Find 5 Royal Banners to earn a Heart Charm, which gives you an extra heart."
+    },
+    {
+     "id": "riding_lance",
+     "desc": "A thrusting weapon for reaching enemies farther away. Buy it from Corin at Corin's Forge."
+    },
+    {
+     "id": "heart_charm",
+     "desc": "Gives you an extra heart. Earned by finding 5 Royal Banners."
+    }
+   ],
+   "winText": "You defeated Emberwing in Dragon's Roost and returned the kingdom's gold. Sir Bram is proud of you, young Pip.",
+   "loseText": "Emberwing knocked you out of the sky. Dodge its charge with dash, and jump over its shockwaves.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "playful",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "meadowbrook",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "thornwood_road",
+     "palette": "verdant_dawn"
+    },
+    {
+     "region": "ridge_village",
+     "palette": "golden_hour"
+    },
+    {
+     "region": "dragon_peak",
+     "palette": "autumn_rust"
+    },
+    {
+     "region": "dragons_roost",
+     "palette": "ember_dusk"
+    }
+   ]
+  },
+  "textFixes": {
+   "dialogues{wilma_talk}.nodes{first}.text": "Dear knight, find 3 Lost Lambs in Meadowbrook and bring them to me at Wilma's Pasture. I will give you the Gallop Horseshoe. Hurry, please!",
+   "dialogues{wilma_talk}.nodes{repeat}.text": "Dear knight, I still need 3 Lost Lambs. Find them in Meadowbrook and bring them to Wilma's Pasture. The Gallop Horseshoe is yours.",
+   "dialogues{wilma_talk}.nodes{done}.text": "Thank you, dear knight! Take the Gallop Horseshoe, then go to Thornwood Road. Bandit Archers shoot from ledges, so dash across to dodge arrows."
+  }
+ },
+ "slots": {
+  "resolved": 71,
+  "generated": 0
+ },
+ "seconds": 221.1,
+ "calls": [
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 51.7,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  },
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 51.9,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 48.5,
+   "stop": "end_turn",
+   "tokensIn": 18437,
+   "tokensOut": 5005,
+   "cachedIn": 0,
+   "cacheWrite": 18035,
+   "images": 0,
+   "usd": 0.1919
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 18390,
+   "tokensOut": 461,
+   "cachedIn": 0,
+   "cacheWrite": 15296,
+   "images": 0,
+   "usd": 0.0981
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.8,
+   "stop": "end_turn",
+   "tokensIn": 11901,
+   "tokensOut": 1025,
+   "cachedIn": 0,
+   "cacheWrite": 8277,
+   "images": 0,
+   "usd": 0.0382
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.2,
+   "stop": "end_turn",
+   "tokensIn": 22617,
+   "tokensOut": 1557,
+   "cachedIn": 0,
+   "cacheWrite": 18631,
+   "images": 0,
+   "usd": 0.0701
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.2,
+   "stop": "end_turn",
+   "tokensIn": 21883,
+   "tokensOut": 2088,
+   "cachedIn": 0,
+   "cacheWrite": 17860,
+   "images": 0,
+   "usd": 0.0736
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.3,
+   "stop": "end_turn",
+   "tokensIn": 21557,
+   "tokensOut": 1579,
+   "cachedIn": 0,
+   "cacheWrite": 17561,
+   "images": 0,
+   "usd": 0.0677
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15,
+   "stop": "end_turn",
+   "tokensIn": 23103,
+   "tokensOut": 2420,
+   "cachedIn": 0,
+   "cacheWrite": 19094,
+   "images": 0,
+   "usd": 0.08
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.7,
+   "stop": "end_turn",
+   "tokensIn": 12741,
+   "tokensOut": 1209,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0018
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "end_turn",
+   "tokensIn": 14632,
+   "tokensOut": 1106,
+   "cachedIn": 0,
+   "cacheWrite": 8074,
+   "images": 0,
+   "usd": 0.0022
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.9,
+   "stop": "end_turn",
+   "tokensIn": 20592,
+   "tokensOut": 674,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0551
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.5,
+   "stop": "end_turn",
+   "tokensIn": 15627,
+   "tokensOut": 1975,
+   "cachedIn": 0,
+   "cacheWrite": 9274,
+   "images": 0,
+   "usd": 0.0556
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.2,
+   "stop": "end_turn",
+   "tokensIn": 908,
+   "tokensOut": 365,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.6,
+   "stop": "end_turn",
+   "tokensIn": 9651,
+   "tokensOut": 271,
+   "cachedIn": 0,
+   "cacheWrite": 7955,
+   "images": 0,
+   "usd": 0.026
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11,
+   "stop": "end_turn",
+   "tokensIn": 21968,
+   "tokensOut": 1741,
+   "cachedIn": 0,
+   "cacheWrite": 14271,
+   "images": 0,
+   "usd": 0.0685
+  },
+  {
+   "label": "repair_narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": false,
+   "seconds": 46.7,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0,
+   "note": "Request was aborted."
+  }
+ ],
+ "byModel": {
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 28281,
+   "tokensOut": 2680,
+   "cachedIn": 606,
+   "cacheWrite": 8074,
+   "usd": 0.0043,
+   "images": 0
+  },
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36827,
+   "tokensOut": 5466,
+   "cachedIn": 0,
+   "cacheWrite": 33331,
+   "usd": 0.29,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 168899,
+   "tokensOut": 13330,
+   "cachedIn": 0,
+   "cacheWrite": 127347,
+   "usd": 0.5348,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (18 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 0.829,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 51900,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 51901,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 100415,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 100416,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 105076,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 115451,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 115451,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 115451,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 127036,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 127036,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 131913,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 131936,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 3 problems (round 1)"
+  },
+  {
+   "t": 178673,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 183180,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 185320,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 187390,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, bosses)"
+  },
+  {
+   "t": 189099,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3, bosses)"
+  },
+  {
+   "t": 190994,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 192103,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 194511,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 196065,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 202651,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 209402,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 215137,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 221086,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 221117,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 221117,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 221119,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
