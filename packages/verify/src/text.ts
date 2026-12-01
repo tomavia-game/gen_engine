@@ -452,3 +452,79 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
   }));
   return out;
 }
+
+/* ============================================================ stale names */
+
+/** A named thing the player can read about: a region, landmark, boss, NPC, item, enemy or object. */
+export interface NamedEntity {
+  kind: "region" | "landmark" | "boss" | "npc" | "item" | "enemy" | "object";
+  id: string;
+  name: string;
+}
+
+export function namedEntities(spec: Spec): NamedEntity[] {
+  const out: NamedEntity[] = [];
+  for (const r of spec.regions) {
+    out.push({ kind: "region", id: r.id, name: r.name });
+    for (const l of r.landmarks) out.push({ kind: "landmark", id: l.id, name: l.name });
+  }
+  for (const b of spec.bosses) out.push({ kind: "boss", id: b.id, name: b.name });
+  for (const n of spec.npcs) out.push({ kind: "npc", id: n.id, name: n.name });
+  for (const i of spec.items) out.push({ kind: "item", id: i.id, name: i.name });
+  for (const e of spec.enemies) out.push({ kind: "enemy", id: e.id, name: e.name });
+  for (const o of spec.objects) if (o.name) out.push({ kind: "object", id: o.id, name: o.name });
+  return out;
+}
+
+const normName = (s: string) => s.toLowerCase().replace(/^the\s+/, "").replace(/[^a-z0-9' ]+/g, " ").replace(/\s+/g, " ").trim();
+
+/**
+ * Names of things the `before` spec had and `after` no longer has (by kind and
+ * id), unless something in `after` still carries the same name or a name
+ * containing it. Very short names are ignored: they match too much.
+ */
+export function goneNames(before: Spec, after: Spec): string[] {
+  const now = namedEntities(after);
+  const ids = new Set(now.map((e) => `${e.kind}:${e.id}`));
+  const live = now.map((e) => normName(e.name));
+  const out = new Set<string>();
+  for (const e of namedEntities(before)) {
+    const n = normName(e.name);
+    if (ids.has(`${e.kind}:${e.id}`) || n.length < 4) continue;
+    if (live.some((l) => l === n || l.includes(n))) continue;
+    out.add(e.name);
+  }
+  return [...out];
+}
+
+/** Whether a text names `name` as a whole phrase (a leading "The" optional, case ignored). */
+export function namesPhrase(text: string, name: string): boolean {
+  const n = normName(name);
+  if (!n) return false;
+  return ` ${normName(text)} `.includes(` ${n} `);
+}
+
+/** Player-facing strings read in play (not names, looks, design notes or character bibles). */
+export function readableText(spec: Spec): TextString[] {
+  return collectText(spec).filter((s) => s.text && !/\.(name|tags)$|^meta\.(title|tone)$|^brief\.|\.bible\.|\.role$/.test(s.path));
+}
+
+/**
+ * Text that names something that no longer exists: after repair removed or
+ * renamed regions, bosses, NPCs, items or landmarks, a line still sending the
+ * player to them is worse than a vague one. `gone` comes from `goneNames`.
+ */
+export function staleNameIssues(spec: Spec, gone: readonly string[]): Issue[] {
+  if (!gone.length) return [];
+  const out: Issue[] = [];
+  for (const s of readableText(spec)) {
+    const hit = gone.filter((n) => namesPhrase(s.text, n));
+    if (!hit.length) continue;
+    out.push({
+      code: "text.stale_name", severity: "error", path: s.path,
+      message: `"${s.text.slice(0, 120)}" names ${hit.map((h) => `"${h}"`).join(", ")}, which the game no longer has.`,
+      hint: "Rewrite the line with names from the current game, or drop the sentence.",
+    });
+  }
+  return out;
+}

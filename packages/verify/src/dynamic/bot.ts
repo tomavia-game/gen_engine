@@ -660,8 +660,10 @@ export class Bot {
       this.dirty = true;
       this.say(`no headway on ${task.kind} ${task.why}; trying another way`);
     }
+    // Sealed in a room: its own foes first (the doors open only when they are down), not a boss beyond the walls.
+    const bossHere = task.kind === "boss" && (!sealed || st.entities.some((e) => e.kind === "boss" && e.ref === task.ref && Math.hypot(e.x - me.x, e.y - me.y) < 12));
     const fight = this.combat.update(target, {
-      boss: task.kind === "boss" ? task.ref : undefined,
+      boss: bossHere ? task.ref : undefined,
       huntRefs: task.kind === "hunt" ? task.refs : undefined,
       holdGround: false,
       engageR: sealed ? 60 : clearing ? 7 : undefined,

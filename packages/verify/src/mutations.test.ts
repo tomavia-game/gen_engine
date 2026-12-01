@@ -708,6 +708,8 @@ describe("mutation suite", () => {
     // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
     // World-stage codes are exercised in dynamic/world.test.ts.
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name",
+      // Raised by the pipeline after structural repair (it compares the final game with the authored one).
+      "text.stale_name",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
