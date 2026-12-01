@@ -348,7 +348,7 @@ const cases: Case[] = [
   {
     name: "key that opens nothing", fixture: E,
     mutate: (s) => { s.items.push({ ...s.items[1]!, id: "spare_key", name: "Spare Key" }); s.regions[0]!.beats.splice(4, 0, { beat: "treasure", ref: "spare_key" }); },
-    want: [{ code: "item.key_unused", path: "items[5]" }, { code: "item.unobtainable", path: "items[2]" }],
+    want: [{ code: "item.key_unused", path: "items[5]" }],
   },
   {
     name: "a tiny state cap truncates the search", fixture: L,
@@ -369,7 +369,7 @@ const cases: Case[] = [
   },
   {
     name: "win action reachable before the quest is done", fixture: E,
-    mutate: () => {},
+    mutate: (s) => { s.rules.push(make.rule({ id: "early", on: "enter_region", ref: "frozen_stair", do: [{ do: "win", text: "Early." }] })); },
     want: [{ code: "win.bypass", severity: "warn" }],
   },
   {
@@ -427,8 +427,8 @@ const cases: Case[] = [
   },
   {
     name: "collect objective needing more than exists", fixture: E,
-    mutate: (s) => { s.quests[0]!.stages[2]!.objective.n = 3; },
-    want: [{ code: "quest.item_unobtainable", severity: "error", path: "quests[0].stages[2].objective.n" }],
+    mutate: (s) => { s.quests[0]!.stages[1]!.objective.n = 3; },
+    want: [{ code: "quest.item_unobtainable", severity: "error", path: "quests[0].stages[1].objective.n" }],
   },
   {
     name: "deliver item given only after the delivery stage", fixture: L,
@@ -471,8 +471,15 @@ const cases: Case[] = [
   },
   {
     name: "main stage behind a gate nothing opens", fixture: E,
-    mutate: (s) => { s.objects[1]!.gate = { kind: "items", ref: "ember_shard", n: 3 }; },
-    want: [{ code: "quest.stage_unreachable", severity: "error", path: "quests[0].stages[4].objective" }, { code: "progress.gate_unsatisfiable", path: "objects[1].gate" }],
+    mutate: (s) => {
+      s.items.push({ ...s.items[3]!, id: "lost_relic", name: "Lost Relic" });
+      s.objects[1]!.gate = { kind: "items", ref: "lost_relic", n: 1 };
+    },
+    want: [
+      { code: "quest.stage_unreachable", severity: "error", path: "quests[0].stages[3].objective" },
+      { code: "progress.gate_unsatisfiable", path: "objects[1].gate" },
+      { code: "item.unobtainable", path: "items[5]" },
+    ],
   },
 
   /* -------------------------------------------------------------- dialogue */
