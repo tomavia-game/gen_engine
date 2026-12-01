@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURES } from "@gen/spec/fixtures";
-import { createVerify, verify, type VerifyStage } from "./pipeline";
+import { checklistStage, createVerify, staticStage, verify, type VerifyStage } from "./pipeline";
 import { DYNAMIC_STAGES, registerDynamicStage } from "./dynamic";
 import { fixture } from "./testkit";
 
+/** The default stage list without the registered dynamic stages (tests plug in their own). */
+const staticOnlyStages = () => [staticStage(), checklistStage];
+
 describe("verify", () => {
   it("runs static checks and the checklist on a clean fixture", async () => {
-    const { spec, report } = await verify(FIXTURES.top_lanternfox!);
+    const { spec, report } = await verify(FIXTURES.top_lanternfox!, { staticOnly: true });
     expect(report.ok).toBe(true);
     expect(report.playtests).toEqual([]);
     expect(report.balance).toEqual({});
@@ -21,7 +24,7 @@ describe("verify", () => {
     const s = fixture("side_emberwake");
     s.bosses[0]!.phases[1]!.untilHpPct = 10; // fixable
     s.regions[1]!.connections = []; // not fixable
-    const { spec, report } = await verify(s);
+    const { spec, report } = await verify(s, { staticOnly: true });
     expect(report.ok).toBe(false);
     expect(spec.bosses[0]!.phases[1]!.untilHpPct).toBe(0);
   });
@@ -41,7 +44,7 @@ describe("verify", () => {
       run(ctx) { ctx.report.balance.enemyHp = 0.9; },
     };
     const broken: VerifyStage = { name: "inject", kind: "dynamic", run() { throw new Error("boom"); } };
-    const v = createVerify({ stages: [...(await import("./pipeline")).defaultStages(), playtest, broken, balance] });
+    const v = createVerify({ stages: [...staticOnlyStages(), playtest, broken, balance] });
 
     const full = await v(FIXTURES.top_lanternfox!);
     expect(seen).toEqual(["playtest:static,checklist"]);
@@ -63,7 +66,7 @@ describe("verify", () => {
       name: "playtest", kind: "dynamic",
       run(ctx) { ctx.report.playtests.push({ seed: 1, skill: "mid", outcome: "softlock", seconds: 90, deaths: 0, kills: 1, damageTaken: 0, questsDone: [], regionsVisited: [], bossFights: {} }); },
     };
-    const v = createVerify({ stages: [...(await import("./pipeline")).defaultStages(), lost] });
+    const v = createVerify({ stages: [...staticOnlyStages(), lost] });
     expect((await v(FIXTURES.top_lanternfox!)).report.ok).toBe(false);
   });
 

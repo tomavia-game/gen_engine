@@ -1,0 +1,259 @@
+/**
+ * The "inject" stage: targeted checks that put the game into a situation with
+ * Sim.inject instead of replaying from the start.
+ *
+ * - Boss phases: start each fight at each phase (with the player made
+ *   invulnerable, so this tests the fight's mechanics, not its difficulty)
+ *   and require the phases to advance to a win.
+ * - Gates: in front of every gated door and exit, without the requirement
+ *   the player must not get through; with it injected, they must.
+ * - Main quest stages: from the situation recorded when each stage began in
+ *   the main playthrough, the stage must complete.
+ */
+import { Tile, type Area, type BuiltWorld, type GameSpec, type Injection, type Issue, type Sim } from "@gen/spec";
+import { createSim } from "@gen/sim";
+import type { VerifyStage } from "../pipeline";
+import { Bot } from "./bot";
+import type { PlanHints } from "./brain";
+import { WorldKnowledge, type GateRef } from "./knowledge";
+import { dyn, issue, placePath, worldFor } from "./shared";
+import type { Task } from "./types";
+
+export interface InjectLimits {
+  /** Simulated seconds per boss-phase check. */
+  bossSeconds: number;
+  gateSeconds: number;
+  stageSeconds: number;
+  /** Wall-clock budget for the whole stage (ms). */
+  budgetMs: number;
+}
+
+export const INJECT_LIMITS: InjectLimits = { bossSeconds: 120, gateSeconds: 7, stageSeconds: 150, budgetMs: 6000 };
+
+export interface InjectResult {
+  issues: Issue[];
+  checks: { kind: "boss" | "gate" | "stage"; what: string; pass: boolean; note: string }[];
+}
+
+function fresh(spec: GameSpec, world: BuiltWorld, seed: number, inj: Injection, hints: PlanHints): { sim: Sim; bot: Bot } {
+  const sim = createSim({ spec, world, seed, autostart: true });
+  sim.inject(inj);
+  sim.drainEvents();
+  return { sim, bot: new Bot(sim, spec, { seed, hints, maxBossAttempts: 1 }) };
+}
+
+/* ------------------------------------------------------------- bosses */
+
+export function checkBossPhases(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, starts: { ref: string; at: Injection }[], lim = INJECT_LIMITS): InjectResult {
+  const out: InjectResult = { issues: [], checks: [] };
+  const know = new WorldKnowledge(spec, world);
+  spec.bosses.forEach((b, bi) => {
+    const pl = know.placements(b.id, "boss")[0];
+    if (!pl) return;
+    const area = world.areas[pl.area]!;
+    const start = starts.find((s) => s.ref === b.id)?.at ?? { area: pl.area, pos: approach(area, pl.spawn.x, pl.spawn.y) };
+    for (let phase = 0; phase < b.phases.length; phase++) {
+      const { sim, bot } = fresh(spec, world, seed, { ...start, area: pl.area, godMode: true }, hints);
+      let ok = true;
+      try {
+        sim.inject({ bossPhase: { ref: b.id, phase } });
+      } catch {
+        ok = false;
+      }
+      sim.drainEvents();
+      let maxPhase = phase + 1;
+      const task: Task = { kind: "boss", area: pl.area, ref: b.id, x: pl.spawn.x, y: pl.spawn.y, why: `defeat ${b.id} from phase ${phase + 1}` };
+      const r = ok ? bot.runUntil(() => {
+        maxPhase = Math.max(maxPhase, sim.state.boss?.phase ?? 0);
+        return bot.bossesDown.has(b.id);
+      }, lim.bossSeconds, task) : { ok: false, reason: "boss not present" };
+      const advanced = phase === b.phases.length - 1 || maxPhase > phase + 1;
+      const pass = r.ok && advanced;
+      const note = pass ? "" : !r.ok ? `not won within ${lim.bossSeconds}s (${r.reason}; boss at ${sim.state.boss ? Math.round((100 * sim.state.boss.hp) / sim.state.boss.maxHp) : "?"}% health, phase ${sim.state.boss?.phase ?? "?"})` : "phase never advanced";
+      out.checks.push({ kind: "boss", what: `${b.id} phase ${phase + 1}`, pass, note });
+      if (!pass) {
+        out.issues.push(issue("inject.boss_phase", `bosses[${bi}].phases[${phase}]`,
+          `Started at phase ${phase + 1}, the fight with ${b.id} was ${note} even with the player invulnerable.`,
+          `Check that phase ${phase + 1}'s attacks leave the boss hittable (no permanent shield or invulnerable pattern) and that its untilHpPct is above the next phase's.`));
+      }
+    }
+  });
+  return out;
+}
+
+/** A free point a few tiles from (x, y) on the same floor, for placing the player. */
+function approach(area: Area, x: number, y: number): { x: number; y: number } {
+  const side = area.view === "side";
+  for (const d of [5, -5, 4, -4, 6, -6, 3, -3, 8, -8]) {
+    const px = x + d;
+    const cx = Math.floor(px);
+    if (cx < 1 || cx >= area.w - 1) continue;
+    if (side) {
+      const row = Math.round(y);
+      const below = area.tiles[row * area.w + cx];
+      const body = area.tiles[(row - 1) * area.w + cx];
+      if ((below === Tile.Solid || below === Tile.OneWay) && body === Tile.Empty) return { x: cx + 0.5, y: row };
+    } else if (area.tiles[Math.floor(y) * area.w + cx] === Tile.Empty) return { x: cx + 0.5, y: Math.floor(y) + 0.5 };
+  }
+  return { x, y };
+}
+
+/* -------------------------------------------------------------- gates */
+
+function requirement(g: GateRef): Injection | null {
+  switch (g.kind) {
+    case "key": return { items: { [g.ref]: 1 } };
+    case "items": return { items: { [g.ref]: Math.max(1, g.n) } };
+    case "ability": return { abilities: [g.ref] };
+    case "flag": return { flags: { [g.ref]: true } };
+    case "quest": return { quests: { [g.ref]: -1 } };
+    default: return null;
+  }
+}
+
+function standable(area: Area, x: number, y: number): boolean {
+  const cx = Math.floor(x);
+  if (cx < 0 || cx >= area.w) return false;
+  if (area.view === "side") {
+    const row = Math.round(y);
+    const t = (yy: number) => area.tiles[yy * area.w + cx];
+    const open = (v: number | undefined) => v === Tile.Empty || v === Tile.OneWay || v === Tile.Ladder;
+    return (t(row) === Tile.Solid || t(row) === Tile.OneWay) && open(t(row - 1)) && open(t(row - 2));
+  }
+  return area.tiles[Math.floor(y) * area.w + cx] === Tile.Empty;
+}
+
+export function checkGates(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
+  const out: InjectResult = { issues: [], checks: [] };
+  const know = new WorldKnowledge(spec, world);
+  for (const [areaId, area] of Object.entries(world.areas)) {
+    const side = area.view === "side";
+    // Gated doors.
+    for (const s of area.spawns) {
+      if (performance.now() > budgetEnd) return out;
+      if (s.kind !== "object" || know.typeOf(s) !== "door") continue;
+      const gate = know.gateOf(s);
+      if (!gate) continue;
+      const req = requirement(gate);
+      if (!req) continue;
+      const w = s.props?.w ?? 1;
+      const h = s.props?.h ?? (side ? 3 : 1);
+      const vertical = h >= w;
+      const cy = side ? s.y : s.y;
+      const pts: { x: number; y: number }[] = [];
+      for (const d of [2, 3, 4, 5, 6, 7]) {
+        for (const sgn of [-1, 1]) {
+          const p = vertical ? { x: s.x + sgn * (w / 2 + d - 0.5), y: cy } : { x: s.x, y: s.y + sgn * (h / 2 + d - 0.5) };
+          if (standable(area, p.x, p.y)) pts.push(p);
+        }
+      }
+      const a = pts[0];
+      const b = a && pts.find((p) => (vertical ? Math.sign(p.x - s.x) !== Math.sign(a.x - s.x) : Math.sign(p.y - s.y) !== Math.sign(a.y - s.y)));
+      if (!a || !b) continue;
+      const crossed = (sim: Sim) => {
+        const p = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
+        // On the far side of the doorway and still beside it (a long way round elsewhere is not a leak of this door).
+        return vertical
+          ? Math.sign(p.x - s.x) === Math.sign(b.x - s.x) && Math.abs(p.x - s.x) > w / 2 + 0.3 && Math.abs(p.x - s.x) < w / 2 + 8 && Math.abs(p.y - b.y) < h / 2 + 2
+          : Math.sign(p.y - s.y) === Math.sign(b.y - s.y) && Math.abs(p.y - s.y) > h / 2 + 0.3 && Math.abs(p.y - s.y) < h / 2 + 8 && Math.abs(p.x - b.x) < w / 2 + 2;
+      };
+      const label = `${gate.kind} gate (${gate.ref}) door ${s.ref} in ${areaId}`;
+      const task: Task = { kind: "go", area: areaId, x: b.x, y: b.y, r: 0.4, why: `pass ${label}` };
+      const base: Injection = { area: areaId, pos: a, godMode: true, clearEnemies: true };
+      const without = fresh(spec, world, seed, base, hints);
+      // Hold nothing the gate wants (the start inventory might).
+      without.sim.inject({ items: gate.kind === "key" || gate.kind === "items" ? { [gate.ref]: 0 } : undefined });
+      without.bot.runUntil(() => crossed(without.sim), lim.gateSeconds, task);
+      const leaked = crossed(without.sim);
+      const withReq = fresh(spec, world, seed, { ...base, ...req }, hints);
+      withReq.bot.runUntil(() => crossed(withReq.sim), lim.gateSeconds, task);
+      const opened = crossed(withReq.sim);
+      const pass = !leaked && opened;
+      out.checks.push({ kind: "gate", what: label, pass, note: leaked ? "passable without its requirement" : opened ? "" : "did not open with its requirement" });
+      const where = placePath(spec, world, areaId, s.x, s.y);
+      if (leaked) out.issues.push(issue("inject.gate_leaks", where.path, `The ${label} let the player through without ${gate.ref}.`, `Close the way around the door at ${where.where}, or move the door to a chokepoint.`));
+      if (!opened) out.issues.push(issue("inject.gate_open", where.path, `Holding ${gate.ref}, the player still could not get through the ${label} at ${where.where}.`, `Check the door's gate matches what the player is given (${gate.kind} ${gate.ref}).`));
+    }
+    // Gated exits.
+    for (const e of area.exits) {
+      if (performance.now() > budgetEnd) return out;
+      if (!e.gate) continue;
+      const gate: GateRef = { kind: e.gate.kind, ref: e.gate.ref, n: e.gate.n };
+      const req = requirement(gate);
+      if (!req) continue;
+      const anchor = area.anchors[`to:${e.toArea}`] ?? { x: e.rect.x + e.rect.w / 2, y: e.rect.y + e.rect.h };
+      const start = approach(area, anchor.x, anchor.y);
+      const left = (sim: Sim) => sim.state.areaId !== areaId || sim.state.mode === "transition";
+      const task: Task = { kind: "go", area: e.toArea, x: 0, y: 0, r: 1e9, why: `leave through ${e.id}` };
+      const base: Injection = { area: areaId, pos: start, godMode: true, clearEnemies: true };
+      const without = fresh(spec, world, seed, base, hints);
+      without.sim.inject({ items: gate.kind === "key" || gate.kind === "items" ? { [gate.ref]: 0 } : undefined });
+      without.bot.runUntil(() => left(without.sim), lim.gateSeconds, { kind: "go", area: areaId, x: e.rect.x + e.rect.w / 2, y: e.rect.y + e.rect.h / 2, r: 0.2, why: "walk into the exit" });
+      const leaked = left(without.sim);
+      const withReq = fresh(spec, world, seed, { ...base, ...req }, hints);
+      withReq.bot.runUntil(() => left(withReq.sim), lim.gateSeconds * 2, task);
+      const opened = left(withReq.sim);
+      const label = `${gate.kind} gate (${gate.ref}) on the exit from ${areaId} to ${e.toArea}`;
+      out.checks.push({ kind: "gate", what: label, pass: !leaked && opened, note: leaked ? "passable without its requirement" : opened ? "" : "did not open with its requirement" });
+      const ri = spec.regions.findIndex((r) => r.id === area.regionId);
+      const ci = ri >= 0 ? spec.regions[ri]!.connections.findIndex((c) => c.to === world.areas[e.toArea]?.regionId) : -1;
+      const path = ci >= 0 ? `regions[${ri}].connections[${ci}].gate` : `regions[${ri}]`;
+      if (leaked) out.issues.push(issue("inject.gate_leaks", path, `The ${label} let the player leave without ${gate.ref}.`, `Make the exit check its gate.`));
+      if (!opened) out.issues.push(issue("inject.gate_open", path, `Holding ${gate.ref}, the player could not take the ${label}.`, `Check the route to the exit and that the gate kind matches what the player is given.`));
+    }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------- quest stages */
+
+export function checkStages(spec: GameSpec, world: BuiltWorld, seed: number, hints: PlanHints, starts: { quest: string; stage: number; at: Injection; seconds: number }[], lim = INJECT_LIMITS, budgetEnd = Infinity): InjectResult {
+  const out: InjectResult = { issues: [], checks: [] };
+  const seen = new Set<string>();
+  for (const st of starts) {
+    if (performance.now() > budgetEnd) break;
+    const qi = spec.quests.findIndex((q) => q.id === st.quest);
+    const q = spec.quests[qi];
+    if (!q?.main) continue;
+    const key = `${st.quest}:${st.stage}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const { sim, bot } = fresh(spec, world, seed, { ...st.at, godMode: true }, hints);
+    const done = () => {
+      const v = sim.state.quests.find((x) => x.id === st.quest);
+      return !!v && (v.state === "done" || v.stage > st.stage);
+    };
+    const r = bot.runUntil(done, lim.stageSeconds);
+    const pass = r.ok;
+    const p = sim.state.entities.find((e) => e.id === sim.state.player.entity)!;
+    const where = placePath(spec, world, sim.state.areaId, p.x, p.y);
+    out.checks.push({ kind: "stage", what: `${st.quest} stage ${st.stage + 1}`, pass, note: pass ? "" : `${r.reason} at ${where.where}` });
+    if (!pass) {
+      out.issues.push(issue("inject.quest_stage", `quests[${qi}].stages[${st.stage}]`,
+        `From the situation where it begins, stage ${st.stage + 1} of ${st.quest} ("${q.stages[st.stage]!.text}") did not complete: ${r.reason}; the player ended at ${where.where}.`,
+        `Make the stage's target reachable from where the previous stage leaves the player.`));
+    }
+  }
+  return out;
+}
+
+export const injectStage: VerifyStage = {
+  name: "inject",
+  kind: "dynamic",
+  run(ctx) {
+    const d = dyn(ctx);
+    const main = d.main;
+    if (!main) return;
+    const spec = ctx.spec;
+    const world = worldFor(ctx, main.seed);
+    const end = performance.now() + INJECT_LIMITS.budgetMs;
+    const parts = [
+      checkBossPhases(spec, world, main.seed, d.hints, main.bot.bossStarts),
+      checkGates(spec, world, main.seed, d.hints, INJECT_LIMITS, end),
+      checkStages(spec, world, main.seed, d.hints, main.bot.stageStarts, INJECT_LIMITS, end),
+    ];
+    for (const p of parts) ctx.report.issues.push(...p.issues);
+    const checks = parts.flatMap((p) => p.checks);
+    ctx.report.checklist.push({ id: "inject", pass: checks.every((c) => c.pass), note: `${checks.filter((c) => c.pass).length}/${checks.length} injection checks passed` });
+  },
+};

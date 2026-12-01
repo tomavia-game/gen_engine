@@ -24,6 +24,7 @@ import { startTell } from "../ai/helpers";
 import { interactNpc } from "../logic/dialogue";
 import { openSign, requestTransition, setCheckpoint, openCampfire } from "../modes";
 import { setFlagValue } from "../logic";
+import { outsideDoor } from "../rooms";
 
 export interface ObjectImpl {
   init(g: Game, e: Entity): void;
@@ -116,11 +117,16 @@ function rhythm(g: Game, e: Entity): number {
 
 function doorShouldOpen(g: Game, e: Entity): boolean {
   const o = e.obj!;
-  if (o.sealed) return false;
+  if (o.sealed) {
+    // Never shut a sealed room's door with the player on its outer side (knocked back into the doorway).
+    const room = o.sealRoom ? g.area.rooms.find((r) => r.id === o.sealRoom) : undefined;
+    return !!room && outsideDoor(g, e, room) && !!o.open;
+  }
   if (o.forced === "open") return true;
   if (o.forced === "close") return false;
   if (o.unlocked) return true;
-  if (!o.gate) return !!o.opened;
+  // A gateless door that belongs to a room only closes while that room is sealed.
+  if (!o.gate) return !!o.opened || !!o.sealRoom;
   return gateOpen(g, o.gate, e);
 }
 
@@ -184,7 +190,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         g.emit({ t: "toast", text: gateNeed(g, o.gate) });
       } else if (!playerNear(g, e, 1.5)) o.told = false;
     },
-    canUse: (g, e) => !e.obj!.open && !e.obj!.gate && !e.obj!.sealed && e.obj!.forced !== "close",
+    canUse: (g, e) => !e.obj!.open && !e.obj!.gate && !e.obj!.sealed && !e.obj!.sealRoom && e.obj!.forced !== "close",
     use(g, e) {
       persist(g, e, "opened", true);
       g.signal("interact", e.ref, 0);
@@ -335,7 +341,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       if (!to) return;
       g.signal("interact", e.ref, 0);
       evt(g, e, "use");
-      requestTransition(g, to, o.toAnchor || `exit:${g.area.regionId}`);
+      requestTransition(g, to, o.toAnchor || `from:${g.area.regionId}`);
     },
   },
   /** A pickup object becomes a pickup entity (see spawnObject). */
@@ -447,8 +453,16 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const o = e.obj!;
       e.team = Team.Hostile;
       o.period ||= 3;
-      o.topY = e.y;
-      o.drop = g.grid.castDist(e.x, e.y + 0.05, Math.PI / 2, 12, 0);
+      if (o.travel > 0 && g.side) {
+        // World convention: a crusher is placed where it lands, and props.h is how far it travels.
+        e.h = 1;
+        o.drop = o.travel;
+        o.topY = e.y - o.travel;
+        e.y = o.topY;
+      } else {
+        o.topY = e.y;
+        o.drop = g.grid.castDist(e.x, e.y + 0.05, Math.PI / 2, 12, 0);
+      }
     },
     update(g, e) {
       const o = e.obj!;
@@ -507,7 +521,10 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       o.always = true;
       o.t = o.t ?? 0;
       o.period ||= 4;
+      // World convention: side-view platform positions and path points are the top-centre of the platform.
+      if (g.side) topToFeet(e);
       if (!o.path?.length) o.path = [{ x: e.x, y: e.y }, { x: e.x + 4, y: e.y }];
+      else if (g.side) o.path = o.path.map((p: { x: number; y: number }) => ({ x: p.x, y: p.y + e.h }));
       g.platforms.push(e);
     },
   },
@@ -516,6 +533,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       const o = e.obj!;
       o.platform = true;
       o.always = true;
+      if (g.side) topToFeet(e);
       o.homeX = e.x;
       o.homeY = e.y;
       o.st = "idle";
@@ -602,6 +620,13 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
 };
 
 /* --------------------------------------------------------- object helpers */
+
+/** Side view: move an object placed by its top-centre so its y is the bottom of its box like every other entity. */
+function topToFeet(e: Entity): void {
+  if (e.obj!.placed) return;
+  e.obj!.placed = true;
+  e.y += e.h;
+}
 
 function toggleSwitch(g: Game, e: Entity): void {
   const o = e.obj!;
@@ -711,6 +736,8 @@ export function spawnObject(g: Game, sp: Spawn): Entity | null {
     flag: props.flag ?? def?.flag ?? "", text: props.text ?? def?.text ?? "", name: def?.name ?? "",
     toArea: props.toArea ?? "", toAnchor: props.toAnchor ?? "", path: props.path ? props.path.map((p) => ({ x: p.x, y: p.y })) : null,
     period: props.period ?? 0, dir: props.dir, offset: (sp.x * 0.37 + sp.y * 0.11) % 3, secret: false,
+    travel: type === "crusher" ? props.h ?? 0 : 0,
+    sealRoom: type === "door" ? sp.room ?? "" : "",
   };
   if (type === "chest" && g.area.rooms.find((r) => r.id === sp.room)?.beat === "secret") e.obj.secret = true;
   if (props.dir !== undefined) e.dir = props.dir;

@@ -38,7 +38,43 @@ function enterRoom(g: Game, room: Room): void {
       if (e) e.room = room.id;
     }
   }
-  if (room.seal && !g.d.sealed.includes(room.id) && hostilesIn(g, room.id) > 0) seal(g, room, true);
+  trySeal(g, room);
+}
+
+/**
+ * Seal a room with live enemies once the player is properly inside: not
+ * standing in or beside one of its doorways (a room's rect may include the
+ * doorway cells, and a door must never shut the player out of its room).
+ */
+function trySeal(g: Game, room: Room): void {
+  if (g.d.sealed.includes(room.id) || !(room.seal || hasRoomDoor(g, room.id)) || hostilesIn(g, room.id) === 0) return;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.kind === "object" && e.obj?.type === "door" && e.obj.sealRoom === room.id && outsideDoor(g, e, room)) return;
+  }
+  seal(g, room, true);
+}
+
+/** Is the player in or on the outer side of this doorway of the room (near it)? */
+export function outsideDoor(g: Game, door: Entity, room: Room): boolean {
+  const p = g.player;
+  const py = g.side ? p.y - p.h / 2 : p.y;
+  const dy = g.side ? door.y - door.h / 2 : door.y;
+  const cx = room.rect.x + room.rect.w / 2;
+  const cy = room.rect.y + room.rect.h / 2;
+  if (door.h >= door.w) {
+    if (Math.abs(py - dy) > door.h / 2 + p.h / 2 + 1) return false;
+    const inward = Math.sign(cx - door.x) || 1;
+    return (p.x - door.x) * inward < door.w / 2 + p.w / 2 + 0.05 && Math.abs(p.x - door.x) < 3;
+  }
+  if (Math.abs(p.x - door.x) > door.w / 2 + p.w / 2 + 1) return false;
+  const inward = Math.sign(cy - dy) || 1;
+  return (py - dy) * inward < door.h / 2 + p.h / 2 + 0.05 && Math.abs(py - dy) < 3;
+}
+
+/** World convention: a door spawned with `room` set (and no gate) seals while that room has live enemies. */
+function hasRoomDoor(g: Game, roomId: string): boolean {
+  for (const e of g.d.state.entities as Entity[]) if (e.kind === "object" && e.obj?.type === "door" && e.obj.sealRoom === roomId) return true;
+  return false;
 }
 
 function seal(g: Game, room: Room, on: boolean): void {
@@ -47,6 +83,10 @@ function seal(g: Game, room: Room, on: boolean): void {
   const r = room.rect;
   for (const e of g.d.state.entities as Entity[]) {
     if (e.kind !== "object" || e.obj?.type !== "door") continue;
+    if (e.obj.sealRoom) {
+      if (e.obj.sealRoom === room.id) setDoorSealed(g, e, on);
+      continue;
+    }
     if (e.x >= r.x - 1.5 && e.x <= r.x + r.w + 1.5 && e.y >= r.y - 1.5 && e.y <= r.y + r.h + 1.5) setDoorSealed(g, e, on);
   }
   const s = g.d.state;
@@ -75,6 +115,7 @@ export function updateRooms(g: Game): void {
     if (r) enterRoom(g, r);
   }
   const room = findRoom(g, roomId);
+  if (room && p.alive && (g.d.state.tick & 3) === 0) trySeal(g, room);
   const locked = !!room && (room.lock || d.sealed.includes(room.id));
   const list = s.entities as Entity[];
   for (let i = 0; i < list.length; i++) {

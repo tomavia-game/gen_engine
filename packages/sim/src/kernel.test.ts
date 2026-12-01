@@ -95,7 +95,7 @@ describe("kernel", () => {
         #............................#
         #............................#
         ##############################`,
-      spawns: [{ uid: "plat", kind: "object", ref: "moving_platform", objectType: "moving_platform", x: 4, y: 5.5, props: { path: [{ x: 4, y: 5.5 }, { x: 12, y: 5.5 }], period: 4, w: 3, h: 0.5 } }],
+      spawns: [{ uid: "plat", kind: "object", ref: "moving_platform", objectType: "moving_platform", x: 4, y: 5, props: { path: [{ x: 4, y: 5 }, { x: 12, y: 5 }], period: 4, w: 3, h: 0.5 } }],
     }));
     run(g, 5);
     run(g, 10, { moveX: 1 });
@@ -118,7 +118,7 @@ describe("kernel", () => {
         #............................#
         #............................#
         ##############################`,
-      spawns: [{ uid: "fp", kind: "object", ref: "falling_platform", objectType: "falling_platform", x: 3.5, y: 3.5, props: { w: 2, h: 0.5 } }],
+      spawns: [{ uid: "fp", kind: "object", ref: "falling_platform", objectType: "falling_platform", x: 3.5, y: 3, props: { w: 2, h: 0.5 } }],
     }));
     const plat = (g.state.entities as Entity[]).find((e) => e.variant === "falling_platform")!;
     run(g, 5);
@@ -181,6 +181,56 @@ describe("kernel", () => {
     run(g, 3);
     expect(g.d.sealed).not.toContain("r2");
     expect(door.obj!.open).toBe(true);
+  });
+
+  it("a gateless door with a room starts open and seals only while that room has live enemies", () => {
+    const g = game(bareSpec("top"), world({
+      map: `
+        ##############################
+        #.......#....................#
+        #...P...D..........c.........#
+        #.......#....................#
+        ##############################`,
+      legend: { c: { spawn: { kind: "enemy", ref: "mill_rat" } }, D: { spawn: { kind: "object", ref: "door", objectType: "door", room: "r2" } } },
+      rooms: [
+        { id: "r1", rect: { x: 0, y: 0, w: 8, h: 5 }, beat: "intro", lock: false, seal: false },
+        { id: "r2", rect: { x: 9, y: 0, w: 21, h: 5 }, beat: "combat_room", lock: true, seal: false },
+      ],
+    }, "top"));
+    g.d.pl.godMode = true;
+    run(g, 3);
+    const door = (g.state.entities as Entity[]).find((x) => x.variant === "door")!;
+    expect(door.obj!.open).toBe(true);
+    until(g, () => g.state.roomId === "r2", 120, { moveX: 1 });
+    run(g, 40, { moveX: 1 });
+    expect(g.d.sealed).toContain("r2");
+    expect(door.obj!.open).toBe(false);
+    for (const e of g.state.entities as Entity[]) if (e.kind === "enemy") e.hp = 0, g.remove(e);
+    run(g, 3);
+    expect(door.obj!.open).toBe(true);
+  });
+
+  it("a room does not seal while the player stands in one of its doorways", () => {
+    const g = game(bareSpec("side"), world({
+      map: `
+        ##############################
+        #............................#
+        #............................#
+        #............................#
+        #.P.......D..........c.......#
+        ##############################`,
+      legend: { c: { spawn: { kind: "enemy", ref: "frost_mite" } }, D: { spawn: { kind: "object", ref: "door", objectType: "door", room: "arena", props: { w: 1, h: 3 } } } },
+      rooms: [{ id: "arena", rect: { x: 9, y: 0, w: 21, h: 5 }, beat: "miniboss", lock: false, seal: true }],
+    }));
+    g.d.pl.godMode = true;
+    const door = (g.state.entities as Entity[]).find((x) => x.variant === "door")!;
+    until(g, () => g.player.x > 9.2, 200, { moveX: 1 });
+    run(g, 8);
+    expect(g.state.roomId).toBe("arena");
+    expect(door.obj!.open).toBe(true);
+    until(g, () => g.player.x > 13, 200, { moveX: 1 });
+    run(g, 8);
+    expect(door.obj!.open).toBe(false);
   });
 
   it("hit-stop freezes the world and reports timeScale 0", () => {

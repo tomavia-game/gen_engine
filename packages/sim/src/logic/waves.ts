@@ -58,9 +58,25 @@ function startWave(g: Game, w: NonNullable<Game["d"]["wave"]>, mix: { enemy: str
   w.n++;
   w.active = true;
   w.t = w.seconds;
+  // World convention: the generator lists each wave's enemies as dormant spawns with uid prefix "w<n>_".
+  const listed = g.area.spawns.filter((sp) => sp.dormant && sp.kind === "enemy" && sp.uid.startsWith(`w${w.n}_`));
+  if (listed.length) {
+    for (const sp of listed) {
+      const e: Entity | null = spawnEnemy(g, sp.ref, sp.x, sp.y, true);
+      if (!e) continue;
+      e.uid = sp.uid;
+      e.room = g.roomOf(e.x, g.side ? e.y - 0.1 : e.y);
+      e.ai.aggro = Math.max(e.ai.aggro, 30);
+      w.spawned.push(e.id);
+    }
+    g.emit({ t: "wave", n: w.n, of: w.of, state: "start" });
+    return;
+  }
   const count = Math.min(12, 2 + w.n + Math.floor(difficulty / 3));
   const total = mix.reduce((a, m) => a + m.weight, 0);
-  const points = g.area.spawns.filter((sp) => sp.dormant && sp.kind === "enemy");
+  // Otherwise enemies appear at the generator's "wave_spawn:<i>" anchors, else at dormant enemy spots.
+  const anchors = Object.entries(g.area.anchors).filter(([k]) => k.startsWith("wave_spawn:")).map(([, v]) => v);
+  const points = anchors.length ? anchors : g.area.spawns.filter((sp) => sp.dormant && sp.kind === "enemy");
   const room = g.area.rooms.find((r) => r.id === g.d.state.roomId);
   const cx = room ? room.rect.x + room.rect.w / 2 : g.player.x;
   const cy = room ? room.rect.y + room.rect.h / 2 : g.player.y;

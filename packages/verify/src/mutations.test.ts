@@ -659,7 +659,8 @@ describe("mutation suite", () => {
     // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
     const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name"]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
-    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k));
+    // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
+    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));
     expect(missing).toEqual([]);
   });
 });
