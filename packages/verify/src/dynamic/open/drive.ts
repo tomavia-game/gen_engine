@@ -38,7 +38,7 @@ export class Driver {
   route: Route | null = null;
   private routeGoal = { x: NaN, y: NaN };
   private routeT = -999;
-  private lastPos = { x: 0, y: 0, t: 0 };
+  private lastPos = { x: 0, y: 0, t: 0, sp: 0 };
   private reverseUntil = -1;
   private reverses = 0;
   /** The vehicle last left wedged: not taken again for a while. */
@@ -162,8 +162,11 @@ export class Driver {
     const t = bot.tick;
     if (t - this.lastPos.t < 60) return null;
     const moved = Math.hypot(v.x - this.lastPos.x, v.y - this.lastPos.y);
-    this.lastPos = { x: v.x, y: v.y, t };
-    if (moved < 1.5 && t >= this.reverseUntil) {
+    const sp = Math.hypot(v.vx, v.vy);
+    // Still gathering speed (a heavy van takes seconds to reach top speed): that is headway too.
+    const gaining = sp > this.lastPos.sp + 0.6 && sp > 1;
+    this.lastPos = { x: v.x, y: v.y, t, sp };
+    if (moved < 1.5 && !gaining && t >= this.reverseUntil) {
       if (bot.opts.debug) bot.say(`no headway at ${v.x.toFixed(1)},${v.y.toFixed(1)} dir ${v.dir.toFixed(2)} speed ${Math.hypot(v.vx, v.vy).toFixed(1)} route ${JSON.stringify(this.route?.points.slice(0, 4).map((q) => [Math.round(q.x), Math.round(q.y)]))} reverses ${this.reverses}`);
       this.reverses++;
       if (this.reverses > 3 && !stay) {

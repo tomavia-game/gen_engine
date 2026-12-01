@@ -23,7 +23,7 @@ import { Driver } from "./drive";
 import { crossingNote } from "./explain";
 import { Survival } from "./survival";
 import { planDodge } from "../dodge";
-import { bestWeapon, type Purchase } from "./arms";
+import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
 import type { FightSample } from "../balance";
 
@@ -142,7 +142,7 @@ export class OpenBot {
       solidAt: (x, y) => real.solidAt(x, y),
       blockAt: real.blockAt ? (x, y) => real.blockAt!(x, y) : undefined,
     };
-    this.body = new Bot(this.sim, spec, { seed: opts.seed, skill: "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9 });
+    this.body = new Bot(this.sim, spec, { seed: opts.seed, skill: "mid", maxTrials: 0, maxDodges: 0, softlockSeconds: 1e9, gunner: true });
     this.driver = new Driver(this);
     this.chaser = new Chaser(this);
     this.survival = (spec.blocks?.length ?? 0) > 0 ? new Survival(this) : null;
@@ -445,7 +445,8 @@ export class OpenBot {
     // Hold the strongest weapon that can fire (also at the wheel in a chase: guns fire from vehicles).
     if ((!this.driving() || this.goal.kind === "chase") && st.open?.arsenal && st.tick - this.armT > 30) {
       this.armT = st.tick;
-      const w = bestWeapon(this.spec, st);
+      // Rounds are kept for a boss stage still ahead in this mission (a person would not spend them on the guards).
+      const w = bestWeapon(this.spec, st, !st.boss && bossAhead(this.spec, st, this.quest));
       if (w) {
         this.say(`select weapon ${w}`);
         this.step({ ...NO_INPUT, ui: { type: "select_weapon", weapon: w } });

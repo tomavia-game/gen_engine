@@ -318,6 +318,9 @@ export class Combat {
       if (opts.boss && e.ref === opts.boss) score -= bossShielded ? -6 : 3;
       if (pylon) score -= 8;
       if (arch === "healer" || arch === "spawner") score -= 4;
+      // With a gun, a person drops the gunmen close by first (a boss's summoned shooters fire
+      // from all sides while the boss is dodged), then turns back to the boss.
+      if (bot.opts.gunner && (arch === "shooter" || arch === "sniper") && d < 9) score -= 6;
       if (opts.huntRefs?.includes(e.ref)) score -= 4;
       if (score < td) {
         td = score;
@@ -354,16 +357,21 @@ export class Combat {
         const arch = target.kind === "enemy" ? this.arch(target.ref) : "";
         const behind = arch === "shielded" && Math.sign(dx) === Math.sign(target.facing) ? false : arch === "shielded" ? (side ? -dx * target.facing < 0 : Math.cos(target.dir) * -dx + Math.sin(target.dir) * -dy < 0) : true;
         void behind;
-        if (!invuln && dist <= reach + 0.1 && sideOk && t >= this.nextAttack && (open || !isBoss)) {
+        // A gun in hand (bot.opts.gunner): shots need no opening and no step back after them.
+        const gun = bot.opts.gunner && !side && bot.primaryRanged();
+        if (!invuln && dist <= reach + 0.1 && sideOk && t >= this.nextAttack && (open || !isBoss || gun)) {
           if (bot.rng.next() >= sk.fumble) out.buttons |= Button.Attack;
           this.nextAttack = t + Math.round((sk.attackGap + 0.12) * 60);
-          if (isBoss && target.anim !== "stun" && !bot.opts.fearless) this.backoff = t + Math.round(6 + 10 * (1 - sk.aggression));
+          if (isBoss && target.anim !== "stun" && !bot.opts.fearless && !gun) this.backoff = t + Math.round(6 + 10 * (1 - sk.aggression));
         } else if (!invuln && dist <= range && t >= this.nextShot && bot.hasSecondary() && (dist > reach + 0.5 || !sideOk || (isBoss && !open))) {
           out.buttons |= Button.Secondary;
           this.nextShot = t + Math.round((0.3 + sk.attackGap) * 60);
         }
-        const keep = invuln ? 2.8 : isBoss ? (open ? reach * 0.75 : Math.max(2.4, reach + 0.8)) : Math.max(0.35, reach * 0.75);
-        const tooClose = isBoss ? (open ? 0.5 : keep - 0.6) : keep * 0.5;
+        // With a gun: stand off at well inside its range, where telegraphs give time to step aside
+        // and bodies (a dash, a sweep) cannot reach; closer only when the range is short.
+        const gunKeep = Math.min(7, Math.max(3, reach * 0.65));
+        const keep = gun ? gunKeep : invuln ? 2.8 : isBoss ? (open ? reach * 0.75 : Math.max(2.4, reach + 0.8)) : Math.max(0.35, reach * 0.75);
+        const tooClose = gun ? keep - 1.5 : isBoss ? (open ? 0.5 : keep - 0.6) : keep * 0.5;
         if (hpFrac < sk.healAt * 0.8 && !st.player.quickItem && !isBoss && dist < 3) want = { x: -dx, y: side ? 0 : -dy };
         else if (isBoss && t < this.backoff) want = { x: -dx, y: side ? 0 : -dy };
         else if (arch === "shielded" && !side && dist < 3) {
