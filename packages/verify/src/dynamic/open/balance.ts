@@ -38,8 +38,10 @@ export function measureOpenFight(spec: GameSpec, world: BuiltWorld, start: BossS
   bot.run(() => {
     const b = sim.state.boss;
     if (b && b.ref === start.ref) left = (100 * b.hp) / Math.max(1, b.maxHp);
-    return won || sim.state.stats.deaths > deaths0;
+    return won || left <= 0.5 || sim.state.stats.deaths > deaths0;
   }, cap);
+  // The boss's health reaching zero is a win even when its defeat event fell outside the bot's step.
+  if (!won && left <= 0.5 && sim.state.stats.deaths === deaths0) won = true;
   return { won, seconds: (sim.state.tick - t0) / 60, hpLostPct: (100 * (sim.state.stats.damageTaken - dmg0)) / Math.max(1, sim.state.player.maxHp), bossLeftPct: won ? 0 : left };
 }
 
