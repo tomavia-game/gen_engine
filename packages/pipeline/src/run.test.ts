@@ -138,8 +138,14 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
     });
   }
 
-  it("makes a regional top-view game when open worlds are not enabled", async () => {
-    const { output, models, debug } = await runWith(OPEN_FIXTURES.open_saltmarrow!, {}, { env: { PIPELINE_NO_IMAGES: "1" } }, { stopAfter: "static" });
+  it("makes an open world by default for an open-world request", async () => {
+    const { output, models } = await runWith(OPEN_FIXTURES.open_saltmarrow!, {}, { env: { PIPELINE_NO_IMAGES: "1" } }, { stopAfter: "static" });
+    expect(output.bundle.spec.open?.family).toBe("city");
+    expect(models.calls).toContain("brief_open");
+  });
+
+  it("makes a regional top-view game when open worlds are switched off", async () => {
+    const { output, models, debug } = await runWith(OPEN_FIXTURES.open_saltmarrow!, {}, { env: { PIPELINE_OPEN_WORLD: "0", PIPELINE_NO_IMAGES: "1" } }, { stopAfter: "static" });
     expect(output.bundle.spec.open).toBeUndefined();
     expect(output.bundle.spec.meta.view).toBe("top");
     expect(models.calls).not.toContain("brief_open");

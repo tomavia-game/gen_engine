@@ -1,14 +1,14 @@
 /**
  * Open-world vocabulary and families (docs/OPENWORLD.md).
  *
- * Every open-world id starts `enabled: false` in @gen/spec until the
- * simulation package that implements it ships, so `available()` hides them.
- * Open-world games are the one place they are meant to be used: the pipeline
- * generates open worlds with the ids listed here, and design data for open
- * worlds (genre recipes, pattern cards) is validated against them. Ordinary
- * games never see them (the pipeline only uses `openAvailable` when it builds
- * an open world, and `selectPatternCards` keeps open-world cards out of other
- * games).
+ * Open-world ids are enabled in @gen/spec once the simulation implements
+ * them, but they are meant for open worlds only: the pipeline generates open
+ * worlds with the ids listed here (`openAvailable`), and every other game uses
+ * `regionalAvailable`, which leaves them out, so ordinary games are authored and
+ * compiled from exactly the vocabulary they had before open worlds existed.
+ * Design data for open worlds (genre recipes, pattern cards) is validated
+ * against these ids, and `selectPatternCards` keeps open-world cards out of
+ * other games.
  *
  * The list is explicit on purpose: `open.test.ts` checks that every disabled id
  * in the vocabulary is either listed here or deliberately disabled for another
@@ -69,9 +69,23 @@ export function openAvailable<T extends Table>(table: T, view?: View): (keyof T 
   return (Object.keys(table) as (keyof T & string)[]).filter((k) => on.has(k) || extra.has(k));
 }
 
-/** `available` for ordinary games, `openAvailable` for open worlds. */
+/**
+ * What a game that is not an open world may use from a table: the enabled
+ * entries without the open-world ids (those need `spec.open` to mean anything).
+ */
+export function regionalAvailable<T extends Table>(table: T, view?: View): (keyof T & string)[] {
+  const extra = EXTRA.get(table);
+  return extra ? available(table, view).filter((k) => !extra.includes(k)) : available(table, view);
+}
+
+/** `regionalAvailable` for ordinary games, `openAvailable` for open worlds. */
 export function vocabFor<T extends Table>(table: T, view: View | undefined, open: boolean): (keyof T & string)[] {
-  return open ? openAvailable(table, view) : available(table, view);
+  return open ? openAvailable(table, view) : regionalAvailable(table, view);
+}
+
+/** "- id: description" lines of a table for an ordinary game's prompts. */
+export function describeRegional(table: Table, view?: View): string {
+  return regionalAvailable(table, view).map((k) => `- ${k}: ${table[k]!.desc}`).join("\n");
 }
 
 /** "- id: description" lines of a table for an open world's prompts. */

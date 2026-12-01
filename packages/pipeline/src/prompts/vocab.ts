@@ -4,15 +4,16 @@
  *
  * Open-world games (`open`) see the open-world vocabulary too: the open-world
  * ids of the shared tables and the open-world tables (docs/OPENWORLD.md).
- * Every other game's text is exactly what it was.
+ * Every other game's text leaves them out, so it is exactly what it was before
+ * open worlds existed.
  */
 import {
   ABILITIES, ACTIONS, AIM_MODES, BEATS, BIOMES, BLOCK_KINDS, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS, DISTRICT_STYLES, ELEMENTS,
   ENEMY_ARCHETYPES, FACTION_KINDS, GATE_KINDS, ITEM_KINDS, LAYOUTS, LIGHTING, MISSION_FAILS, MISSION_KINDS, MUSIC_MOODS, OBJECTIVES,
   OBJECT_TYPES, POI_KINDS, SFX_KITS, TOOL_KINDS, TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, VEHICLE_KINDS, WEAPON_KINDS, WEATHER,
-  describe, type VocabEntry, type View,
+  type VocabEntry, type View,
 } from "@gen/spec";
-import { PALETTES, describeOpen } from "@gen/design";
+import { PALETTES, describeOpen, describeRegional } from "@gen/design";
 
 const memo = new Map<string, string>();
 
@@ -23,7 +24,7 @@ export function vocabText(view: View, parts: VocabPart[] = ["all"], open = false
   const hit = memo.get(key);
   if (hit) return hit;
   const want = (p: VocabPart) => parts.includes("all") || parts.includes(p);
-  const d = (t: Record<string, VocabEntry>, v?: View) => (open ? describeOpen(t, v) : describe(t, v));
+  const d = (t: Record<string, VocabEntry>, v?: View) => (open ? describeOpen(t, v) : describeRegional(t, v));
   const s: string[] = [`# Engine vocabulary (${view} view). Use these ids verbatim; nothing else exists.`];
   s.push("Tiers are integers 1..5 (1 low, 3 standard, 5 extreme). Code turns tiers into numbers; never write raw stats.");
   if (want("player")) {

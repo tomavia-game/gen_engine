@@ -38,7 +38,7 @@ Dynamic stages (3 to 6) are skipped with `staticOnly`; balance also with `noBala
 | `open/limits.ts` | `contentLimitHits(text)` and the `text.limit` pass (every game) |
 | `open/model.ts`, `open/refs.ts`, `open/presence.ts` | The open part of the solver model, reference sites, enemies and sources the older checks count |
 
-Solver assumptions are documented at the top of `open/model.ts`. The open fixtures use vocabulary that is still `enabled: false`; tests switch it on with `enableOpenVocab()` (`open/testkit.ts`).
+Solver assumptions are documented at the top of `open/model.ts`.
 
 ## Commands
 
