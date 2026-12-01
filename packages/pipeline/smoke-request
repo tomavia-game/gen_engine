@@ -1,11 +1,10 @@
-# Smoke run 9: full verification (playtests, injection, balance) with the repair ladder, ten varied prompts.
-a boss rush against the four seasons
-a metroidvania-lite in a sunken clockwork city
-a survivor arena where you are a lighthouse beam fighting sea phantoms
-a dungeon crawler where you are a goblin accountant auditing a dragon's hoard
+# Text run A (before): six varied prompts with the old prompts. The text pass only measures
+# (plain-text checks and the comprehension check are recorded; no text is changed).
+@out text-before
+@env PIPELINE_TEXT_PASS=measure
 a story adventure about a fox courier delivering the last letters through a haunted marsh
-a peaceful game about tending a moonlit garden with no fighting
-a hard precision platformer about a paper bird escaping a burning library
-a twin-stick shooter where a tiny robot defends a greenhouse from bugs
-a roguelite where a candle wizard descends a melting wax tower
-a heist where a raccoon sneaks into a mansion to steal back a stolen pie
+a metroidvania-lite in a sunken clockwork city
+a small ember spirit carries fire up a frozen mountain to relight the great beacon
+a paper boat saves the books of a library that is slowly flooding
+a dungeon crawler where you are a goblin accountant auditing a dragon's hoard
+a rowing adventure across foggy islands to reach the last lighthouse

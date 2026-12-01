@@ -12,6 +12,8 @@ export interface Sections {
   narrative: NarrativeOut | null;
   encounters: EncountersOut | null;
   tables: TablesOut | null;
+  /** Rewrites of player-facing strings by stable key (text/keys.ts), applied after compile. */
+  textFixes?: Record<string, string>;
 }
 
 export interface Run {
@@ -25,6 +27,12 @@ export interface Run {
   seed: number;
   axes: Axes;
   preferences: string[];
+  /**
+   * "fix" (default): plain-text checks, comprehension check, one text repair and
+   * template rewrites. "measure": run the checks and the comprehension check and
+   * record them, but change no text (for before-and-after measurement).
+   */
+  textMode?: "fix" | "measure";
   log: (line: string) => void;
   /** Wall-clock ms per stage, for the dev script and reports. */
   timings: Record<string, number>;

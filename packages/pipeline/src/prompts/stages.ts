@@ -7,6 +7,7 @@ import type { View } from "@gen/spec";
 import { ONBOARDING_AXES, QUESTION_GUIDANCE, axisById, cardsForPrompt, recipeFor, recipeForPrompt, selectPatternCards, type AxisId } from "@gen/design";
 import type { Axes } from "../authoring/axes";
 import { vocabText } from "./vocab";
+import { stageSkills } from "./skills";
 
 const HOUSE = `You are the design team of a game studio that turns a one-line idea into a complete, small, polished 2D game.
 The engine is fixed and already built: it plays any game described in its vocabulary. You choose and combine vocabulary; you never invent mechanics, stats or code.
@@ -249,6 +250,16 @@ Verification found problems in the game. You receive the current authoring secti
 export function repairUser(briefJson: string, sectionsJson: string, issues: string, digest: string): string {
   return `Design brief:\n${briefJson}\n\nIds that exist in the rest of the game:\n${digest}\n\nIssues to fix:\n${issues}\n\nCurrent sections:\n${sectionsJson}\n\nReturn the fixed sections.`;
 }
+
+/* ------------------------------------------------------------- text repair */
+
+export const TEXT_REPAIR_SYSTEM = `You are the game's editor. Code checks and a first-time tester found player-facing lines that do not tell the player what to do. You receive the game's names and facts, what each quest-giver must say, and the failing lines with their problems. Rewrite those lines so a new player can act on them, following the skills below.
+- Use only names from the facts, spelled exactly. Never invent places, people or items.
+- Keep each line's job: a conversation line stays in that character's voice (one short clause of personality, after the information); an objective stays an instruction; a goal stays one sentence.
+- Keep lines short: dialogue under 200 characters, stage lines under 70, quest titles under 44, banners and toasts under 90.
+- Never use names of existing games, characters or franchises.
+
+${stageSkills("text_repair")}`;
 
 /* ------------------------------------------------------------- asset match */
 

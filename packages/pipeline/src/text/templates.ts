@@ -1,0 +1,251 @@
+/**
+ * The last resort for player-facing text: lines rebuilt in code from the
+ * spec's own names when a model's text still fails the plain-text checks
+ * after repair. A plain correct line beats a pretty wrong one.
+ *
+ * Deterministic: the same spec always gets the same rewrites.
+ */
+import type { GameSpec } from "@gen/spec";
+import { PLAIN_LIMITS, TIC, isFiller, plainTextIssues, recipientOf, startsWithVerb, stepsGivenBy, targetOf, type PlainIssue, type QuestStep } from "@gen/verify";
+import { clip } from "../util/text";
+import { getText, limits, setText } from "./keys";
+
+type Spec = GameSpec;
+type Objective = Spec["quests"][number]["stages"][number]["objective"];
+
+const isLandmarkName = (spec: Spec, name: string) => spec.regions.some((r) => r.landmarks.some((l) => l.name === name));
+/** A name inside a sentence: a leading "The" is lower-cased ("Defeat the Rime Warden"). */
+const mid = (name: string) => name.replace(/^The\s/, "the ");
+const at = (spec: Spec, place: string) => (place ? ` ${isLandmarkName(spec, place) ? "at" : "in"} ${mid(place)}` : "");
+const startsWithArticle = (s: string) => /^(the|a|an)\s/i.test(s) || /'s\b/.test(s) || /^\d/.test(s);
+const the = (name: string) => (startsWithArticle(name) ? mid(name) : `the ${name}`);
+const many = (n: number, name: string) => `${n} ${/s$/i.test(name) ? name : `${name}s`}`;
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** An imperative naming an objective's target and place: "Talk to Mara at the Mill". */
+export function stepPhrase(spec: Spec, o: Objective): string {
+  const t = targetOf(spec, o);
+  const n = Math.max(1, o.n || 1);
+  switch (o.type) {
+    case "talk": return t.name ? `Talk to ${mid(t.name)}${at(spec, t.place)}` : "Talk to the townsfolk";
+    case "reach": return t.name ? (t.kind === "landmark" ? `Reach ${the(t.name)}${at(spec, t.place)}` : `Reach ${mid(t.name)}`) : "Reach the exit";
+    case "collect": return t.name ? `Find ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place)}` : "Find the lost items";
+    case "deliver": {
+      const r = recipientOf(spec, o);
+      return t.name ? `Bring ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${r.name ? ` to ${mid(r.name)}` : ""}${at(spec, r.place)}` : "Deliver the package";
+    }
+    case "defeat":
+      if (t.kind === "boss") return `Defeat ${mid(t.name)}${at(spec, t.place)}`;
+      return t.name ? `Defeat ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place)}` : "Defeat the enemies";
+    case "activate": return t.name ? `Use ${n > 1 ? `${many(n, t.name)}` : the(t.name)}${at(spec, t.place)}` : "Use the switches";
+    case "defend": return t.name ? `Defend ${the(t.name)}${at(spec, t.place)}` : "Defend your post";
+    case "clear": return t.name ? `Clear the enemies in ${mid(t.name)}` : "Clear the enemies";
+    case "survive": return "Survive until the end";
+    case "choice": return "Decide what to do";
+    default: return "Press on";
+  }
+}
+
+/** The goal sentence from the win condition: what to defeat, reach, deliver or light. */
+export function goalTemplate(spec: Spec): string {
+  const w = spec.win;
+  if (w.kind === "boss") {
+    const b = spec.bosses.find((x) => x.id === w.ref);
+    const r = spec.regions.find((x) => x.boss === w.ref);
+    if (b) return `Defeat ${mid(b.name)}${at(spec, r?.name ?? "")}.`;
+  }
+  if (w.kind === "survive") {
+    const last = spec.regions[spec.regions.length - 1];
+    return `Survive${last ? ` in ${last.name}` : ""} until the end.`;
+  }
+  const q = (w.kind === "quest" ? spec.quests.find((x) => x.id === w.ref) : undefined) ?? spec.quests.find((x) => x.main);
+  if (!q || !q.stages.length) return `Reach ${the(spec.regions[spec.regions.length - 1]?.name ?? "the end")}.`;
+  const last = q.stages[q.stages.length - 1]!;
+  const boss = q.stages.find((s) => s.objective.type === "defeat" && spec.bosses.some((b) => b.id === s.objective.ref));
+  const parts = [stepPhrase(spec, (boss ?? last).objective)];
+  if (boss && boss !== last) parts.push(lowerFirst(stepPhrase(spec, last.objective)));
+  return clip(`${parts.join(", then ")}.`, PLAIN_LIMITS.goal);
+}
+
+/** A quest title: the most telling stage of the quest as an imperative. */
+export function questTitleTemplate(spec: Spec, qi: number): string {
+  const q = spec.quests[qi]!;
+  const strong = [...q.stages].reverse().find((s) => !["talk", "reach", "choice"].includes(s.objective.type)) ?? q.stages[q.stages.length - 1];
+  return clip(strong ? stepPhrase(spec, strong.objective) : "Finish the job", PLAIN_LIMITS.questTitle);
+}
+
+/** A quest-giver's line for one step: the ask and the place. */
+export function stepLine(spec: Spec, st: QuestStep): string {
+  const q = spec.quests.find((x) => x.id === st.quest);
+  const o = q?.stages[st.stage]?.objective;
+  return o ? `${stepPhrase(spec, o)}.` : `${st.text}.`;
+}
+
+const KIND_EFFECT: Record<string, string> = {
+  heal: "heals you", consumable: "helps you in a pinch", key: "opens a locked gate", weapon: "is a new weapon",
+  upgrade: "makes you stronger", collectible: "counts toward your collection", currency: "is money", quest: "is needed for a quest",
+};
+
+/** What an item does, in a few words: its own description's first sentence when short, else by kind. */
+export function itemEffect(spec: Spec, itemId: string): string {
+  const it = spec.items.find((i) => i.id === itemId);
+  if (!it) return "";
+  const first = it.desc.split(/(?<=[.!?])\s/)[0] ?? "";
+  if (first && first.length <= 70 && !isFiller(first)) return lowerFirst(first.replace(/[.!?]+$/, ""));
+  if (it.kind === "ability" && it.ref) return `lets you ${it.ref.replace(/_/g, " ")}`;
+  return KIND_EFFECT[it.kind] ?? "is useful";
+}
+
+/** A shopkeeper's line: what is sold, by name, and what the first thing does. */
+export function shopLine(spec: Spec, npcId: string): string {
+  const npc = spec.npcs.find((n) => n.id === npcId);
+  const sold = (npc?.shop ?? []).map((s) => spec.items.find((i) => i.id === s.item)).filter((x): x is Spec["items"][number] => !!x).slice(0, 3);
+  if (!sold.length) return "";
+  const names = sold.map((i) => i.name);
+  const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  const eff = itemEffect(spec, sold[0]!.id);
+  const cur = spec.items.find((i) => i.id === spec.progression.currency);
+  return clip(`I sell ${list}.${eff ? ` ${upperFirst(sold[0]!.name)}: ${eff}.` : ""}${cur ? ` Pay in ${cur.name}.` : ""}`, PLAIN_LIMITS.dialogue);
+}
+
+/** A bystander's useful line: the way on from where they stand. */
+export function directionLine(spec: Spec, npcId: string): string {
+  const npc = spec.npcs.find((n) => n.id === npcId);
+  const i = spec.regions.findIndex((r) => r.id === npc?.region);
+  const here = spec.regions[i];
+  const next = spec.regions[i + 1];
+  if (!here) return "";
+  if (!next) {
+    const boss = spec.bosses.find((b) => b.id === here.boss);
+    return boss ? `${boss.name} waits here in ${here.name}. Be ready.` : `You have come a long way. ${here.name} is the last stop.`;
+  }
+  const c = here.connections.find((x) => x.to === next.id);
+  const g = c?.gate;
+  const need = g?.kind === "key" || g?.kind === "items" ? spec.items.find((it) => it.id === g.ref)?.name : g?.kind === "boss" ? spec.bosses.find((b) => b.id === g.ref)?.name : "";
+  return clip(`Head on to ${next.name} next.${need ? ` ${g?.kind === "boss" ? `Defeat ${need}` : `You need ${the(need)}`} to get through.` : ""}`, PLAIN_LIMITS.dialogue);
+}
+
+/** Remove ellipses and stammers, keeping the words. */
+export function cleanTics(text: string): string {
+  return text
+    .replace(/\b([A-Za-z])-(?=\1)/gi, "")
+    .replace(/\s*(\.\.\.|…)+\s*/g, ". ")
+    .replace(/^\.\s*/, "")
+    .replace(/([.!?])\s*\.\s*/g, "$1 ")
+    .replace(/\.\s+([a-z])/g, (_m, c: string) => `. ${c.toUpperCase()}`)
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^([a-z])/, (c) => c.toUpperCase());
+}
+
+/** Keep whole sentences up to a soft limit; a single long sentence is clipped. */
+export function trimToSentences(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const sentences = text.split(/(?<=[.!?])\s+/);
+  let out = "";
+  for (const s of sentences) {
+    if ((out ? `${out} ${s}` : s).length > max) break;
+    out = out ? `${out} ${s}` : s;
+  }
+  return out || clip(text, max);
+}
+
+/** The node of a conversation where its instruction belongs: the one that starts the quest, else its first spoken line. */
+function instructionNode(spec: Spec, di: number, st?: QuestStep): number {
+  const d = spec.dialogues[di]!;
+  if (st) {
+    const i = d.nodes.findIndex((n) => [...n.do, ...n.choices.flatMap((c) => c.do)].some((a) => a.do === "start_quest" && a.ref === st.quest));
+    if (i >= 0) return d.nodes[i]!.who === "player" ? Math.max(0, i - 1) : i;
+  }
+  // The entry used before the quest moves on: not one gated on a quest being done or a flag being set.
+  const entry = d.starts.find((s) => !s.if.some((c) => (c.test === "quest" && c.op === "done") || (c.test === "flag" && c.op === "is"))) ?? d.starts[d.starts.length - 1];
+  const i = d.nodes.findIndex((n) => n.id === entry?.node);
+  const from = i >= 0 ? i : 0;
+  const spoken = d.nodes.findIndex((n, k) => k >= from && n.who !== "player");
+  return spoken >= 0 ? spoken : from;
+}
+
+/** Put an instruction at the front of a line, keeping the rest when it still fits. */
+function lead(instruction: string, rest: string, max: number): string {
+  const keep = rest && !isFiller(rest) ? cleanTics(rest) : "";
+  const both = keep ? `${instruction} ${keep}` : instruction;
+  return both.length <= max ? both : trimToSentences(both, max).length >= instruction.length ? trimToSentences(both, max) : clip(instruction, max);
+}
+
+export interface Enforced {
+  rewrites: string[];
+}
+
+/**
+ * Rewrite in place every string that still fails the plain-text checks.
+ * Returns a note per rewrite. Idempotent on a spec that already passes.
+ */
+export function enforcePlainText(spec: Spec): Enforced {
+  const rewrites: string[] = [];
+  const max = limits(spec);
+  const set = (path: string, text: string, why: string) => {
+    const before = getText(spec, path);
+    const t = clip(text, max.get(path) ?? 240);
+    if (!t || before === t) return;
+    if (setText(spec, path, t)) rewrites.push(`${path}: ${why}`);
+  };
+  const issues: PlainIssue[] = plainTextIssues(spec);
+  const owner = (di: number) => spec.npcs.find((n) => n.dialogue === spec.dialogues[di]!.id);
+
+  for (const i of issues) {
+    let m: RegExpMatchArray | null;
+    if (i.code === "text.goal_missing" || i.code === "text.goal_vague") set("text.goal", goalTemplate(spec), "goal from the win condition");
+    else if (i.path === "text.goal" && i.code === "text.wordy") set("text.goal", trimToSentences(spec.text.goal, PLAIN_LIMITS.goal), "goal shortened");
+    else if ((m = i.path.match(/^quests\[(\d+)\]\.title$/))) {
+      set(i.path, i.code === "text.wordy" ? trimToSentences(getText(spec, i.path) ?? "", PLAIN_LIMITS.questTitle) : questTitleTemplate(spec, Number(m[1])), "quest title as an instruction");
+    } else if ((m = i.path.match(/^quests\[(\d+)\]\.stages\[(\d+)\]\.text$/))) {
+      const o = spec.quests[Number(m[1])]!.stages[Number(m[2])]!.objective;
+      set(i.path, stepPhrase(spec, o), "stage line from its objective");
+    } else if (i.code === "text.region_intro" && (m = i.path.match(/^regions\[(\d+)\]/))) {
+      const r = spec.regions[Number(m[1])]!;
+      const line = r.intro.trim();
+      set(i.path, `${r.name}: ${line}`.length <= 80 && !isFiller(line) ? `${r.name}: ${line}` : r.name, "banner starts with the region name");
+    } else if (i.code === "text.quest_giver_vague" && (m = i.path.match(/^dialogues\[(\d+)\]$/))) {
+      const di = Number(m[1]);
+      for (const st of stepsGivenBy(spec, spec.dialogues[di]!.id)) {
+        const ni = instructionNode(spec, di, st);
+        const p = `dialogues[${di}].nodes[${ni}].text`;
+        set(p, lead(stepLine(spec, st), getText(spec, p) ?? "", PLAIN_LIMITS.dialogue), "quest-giver names the step's target and place");
+      }
+    } else if (i.code === "text.shop_vague" && (m = i.path.match(/^dialogues\[(\d+)\]$/))) {
+      const di = Number(m[1]);
+      const o = owner(di);
+      const line = o ? shopLine(spec, o.id) : "";
+      if (line) {
+        const ni = instructionNode(spec, di);
+        const p = `dialogues[${di}].nodes[${ni}].text`;
+        set(p, lead(line, getText(spec, p) ?? "", PLAIN_LIMITS.dialogue), "shopkeeper names what is sold");
+      }
+    }
+  }
+
+  // Lines: tics are cleaned; filler and repeats are replaced by something useful; long lines trimmed.
+  for (const i of plainTextIssues(spec)) {
+    const m = i.path.match(/^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/);
+    const cur = getText(spec, i.path) ?? "";
+    if (i.code === "text.filler_line" && m) {
+      const di = Number(m[1]);
+      const cleaned = TIC.test(cur) ? cleanTics(cur) : cur;
+      if (cleaned !== cur && !isFiller(cleaned)) { set(i.path, cleaned, "ellipses and stammers removed"); continue; }
+      const o = owner(di);
+      const step = stepsGivenBy(spec, spec.dialogues[di]!.id)[0];
+      const useful = step ? stepLine(spec, step) : (o?.shop.length ? shopLine(spec, o.id) : "") || (o ? directionLine(spec, o.id) : "");
+      if (useful) set(i.path, useful, "filler line replaced with a useful one");
+    } else if (i.code === "text.filler_line" && /^text\.intro\[\d+\]$/.test(i.path)) set(i.path, cleanTics(cur), "ellipses removed");
+    else if (i.code === "text.wordy" && !/^text\.goal$|^quests\[\d+\]\.title$/.test(i.path)) {
+      const lim = /^dialogues/.test(i.path) ? PLAIN_LIMITS.dialogue : /^text\.intro/.test(i.path) ? PLAIN_LIMITS.intro : /stages/.test(i.path) ? PLAIN_LIMITS.stage : PLAIN_LIMITS.feedback;
+      set(i.path, trimToSentences(cur, lim), "shortened");
+    }
+  }
+  // A stage line that still does not start with a verb (e.g. after trimming) gets the template.
+  spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
+    if (!startsWithVerb(s.text)) set(`quests[${qi}].stages[${si}].text`, stepPhrase(spec, s.objective), "stage line from its objective");
+  }));
+  return { rewrites };
+}

@@ -5,6 +5,7 @@
  */
 import type { AssetManifest, GameSpec, PipelineHost, ProgressUpdate, Shot } from "@gen/spec";
 import { decompile } from "../compile/decompile";
+import { truthOf } from "../text/comprehension";
 import { CostMeter } from "../providers/cost";
 import type { ImageRequest, ImageResult, JsonRequest, Models, Moderation, VisionRequest } from "../providers/types";
 import type { Clock } from "../util/clock";
@@ -88,6 +89,12 @@ export class FakeModels implements Models {
       repair_skeleton: d.skeleton,
       repair_encounters: d.encounters,
       repair_tables: d.tables,
+      // A tester who understood everything; tests that want a confused one override this label.
+      comprehension: (() => {
+        const t = truthOf(this.spec);
+        return { goal: `Win: ${t.goalNames.join(", ")}`, firstStep: t.firstStep, where: t.firstPlace || t.startRegion, confusing: "" };
+      })(),
+      text_repair: { lines: [] },
     };
     if (!(req.label in byLabel)) throw new Error(`fake: no answer for ${req.label}`);
     return JSON.parse(JSON.stringify(byLabel[req.label])) as T;
