@@ -1,0 +1,68 @@
+/**
+ * Vocabulary coverage: every enabled id in vocab.ts must have an
+ * implementation entry. Enemy archetypes and boss patterns that are not built
+ * yet are listed as todos; add an id to *_DONE when its module is registered.
+ */
+import { describe, expect, it } from "vitest";
+import {
+  ABILITIES, ACTIONS, AIM_MODES, BOSS_MOVEMENT, BOSS_PATTERNS, CONDITIONS, ELEMENTS, ENEMY_ARCHETYPES, GATE_KINDS,
+  ITEM_KINDS, OBJECTIVES, OBJECT_TYPES, TRIGGERS, UPGRADE_STATS, WEAPON_KINDS, available,
+} from "@gen/spec";
+import { ABILITY_IMPLS } from "./player/abilities";
+import { WEAPON_IMPLS } from "./combat/weapons";
+import { AIM_IMPLS } from "./combat/aim";
+import { ELEMENT_IMPLS } from "./combat/elements";
+import { OBJECT_IMPLS } from "./objects";
+import { OBJECTIVE_IMPLS } from "./logic/quests";
+import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "./logic";
+import { GATE_IMPLS } from "./logic/gates";
+import { ITEM_KIND_IMPLS } from "./logic/items";
+import { UPGRADE_STAT_IMPLS } from "./logic/progression";
+import { ARCHETYPES } from "./ai/registry";
+import { BOSS_PATTERN_IMPLS } from "./boss/registry";
+import { BOSS_MOVES } from "./boss/movement";
+
+const tables: [string, Record<string, { enabled?: boolean }>, Record<string, unknown>][] = [
+  ["ABILITIES", ABILITIES, ABILITY_IMPLS],
+  ["WEAPON_KINDS", WEAPON_KINDS, WEAPON_IMPLS],
+  ["AIM_MODES", AIM_MODES, AIM_IMPLS],
+  ["ELEMENTS", ELEMENTS, ELEMENT_IMPLS],
+  ["OBJECT_TYPES", OBJECT_TYPES, OBJECT_IMPLS],
+  ["OBJECTIVES", OBJECTIVES, OBJECTIVE_IMPLS],
+  ["TRIGGERS", TRIGGERS, TRIGGER_IMPLS],
+  ["CONDITIONS", CONDITIONS, COND_IMPLS],
+  ["ACTIONS", ACTIONS, ACTION_IMPLS],
+  ["GATE_KINDS", GATE_KINDS, GATE_IMPLS],
+  ["ITEM_KINDS", ITEM_KINDS, ITEM_KIND_IMPLS],
+  ["UPGRADE_STATS", UPGRADE_STATS, UPGRADE_STAT_IMPLS],
+  ["BOSS_MOVEMENT", BOSS_MOVEMENT, BOSS_MOVES],
+];
+
+describe("vocabulary coverage", () => {
+  for (const [name, vocab, impls] of tables) {
+    for (const id of available(vocab as never)) {
+      it(`${name}.${id} is implemented`, () => {
+        expect(impls[id], `${name}.${id}`).toBeDefined();
+      });
+    }
+  }
+});
+
+/** Archetypes with a real module. The follow-up adds ids here as it builds them. */
+const ARCHETYPES_DONE = ["walker", "chaser", "shooter"];
+/** Boss patterns with a real module. */
+const PATTERNS_DONE = ["fan", "charge"];
+
+describe("enemy archetypes", () => {
+  for (const id of available(ENEMY_ARCHETYPES)) {
+    if (ARCHETYPES_DONE.includes(id)) it(`${id} is implemented`, () => expect(ARCHETYPES[id]).toBeDefined());
+    else it.todo(`${id} is implemented`);
+  }
+});
+
+describe("boss patterns", () => {
+  for (const id of available(BOSS_PATTERNS)) {
+    if (PATTERNS_DONE.includes(id)) it(`${id} is implemented`, () => expect(BOSS_PATTERN_IMPLS[id]).toBeDefined());
+    else it.todo(`${id} is implemented`);
+  }
+});
