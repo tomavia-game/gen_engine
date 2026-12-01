@@ -28,6 +28,8 @@ export const DISMOUNT = 14;
 export interface DriveOpts {
   /** Never get out when stuck (a chase: reverse and try again). */
   stay?: boolean;
+  /** The objective needs the vehicle to arrive (drive, deliver it, race, escort by car): ride whatever is near. */
+  mustDrive?: boolean;
   /** Do not ease off near the point (a moving target). */
   full?: boolean;
   /** Prefer any other vehicle to a bike when boarding (a chase: bikes throw their rider when they ram). */
@@ -91,7 +93,7 @@ export class Driver {
       if (!owned && !hot) continue;
       // Pursuers and mission targets are not rides; nor the one just left wedged.
       if (e.flags & Flag.Pursuing) continue;
-      if (e.id === this.wedged.id && st.tick - this.wedged.t < 30 * 60) continue;
+      if (e.id === this.wedged.id && st.tick - this.wedged.t < (o.mustDrive ? 4 : 30) * 60) continue;
       const d = Math.hypot(e.x - p.x, e.y - p.y);
       if (d > FETCH) continue;
       const moving = Math.hypot(e.vx, e.vy) > 1;
@@ -219,10 +221,37 @@ export class Driver {
       if (this.backT > 120 || t < this.turnUntil) {
         if (this.backT > 120) (this.turnUntil = t + 120), (this.backT = 0);
         [dx, dy] = uTurn(v.dir, dx, dy);
-      }
+      } else [dx, dy] = this.roundParked(v, dx, dy);
     }
     const n = Math.hypot(dx, dy) || 1;
     return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
+  }
+
+  /**
+   * A parked or wrecked vehicle on the lane ahead (they stand on roads): steer past its side, as a driver
+   * would, instead of into it. (dx, dy) is the wanted direction; returns it bent sideways when needed.
+   */
+  private roundParked(v: EntityView, dx: number, dy: number): [number, number] {
+    const n = Math.hypot(dx, dy) || 1;
+    const ux = dx / n;
+    const uy = dy / n;
+    let best: { along: number; side: number; half: number } | null = null;
+    for (const e of this.bot.state.entities) {
+      if (e.kind !== "vehicle" || e.id === v.id || Math.hypot(e.vx, e.vy) > 0.5) continue;
+      const rx = e.x - v.x;
+      const ry = e.y - v.y;
+      const along = rx * ux + ry * uy;
+      if (along <= 0 || along > 7) continue;
+      const side = -rx * uy + ry * ux;
+      const half = (Math.max(e.w, e.h) + Math.max(v.w, v.h)) / 2 + 0.3;
+      if (Math.abs(side) >= half) continue;
+      if (!best || along < best.along) best = { along, side, half };
+    }
+    if (!best) return [dx, dy];
+    // Pass on the side away from its centre, by the clearance still missing.
+    const s = best.side >= 0 ? -1 : 1;
+    const need = (best.half - Math.abs(best.side)) / Math.max(1.5, best.along);
+    return [ux + -uy * s * Math.min(2, need * 2), uy + ux * s * Math.min(2, need * 2)];
   }
 
   private routeFor(v: EntityView, x: number, y: number): Route | null {

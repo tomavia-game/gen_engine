@@ -593,6 +593,12 @@ export class Bot {
     }
   }
 
+  /** Bring the area and local navigation up to date with the sim (for drivers other than this bot's own loop). */
+  syncArea(): void {
+    const st = this.sim.state;
+    if (!this.area || this.area.id !== st.areaId || !this.nav) this.enterArea();
+  }
+
   private enterArea(): void {
     this.area = this.know.area(this.sim.state.areaId);
     this.doorCache = null;

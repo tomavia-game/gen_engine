@@ -24,6 +24,12 @@ export function guideGoal(bot: OpenBot): Goal | null {
   const t = g.target;
   if (!t) return null;
   const e = t.entity !== undefined ? st.entities.find((x) => x.id === t.entity) : undefined;
+  // A push-block puzzle (a plate that opens the way): the block nearest the plate goes onto it.
+  if (/^Push the block onto /.test(g.instruction)) {
+    const plate = e && e.variant === "pressure_plate" ? e : st.entities.filter((x) => x.variant === "pressure_plate").sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y))[0];
+    const block = plate ? st.entities.filter((x) => x.variant === "push_block").sort((a, b) => Math.hypot(a.x - plate.x, a.y - plate.y) - Math.hypot(b.x - plate.x, b.y - plate.y))[0] : undefined;
+    if (plate && block) return { kind: "push", area: st.areaId, plate: { x: plate.x, y: plate.y }, block: { x: block.x, y: block.y }, why };
+  }
   if (e) {
     switch (e.kind) {
       case "npc": return { kind: "talk", area: st.areaId, npc: e.ref, x: e.x, y: e.y, why };
@@ -139,7 +145,8 @@ export function missionDirector(quest: string): Director {
     if (g && g.kind === "go" && so && VEHICLE_OBJECTIVES.has(so.o.type)) {
       // A destination at a door is where the vehicle (or the escort) arrives, not a way in.
       if (g.exit && bot.area().open) (g.exit = false), (g.r = Math.max(g.r, 1.5));
-      if (bot.driving()) g.drive = true;
+      // Only a ride that the objective accepts gets there: drive, also after getting out of a wedged one.
+      if (bot.driving() || so.o.type === "drive" || so.o.type === "race") g.drive = true;
     }
     if (g) return { goal: g, label };
     const qv = st.quests.find((x) => x.id === quest);

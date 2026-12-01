@@ -25,6 +25,7 @@ import { Survival } from "./survival";
 import { planDodge } from "../dodge";
 import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
+import { pushStep } from "../push";
 import type { FightSample } from "../balance";
 
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
@@ -574,6 +575,29 @@ export class OpenBot {
         }
         return this.travel(x, y, reach * 0.8, g.why, false);
       }
+      case "push": {
+        // The regional solver plans the pushes (a small search over block cells) and plays one per call,
+        // blind to foes while it walks and pushes: the room's foes are dealt with first, as a person would.
+        const f = this.body.combat.update(null, { engageR: 14 });
+        if (f.engaged) {
+          if (f.dodging || f.dist < 3.2) this.fight(f);
+          else {
+            const foe = this.body.combat.target!;
+            return this.travel(foe.x, foe.y, 1.2, `${g.why}: clear the way first`, true, f);
+          }
+          return null;
+        }
+        this.body.syncArea();
+        const before = this.state.entities.find((e) => e.variant === "push_block" && Math.hypot(e.x - g.block.x, e.y - g.block.y) < 1.5);
+        if (!pushStep(this.body, { kind: "push", area: g.area, plate: g.plate, block: g.block, why: g.why })) {
+          this.failed.set(goalKey(g), this.tick);
+          return this.travelFailed(`${g.why}: the push-block puzzle has no solution the bot can find`);
+        }
+        const after = before ? this.state.entities.find((e) => e.id === before.id) : undefined;
+        if (after && (Math.floor(after.x) !== Math.floor(before!.x) || Math.floor(after.y) !== Math.floor(before!.y))) this.progress();
+        this.dirty = true;
+        return null;
+      }
       case "mine":
         return this.doMine(g);
       case "place":
@@ -777,6 +801,9 @@ export class OpenBot {
         return null;
       }
       if (this.driver.driveTo(x, y, r) === null) return null;
+    } else if (g.kind === "go" && g.drive && !this.driving() && this.driver.candidate({ mustDrive: true })) {
+      // The vehicle itself must arrive: get (back) into one rather than walk there.
+      if (this.driver.driveTo(x, y, r, { mustDrive: true }) === null) return null;
     } else if (!feet && this.driver.wantsToDrive(x, y, r)) {
       const res = this.driver.driveTo(x, y, r);
       if (res === null) return null;

@@ -46,6 +46,18 @@ export class Window {
           }
         this.cost[y * this.w + x] = c;
       }
+    // Parked and wrecked vehicles are bodies the walker cannot pass (they are not in the tiles): a high cost on
+    // every cell they cover, so a path goes round when there is a way round (a cart parked across a lane).
+    const me = sim.state.open?.vehicle?.entity;
+    for (const e of sim.state.entities) {
+      if (e.kind !== "vehicle" || e.id === me || Math.hypot(e.vx, e.vy) > 0.5) continue;
+      const hw = Math.max(e.w, e.h) / 2 + 0.3;
+      for (let ay = Math.floor(e.y - hw); ay <= Math.floor(e.y + hw); ay++)
+        for (let ax = Math.floor(e.x - hw); ax <= Math.floor(e.x + hw); ax++) {
+          const i = this.cell(ax + 0.5, ay + 0.5);
+          if (i >= 0 && this.cost[i]! < 30) this.cost[i] = 30;
+        }
+    }
   }
 
   inside(x: number, y: number, margin = 0): boolean {
