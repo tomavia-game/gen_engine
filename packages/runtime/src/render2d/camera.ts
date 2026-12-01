@@ -24,6 +24,8 @@ export class Camera {
   /** Pixels per tile on screen (CSS pixels). */
   ppt = 48;
   trauma = 0;
+  /** Side view: 0..1, how much of the space under the player is solid ground (set each frame). */
+  solidBelow = 1;
   /** Final offsets including shake, in tiles. */
   sx = 0;
   sy = 0;
@@ -82,7 +84,9 @@ export class Camera {
     this.lookY += (leadY - this.lookY) * kl;
     // Side view frames the player a little below centre so more of the way ahead is visible.
     let wantX = target.x + this.lookX;
-    let wantY = target.y + this.lookY - (side ? 1.6 : 0.4);
+    // Side view puts the ground line about 72% down the frame, so sky, backdrops and the level above
+    // fill the view; with open space below (a drop, a lower tier) it frames lower to show it.
+    let wantY = target.y + this.lookY - (side ? this.viewH * (0.12 + 0.1 * this.solidBelow) : 0.4);
     // Dead zone: small moves around the centre don't move the camera.
     const dzX = side ? 1.2 : 0.9, dzY = side ? 1.6 : 0.9;
     const dx = wantX - this.x, dy = wantY - this.y;

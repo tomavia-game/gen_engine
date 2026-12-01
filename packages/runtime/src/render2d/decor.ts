@@ -80,6 +80,8 @@ export function buildDecor(ctx: SceneCtx): DecorBuild {
     s.position.set(d.x * T, d.y * T);
     let tint = v.tint;
     if (d.layer === "far") tint = mix(tint, haze, 0.45);
+    // Side view: scenery behind the play space recedes a little so the playfield and the player lead.
+    if (d.layer === "back" && !top) tint = mix(tint, haze, 0.14);
     if (d.layer === "front" && !top) tint = mix(tint, hex(ctx.palette.shadow), 0.35);
     s.tint = tint;
     const wTiles = (f.tex.width * k) / T, hTiles = h / T;

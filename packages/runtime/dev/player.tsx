@@ -8,9 +8,9 @@
  *   ?assets=none       no art, placeholders only
  */
 import { createRoot } from "react-dom/client";
-import { useState } from "react";
+import { StrictMode, useState } from "react";
 import { FIXTURES } from "@gen/spec/fixtures";
-import type { CreateSim, InputFrame, ResolvedAssets, Sim, SimState } from "@gen/spec";
+import type { CreateSim, GameSpec, InputFrame, ResolvedAssets, Sim, SimState } from "@gen/spec";
 import { GamePlayer } from "../src/player/GamePlayer";
 import { overrideEngine } from "../src/player/deps";
 import { ScriptedSim } from "./scriptedSim";
@@ -26,8 +26,10 @@ declare global {
 
 const q = new URLSearchParams(location.search);
 const game = q.get("game") ?? "side_emberwake";
-const spec = FIXTURES[game] ?? FIXTURES.side_emberwake!;
-const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : spikeAssets("/library/");
+// bundle=<name>: a game from scripts/build-games.ts (spec and library assets); the shell builds its own world.
+const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; assets: ResolvedAssets }) : null;
+const spec = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
+const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
 
 if (q.get("engine") === "scripted") {
   const scene = q.get("scene") ?? (spec.meta.view === "side" ? "pinewood" : "town");
@@ -96,4 +98,9 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+// StrictMode mounts, unmounts and remounts the player, as `next dev` does: the shell must survive it.
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
+);

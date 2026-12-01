@@ -85,6 +85,10 @@ class EntityGfx {
   slash: Sprite | null = null;
   bar: { bg: Sprite; fill: Sprite; lag: Sprite; c: Container } | null = null;
   marker: Sprite | null = null;
+  /** Top view: a faint copy of the player drawn above walls and canopies, so it never vanishes behind them. */
+  ghost: Sprite | null = null;
+  weaponUp = false;
+  ring: Sprite | null = null;
   fit: Graphics | null = null;
   visual: Visual | null = null;
   visualKey = "";
@@ -278,6 +282,7 @@ export class EntityLayer {
     g.root.destroy({ children: true });
     if (g.bar) g.bar.c.destroy({ children: true });
     if (g.marker) g.marker.destroy();
+    if (g.ghost) g.ghost.destroy();
   }
 
   private visualFor(e: EntityView): Visual {
@@ -508,8 +513,23 @@ export class EntityLayer {
     if (e.light > 0) env.lights.add(env.cam, x, y - hTiles * 0.6, e.light, e.kind === "player" ? 0xffe2b0 : hex(env.palette.key), 1, objType ? 1 : 0);
     else if (objType && e.anim === "on" && /torch|campfire|checkpoint/.test(objType)) env.lights.add(env.cam, x, y - hTiles * 0.7, 5, 0xffb060, 1, 1);
     else if (e.kind === "pickup") env.lights.add(env.cam, x, y - 0.4, 1.6, hex(env.palette.accent), 0.7, 0, 0.6);
+    // In dark scenes every creature carries a faint light of its own so it always reads.
+    if (creature && e.kind !== "player" && env.lights.preset.level < 0.7) env.lights.add(env.cam, x, y - hTiles * 0.5, Math.max(1.6, hTiles * 1.1), e.flags & Flag.Hostile ? 0xffd0c0 : 0xffffff, 0.5, 0, 0);
 
     this.drawSwing(g, hTiles, dt);
+    if (e.kind === "player" && env.view === "top") {
+      this.drawGhost(g);
+      // A soft ring at the feet marks the player among busy painted scenery.
+      if (!g.ring) {
+        g.ring = new Sprite(env.tex.particle.ring);
+        g.ring.anchor.set(0.5);
+        g.root.addChildAt(g.ring, 1);
+      }
+      const rw = Math.max(0.9, (f.tex.width * Math.abs(sx)) / T) * 0.95;
+      g.ring.scale.set((rw * T) / 64, (rw * T * 0.42) / 64);
+      g.ring.tint = lighten(hex(env.palette.key), 0.3);
+      g.ring.alpha = 0.32 + 0.08 * Math.sin(this.time * 3);
+    }
     this.drawBar(g, e, x, y, hTiles, dt);
     this.drawMarker(g, e, x, y, hTiles);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg);
@@ -534,6 +554,7 @@ export class EntityLayer {
       const v = env.lib.visual(`weapon:${s.weapon}`, `ph:weapon:${s.weapon}`, () => weaponArt(s.weapon, hex(env.palette.accent)));
       const f = v.frames.idle?.[0];
       g.weapon = new Sprite(f?.tex ?? v.texture);
+      g.weaponUp = !!v.roles?.includes("vertical");
       g.weapon.anchor.set(f?.ax ?? 0.1, f?.ay ?? 0.5);
       g.slash = new Sprite(env.tex.particle.slash);
       g.slash.anchor.set(0.5);
@@ -547,7 +568,8 @@ export class EntityLayer {
     const reach = (this.env.spec.weapons.find((q) => q.id === s.weapon)?.range ?? 3) * 0.25 + 0.8;
     const cy = -hTiles * 0.45 * T;
     const wl = reach * 0.85 * T;
-    w.scale.set(wl / w.texture.width);
+    // Library weapons are drawn pointing up ("vertical") or right; the blade length follows that axis.
+    w.scale.set(wl / (g.weaponUp ? w.texture.height : w.texture.width));
     let ang = s.dir;
     let ext = 0.15;
     if (s.kind === "swing") {
@@ -555,7 +577,7 @@ export class EntityLayer {
       ang = s.dir + s.side * (-arc / 2 + arc * easeOut(k));
     } else if (s.kind === "spin") ang = s.dir + Math.PI * 2 * easeOut(k);
     else ext = 0.1 + Math.sin(k * Math.PI) * 0.45;
-    w.rotation = ang;
+    w.rotation = ang + (g.weaponUp ? Math.PI / 2 : 0);
     w.position.set(Math.cos(ang) * ext * T, cy + Math.sin(ang) * ext * T);
     // Trail: a crescent that sweeps with the blade and fades.
     const col = s.element !== "none" ? elementColor(s.element) : 0xffffff;
@@ -609,6 +631,23 @@ export class EntityLayer {
     b.fill.width = W * frac;
     b.fill.height = H;
     b.fill.tint = frac > 0.5 ? mix(0xf2d34a, 0x6ae06a, (frac - 0.5) * 2) : mix(0xe2483a, 0xf2d34a, frac * 2);
+  }
+
+  private drawGhost(g: EntityGfx): void {
+    if (!g.ghost) {
+      g.ghost = new Sprite(g.sprite.texture);
+      this.overlay.addChildAt(g.ghost, 0);
+    }
+    const s = g.ghost;
+    s.texture = g.sprite.texture;
+    s.anchor.copyFrom(g.sprite.anchor);
+    s.position.set(g.root.x + g.body.x, g.root.y + g.body.y);
+    s.scale.set(g.body.scale.x * g.sprite.scale.x, g.body.scale.y * g.sprite.scale.y);
+    s.rotation = g.body.rotation;
+    s.tint = 0xe8f0ff;
+    // Drawn over itself it changes nothing visible; behind a wall or canopy it shows a soft figure.
+    s.alpha = 0.3 * g.body.alpha;
+    s.visible = g.root.visible;
   }
 
   private drawMarker(g: EntityGfx, e: EntityView, x: number, y: number, hTiles: number): void {

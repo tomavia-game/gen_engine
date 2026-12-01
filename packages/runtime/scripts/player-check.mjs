@@ -38,7 +38,8 @@ const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
 
-const q = `game=${game}${engine === "scripted" ? "&engine=scripted" : ""}`;
+const bundleArg = arg("bundle", "");
+const q = `game=${game}${engine === "scripted" ? "&engine=scripted" : ""}${bundleArg ? `&bundle=${bundleArg}` : ""}`;
 let t0 = Date.now();
 
 // 1. Verification mode (skipped with --live).

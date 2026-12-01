@@ -1,7 +1,8 @@
 /**
  * Verification mode: fast-forward the sim with a simple scripted input and
- * capture three moments (title, early play, later play) with the real
- * renderer, for the pipeline's visual check and thumbnails. No audio.
+ * capture three gameplay moments (start of play, a later traversal moment,
+ * and a fight when one can be reached) with the real renderer, for the
+ * pipeline's visual check and thumbnails. No audio.
  */
 import { Button, NO_INPUT, type BuiltWorld, type InputFrame, type Sim, type SimEvent, type SimState } from "@gen/spec";
 import type { Renderer } from "../contracts";
@@ -10,12 +11,26 @@ export interface ShotPlan {
   label: string;
   /** Sim seconds of scripted play before this capture (after the previous one). */
   seconds: number;
+  /** Capture as soon as this holds (after a short settle), searching up to `seconds`. */
+  until?: (s: SimState) => boolean;
+}
+
+/** A fight is on: a hostile within a few screens of the player, a boss, or a telegraph on screen. */
+export function inFight(s: SimState): boolean {
+  if (s.boss) return true;
+  const p = s.entities.find((e) => e.id === s.player.entity);
+  if (!p) return false;
+  for (const e of s.entities) {
+    if (e.telegraphs.length && Math.abs(e.x - p.x) < 10 && Math.abs(e.y - p.y) < 6) return true;
+    if ((e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && Math.abs(e.x - p.x) < 6 && Math.abs(e.y - p.y) < 4) return true;
+  }
+  return false;
 }
 
 export const DEFAULT_SHOTS: ShotPlan[] = [
-  { label: "title", seconds: 0.5 },
-  { label: "early", seconds: 8 },
-  { label: "later", seconds: 40 },
+  { label: "start", seconds: 2 },
+  { label: "traverse", seconds: 22 },
+  { label: "fight", seconds: 45, until: inFight },
 ];
 
 /** A deterministic, low-skill input: move forward, jump and attack on a rhythm, clear menus. */
@@ -23,8 +38,7 @@ export function scriptedInput(tick: number, state: SimState, side: boolean): Inp
   const f: InputFrame = { ...NO_INPUT };
   switch (state.mode) {
     case "title":
-      // Hold the title long enough for its capture, then start.
-      return tick >= 60 && tick % 30 === 0 ? { ...f, ui: { type: "start" } } : f;
+      return tick % 30 === 0 ? { ...f, ui: { type: "start" } } : f;
     case "intro":
       return tick % 20 === 0 ? { ...f, ui: { type: "dialogue_advance" } } : f;
     case "dialogue": {
@@ -81,18 +95,30 @@ export async function runShots({ sim, world, renderer, plan = DEFAULT_SHOTS, max
   const shots: { label: string; blob: Blob }[] = [];
   let tick = 0;
   let area = sim.state.areaId;
+  // Recent events are kept so the rendered tail still shows dust, sparks and numbers.
+  const step = async (render: boolean): Promise<boolean> => {
+    sim.step(scriptedInput(tick++, sim.state, side));
+    const events: SimEvent[] = sim.drainEvents();
+    if (sim.state.areaId !== area && world.areas[sim.state.areaId]) {
+      area = sim.state.areaId;
+      await renderer.setArea(world.areas[area]!);
+    }
+    if (render) renderer.frame(sim.state, events, 1, 1 / 60);
+    return sim.state.mode !== "won" && sim.state.mode !== "lost";
+  };
   for (const p of plan) {
     const total = Math.max(SETTLE, Math.round(p.seconds * 60));
-    for (let i = 0; i < total; i++) {
-      sim.step(scriptedInput(tick++, sim.state, side));
-      const events: SimEvent[] = sim.drainEvents();
-      if (sim.state.areaId !== area && world.areas[sim.state.areaId]) {
-        area = sim.state.areaId;
-        await renderer.setArea(world.areas[area]!);
+    let alive = true;
+    if (p.until) {
+      // Search for the moment; then keep rendering a little so the camera catches up and effects show.
+      let found = -1;
+      for (let i = 0; i < total && alive; i++) {
+        alive = await step(found >= 0 || i >= total - SETTLE);
+        if (found < 0 && p.until(sim.state)) found = i;
+        if (found >= 0 && i - found >= SETTLE) break;
       }
-      if (sim.state.mode === "won" || sim.state.mode === "lost") break;
-      // Only the tail is rendered: enough for the camera and effects to settle.
-      if (i >= total - SETTLE) renderer.frame(sim.state, events, 1, 1 / 60);
+    } else {
+      for (let i = 0; i < total && alive; i++) alive = await step(i >= total - SETTLE);
     }
     shots.push({ label: p.label, blob: await renderer.capture(maxWidth) });
   }

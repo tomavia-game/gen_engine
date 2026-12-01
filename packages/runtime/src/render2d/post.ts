@@ -88,7 +88,7 @@ void main() {
     c += (hash(screen * 731.0 + uTime) - 0.5) * 0.06;
   } else if (mode == 4) {
     // Dream: pastel lift and soft colour.
-    c = mix(c, vec3(1.0, 0.95, 0.98), 0.12);
+    c = mix(c, vec3(1.0, 0.95, 0.98), 0.06);
     c = mix(c, c * vec3(1.02, 0.97, 1.05), 0.5);
   } else if (mode == 5) {
     // Neon: dark world, bright saturated edges.
@@ -97,7 +97,8 @@ void main() {
     float tl = luma(sampleAt(uv + vec2(-o.x, -o.y))), tr = luma(sampleAt(uv + vec2(o.x, -o.y)));
     float bl = luma(sampleAt(uv + vec2(-o.x, o.y))), br = luma(sampleAt(uv + vec2(o.x, o.y)));
     float gx = (tr + br) - (tl + bl), gy = (bl + br) - (tl + tr);
-    e = clamp(length(vec2(gx, gy)) * 2.2, 0.0, 1.0);
+    // Only real edges glow: painted textures are full of soft detail that would otherwise sparkle everywhere.
+    e = smoothstep(0.12, 0.4, length(vec2(gx, gy)));
     vec3 hsv = rgb2hsv(c);
     vec3 edgeCol = mix(uAccent, uKey, step(0.5, fract(hsv.x + 0.25)));
     edgeCol = mix(edgeCol, normalize(c + 0.05) * 1.4, 0.4);
@@ -247,7 +248,7 @@ export class BloomFilter extends Filter {
 export function bloomFor(treatment: string): [number, number, number] | null {
   switch (treatment) {
     case "dream":
-      return [0.75, 0.7, 14];
+      return [0.82, 0.5, 14];
     case "neon":
       return [0.35, 1.1, 10];
     case "silhouette":

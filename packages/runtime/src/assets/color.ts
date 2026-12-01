@@ -17,6 +17,7 @@ export const fromRgb = (r: number, g: number, b: number): number =>
 const clamp255 = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 
 export function mix(a: number, b: number, t: number): number {
+  if (!(t >= 0)) t = 0;
   const [ar, ag, ab] = rgb(a);
   const [br, bg, bb] = rgb(b);
   return fromRgb(ar + (br - ar) * t, ag + (bg - ag) * t, ab + (bb - ab) * t);
