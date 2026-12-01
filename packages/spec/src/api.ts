@@ -9,6 +9,7 @@
  *   GET  /api/games/:id                                        -> { game }
  *   POST /api/games/:id/publish    { editToken }              -> { game }
  *   GET  /api/games?limit=n                                    -> { games } recently published
+ *   GET  /api/health                                           -> { ok, storage, pipeline }
  */
 
 export type StageId = "intake" | "brief" | "skeleton" | "fill" | "assets" | "verify" | "repair" | "publish";
@@ -80,7 +81,7 @@ export interface Job {
 }
 
 export interface Shot {
-  /** "title" | "start" | "mid" | "boss" */
+  /** Which moment was captured; the runtime sends "start", "traverse" and "fight". */
   label: string;
   /** image/webp or image/jpeg data URL, at most ~300 KB. */
   dataUrl: string;
