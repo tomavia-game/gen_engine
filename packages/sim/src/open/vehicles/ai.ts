@@ -27,6 +27,7 @@ import type { Game } from "../../game";
 import { angDiff, clamp } from "../../math";
 import { endTell, startTell, tellReady } from "../../ai/helpers";
 import { onScreen } from "../core";
+import { MASK } from "../../world/grid";
 import { boxBlocked, steer, integrate, NO_DRIVE, type DriveInput } from "./drive";
 import { forwardSpeed, statsOf } from "./entity";
 import { horn } from "./events";
@@ -221,7 +222,10 @@ function trafficInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>):
   // Obstacles ahead.
   const ob = obstacleAhead(g, v, AMBIENT.ray);
   let brake = false;
-  if (ob) {
+  if (ob && c.pass > 0 && ob.still && !ob.walker) {
+    // Going round a parked car: crawl past it in the other lane.
+    mag = Math.min(mag, VEHICLE.trafficSpeed * 0.6);
+  } else if (ob) {
     const gap = Math.max(0, ob.d - 0.8);
     mag = Math.min(mag, (gap / AMBIENT.ray) * VEHICLE.trafficSpeed);
     if (ob.d < 1.6) (mag = 0), (brake = spd > 0.5);
@@ -232,7 +236,7 @@ function trafficInput(g: Game, v: Entity, c: Extract<Orders, { m: "traffic" }>):
         v.ai.hornT = 3;
       }
       // A still obstacle that is not a person: go round it in the other lane when it is clear.
-      if (v.ai.blockT >= AMBIENT.passAfter && ob.still && !ob.walker && c.pass <= 0 && laneClear(g, v, cur, c.from, t)) c.pass = 3;
+      if (v.ai.blockT >= AMBIENT.passAfter && ob.still && !ob.walker && c.pass <= 0 && laneClear(g, v, cur, c.from, t)) c.pass = 4;
     }
   } else v.ai.blockT = 0;
   if ((v.ai.hornT ?? 0) > 0) v.ai.hornT -= g.dt;
@@ -273,8 +277,12 @@ function laneClear(g: Game, v: Entity, e: NetEdge, from: number, t: number): boo
   for (let s = 1; s <= 10; s += 1.5) {
     const p = lanePoint(net, e, from, t + s, -laneOffset(e));
     if (boxBlocked(g, st, p.x, p.y)) return false;
-    const near = g.spatial.query(p.x - 1.5, p.y - 1.5, p.x + 1.5, p.y + 1.5, g.q3);
-    for (const o of near) if (o !== v && o.alive && !o.gone && (o.kind === "vehicle" || o.kind === "player" || o.kind === "ped")) return false;
+    const r = st.size / 2 + 0.2;
+    const near = g.spatial.query(p.x - r - 2, p.y - r - 2, p.x + r + 2, p.y + r + 2, g.q3);
+    for (const o of near) {
+      if (o === v || !o.alive || o.gone || (o.kind !== "vehicle" && o.kind !== "player" && o.kind !== "ped" && o.kind !== "npc" && o.kind !== "enemy")) continue;
+      if (Math.abs(o.x - p.x) < r + o.w / 2 && Math.abs(o.y - p.y) < r + o.h / 2) return false;
+    }
   }
   return true;
 }
@@ -340,7 +348,7 @@ function pursueInput(g: Game, v: Entity, c: Extract<Orders, { m: "pursue" }>): D
   const dx = tgt.x - v.x;
   const dy = tgt.y - v.y;
   const d = Math.sqrt(dx * dx + dy * dy);
-  const see = d < 26 && g.grid.los(v.x, v.y, tgt.x, tgt.y, 0);
+  const see = d < 26 && g.grid.los(v.x, v.y, tgt.x, tgt.y, MASK.projectile);
   const ang = Math.atan2(dy, dx);
   const facing = Math.abs(angDiff(ang, v.dir));
   const spd = forwardSpeed(v);
