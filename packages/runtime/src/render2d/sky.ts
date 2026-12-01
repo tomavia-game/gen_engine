@@ -169,7 +169,8 @@ export class SkyLayer {
       const h = L.heightTiles ? L.heightTiles * ppt * 0.85 : screenH * 0.55;
       const scale = h / L.tex.height;
       const w = L.tex.width * scale;
-      const bottom = screenH * L.bottom - camOffY * L.py;
+      // Vertical parallax is bounded: in tall levels the layers would otherwise slide off screen.
+      const bottom = screenH * L.bottom - Math.max(-0.18 * screenH, Math.min(0.18 * screenH, camOffY * L.py));
       const off = ((((-cam.x * ppt * L.px) % w) + w) % w) - w;
       const need = Math.ceil(screenW / w) + 2;
       for (let i = 0; i < L.tiles.length; i++) {

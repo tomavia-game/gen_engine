@@ -15,7 +15,7 @@ import { paletteById } from "@gen/design";
 import type { Renderer, RendererInit } from "../contracts";
 import { AssetLibrary } from "../assets/library";
 import { biomeLook } from "../assets/biomes";
-import { hex } from "../assets/color";
+import { hex, mix } from "../assets/color";
 import { Camera } from "./camera";
 import { T, makeSceneCtx, makeSharedTextures, tileAt, type SceneCtx, type SharedTextures, type ViewRect } from "./context";
 import { SkyLayer } from "./sky";
@@ -25,7 +25,7 @@ import { buildDecor, type DecorBuild } from "./decor";
 import { EntityLayer, type EntityEnv } from "./entities";
 import { Particles } from "./particles";
 import { Fx } from "./fx";
-import { LightLayer } from "./lighting";
+import { LightApplyFilter, LightLayer } from "./lighting";
 import { Weather } from "./weather";
 import { TelegraphLayer } from "./telegraphs";
 import { BloomFilter, PostFilter, bloomFor, treatmentAccent } from "./post";
@@ -95,6 +95,14 @@ export class Renderer2D implements Renderer {
   private skyRoot = new Container();
   private worldRoot = new Container();
   private overlayRoot = new Container();
+  /**
+   * The world, lit weather and the light map, rendered offscreen together so
+   * the multiply light map darkens only what is drawn there: the sky and
+   * backdrops behind stay as painted (they get their own gentler dim).
+   */
+  private litRoot = new Container();
+  private skyDim = new Sprite();
+  private lightApply = new LightApplyFilter();
   private fade!: Sprite;
   private post: PostFilter | null = null;
   private bloom: BloomFilter | null = null;
@@ -193,7 +201,11 @@ export class Renderer2D implements Renderer {
     this.fade = new Sprite(this.tex.white);
     this.fade.tint = 0x000000;
     this.stage.addChild(this.scene, this.fade);
-    this.scene.addChild(this.skyRoot, this.worldRoot, this.weather.under, this.lights.overlay, this.weather.over, this.overlayRoot);
+    this.litRoot.addChild(this.worldRoot, this.weather.under);
+    this.litRoot.filters = [this.lightApply];
+    this.skyDim = new Sprite(this.tex.white);
+    this.skyDim.blendMode = "multiply";
+    this.scene.addChild(this.skyRoot, this.skyDim, this.litRoot, this.weather.over, this.overlayRoot);
     this.overlayRoot.addChild(this.telegraphs.g, this.entities.overlay, this.fx.numbers);
 
     if (this.quality === "high") {
@@ -255,12 +267,12 @@ export class Renderer2D implements Renderer {
     this.fx.setScene(ctx.palette, ctx.look, view);
     this.telegraphs.setAccent(treatmentAccent(ctx.palette, this.treatment));
     // Rebuild lighting for the palette; the id may change later through ambience.
-    this.scene.removeChild(this.lights.overlay);
+
     this.lights.glow.parent?.removeChild(this.lights.glow);
     this.lights.destroy();
     this.lights = new LightLayer(this.r, this.tex, ctx.palette, area.lighting, this.quality);
     this.lights.resize(this.cssW, this.cssH);
-    this.scene.addChildAt(this.lights.overlay, this.scene.getChildIndex(this.weather.over));
+    this.lightApply.setLight(this.lights.rt);
     this.worldRoot.addChild(this.lights.glow);
     this.entities.setEnv(this.entityEnv(ctx.palette, ctx.look, area));
     this.lighting = area.lighting;
@@ -423,7 +435,9 @@ export class Renderer2D implements Renderer {
     for (const l of this.cur.terrain.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 0.85, 1, 0.6);
     for (const l of this.fx.lights) this.lights.add(this.cam, l.x, l.y, l.r, l.color, 1 - l.life / l.max, 0, 1);
     this.lights.end(this.cam, this.cssW, this.cssH);
-    if (this.debugOff.has("lights")) this.lights.overlay.visible = false;
+    this.skyDim.tint = mix(this.lights.ambient, 0xffffff, 0.45);
+    this.skyDim.visible = this.lights.active;
+    this.lightApply.enabled = this.lights.active && !this.debugOff.has("lights");
 
     this.particles.update(animDt);
     this.fx.update(dt);
@@ -465,6 +479,9 @@ export class Renderer2D implements Renderer {
     this.fade.width = this.cssW;
     this.fade.height = this.cssH;
     this.scene.filterArea = new Rectangle(0, 0, this.cssW, this.cssH);
+    this.litRoot.filterArea = new Rectangle(0, 0, this.cssW, this.cssH);
+    this.skyDim.width = this.cssW;
+    this.skyDim.height = this.cssH;
   }
 
   screenToWorld(sx: number, sy: number): { x: number; y: number } {

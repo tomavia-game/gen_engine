@@ -49,7 +49,8 @@ export function buildTopTerrain(ctx: SceneCtx): TopTerrainBuild {
   const floorKey = area.materials[baseMat]?.key || `terrain:${area.biome}:floor`;
   const floorAsset = ctx.lib.choose(floorKey)?.asset;
   const indoorFloor = !!floorAsset && /plank|wood|board|tile|carpet|parquet|brick/.test(`${floorAsset.name} ${floorAsset.tags.join(" ")} ${floorAsset.desc}`.toLowerCase());
-  const baseKeys = !look.indoor && indoorFloor ? [`terrain:${area.biome}:ground`, floorKey] : [floorKey, `terrain:${area.biome}:floor`];
+  // (Without a ground texture the painted procedural surface is still better than wall-to-wall floorboards.)
+  const baseKeys = !look.indoor && indoorFloor ? [`terrain:${area.biome}:ground`] : [floorKey, `terrain:${area.biome}:floor`];
   const baseFill = surfaceFill(ctx, baseKeys, look.floorStyle, floorCol, 3, "floor");
   const floorG = new Graphics();
   floorG.rect(-2 * T, -2 * T, (area.w + 4) * T, (area.h + 4) * T).fill({ texture: baseFill.texture, matrix: baseFill.matrix, textureSpace: "global" });

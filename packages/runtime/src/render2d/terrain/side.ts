@@ -49,7 +49,8 @@ export function buildSideTerrain(ctx: SceneCtx): TerrainBuild {
   if (look.indoor) {
     const wall = surfaceFill(ctx, [`terrain:${area.biome}:wall`], look.wallStyle, look.wall, 4, "back");
     const g = new Graphics();
-    g.rect(0, 0, area.w * T, area.h * T).fill({ texture: wall.texture, matrix: wall.matrix, textureSpace: "global", color: mix(0x5a5a6a, shadowCol, 0.4) });
+    g.rect(0, 0, area.w * T, area.h * T).fill({ texture: wall.texture, matrix: wall.matrix, textureSpace: "global", color: mix(0xd2d2da, shadowCol, 0.25) });
+    g.rect(0, 0, area.w * T, area.h * T).fill({ color: mix(mix(hex(palette.mid), hex(palette.haze), 0.3), 0x8a94a8, 0.45), alpha: 0.3 });
     back.addChild(g);
   }
 
@@ -213,12 +214,14 @@ function caveBackWall(ctx: SceneCtx, shadowCol: number): Graphics {
     if (comp[i] !== -1 || !air(i)) continue;
     const id = enclosed.length;
     let open = false;
+    let size = 0;
     comp[i] = id;
     stack.push(i);
     while (stack.length) {
       const c = stack.pop()!;
       const x = c % w, y = (c - x) / w;
       if (y === 0) open = true;
+      size++;
       for (const n of [x > 0 ? c - 1 : -1, x < w - 1 ? c + 1 : -1, y > 0 ? c - w : -1, y < h - 1 ? c + w : -1]) {
         if (n >= 0 && comp[n] === -1 && air(n)) {
           comp[n] = id;
@@ -226,13 +229,16 @@ function caveBackWall(ctx: SceneCtx, shadowCol: number): Graphics {
         }
       }
     }
-    enclosed.push(!open);
+    // Very large enclosed spaces (a climb walled in on every side) still read better with the sky behind them.
+    enclosed.push(!open && size < w * h * 0.2);
   }
   if (!enclosed.some(Boolean)) return g;
   const wall = surfaceFill(ctx, [`terrain:${area.biome}:wall`], look.groundStyle === "soil" ? "rock" : look.groundStyle, mix(look.ground, look.rock, 0.5), 4, "cave");
   const pad = 0.45;
   for (const r of mergeRects(w, h, (x, y) => { const c = comp[y * w + x]!; return c >= 0 && enclosed[c]!; })) {
-    g.rect((r.x - pad) * T, (r.y - pad) * T, (r.w + 2 * pad) * T, (r.h + 2 * pad) * T).fill({ texture: wall.texture, matrix: wall.matrix, textureSpace: "global", color: mix(0x5e5e68, shadowCol, 0.5) });
+    g.rect((r.x - pad) * T, (r.y - pad) * T, (r.w + 2 * pad) * T, (r.h + 2 * pad) * T).fill({ texture: wall.texture, matrix: wall.matrix, textureSpace: "global", color: 0xb8b8c0 });
+    // Atmospheric lift: back walls take on the palette's mid tone so dark rock still reads under dim light.
+    g.rect((r.x - pad) * T, (r.y - pad) * T, (r.w + 2 * pad) * T, (r.h + 2 * pad) * T).fill({ color: mix(mix(hex(ctx.palette.mid), hex(ctx.palette.haze), 0.3), 0x8a94a8, 0.45), alpha: 0.3 });
   }
   return g;
 }

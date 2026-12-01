@@ -4,12 +4,47 @@
  * id sets how dark the ambient is and how much the player's own light and
  * glows matter; `dark` is a lantern carried through blackness.
  */
-import { Container, RenderTexture, Sprite, type Renderer } from "pixi.js";
+import { Container, Filter, GlProgram, RenderTexture, Sprite, Texture, defaultFilterVert, type Renderer } from "pixi.js";
 import type { Palette } from "@gen/design";
 import { hex, mix, mul, scale } from "../assets/color";
 import { noise1 } from "../assets/hash";
 import { T, type SharedTextures } from "./context";
 import type { Camera } from "./camera";
+
+/**
+ * Multiplies the world layer by the light map. Applied as a filter on the
+ * world's own layer, so the sky and backdrops behind it are untouched and
+ * transparent pixels stay transparent (a multiply sprite would turn them black).
+ */
+export class LightApplyFilter extends Filter {
+  constructor() {
+    super({
+      glProgram: GlProgram.from({
+        vertex: defaultFilterVert,
+        name: "gen-light-apply",
+        fragment: /* glsl */ `
+in vec2 vTextureCoord;
+out vec4 finalColor;
+uniform sampler2D uTexture;
+uniform sampler2D uLight;
+uniform highp vec4 uInputSize;
+uniform highp vec4 uOutputFrame;
+void main() {
+  vec4 c = texture(uTexture, vTextureCoord);
+  vec2 screen = vTextureCoord * uInputSize.xy / uOutputFrame.zw;
+  vec3 l = texture(uLight, screen).rgb;
+  finalColor = vec4(c.rgb * l, c.a);
+}`,
+      }),
+      resources: { uLight: Texture.WHITE.source },
+      resolution: "inherit",
+    });
+  }
+
+  setLight(t: Texture): void {
+    this.resources.uLight = t.source;
+  }
+}
 
 export interface LightPreset {
   /** Brightness of the ambient layer (1 = untouched). */
@@ -30,7 +65,7 @@ export function lightPreset(id: string, p: Palette): LightPreset {
     case "night":
       return { level: 0.6, cast: mix(0x5a6fb0, hex(p.shadow), 0.3), castAmt: 0.45, player: 6.5, glow: 0.85 };
     case "dark":
-      return { level: 0.24, cast: mix(0x4a5a8a, hex(p.shadow), 0.5), castAmt: 0.5, player: 8.5, glow: 1 };
+      return { level: 0.46, cast: mix(0x4a5a8a, hex(p.shadow), 0.5), castAmt: 0.25, player: 8.5, glow: 1 };
     case "interior":
       return { level: 0.72, cast: 0xffb070, castAmt: 0.25, player: 5, glow: 0.7 };
     case "eerie":
@@ -53,7 +88,7 @@ export class LightLayer {
   private world: { x: number; y: number; r: number }[] = [];
   private used = 0;
   private glowUsed = 0;
-  private rt: RenderTexture;
+  readonly rt: RenderTexture;
   private time = 0;
   preset: LightPreset;
   ambient = 0xffffff;
@@ -73,7 +108,9 @@ export class LightLayer {
 
   setLighting(id: string): void {
     this.preset = lightPreset(id, this.palette);
-    const base = mul(hex(this.palette.ambient), mix(0xffffff, this.preset.cast, this.preset.castAmt));
+    // Dark palettes already carry a dim ambient; halve its pull so night and dark keep a readable floor.
+    const pal = this.preset.level < 0.7 ? mix(hex(this.palette.ambient), 0xffffff, 0.5) : hex(this.palette.ambient);
+    const base = mul(pal, mix(0xffffff, this.preset.cast, this.preset.castAmt));
     this.ambient = scale(base, this.preset.level);
   }
 
