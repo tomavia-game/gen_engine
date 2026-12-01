@@ -94,7 +94,6 @@ export function settleSpawns(kit: SideKit): void {
  * any the finished stage cannot reach, using every ability the region grants.
  */
 export function pruneOptional(kit: SideKit): void {
-  if (!kit.optional.size) return;
   const b = kit.b;
   const gained = kit.plan.region.beats.map((x) => kit.spec.items.find((i) => i.id === x.ref && i.kind === "ability")?.ref ?? "");
   const abilities = [...new Set([...kit.plan.abilities, ...gained])].filter(Boolean).sort();
@@ -105,8 +104,18 @@ export function pruneOptional(kit: SideKit): void {
   const reach = sideReach(area, j, { abilities: new Set(abilities), closed: new Set() }, from);
   for (let i = b.spawns.length - 1; i >= 0; i--) {
     const s = b.spawns[i]!;
-    if (!kit.optional.has(s.uid)) continue;
-    if (!sideTouch(reach, s.x, s.y, j.H, s.kind === "enemy")) b.spawns.splice(i, 1);
+    if (sideTouch(reach, s.x, s.y, j.H, s.kind === "enemy")) continue;
+    if (kit.optional.has(s.uid)) { b.spawns.splice(i, 1); continue; }
+    // A required foe stranded on an unreachable perch walks down to the nearest ground the player can reach.
+    if (s.kind === "enemy" && !s.props) {
+      let best = -1, bd = Infinity;
+      for (const k of reach.stand) {
+        const x = (k % b.w) + 0.5, y = Math.floor(k / b.w);
+        const d = Math.hypot(x - s.x, (y - s.y) * 1.5);
+        if (d < bd && kit.isSafe(x, y)) { bd = d; best = k; }
+      }
+      if (best >= 0 && bd < 14) { s.x = (best % b.w) + 0.5; s.y = Math.floor(best / b.w); }
+    }
   }
 }
 

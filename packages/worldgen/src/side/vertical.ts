@@ -20,6 +20,35 @@ import { sideReach } from "../check/side";
 const W = 34;
 
 /**
+ * Give a band silhouette and a line to follow: stalactites under the slab
+ * away from the opening, rock outcrops on the walls where no ledge needs the
+ * air, and a coin on every other ledge (optional, pruned if unreachable).
+ */
+function dressBand(kit: SideKit, F: number, T: number, to: Side) {
+  const b = kit.b;
+  const rng = kit.rng;
+  const [o0, o1] = openAt(to);
+  const ledgeRows: { x: number; y: number }[] = [];
+  for (let y = T + 1; y < F; y++) for (let x = IN0; x < IN1; x++) if (b.get(x, y) === Tile.OneWay && b.get(x - 1, y) !== Tile.OneWay) ledgeRows.push({ x, y });
+  const clearOf = (x: number, y: number, r: number) => !ledgeRows.some((l) => Math.abs(l.y - y) <= r && x >= l.x - 3 && x <= l.x + 6) && b.get(x, y) === Tile.Empty;
+  // Stalactites.
+  for (let x = IN0 + 1; x < IN1 - 1; x++) {
+    if (x >= o0 - 2 && x < o1 + 2) continue;
+    if (rng.chance(0.18) && clearOf(x, T + 1, 4) && clearOf(x, T + 2, 4)) {
+      b.set(x, T + 1, Tile.Solid);
+      if (rng.chance(0.4)) b.set(x, T + 2, Tile.Solid);
+    }
+  }
+  // Wall outcrops.
+  for (let y = T + 3; y < F - 3; y++) {
+    if (!rng.chance(0.12)) continue;
+    const x = rng.chance(0.5) ? IN0 : IN1 - 1;
+    if (clearOf(x, y, 3) && clearOf(x, y + 1, 3)) { b.set(x, y, Tile.Solid); if (rng.chance(0.5)) b.set(x, y + 1, Tile.Solid); }
+  }
+  kit.trail(ledgeRows.filter((_, i) => i % 2 === 1).map((l) => ({ x: l.x + 1.5, y: l.y })));
+}
+
+/**
  * Prove the band with the reachability search; if the climb from the arrival
  * side to the opening does not hold up (a cramped hop, an awkward ledge), add a
  * ladder up through the opening. A climb is never left unfinishable.
@@ -151,6 +180,7 @@ export function buildSideVertical(ctx: LayoutCtx): Area {
     const cross = dashTeach || band.kind !== "climb" && band.kind !== "hazard" && band.kind !== "landing" || ledgesAvail >= slotsNeeded + 1;
     const to = cross ? other(side) : side;
     buildBand(kit, band, j, F, T, side, to, placedDoors);
+    dressBand(kit, F, T, to);
     ensureClimb(kit, j, F, T, side, to);
     kit.zone({ x0: 0, x1: W, y0: T, y1: F, beat: band.beat.beat, mood: band.kind === "landing" ? "calm" : band.kind === "room" ? "tense" : "tense" });
     F = T;
