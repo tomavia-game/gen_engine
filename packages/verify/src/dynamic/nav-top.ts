@@ -149,6 +149,7 @@ export class TopNav {
         if (dist < 1.6) return this.straight(x, y);
         return { kind: "unreachable", note: this.lastNote };
       }
+      bot.reportBlockers([]);
     }
     // Stuck: not moving for a while.
     if (t - this.lastPos.t >= 30) {

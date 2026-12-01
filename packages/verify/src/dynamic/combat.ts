@@ -48,6 +48,7 @@ export class Combat {
   private nextShot = 0;
   private lastHeal = -999;
   private dodgeUntil = -1;
+  private jumpUntil = -1;
   private lastDodge: Option | null = null;
   target: EntityView | null = null;
 
@@ -134,7 +135,9 @@ export class Combat {
       }
       tells.forEach((d, i) => {
         const at = Math.max(DT, Math.min(H, d.left));
-        if (hitTell.has(i) || Math.abs(t - at) > DT / 2 + 1e-6) return;
+        // Lines and rects are charges and beams: dangerous for a while after they land.
+        const span = d.tg.shape === "line" || d.tg.shape === "rect" ? 0.3 : 0;
+        if (hitTell.has(i) || t < at - DT / 2 - 1e-6 || t > at + span + DT / 2 + 1e-6) return;
         if (this.inside(d.tg, x, py, side ? 0.45 : 0.4)) {
           hitTell.add(i);
           hits += 1.5;
@@ -215,7 +218,8 @@ export class Combat {
       const ty = this.bodyY(target);
       const dx = tx - px;
       const dy = ty - py;
-      const dist = Math.hypot(dx, dy) - Math.max(target.w, target.h) / 2;
+      // Gap between the two bodies (side view: horizontal gap; top view: centre distance less the radius).
+      const dist = side ? Math.hypot(Math.max(0, Math.abs(dx) - target.w / 2 - me.w / 2), Math.max(0, Math.abs(dy) - target.h / 2 - me.h / 2)) : Math.hypot(dx, dy) - Math.max(target.w, target.h) / 2;
       const isBoss = target.kind === "boss";
       const wanted = isBoss || (opts.huntRefs?.includes(target.ref) ?? false);
       const engageR = wanted ? 40 : 2.2 + sk.aggression * 4;
@@ -232,13 +236,14 @@ export class Combat {
           out.buttons |= Button.Secondary;
           this.nextShot = t + Math.round((0.3 + sk.attackGap) * 60);
         }
-        const keep = invuln ? 2.6 : Math.max(0.35, reach * 0.75);
+        const keep = invuln ? 2.6 : isBoss ? reach * 0.85 : Math.max(0.35, reach * 0.75);
+        const tooClose = isBoss ? Math.min(0.7, keep * 0.5) : keep * 0.5;
         if (hpFrac < sk.healAt * 0.8 && !st.player.quickItem && !isBoss && dist < 3) want = { x: -dx, y: side ? 0 : -dy };
         else if (dist > keep) want = { x: dx, y: side ? 0 : dy };
-        else if (dist < keep * 0.5) want = { x: -dx, y: side ? 0 : -dy };
+        else if (dist < tooClose) want = { x: -dx, y: side ? 0 : -dy };
         else want = { x: 0, y: 0 };
         if (opts.holdGround && !isBoss) want = { x: 0, y: 0 };
-        if (side && dy < -1.6 && Math.abs(dx) < 3 && me.flags & Flag.Grounded) out.jump = true;
+        if (side && dy < -1.6 && Math.abs(dx) < 3 && me.flags & Flag.Grounded && t >= this.jumpUntil) this.jumpUntil = t + 20;
       }
     }
 
@@ -279,7 +284,7 @@ export class Combat {
           out.move = { x: best.x, y: best.y };
           out.engaged = true;
           out.dodging = true;
-          if (best.jump && me.flags & Flag.Grounded) out.jump = true;
+          if (best.jump && me.flags & Flag.Grounded) this.jumpUntil = t + 26;
           if (best.dash) out.buttons |= Button.Dash;
           this.lastDodge = best;
           this.dodgeUntil = t + 6;
@@ -287,6 +292,7 @@ export class Combat {
         }
       }
     }
+    if (t < this.jumpUntil) out.jump = true;
     if (t < this.dodgeUntil && this.lastDodge) {
       out.move = { x: this.lastDodge.x, y: this.lastDodge.y };
       out.dodging = true;

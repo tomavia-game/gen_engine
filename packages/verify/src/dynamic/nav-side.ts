@@ -476,6 +476,7 @@ export class SideNav {
         return { kind: "unreachable", note: this.lastNote };
       }
       this.route = path;
+      bot.reportBlockers([]);
     }
     if (this.route.length <= 1) return this.walkOn(cur, tx, exit);
     const next = this.route[1]!;

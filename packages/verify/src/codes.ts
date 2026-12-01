@@ -106,6 +106,23 @@ export const CODES = {
   "text.protected_name": { severity: "error", desc: "Text contains a protected name of an existing work." },
   "text.hint_about": { severity: "warn", desc: "A hint is about something the game does not have." },
 
+  /* playtests (dynamic) */
+  "playtest.softlock": { severity: "error", desc: "The bot made no progress for a long time; the location and objective are named." },
+  "playtest.unreachable": { severity: "error", desc: "A place the route needs cannot be reached with real jumps and the abilities held." },
+  "playtest.objective_stuck": { severity: "error", desc: "The current objective names something the built world does not provide (missing spawn, no source)." },
+  "playtest.timeout": { severity: "error", desc: "The bot ran out of simulated time before finishing." },
+  "playtest.lost": { severity: "warn", desc: "The bot lost the game (gave up on a fight or reached the lose state) before balance." },
+  "playtest.bot_error": { severity: "error", desc: "The bot or the simulation threw during a playtest." },
+  "playtest.region_hard": { severity: "warn", desc: "A region costs a mid-skill player deaths or more health than is sensible." },
+  "playtest.region_trivial": { severity: "info", desc: "A region with enemies costs a mid-skill player almost nothing." },
+  "inject.boss_phase": { severity: "error", desc: "Starting a boss fight at a phase, the fight could not be won or the phases did not advance." },
+  "inject.gate_open": { severity: "error", desc: "With its requirement held, a gate did not let the player through." },
+  "inject.gate_leaks": { severity: "error", desc: "Without its requirement, a gate let the player through." },
+  "inject.quest_stage": { severity: "error", desc: "From the situation just before it, a main quest stage could not be completed." },
+  "balance.boss_window": { severity: "warn", desc: "A boss fight stays outside the target time or health window after auto-balance." },
+  "balance.failed": { severity: "error", desc: "Even after auto-balance the mid-skill bot cannot finish the game." },
+  "balance.applied": { severity: "info", desc: "Auto-balance chose multipliers (see report.balance)." },
+
   /* checklist and pipeline */
   "checklist.fail": { severity: "error", desc: "A brief checklist requirement is not met." },
   "verify.playtests_skipped": { severity: "info", desc: "No playtest stage ran; the report reflects static checks only." },

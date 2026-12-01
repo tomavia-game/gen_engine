@@ -7,7 +7,7 @@
  */
 import {
   Button, Flag, MELEE_REACH, NO_INPUT, RANGED_RANGE, t5, type Area, type BuiltWorld, type EntityView, type GameSpec,
-  type InputFrame, type PlaytestResult, type Sim, type SimEvent,
+  type Injection, type InputFrame, type PlaytestResult, type Sim, type SimEvent,
 } from "@gen/spec";
 import { createSim } from "@gen/sim";
 import { Brain, taskKey, type PlanHints } from "./brain";
@@ -47,7 +47,7 @@ export interface PlaytestRun {
   ms: number;
 }
 
-interface Fight {
+export interface Fight {
   start: number;
   hp0: number;
   dmg0: number;
@@ -55,6 +55,8 @@ interface Fight {
   won: boolean;
   seconds: number;
   hpLostPct: number;
+  /** Boss health left (percent) when the last lost attempt ended. */
+  bossLeftPct?: number;
 }
 
 export class Bot {
@@ -78,6 +80,13 @@ export class Bot {
   readonly log: string[] = [];
   readonly regionsVisited: string[] = [];
   questsDone: string[] = [];
+  /** Situations recorded when each quest stage began and each boss fight first started. */
+  readonly stageStarts: { quest: string; stage: number; at: Injection; seconds: number }[] = [];
+  readonly bossStarts: { ref: string; at: Injection; seconds: number }[] = [];
+  private pendingStages: { quest: string; stage: number }[] = [];
+  /** A task that overrides the brain (state injection tests, balance fights). */
+  forced: Task | null = null;
+  lastFights: Record<string, Fight> = {};
 
   area!: Area;
   nav: TopNav | SideNav | null = null;
@@ -188,12 +197,17 @@ export class Bot {
     return s;
   }
 
+  /** The navigator's latest verdict on what gates stand in the way of the current task (empty: none). */
   reportBlockers(gates: GateRef[]): void {
     const k = taskKey(this.task);
-    if (gates.length) {
-      const prev = this.blockers.get(k) ?? [];
-      for (const g of gates) if (!prev.some((p) => p.kind === g.kind && p.ref === g.ref)) prev.push(g);
-      this.blockers.set(k, prev);
+    const prev = this.blockers.get(k);
+    if (!gates.length) {
+      if (prev) this.blockers.delete(k);
+      return;
+    }
+    const same = prev && prev.length === gates.length && prev.every((p, i) => p.kind === gates[i]!.kind && p.ref === gates[i]!.ref);
+    if (!same) {
+      this.blockers.set(k, gates);
       this.dirty = true;
     }
   }
@@ -274,6 +288,7 @@ export class Bot {
         case "boss":
           if (e.state === "intro") {
             this.dirty = true;
+            if (!this.bossStarts.some((b) => b.ref === e.ref)) this.bossStarts.push({ ref: e.ref, at: this.snapshot(), seconds: this.tick / 60 });
             const f = (this.fights[e.ref] ??= { start: this.tick, hp0: 0, dmg0: 0, attempts: 0, won: false, seconds: 0, hpLostPct: 0 });
             f.start = this.tick;
             f.dmg0 = this.sim.state.stats.damageTaken;
@@ -309,6 +324,11 @@ export class Bot {
           }
           break;
         case "quest":
+          if (e.state !== "done") {
+            const q = this.sim.state.quests.find((x) => x.id === e.quest);
+            // Recorded once back in play, so a dialogue's remaining gifts are part of the situation.
+            if (q) this.pendingStages.push({ quest: e.quest, stage: q.stage });
+          }
           this.say(`quest ${e.quest} ${e.state}: ${e.text}`);
           if (e.state === "done" && !this.questsDone.includes(e.quest)) this.questsDone.push(e.quest);
           this.progress();
@@ -361,9 +381,18 @@ export class Bot {
     const deaths = st.stats.deaths - this.lastAcc.deaths;
     if (deaths > 0) {
       r.deaths += deaths;
-      for (const f of Object.values(this.fights)) if (!f.won && this.sim.state.boss) f.hpLostPct = 0;
+      for (const f of Object.values(this.fights)) {
+        if (f.won || !st.boss || st.boss.ref !== Object.keys(this.fights).find((k) => this.fights[k] === f)) continue;
+        f.hpLostPct = 100;
+        f.seconds = (st.tick - f.start) / 60;
+        f.bossLeftPct = (100 * st.boss.hp) / Math.max(1, st.boss.maxHp);
+      }
     }
     r.maxHp = Math.max(r.maxHp, st.player.maxHp);
+    if (this.pendingStages.length && st.mode === "playing") {
+      for (const p of this.pendingStages) this.stageStarts.push({ ...p, at: this.snapshot(), seconds: st.tick / 60 });
+      this.pendingStages.length = 0;
+    }
     this.lastAcc = { tick: st.tick, dmg: st.stats.damageTaken, deaths: st.stats.deaths };
     if (this.opts.trace && st.tick % 30 === 0 && st.mode === "playing") {
       const p = this.me();
@@ -372,6 +401,37 @@ export class Bot {
   }
 
   /* ----------------------------------------------------------------- run */
+
+  /** The live situation as an Injection, to recreate it in a fresh sim (state injection tests, balance). */
+  snapshot(): Injection {
+    const st = this.sim.state;
+    const p = this.me();
+    const quests: Record<string, number> = {};
+    for (const q of st.quests) if (q.state !== "inactive") quests[q.id] = q.state === "done" ? -1 : q.stage;
+    return {
+      area: st.areaId, pos: { x: p.x, y: p.y }, items: { ...st.player.inventory }, abilities: [...st.player.abilities],
+      flags: { ...st.flags }, vars: { ...st.vars }, quests,
+    };
+  }
+
+  /**
+   * Run until `done` holds, the game ends, or `maxSeconds` of simulated time
+   * pass. With `task` the bot pursues that instead of the quest state.
+   */
+  runUntil(done: () => boolean, maxSeconds: number, task?: Task): { ok: boolean; reason: string } {
+    this.forced = task ?? null;
+    this.dirty = true;
+    const end = this.tick + maxSeconds * 60;
+    this.progressT = this.tick;
+    while (this.tick < end) {
+      if (done()) return { ok: true, reason: "" };
+      const m = this.sim.state.mode;
+      if (m === "won" || m === "lost") return { ok: done(), reason: `game ${m}` };
+      const why = this.decideAndStep();
+      if (why && !task) return { ok: done(), reason: why };
+    }
+    return { ok: done(), reason: "time" };
+  }
 
   /** Play until won, lost, stuck or out of time. */
   run(): PlaytestRun {
@@ -421,6 +481,7 @@ export class Bot {
     const st = this.sim.state;
     const bossFights: PlaytestResult["bossFights"] = {};
     for (const [ref, f] of Object.entries(this.fights)) bossFights[ref] = { won: f.won, seconds: round1(f.seconds || (this.tick - f.start) / 60), hpLostPct: round1(f.hpLostPct), attempts: f.attempts };
+    this.lastFights = this.fights;
     const result: PlaytestResult = {
       seed: this.opts.seed,
       skill: this.opts.skill,
@@ -517,7 +578,7 @@ export class Bot {
     if ((st.tick & 7) === 0) this.observe();
     if (this.dirty || st.tick - this.taskT > 30) {
       const prevKey = taskKey(this.task);
-      const n = this.brain.next();
+      const n = this.forced ? { task: this.forced, label: "forced" } : this.brain.next();
       this.task = n.task;
       this.taskLabel = n.label;
       this.dirty = false;
@@ -648,7 +709,8 @@ export class Bot {
     }
     // Keep the route walls in mind in side view: do not walk off a ledge into a pit while fighting.
     if (this.side && this.nav instanceof SideNav && input.moveX !== 0 && !this.nav.safeStep(Math.sign(input.moveX))) input.moveX = 0;
-    if (f.jump && this.side && me.flags & Flag.Grounded) input.buttons |= Button.Jump;
+    // Jump is held (not edge-triggered) so a dodge jump reaches full height; release once to re-press.
+    if (f.jump && this.side && (!(me.flags & Flag.Grounded) || !(this.held & Button.Jump))) input.buttons |= Button.Jump;
     input = Combat.merge(input, f, this.side);
     if (this.side && f.move && Math.abs(input.moveX) < 0.2 && f.aim) input.moveX = Math.sign(f.aim.x) * 0.25;
     this.step(this.withPresses(input));

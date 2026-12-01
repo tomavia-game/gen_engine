@@ -334,7 +334,9 @@ export class Brain {
       if (need) {
         this.visiting.add(key);
         try {
-          return this.forGate(need, depth + 1, t.why);
+          const sub = this.forGate(need, depth + 1, t.why);
+          // A requirement that leads back here is a navigation misreading: try the task itself.
+          if (sub.kind !== "stuck" || !/Circular/.test(sub.note)) return sub;
         } finally {
           this.visiting.delete(key);
         }
