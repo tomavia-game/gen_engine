@@ -50,6 +50,7 @@ export function equipWeapon(g: Game, weaponId: string): void {
   }
   wv[slot] = w.id;
   g.recalcPlayer();
+  g.hint(`weapon:${w.id}`);
 }
 
 export const ITEM_KIND_IMPLS: Record<string, ItemKindImpl> = {
@@ -57,6 +58,7 @@ export const ITEM_KIND_IMPLS: Record<string, ItemKindImpl> = {
   consumable: {
     gain: (g, item) => {
       if (!g.d.state.player.quickItem) g.d.state.player.quickItem = item.id;
+      g.hint("item");
       return true;
     },
     use: (g, item) => heal(g, item.n || 30),

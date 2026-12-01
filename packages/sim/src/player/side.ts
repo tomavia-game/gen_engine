@@ -142,7 +142,6 @@ export function updateSidePlayer(g: Game): void {
     P.swing = null;
     e.facing = P.dashDirX;
     emitMove(g, "dash");
-    g.hint("dash");
   }
   if (P.dashT > 0) {
     // Dash-jump: a grounded jump cancels the dash and keeps its momentum briefly.

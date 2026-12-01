@@ -166,4 +166,13 @@ export interface GameData {
   wavesCleared: number;
   /** Ignore exits until the player has stepped off the one they arrived on. */
   exitGuard: boolean;
+  /** Guide: recompute instructions and the guide at the end of this step. */
+  guideDirty?: boolean;
+  /** Guide: tick of the last recompute. */
+  guideT?: number;
+  /** Guide: no-progress tracking for the current step (see guide/index.ts). */
+  nag?: { key: string; best: number; t: number };
+  /** Opening lessons waiting their turn, and when the last hint showed (play seconds). */
+  hintQ?: string[];
+  hintT?: number;
 }

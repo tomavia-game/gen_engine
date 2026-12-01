@@ -1,0 +1,657 @@
+/**
+ * The planner behind quest instructions and the guide.
+ *
+ * Every function turns a want (talk to someone, get an item, set a flag, pass a
+ * gate) into a Plan: one plain imperative sentence and the spot to go to. In
+ * instruction mode (`guiding` false) a plan describes the stage itself. In guide
+ * mode the planner also works back through whatever stands in the way: a closed
+ * exit, a locked door between the player and the spot, a gated chest or altar,
+ * an item the stage needs first. The innermost reason wins, so the guide says why
+ * its step comes next.
+ *
+ * Sentences use only names from the spec and positions from the built world.
+ */
+import type { Cond, Objective, Rule } from "@gen/spec";
+import type { QuestData } from "../data";
+import { Team, type Entity } from "../entity";
+import { COND_IMPLS } from "../logic";
+import { gateOpen, type GateSpec } from "../logic/gates";
+import type { Act, Placement } from "./knowledge";
+import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
+import { doorPhrase, type Ctx } from "./places";
+import { capitalize, compass, definite, indefinite, inPlace, plural, progressOf, sentence } from "./words";
+
+export interface Spot {
+  area: string;
+  x: number;
+  y: number;
+  entity?: number;
+  label: string;
+}
+
+export interface Plan {
+  text: string;
+  reason: string;
+  spot: Spot | null;
+}
+
+const MAX_DEPTH = 6;
+
+/** "1 is" / "4 are", to say how many of something lie in a place. */
+const thereAre = (n: number) => `${n} ${n === 1 ? "is" : "are"}`;
+
+/** Verbs for using an object of each type. */
+const USE_VERB: Record<string, string> = {
+  chest: "Open", door: "Open", switch: "Use", pressure_plate: "Stand on", torch: "Light", altar: "Use", portal: "Step into",
+  sign: "Read", campfire: "Rest at", checkpoint: "Touch", breakable: "Break", pylon: "Destroy", push_block: "Push",
+};
+
+export class Planner {
+  private depth = 0;
+  private visiting = new Set<string>();
+
+  constructor(readonly c: Ctx, readonly guiding: boolean) {}
+
+  private get k() {
+    return this.c.k;
+  }
+  private get g() {
+    return this.c.g;
+  }
+
+  /* --------------------------------------------------------------- helpers */
+
+  private spot(p: Placement, label: string): Spot {
+    const q = this.c.pos(p);
+    const e = this.c.entity(p);
+    return { area: p.area, x: q.x, y: q.y, entity: e?.id, label };
+  }
+
+  private alive(ref: string, kind?: Placement["spawn"]["kind"]): Placement[] {
+    return this.k.placements(ref, kind).filter((p) => this.c.alive(p));
+  }
+
+  /** "at the Post Office in Lowmarsh Village" when an NPC stands at a named landmark, else "in Lowmarsh Village". */
+  private npcWhere(p: Placement): string {
+    const at = this.k.npcs.get(p.spawn.ref)?.at;
+    const lm = at ? this.k.landmarkAt.get(at) : undefined;
+    if (at && lm && lm.area === p.area && Math.abs(lm.x - p.spawn.x) < 8 && Math.abs(lm.y - p.spawn.y) < 8) {
+      return `at ${landmarkName(this.k, at)} ${this.c.where(p.area)}`;
+    }
+    return this.c.where(p.area);
+  }
+
+  /** Conditions as the player would meet them now; chance never consumes the game's random numbers. */
+  holds(conds: readonly Cond[]): boolean {
+    for (const c of conds) {
+      if (c.test === "chance") {
+        if (c.n <= 0) return false;
+        continue;
+      }
+      const impl = COND_IMPLS[c.test];
+      if (!impl || !impl(this.g, c)) return false;
+    }
+    return true;
+  }
+
+  /** Can talking to this dialogue's owner now reach the node or choice that runs `act`? */
+  private dialogueGives(act: Act): boolean {
+    if (act.home.type !== "dialogue") return false;
+    const home = act.home;
+    const dlg = this.k.dialogues.get(home.dialogue);
+    if (!dlg) return false;
+    const start = dlg.starts.find((s) => this.holds(s.if)) ?? dlg.starts[dlg.starts.length - 1];
+    const seen = new Set<string>();
+    const stack = start ? [start.node] : [];
+    while (stack.length && seen.size < 48) {
+      const id = stack.pop()!;
+      if (!id || id === "end" || seen.has(id)) continue;
+      seen.add(id);
+      const node = dlg.nodes.find((n) => n.id === id);
+      if (!node) continue;
+      if (node.id === home.node && home.choice < 0) return true;
+      if (!node.choices.length) {
+        stack.push(node.next);
+        continue;
+      }
+      for (let i = 0; i < node.choices.length; i++) {
+        const ch = node.choices[i]!;
+        if (!this.holds(ch.if)) continue;
+        if (node.id === home.node && home.choice === i) return true;
+        stack.push(ch.next);
+      }
+    }
+    return false;
+  }
+
+  /** The choice text that runs an act, when it is a dialogue choice. */
+  private choiceText(act: Act): string {
+    if (act.home.type !== "dialogue" || act.home.choice < 0) return "";
+    const h = act.home;
+    return this.k.dialogues.get(h.dialogue)?.nodes.find((n) => n.id === h.node)?.choices[h.choice]?.text ?? "";
+  }
+
+  private ruleLive(i: number): Rule | null {
+    const r = this.g.spec.rules[i];
+    if (!r || (r.once && this.g.d.rulesFired.includes(r.id))) return null;
+    return this.holds(r.if) ? r : null;
+  }
+
+  /** Wrap a requirement: guard depth and cycles, and give its plan a reason when it has none. */
+  private sub(key: string, reason: () => string, fn: () => Plan | null): Plan | null {
+    if (this.depth >= MAX_DEPTH || this.visiting.has(key)) return null;
+    this.depth++;
+    this.visiting.add(key);
+    try {
+      const p = fn();
+      if (p && !p.reason) p.reason = reason();
+      return p;
+    } finally {
+      this.depth--;
+      this.visiting.delete(key);
+    }
+  }
+
+  /* ----------------------------------------------------------- blockers */
+
+  /** Make sure the way to a plan's spot is open; otherwise plan what opens it. */
+  private go(plan: Plan): Plan {
+    if (!this.guiding || !plan.spot) return plan;
+    const c = this.c;
+    const s = plan.spot;
+    if (s.area !== c.area) {
+      const open = c.route(c.area, s.area, true);
+      if (!open) {
+        const any = c.route(c.area, s.area);
+        if (!any) return plan;
+        let from = c.area;
+        for (const ex of any) {
+          if (!c.exitOpen(from, ex) && ex.gate) {
+            const what = `the way to ${this.k.regionName(this.k.regionOf(ex.toArea)).replace(/^The /, "the ")}`;
+            const fix = this.need(ex.gate as GateSpec, what);
+            return fix ?? plan;
+          }
+          from = ex.toArea;
+        }
+        return plan;
+      }
+      // Doors along an open route: here to the first exit, through each area, to the spot.
+      let area = c.area;
+      let at = { x: c.px, y: c.py };
+      for (const ex of open) {
+        const fix = this.doorFix(area, at, { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 });
+        if (fix) return fix;
+        area = ex.toArea;
+        at = c.arrival(area, ex);
+      }
+      return this.doorFix(area, at, s) ?? plan;
+    }
+    return this.doorFix(c.area, { x: c.px, y: c.py }, s) ?? plan;
+  }
+
+  private doorFix(area: string, from: { x: number; y: number }, to: { x: number; y: number }): Plan | null {
+    const r = this.c.doorBetween(area, from, to);
+    if (!r.door || !r.gate) return null;
+    const name = this.k.objects.get(r.door.spawn.ref)?.name;
+    const what = name ? doorPhrase(this.k, r.door) : area === this.c.area ? "a door on the way" : `a door ${this.c.where(area)}`;
+    return this.need(r.gate, what);
+  }
+
+  /** What opens a gate. `what` names the shut thing: "the way to the Frozen Stair", "the Summit Gate". */
+  need(gate: GateSpec, what: string): Plan | null {
+    const k = this.k;
+    const What = capitalize(what);
+    switch (gate.kind) {
+      case "key":
+        return this.sub(`gate:key:${gate.ref}`, () => `${What} needs ${itemOne(k, gate.ref)}.`, () => this.acquire(gate.ref, 1));
+      case "items": {
+        const n = Math.max(1, gate.n);
+        return this.sub(`gate:items:${gate.ref}`, () => `${What} needs ${itemCount(k, gate.ref, n)}. You have ${this.c.inv(gate.ref)}.`, () => this.acquire(gate.ref, n));
+      }
+      case "ability":
+        return this.sub(`gate:ability:${gate.ref}`, () => `${What} needs ${abilityNoun(gate.ref)}.`, () => this.ability(gate.ref));
+      case "flag":
+        return this.sub(`gate:flag:${gate.ref}`, () => `${What} ${this.flagOpens(gate.ref)}`, () => this.setFlag(gate.ref));
+      case "quest":
+        return this.sub(`gate:quest:${gate.ref}`, () => `${What} opens when you finish ${questName(k, gate.ref)}.`, () => this.questDone(gate.ref));
+      case "boss":
+        return this.sub(`gate:boss:${gate.ref}`, () => `${What} opens once ${bossName(k, gate.ref)} is defeated.`, () => this.fight(gate.ref));
+      case "clear":
+        return this.sub(`gate:clear`, () => `${What} opens when the enemies nearby are defeated.`, () => this.hunt([], 0));
+      default:
+        return null;
+    }
+  }
+
+  private flagOpens(flag: string): string {
+    return flagOpens(this.k, flag);
+  }
+
+  /* -------------------------------------------------------------- wants */
+
+  talk(npc: string, purpose = ""): Plan | null {
+    const p = this.c.nearest(this.alive(npc, "npc"));
+    if (!p) return null;
+    const name = npcName(this.k, npc);
+    return this.go({ text: sentence(`Talk to ${name} ${this.npcWhere(p)}${purpose ? ` ${purpose}` : ""}`), reason: "", spot: this.spot(p, name) });
+  }
+
+  fight(boss: string, purpose = ""): Plan | null {
+    if (this.g.d.bossesDown.includes(boss)) return null;
+    const p = this.c.nearest(this.alive(boss, "boss"));
+    if (!p) return null;
+    const name = bossName(this.k, boss);
+    return this.go({ text: sentence(`Defeat ${name} ${this.c.where(p.area)}${purpose}`), reason: "", spot: this.spot(p, name) });
+  }
+
+  /** Defeat n enemies of these kinds (any hostile when `refs` is empty), the nearest first. */
+  hunt(refs: string[], n: number, region = "", purpose = ""): Plan | null {
+    const c = this.c;
+    let best: Placement | undefined;
+    let bestEnt: { id: number; x: number; y: number; ref: string } | undefined;
+    let bd = Infinity;
+    if (!region || region === c.region) {
+      for (const e of this.g.d.state.entities as Entity[]) {
+        if (e.kind !== "enemy" || !e.alive || e.gone || e.team !== Team.Hostile) continue;
+        if (refs.length && !refs.includes(e.ref)) continue;
+        const d = Math.hypot(e.x - c.px, e.y - c.py);
+        if (d < bd) {
+          bd = d;
+          bestEnt = { id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y, ref: e.ref };
+        }
+      }
+    }
+    if (!bestEnt) {
+      if (!refs.length) return null;
+      const list: Placement[] = [];
+      for (const r of refs) for (const p of this.alive(r, "enemy")) if (!region || this.k.regionOf(p.area) === region) list.push(p);
+      best = c.nearest(list);
+      if (!best) return null;
+    }
+    const ref = bestEnt?.ref ?? best!.spawn.ref;
+    const area = bestEnt ? c.area : best!.area;
+    const label = indefinite(enemyName(this.k, ref));
+    const spot: Spot = bestEnt ? { area, x: bestEnt.x, y: bestEnt.y, entity: bestEnt.id, label } : this.spot(best!, label);
+    const where = c.where(area);
+    let text: string;
+    if (!refs.length) text = `Defeat the enemies ${where === c.where(c.area) ? "here" : where}`;
+    else if (refs.length > 1) text = `Defeat every enemy ${region ? inPlace(this.k.regionName(region)) : where}`;
+    else text = `Defeat ${enemyCount(this.k, ref, Math.max(1, n))} ${where}`;
+    return this.go({ text: sentence(text + purpose), reason: "", spot });
+  }
+
+  /** Use the nearest usable object with this id or type. */
+  useObject(ref: string, n = 1, verbText = ""): Plan | null {
+    const list = this.alive(ref, "object");
+    const p = this.c.nearest(list);
+    if (!p) return null;
+    const e = this.c.entity(p);
+    const name = this.k.objectName(p);
+    const label = definite(name);
+    if (this.guiding) {
+      const gate = (e?.obj?.gate as GateSpec | null | undefined) ?? this.k.gateOf(p.spawn);
+      if (gate && gate.kind !== "clear" && !gateOpen(this.g, gate, e)) {
+        const fix = this.need(gate, label);
+        if (fix) return fix;
+      }
+      const want = (e?.obj?.item as string | undefined) ?? (p.spawn.props?.item ?? this.k.objects.get(p.spawn.ref)?.item ?? "");
+      if (p.type === "altar" && want && this.c.inv(want) < 1) {
+        const fix = this.sub(`item:${want}`, () => `${capitalize(label)} needs ${itemOne(this.k, want)}.`, () => this.acquire(want, 1));
+        if (fix) return fix;
+      }
+    }
+    const verb = verbText || USE_VERB[p.type] || "Use";
+    const what = n > 1 && !this.k.objects.has(ref) ? `${n} ${plural(name)}` : label;
+    return this.go({ text: sentence(`${verb} ${what} ${this.c.where(p.area)}`), reason: "", spot: this.spot(p, label) });
+  }
+
+  reachRegion(region: string): Plan | null {
+    const c = this.c;
+    const areas = this.k.regionAreas.get(region) ?? [];
+    if (!areas.length) return null;
+    if (areas.includes(c.area)) return null;
+    let best = "";
+    let len = Infinity;
+    for (const a of areas) {
+      const r = c.route(c.area, a);
+      if (r && r.length < len) {
+        len = r.length;
+        best = a;
+      }
+    }
+    if (!best) best = areas[0]!;
+    const r = c.route(c.area, best);
+    const at = c.arrival(best, r?.[r.length - 1]);
+    const name = this.k.regionName(region);
+    return this.go({ text: sentence(`Reach ${name.replace(/^The /, "the ")}`), reason: "", spot: { area: best, x: at.x, y: at.y, label: name.replace(/^The /, "the ") } });
+  }
+
+  reachLandmark(id: string): Plan | null {
+    const lm = this.k.landmarkAt.get(id);
+    if (!lm) return null;
+    const a = this.g.world.areas[lm.area]!;
+    const region = this.k.regionName(a.regionId);
+    const nx = (lm.x - a.w / 2) / (a.w / 2);
+    const ny = (lm.y - a.h / 2) / (a.h / 2);
+    let where = inPlace(region);
+    const bare = where.replace(/^(in|on|at) /, "");
+    if (this.g.side) {
+      if (ny < -0.5) where = `at the top of ${bare}`;
+      else if (ny > 0.5 && a.h > a.w) where = `at the bottom of ${bare}`;
+      else if (Math.abs(nx) > 0.6 && a.w > a.h) where = `at the ${nx < 0 ? "west" : "east"} end of ${bare}`;
+    } else if (Math.abs(nx) > 0.45 || Math.abs(ny) > 0.45) {
+      let dx = nx;
+      let dy = ny;
+      if (Math.abs(nx) < 0.5 * Math.abs(ny)) dx = 0;
+      else if (Math.abs(ny) < 0.5 * Math.abs(nx)) dy = 0;
+      where = `in the ${compass(dx, dy)} of ${bare}`;
+    }
+    const name = landmarkName(this.k, id);
+    const y = this.g.side ? lm.y - 0.5 : lm.y;
+    return this.go({ text: sentence(`Reach ${name} ${where}`), reason: "", spot: { area: lm.area, x: lm.x, y, label: name } });
+  }
+
+  /** Get n of an item (counting what is held): pickups and containers first, then people, shops, quests, foes and rules. */
+  acquire(item: string, n: number): Plan | null {
+    const k = this.k;
+    const c = this.c;
+    const need = Math.max(1, n - c.inv(item));
+    const one = itemOne(k, item);
+    // Loose copies lying here (drops included).
+    let loose: { id: number; x: number; y: number } | undefined;
+    let ld = Infinity;
+    for (const e of this.g.d.state.entities as Entity[]) {
+      if (e.kind !== "pickup" || e.ref !== item || e.gone || !e.alive) continue;
+      const d = Math.hypot(e.x - c.px, e.y - c.py);
+      if (d < ld) {
+        ld = d;
+        loose = { id: e.id, x: e.x, y: this.g.side ? e.y - e.h / 2 : e.y };
+      }
+    }
+    const spots = (k.itemSpots.get(item) ?? []).filter((p) => c.alive(p));
+    const p = loose ? undefined : c.nearest(spots);
+    if (loose || (p && (p.type === "pickup" || p.spawn.kind === "pickup"))) {
+      const area = loose ? c.area : p!.area;
+      const sameRegion = spots.filter((q) => k.regionOf(q.area) === k.regionOf(area)).length + (loose ? 1 : 0);
+      const text = need === 1 ? `Pick up ${one} ${c.where(area)}` : sameRegion >= need ? `Collect ${need} more ${itemPlural(k, item)} ${c.where(area)}` : `Collect ${need} more ${itemPlural(k, item)}. ${thereAre(sameRegion)} ${c.where(area)}`;
+      const spot: Spot = loose ? { area, x: loose.x, y: loose.y, entity: loose.id, label: one } : this.spot(p!, one);
+      return this.go({ text: sentence(text), reason: "", spot });
+    }
+    if (p) {
+      const e = c.entity(p);
+      const name = k.objectName(p);
+      if (this.guiding) {
+        const gate = (e?.obj?.gate as GateSpec | null | undefined) ?? k.gateOf(p.spawn);
+        if (gate && gate.kind !== "clear" && !gateOpen(this.g, gate, e)) {
+          const fix = this.need(gate, definite(name));
+          if (fix) return fix;
+        }
+      }
+      const verb = p.type === "breakable" ? "Break" : "Open";
+      return this.go({ text: sentence(`${verb} ${definite(name)} ${c.where(p.area)} to get ${one}`), reason: "", spot: this.spot(p, definite(name)) });
+    }
+    const acts = k.itemActs.get(item) ?? [];
+    for (const act of acts) {
+      if (act.home.type !== "dialogue" || !this.dialogueGives(act)) continue;
+      for (const npc of k.dialogueOwners.get(act.home.dialogue) ?? []) {
+        const choice = this.choiceText(act);
+        const plan = this.talk(npc, choice ? `and choose "${choice}" to get ${one}` : `to get ${one}`);
+        if (plan) return plan;
+      }
+    }
+    for (const shop of k.shops.get(item) ?? []) {
+      const sp = c.nearest(this.alive(shop.npc, "npc"));
+      if (!sp) continue;
+      const cur = k.currency;
+      if (cur && shop.price > 0 && c.inv(cur) < shop.price) {
+        const have = c.inv(cur);
+        const fix = this.sub(`item:${cur}`, () => `${capitalize(one)} costs ${itemCount(k, cur, shop.price)} and you have ${have}.`, () => this.acquire(cur, shop.price));
+        if (fix) return fix;
+        continue;
+      }
+      const name = npcName(k, shop.npc);
+      const price = cur && shop.price > 0 ? ` for ${itemCount(k, cur, shop.price)}` : "";
+      return this.go({ text: sentence(`Buy ${one} from ${name} ${this.npcWhere(sp)}${price}`), reason: "", spot: this.spot(sp, name) });
+    }
+    for (const act of acts) {
+      if (act.home.type !== "quest") continue;
+      const qid = act.home.quest;
+      const plan = this.sub(`quest:${qid}`, () => `${capitalize(questName(k, qid))} gives you ${one}.`, () => this.questDone(qid));
+      if (plan) return plan;
+    }
+    for (const d of k.drops.get(item) ?? []) {
+      if (!d.boss) continue;
+      const plan = this.fight(d.boss, d.chance >= 1 ? ` to get ${one}` : `: it can drop ${one}`);
+      if (plan) return plan;
+    }
+    const foes = (k.drops.get(item) ?? []).filter((d) => d.enemy);
+    if (foes.length) {
+      const plan = this.hunt(foes.map((d) => d.enemy!), 1);
+      if (plan) {
+        const sure = foes.every((d) => d.chance >= 1);
+        const enemy = foes.length === 1 ? enemyName(k, foes[0]!.enemy!) : "";
+        plan.text = enemy
+          ? sentence(sure ? `Defeat ${indefinite(enemy)} ${c.where(plan.spot!.area)} to get ${one}` : `Defeat ${plural(enemy)} ${c.where(plan.spot!.area)}: they can drop ${itemPlural(k, item)}`)
+          : sentence(`Defeat enemies ${c.where(plan.spot!.area)}: some of them drop ${itemPlural(k, item)}`);
+        return plan;
+      }
+    }
+    for (const act of acts) {
+      if (act.home.type !== "rule") continue;
+      const plan = this.byRule(act.home.rule);
+      if (plan) return plan;
+    }
+    return null;
+  }
+
+  ability(ab: string): Plan | null {
+    if (this.g.has(ab)) return null;
+    for (const item of this.k.abilityItems.get(ab) ?? []) {
+      const plan = this.sub(`item:${item}`, () => "", () => this.acquire(item, 1));
+      if (plan) return plan;
+    }
+    for (const act of this.k.abilityActs.get(ab) ?? []) {
+      let plan: Plan | null = null;
+      if (act.home.type === "dialogue" && this.dialogueGives(act)) {
+        for (const npc of this.k.dialogueOwners.get(act.home.dialogue) ?? []) if ((plan = this.talk(npc, `to learn ${abilityNoun(ab)}`))) break;
+      } else if (act.home.type === "quest") {
+        const qid = act.home.quest;
+        plan = this.sub(`quest:${qid}`, () => `${capitalize(questName(this.k, qid))} teaches ${abilityNoun(ab)}.`, () => this.questDone(qid));
+      } else if (act.home.type === "rule") plan = this.byRule(act.home.rule);
+      if (plan) return plan;
+    }
+    return null;
+  }
+
+  setFlag(flag: string): Plan | null {
+    if (this.g.d.state.flags[flag]) return null;
+    const k = this.k;
+    const spots = (k.flagSpots.get(flag) ?? []).filter((p) => this.c.alive(p));
+    const p = this.c.nearest(spots);
+    if (p) {
+      const name = definite(k.objectName(p));
+      let text: string;
+      if (p.type === "pressure_plate") {
+        const block = (this.g.world.areas[p.area]?.spawns ?? []).some((s) => k.typeOf(s) === "push_block");
+        text = block ? `Push the block onto ${name} ${this.c.where(p.area)}` : `Stand on ${name} ${this.c.where(p.area)}`;
+      } else text = `${USE_VERB[p.type] ?? "Use"} ${name} ${this.c.where(p.area)}`;
+      return this.go({ text: sentence(text), reason: "", spot: this.spot(p, name) });
+    }
+    for (const act of k.flagActs.get(flag) ?? []) {
+      let plan: Plan | null = null;
+      if (act.home.type === "dialogue" && this.dialogueGives(act)) {
+        const choice = this.choiceText(act);
+        for (const npc of k.dialogueOwners.get(act.home.dialogue) ?? []) if ((plan = this.talk(npc, choice ? `and choose "${choice}"` : ""))) break;
+      } else if (act.home.type === "quest") {
+        const qid = act.home.quest;
+        plan = this.sub(`quest:${qid}`, () => "", () => this.questDone(qid));
+      } else if (act.home.type === "rule") plan = this.byRule(act.home.rule);
+      if (plan) return plan;
+    }
+    return null;
+  }
+
+  /** Finish a quest: its current stage when active, else whatever starts it. */
+  questDone(qid: string): Plan | null {
+    const q = this.g.d.quests.find((x) => x.id === qid);
+    if (!q || q.state === "done") return null;
+    if (q.state === "active") return this.stage(qid, q);
+    return this.startQuest(qid);
+  }
+
+  startQuest(qid: string): Plan | null {
+    const k = this.k;
+    for (const act of k.questStartActs.get(qid) ?? []) {
+      let plan: Plan | null = null;
+      if (act.home.type === "dialogue" && this.dialogueGives(act)) {
+        for (const npc of k.dialogueOwners.get(act.home.dialogue) ?? []) if ((plan = this.talk(npc))) break;
+      } else if (act.home.type === "quest") {
+        const id = act.home.quest;
+        plan = this.sub(`quest:${id}`, () => "", () => this.questDone(id));
+      } else if (act.home.type === "rule") plan = this.byRule(act.home.rule);
+      if (plan) {
+        if (!plan.reason) plan.reason = `This starts ${questName(k, qid)}.`;
+        return plan;
+      }
+    }
+    for (const prev of k.startedBy.get(qid) ?? []) {
+      const plan = this.sub(`quest:${prev}`, () => `${capitalize(questName(k, qid))} begins after ${questName(k, prev)}.`, () => this.questDone(prev));
+      if (plan) return plan;
+    }
+    return null;
+  }
+
+  /** What makes a not-yet-fired rule fire. */
+  private byRule(i: number): Plan | null {
+    const r = this.ruleLive(i);
+    if (!r) return null;
+    return this.sub(`rule:${r.id}`, () => "", () => {
+      switch (r.on) {
+        case "boss_defeated":
+          return r.ref ? this.fight(r.ref) : null;
+        case "enemy_defeated":
+          return this.hunt(r.ref ? [r.ref] : [], 1);
+        case "interact":
+          return this.k.npcs.has(r.ref) ? this.talk(r.ref) : this.useObject(r.ref);
+        case "enter_region":
+          return this.reachRegion(r.ref);
+        case "enter_landmark":
+          return this.reachLandmark(r.ref);
+        case "item_collected":
+          return this.acquire(r.ref, Math.max(1, r.n));
+        case "flag_set":
+          return this.setFlag(r.ref);
+        case "quest_done":
+        case "quest_stage":
+          return this.questDone(r.ref);
+        case "dialogue_ended": {
+          const npc = this.k.dialogueOwners.get(r.ref)?.[0];
+          return npc ? this.talk(npc) : null;
+        }
+        default:
+          return null;
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------ stages */
+
+  /** The plan for a quest's current stage. */
+  stage(qid: string, q: QuestData): Plan | null {
+    const st = this.k.quests.get(qid)?.stages[q.stage];
+    if (!st) return null;
+    return this.objective(st.objective, q);
+  }
+
+  objective(o: Objective, q: QuestData | null): Plan | null {
+    const k = this.k;
+    const c = this.c;
+    const progress = q?.progress ?? 0;
+    switch (o.type) {
+      case "talk":
+        return this.talk(o.ref);
+      case "deliver": {
+        const left = Math.max(1, o.n - progress);
+        const isNpc = k.npcs.has(o.to);
+        const toName = isNpc ? npcName(k, o.to) : definite(k.objects.get(o.to)?.name || "altar");
+        if (this.guiding && c.inv(o.ref) < 1) {
+          const plan = this.sub(`item:${o.ref}`, () => `${capitalize(toName)} is waiting for ${itemCount(k, o.ref, left)}.`, () => this.acquire(o.ref, left));
+          if (plan) return plan;
+        }
+        const what = itemCount(k, o.ref, o.n);
+        if (isNpc) {
+          const p = c.nearest(this.alive(o.to, "npc"));
+          if (!p) return null;
+          return this.go({ text: sentence(`Bring ${what} to ${toName} ${this.npcWhere(p)}${progressOf(progress, o.n)}`), reason: "", spot: this.spot(p, toName) });
+        }
+        return this.useObject(o.to, 1, `Place ${what} on`);
+      }
+      case "collect": {
+        if (this.guiding || o.n === 1) return this.acquire(o.ref, o.n);
+        return this.collectMany(o, progress);
+      }
+      case "defeat": {
+        if (k.bosses.has(o.ref)) return this.fight(o.ref);
+        const plan = this.hunt([o.ref], o.n);
+        if (plan && o.n > 1) plan.text = sentence(`Defeat ${enemyCount(k, o.ref, o.n)} ${c.where(plan.spot!.area)}${progressOf(progress, o.n)}`);
+        return plan;
+      }
+      case "activate": {
+        const plan = this.useObject(o.ref, o.n);
+        if (plan && o.n > 1 && !this.guiding) plan.text = sentence(`${plan.text.replace(/\.$/, "")}${progressOf(progress, o.n)}`);
+        return plan;
+      }
+      case "reach":
+        return k.regions.has(o.ref) ? this.reachRegion(o.ref) : this.reachLandmark(o.ref);
+      case "survive": {
+        const r = this.g.spec.regions.find((x) => !!x.waves);
+        const here = this.g.spec.regions.find((x) => x.id === c.region)?.waves;
+        if (here || !r) return { text: here ? sentence(`Survive ${o.n} ${o.n === 1 ? "wave" : "waves"}${progressOf(progress, o.n)}`) : sentence(`Survive for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: null };
+        const plan = this.reachRegion(r.id);
+        if (plan) plan.text = sentence(`Survive ${o.n} ${o.n === 1 ? "wave" : "waves"} ${inPlace(k.regionName(r.id))}`);
+        return plan;
+      }
+      case "choice":
+        return this.setFlag(o.ref);
+      case "defend": {
+        const p = c.nearest(this.alive(o.ref, "object"));
+        if (!p) return null;
+        const name = definite(k.objectName(p));
+        return this.go({ text: sentence(`Protect ${name} ${c.where(p.area)} for ${o.n} ${o.n === 1 ? "second" : "seconds"}`), reason: "", spot: this.spot(p, name) });
+      }
+      case "clear": {
+        const foes = k.regions.get(o.ref)?.enemies.map((e) => e.enemy) ?? [];
+        let left = 0;
+        if (c.region === o.ref) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "enemy" && e.alive && !e.gone && e.team === Team.Hostile) left++;
+        const plan = this.hunt(foes, 0, o.ref) ?? (c.region !== o.ref ? this.reachRegion(o.ref) : null);
+        const text = `Defeat every enemy ${inPlace(k.regionName(o.ref))}${left ? ` (${left} left)` : ""}`;
+        if (plan) plan.text = sentence(text);
+        return plan ?? { text: sentence(text), reason: "", spot: null };
+      }
+      default:
+        return null;
+    }
+  }
+
+  /** "Collect 5 Ember Shards in the Pinewood (2 of 5)." and where more come from when none lie around. */
+  private collectMany(o: Objective, progress: number): Plan | null {
+    const k = this.k;
+    const c = this.c;
+    const left = Math.max(1, o.n - progress);
+    const spots = (k.itemSpots.get(o.ref) ?? []).filter((p) => c.alive(p));
+    const byRegion = new Map<string, number>();
+    for (const p of spots) byRegion.set(k.regionOf(p.area), (byRegion.get(k.regionOf(p.area)) ?? 0) + 1);
+    const nearest = c.nearest(spots);
+    const base = `Collect ${itemCount(k, o.ref, o.n)}`;
+    if (nearest) {
+      const region = k.regionOf(nearest.area);
+      const there = byRegion.get(region) ?? 0;
+      const place = inPlace(k.regionName(region));
+      const text = there >= left ? sentence(`${base} ${place}${progressOf(progress, o.n)}`) : `${sentence(`${base}${progressOf(progress, o.n)}`)} ${sentence(`${thereAre(there)} ${place}`)}`;
+      return { text, reason: "", spot: this.spot(nearest, itemOne(k, o.ref)) };
+    }
+    const src = this.acquire(o.ref, o.n);
+    return { text: `${sentence(`${base}${progressOf(progress, o.n)}`)}${src ? ` ${src.text}` : ""}`, reason: "", spot: src?.spot ?? null };
+  }
+}
+
