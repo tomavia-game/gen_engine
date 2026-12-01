@@ -248,7 +248,7 @@ export class Combat {
     return sim.solidAt(x + 0.3, y) || sim.solidAt(x - 0.3, y) || sim.solidAt(x, y + 0.25) || sim.solidAt(x, y - 0.25);
   }
 
-  update(_routeTo: { x: number; y: number } | null, opts: { boss?: string; huntRefs?: string[]; holdGround?: boolean; engageR?: number } = {}): CombatOut {
+  update(_routeTo: { x: number; y: number } | null, opts: { boss?: string; huntRefs?: string[]; holdGround?: boolean; engageR?: number; within?: { x: number; y: number; w: number; h: number } } = {}): CombatOut {
     const bot = this.bot;
     const sk = bot.skill;
     const st = bot.sim.state;
@@ -309,6 +309,9 @@ export class Combat {
       const pylon = e.kind === "object" && e.variant === "pylon" && e.hp > 0 && bossShielded && !bot.spec.objects.some((o) => o.id === e.ref);
       if (!pylon && ((e.kind !== "enemy" && e.kind !== "boss") || e.hp <= 0 || e.anim === "dead" || (e.flags & Flag.Hidden) || !(e.flags & Flag.Hostile))) continue;
       if (e.kind === "enemy" && (this.ignored.get(e.id) ?? -1) > t && !opts.huntRefs?.includes(e.ref)) continue;
+      // Sealed in a room: only its own foes matter (and can be reached).
+      const w = opts.within;
+      if (w && !pylon && (e.x < w.x - 0.5 || e.x > w.x + w.w + 0.5 || e.y < w.y - 0.5 || e.y > w.y + w.h + 0.5)) continue;
       const d = Math.hypot(e.x - px, this.bodyY(e) - py);
       let score = d;
       const arch = e.kind === "enemy" ? this.arch(e.ref) : "";

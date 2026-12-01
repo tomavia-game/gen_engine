@@ -119,6 +119,8 @@ export class Bot {
   private dirty = true;
   private taskT = -999;
   private progressT = 0;
+  /** Sum of the active quests' progress counters at the last tick (timers count up while defending). */
+  private counted = 0;
   private best = { key: "", d: Infinity };
   private stuckSince = -1;
   private unreachableSince = -1;
@@ -636,6 +638,11 @@ export class Bot {
       this.fightOrIdle();
       return null;
     }
+    // Progress on a timed objective (defend, survive): its counter going up, while the bot holds its ground.
+    let counted = 0;
+    for (const q of st.quests) if (q.state === "active") counted += q.progress;
+    if (counted > this.counted) this.progressT = st.tick;
+    this.counted = counted;
     // Progress by getting closer to the target.
     const me = this.me();
     const d = target.area === st.areaId ? Math.hypot(me.x - target.x, me.y - target.y) : Infinity;
@@ -667,6 +674,7 @@ export class Bot {
       huntRefs: task.kind === "hunt" ? task.refs : undefined,
       holdGround: false,
       engageR: sealed ? 60 : clearing ? 7 : undefined,
+      within: sealed ? this.area.rooms.find((x) => x.id === st.roomId)?.rect : undefined,
     });
     // A noticed threat: test a few short dodges on the forward model and play the best.
     if (fight.threat > 0 && fight.residual > 0 && this.dodges < this.opts.maxDodges && st.tick >= this.nextDodge) {
@@ -677,6 +685,21 @@ export class Bot {
       this.unreachableSince = -1;
       this.stepFight(fight);
       return null;
+    }
+    // Sealed in with no foe in sight: one is still in the room but not showing itself (a mimic, an
+    // ambusher, something asleep). Walk up to it, as a player looking for what keeps the doors shut would.
+    if (sealed && !fight.engaged) {
+      const r = this.area.rooms.find((x) => x.id === st.roomId)?.rect;
+      const hidden = r ? st.entities.filter((e) => (e.kind === "enemy" || e.kind === "boss") && e.hp > 0 && e.x >= r.x && e.x <= r.x + r.w && e.y >= r.y && e.y <= r.y + r.h) : [];
+      hidden.sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y));
+      const foe = hidden[0];
+      if (foe) {
+        const dr = this.nav!.drive(foe.x, foe.y, 0.6, false);
+        if (dr.kind === "move") {
+          this.step(Combat.merge(this.withPresses({ ...dr.input, buttons: dr.input.buttons | ((st.tick & 15) === 0 ? Button.Attack : 0) }), fight, this.side));
+          return null;
+        }
+      }
     }
     // A foe the task wants dead but out of reach: walk the route to it, swinging as we go.
     const foe = this.combat.target;
