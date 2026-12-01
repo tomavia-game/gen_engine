@@ -270,6 +270,8 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
     if (classes.has("boss")) {
       const ids = [...new Set(issues.filter((i) => classify(i) === "boss").map((i) => /bosses\[(\d+)\]/.exec(i.path)?.[1]).filter(Boolean).map((n) => spec.bosses[Number(n)]?.id).filter((x): x is string => !!x))];
       if (applied.filter((f) => f.name.startsWith("bosses")).length < 2) fixes.push(bossFix(ids.length ? ids : undefined));
+      // A fight lost even when invulnerable: a player armed only with a stomp cannot reach a hovering boss.
+      if (!applied.includes(weaponFix) && weaponFix.apply(spec).changes.length) fixes.push(weaponFix);
     }
     if (!fixes.length) break;
     let next = spec;
@@ -373,7 +375,8 @@ const softerFix: Fix = {
   apply(spec) {
     const a = bossFix().apply(spec);
     const b = countFix.apply(a.spec);
-    return { spec: b.spec, changes: [...a.changes, ...b.changes] };
+    const c = spec.bosses.length ? weaponFix.apply(b.spec) : { spec: b.spec, changes: [] };
+    return { spec: c.spec, changes: [...a.changes, ...b.changes, ...c.changes] };
   },
 };
 
@@ -390,7 +393,8 @@ function finishResult(run: Run, v: { spec: GameSpec; report: VerifyReport }, sec
   const report = v.report;
   // Text written for the authored game must match the game that ships.
   const fresh = refreshText(v.spec, authored);
-  if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} removed names (${fresh.gone.slice(0, 6).join(", ")}) rewritten out of ${fresh.rewrites.filter((r) => /dropped|intro/.test(r)).length} lines`);
+  const staleLines = fresh.rewrites.filter((r) => /: dropped |^text\.intro: /.test(r)).length;
+  if (fresh.gone.length) run.notes.push(`text: ${fresh.gone.length} names of removed things (${fresh.gone.slice(0, 6).join(", ")}); ${staleLines} lines naming them rewritten`);
   for (const r of fresh.rewrites) report.issues.push({ code: "text.rewrite", severity: "info", path: "", message: r, fixed: true });
   report.issues.push(...fresh.left);
   for (const i of report.issues) if (i.severity === "error" && i.code === "checklist.fail") i.severity = "warn";

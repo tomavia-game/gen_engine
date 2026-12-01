@@ -18,14 +18,15 @@ export function designContext(run: Run): string {
 }
 
 /** The core brief: everything the skeleton needs. Checklist, notes and title card follow in stageBriefExtras. */
-export async function stageBrief(run: Run): Promise<BriefOut> {
+export async function stageBrief(run: Run, role: "top" | "mid" = "top"): Promise<BriefOut> {
   const full = briefSchema(run.axes.view).json;
   const coreKeys = Object.keys(full.properties ?? {}).filter((k) => !(BRIEF_EXTRA_KEYS as readonly string[]).includes(k));
   const core = await timed(run, "brief", () =>
     run.models.json<BriefOut>({
-      role: "top", label: "brief", system: briefSystem(run.axes.view), context: designContext(run),
+      role, label: role === "top" ? "brief" : "brief_mid", system: briefSystem(run.axes.view), context: designContext(run),
       user: briefUser(run.prompt, run.axes, run.preferences), schema: pick(full, coreKeys), schemaName: "brief",
-      effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(80_000),
+      // The top model's brief usually takes 20 to 40 s; past 65 s the faster mid model takes over (see run.ts).
+      effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(role === "top" ? 65_000 : 50_000),
     }),
   );
   return { ...core, checklist: [], designNotes: [], titleCard: "" };

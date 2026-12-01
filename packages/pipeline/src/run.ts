@@ -89,7 +89,8 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
 
   /* -------------------------------------------------------------- brief */
   await run.progress("brief", "running", 8, { note: "Designing the game" });
-  const brief = await required(run, "brief", () => stageBrief(run));
+  // A brief the top model does not finish in time is written by the mid model rather than failing the job.
+  const brief = await required(run, "brief", () => stageBrief(run), () => stageBrief(run, "mid"));
   const reveal: Partial<Reveal> = {
     title: clip(brief.title, 60),
     tagline: clip(brief.tagline, 120),
@@ -170,18 +171,20 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
 }
 
 /** A required stage gets one more attempt (after the provider-level retry) if time allows. */
-async function required<T extends BriefOut | SkeletonOut>(run: Run, label: string, fn: () => Promise<T>): Promise<T> {
+async function required<T extends BriefOut | SkeletonOut>(run: Run, label: string, fn: () => Promise<T>, fallback?: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
     if (err instanceof RefusalError) throw new PipelineError("This idea can't be made into a game here. Try a different one?");
     run.log(`[${label}] failed: ${String((err as Error).message).slice(0, 200)}`);
-    if (!run.deadline.has(label === "brief" ? 120_000 : 80_000)) {
+    // A faster fallback needs less time left than a second attempt at the same call.
+    if (!run.deadline.has(fallback ? 70_000 : label === "brief" ? 120_000 : 80_000)) {
       await run.progress(label as "brief" | "skeleton", "failed", 100, { note: "Out of time" });
       throw new PipelineError("The game designer ran out of time. Please try again.");
     }
+    if (fallback) run.notes.push(`${label}: written by the fallback model after the first call failed`);
     try {
-      return await fn();
+      return await (fallback ?? fn)();
     } catch (err2) {
       await run.progress(label as "brief" | "skeleton", "failed", 100);
       throw new PipelineError(`Something went wrong while designing the game. Please try again.`, false);
