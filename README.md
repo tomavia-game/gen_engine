@@ -1,4 +1,123 @@
 # gen_engine
 
-Prompt-to-game engine. Models write a compact, validated game spec; one hand-built
-runtime plays every spec. See `docs/PLAN.md` on the `v1` branch while v1 is in progress.
+gen_engine turns a one- or two-sentence idea into a small game that plays in the browser. A person types a prompt, answers two or three quick questions, waits about two and a half minutes, and gets a side-view or top-down action game with a title card, characters, regions, quests, dialogue and a boss. Language models never write game code. They write a compact JSON game spec in a fixed vocabulary; engine code in this repository validates the spec, generates its levels, plays it with bots to prove it can be finished, and runs it in the browser with a library of 1,875 hand-painted sprites.
+
+The project is a pnpm monorepo of TypeScript packages consumed as source. The web app runs on Vercel; the API, the generation worker, storage and the CDN run on AWS.
+
+## How it works
+
+```
+prompt
+  │
+  ├─ 1 intake        OpenAI moderation + small model (Claude Haiku 5.5)
+  │                  safety verdict, design axes, 2-3 onboarding questions
+  │                  ── the player answers ──
+  ├─ 2 brief         top model (Claude Opus 5.5): loop, fantasy, twist, cast, regions, boss
+  │                  └─ title card image starts here (OpenAI image model)
+  ├─ 3 skeleton      mid model (Claude Sonnet 5.5), four parallel parts:
+  │                  fighters, people, regions, logic
+  ├─ 4 fill          in parallel: narrative and rules (Sonnet), encounters (Sonnet),
+  │                  tables (Haiku), asset matching (Haiku), optional custom sprites
+  ├─ compile         code: flat authoring sections -> canonical GameSpec
+  ├─ 5 verify        code: static checks, progression solver, bot playtests,
+  │                  state injection, auto-balance
+  ├─ repair          code first; then at most two Sonnet rounds; then degrade
+  ├─ visual check    the creator's browser renders three screenshots; Haiku judges them
+  └─ 6 publish       code: immutable bundle on the CDN, share link
+                                │
+GameBundle { spec, assets, balance }
+                                │
+browser: worldgen(spec, seed) -> BuiltWorld -> sim (60 Hz, deterministic)
+         -> 2D renderer (PixiJS) + HUD (React) + input + synthesised audio
+```
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/PIPELINE.md](docs/PIPELINE.md).
+
+## Quickstart
+
+Requirements: Node 22 or later and pnpm 10 (`corepack enable` gives you the pinned version).
+
+```bash
+pnpm install
+pnpm test                 # vitest across every package (about 10 minutes; see the memory note below)
+pnpm typecheck            # tsc per package, two at a time
+```
+
+### Run the web app locally with the fixture pipeline
+
+No keys needed. The API runs inside Next.js, data is written to `.data/` at the repo root, and the fixture pipeline returns one of the two hand-written reference games (side or top view, from the first onboarding answer) with simulated progress.
+
+```bash
+PIPELINE=fake pnpm dev    # http://localhost:3000
+```
+
+`pnpm --filter @gen/web dev:mock` goes further and replaces `@gen/server` with an in-memory mock of the API inside the Next.js process (`apps/web/lib/mockApi.ts`), which is useful for UI work only.
+
+### Run the web app locally with the real pipeline
+
+`PIPELINE` defaults to `auto`, which selects the real pipeline. It needs keys in the environment:
+
+```bash
+ANTHROPIC_API_KEY=... OPENAI_API_KEY=... pnpm dev
+```
+
+Without `ANTHROPIC_API_KEY` the pipeline runs every text stage on OpenAI stand-in models and records a note in the job's cost. In the shared build workspace the OpenAI key is injected by a network proxy; set `NODE_USE_ENV_PROXY=1` so Node's `fetch` uses it (see [AGENTS.md](AGENTS.md)).
+
+To generate one game from the command line without the web app:
+
+```bash
+NODE_USE_ENV_PROXY=1 pnpm --filter @gen/pipeline gen "a lighthouse keeper's cat who hunts storm sprites" --no-images
+```
+
+Output goes to `packages/pipeline/out/<slug>/` (bundle, report, per-call cost and timings).
+
+### Run just the API
+
+```bash
+PIPELINE=fake pnpm --filter @gen/server dev        # http://localhost:8787
+curl -s localhost:8787/api/health
+curl -s localhost:8787/api/jobs -H 'content-type: application/json' -d '{"prompt":"a fox who delivers letters"}'
+```
+
+## Repository layout
+
+```
+packages/spec      contracts: vocabulary, GameSpec, BuiltWorld, Sim API, asset manifest, tuning, HTTP API, pipeline host, fixtures
+packages/design    palettes, genre recipes, onboarding axes, pattern cards from reference games, protected names
+packages/sim       deterministic simulation (no DOM, no Date, no Math.random)
+packages/worldgen  seeded level generators for nine layouts, plus a geometry checker
+packages/verify    static checks, progression solver, playtest bots, state injection, auto-balance
+packages/runtime   browser player: PixiJS renderer, React HUD, input, synthesised audio
+packages/assets    art library tooling: generation, slicing, quality checks, manifest
+packages/pipeline  model stages, prompts, authoring schemas, compile, repair, asset resolution
+packages/server    HTTP API handler, job runner, storage adapters (local, AWS), Lambda entry points
+apps/web           Next.js app (Vercel): create, progress, play, publish, gallery
+infra/             CloudFormation stack, deploy script, deploy request file, stack outputs
+library/           the generated art (WebP) plus manifest.json and the spend ledger
+scripts/           deploy-vercel.sh
+docs/              architecture, spec guide, pipeline, assets, operations, status
+```
+
+Each package has its own README with entry points, commands and gotchas.
+
+## Deployment
+
+- **AWS** (region `us-east-2`): one CloudFormation stack, `infra/stack.yaml`, deployed by GitHub Actions. Pushing a change to `infra/deploy-request` on `v1` deploys the current `v1` commit; pushes to `main` deploy automatically. The deployed, non-secret endpoints are in [`infra/outputs.json`](infra/outputs.json).
+- **Vercel**: project `gen-engine`, root directory `apps/web`, deployed with `scripts/deploy-vercel.sh` from a clean export of the current commit. At build time the app reads `infra/outputs.json` and rewrites `/api/*` to the API Lambda.
+
+How to deploy, check health, read logs and roll back: [docs/OPERATIONS.md](docs/OPERATIONS.md).
+
+## Documentation
+
+| Document | For |
+|---|---|
+| [AGENTS.md](AGENTS.md) | The working agreement for coding agents and contributors. Read first. |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The system as built, its seams and the reasons behind the main decisions. |
+| [docs/SPEC.md](docs/SPEC.md) | The game spec and vocabularies, and how to add a mechanic end to end. |
+| [docs/PIPELINE.md](docs/PIPELINE.md) | Model stages, routing, compile and repair, deadline, cost, smoke runs. |
+| [docs/ASSETS.md](docs/ASSETS.md) | The art library, slot resolution and how to generate more art. |
+| [docs/OPERATIONS.md](docs/OPERATIONS.md) | Deploying and operating the AWS stack and the web app. |
+| [docs/STATUS.md](docs/STATUS.md) | What works, what is weak, and what to do next. |
+| [docs/PLAN.md](docs/PLAN.md) | The original build plan, kept as a historical record. |
+| [docs/design/reference-games.md](docs/design/reference-games.md) | Where the design pattern cards come from. |
+| [packages/sim/ARCHITECTURE.md](packages/sim/ARCHITECTURE.md) | Simulation internals and how to add enemies and boss patterns. |
