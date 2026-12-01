@@ -35,12 +35,14 @@ export class Explainer {
     return rest ? { steps: [first, ...rest.steps], cycle: rest.cycle } : { steps: [first], cycle: false };
   }
 
-  /** Pick the best of several alternative explanations: a cycle if any, else the shortest. */
+  /** Pick the explanation among alternatives that all fail. */
   private pick(ws: (Why | null)[]): Why | null {
     const real = ws.filter((w): w is Why => !!w);
     if (real.length < ws.length) return null; // some alternative works
     if (!real.length) return null;
-    return real.find((w) => w.cycle) ?? real.sort((a, b) => a.steps.length - b.steps.length)[0]!;
+    // An alternative that loops back cannot help; the cause is a non-looping one. Only when every alternative loops is it circular.
+    const plain = real.filter((w) => !w.cycle).sort((a, b) => a.steps.length - b.steps.length);
+    return plain[0] ?? real.sort((a, b) => a.steps.length - b.steps.length)[0]!;
   }
 
   region(id: string): Why | null {

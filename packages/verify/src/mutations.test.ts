@@ -1,0 +1,648 @@
+/**
+ * Mutation suite: break the reference fixtures in targeted ways and assert
+ * the right code fires (and that fixable breaks come back fixed).
+ */
+import { describe, expect, it } from "vitest";
+import type { GameSpec, Issue } from "@gen/spec";
+import { CODES } from "./codes";
+import { createStaticCheck, staticCheck } from "./static";
+import { describeIssues, findIssue, fixture, make, type FixtureName, type Want } from "./testkit";
+
+interface Case {
+  name: string;
+  fixture: FixtureName;
+  mutate(s: GameSpec): void;
+  want: Want[];
+  /** Extra assertions on the fixed spec. */
+  after?(spec: GameSpec, issues: Issue[]): void;
+}
+
+const E: FixtureName = "side_emberwake";
+const L: FixtureName = "top_lanternfox";
+
+const cases: Case[] = [
+  /* ------------------------------------------------------------ references */
+  {
+    name: "dangling enemy drop is dropped", fixture: L,
+    mutate: (s) => { s.enemies[0]!.drops.push({ item: "ghost_coin", chance: 0.5 }); },
+    want: [{ code: "ref.missing", fixed: true, path: "enemies[0].drops[1].item" }],
+    after: (s) => expect(s.enemies[0]!.drops.map((d) => d.item)).toEqual(["glim"]),
+  },
+  {
+    name: "dangling shop entry is dropped", fixture: L,
+    mutate: (s) => { s.npcs[1]!.shop.unshift({ item: "moon_pie", price: 3 }); },
+    want: [{ code: "ref.missing", fixed: true, path: "npcs[1].shop[0].item" }],
+    after: (s) => expect(s.npcs[1]!.shop.map((x) => x.item)).toEqual(["heart_bun", "flare_kit"]),
+  },
+  {
+    name: "dangling rule action is dropped, emptied rule removed", fixture: E,
+    mutate: (s) => {
+      s.rules[1]!.do.push(make.action({ do: "give_item", ref: "no_such_item", n: 1 }));
+      s.rules.push(make.rule({ id: "only_bad", on: "enter_region", ref: "summit", do: [{ do: "spawn_enemy", ref: "nobody" }] }));
+    },
+    want: [
+      { code: "ref.missing", fixed: true, path: "rules[1].do[1].ref" },
+      { code: "ref.missing", fixed: true, path: "rules[4].do[0].ref" },
+      { code: "rule.empty", fixed: true, path: "rules[4]" },
+    ],
+    after: (s) => { expect(s.rules).toHaveLength(4); expect(s.rules[1]!.do).toHaveLength(1); },
+  },
+  {
+    name: "unknown music mood, weather and lighting actions are dropped", fixture: L,
+    mutate: (s) => {
+      s.rules[3]!.do.push(make.action({ do: "set_weather", ref: "acid_rain" }), make.action({ do: "set_lighting", ref: "strobe" }));
+      s.rules[3]!.do[0]!.ref = "jazzy";
+    },
+    want: [
+      { code: "ref.missing", fixed: true, path: "rules[3].do[0].ref" },
+      { code: "ref.missing", fixed: true, path: "rules[3].do[1].ref" },
+      { code: "ref.missing", fixed: true, path: "rules[3].do[2].ref" },
+    ],
+  },
+  {
+    name: "missing dialogue next is re-pointed to end", fixture: E,
+    mutate: (s) => { s.dialogues[0]!.nodes[5]!.next = "nowhere"; s.dialogues[0]!.nodes[1]!.choices[0]!.next = "gone"; },
+    want: [
+      { code: "ref.missing", fixed: true, path: "dialogues[0].nodes[5].next" },
+      { code: "ref.missing", fixed: true, path: "dialogues[0].nodes[1].choices[0].next" },
+    ],
+    after: (s) => {
+      expect(s.dialogues[0]!.nodes[5]!.next).toBe("end");
+      expect(s.dialogues[0]!.nodes[1]!.choices[0]!.next).toBe("end");
+    },
+  },
+  {
+    name: "optional refs: npc landmark, secondary weapon, quest next, behaviour, draft, currency", fixture: L,
+    mutate: (s) => {
+      s.npcs[0]!.at = "town_hall";
+      s.player.secondary = "laser";
+      s.quests[0]!.next = "epilogue";
+      s.enemies[0]!.behavior = "dance";
+      s.progression.draft = ["no_upgrade"];
+      s.progression.currency = "doubloon";
+    },
+    want: [
+      { code: "ref.missing", fixed: true, path: "npcs[0].at" },
+      { code: "ref.missing", fixed: true, path: "player.secondary" },
+      { code: "ref.missing", fixed: true, path: "quests[0].next" },
+      { code: "ref.missing", fixed: true, path: "enemies[0].behavior" },
+      { code: "ref.missing", fixed: true, path: "progression.draft[0]" },
+      { code: "ref.missing", fixed: true, path: "progression.currency" },
+    ],
+    after: (s) => { expect(s.npcs[0]!.at).toBe(""); expect(s.player.secondary).toBe(""); expect(s.progression.draft).toEqual([]); },
+  },
+  {
+    name: "connection to a missing region is an error", fixture: E,
+    mutate: (s) => { s.regions[0]!.connections.push({ to: "the_moon" }); },
+    want: [{ code: "ref.missing", severity: "error", path: "regions[0].connections[1].to" }],
+  },
+  {
+    name: "quest pointed at a missing NPC", fixture: L,
+    mutate: (s) => { s.quests[0]!.stages[0]!.objective.ref = "postmaster_odd"; },
+    want: [{ code: "ref.missing", severity: "error", path: "quests[0].stages[0].objective.ref" }, { code: "win.unreachable" }],
+  },
+  {
+    name: "missing start region, npc region, rule trigger and speaker", fixture: E,
+    mutate: (s) => {
+      s.start = "nowhere";
+      s.npcs[0]!.region = "atlantis";
+      s.rules[1]!.ref = "sumit";
+      s.dialogues[0]!.nodes[0]!.who = "tamsin";
+    },
+    want: [
+      { code: "ref.missing", path: "start" },
+      { code: "ref.missing", path: "npcs[0].region" },
+      { code: "ref.missing", path: "rules[1].ref" },
+      { code: "ref.missing", path: "dialogues[0].nodes[0].who" },
+    ],
+  },
+  {
+    name: "condition, item effect, gate and checklist refs", fixture: E,
+    mutate: (s) => {
+      s.rules[2]!.if[0]!.ref = "cold_tea";
+      s.items[0]!.ref = "rocket_jump";
+      s.regions[1]!.connections[0]!.gate = { kind: "quest", ref: "no_quest", n: 1 };
+      s.brief.checklist.push({ id: "c_layout", text: "a maze", check: "uses_layout", ref: "labyrinth", n: 0 });
+    },
+    want: [
+      { code: "ref.missing", path: "rules[2].if[0].ref" },
+      { code: "ref.missing", path: "items[0].ref" },
+      { code: "ref.missing", path: "regions[1].connections[0].gate.ref" },
+      { code: "ref.missing", path: "brief.checklist[4].ref" },
+    ],
+  },
+  {
+    name: "behaviour with a missing state transition is fixed", fixture: E,
+    mutate: (s) => {
+      s.behaviors.push({ id: "sleepy", states: [{ id: "nap", enter: [], tick: [], every: 1, transitions: [{ to: "wake", when: "player_near", n: 3, ref: "" }] }] });
+      s.enemies[0]!.behavior = "sleepy";
+    },
+    want: [{ code: "ref.missing", fixed: true, path: "behaviors[0].states[0].transitions[0].to" }],
+    after: (s) => expect(s.behaviors[0]!.states[0]!.transitions).toEqual([]),
+  },
+  {
+    name: "key gate naming a non-key item", fixture: E,
+    mutate: (s) => { s.items[1]!.kind = "quest"; },
+    want: [{ code: "ref.wrong_kind", severity: "warn", path: "regions[1].connections[0].gate.ref" }],
+  },
+  {
+    name: "npc beat for an NPC placed elsewhere", fixture: L,
+    mutate: (s) => { s.regions[1]!.beats[2]!.ref = "baker_fen"; },
+    want: [{ code: "ref.npc_elsewhere", path: "regions[1].beats[2].ref" }],
+  },
+  {
+    name: "duplicate ids are renamed", fixture: E,
+    mutate: (s) => { s.enemies.push(make.enemy({ id: "frost_mite", name: "Second Mite", archetype: "chaser" })); },
+    want: [{ code: "id.duplicate", fixed: true, path: "enemies[5].id" }],
+    after: (s) => expect(s.enemies[5]!.id).toBe("frost_mite_2"),
+  },
+  {
+    name: "duplicate landmark ids are renamed with local references", fixture: L,
+    mutate: (s) => {
+      s.regions[2]!.landmarks.push({ id: "post_office", name: "Dead Letter Office", tags: "dusty sorting room" });
+      s.npcs[3]!.at = "post_office";
+    },
+    want: [{ code: "id.duplicate", fixed: true, path: "regions[2].landmarks[1].id" }],
+    after: (s) => { expect(s.regions[2]!.landmarks[1]!.id).toBe("post_office_2"); expect(s.npcs[3]!.at).toBe("post_office_2"); expect(s.npcs[0]!.at).toBe("post_office"); },
+  },
+  {
+    name: "an id shared by an enemy and a boss is ambiguous", fixture: E,
+    mutate: (s) => { s.enemies[3]!.id = "rime_warden"; s.regions[1]!.enemies[2]!.enemy = "rime_warden"; },
+    want: [{ code: "id.ambiguous" }],
+  },
+
+  /* ------------------------------------------------------------------ view */
+  {
+    name: "side-only start ability in a top game is removed", fixture: L,
+    mutate: (s) => { s.player.abilities.push("double_jump"); },
+    want: [{ code: "view.ability", fixed: true, path: "player.abilities[2]" }],
+    after: (s) => expect(s.player.abilities).toEqual(["dash", "light"]),
+  },
+  {
+    name: "side layout in a top game", fixture: L,
+    mutate: (s) => { s.regions[1]!.layout = "side_linear"; },
+    want: [{ code: "view.layout", severity: "error", path: "regions[1].layout" }],
+  },
+  {
+    name: "side beat in a top game is removed", fixture: L,
+    mutate: (s) => { s.regions[1]!.beats.splice(1, 0, { beat: "platforming", ref: "" }); },
+    want: [{ code: "view.beat", fixed: true, path: "regions[1].beats[1]" }],
+    after: (s) => expect(s.regions[1]!.beats.some((b) => b.beat === "platforming")).toBe(false),
+  },
+  {
+    name: "top-only beat in a side game is removed", fixture: E,
+    mutate: (s) => { s.regions[0]!.beats.splice(2, 0, { beat: "combat_room", ref: "" }); },
+    want: [{ code: "view.beat", fixed: true, path: "regions[0].beats[2]" }],
+  },
+  {
+    name: "region left with no valid beats", fixture: L,
+    mutate: (s) => { s.regions[0]!.beats = [{ beat: "platforming", ref: "" }, { beat: "vertical", ref: "" }]; },
+    want: [{ code: "region.no_beats", path: "regions[0].beats" }],
+  },
+  {
+    name: "side-only objects in a top game: removed, or an error when used", fixture: L,
+    mutate: (s) => {
+      s.objects.push(make.object({ id: "old_ladder", type: "ladder", region: "marsh_road" }));
+      s.objects.push(make.object({ id: "crusher_a", type: "crusher", region: "mill_cellars" }));
+      s.rules.push(make.rule({ id: "crush", on: "interact", ref: "crusher_a", do: [{ do: "toast", text: "Crunch." }] }));
+    },
+    want: [
+      { code: "view.object", fixed: true, path: "objects[2]" },
+      { code: "view.object", severity: "error", path: "objects[3].type" },
+    ],
+  },
+  {
+    name: "twin-stick aim and 3D render in a side game are reset", fixture: E,
+    mutate: (s) => { s.player.aim = "twin_stick"; s.meta.render = "3d"; },
+    want: [{ code: "view.aim", fixed: true }, { code: "view.render", fixed: true }],
+    after: (s) => { expect(s.player.aim).toBe("facing"); expect(s.meta.render).toBe("2d"); },
+  },
+  {
+    name: "ability gate on a side-only ability in a top game", fixture: L,
+    mutate: (s) => { s.regions[0]!.connections[0]!.gate = { kind: "ability", ref: "wall_jump", n: 1 }; },
+    want: [{ code: "view.ability", severity: "error", path: "regions[0].connections[0].gate.ref" }, { code: "win.unreachable" }],
+  },
+  {
+    name: "grant_ability of a view-less ability is dropped", fixture: L,
+    mutate: (s) => { s.rules[1]!.do.push(make.action({ do: "grant_ability", ref: "glide" })); },
+    want: [{ code: "view.ability", fixed: true, path: "rules[1].do[1]" }],
+  },
+
+  /* ------------------------------------------------------------- structure */
+  {
+    name: "region not connected from start", fixture: E,
+    mutate: (s) => { s.regions[1]!.connections = []; },
+    want: [{ code: "region.disconnected", path: "regions[2]" }, { code: "win.unreachable" }],
+  },
+  {
+    name: "missing boss beat is added", fixture: E,
+    mutate: (s) => { s.regions[2]!.beats.splice(1, 1); },
+    want: [{ code: "region.boss_beat_missing", fixed: true }],
+    after: (s, issues) => {
+      expect(s.regions[2]!.beats.map((b) => b.beat)).toEqual(["rest", "landmark", "boss"]);
+      expect(issues.filter((i) => i.severity === "error" && !i.fixed)).toEqual([]);
+    },
+  },
+  {
+    name: "boss beat without a boss", fixture: E,
+    mutate: (s) => { s.regions[2]!.boss = ""; },
+    want: [{ code: "region.boss_beat_orphan", path: "regions[2].beats[1]" }, { code: "win.unreachable" }],
+  },
+  {
+    name: "two boss beats in one region", fixture: L,
+    mutate: (s) => { s.regions[2]!.beats.push({ beat: "boss", ref: "" }); },
+    want: [{ code: "region.multiple_boss_beats", path: "regions[2].beats" }],
+  },
+  {
+    name: "waves beat without settings; settings without beat", fixture: L,
+    mutate: (s) => { s.regions[1]!.beats.splice(2, 0, { beat: "waves", ref: "" }); s.regions[2]!.waves = { count: 3, seconds: 20 }; },
+    want: [{ code: "region.waves_missing", path: "regions[1].waves" }, { code: "cleanup.empty", fixed: true, path: "regions[2].waves" }],
+    after: (s) => expect(s.regions[2]!.waves).toBeUndefined(),
+  },
+  {
+    name: "boss in two regions, boss in none, unused enemy", fixture: E,
+    mutate: (s) => {
+      s.regions[1]!.boss = "rime_warden";
+      s.bosses.push(make.boss({ id: "spare_boss", name: "Spare", phases: [{ untilHpPct: 0, attacks: [{ pattern: "slam" }] }] }));
+      s.enemies.push(make.enemy({ id: "lost_mite", name: "Lost Mite", archetype: "walker" }));
+    },
+    want: [
+      { code: "boss.multiple_regions", path: "bosses[0]" },
+      { code: "boss.unplaced", path: "bosses[1]" },
+      { code: "enemy.unused", path: "enemies[5]" },
+    ],
+  },
+  {
+    name: "combat in a town, region with no layout beat", fixture: L,
+    mutate: (s) => { s.regions[0]!.beats.splice(1, 0, { beat: "combat_room", ref: "" }); s.regions[1]!.beats = [{ beat: "intro", ref: "" }, { beat: "rest", ref: "" }]; },
+    want: [{ code: "region.layout_beats", path: "regions[0].beats[1]" }, { code: "region.layout_beats", path: "regions[1].beats" }],
+  },
+  {
+    name: "out-of-range tiers are clamped", fixture: E,
+    mutate: (s) => { s.enemies[0]!.toughness = 9; s.regions[0]!.difficulty = 14; s.player.hp = 0; },
+    want: [
+      { code: "tier.clamped", fixed: true, path: "enemies[0].toughness" },
+      { code: "tier.clamped", fixed: true, path: "regions[0].difficulty" },
+      { code: "tier.clamped", fixed: true, path: "player.hp" },
+    ],
+    after: (s) => { expect(s.enemies[0]!.toughness).toBe(5); expect(s.regions[0]!.difficulty).toBe(10); expect(s.player.hp).toBe(1); },
+  },
+
+  /* ---------------------------------------------------------- lock and key */
+  {
+    name: "deleting the key item's source strands the summit", fixture: E,
+    mutate: (s) => { s.regions[1]!.beats[6]!.ref = ""; },
+    want: [
+      { code: "progress.gate_unsatisfiable", path: "regions[1].connections[0].gate" },
+      { code: "progress.region_unreachable", path: "regions[2]" },
+      { code: "win.unreachable" },
+    ],
+  },
+  {
+    name: "region gated behind its own boss is circular", fixture: E,
+    mutate: (s) => { s.regions[1]!.connections[0]!.gate = { kind: "boss", ref: "rime_warden", n: 1 }; s.objects[0]!.gate = { kind: "boss", ref: "rime_warden", n: 1 }; },
+    want: [{ code: "progress.circular", path: "regions[2]" }],
+    after: (_, issues) => expect(findIssue(issues, { code: "progress.circular", path: "regions[2]" })!.message).toMatch(/rime_warden/),
+  },
+  {
+    name: "ability needed to reach the ability is circular", fixture: E,
+    mutate: (s) => {
+      s.regions[0]!.beats[6]!.ref = "";
+      s.regions[1]!.beats[6]!.ref = "ember_boots";
+      s.regions[1]!.beats.splice(7, 0, { beat: "treasure", ref: "beacon_key" });
+    },
+    want: [{ code: "progress.circular", path: "regions[1]" }],
+  },
+  {
+    name: "one key for two locks can softlock", fixture: L,
+    mutate: (s) => {
+      s.objects.push(make.object({ id: "reed_chest", type: "chest", region: "marsh_road", item: "heart_bun", gate: { kind: "key", ref: "cellar_key" } }));
+    },
+    want: [{ code: "progress.softlock" }],
+    after: (_, issues) => expect(findIssue(issues, { code: "progress.softlock" })!.message).toMatch(/reed_chest/),
+  },
+  {
+    name: "flag gate nothing sets", fixture: L,
+    mutate: (s) => { s.regions[1]!.connections[1]!.gate = { kind: "flag", ref: "mill_unsealed", n: 1 }; s.objects[0]!.gate = { kind: "flag", ref: "mill_unsealed", n: 1 }; },
+    want: [
+      { code: "flag.never_set", path: "regions[1].connections[1].gate" },
+      { code: "progress.gate_unsatisfiable", path: "regions[1].connections[1].gate" },
+      { code: "quest.stage_unreachable", path: "quests[0].stages[3].objective" },
+    ],
+  },
+  {
+    name: "teach beat before its ability; difficulty drop", fixture: E,
+    mutate: (s) => { const b = s.regions[0]!.beats; [b[6], b[7]] = [b[7]!, b[6]!]; s.regions[2]!.difficulty = 1; },
+    want: [{ code: "progress.teach_order", path: "regions[0].beats[6]" }, { code: "progress.difficulty_curve", path: "regions[2].difficulty" }],
+  },
+  {
+    name: "key that opens nothing", fixture: E,
+    mutate: (s) => { s.items.push({ ...s.items[1]!, id: "spare_key", name: "Spare Key" }); s.regions[0]!.beats.splice(4, 0, { beat: "treasure", ref: "spare_key" }); },
+    want: [{ code: "item.key_unused", path: "items[5]" }, { code: "item.unobtainable", path: "items[2]" }],
+  },
+  {
+    name: "a tiny state cap truncates the search", fixture: L,
+    mutate: () => {},
+    want: [{ code: "progress.search_truncated", severity: "info" }],
+  },
+
+  /* -------------------------------------------------------------- win/lose */
+  {
+    name: "boss win with an unplaced boss", fixture: E,
+    mutate: (s) => { s.win = { kind: "boss", ref: "rime_warden", n: 0, text: "Done." }; s.regions[2]!.boss = ""; s.regions[2]!.beats.splice(1, 1); },
+    want: [{ code: "win.unreachable" }, { code: "boss.unplaced" }],
+  },
+  {
+    name: "flag win nothing sets", fixture: L,
+    mutate: (s) => { s.win = { kind: "flag", ref: "dawn", n: 0, text: "Dawn." }; },
+    want: [{ code: "win.unreachable" }, { code: "flag.never_set", path: "win.ref" }],
+  },
+  {
+    name: "win action reachable before the quest is done", fixture: E,
+    mutate: () => {},
+    want: [{ code: "win.bypass", severity: "warn" }],
+  },
+  {
+    name: "rule that wins at game start", fixture: L,
+    mutate: (s) => { s.rules.push(make.rule({ id: "instant", on: "game_start", do: [{ do: "win", text: "Yay." }] })); },
+    want: [{ code: "rule.win_at_start", path: "rules[4].do" }, { code: "win.bypass" }],
+  },
+  {
+    name: "win quest not marked main", fixture: L,
+    mutate: (s) => { s.quests[0]!.main = false; },
+    want: [{ code: "win.not_main", path: "win.ref" }, { code: "quest.main_chain" }],
+  },
+  {
+    name: "survive win with bad times and a short time limit", fixture: L,
+    mutate: (s) => { s.win = { kind: "survive", ref: "", n: 0, text: "Dawn." }; },
+    want: [{ code: "win.survive_time", path: "win.n", severity: "error" }],
+  },
+  {
+    name: "time limit shorter than the survive win", fixture: L,
+    mutate: (s) => { s.win = { kind: "survive", ref: "", n: 300, text: "Dawn." }; s.lose.timeLimit = 200; },
+    want: [{ code: "lose.time_limit", path: "lose.timeLimit", severity: "error" }, { code: "rule.trigger_impossible", path: "rules[2].on" }],
+  },
+  {
+    name: "permadeath in a long game", fixture: L,
+    mutate: (s) => { s.lose.death = "permadeath"; s.meta.minutes = 45; },
+    want: [{ code: "lose.permadeath_long", severity: "warn" }],
+  },
+
+  /* ---------------------------------------------------------------- quests */
+  {
+    name: "side quest nobody starts", fixture: E,
+    mutate: (s) => { s.dialogues[0]!.nodes[4]!.do = []; },
+    want: [{ code: "quest.never_started", severity: "warn", path: "quests[1]" }],
+  },
+  {
+    name: "two unlinked main chains; quest next loop", fixture: L,
+    mutate: (s) => {
+      s.quests.push(make.quest({ id: "side_a", title: "A", main: true, auto: true, stages: [{ text: "Talk", objective: { type: "talk", ref: "baker_fen" } }], next: "side_b" }));
+      s.quests.push(make.quest({ id: "side_b", title: "B", stages: [{ text: "Talk", objective: { type: "talk", ref: "hermit_sedge" } }], next: "side_a" }));
+    },
+    want: [{ code: "quest.main_chain" }, { code: "quest.next_cycle", path: "quests[1].next" }],
+  },
+  {
+    name: "defeat objective for an enemy that never appears", fixture: E,
+    mutate: (s) => {
+      s.enemies.push(make.enemy({ id: "yeti", name: "Yeti", archetype: "brute" }));
+      s.quests[1]!.stages.unshift({ text: "Hunt the yeti", objective: { type: "defeat", ref: "yeti", to: "", n: 1 }, then: [] });
+    },
+    want: [{ code: "quest.enemy_absent", path: "quests[1].stages[0].objective.ref", severity: "warn" }],
+  },
+  {
+    name: "deliver objective whose item nothing gives", fixture: L,
+    mutate: (s) => { s.dialogues[0]!.nodes[1]!.do.splice(0, 1); },
+    want: [{ code: "quest.item_unobtainable", severity: "error", path: "quests[0].stages[1].objective.ref" }, { code: "win.unreachable" }],
+  },
+  {
+    name: "collect objective needing more than exists", fixture: E,
+    mutate: (s) => { s.quests[0]!.stages[2]!.objective.n = 3; },
+    want: [{ code: "quest.item_unobtainable", severity: "error", path: "quests[0].stages[2].objective.n" }],
+  },
+  {
+    name: "deliver item given only after the delivery stage", fixture: L,
+    mutate: (s) => {
+      // The miller's letter now only arrives when the stage after its delivery completes.
+      s.dialogues[0]!.nodes[1]!.do.splice(2, 1);
+      s.quests[0]!.stages[5]!.then.push(make.action({ do: "give_item", ref: "letter_miller", n: 1 }));
+    },
+    want: [{ code: "progress.circular", severity: "error", path: "quests[0].stages[4].objective" }, { code: "progress.circular", path: "win" }],
+  },
+  {
+    name: "talk objective for an NPC in an unreachable region", fixture: L,
+    mutate: (s) => {
+      s.regions.push(make.region({ id: "far_isle", name: "Far Isle", layout: "top_overworld", beats: [{ beat: "npc", ref: "hermit_sedge" }] }));
+      s.regions[1]!.connections.push({ to: "far_isle", gate: { kind: "flag", ref: "ferry_paid", n: 1 } });
+      s.npcs[2]!.region = "far_isle";
+      s.npcs[2]!.at = "";
+    },
+    want: [{ code: "quest.npc_unplaced", path: "quests[0].stages[2].objective" }],
+  },
+  {
+    name: "activate a hazard; clear an empty town; choice flag unset; silly survive", fixture: L,
+    mutate: (s) => {
+      s.objects.push(make.object({ id: "spike_row", type: "spikes", region: "marsh_road" }));
+      s.quests.push(make.quest({
+        id: "odd_jobs", title: "Odd Jobs", auto: true, stages: [
+          { text: "Use the spikes", objective: { type: "activate", ref: "spike_row" } },
+          { text: "Clear the town", objective: { type: "clear", ref: "lowmarsh" } },
+          { text: "Decide", objective: { type: "choice", ref: "never_chosen" } },
+          { text: "Wait", objective: { type: "survive", n: 2 } },
+        ],
+      }));
+    },
+    want: [
+      { code: "quest.activate_invalid", path: "quests[1].stages[0].objective.ref" },
+      { code: "quest.clear_no_enemies", path: "quests[1].stages[1].objective.ref" },
+      { code: "quest.choice_flag_unset", path: "quests[1].stages[2].objective.ref" },
+      { code: "quest.survive_time", path: "quests[1].stages[3].objective.n" },
+    ],
+  },
+  {
+    name: "main stage behind a gate nothing opens", fixture: E,
+    mutate: (s) => { s.objects[1]!.gate = { kind: "items", ref: "ember_shard", n: 3 }; },
+    want: [{ code: "quest.stage_unreachable", severity: "error", path: "quests[0].stages[4].objective" }, { code: "progress.gate_unsatisfiable", path: "objects[1].gate" }],
+  },
+
+  /* -------------------------------------------------------------- dialogue */
+  {
+    name: "orphan dialogue node", fixture: E,
+    mutate: (s) => { s.dialogues[0]!.nodes.push({ id: "lost", who: "old_tamsin", text: "Nobody hears this.", emote: "neutral", next: "end", choices: [], do: [] }); },
+    want: [{ code: "dialogue.unreachable_node", path: "dialogues[0].nodes[7]" }],
+  },
+  {
+    name: "conditional last start is made unconditional; shadowed start", fixture: L,
+    mutate: (s) => {
+      s.dialogues[0]!.starts[1]!.if = [{ test: "flag", ref: "got_mail", op: "not", n: 0 }];
+      s.dialogues[1]!.starts.reverse();
+    },
+    want: [
+      { code: "dialogue.last_start_conditional", fixed: true, path: "dialogues[0].starts[1].if" },
+      { code: "dialogue.start_shadowed", path: "dialogues[1].starts[1]" },
+    ],
+    after: (s) => expect(s.dialogues[0]!.starts[1]!.if).toEqual([]),
+  },
+  {
+    name: "dialogue loop with no way to end", fixture: E,
+    mutate: (s) => { s.dialogues[0]!.nodes[5]!.next = "after_boss"; s.dialogues[0]!.nodes[6]!.next = "again"; },
+    want: [{ code: "dialogue.dead_end", path: "dialogues[0].nodes[5]" }],
+  },
+  {
+    name: "every choice conditional", fixture: E,
+    mutate: (s) => { for (const c of s.dialogues[0]!.nodes[1]!.choices) c.if = [{ test: "flag", ref: "knows_boots", op: "is", n: 0 }]; },
+    want: [{ code: "dialogue.choices_may_all_fail", path: "dialogues[0].nodes[1].choices" }],
+  },
+  {
+    name: "huge dialogue; unused dialogue", fixture: L,
+    mutate: (s) => {
+      const nodes = Array.from({ length: 35 }, (_, i) => ({ id: `n${i}`, who: "narrator", text: "...", next: i < 34 ? `n${i + 1}` : "end" }));
+      s.dialogues.push(make.dialogue({ id: "saga", starts: [{ node: "n0" }], nodes }));
+    },
+    want: [{ code: "dialogue.too_many_nodes", path: "dialogues[4].nodes" }, { code: "dialogue.unused", path: "dialogues[4]" }],
+  },
+  {
+    name: "flag read but never set; flag set but never read", fixture: L,
+    mutate: (s) => { s.dialogues[1]!.starts[0]!.if[0]!.ref = "fen_happy"; },
+    want: [{ code: "flag.never_set", path: "dialogues[1].starts[0].if[0]" }, { code: "flag.unused", path: "dialogues[1].nodes[0].do[0]" }],
+  },
+
+  /* ----------------------------------------------------------------- rules */
+  {
+    name: "impossible triggers", fixture: E,
+    mutate: (s) => {
+      s.rules.push(make.rule({ id: "p5", on: "boss_phase", ref: "rime_warden", n: 5, do: [{ do: "shake", n: 2 }] }));
+      s.rules.push(make.rule({ id: "wv", on: "wave_cleared", do: [{ do: "shake", n: 2 }] }));
+      s.rules.push(make.rule({ id: "vr", on: "var_reached", ref: "score", n: 10, do: [{ do: "shake", n: 2 }] }));
+    },
+    want: [
+      { code: "rule.trigger_impossible", path: "rules[4].on" },
+      { code: "rule.trigger_impossible", path: "rules[5].on" },
+      { code: "rule.trigger_impossible", path: "rules[6].on" },
+    ],
+  },
+  {
+    name: "rule whose condition never holds never fires", fixture: L,
+    mutate: (s) => {
+      s.rules.push(make.rule({ id: "sign_after", on: "interact", ref: "marsh_sign", if: [{ test: "quest", ref: "the_route", op: "done" }], do: [{ do: "toast", text: "The ink has faded." }] }));
+    },
+    want: [{ code: "rule.never_fires", path: "rules[4]" }],
+  },
+  {
+    name: "repeatable rules that re-trigger each other", fixture: E,
+    mutate: (s) => {
+      s.rules.push(make.rule({ id: "ping", on: "flag_set", ref: "a", once: false, do: [{ do: "set_flag", ref: "b" }] }));
+      s.rules.push(make.rule({ id: "pong", on: "flag_set", ref: "b", once: false, do: [{ do: "set_flag", ref: "a" }] }));
+    },
+    want: [{ code: "rule.loop" }],
+  },
+  {
+    name: "contradictory rule conditions", fixture: E,
+    mutate: (s) => { s.rules[1]!.if = [{ test: "flag", ref: "boss_down", op: "is", n: 0 }, { test: "flag", ref: "boss_down", op: "not", n: 0 }]; },
+    want: [{ code: "rule.contradiction", path: "rules[1].if[1]" }],
+  },
+
+  /* -------------------------------------------------------------- fairness */
+  {
+    name: "last boss phase non-zero is normalised", fixture: E,
+    mutate: (s) => { s.bosses[0]!.phases[1]!.untilHpPct = 10; },
+    want: [{ code: "boss.phase_order", fixed: true, path: "bosses[0].phases" }],
+    after: (s) => expect(s.bosses[0]!.phases.map((p) => p.untilHpPct)).toEqual([50, 0]),
+  },
+  {
+    name: "unsorted and duplicate phase thresholds are normalised", fixture: L,
+    mutate: (s) => { const p = s.bosses[0]!.phases; p[0]!.untilHpPct = 33; p[1]!.untilHpPct = 66; p[2]!.untilHpPct = 33; },
+    want: [{ code: "boss.phase_order", fixed: true }],
+    after: (s) => expect(s.bosses[0]!.phases.map((p) => p.untilHpPct)).toEqual([66, 33, 0]),
+  },
+  {
+    name: "passive phase; summon without minion", fixture: L,
+    mutate: (s) => {
+      s.bosses[0]!.phases[1]!.attacks = [{ pattern: "enrage", power: 3, speed: 3, element: "none", minion: "" }];
+      s.bosses[0]!.phases[0]!.attacks[2]!.minion = "";
+    },
+    want: [{ code: "boss.phase_passive", path: "bosses[0].phases[1].attacks" }, { code: "boss.minion_missing", path: "bosses[0].phases[0].attacks[2].minion" }],
+  },
+  {
+    name: "spawner without minion; minion loop", fixture: L,
+    mutate: (s) => {
+      s.enemies[6]!.minion = "";
+      s.enemies.push(make.enemy({ id: "pod_a", name: "Pod A", archetype: "spawner", minion: "pod_b" }));
+      s.enemies.push(make.enemy({ id: "pod_b", name: "Pod B", archetype: "splitter", minion: "pod_a" }));
+      s.regions[2]!.enemies.push({ enemy: "pod_a", weight: 1 });
+    },
+    want: [{ code: "enemy.minion_missing", path: "enemies[6].minion" }, { code: "enemy.minion_loop", path: "enemies[7].minion" }],
+  },
+  {
+    name: "player cannot damage what they must defeat", fixture: E,
+    mutate: (s) => { s.weapons[0]!.kind = "none"; s.weapons[1]!.kind = "heal_pulse"; },
+    want: [{ code: "player.cannot_damage", path: "player.primary" }, { code: "win.unreachable" }],
+  },
+  {
+    name: "absurdly tough enemies and boss", fixture: E,
+    mutate: (s) => {
+      s.meta.difficulty = "tough";
+      for (const w of s.weapons) w.damage = 1;
+      s.enemies[3]!.toughness = 5;
+      s.bosses[0]!.toughness = 5;
+    },
+    want: [{ code: "enemy.too_tough", path: "enemies[3].toughness" }, { code: "boss.too_tough", path: "bosses[0].toughness" }],
+  },
+
+  /* ------------------------------------------------------------------ text */
+  {
+    name: "empty, overlong and duplicate text; unknown hint topic", fixture: L,
+    mutate: (s) => {
+      s.player.name = "";
+      s.meta.title = "T".repeat(80);
+      s.npcs[2]!.name = "Fen";
+      s.text.hints.push({ about: "grapple", text: "Hook onto things." });
+    },
+    want: [
+      { code: "text.empty", path: "player.name" },
+      { code: "text.too_long", path: "meta.title" },
+      { code: "text.duplicate_name", path: "npcs[2].name" },
+      { code: "text.hint_about", path: "text.hints[4].about" },
+    ],
+  },
+
+  /* ------------------------------------------------------------- checklist */
+  {
+    name: "unmet checklist requirement", fixture: E,
+    mutate: (s) => { s.brief.checklist.push({ id: "c_glide", text: "The player can glide", check: "has_ability", ref: "glide", n: 0 }); },
+    want: [{ code: "checklist.fail", path: "brief.checklist[4]" }],
+  },
+];
+
+const truncated = createStaticCheck({ maxStates: 3 });
+
+describe("mutation suite", () => {
+  for (const c of cases) {
+    it(c.name, () => {
+      const spec = fixture(c.fixture);
+      c.mutate(spec);
+      const run = c.name.startsWith("a tiny state cap") ? truncated : staticCheck;
+      const { spec: out, issues } = run(spec);
+      for (const w of c.want) {
+        expect(findIssue(issues, w), `expected ${JSON.stringify({ ...w, path: String(w.path ?? "") })}\n${describeIssues(issues)}`).toBeDefined();
+      }
+      c.after?.(out, issues);
+    });
+  }
+
+  it("never mutates its input", () => {
+    const spec = fixture(E);
+    spec.bosses[0]!.phases[1]!.untilHpPct = 10;
+    const before = JSON.stringify(spec);
+    staticCheck(spec);
+    expect(JSON.stringify(spec)).toBe(before);
+  });
+
+  it("exercises every issue code except those that need engine-side changes", () => {
+    // Not reachable from a spec alone: tuning tables, disabled vocabulary, pipeline stages and the external finder.
+    const exempt = new Set(["fair.tell_floor", "vocab.disabled", "verify.playtests_skipped", "verify.stage_failed", "text.protected_name"]);
+    const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
+    const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k));
+    expect(missing).toEqual([]);
+  });
+});

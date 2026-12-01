@@ -161,6 +161,7 @@ export function refSites(spec: GameSpec): RefSite[] {
     if (g) site(g as Holder, "ref", `${path}.ref`, gateKind(g), false);
   };
 
+  push({ path: "start", kind: "region", value: spec.start, optional: false, set: (v) => { spec.start = v; } });
   const p = spec.player;
   site(p as Holder, "primary", "player.primary", "weapon", true);
   site(p as Holder, "secondary", "player.secondary", "weapon", true, { drop: clearDrop(p as Holder, "secondary", "the secondary weapon") });

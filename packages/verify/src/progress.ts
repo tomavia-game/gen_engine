@@ -52,22 +52,23 @@ export function checkProgress(ctx: Ctx): void {
   }
 
   // Win.
-  const won = result.winning;
+  // The declared condition must hold somewhere; a win action alone does not count (that is reported as a bypass).
+  const won = result.winning.filter((i) => nodes[i]!.s.won === 1);
   if (!won.length) {
     const why = ex.win();
     ctx.add(why?.cycle ? "progress.circular" : "win.unreachable", "win",
       `The win condition (${spec.win.kind}${spec.win.ref ? ` ${spec.win.ref}` : ""}) can never be met: ${why ? formatWhy(why) : "no order of play reaches it"}.`,
       `Fix the first broken link in that chain.`);
   } else {
-    const bypass = nodes.findIndex((n) => n.s.won === 2);
-    if (bypass >= 0 && spec.win.kind !== "survive") {
-      ctx.add("win.bypass", "rules", `A win action ends the game before the win condition (${spec.win.kind} ${spec.win.ref}) holds, after: ${short(trace(nodes, bypass))}.`,
-        `Guard the win action with a condition on the win quest or flag, or let the win condition alone end the game.`);
-    }
-    if (complete) reportSoftlock(ctx, model, result);
-    const firstWin = won.find((i) => nodes[i]!.s.won === 1) ?? won[0]!;
-    checkCurve(ctx, model, result, firstWin);
+    checkCurve(ctx, model, result, won[0]!);
   }
+  const bypass = nodes.findIndex((n) => n.s.won === 2);
+  if (bypass >= 0 && spec.win.kind !== "survive") {
+    ctx.add("win.bypass", "rules", `A win action ends the game before the win condition (${spec.win.kind} ${spec.win.ref}) holds, after: ${short(trace(nodes, bypass))}.`,
+      `Guard the win action with a condition on the win quest or flag, or let the win condition alone end the game.`);
+  }
+  // Any victory (even by a bypassing action) counts as not stuck.
+  if (complete && result.winning.length) reportSoftlock(ctx, model, result);
 
   // Quests that stall.
   spec.quests.forEach((q, qi) => {
@@ -77,6 +78,8 @@ export function checkProgress(ctx: Ctx): void {
     if (at === undefined && !starters.length) return; // reported as quest.never_started
     const severity = q.main ? "error" : "warn";
     const k = at ?? 0;
+    // A static quest check already explained this stage.
+    if (at !== undefined && ctx.issues.some((i) => i.path.startsWith(`quests[${qi}].stages[${k}]`) && !i.fixed)) return;
     const why = at === undefined ? ex.quest(q.id) : ex.objective(q.id, k);
     const o = q.stages[k]!.objective;
     const path = at === undefined ? `quests[${qi}]` : `quests[${qi}].stages[${k}].objective`;

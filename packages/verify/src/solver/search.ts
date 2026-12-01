@@ -79,6 +79,10 @@ export class Engine {
   /** Items whose count matters beyond "held": using them as keys must branch. */
   private readonly countedItems = new Set<string>();
   private readonly currency: string;
+  private readonly objectsById: Map<string, Model["objects"][number]>;
+  /** Some enemy drops something or some rule listens for enemy defeats. */
+  private readonly farmable: boolean;
+  private readonly teach: { region: string; idx: number; ability: string; key: string }[] = [];
 
   constructor(readonly m: Model) {
     const spec = m.spec;
@@ -90,6 +94,13 @@ export class Engine {
     spec.rules.forEach((r) => conds(r.if));
     for (const g of m.gates.values()) if (g.gate.kind === "items") this.countedItems.add(g.gate.ref);
     this.currency = spec.progression.currency;
+    this.objectsById = new Map(m.objects.map((o) => [o.value.id, o]));
+    this.farmable = m.rulesOn.has("enemy_defeated") || spec.enemies.some((e) => e.drops.length > 0);
+    for (const r of spec.regions) r.beats.forEach((b, i) => {
+      if (b.beat !== "teach" || !b.ref || !m.abilitySources.has(b.ref) || spec.player.abilities.includes(b.ref as never)) return;
+      const earlier = r.beats.slice(0, i).filter((x) => (x.beat === "treasure" || x.beat === "secret") && m.ix.items.get(x.ref)?.kind === "ability" && m.ix.items.get(x.ref)?.ref === b.ref).map((x) => x.ref);
+      if (!earlier.length) this.teach.push({ region: r.id, idx: i, ability: b.ref, key: `${r.id}:${i}` });
+    });
   }
 
   /* ------------------------------------------------------------ queries */
@@ -156,7 +167,7 @@ export class Engine {
   }
 
   objectReady(s: S, P: Map<string, number>, id: string): boolean {
-    const o = this.m.objects.find((x) => x.value.id === id);
+    const o = this.objectsById.get(id);
     if (!o || !this.at(P, o.region, o.pos)) return false;
     if (o.value.hidden && this.m.revealable.has(id) && !s.revealed.has(id)) return false;
     return this.isOpen(this.m.objectGate.get(id), s);
@@ -413,9 +424,8 @@ export class Engine {
       if (this.objectReady(s, P, ob.id)) return (x) => { x.used.add(`i:${ob.id}`); return this.give(x, ob.item, 1); };
     }
 
-    const foes = this.enemies(s, P);
-    if (this.canDamage(s)) {
-      for (const id of foes) {
+    if (this.farmable && this.canDamage(s)) {
+      for (const id of this.enemies(s, P)) {
         for (const d of m.ix.enemies.get(id)!.drops) {
           if (d.chance > 0 && m.ix.items.has(d.item) && s.count(d.item) < INF / 2) return (x) => this.give(x, d.item, INF);
         }
@@ -467,6 +477,7 @@ export class Engine {
     let guard = 0;
     while (work.length) {
       const x = work.pop()!;
+      if (this.teach.length) this.checkTeach(x);
       const step = ++guard < 10_000 ? this.eager(x) : null;
       if (!step) { out.push(x); continue; }
       work.push(...step(x));
@@ -603,12 +614,19 @@ export class Engine {
     for (const [q, k] of s.quests) u.quests.set(q, Math.max(u.quests.get(q) ?? -1, k));
     for (const [r, p] of P) u.pos.set(r, Math.max(u.pos.get(r) ?? 0, p));
     if (this.canDamage(s)) for (const e of this.enemies(s, P)) u.enemies.add(e);
-    for (const r of this.m.spec.regions) {
-      r.beats.forEach((b, i) => {
-        if (b.beat === "teach" && b.ref && this.at(P, r.id, i) && !s.abilities.has(b.ref) && this.m.abilitySources.has(b.ref)) {
-          u.teachEarly.add(`${r.id}:${i}`);
-        }
-      });
+    this.checkTeach(s, P);
+  }
+
+  /**
+   * A teach beat is early when some state reaches it without the ability.
+   * Beats with the ability's treasure earlier in the same region are exempt
+   * (the player walks past it first). Called on intermediate closure states too,
+   * because eager pickups would otherwise hide the moment before.
+   */
+  private checkTeach(s: S, P = this.positions(s)): void {
+    for (const t of this.teach) {
+      if (!this.at(P, t.region, t.idx) || s.abilities.has(t.ability) || this.union.teachEarly.has(t.key)) continue;
+      this.union.teachEarly.add(t.key);
     }
   }
 }
