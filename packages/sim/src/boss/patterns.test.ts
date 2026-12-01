@@ -145,6 +145,23 @@ describe("FAIR floors", () => {
     }
   });
 
+  it("a boss's damage multiplier (auto-balance) also scales the minions it summons", () => {
+    const dmgOf = (mul: number) => {
+      const probe = bossFight("top", one("summon", { power: 5, minion: "minion" }));
+      const key = `${probe.boss.ref}.damage`;
+      const { g, boss } = bossFight("top", one("summon", { power: 5, minion: "minion" }), mul === 1 ? {} : { balance: { [key]: mul } });
+      for (let i = 0; i < 1500; i++) {
+        run(g, 1);
+        const m = (g.state.entities as Entity[]).find((e) => e.kind === "enemy" && e.alive && e.ai.boss === boss.id);
+        if (m) return m.dmg;
+      }
+      return -1;
+    };
+    const full = dmgOf(1);
+    expect(full).toBeGreaterThan(1);
+    expect(dmgOf(0.5)).toBe(Math.max(1, Math.round(full * 0.5)));
+  });
+
   it("summon never exceeds FAIR.maxMinions", () => {
     for (const view of views) {
       const { g, boss } = bossFight(view, one("summon", { power: 5, minion: "minion" }));

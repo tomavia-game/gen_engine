@@ -2,7 +2,7 @@
 import { FAIR, type Boss, type BossAttack } from "@gen/spec";
 import type { Entity, Tell } from "../entity";
 import type { Game } from "../game";
-import { bossDamage, bossTell } from "../stats";
+import { bal, bossDamage, bossTell } from "../stats";
 import { regionDifficulty, spawnEnemy } from "../spawn";
 import { startTell } from "../ai/helpers";
 import type { Telegraph } from "@gen/spec";
@@ -38,6 +38,9 @@ export function spawnMinion(g: Game, b: Entity, ref: string, x: number, y: numbe
   if (minionCount(g, b) >= FAIR.maxMinions) return null;
   const m = spawnEnemy(g, ref, x, y, true);
   if (m) {
+    // A boss's summons hit as part of its fight: the fight's damage multiplier (auto-balance) covers them,
+    // or balancing a boss that summons gunmen could never bring the fight's damage into its window.
+    m.dmg = Math.max(1, Math.round(m.dmg * bal(g.balance, "boss", b.ref, "damage")));
     b.boss!.minions.push(m.id);
     m.ai.boss = b.id;
   }

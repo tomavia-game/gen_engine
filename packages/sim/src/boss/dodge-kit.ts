@@ -44,6 +44,8 @@ export interface FightOpts {
   movement?: string;
   flying?: boolean;
   mut?: (s: GameSpec) => void;
+  /** Auto-balance multipliers for the game (SimOptions.balance). */
+  balance?: Record<string, number>;
 }
 
 /** A boss arena with the given phases; the player has dash (and double jump in side view), no weapons. */
@@ -69,7 +71,7 @@ export function bossFight(view: "side" | "top", phases: BossPhase[], o: FightOpt
     map,
     legend: { B: { spawn: { kind: "boss", ref } } },
     rooms: [{ id: "arena", rect: { x: 1, y: 1, w: 28, h: h - 2 }, beat: "boss", lock: true, seal: false }],
-  }, view));
+  }, view), 1, o.balance);
   const boss = (g.state.entities as Entity[]).find((e) => e.kind === "boss")!;
   // Mortal, but with health to spare, so every hit is counted.
   g.d.pl.godMode = false;
