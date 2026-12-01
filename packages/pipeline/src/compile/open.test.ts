@@ -125,6 +125,15 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(recipeOutput(ctx, blocks, "wooden wall")).toBe("wooden_wall");
   });
 
+  it("a recipe named for a block nothing makes, written with a material as its output, makes the block's item", () => {
+    // From a real run: "make_wood_wall" made "wood", so the shelter mission could not be built.
+    const a = survival();
+    a.open!.crafting!.recipes.find((x) => x.item === "plank_wall_item")!.item = "oak_log";
+    const { spec, repairs } = compile(a);
+    expect(spec.recipes!.filter((x) => x.item === "plank_wall_item")).toHaveLength(1);
+    expect(repairs.some((r) => /plank_wall: made oak_log, but it is named for the plank_wall block/.test(r)), repairs.join("\n")).toBe(true);
+  });
+
   it("closes the survival ladder: stations, tool items with recipes, seals and abundance", () => {
     const a = survival();
     const cr = a.open!.crafting!;

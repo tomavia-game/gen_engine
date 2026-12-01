@@ -166,6 +166,15 @@ export function buildRecipes(oc: OpenCtx, ctx: Ctx, fix: (m: string) => void, bl
     if (!item || !inputs.length) return fix(`recipe ${id}: output or inputs did not resolve; dropped`);
     out.push({ id, item, n: int(r.n, 1, 1, 8), inputs: mergeInputs(inputs), station: t.block.resolve(r.station), known: r.known === undefined ? true : bool(r.known, true) });
   });
+  // A placeable block nothing makes, and a recipe named for it that makes something else
+  // ("make_wood_wall" writing the material "wood" as its output): the recipe makes the block's item.
+  for (const b of blocks) {
+    if (!b.item || out.some((r) => r.item === b.item)) continue;
+    const r = out.find((x) => new RegExp(`(^|_)${b.id}($|_)`).test(x.id) && !blocks.some((o) => o.item === x.item));
+    if (!r) continue;
+    fix(`recipe ${r.id}: made ${r.item}, but it is named for the ${b.id} block, which nothing made; it makes ${b.item} now`);
+    r.item = b.item;
+  }
   return out;
 }
 
