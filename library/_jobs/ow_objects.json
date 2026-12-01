@@ -1,0 +1,203 @@
+{
+ "job": "ow_objects",
+ "group": "ow_props",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_safehouse_door",
+   "kind": "prop",
+   "name": "Safehouse Door",
+   "tags": [
+    "safehouse",
+    "door",
+    "object",
+    "interactive",
+    "open world",
+    "green",
+    "brass",
+    "glowing",
+    "sturdy",
+    "front"
+   ],
+   "desc": "A sturdy green front door with a brass knocker, a little glowing lamp above it and a doormat.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/objects/prop_safehouse_door.webp",
+   "w": 296,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 296,
+      "h": 512,
+      "px": 148,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.594,
+   "colors": [
+    "#596536",
+    "#d7a976",
+    "#3b4626",
+    "#b8875a",
+    "#47250a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "object",
+    "safehouse",
+    "door"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_objects#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_garage_bay",
+   "kind": "prop",
+   "name": "Garage Bay",
+   "tags": [
+    "garage",
+    "bay",
+    "object",
+    "interactive",
+    "open world",
+    "glowing",
+    "wide",
+    "roll",
+    "door",
+    "brick"
+   ],
+   "desc": "A wide roll-up garage door in a brick frame with a glowing wrench-shaped lamp above it.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/objects/prop_garage_bay.webp",
+   "w": 512,
+   "h": 494,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 494,
+      "px": 256,
+      "py": 494
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.894,
+   "colors": [
+    "#b85935",
+    "#b79987",
+    "#977868",
+    "#6a5855",
+    "#493a36"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "modern",
+    "object",
+    "garage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_objects#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_race_gate",
+   "kind": "prop",
+   "name": "Race Gate",
+   "tags": [
+    "race",
+    "gate",
+    "object",
+    "interactive",
+    "open world",
+    "orange",
+    "white",
+    "upright",
+    "ring",
+    "checkpoint"
+   ],
+   "desc": "An upright ring-shaped race checkpoint gate of orange and white chequered padding on two feet.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/objects/prop_race_gate.webp",
+   "w": 422,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 512,
+      "px": 211,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.988,
+   "colors": [
+    "#f87518",
+    "#f6d6a9",
+    "#d9560b",
+    "#c69a76",
+    "#461b03"
+   ],
+   "roles": [
+    "modern",
+    "object",
+    "race_gate",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_objects#0",
+    "batch": "ow_props"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-01T10:56:37.662Z"
+}

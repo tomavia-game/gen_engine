@@ -1,7 +1,7 @@
 {
  "version": 1,
  "style": "Hand-painted storybook 2D game art: soft gouache and watercolor texture, clean readable silhouette, thin dark warm-brown ink outline of even weight, gentle three-tone shading with light from the upper left, rich slightly muted colors. No text, no watermark, no ground shadow, no scenery.",
- "generatedAt": "2026-12-01T10:54:46.786Z",
+ "generatedAt": "2026-12-01T10:56:51.024Z",
  "assets": [
   {
    "id": "chr_alien_kid",
@@ -37665,6 +37665,66 @@
    }
   },
   {
+   "id": "prop_alchemy_table",
+   "kind": "prop",
+   "name": "Alchemy Table",
+   "tags": [
+    "alchemy",
+    "table",
+    "station",
+    "block",
+    "crafting",
+    "potions",
+    "wooden",
+    "glass",
+    "flasks",
+    "mortar"
+   ],
+   "desc": "A wooden table with glass flasks, a mortar and coloured potions.",
+   "biomes": [],
+   "file": "prop/prop_alchemy_table.webp",
+   "w": 492,
+   "h": 465,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 492,
+      "h": 465,
+      "px": 246,
+      "py": 465
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.811,
+   "colors": [
+    "#985827",
+    "#ba7438",
+    "#472915",
+    "#d7944b",
+    "#6a4327"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "alchemy",
+    "potions"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
    "id": "prop_alien_alien_dome",
    "kind": "prop",
    "name": "Alien Dome",
@@ -39551,6 +39611,65 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "alien_ground#0",
     "batch": "biome:alien"
+   }
+  },
+  {
+   "id": "prop_anvil",
+   "kind": "prop",
+   "name": "Anvil",
+   "tags": [
+    "anvil",
+    "station",
+    "block",
+    "crafting",
+    "smithing",
+    "dark",
+    "iron",
+    "tree",
+    "stump"
+   ],
+   "desc": "A dark iron anvil on a tree stump.",
+   "biomes": [],
+   "file": "prop/prop_anvil.webp",
+   "w": 393,
+   "h": 403,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 393,
+      "h": 403,
+      "px": 197,
+      "py": 403
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.966,
+   "colors": [
+    "#685547",
+    "#996636",
+    "#462b16",
+    "#c78748",
+    "#b79878"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "anvil",
+    "smithing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
    }
   },
   {
@@ -43335,6 +43454,134 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "beach_structures_b#0",
     "batch": "biome:beach"
+   }
+  },
+  {
+   "id": "prop_berry_bush",
+   "kind": "prop",
+   "name": "Berry Bush",
+   "tags": [
+    "berry",
+    "bush",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "berries",
+    "food",
+    "red",
+    "green",
+    "round",
+    "clusters"
+   ],
+   "desc": "A round green bush with clusters of red berries.",
+   "biomes": [],
+   "file": "prop/prop_berry_bush.webp",
+   "w": 478,
+   "h": 425,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 478,
+      "h": 425,
+      "px": 239,
+      "py": 425
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 65,
+   "hueShare": 0.646,
+   "colors": [
+    "#465928",
+    "#798628",
+    "#a7aa35",
+    "#363916",
+    "#c9c346"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "bush",
+    "berries",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_black_spire_gate",
+   "kind": "prop",
+   "name": "Black Spire Gate",
+   "tags": [
+    "black",
+    "spire",
+    "gate",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "lair",
+    "orange",
+    "glowing",
+    "great",
+    "sealed",
+    "door",
+    "foot"
+   ],
+   "desc": "A great sealed door at the foot of a black stone spire with glowing orange cracks.",
+   "biomes": [],
+   "file": "prop/prop_black_spire_gate.webp",
+   "w": 402,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 402,
+      "h": 512,
+      "px": 201,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 7,
+   "hueShare": 0.744,
+   "colors": [
+    "#483538",
+    "#785857",
+    "#281916",
+    "#a67768",
+    "#97573a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "lair",
+    "gate"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_7#0",
+    "batch": "ow_props"
    }
   },
   {
@@ -48272,6 +48519,65 @@
    }
   },
   {
+   "id": "prop_cave_mouth",
+   "kind": "prop",
+   "name": "Cave Mouth",
+   "tags": [
+    "cave",
+    "mouth",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "dark",
+    "rock",
+    "face"
+   ],
+   "desc": "A dark cave mouth in a rock face shored up with old timbers.",
+   "biomes": [],
+   "file": "prop/prop_cave_mouth.webp",
+   "w": 512,
+   "h": 454,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 454,
+      "px": 256,
+      "py": 454
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.665,
+   "colors": [
+    "#171715",
+    "#574639",
+    "#362c25",
+    "#a76a36",
+    "#786557"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "cave"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_6#0",
+    "batch": "ow_props"
+   }
+  },
+  {
    "id": "prop_cave_ore_crate",
    "kind": "prop",
    "name": "Ore Crate",
@@ -50826,6 +51132,265 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "city_ground#0",
     "batch": "biome:city"
+   }
+  },
+  {
+   "id": "prop_clinic",
+   "kind": "prop",
+   "name": "Clinic",
+   "tags": [
+    "clinic",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "green",
+    "white",
+    "cross"
+   ],
+   "desc": "A small white clinic building with a green cross sign and glass doors.",
+   "biomes": [],
+   "file": "prop/prop_clinic.webp",
+   "w": 512,
+   "h": 426,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 426,
+      "px": 256,
+      "py": 426
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.373,
+   "colors": [
+    "#f5e3ca",
+    "#658a57",
+    "#d8ba97",
+    "#98b478",
+    "#66838c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "clinic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_1#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_cooking_pot",
+   "kind": "prop",
+   "name": "Cooking Pot",
+   "tags": [
+    "cooking",
+    "pot",
+    "station",
+    "block",
+    "crafting",
+    "food",
+    "off",
+    "on",
+    "fire"
+   ],
+   "desc": "Cooking Pot station, unlit (off) and lit (on): an iron cooking pot on a tripod over unlit logs.",
+   "biomes": [],
+   "file": "prop/prop_cooking_pot.webp",
+   "w": 605,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 304,
+      "y": 0,
+      "w": 301,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 302,
+      "h": 320,
+      "px": 151,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.883,
+   "colors": [
+    "#774829",
+    "#462918",
+    "#9a6438",
+    "#584945",
+    "#76635b"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "cooking",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_lit#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_cotton_plant",
+   "kind": "prop",
+   "name": "Cotton Plant",
+   "tags": [
+    "cotton",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "bush",
+    "fibre",
+    "white",
+    "fluffy",
+    "bolls"
+   ],
+   "desc": "A small plant with white fluffy cotton bolls.",
+   "biomes": [],
+   "file": "prop/prop_cotton_plant.webp",
+   "w": 384,
+   "h": 426,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 426,
+      "px": 192,
+      "py": 426
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.508,
+   "colors": [
+    "#f8ebd6",
+    "#593713",
+    "#586728",
+    "#798735",
+    "#d5bba6"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "bush",
+    "cotton",
+    "fibre"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_crane_pier",
+   "kind": "prop",
+   "name": "Crane Pier",
+   "tags": [
+    "crane",
+    "pier",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "dock",
+    "harbor",
+    "yellow",
+    "wooden"
+   ],
+   "desc": "A wooden pier with a yellow dock crane and stacked shipping containers.",
+   "biomes": [],
+   "file": "prop/prop_crane_pier.webp",
+   "w": 485,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 485,
+      "h": 512,
+      "px": 243,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.872,
+   "colors": [
+    "#472a15",
+    "#774726",
+    "#b97539",
+    "#d89856",
+    "#f7b528"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "dock",
+    "harbor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_5#0",
+    "batch": "ow_props"
    }
   },
   {
@@ -56429,6 +56994,74 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "desert_interior#1",
     "batch": "biome:desert"
+   }
+  },
+  {
+   "id": "prop_diner",
+   "kind": "prop",
+   "name": "Diner",
+   "tags": [
+    "diner",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "hangout",
+    "shop",
+    "food",
+    "glowing",
+    "chrome",
+    "roadside",
+    "neon"
+   ],
+   "desc": "A chrome roadside diner with a glowing neon sign shaped like a coffee cup.",
+   "biomes": [],
+   "file": "prop/prop_diner.webp",
+   "w": 512,
+   "h": 439,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 439,
+      "px": 256,
+      "py": 439
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.765,
+   "colors": [
+    "#b83b26",
+    "#a88669",
+    "#885828",
+    "#382618",
+    "#a89697"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "hangout",
+    "shop",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_3#0",
+    "batch": "ow_props"
    }
   },
   {
@@ -65856,6 +66489,488 @@
    }
   },
   {
+   "id": "prop_forge",
+   "kind": "prop",
+   "name": "Forge",
+   "tags": [
+    "forge",
+    "station",
+    "block",
+    "crafting",
+    "smithing",
+    "off",
+    "on",
+    "fire",
+    "orange",
+    "glowing"
+   ],
+   "desc": "Forge station, unlit (off) and lit (on): a stone blacksmith forge with cold coals and a bellows.",
+   "biomes": [],
+   "file": "prop/prop_forge.webp",
+   "w": 706,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 320,
+      "px": 176,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 354,
+      "y": 1,
+      "w": 352,
+      "h": 319,
+      "px": 176,
+      "py": 319
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 352,
+      "h": 320,
+      "px": 176,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 23,
+   "hueShare": 0.771,
+   "colors": [
+    "#382419",
+    "#774929",
+    "#675957",
+    "#463a38",
+    "#a66937"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "forge",
+    "smithing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_lit#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_fridge",
+   "kind": "prop",
+   "name": "Fridge",
+   "tags": [
+    "fridge",
+    "furniture",
+    "interior",
+    "modern",
+    "kitchen",
+    "white",
+    "tall",
+    "storybook"
+   ],
+   "desc": "A tall white fridge.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_fridge.webp",
+   "w": 204,
+   "h": 334,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 204,
+      "h": 334,
+      "px": 102,
+      "py": 334
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.064,
+   "colors": [
+    "#e8d9c9",
+    "#fbf4e9",
+    "#b6aca3",
+    "#452c19",
+    "#584536"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "fridge",
+    "kitchen"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_furnace",
+   "kind": "prop",
+   "name": "Furnace",
+   "tags": [
+    "furnace",
+    "station",
+    "block",
+    "crafting",
+    "smelting",
+    "off",
+    "on",
+    "fire",
+    "orange",
+    "glowing"
+   ],
+   "desc": "Furnace station, unlit (off) and lit (on): a squat round stone furnace with a dark empty mouth.",
+   "biomes": [],
+   "file": "prop/prop_furnace.webp",
+   "w": 644,
+   "h": 320,
+   "frames": {
+    "off": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 320,
+      "px": 161,
+      "py": 320
+     }
+    ],
+    "on": [
+     {
+      "x": 323,
+      "y": 1,
+      "w": 321,
+      "h": 319,
+      "px": 161,
+      "py": 319
+     }
+    ],
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 321,
+      "h": 320,
+      "px": 161,
+      "py": 320
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 25,
+   "hueShare": 0.885,
+   "colors": [
+    "#37271b",
+    "#685549",
+    "#987559",
+    "#b79778",
+    "#d7b896"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffa040"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "furnace",
+    "smelting"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_lit#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_garage",
+   "kind": "prop",
+   "name": "Garage",
+   "tags": [
+    "garage",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "shop",
+    "auto",
+    "repair",
+    "roll",
+    "door"
+   ],
+   "desc": "A small auto repair garage with a roll-up door and a wrench-shaped sign.",
+   "biomes": [],
+   "file": "prop/prop_garage.webp",
+   "w": 512,
+   "h": 440,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 440,
+      "px": 256,
+      "py": 440
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.679,
+   "colors": [
+    "#a89889",
+    "#eb9877",
+    "#f2dab8",
+    "#a85746",
+    "#867669"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "garage",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_1#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_garage_bay",
+   "kind": "prop",
+   "name": "Garage Bay",
+   "tags": [
+    "garage",
+    "bay",
+    "object",
+    "interactive",
+    "open world",
+    "glowing",
+    "wide",
+    "roll",
+    "door",
+    "brick"
+   ],
+   "desc": "A wide roll-up garage door in a brick frame with a glowing wrench-shaped lamp above it.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/objects/prop_garage_bay.webp",
+   "w": 512,
+   "h": 494,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 494,
+      "px": 256,
+      "py": 494
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.894,
+   "colors": [
+    "#b85935",
+    "#b79987",
+    "#977868",
+    "#6a5855",
+    "#493a36"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "modern",
+    "object",
+    "garage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_objects#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_gas_station",
+   "kind": "prop",
+   "name": "Gas Station",
+   "tags": [
+    "gas",
+    "station",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "shop",
+    "garage",
+    "fuel",
+    "pumps",
+    "flat"
+   ],
+   "desc": "A small gas station with two fuel pumps under a flat canopy.",
+   "biomes": [],
+   "file": "prop/prop_gas_station.webp",
+   "w": 512,
+   "h": 431,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 431,
+      "px": 256,
+      "py": 431
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.78,
+   "colors": [
+    "#c84935",
+    "#78573a",
+    "#a78768",
+    "#e8c9a5",
+    "#382617"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "shop",
+    "garage",
+    "fuel"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_3#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_gun_rack",
+   "kind": "prop",
+   "name": "Gun Rack",
+   "tags": [
+    "gun",
+    "rack",
+    "furniture",
+    "interior",
+    "modern",
+    "wall",
+    "armory",
+    "rifles",
+    "pistols",
+    "pegs"
+   ],
+   "desc": "A wall rack of rifles and pistols on pegs.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_gun_rack.webp",
+   "w": 473,
+   "h": 262,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 473,
+      "h": 262,
+      "px": 237,
+      "py": 262
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.857,
+   "colors": [
+    "#c78b53",
+    "#875936",
+    "#583419",
+    "#5a5853",
+    "#271c14"
+   ],
+   "roles": [
+    "modern",
+    "interior",
+    "wall",
+    "rack",
+    "armory"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
    "id": "prop_harbor_anchor",
    "kind": "prop",
    "name": "Anchor",
@@ -69652,6 +70767,71 @@
    }
   },
   {
+   "id": "prop_hospital_bed",
+   "kind": "prop",
+   "name": "Hospital Bed",
+   "tags": [
+    "hospital",
+    "bed",
+    "furniture",
+    "interior",
+    "modern",
+    "clinic",
+    "white",
+    "rails",
+    "drip"
+   ],
+   "desc": "A white hospital bed with rails and a drip stand.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_hospital_bed.webp",
+   "w": 398,
+   "h": 314,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 398,
+      "h": 314,
+      "px": 199,
+      "py": 314
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.191,
+   "colors": [
+    "#d7c7b5",
+    "#f9f3e9",
+    "#8ba3bc",
+    "#483627",
+    "#b7a899"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "bed",
+    "clinic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
    "id": "prop_jungle_bamboo_crate",
    "kind": "prop",
    "name": "Bamboo Crate",
@@ -73404,6 +74584,67 @@
    }
   },
   {
+   "id": "prop_lantern_post",
+   "kind": "prop",
+   "name": "Lantern Post",
+   "tags": [
+    "lantern",
+    "post",
+    "placeable",
+    "block",
+    "building",
+    "light",
+    "torch",
+    "glowing",
+    "standing",
+    "wooden",
+    "iron"
+   ],
+   "desc": "A standing wooden post with a glowing iron lantern on top.",
+   "biomes": [],
+   "file": "prop/prop_lantern_post.webp",
+   "w": 154,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 154,
+      "h": 512,
+      "px": 77,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.827,
+   "colors": [
+    "#974b25",
+    "#2a1308",
+    "#765849",
+    "#483937",
+    "#c76725"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "roles": [
+    "block",
+    "light",
+    "lantern",
+    "torch"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_b#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
    "id": "prop_library_archive_door",
    "kind": "prop",
    "name": "Archive Door",
@@ -75277,6 +76518,252 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "library_tall#0",
     "batch": "biome:library"
+   }
+  },
+  {
+   "id": "prop_lighthouse",
+   "kind": "prop",
+   "name": "Lighthouse",
+   "tags": [
+    "lighthouse",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "tower",
+    "harbor",
+    "red",
+    "white",
+    "striped",
+    "rocky"
+   ],
+   "desc": "A red and white striped lighthouse on a rocky base.",
+   "biomes": [],
+   "file": "prop/prop_lighthouse.webp",
+   "w": 312,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 512,
+      "px": 156,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.919,
+   "colors": [
+    "#e66838",
+    "#fbe8c6",
+    "#876848",
+    "#c74927",
+    "#e8c59a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "tower",
+    "landmark",
+    "harbor"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_5#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_lockers",
+   "kind": "prop",
+   "name": "Lockers",
+   "tags": [
+    "lockers",
+    "furniture",
+    "interior",
+    "modern",
+    "station",
+    "grey",
+    "row",
+    "metal"
+   ],
+   "desc": "A row of three grey metal lockers.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_lockers.webp",
+   "w": 349,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 349,
+      "h": 332,
+      "px": 175,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.062,
+   "colors": [
+    "#a69b93",
+    "#8a837c",
+    "#342c25",
+    "#534c46",
+    "#6c6763"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "lockers",
+    "station"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_log_cabin",
+   "kind": "prop",
+   "name": "Log Cabin",
+   "tags": [
+    "log",
+    "cabin",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "home",
+    "safehouse",
+    "cosy",
+    "stone"
+   ],
+   "desc": "A cosy log cabin home with a stone chimney and a porch.",
+   "biomes": [],
+   "file": "prop/prop_log_cabin.webp",
+   "w": 484,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 484,
+      "h": 512,
+      "px": 242,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.79,
+   "colors": [
+    "#c8763a",
+    "#884726",
+    "#582913",
+    "#756a35",
+    "#a89647"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "home",
+    "safehouse"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_8#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_loom",
+   "kind": "prop",
+   "name": "Loom",
+   "tags": [
+    "loom",
+    "station",
+    "block",
+    "crafting",
+    "weaving",
+    "wooden",
+    "cream",
+    "threads"
+   ],
+   "desc": "A wooden weaving loom with cream threads.",
+   "biomes": [],
+   "file": "prop/prop_loom.webp",
+   "w": 476,
+   "h": 478,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 476,
+      "h": 478,
+      "px": 238,
+      "py": 478
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.973,
+   "colors": [
+    "#ba7437",
+    "#f5d8a8",
+    "#975828",
+    "#593519",
+    "#d8954b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "loom",
+    "weaving"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
    }
   },
   {
@@ -79074,6 +80561,615 @@
    }
   },
   {
+   "id": "prop_mushroom_cluster",
+   "kind": "prop",
+   "name": "Mushroom Cluster",
+   "tags": [
+    "mushroom",
+    "cluster",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "small",
+    "food",
+    "red",
+    "brown",
+    "capped",
+    "mushrooms"
+   ],
+   "desc": "A cluster of brown and red capped mushrooms.",
+   "biomes": [],
+   "file": "prop/prop_mushroom_cluster.webp",
+   "w": 471,
+   "h": 433,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 471,
+      "h": 433,
+      "px": 236,
+      "py": 433
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.817,
+   "colors": [
+    "#96683a",
+    "#db9546",
+    "#663916",
+    "#ebc896",
+    "#ea653a"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "small",
+    "mushroom",
+    "food"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_office_desk",
+   "kind": "prop",
+   "name": "Office Desk",
+   "tags": [
+    "office",
+    "desk",
+    "furniture",
+    "interior",
+    "modern",
+    "computer",
+    "screen",
+    "chair"
+   ],
+   "desc": "An office desk with a computer screen and a chair.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_office_desk.webp",
+   "w": 442,
+   "h": 331,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 442,
+      "h": 331,
+      "px": 221,
+      "py": 331
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.665,
+   "colors": [
+    "#a46c43",
+    "#554b45",
+    "#472a16",
+    "#668499",
+    "#d59b64"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "desk",
+    "office"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_pawn_shop",
+   "kind": "prop",
+   "name": "Pawn Shop",
+   "tags": [
+    "pawn",
+    "shop",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "armory",
+    "narrow",
+    "barred",
+    "windows"
+   ],
+   "desc": "A narrow pawn shop with barred windows and a striped awning.",
+   "biomes": [],
+   "file": "prop/prop_pawn_shop.webp",
+   "w": 326,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 326,
+      "h": 512,
+      "px": 163,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.777,
+   "colors": [
+    "#f6c687",
+    "#472817",
+    "#a8462d",
+    "#764829",
+    "#d79a66"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "armory",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_2#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_plank_door",
+   "kind": "prop",
+   "name": "Plank Door",
+   "tags": [
+    "plank",
+    "door",
+    "placeable",
+    "block",
+    "building",
+    "built",
+    "object",
+    "sturdy",
+    "wooden",
+    "simple"
+   ],
+   "desc": "A sturdy wooden plank door in a simple frame.",
+   "biomes": [],
+   "file": "prop/objects/prop_plank_door.webp",
+   "w": 386,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 386,
+      "h": 512,
+      "px": 193,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 18,
+   "hueShare": 0.93,
+   "colors": [
+    "#994826",
+    "#c66836",
+    "#371609",
+    "#582719",
+    "#765b54"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "door"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_b#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_police_station",
+   "kind": "prop",
+   "name": "Police Station",
+   "tags": [
+    "police",
+    "station",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "law",
+    "blue",
+    "brick",
+    "lamps"
+   ],
+   "desc": "A brick police station with blue lamps either side of the door.",
+   "biomes": [],
+   "file": "prop/prop_police_station.webp",
+   "w": 436,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 436,
+      "h": 512,
+      "px": 218,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 24,
+   "hueShare": 0.778,
+   "colors": [
+    "#e9b887",
+    "#d46a3b",
+    "#b78a66",
+    "#576779",
+    "#976849"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "station",
+    "law",
+    "police"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_2#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_quilt_bed",
+   "kind": "prop",
+   "name": "Quilt Bed",
+   "tags": [
+    "quilt",
+    "bed",
+    "station",
+    "block",
+    "crafting",
+    "built",
+    "object",
+    "furniture",
+    "simple",
+    "wooden",
+    "patchwork"
+   ],
+   "desc": "A simple wooden bed with a patchwork quilt and a pillow.",
+   "biomes": [],
+   "file": "prop/objects/prop_quilt_bed.webp",
+   "w": 495,
+   "h": 460,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 495,
+      "h": 460,
+      "px": 248,
+      "py": 460
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.91,
+   "colors": [
+    "#985829",
+    "#f5d9a7",
+    "#b87439",
+    "#878679",
+    "#f3b849"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "bed",
+    "furniture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_race_gate",
+   "kind": "prop",
+   "name": "Race Gate",
+   "tags": [
+    "race",
+    "gate",
+    "object",
+    "interactive",
+    "open world",
+    "orange",
+    "white",
+    "upright",
+    "ring",
+    "checkpoint"
+   ],
+   "desc": "An upright ring-shaped race checkpoint gate of orange and white chequered padding on two feet.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/objects/prop_race_gate.webp",
+   "w": 422,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 422,
+      "h": 512,
+      "px": 211,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 2.4,
+   "facing": "front",
+   "hue": 26,
+   "hueShare": 0.988,
+   "colors": [
+    "#f87518",
+    "#f6d6a9",
+    "#d9560b",
+    "#c69a76",
+    "#461b03"
+   ],
+   "roles": [
+    "modern",
+    "object",
+    "race_gate",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_objects#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_race_start_arch",
+   "kind": "prop",
+   "name": "Race Start Arch",
+   "tags": [
+    "race",
+    "start",
+    "arch",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "tall",
+    "metal",
+    "road",
+    "chequered"
+   ],
+   "desc": "A tall metal arch over a road with a chequered banner and lights.",
+   "biomes": [],
+   "file": "prop/prop_race_start_arch.webp",
+   "w": 465,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 465,
+      "h": 512,
+      "px": 233,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 28,
+   "hueShare": 0.597,
+   "colors": [
+    "#594536",
+    "#ecc597",
+    "#798577",
+    "#261c14",
+    "#b9563b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "race_start",
+    "race"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_4#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_reeds",
+   "kind": "prop",
+   "name": "Reeds",
+   "tags": [
+    "reeds",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "water",
+    "green",
+    "brown",
+    "clump",
+    "cattail"
+   ],
+   "desc": "A clump of green reeds with brown cattail heads.",
+   "biomes": [],
+   "file": "prop/prop_reeds.webp",
+   "w": 470,
+   "h": 487,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 470,
+      "h": 487,
+      "px": 235,
+      "py": 487
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 58,
+   "hueShare": 0.768,
+   "colors": [
+    "#58470c",
+    "#878929",
+    "#a9a736",
+    "#586728",
+    "#b76a25"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "water",
+    "reeds"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_ruined_watchtower",
+   "kind": "prop",
+   "name": "Ruined Watchtower",
+   "tags": [
+    "ruined",
+    "watchtower",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "ruin",
+    "tower",
+    "crumbling",
+    "stone",
+    "ivy"
+   ],
+   "desc": "A crumbling stone watchtower with ivy.",
+   "biomes": [],
+   "file": "prop/prop_ruined_watchtower.webp",
+   "w": 364,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 364,
+      "h": 512,
+      "px": 182,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.832,
+   "colors": [
+    "#473628",
+    "#695548",
+    "#e7b888",
+    "#c79977",
+    "#977768"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "ruin",
+    "tower"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_7#0",
+    "batch": "ow_props"
+   }
+  },
+  {
    "id": "prop_ruins_amphora",
    "kind": "prop",
    "name": "Amphora",
@@ -80953,6 +83049,196 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "ruins_ground#1",
     "batch": "biome:ruins"
+   }
+  },
+  {
+   "id": "prop_safehouse_door",
+   "kind": "prop",
+   "name": "Safehouse Door",
+   "tags": [
+    "safehouse",
+    "door",
+    "object",
+    "interactive",
+    "open world",
+    "green",
+    "brass",
+    "glowing",
+    "sturdy",
+    "front"
+   ],
+   "desc": "A sturdy green front door with a brass knocker, a little glowing lamp above it and a doormat.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/objects/prop_safehouse_door.webp",
+   "w": 296,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 296,
+      "h": 512,
+      "px": 148,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "front",
+   "hue": 31,
+   "hueShare": 0.594,
+   "colors": [
+    "#596536",
+    "#d7a976",
+    "#3b4626",
+    "#b8875a",
+    "#47250a"
+   ],
+   "light": {
+    "r": 3,
+    "color": "#ffd27a"
+   },
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "object",
+    "safehouse",
+    "door"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_objects#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_safehouse_walk_up",
+   "kind": "prop",
+   "name": "Safehouse Walk-Up",
+   "tags": [
+    "safehouse",
+    "walk",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "home",
+    "green",
+    "narrow",
+    "brick",
+    "fire"
+   ],
+   "desc": "A narrow brick walk-up building with a fire escape and a green door.",
+   "biomes": [],
+   "file": "prop/prop_safehouse_walk_up.webp",
+   "w": 275,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 275,
+      "h": 512,
+      "px": 138,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.857,
+   "colors": [
+    "#d97647",
+    "#b85935",
+    "#b78867",
+    "#e5b789",
+    "#573828"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "safehouse",
+    "home"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_4#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_sawhorse",
+   "kind": "prop",
+   "name": "Sawhorse",
+   "tags": [
+    "sawhorse",
+    "station",
+    "block",
+    "crafting",
+    "woodworking",
+    "wooden",
+    "plank",
+    "hand",
+    "saw"
+   ],
+   "desc": "A wooden sawhorse with a plank and a hand saw.",
+   "biomes": [],
+   "file": "prop/prop_sawhorse.webp",
+   "w": 494,
+   "h": 420,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 494,
+      "h": 420,
+      "px": 247,
+      "py": 420
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.958,
+   "colors": [
+    "#ba7537",
+    "#784625",
+    "#482814",
+    "#eab46a",
+    "#d6954b"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "sawhorse",
+    "woodworking"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
    }
   },
   {
@@ -82854,6 +85140,70 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "sewer_interior#0",
     "batch": "biome:sewer"
+   }
+  },
+  {
+   "id": "prop_shop_counter",
+   "kind": "prop",
+   "name": "Shop Counter",
+   "tags": [
+    "shop",
+    "counter",
+    "furniture",
+    "interior",
+    "modern",
+    "cash",
+    "till",
+    "storybook"
+   ],
+   "desc": "A shop counter with a cash till.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_shop_counter.webp",
+   "w": 464,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 464,
+      "h": 287,
+      "px": 232,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.796,
+   "colors": [
+    "#b57a47",
+    "#885a38",
+    "#c7b39a",
+    "#f4e3ca",
+    "#5b5653"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "counter",
+    "shop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
    }
   },
   {
@@ -86643,6 +88993,69 @@
    }
   },
   {
+   "id": "prop_sofa",
+   "kind": "prop",
+   "name": "Sofa",
+   "tags": [
+    "sofa",
+    "furniture",
+    "interior",
+    "modern",
+    "green",
+    "comfy",
+    "seat",
+    "cushions"
+   ],
+   "desc": "A comfy green three-seat sofa with cushions.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_sofa.webp",
+   "w": 480,
+   "h": 236,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 236,
+      "px": 240,
+      "py": 236
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 63,
+   "hueShare": 0.808,
+   "colors": [
+    "#666a3a",
+    "#86864b",
+    "#464a2a",
+    "#aaa665",
+    "#272914"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "sofa"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
    "id": "prop_space_station_airlock_door",
    "kind": "prop",
    "name": "Airlock Door",
@@ -88522,6 +90935,68 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "space_station_interior#0",
     "batch": "biome:space_station"
+   }
+  },
+  {
+   "id": "prop_storage_crate",
+   "kind": "prop",
+   "name": "Storage Crate",
+   "tags": [
+    "storage",
+    "crate",
+    "placeable",
+    "block",
+    "building",
+    "built",
+    "object",
+    "container",
+    "wooden",
+    "iron",
+    "corners"
+   ],
+   "desc": "A big wooden storage crate with iron corners and a lid.",
+   "biomes": [],
+   "file": "prop/objects/prop_storage_crate.webp",
+   "w": 481,
+   "h": 512,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 481,
+      "h": 512,
+      "px": 241,
+      "py": 512
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 20,
+   "hueShare": 0.899,
+   "colors": [
+    "#974a27",
+    "#b96436",
+    "#584747",
+    "#58291a",
+    "#36160a"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "built",
+    "object",
+    "storage",
+    "container"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_b#0",
+    "batch": "ow_blocks"
    }
   },
   {
@@ -92284,6 +94759,128 @@
    }
   },
   {
+   "id": "prop_tall_pale_grass",
+   "kind": "prop",
+   "name": "Tall Pale Grass",
+   "tags": [
+    "tall",
+    "pale",
+    "grass",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "bush",
+    "fibre",
+    "yellow",
+    "green",
+    "clump"
+   ],
+   "desc": "A clump of tall pale yellow-green grass.",
+   "biomes": [],
+   "file": "prop/prop_tall_pale_grass.webp",
+   "w": 446,
+   "h": 425,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 446,
+      "h": 425,
+      "px": 223,
+      "py": 425
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "front",
+   "hue": 58,
+   "hueShare": 0.971,
+   "colors": [
+    "#687629",
+    "#979829",
+    "#68540d",
+    "#bab438",
+    "#d7cb56"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "bush",
+    "grass",
+    "fibre"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_television",
+   "kind": "prop",
+   "name": "Television",
+   "tags": [
+    "television",
+    "furniture",
+    "interior",
+    "modern",
+    "low",
+    "wooden",
+    "stand",
+    "storybook"
+   ],
+   "desc": "A television on a low wooden stand.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_television.webp",
+   "w": 398,
+   "h": 295,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 398,
+      "h": 295,
+      "px": 199,
+      "py": 295
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.487,
+   "colors": [
+    "#444c57",
+    "#b77a44",
+    "#472b16",
+    "#737c86",
+    "#694326"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "modern",
+    "interior",
+    "furniture",
+    "television"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
+   }
+  },
+  {
    "id": "prop_temple_altar_shrine",
    "kind": "prop",
    "name": "Altar Shrine",
@@ -94167,6 +96764,129 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "temple_structures_a#0",
     "batch": "biome:temple"
+   }
+  },
+  {
+   "id": "prop_tent_camp",
+   "kind": "prop",
+   "name": "Tent Camp",
+   "tags": [
+    "tent",
+    "camp",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "canvas",
+    "tents",
+    "around",
+    "stone"
+   ],
+   "desc": "A camp of canvas tents around a stone fire ring.",
+   "biomes": [],
+   "file": "prop/prop_tent_camp.webp",
+   "w": 512,
+   "h": 420,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 420,
+      "px": 256,
+      "py": 420
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 29,
+   "hueShare": 0.857,
+   "colors": [
+    "#58351a",
+    "#371b09",
+    "#e5bb85",
+    "#885429",
+    "#c79968"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "camp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_6#0",
+    "batch": "ow_props"
+   }
+  },
+  {
+   "id": "prop_tool_wall",
+   "kind": "prop",
+   "name": "Tool Wall",
+   "tags": [
+    "tool",
+    "wall",
+    "furniture",
+    "interior",
+    "modern",
+    "tools",
+    "garage",
+    "pegboard",
+    "spanners",
+    "hammers",
+    "saw"
+   ],
+   "desc": "A pegboard wall with spanners, hammers and a saw.",
+   "biomes": [
+    "downtown",
+    "suburbs",
+    "harbor",
+    "city"
+   ],
+   "file": "prop/prop_tool_wall.webp",
+   "w": 444,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 444,
+      "h": 256,
+      "px": 222,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 1.8,
+   "facing": "front",
+   "hue": 32,
+   "hueShare": 0.859,
+   "colors": [
+    "#e6bc84",
+    "#a97747",
+    "#b5a79a",
+    "#c79b65",
+    "#472a14"
+   ],
+   "roles": [
+    "modern",
+    "interior",
+    "wall",
+    "tools",
+    "garage"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_furniture_modern#0",
+    "batch": "ow_props"
    }
   },
   {
@@ -99749,6 +102469,183 @@
     "model": "gpt-image-2.6-sunburst",
     "sheet": "volcano_ground#0",
     "batch": "biome:volcano"
+   }
+  },
+  {
+   "id": "prop_wheat_crop",
+   "kind": "prop",
+   "name": "Wheat Crop",
+   "tags": [
+    "wheat",
+    "crop",
+    "plant",
+    "block",
+    "harvest",
+    "nature",
+    "small",
+    "farming",
+    "gold",
+    "patch",
+    "golden",
+    "ripe"
+   ],
+   "desc": "A small patch of golden ripe wheat.",
+   "biomes": [],
+   "file": "prop/prop_wheat_crop.webp",
+   "w": 415,
+   "h": 491,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 415,
+      "h": 491,
+      "px": 208,
+      "py": 491
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 40,
+   "hueShare": 0.993,
+   "colors": [
+    "#77480a",
+    "#e7a837",
+    "#c98725",
+    "#f7c657",
+    "#a76816"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "small",
+    "wheat",
+    "crop",
+    "farming"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_plants#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_workbench",
+   "kind": "prop",
+   "name": "Workbench",
+   "tags": [
+    "workbench",
+    "station",
+    "block",
+    "crafting",
+    "sturdy",
+    "wooden",
+    "saw",
+    "hammer"
+   ],
+   "desc": "A sturdy wooden workbench with a saw and a hammer on it.",
+   "biomes": [],
+   "file": "prop/prop_workbench.webp",
+   "w": 512,
+   "h": 379,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 379,
+      "px": 256,
+      "py": 379
+     }
+    ]
+   },
+   "tiles": 1.1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.96,
+   "colors": [
+    "#985728",
+    "#ba7437",
+    "#67381b",
+    "#d8944b",
+    "#371c0c"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "block",
+    "station",
+    "workbench",
+    "crafting"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_stations_a#0",
+    "batch": "ow_blocks"
+   }
+  },
+  {
+   "id": "prop_workshop_shed",
+   "kind": "prop",
+   "name": "Workshop Shed",
+   "tags": [
+    "workshop",
+    "shed",
+    "poi",
+    "structure",
+    "building",
+    "landmark",
+    "wooden",
+    "open",
+    "side"
+   ],
+   "desc": "A wooden workshop shed with an open side, tools on the wall and a workbench.",
+   "biomes": [],
+   "file": "prop/prop_workshop_shed.webp",
+   "w": 512,
+   "h": 485,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 512,
+      "h": 485,
+      "px": 256,
+      "py": 485
+     }
+    ]
+   },
+   "tiles": 5,
+   "facing": "front",
+   "hue": 22,
+   "hueShare": 0.994,
+   "colors": [
+    "#482615",
+    "#c8753a",
+    "#874929",
+    "#e69956",
+    "#a88777"
+   ],
+   "solid": {
+    "w": 0.85,
+    "h": 0.6
+   },
+   "roles": [
+    "poi",
+    "structure",
+    "building",
+    "workshop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "ow_poi_8#0",
+    "batch": "ow_props"
    }
   },
   {
