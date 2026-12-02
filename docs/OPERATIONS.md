@@ -43,14 +43,14 @@ Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (us
 | Images per game (title card included) | `MaxImagesPerGame` | 6 | pipeline |
 | Spend per game before new images stop | `MaxUsdPerGame` | $1 | pipeline (images only; text stages still run) |
 | Prompt length | `MaxPromptChars` | 600 | API |
-| Access code to create jobs | `CreateAccessCode` | empty (off) | API |
+| Access code to create jobs | `CreateAccessCode` | set by the deploy workflow | API: `POST /api/jobs` answers 401 without it (body `accessCode` or header `x-access-code`; letter case and surrounding spaces are ignored). `GET /api/health` reports `accessCode: true`, and the create form then shows an "Access code" field and remembers the code in the browser |
 | CORS origin for the function URL | `AllowedOrigin` | `*` | the function URL's CORS configuration (the handler's own CORS is left off on AWS to avoid duplicate headers) |
 | Trust `X-Forwarded-For` for the client IP | `TrustForwardedFor` | `true` | API (needed behind the Vercel proxy; spoofable by direct callers) |
 | Pipeline | `PipelineMode` | `real` | `real`, `fake` (fixture games, no model spend) or `auto` |
 | Open worlds | `OpenWorlds` | `1` | pipeline; `0` makes open-world requests regional games |
 | Model ids | `ModelSmall`, `ModelMid`, `ModelTop`, `ModelImage`, `ModelImageFast` | Haiku 5.5, Sonnet 5.5, Opus 5.5, `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` | pipeline |
 
-**How to change them.** `infra/deploy.sh` maps environment variables to parameters (`DAILY_SPEND_CAP_USD` to `DailySpendCapUsd` and so on; the full list is at the top of the script) and leaves any unset parameter at its current stack value. In CI, five can be set as repository *variables* (not secrets) and take effect on the next deploy: `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE`, `OPEN_WORLDS`. Changing any other parameter from CI (an access code, model ids, the image caps) needs a matching `env:` line added to the "Deploy stack and sync library" step of `deploy-aws.yml`, or a manual `infra/deploy.sh` run with AWS credentials.
+**How to change them.** `infra/deploy.sh` maps environment variables to parameters (`DAILY_SPEND_CAP_USD` to `DailySpendCapUsd` and so on; the full list is at the top of the script) and leaves any unset parameter at its current stack value. In CI, five can be set as repository *variables* (not secrets) and take effect on the next deploy: `ALLOWED_ORIGIN`, `DAILY_SPEND_CAP_USD`, `MAX_JOBS_PER_IP_PER_DAY`, `PIPELINE_MODE`, `OPEN_WORLDS`. The access code comes from the repository secret `CREATE_ACCESS_CODE` when one is set, else from the default written in the same step of `deploy-aws.yml`; to change it, set the secret (or edit the default) and redeploy. To keep the code out of the repository, set the secret and delete the default. To switch the code off, deploy once with `CreateAccessCode` set to an empty string by hand (an empty value from CI keeps the stack's current value). Changing any other parameter from CI (model ids, the image caps) needs a matching `env:` line added to the "Deploy stack and sync library" step of `deploy-aws.yml`, or a manual `infra/deploy.sh` run with AWS credentials.
 
 ## Deploying
 
@@ -108,7 +108,7 @@ Open-world games are made by default when a prompt or the onboarding answer asks
 
 ## Known operational gaps
 
-- **The site is public.** Anyone with the URL can create games, limited only by the per-IP limit and the daily spend cap; `CreateAccessCode` is off. The API function URL is also public and allows any origin, and direct callers can spoof `X-Forwarded-For` to get around the per-IP limit (the daily cap still bounds spend).
+- **Making games needs the access code; everything else is public.** Anyone with the URL can browse the gallery and play published games. The API function URL is public and allows any origin; a direct caller still needs the code to create a job, and can spoof `X-Forwarded-For` to get around the per-IP limit (the daily cap still bounds spend). The code is one shared word, not an account: anyone who has it can pass it on.
 - **No unpublish button.** To remove a game, list its id in `infra/ops-request.json` and push to `main` (`ops-request.yml` deletes it from the table and the bucket). The test games from the first deploys were removed this way.
 - **No alarms or dashboards.** Nothing alerts on errors, failed jobs or spend approaching the cap. The daily spend counter is the only cost guard, and it counts the pipeline's metered estimate, not the provider's bill.
 - **Keys as Lambda environment variables** rather than in Secrets Manager.

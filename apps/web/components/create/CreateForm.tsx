@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "../../lib/api";
-import { saveJobEntry, setActiveJob } from "../../lib/creator";
+import { getAccessCode, saveAccessCode, saveJobEntry, setActiveJob } from "../../lib/creator";
 import { EXAMPLES } from "../examples";
 import { Glyph } from "../Glyph";
 import styles from "./CreateForm.module.css";
@@ -16,9 +16,24 @@ export function CreateForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [flash, setFlash] = useState(0);
+  // The site may ask for an access code before it makes a game (GET /api/health says so; a 401 says so too).
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
+  const codeRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
   const errId = useId();
+
+  useEffect(() => {
+    let live = true;
+    setCode(getAccessCode());
+    void api.needsAccessCode().then((yes) => {
+      if (live && yes) setNeedsCode(true);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
 
   // "Change the idea" from onboarding comes back with ?prompt=...
   useEffect(() => {
@@ -38,14 +53,30 @@ export function CreateForm() {
       ref.current?.focus();
       return;
     }
+    const sent = code.trim();
+    if (needsCode && !sent) {
+      setError("Enter the access code to make a game.");
+      codeRef.current?.focus();
+      return;
+    }
     setBusy(true);
     setError(null);
     try {
-      const job = await api.createJob(trimmed);
+      const job = await api.createJob(trimmed, sent);
+      saveAccessCode(sent);
       saveJobEntry({ id: job.id, prompt: trimmed, editToken: job.editToken, createdAt: Date.now() });
       if (job.status !== "failed") setActiveJob(job.id);
       router.push(`/make/${encodeURIComponent(job.id)}`);
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        // Asked for a code, or the one sent was wrong: show the field and forget a stored code that no longer works.
+        setNeedsCode(true);
+        saveAccessCode("");
+        setError(sent ? "That access code isn't right. Check it and try again." : err.message);
+        setBusy(false);
+        requestAnimationFrame(() => codeRef.current?.focus());
+        return;
+      }
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
     }
@@ -99,6 +130,32 @@ export function CreateForm() {
             }
           }}
         />
+        {needsCode ? (
+          <div className={styles.code}>
+            <label htmlFor="access-code" className={styles.codeLabel}>
+              Access code
+            </label>
+            <input
+              id="access-code"
+              ref={codeRef}
+              className={styles.codeInput}
+              type="text"
+              name="accessCode"
+              value={code}
+              maxLength={64}
+              autoComplete="off"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              readOnly={busy}
+              placeholder="Ask whoever shared this site with you"
+              onChange={(e) => {
+                setCode(e.target.value);
+                if (error) setError(null);
+              }}
+            />
+          </div>
+        ) : null}
         <div className={styles.bar}>
           <p id={hintId} className={styles.hint}>
             <span className={styles.count} aria-live="off">

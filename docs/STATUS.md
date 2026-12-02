@@ -118,7 +118,7 @@ Still weak: side hubs and climbs and top dungeons with combat rooms still fail o
 ### Gaps in the system
 
 - **No unpublish API.** `.github/workflows/ops-request.yml` deletes games listed in `infra/ops-request.json`; there is no button for it. The live gallery was emptied of test games.
-- **The site is public** with no access code; abuse is bounded by 8 games per IP per day (spoofable by direct callers of the function URL) and a $20 daily spend cap. There are no alarms or dashboards.
+- **Making a game needs a shared access code** (since 2026-12-02; the create form asks for it and remembers it). Playing and the gallery are public. Beyond the code, abuse is bounded by 8 games per IP per day (spoofable by direct callers of the function URL) and a $20 daily spend cap. There are no alarms or dashboards, and no accounts.
 - **Per-game generated sprites are not added back to the library.**
 - **No portrait art.** Dialogue uses character sprites.
 - **Playwright is not a repo dependency.** The runtime's headless scripts rely on a global install found through `NODE_PATH`.
@@ -130,6 +130,6 @@ Still weak: side hubs and climbs and top dungeons with combat rooms still fail o
 3. **Play a generated open world on real devices**: a desktop with a GPU, a mid-range phone in both orientations. Judge the city's driving feel, the wanted system's pressure and the survival loop's pace by hand; nobody has yet played one with a real controller for more than the scripted first ten minutes.
 4. **City balance and police**: tune the tower boss for guns, give the one-star rank a cruiser, have compile mark watched steal targets.
 5. **Widen the spawn rings to what phones show** (`OPEN_FAIR.view`, see the weak spots above), with the two tests re-examined.
-6. **Operational safety before wider sharing:** an unpublish button, an alarm on failed jobs and on daily spend, and a decision on the access code (`CreateAccessCode`). Open worlds cost up to $1.60 each against a $20 daily cap; `OPEN_WORLDS=0` switches them off (docs/OPERATIONS.md). Consider moving intake out of the 30 s API request.
+6. **Operational safety before wider sharing:** an unpublish button, an alarm on failed jobs and on daily spend, and moving the access code from the workflow file into a repository secret (docs/OPERATIONS.md). Open worlds cost up to $1.60 each against a $20 daily cap; `OPEN_WORLDS=0` switches them off (docs/OPERATIONS.md). Consider moving intake out of the 30 s API request.
 7. **Let regional top-view games choose 3D** (an onboarding answer and compile support).
 8. **Level quality** in side view (more vertical structure, better `side_vertical` and `side_hub`), **text polish** (guide steps for drops and rule triggers; naming heuristics in `packages/spec/src/words.ts`), and **library touch-ups** within budget (inconsistent boss hurt poses, portrait art, a spooky forest set, tower facades).

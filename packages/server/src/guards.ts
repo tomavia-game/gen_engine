@@ -36,7 +36,9 @@ export async function takeIpSlot(storage: Storage, cfg: Config, ip: string): Pro
 
 export function assertAccessCode(cfg: Config, presented: unknown): void {
   if (!cfg.createAccessCode) return;
-  if (presented !== cfg.createAccessCode) {
+  // A code people pass on by word of mouth: spaces around it and letter case do not matter.
+  const given = typeof presented === "string" ? presented.trim().toLowerCase() : "";
+  if (given !== cfg.createAccessCode.toLowerCase()) {
     throw new HttpError(401, "unauthorized", "An access code is needed to make games right now.");
   }
 }

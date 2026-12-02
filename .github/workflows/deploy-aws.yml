@@ -79,6 +79,9 @@ jobs:
           MAX_JOBS_PER_IP_PER_DAY: ${{ vars.MAX_JOBS_PER_IP_PER_DAY }}
           # "0" switches open-world games off (the kill switch in docs/OPERATIONS.md); empty keeps the stack value.
           OPEN_WORLDS: ${{ vars.OPEN_WORLDS }}
+          # The code people must enter to make a game (stack parameter CreateAccessCode). A repository secret
+          # CREATE_ACCESS_CODE takes its place when set; set one and delete the default here to keep the code out of the repo.
+          CREATE_ACCESS_CODE: ${{ secrets.CREATE_ACCESS_CODE || 'TOMAVIAFRIENDS' }}
           # main must run the real pipeline. Other branches use "auto", which falls back to the
           # fixture pipeline while @gen/pipeline is not merged yet (infrastructure smoke tests).
           PIPELINE_MODE: ${{ vars.PIPELINE_MODE || (github.ref_name == 'main' && 'real' || 'auto') }}

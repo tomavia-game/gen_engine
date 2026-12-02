@@ -8,6 +8,7 @@
  * only retry when the server says it did not process the request.
  */
 import type { GameBundle, GameRecord, Job, Shot } from "@gen/spec";
+import { getAccessCode } from "./creator";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -136,8 +137,16 @@ export function createApiClient(opts: ApiClientOptions = {}) {
 
   return {
     /** Runs intake. The job comes back as `questions`, or `failed` with a player-facing `error` (refusals). */
-    async createJob(prompt: string): Promise<Job> {
-      return (await request<{ job: Job }>(path("/jobs"), json("POST", { prompt }), "unprocessed-only")).job;
+    async createJob(prompt: string, accessCode: string = getAccessCode()): Promise<Job> {
+      return (await request<{ job: Job }>(path("/jobs"), json("POST", accessCode ? { prompt, accessCode } : { prompt }), "unprocessed-only")).job;
+    },
+    /** Whether the site asks for an access code before it makes a game. False when the question cannot be answered. */
+    async needsAccessCode(): Promise<boolean> {
+      try {
+        return (await request<{ accessCode?: boolean }>(path("/health"), json("GET"), "idempotent")).accessCode === true;
+      } catch {
+        return false;
+      }
     },
     /** `mature: true` is the creator's 18+ confirmation; the server honours it only when intake found mature themes. */
     async startJob(id: string, answers: Record<string, string>, mature = false): Promise<Job> {

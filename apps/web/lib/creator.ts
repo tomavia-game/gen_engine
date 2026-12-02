@@ -21,6 +21,7 @@ export interface JobEntry {
 const JOBS = "gen.jobs.v1";
 const GAMES = "gen.games.v1";
 const ACTIVE = "gen.activeJob.v1";
+const ACCESS = "gen.accessCode.v1";
 const MAX_JOBS = 20;
 
 function read<T>(key: string, fallback: T): T {
@@ -85,4 +86,15 @@ export function getEditToken(gameId: string): string | undefined {
 
 function stripUndefined<T extends object>(o: T): Partial<T> {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Partial<T>;
+}
+
+/** The access code this browser last made a game with, for sites that ask for one. Empty when none. */
+export function getAccessCode(): string {
+  const v = read<unknown>(ACCESS, "");
+  return typeof v === "string" ? v : "";
+}
+
+export function saveAccessCode(code: string): void {
+  if (code) write(ACCESS, code);
+  else remove(ACCESS);
 }

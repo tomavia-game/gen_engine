@@ -67,6 +67,8 @@ export interface MatureInfo {
 /** Body of POST /api/jobs. */
 export interface CreateJobRequest {
   prompt: string;
+  /** The site's access code, when it asks for one (GET /api/health reports `accessCode: true`). */
+  accessCode?: string;
 }
 
 /** Body of POST /api/jobs/:id/start. */

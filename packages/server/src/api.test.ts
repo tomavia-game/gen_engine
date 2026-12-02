@@ -185,6 +185,12 @@ describe("guards", () => {
     expect((await handler(req("POST", "/api/jobs", { prompt: "a game", accessCode: "nope" }))).status).toBe(401);
     expect((await handler(req("POST", "/api/jobs", { prompt: "a game", accessCode: "letmein" }))).status).toBe(201);
     expect((await handler(req("POST", "/api/jobs", { prompt: "a game" }, { "x-access-code": "letmein" }))).status).toBe(201);
+    // Typed by hand: case and stray spaces do not matter.
+    expect((await handler(req("POST", "/api/jobs", { prompt: "a game", accessCode: " LetMeIn " }))).status).toBe(201);
+    // The web app learns from health that it must ask for a code; the code itself is never sent back.
+    const health = await (await handler(req("GET", "/api/health"))).json();
+    expect(health).toMatchObject({ ok: true, accessCode: true });
+    expect(JSON.stringify(health)).not.toContain("letmein");
   });
 });
 

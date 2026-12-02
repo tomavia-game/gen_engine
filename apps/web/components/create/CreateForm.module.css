@@ -100,6 +100,44 @@
   min-width: 168px;
 }
 
+/* The access code row, shown only when the site asks for one. */
+.code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(92, 72, 50, 0.28);
+}
+.codeLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sepia-500);
+}
+.codeInput {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid rgba(92, 72, 50, 0.4);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.45);
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0.06em;
+}
+.codeInput::placeholder {
+  color: var(--sepia-400);
+  font-style: italic;
+  letter-spacing: 0;
+}
+.codeInput:focus-visible {
+  outline: 2px solid rgba(192, 67, 44, 0.55);
+  outline-offset: 1px;
+}
+
 .error {
   margin-top: 14px;
   padding: 10px 14px;

@@ -222,7 +222,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
 
     if (resource === "health" && parts.length === 2) {
       allow("GET");
-      return json(200, { ok: true, storage: storage.kind, pipeline: pipeline.name });
+      // `accessCode: true` tells the web app to ask for the code before a game is made.
+      return json(200, { ok: true, storage: storage.kind, pipeline: pipeline.name, ...(config.createAccessCode ? { accessCode: true } : {}) });
     }
     if (resource === "files" && parts.length > 2) {
       allow("GET", "HEAD");

@@ -86,6 +86,23 @@ describe("api client", () => {
     expect(sleeps).toEqual([2000]);
   });
 
+  it("sends the access code with job creation only when there is one, and reads from health whether the site asks", async () => {
+    const bodies: unknown[] = [];
+    const { c } = client(async (url, init) => {
+      if (String(url).endsWith("/api/health")) return respond(200, { ok: true, accessCode: true });
+      bodies.push(JSON.parse(String((init as RequestInit).body)));
+      return respond(200, { job });
+    });
+    await c.createJob("a lighthouse");
+    await c.createJob("a lighthouse", "friends");
+    expect(bodies).toEqual([{ prompt: "a lighthouse" }, { prompt: "a lighthouse", accessCode: "friends" }]);
+    expect(await c.needsAccessCode()).toBe(true);
+    const off = client(async () => respond(200, { ok: true }));
+    expect(await off.c.needsAccessCode()).toBe(false);
+    const down = client(async () => respond(500, {}));
+    expect(await down.c.needsAccessCode()).toBe(false);
+  });
+
   it("uses a friendly message when the error body is not JSON", async () => {
     const { c } = client(async () => respond(404, "nope"));
     const err = (await c.getGame("missing").catch((e: unknown) => e)) as ApiError;
