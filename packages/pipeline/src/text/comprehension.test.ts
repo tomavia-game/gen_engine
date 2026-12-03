@@ -40,9 +40,10 @@ describe("what the player sees for each story mission", () => {
   it("lists story missions in the order they come up, with their offer card", () => {
     const s = city();
     const looks = missionLooks(s);
-    expect(looks.map((l) => l.quest)).toEqual(["m1_wheels", "m2_hot_cargo", "m3_runner", "m4_witness", "m5_relays", "m6_finale"]);
+    // Ten story missions and the finale: the first MISSION_LOOK_MAX in the order they come up.
+    expect(looks.map((l) => l.quest)).toEqual(["m1_wheels", "m2_hot_cargo", "m2b_loft", "m3_runner", "m3b_bagman", "m3c_file", "m4_witness", "m5_relays"].slice(0, MISSION_LOOK_MAX));
     expect(looks[0]).toMatchObject({ key: "M1", giver: "Rook", title: "Wheels of Your Own", paths: ["quests[0].desc"] });
-    expect(looks[4]!.giver).toBe("Captain Marrow");
+    expect(looks.find((l) => l.quest === "m5_relays")!.giver).toBe("Captain Marrow");
     const text = renderMissionLooks(looks);
     expect(text).toContain('M1. Map marker: "Rook: Wheels of Your Own"');
     expect(text).toContain("Offer card:");
@@ -54,7 +55,9 @@ describe("what the player sees for each story mission", () => {
     const looks = missionLooks(vale());
     expect(looks[0]!.lines.join(" ")).toContain("trees first");
     expect(looks[1]!.lines.join(" ")).toContain("Wood, then stone, then iron");
-    expect(looks[1]!.paths).toEqual(["quests[1].desc", "dialogues[0].nodes[1].text"]);
+    // Bramble's everyday line, the one that stands once the first mission is done.
+    expect(looks[1]!.paths).toEqual(["quests[1].desc", "dialogues[0].nodes[4].text"]);
+    expect(vale().dialogues[0]!.nodes[4]!.text).toContain("Wood, then stone, then iron");
   });
 
   it("asks about at most MISSION_LOOK_MAX missions, so the call stays small", () => {
@@ -69,6 +72,11 @@ describe("what the player sees for each story mission", () => {
     expect(missionTruth(s, quest(s, "m1_wheels"))).toMatchObject({ target: "Courier Van", place: "Pier Four" });
     expect(missionTruth(s, quest(s, "m3_runner"))).toMatchObject({ target: "Syndicate Runner", place: "Glass Plaza" });
     expect(missionTruth(s, quest(s, "m4_witness"))).toMatchObject({ target: "Ines Larkspur" });
+    // A side job and a tail have their places too.
+    expect(missionTruth(s, quest(s, "m2b_loft"))).toMatchObject({ target: "Gull Cabs", place: "Gull Cabs", district: "Old Quarter" });
+    const tail = structuredClone(quest(s, "m5b_ledger"));
+    tail.stages.shift();
+    expect(missionTruth(s, tail)).toMatchObject({ target: "Vesper Kade", place: "Pier Four" });
     const v = vale();
     expect(missionTruth(v, quest(v, "q1_first_light"))).toMatchObject({ target: "Oak Log", place: "" });
   });
@@ -85,11 +93,11 @@ describe("judging the answers", () => {
     expect(judgeMissions(s, looks, understood(s)).every((j) => j.pass)).toBe(true);
     const confused = understood(s);
     confused.missions[0] = { key: "M1", firstStep: "unknown", where: "unknown", confusing: "What van?" };
-    confused.missions.splice(2, 1); // the tester skipped M3
+    confused.missions.splice(2, 1); // the tester skipped M3 (A Place of Your Own)
     const js = judgeMissions(s, looks, confused);
-    expect(js.filter((j) => !j.pass).map((j) => j.quest)).toEqual(["m1_wheels", "m3_runner"]);
+    expect(js.filter((j) => !j.pass).map((j) => j.quest)).toEqual(["m1_wheels", "m2b_loft"]);
     expect(js[0]).toMatchObject({ step: false, place: false });
-    expect(missionNote("first", js)).toBe("mission comprehension first: 4/6 understood (not: m1_wheels step place, m3_runner step place)");
+    expect(missionNote("first", js)).toBe(`mission comprehension first: ${looks.length - 2}/${looks.length} understood (not: m1_wheels step place, m2b_loft step place)`);
   });
 
   it("accepts the district for the place", () => {
@@ -105,11 +113,13 @@ describe("judging the answers", () => {
     const answer = understood(s);
     answer.missions[1] = { key: "M2", firstStep: "unknown", where: "unknown", confusing: "" };
     const js = judgeMissions(s, looks, answer);
-    const existing = [{ path: "dialogues[0].nodes[1].text", text: "x", problems: ["already wrong"] }];
+    // M2's offer card and its giver's line; the line is already a candidate with a problem of its own.
+    const line = looks[1]!.paths[1]!;
+    const existing = [{ path: line, text: "x", problems: ["already wrong"] }];
     const cands = withMissionCandidates(s, existing, looks, js);
-    expect(cands.map((c) => c.path).sort()).toEqual(["dialogues[0].nodes[1].text", "quests[1].desc"]);
+    expect(cands.map((c) => c.path).sort()).toEqual([line, "quests[1].desc"].sort());
     expect(cands.find((c) => c.path === "quests[1].desc")!.problems[0]).toMatch(/could not tell what "Shelter Before Dark" asks first.*Place 10 Plank Walls|could not tell what .* asks first/);
-    expect(cands.find((c) => c.path === "dialogues[0].nodes[1].text")!.problems).toEqual(["already wrong"]);
+    expect(cands.find((c) => c.path === line)!.problems).toEqual(["already wrong"]);
     expect(existing[0]!.problems).toEqual(["already wrong"]); // not mutated
   });
 

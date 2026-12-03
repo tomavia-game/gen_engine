@@ -116,7 +116,7 @@ function storyForMissions(story: StoryOut): unknown {
     premise: story.premise, rival: story.rival,
     cast: (story.cast ?? []).map((c) => ({ name: c.name, role: c.role, wants: c.wants, region: c.region })),
     acts: (story.acts ?? []).map((a) => ({ title: a.title, intro: a.intro, turn: a.turn })),
-    choices: story.choices, endings: (story.endings ?? []).map((e) => ({ title: e.title, flag: e.flag })),
+    choices: story.choices, endings: (story.endings ?? []).map((e) => ({ id: e.id, title: e.title, flag: e.flag })),
   };
 }
 

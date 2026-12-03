@@ -151,18 +151,29 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
       for (const act of [1, 2, 3]) expect(order.indexOf(`missions_act${act}`)).toBeGreaterThan(Math.max(order.indexOf("brief_open"), order.indexOf("story")));
       // The story compiles: three acts, every mission in one, in order along the chain, and an ending that always applies.
       const story = spec.open!.story!;
-      expect(story.acts.map((a) => a.title)).toEqual(["Act 1", "Act 2", "Act 3"]);
+      // The fake bible hands back the reference game's own story: its act titles, its rival.
+      const fixture = OPEN_FIXTURES[name]!;
+      expect(story.acts.map((a) => a.title)).toEqual(fixture.open!.story!.acts.map((a) => a.title));
       expect(spec.quests.filter((q) => q.mission).every((q) => q.mission!.act! >= 1 && q.mission!.act! <= 3)).toBe(true);
       const chain = spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.mission!.act!);
       expect([...chain].sort()).toEqual(chain);
       expect(spec.quests.find((q) => q.mission?.kind === "finale")!.mission!.act).toBe(3);
       expect(story.endings.at(-1)!.if).toEqual([]);
-      expect(story.rival).toBe(OPEN_FIXTURES[name]!.npcs.at(-1)!.id);
+      expect(story.rival).toBe(fixture.open!.story!.rival);
+      expect(story.endings.map((e) => e.id)).toEqual(fixture.open!.story!.endings.map((e) => e.id));
       // The fleshed-out systems (docs/FLESHOUT.md): the family's defaults decide the parts and what compile builds.
       expect(models.calls).toContain(family === "city" ? "streets" : "wild");
       expect(models.calls).not.toContain(family === "city" ? "wild" : "streets");
       const actPrompt = models.requests.find((r) => r.label === "missions_act1")!.user;
       expect(actPrompt).toMatch(/New objectives you may use/);
+      // Every system the reference game has survives the fake run.
+      expect(spec.open!.explore).toBeTruthy();
+      expect((spec.jobs ?? []).map((j) => j.id)).toEqual((fixture.jobs ?? []).map((j) => j.id));
+      expect((spec.properties ?? []).map((p) => p.id)).toEqual((fixture.properties ?? []).map((p) => p.id));
+      expect((spec.creatures ?? []).map((c) => c.id)).toEqual((fixture.creatures ?? []).map((c) => c.id));
+      // Companions are on the sheet's defaults for a city, not for survival (FEATURE_DEFAULTS), so the Vale's goes.
+      expect(spec.open!.life?.companions.map((c) => c.npc) ?? []).toEqual(family === "city" ? fixture.open!.life!.companions.map((c) => c.npc) : []);
+      expect(!!spec.open!.needs).toBe(!!fixture.open!.needs);
       if (family === "city") {
         expect(spec.jobs?.length).toBeGreaterThan(0);
         expect(spec.properties?.length).toBeGreaterThan(0);
@@ -177,6 +188,8 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
       }
       const flesh = /^(wild\.|life\.|city\.|open\.explore_|open\.story_)/;
       expect(staticCheck(spec).issues.filter((i) => i.severity === "error" && flesh.test(i.code))).toEqual([]);
+      // And the whole static check passes.
+      expect(staticCheck(spec).issues.filter((i) => i.severity === "error").map((i) => `${i.code} ${i.path}`)).toEqual([]);
     });
   }
 

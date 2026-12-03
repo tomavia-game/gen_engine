@@ -93,7 +93,21 @@ describe("quiet world and plain finale", () => {
     expect(r.spec.open!.life!.companions).toEqual([]);
     expect(r.spec.open!.needs!.hunger).toBe(0);
     expect(r.spec.quests.flatMap((q) => q.stages.flatMap((x) => x.then ?? [])).some((a) => a.do === "recruit")).toBe(false);
-    expect(quietWorld(parseSpec(OPEN_FIXTURES.open_saltmarrow!)).changes).toEqual([]);
+    // The reference city has street events and two companions of its own: both go, and nothing names them after.
+    const ref = quietWorld(parseSpec(OPEN_FIXTURES.open_saltmarrow!));
+    expect(ref.changes).toEqual(["street events switched off", "companions switched off (benny_quill, ines_larkspur)"]);
+    expect([ref.spec.open!.life!.events, ref.spec.open!.life!.eventKinds, ref.spec.open!.life!.companions]).toEqual([0, [], []]);
+    const acts = (sp: GameSpec) => [
+      ...sp.quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((x) => [...(x.then ?? []), ...(x.begin ?? [])])]),
+      ...sp.dialogues.flatMap((d) => d.nodes.flatMap((n) => [...n.do, ...n.choices.flatMap((c) => c.do)])),
+      ...sp.rules.flatMap((x) => x.do),
+    ];
+    expect(acts(ref.spec).filter((a) => ["recruit", "dismiss", "world_event"].includes(a.do))).toEqual([]);
+    // A game without street events, companions or needs is left as it is.
+    const calm = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
+    Object.assign(calm.open!.life!, { events: 0, eventKinds: [], companions: [] });
+    delete calm.open!.needs;
+    expect(quietWorld(parseSpec(calm)).changes).toEqual([]);
   });
 
   it("the plain finale is go to the boss's place and defeat the boss, untimed, keeping what it handed out", () => {

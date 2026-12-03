@@ -75,7 +75,7 @@ export const newTables = (): Tables => ({
 });
 
 type RefKind = keyof Tables | "flag" | "var" | "ability" | "mood" | "weather" | "lighting" | "none" | "any_enemy" | "enemy_or_boss" | "region_or_landmark" | "npc_or_object"
-  | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle" | "world_event" | "discover";
+  | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle" | "world_event" | "discover" | "landmark_or_discover";
 
 /** Resolve a ref of a given kind; "" when it cannot be resolved. Free names (flags, vars) are slugged. */
 export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
@@ -122,6 +122,9 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
       if (/secret|stash|hidden|collectible|note/.test(s)) return "secret";
       return pickKey(ids(POI_KINDS), s);
     }
+    case "landmark_or_discover":
+      // The discovered trigger: a landmark by id, else a point-of-interest kind or "secret".
+      return ctx.t.landmark.has(r) ? r : resolveRef("discover", r, ctx);
     case "landmark_or_object":
       return ctx.t.landmark.resolve(r, undefined, 0.6) || ctx.t.object.resolve(r) || ctx.t.landmark.resolve(r);
     case "object_or_vehicle": {
@@ -323,6 +326,12 @@ const TRIGGER_REF: Record<string, { kind: RefKind; required: boolean }> = {
   block_placed: { kind: "block", required: false },
   mission_failed: { kind: "quest", required: false },
   rep_reached: { kind: "faction", required: true },
+  // Fleshed-out open worlds (docs/FLESHOUT.md); an empty ref means any.
+  tamed: { kind: "creature", required: false },
+  job_done: { kind: "job", required: false },
+  property_bought: { kind: "property", required: false },
+  entered_building: { kind: "landmark", required: false },
+  discovered: { kind: "landmark_or_discover", required: false },
 };
 
 export function normTrigger(on: unknown, ref: unknown, n: unknown, ctx: Ctx): { on: string; ref: string; n: number } | null {

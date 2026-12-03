@@ -38,7 +38,7 @@ const CITY_STREETS: StreetsOut = {
     { who: "tourist", lines: ["Is the lighthouse open to visitors?"], nerve: "flee" },
   ],
   jobs: [
-    { name: "Night Fares", kind: "taxi", at: "Cab Rank", region: "glass_mile", vehicle: "hatchback", faction: "", target: "", item: "", pay: 2 },
+    { name: "Night Fares", kind: "taxi", at: "Night Rank", region: "glass_mile", vehicle: "hatchback", faction: "", target: "", item: "", pay: 2 },
     { name: "Bounty Board", kind: "bounty", at: "gull_hall", region: "harbor_row", vehicle: "", faction: "brass_gulls", target: "gull_hook", item: "", pay: 3 },
     { name: "Second Fares", kind: "courier", at: "", region: "glass_mile", vehicle: "", faction: "", target: "", item: "", pay: 2 },
   ],
@@ -56,7 +56,7 @@ const CITY_STREETS: StreetsOut = {
 const VALE_WILD: WildOut = {
   creatures: [
     { name: "Red Deer", kind: "prey", lookTags: "red deer", region: "greenhollow", abundance: 3, hp: 1, drops: [{ item: "Raw Venison", n: 2 }], food: "", gives: "", night: false },
-    { name: "Ridge Goat", kind: "herd", lookTags: "shaggy goat", region: "stonebarrow", abundance: 2, hp: 2, drops: [], food: "Wheat", gives: "Goat Milk", night: false },
+    { name: "Ridge Goat", kind: "herd", lookTags: "shaggy goat", region: "stonebarrow", abundance: 2, hp: 2, drops: [], food: "Wheat", gives: "Goat Cheese", night: false },
     { name: "Moss Hound", kind: "pet", lookTags: "green-grey hound", region: "", abundance: 1, hp: 2, drops: [], food: "Raw Venison", gives: "", night: false },
     { name: "Vale Pony", kind: "steed", lookTags: "stocky brown pony", region: "greenhollow", abundance: 1, hp: 2, drops: [], food: "Wheat", gives: "", night: false },
     { name: "Pike", kind: "fish", lookTags: "long green pike", region: "mirefen", abundance: 2, hp: 1, drops: [{ item: "Raw Pike", n: 1 }], food: "", gives: "", night: false },
@@ -167,7 +167,9 @@ describe("compile builds the systems and settles their constraints", () => {
     expect(loft!.price).toBeLessThanOrEqual(2);
     expect(lm(loft!.at)?.poi).toBe("property");
     expect(spec.items.find((i) => i.id === "padded_vest")).toMatchObject({ kind: "armor", n: 2 });
-    expect(spec.npcs.find((n) => n.id === "dix_halloran")!.shop.some((s) => s.item === "padded_vest")).toBe(true);
+    // Dix's shop (the one named) is full in the reference game, so another shop sells it.
+    expect(spec.npcs.find((n) => n.id === "dix_halloran")!.shop).toHaveLength(8);
+    expect(spec.npcs.filter((n) => n.shop.some((s) => s.item === "padded_vest"))).toHaveLength(1);
     expect(spec.items.find((i) => i.id === "torn_letter")).toMatchObject({ kind: "note", ref: "read_letter" });
     // No animals or crops in the streets unless asked.
     expect(spec.creatures).toBeUndefined();
@@ -182,7 +184,7 @@ describe("compile builds the systems and settles their constraints", () => {
     expect(repairs.some((r) => /kind dragon/.test(r))).toBe(true);
     const pony = cr.get("vale_pony")!;
     expect(spec.vehicles!.find((v) => v.id === pony.vehicle)?.kind).toBe("mount");
-    expect(cr.get("ridge_goat")).toMatchObject({ food: "wheat", gives: "goat_milk" });
+    expect(cr.get("ridge_goat")).toMatchObject({ food: "wheat", gives: "goat_cheese" });
     expect(cr.get("moss_hound")!.bite).toBeGreaterThan(0);
     const crop = spec.blocks!.find((b) => b.kind === "crop")!;
     const seed = spec.items.find((i) => i.kind === "seed")!;
@@ -192,13 +194,16 @@ describe("compile builds the systems and settles their constraints", () => {
     expect(spec.recipes!.some((r) => r.item === "roast_venison" && r.station)).toBe(true);
     expect(spec.items.find((i) => i.id === "roast_venison")).toMatchObject({ kind: "food", n: 3 });
     expect(spec.open!.explore).toMatchObject({ secrets: 3, collectible: "moon_shell" });
-    expect(spec.items.filter((i) => i.kind === "note").length).toBe(2);
+    // The two notes the wild section wrote, beside the reference game's own two.
+    for (const id of ["miners_journal", "burnt_page"]) expect(spec.items.find((i) => i.id === id)?.kind, id).toBe("note");
     expect(spec.open!.life?.companions.map((c) => c.npc) ?? []).toEqual([]);
     expect(fleshIssues(spec)).toEqual([]);
   });
 
   it("a crop the crafting section also wrote is one block, and a crop only it wrote is grown from a seed too", () => {
     const a = valeGame();
+    // The reference game's own crop is left out, so the crafting section writes exactly the two below.
+    a.open!.crafting!.blocks = a.open!.crafting!.blocks.filter((b) => b.kind !== "crop");
     const blocks = a.open!.crafting!.blocks;
     const crop = (name: string) => ({ ...blocks.find((b) => b.kind === "plant")!, id: "", name, kind: "crop", drop: name, abundance: 0, regions: [] });
     blocks.push(crop("Wheat") as never, crop("Barley") as never);
@@ -315,8 +320,19 @@ describe("mission stages that use the new objectives", () => {
     expect(fleshIssues(spec)).toEqual([]);
   });
 
+  it("sneak granted by a mission before the first stage that fails when seen is enough; the start stays as it was", () => {
+    const a = cityGame({ features: ["bystanders", "companions"] });
+    expect(mission(a, "m1_wheels").rewards.some((r) => r.do === "grant_ability" && r.ref === "sneak")).toBe(true);
+    const { spec } = compile(a);
+    expect(spec.quests.some((q) => q.stages.some((s) => s.fail?.some((f) => f.kind === "spotted")))).toBe(true);
+    expect(spec.player.abilities).not.toContain("sneak");
+    expect(spec.quests.find((x) => x.id === "m1_wheels")!.rewards.some((r) => r.do === "grant_ability" && r.ref === "sneak")).toBe(true);
+  });
+
   it("a stage that fails when seen gives the player sneak; recruit, world_event and owns name things that exist", () => {
     const a = cityGame({ features: ["bystanders", "companions"] });
+    // Nothing on the way grants sneak, so the player must start able to.
+    for (const x of a.open!.missions!.missions) x.rewards = x.rewards.filter((r) => !(r.do === "grant_ability" && r.ref === "sneak"));
     const m = mission(a, "m4_witness");
     Object.assign(m.stages[0]!, { fail: "spotted", failRef: "nightjar" });
     m.stages[0]!.then = [
@@ -340,6 +356,9 @@ describe("settling on the assembled spec", () => {
   const fix = (m: string) => void fixes.push(m);
   it("hunger goes off without a food to get; a rod without fish goes, and fish without a rod", () => {
     const s = structuredClone(OPEN_FIXTURES.open_sundered_vale!);
+    // The reference game without its food and its fish: its foods are plain materials and nothing swims.
+    for (const i of s.items) if (i.kind === "food") i.kind = "material";
+    s.creatures = s.creatures!.filter((c) => c.kind !== "fish");
     s.open!.needs = { hunger: 2, warmth: 1 };
     s.items.push({ id: "rod", name: "Rod", kind: "tool", look: { tags: "rod" }, desc: "", ref: "rod", n: 1 } as never);
     s.player.items.push({ item: "rod", n: 1 });

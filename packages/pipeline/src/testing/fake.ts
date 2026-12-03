@@ -277,8 +277,8 @@ export function fakeStory(spec: GameSpec): StoryOut {
     finale: { title: finale?.title ?? "The Finale", beat: finale?.desc ?? "" },
     choices: [],
     endings: [
-      { title: "The Quiet Ending", text: "You walked away, and the streets forgot your name.", flag: "chose_walk_away", set: true },
-      { title: "The End", text: spec.win.text || "You won.", flag: "", set: true },
+      { id: "the_quiet_ending", title: "The Quiet Ending", text: "You walked away, and the streets forgot your name.", flag: "chose_walk_away", set: true },
+      { id: "the_end", title: "The End", text: spec.win.text || "You won.", flag: "", set: true },
     ],
   };
 }

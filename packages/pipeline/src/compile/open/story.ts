@@ -23,7 +23,8 @@ export const MAX_BARKS = 4;
 export function registerEndings(oc: OpenCtx, ctx: Ctx): void {
   const used = new Set<string>();
   list(oc.story.endings).slice(0, 4).forEach((e, i) => {
-    const id = uniqueSlug(slug(e.title, `ending_${i + 1}`), used);
+    // The bible's id when it wrote one (set_ending actions name it), else one from the title.
+    const id = uniqueSlug(slug(str(e.id).trim() || e.title, `ending_${i + 1}`), used);
     ctx.t.ending.add(id, e.title, `ending_${i + 1}`);
   });
 }
@@ -128,7 +129,7 @@ function buildEndings(oc: OpenCtx, ctx: Ctx, s: Pick<GameSpec, "quests" | "dialo
  * Barks from the narrative section: `{ npc, text, when, ref }` records. `when` is
  * always, flag, not_flag, quest_done or quest_active.
  */
-export function buildBarks(raw: unknown, ctx: Ctx, npcs: Npc[], quests: Quest[], fix: (m: string) => void): void {
+export function buildBarks(raw: unknown, ctx: Ctx, npcs: Npc[], quests: Quest[], fix: (m: string) => void, acts = 0): void {
   const by = new Map<string, { cond: Cond[]; text: string }[]>();
   for (const b of list(raw)) {
     const npc = ctx.t.npc.resolve(b.npc);
@@ -140,10 +141,17 @@ export function buildBarks(raw: unknown, ctx: Ctx, npcs: Npc[], quests: Quest[],
       const flag = str(b.ref).trim() ? slug(b.ref) : "";
       if (!flag || !ctx.flagsSet.has(flag)) continue;
       cond = [{ test: "flag", ref: flag, op: when === "flag" ? "is" : "not", n: 0 }];
-    } else if (when === "quest_done" || when === "quest_active") {
+    } else if (when === "quest_done" || when === "quest_active" || when === "quest_waiting") {
       const q = ctx.t.quest.resolve(b.ref);
       if (!q || !quests.some((x) => x.id === q)) continue;
-      cond = [{ test: "quest", ref: q, op: when === "quest_done" ? "done" : "active", n: 0 }];
+      cond = [{ test: "quest", ref: q, op: when === "quest_done" ? "done" : when === "quest_active" ? "active" : "inactive", n: 0 }];
+    } else if (when === "act") {
+      // From that act on; a game without acts, or an act it does not have, keeps no such line.
+      const n = int(b.ref, 0, 0, 5);
+      if (n < 1 || n > acts) continue;
+      cond = [{ test: "act", ref: "", op: "ge", n }];
+    } else if (when === "night" || when === "day") {
+      cond = [{ test: "night", ref: "", op: when === "night" ? "is" : "not", n: 0 }];
     }
     const lines = by.get(npc) ?? by.set(npc, []).get(npc)!;
     if (!lines.some((l) => l.text === text)) lines.push({ cond, text });

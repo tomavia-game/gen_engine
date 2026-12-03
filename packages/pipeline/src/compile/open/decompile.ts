@@ -84,7 +84,8 @@ export function decompileOpen(spec: GameSpec): OpenSections | null {
             ...(call ? { call: { from: call.ref, text: call.text } } : {}),
           };
         }),
-        rewards: q.rewards.map((a) => ({ do: a.do, ref: a.ref, n: a.n })),
+        rewards: q.rewards.filter((a) => a.do !== "call").map((a) => ({ do: a.do, ref: a.ref, n: a.n })),
+        ...((call) => (call ? { call: { from: call.ref, text: call.text } } : {}))(q.rewards.find((a) => a.do === "call")),
       } as MissionsOut["missions"][number];
     }),
   };
@@ -116,7 +117,7 @@ export function decompileStory(spec: GameSpec): StoryOut {
     choices: [],
     endings: story.endings.map((e) => {
       const c = e.if.find((x) => x.test === "flag");
-      return { title: e.title, text: e.text, flag: c?.ref ?? "", set: c ? c.op !== "not" : true };
+      return { id: e.id, title: e.title, text: e.text, flag: c?.ref ?? "", set: c ? c.op !== "not" : true };
     }),
   };
 }

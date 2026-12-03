@@ -12,8 +12,20 @@ import { runVerify } from "../adapters/verify";
 
 const CITY = OPEN_FIXTURES.open_saltmarrow!;
 
+/**
+ * The fake story bible the fake model layer writes for a game that has none yet (three acts
+ * "Act 1..3", two endings, one waiting on a flag nothing sets). The reference game carries its
+ * own story now, which fakeStory would hand back as written, so the bible is made from a copy
+ * without it.
+ */
+function fakeBible(spec: GameSpec): StoryOut {
+  const s = structuredClone(spec);
+  delete s.open!.story;
+  return fakeStory(s);
+}
+
 /** The fixture as authored with a story bible: missions carry their acts, a choice in the narrative sets a flag. */
-function authoring(spec: GameSpec, story: StoryOut = fakeStory(spec), edit?: (a: Authoring) => void): Authoring {
+function authoring(spec: GameSpec, story: StoryOut = fakeBible(spec), edit?: (a: Authoring) => void): Authoring {
   const d = decompile(spec);
   const acts = fakeActs(spec);
   const a: Authoring = {
@@ -57,7 +69,9 @@ describe("the story of an open world (P1)", () => {
     const story = spec.open!.story!;
     expect(story.acts).toHaveLength(3);
     expect(story.acts[0]!.intro).toBe("You start out at home.");
-    expect(story.rival).toBe("benny_quill");
+    // The fake bible's rival is the game's last character, named as the bible writes it.
+    expect(fakeBible(CITY).rival.name).toBe("Vesper Kade");
+    expect(story.rival).toBe("vesper_kade");
     // The ending waiting on a flag nothing sets is dropped; the plain one stays and always applies.
     expect(story.endings.map((e) => e.title)).toEqual(["The End"]);
     expect(story.endings[0]!.if).toEqual([]);
@@ -68,25 +82,27 @@ describe("the story of an open world (P1)", () => {
   });
 
   it("orders endings: conditional ones on set flags first, one that always applies last", () => {
-    const { spec } = compile(authoring(CITY, fakeStory(CITY), (a) => {
+    const { spec } = compile(authoring(CITY, fakeBible(CITY), (a) => {
       const nodes = a.narrative!.dialogues![0]!.nodes;
       nodes[0]!.choices = [
         { text: "Spare him. He walks free.", next: "end", if: [], do: [{ do: "set_flag", ref: "chose_spare", n: 0, at: "", text: "" }] },
         { text: "Turn him in.", next: "end", if: [], do: [] },
       ];
       a.open!.story!.endings = [
-        { title: "Free", text: "You let the courier go and the docks owe you.", flag: "", set: true },
-        { title: "Mercy", text: "Captain Marrow walks free and remembers it.", flag: "chose_spare", set: true },
+        { id: "", title: "Free", text: "You let the courier go and the docks owe you.", flag: "", set: true },
+        { id: "spared", title: "Mercy", text: "Captain Marrow walks free and remembers it.", flag: "chose_spare", set: true },
       ];
     }));
     const endings = spec.open!.story!.endings;
     expect(endings.map((e) => e.title)).toEqual(["Mercy", "Free"]);
+    // The bible's id is kept (set_ending names it); without one, the id comes from the title.
+    expect(endings.map((e) => e.id)).toEqual(["spared", "free"]);
     expect(endings[0]!.if).toEqual([{ test: "flag", ref: "chose_spare", op: "is", n: 0 }]);
     expect(endings[1]!.if).toEqual([]);
   });
 
   it("keeps a later act's mission from coming before an earlier one in the chain", () => {
-    const { spec, repairs } = compile(authoring(CITY, fakeStory(CITY), (a) => {
+    const { spec, repairs } = compile(authoring(CITY, fakeBible(CITY), (a) => {
       const m = a.open!.missions!.missions.find((x) => x.id === "m4_witness")!;
       m.act = 1;
     }));
@@ -95,7 +111,7 @@ describe("the story of an open world (P1)", () => {
   });
 
   it("builds barks: conditional lines first, the greeting last, conditions only on what exists", () => {
-    const { spec } = compile(authoring(CITY, fakeStory(CITY), (a) => {
+    const { spec } = compile(authoring(CITY, fakeBible(CITY), (a) => {
       a.narrative!.barks = [
         { npc: "rook_tamsin", text: "Hey, kid. Garage is open.", when: "always", ref: "" },
         { npc: "rook_tamsin", text: "That van ran sweet, Juno.", when: "quest_done", ref: "m1_wheels" },
@@ -122,13 +138,20 @@ describe("the story of an open world (P1)", () => {
     };
     disable(ACTIONS, "call");
     disable(ACTIONS, "set_ending");
-    const off = compile(authoring(CITY, fakeStory(CITY), withCall)).spec;
-    const calls = (s: GameSpec) => s.quests.flatMap((q) => q.stages.flatMap((st) => (st.begin ?? []).filter((a) => a.do === "call")));
+    const off = compile(authoring(CITY, fakeBible(CITY), withCall)).spec;
+    // Calls when a stage begins and when a mission is done (the reference game has both).
+    const calls = (s: GameSpec) => s.quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((st) => st.begin ?? [])].filter((a) => a.do === "call"));
     expect(calls(off)).toEqual([]);
     enable(ACTIONS, "call");
     enable(ACTIONS, "set_ending");
-    const on = compile(authoring(CITY, fakeStory(CITY), withCall)).spec;
-    expect(calls(on)).toEqual([{ do: "call", ref: "rook_tamsin", n: 0, at: "", text: "Cops are on the bridge. Take the back way." }]);
+    const on = compile(authoring(CITY, fakeBible(CITY), withCall)).spec;
+    const m2 = on.quests.find((q) => q.id === "m2_hot_cargo")!;
+    expect((m2.stages[0]!.begin ?? []).filter((a) => a.do === "call")).toEqual([{ do: "call", ref: "rook_tamsin", n: 0, at: "", text: "Cops are on the bridge. Take the back way." }]);
+    // Every other call the reference game makes comes back too, the mission-done calls among them.
+    const fixtureCalls = CITY.quests.flatMap((q) => [...q.rewards, ...q.stages.flatMap((st) => st.begin ?? [])].filter((a) => a.do === "call"));
+    const replaced = (CITY.quests.find((q) => q.id === "m2_hot_cargo")!.stages[0]!.begin ?? []).filter((a) => a.do === "call").length;
+    expect(calls(on)).toHaveLength(fixtureCalls.length - replaced + 1);
+    expect(on.quests.find((q) => q.id === "m1_wheels")!.rewards.some((a) => a.do === "call" && a.ref === "rook_tamsin")).toBe(true);
     // The call rides along: the stage keeps its world actions (the stolen truck still spawns).
     const st = on.quests.find((q) => q.id === "m2_hot_cargo")!.stages[0]!;
     expect((st.begin ?? []).filter((a) => a.do !== "call").length).toBeGreaterThan(0);
@@ -137,11 +160,13 @@ describe("the story of an open world (P1)", () => {
     // The missions schema asks for calls only when the sim plays them.
     const stage = (missionsSchema().json.properties!.missions!.items!.properties!.stages!.items!.properties!);
     expect(stage).toHaveProperty("call");
+    // And a call when the mission is done.
+    expect(missionsSchema().json.properties!.missions!.items!.properties!).toHaveProperty("call");
   });
 
   it("compiles the act condition once enabled", () => {
     enable(CONDITIONS, "act");
-    const { spec } = compile(authoring(CITY, fakeStory(CITY), (a) => {
+    const { spec } = compile(authoring(CITY, fakeBible(CITY), (a) => {
       a.narrative!.dialogues![0]!.starts = [{ node: a.narrative!.dialogues![0]!.nodes[0]!.id, if: [{ test: "act", ref: "", op: "ge", n: 9 }] }, ...a.narrative!.dialogues![0]!.starts];
     }));
     expect(spec.dialogues[0]!.starts[0]!.if).toEqual([{ test: "act", ref: "", op: "ge", n: 5 }]);
@@ -164,7 +189,7 @@ describe("the story of an open world (P1)", () => {
   });
 
   it("raises the open-world caps: more quests, dialogues, people and conditional openings", () => {
-    const { spec } = compile(authoring(CITY, fakeStory(CITY), (a) => {
+    const { spec } = compile(authoring(CITY, fakeBible(CITY), (a) => {
       const ms = a.open!.missions!.missions;
       const side = ms.find((m) => m.kind === "side")!;
       for (let i = 0; i < 20; i++) ms.push({ ...side, id: `extra_${i}`, title: `Extra Job ${i}` });

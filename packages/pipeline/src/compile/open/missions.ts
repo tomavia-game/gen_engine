@@ -36,7 +36,8 @@ export function missionQuests(oc: OpenCtx): Rec[] {
         fail: str(s.fail) ? [{ kind: s.fail, ref: s.failRef }] : [],
       };
     }),
-    rewards: list(m.rewards),
+    // A call when the mission is done rides with its rewards, like a stage's call with its begin actions.
+    rewards: [...list(m.rewards), ...(callsEnabled() && str(o(m.call).from) && str(o(m.call).text) ? [{ do: "call", ref: o(m.call).from, text: o(m.call).text }] : [])],
     next: "",
     mission: { kind: m.kind, giver: m.giver, at: m.at, requires: m.requires, reward: m.reward, rep: m.rep, repeat: m.repeat, act: m.act },
   }));
@@ -107,7 +108,7 @@ export function missionMeta(raw: Rec, ctx: Ctx): (Mission & { rawRequires: unkno
 }
 
 interface World {
-  spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]> };
+  spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]>; dialogues?: GameSpec["dialogues"] };
   home: string;
   startVehicle: string;
   /** Survival: items natural blocks drop, and items recipes make. */
@@ -186,11 +187,15 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
   }
 
   // A first stage that asks to talk to the mission's own giver repeats the conversation the player just had to
-  // accept the offer: dropped when the mission has other stages and the talk carries no actions of its own.
+  // accept the offer: dropped when the mission has other stages and the talk carries no actions of its own,
+  // unless the giver has something new to say once the mission runs (a conversation that waits on it, such
+  // as a choice put to the player): then the talk is a step of its own.
+  const saysMore = (q: Quest, npc: string) => (w.spec.dialogues ?? []).some((d) =>
+    d.starts.some((s) => s.if.some((c) => c.test === "quest" && c.ref === q.id && c.op === "active") && d.nodes.find((n) => n.id === s.node)?.who === npc));
   for (const q of missions) {
     const st = q.stages[0];
     if (!st || q.stages.length < 2 || st.objective.type !== "talk" || !q.mission!.giver || st.objective.ref !== q.mission!.giver) continue;
-    if ((st.then ?? []).length || (st.begin ?? []).length) continue;
+    if ((st.then ?? []).length || (st.begin ?? []).length || saysMore(q, q.mission!.giver)) continue;
     q.stages.shift();
     fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
   }
@@ -307,8 +312,10 @@ function itemSources(s: SourceSpec): Map<string, Set<"shop" | "other">> {
  * stage's place (collect) or at the giver's (deliver) when the stage begins; one that only shops sell, which a
  * story mission or a gate on its way needs, costs the lowest price tier, so story rewards can pay for it.
  */
-export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string) => void): void {
+export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string) => void, animals: readonly string[] = []): void {
   const src = itemSources(s);
+  // Hunting gives what animals drop (settle.ts puts down only what a crop or a fish alone gives, which the bot cannot get).
+  for (const id of animals) src.set(id, new Set(["other"]));
   const placeOf = (q: Quest, to: string): string => {
     if (to && s.regions.some((r) => r.landmarks.some((l) => l.id === to))) return to;
     const giver = s.npcs.find((n) => n.id === q.mission?.giver);
@@ -351,10 +358,12 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
  * Wolf): the enemy whose name shares a word with the item drops it, always. With no such enemy the input
  * is taken out of the recipe; when it is the recipe's only input, the first natural material stands in.
  */
-export function settleRecipeInputs(s: SourceSpec, fix: (m: string) => void): void {
+export function settleRecipeInputs(s: SourceSpec, fix: (m: string) => void, animals: readonly string[] = []): void {
   const recipes = s.recipes ?? [];
   const blocks = s.blocks ?? [];
   const src = itemSources(s);
+  // What the animals will give (built later, with the rest of the wild): cooking raw meat or fish is not missing.
+  for (const id of animals) src.set(id, new Set(["other"]));
   const words = (id: string) => id.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
   const natural = () => blocks.find((b) => b.abundance > 0 && b.drops.length)?.drops[0]!.item ?? "";
   const missing = new Set(recipes.flatMap((r) => r.inputs.map((x) => x.item)).filter((item) => item && !src.has(item)));
@@ -566,7 +575,7 @@ function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, quest: s
 }
 
 /** A plain stage line for an open-world objective the model left without one. */
-export function openStageText(ob: { type: string; ref: string; to: string; n: number }, name: (kind: "region" | "npc" | "item" | "landmark" | "vehicle" | "block" | "object", id: string) => string): string {
+export function openStageText(ob: { type: string; ref: string; to: string; n: number }, name: (kind: "region" | "npc" | "item" | "landmark" | "vehicle" | "block" | "object" | "creature" | "job" | "property", id: string) => string): string {
   const to = ob.to ? placeInSentence(name("landmark", ob.to)) : "";
   switch (ob.type) {
     case "escape": return "Lose the pursuit";
@@ -579,6 +588,12 @@ export function openStageText(ob: { type: string; ref: string; to: string; n: nu
     case "craft": return `Make ${ob.n > 1 ? `${ob.n} ` : "a "}${name("item", ob.ref)}`;
     case "build": return `Place ${ob.n > 1 ? `${ob.n} ` : "a "}${name("block", ob.ref) || "block"}${to ? ` at ${to}` : " at home"}`;
     case "drive": return `Drive to ${to}`;
+    // The fleshed-out objectives (docs/FLESHOUT.md); the text pass writes the full line with places (text/open.ts).
+    case "tail": return `Follow ${name("npc", ob.ref) || "them"}${to ? ` to ${to}` : ""} without being seen`;
+    case "discover": return ob.ref === "secret" ? (ob.n > 1 ? `Find ${ob.n} hidden stashes` : "Find a hidden stash") : `Find ${ob.n > 1 ? `${ob.n} new places` : "a new place"} on the map`;
+    case "tame": return ob.n > 1 ? `Tame ${ob.n} ${(name("creature", ob.ref) || "animal").replace(/([^s])$/, "$1s")} by feeding them` : `Tame a ${name("creature", ob.ref) || "animal"} by feeding it`;
+    case "job": return `Finish ${ob.n > 1 ? `${ob.n} runs` : "a run"} for ${name("job", ob.ref) || "the side job"}`;
+    case "buy": return `Buy the ${name("property", ob.ref) || "place"}`;
     default: return "";
   }
 }

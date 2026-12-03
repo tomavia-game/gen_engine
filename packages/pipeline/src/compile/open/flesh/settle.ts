@@ -16,7 +16,7 @@
  * - loot holds ordinary goods; notes and the collectible are placed by exploration;
  * - acts are numbered from 1 without gaps, each with a story mission.
  */
-import { CREATURES, ECONOMY, PROPERTY, type Action, type Cond, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
+import { CREATURES, ECONOMY, JOBS, PROPERTY, type Action, type Cond, type GameSpec, type Quest, type QuestStage } from "@gen/spec";
 import { fittingEvents } from "./fit";
 import { lootFor, isStreet } from "./build";
 import type { OpenCtx } from "../context";
@@ -95,19 +95,32 @@ function hidesSecrets(spec: GameSpec): boolean {
 }
 
 /** Money the story pays before a mission: rewards of the main-chain missions it requires, directly or not. */
-export function moneyBefore(spec: GameSpec, q: Quest): number {
+export function moneyBefore(spec: GameSpec, q: Quest, stage = 0): number {
   const byId = new Map(spec.quests.map((x) => [x.id, x]));
   const seen = new Set<string>();
   const stack = (q.mission?.requires ?? []).filter((g) => g.kind === "quest").map((g) => g.ref);
-  let money = 0;
+  const tier = (n: number) => Math.max(0, Math.min(5, n));
+  // What stages pay on the way: give_money when they finish, and the side-job runs a job stage asks for.
+  const stagesPay = (stages: QuestStage[]) => {
+    let m = 0;
+    for (const st of stages) {
+      for (const a of st.then) if (a.do === "give_money") m += ECONOMY.reward[tier(a.n)] ?? 0;
+      const job = st.objective.type === "job" ? (spec.jobs ?? []).find((j) => j.id === st.objective.ref) : undefined;
+      if (job) m += (JOBS.pay[Math.max(1, Math.min(5, job.pay)) - 1] ?? 0) * Math.max(1, st.objective.n);
+    }
+    return m;
+  };
+  // The money the player starts with, then what the earlier stages of this mission pay.
+  let money = spec.player.items.filter((x) => x.item === spec.progression.currency).reduce((s, x) => s + x.n, 0) + stagesPay(q.stages.slice(0, stage));
   while (stack.length) {
     const id = stack.pop()!;
     if (seen.has(id)) continue;
     seen.add(id);
     const r = byId.get(id);
     if (!r?.mission || !main(r)) continue;
-    money += ECONOMY.reward[Math.max(0, Math.min(5, r.mission.reward))] ?? 0;
-    for (const a of [...r.rewards, ...r.stages.flatMap((st) => st.then)]) if (a.do === "give_money") money += ECONOMY.reward[Math.max(0, Math.min(5, a.n))] ?? 0;
+    money += ECONOMY.reward[tier(r.mission.reward)] ?? 0;
+    for (const a of r.rewards) if (a.do === "give_money") money += ECONOMY.reward[tier(a.n)] ?? 0;
+    money += stagesPay(r.stages);
     stack.push(...r.mission.requires.filter((g) => g.kind === "quest").map((g) => g.ref));
   }
   return money;
@@ -216,20 +229,21 @@ export function settleStages(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void
   for (const q of spec.quests.filter(main)) {
     for (const st of q.stages) {
       const o = st.objective;
-      if (!["gather", "collect", "deliver"].includes(o.type) || !cropFish.has(o.ref) || botHas.has(o.ref)) continue;
+      // Also an item counted on from an animal that was not built after all (settleMissionItems ran before the animals).
+      if (!["gather", "collect", "deliver"].includes(o.type) || !o.ref || botHas.has(o.ref) || (!cropFish.has(o.ref) && has.has(o.ref))) continue;
       if (o.type === "gather") {
         const plant = (spec.blocks ?? []).find((b) => b.kind === "plant" && b.abundance > 0 && b.drops.length < 3) ?? (spec.blocks ?? []).find((b) => b.kind !== "crop" && b.abundance > 0 && b.drops.length < 3);
         if (plant) {
           plant.drops.push({ item: o.ref, n: 1 });
           botHas.add(o.ref);
-          fix(`mission ${q.id}: ${o.ref} only grew or was fished; ${plant.id} now drops it too`);
+          fix(`mission ${q.id}: ${o.ref} ${cropFish.has(o.ref) ? "only grew or was fished" : "came from nothing the bot can reach"}; ${plant.id} now drops it too`);
           continue;
         }
       }
       const at = placeOf(spec, q);
       if (at && (st.begin ?? []).filter((a) => a.do !== "call").length < 2) {
         st.begin = [...(st.begin ?? []), { do: "spawn_item", ref: o.ref, n: Math.max(1, o.n), at, text: "" }];
-        fix(`mission ${q.id}: ${o.ref} only grew or was fished; the stage puts it down at ${at}`);
+        fix(`mission ${q.id}: ${o.ref} ${cropFish.has(o.ref) ? "only grew or was fished" : "came from nothing the bot can reach"}; the stage puts it down at ${at}`);
       }
     }
   }
@@ -239,26 +253,26 @@ export function settleStages(spec: GameSpec, oc: OpenCtx | null, fix: Fix): void
 export function settleBuys(spec: GameSpec, fix: Fix): void {
   for (const q of spec.quests) {
     if (!q.mission || !main(q)) continue;
-    for (const st of q.stages) {
+    for (const [si, st] of q.stages.entries()) {
       if (st.objective.type !== "buy") continue;
       const pr = (spec.properties ?? []).find((p) => p.id === st.objective.ref);
       if (!pr) continue;
       const price = () => PROPERTY.price[Math.max(1, Math.min(5, pr.price)) - 1]!;
-      if (moneyBefore(spec, q) >= price()) continue;
+      if (moneyBefore(spec, q, si) >= price()) continue;
       if (pr.price > 1) (pr.price = 1), fix(`property ${pr.id}: a story mission buys it; price tier 1`);
       // Raise the rewards of the story missions before it, nearest first, up to tier 4.
-      const before = spec.quests.filter((x) => main(x) && x !== q && moneyBefore(spec, q) > 0 && x.mission!.kind === "story");
+      const before = spec.quests.filter((x) => main(x) && x !== q && moneyBefore(spec, q, si) > 0 && x.mission!.kind === "story");
       const chain = requiredChain(spec, q);
       for (const id of chain) {
-        if (moneyBefore(spec, q) >= price()) break;
+        if (moneyBefore(spec, q, si) >= price()) break;
         const r = spec.quests.find((x) => x.id === id);
         if (!r?.mission || r.mission.reward >= 4) continue;
         const was = r.mission.reward;
-        while (r.mission.reward < 4 && moneyBefore(spec, q) < price()) r.mission.reward++;
+        while (r.mission.reward < 4 && moneyBefore(spec, q, si) < price()) r.mission.reward++;
         fix(`mission ${r.id}: reward tier ${was} -> ${r.mission.reward} so ${q.id} can buy ${pr.id}`);
       }
       void before;
-      if (moneyBefore(spec, q) >= price()) continue;
+      if (moneyBefore(spec, q, si) >= price()) continue;
       // Still short: the mission hands the place over instead of asking the player to pay.
       st.objective = { type: "reach", ref: pr.at, to: "", n: 1 };
       st.text = "";
@@ -393,12 +407,28 @@ export function settleExplore(spec: GameSpec, fix: Fix): void {
   if (!hidesSecrets(spec)) for (const it of spec.items) if (it.kind === "note") (it.kind = "collectible"), (it.ref = ""), fix(`note ${it.id}: nothing hides it; a collectible now`);
   // entered_building waits for a landmark with an inside.
   const landmarks = new Map(spec.regions.flatMap((r) => r.landmarks).map((l) => [l.id, l]));
-  for (const r of spec.rules) if (r.on === "entered_building" && r.ref && !landmarks.get(r.ref)?.interior) (r.ref = ""), fix(`rule ${r.id}: ${r.ref || "its building"} has no inside; any building will do`);
+  for (const r of spec.rules) if (r.on === "entered_building" && r.ref && !landmarks.get(r.ref)?.interior) (fix(`rule ${r.id}: ${r.ref} has no inside; any building will do`), (r.ref = ""));
 }
 
 /** The player can sneak before any stage that fails when they are seen. */
 export function settleSneak(spec: GameSpec, fix: Fix): void {
-  const seen = spec.quests.some((q) => q.stages.some((st: QuestStage) => (st.fail ?? []).some((f) => f.kind === "spotted")));
+  const byId = new Map(spec.quests.map((q) => [q.id, q]));
+  const grants = (acts: Action[]) => acts.some((a) => a.do === "grant_ability" && a.ref === "sneak");
+  // Sneak is granted on the way to a stage when a mission it requires (at any depth) or an earlier stage of its own grants it.
+  const grantedBefore = (q: Quest, si: number): boolean => {
+    if (q.stages.slice(0, si).some((st) => grants([...(st.begin ?? []), ...st.then]))) return true;
+    const seen = new Set<string>();
+    const stack = (q.mission?.requires ?? []).filter((g) => g.kind === "quest").map((g) => g.ref);
+    while (stack.length) {
+      const r = byId.get(stack.pop()!);
+      if (!r || seen.has(r.id)) continue;
+      seen.add(r.id);
+      if (grants(r.rewards) || r.stages.some((st) => grants([...(st.begin ?? []), ...st.then]))) return true;
+      stack.push(...(r.mission?.requires ?? []).filter((g) => g.kind === "quest").map((g) => g.ref));
+    }
+    return false;
+  };
+  const seen = spec.quests.some((q) => q.stages.some((st: QuestStage, si) => (st.fail ?? []).some((f) => f.kind === "spotted") && !grantedBefore(q, si)));
   if (seen && !spec.player.abilities.includes("sneak") && !spec.items.some((i) => i.kind === "ability" && i.ref === "sneak")) {
     spec.player.abilities.push("sneak");
     fix("a stage fails when the player is seen: the player starts able to sneak");

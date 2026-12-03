@@ -281,6 +281,17 @@ export function missionTruth(spec: Spec, q: Quest): MissionTruth {
     case "gather": case "craft": target = item ?? ""; break;
     case "build": target = block ?? ""; break;
     case "escape": break;
+    // The fleshed-out objectives (docs/FLESHOUT.md): a side job and a place to buy have their landmark,
+    // a tail ends at its destination, an animal lives in its district.
+    case "job": { const j = (spec.jobs ?? []).find((x) => x.id === o.ref); target = j?.name ?? ""; at = j?.at ?? ""; break; }
+    case "buy": { const p = (spec.properties ?? []).find((x) => x.id === o.ref); target = p?.name ?? ""; at = p?.at ?? ""; break; }
+    case "tail": target = npc ?? ""; at = o.to; break;
+    case "tame": {
+      const c = (spec.creatures ?? []).find((x) => x.id === o.ref);
+      const where = spec.regions.find((r) => r.id === c?.regions[0])?.name ?? "";
+      return { step, target: c?.name ?? "", place: where, district: where };
+    }
+    case "discover": return { step, target: "", place: "", district: "" };
     default: {
       const t = targetOf(spec, o);
       return { step, target: t.name, place: t.place, district: "" };

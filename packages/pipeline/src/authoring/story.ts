@@ -55,6 +55,7 @@ export const storySchema = () =>
       consequence: S.str("What later changes because of it (a line, a mission, the ending), in one sentence."),
     }), "1-2 choices with consequences later in the story."),
     endings: S.arr(S.obj({
+      id: S.str("lower_snake_case id that set_ending actions name (free_and_clear)."),
       title: S.str("Under 50 chars."),
       text: S.str("What happened, plainly, under 240 chars (the writing-endings skill)."),
       flag: S.str("The choice flag this ending needs, or \"\" for the ending shown otherwise."),

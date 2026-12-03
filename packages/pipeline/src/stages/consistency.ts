@@ -6,6 +6,8 @@
  *   any model repair: a block gives a material instead of a tool, a count asks for what the
  *   world holds, a choice is set by the talking character's first dialogue choice (or the
  *   stage becomes a talk).
+ * - a mission stage whose target is not a person but whose text names a companion or a giver
+ *   gets its text rebuilt from the objective (`strangerInStage`), also in code.
  * - `open.dialogue_promise` (a giver's line promising a step, place or item none of their
  *   missions has; the open-world ladder leaves these behind when it cuts or simplifies a
  *   mission) goes to the text repair with the line and the reason. The helper's own rewrite
@@ -18,11 +20,13 @@
  * the code fixes; and after the ladder `settleConsistency` runs everything once more on the
  * game that ships, keeping a code fix only when static verification finds nothing new.
  */
-import type { GameSpec, Issue, VerifyReport } from "@gen/spec";
+import { inPlace, placeInSentence, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { applyFix, consistencyFindings, fixFor, type ConsistencyFinding } from "@gen/verify";
 import type { Fix } from "./fixes";
 import { blocking } from "./fixes";
 import { applyTextFixes } from "../text/keys";
+import { stepPhrase } from "../text/templates";
+import { clip } from "../util/text";
 
 /** Codes fixed in code, without a model. */
 export const CODE_FIXED: ReadonlySet<ConsistencyFinding["code"]> = new Set(["open.drop_tool", "open.count_unmet", "open.choice_unset"]);
@@ -58,10 +62,70 @@ function fixAll(spec: GameSpec, pick: (f: ConsistencyFinding) => boolean): { spe
 
 const keyOf = (spec: GameSpec, f: ConsistencyFinding) => `${f.code}|${f.path}|${JSON.stringify(fixFor(spec, f).value ?? null)}`;
 
-/** The code fixes: drop_tool, count_unmet, choice_unset. */
+/** The code fixes: drop_tool, count_unmet, choice_unset, and stage text that names the wrong person. */
 export function codeConsistency(spec: GameSpec): { spec: GameSpec; changes: string[] } {
   if (!spec.open) return { spec, changes: [] };
-  return fixAll(spec, (f) => CODE_FIXED.has(f.code));
+  const a = fixAll(spec, (f) => CODE_FIXED.has(f.code));
+  const b = strangerInStage(a.spec);
+  return { spec: b.spec, changes: [...a.changes, ...b.changes] };
+}
+
+/**
+ * The objective's line, at the place the stage itself puts its foes when it begins ("Defeat 3
+ * Nightjar Shooters at Pier Four in Harbor Row", not where that kind of foe usually lives).
+ */
+function stageLine(spec: GameSpec, st: GameSpec["quests"][number]["stages"][number]): string {
+  const o = st.objective;
+  const at = o.type === "defeat" ? (st.begin ?? []).find((a) => a.do === "spawn_enemy" && a.ref === o.ref && a.at)?.at : undefined;
+  const r = at ? spec.regions.find((x) => x.landmarks.some((l) => l.id === at)) : undefined;
+  const lm = r?.landmarks.find((l) => l.id === at);
+  const foe = spec.enemies.find((e) => e.id === o.ref)?.name;
+  if (!lm || !r || !foe) return stepPhrase(spec, o);
+  const n = Math.max(1, o.n || 1);
+  const many = /s$/i.test(foe) ? foe : `${foe}s`;
+  return `Defeat ${n > 1 ? `${n} ${many}` : `the ${foe}`} at ${placeInSentence(lm.name)} ${inPlace(r.name)}`;
+}
+
+/** Objectives whose target is a person (or that hand something to one): naming people is their job. */
+const PERSON_OBJECTIVES = new Set(["talk", "escort", "tail", "deliver", "choice"]);
+
+/**
+ * A mission stage whose target is not a person, but whose text names a companion or a mission
+ * giver ("Defeat Gus Varga" on a stage that asks for three Dock Brawlers, where Gus is the
+ * player's companion): a player would look for the wrong person, or turn on a friend. The text
+ * is rebuilt from the objective (the same template the text pass falls back to). Names of
+ * places, items, enemies, bosses, vehicles and objects are taken out of the text first, so
+ * "Drive to Rook's Garage" does not count as naming Rook.
+ */
+export function strangerInStage(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  const watched = new Set<string>([...(spec.open?.life?.companions ?? []).map((c) => c.npc), ...spec.quests.map((q) => q.mission?.giver ?? "").filter(Boolean)]);
+  const people = spec.npcs.filter((n) => watched.has(n.id) && n.name.trim().length > 1);
+  if (!people.length) return { spec, changes: [] };
+  const things = [
+    ...spec.regions.flatMap((r) => [r.name, ...r.landmarks.map((l) => l.name)]),
+    ...spec.items.map((i) => i.name), ...spec.enemies.map((e) => e.name), ...spec.bosses.map((b) => b.name),
+    ...(spec.vehicles ?? []).map((v) => v.name), ...spec.objects.map((o) => o.name),
+  ].filter((x) => x && x.trim().length > 1).sort((x, y) => y.length - x.length);
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const strip = (text: string) => things.reduce((t, name) => t.replace(new RegExp(`\\b${esc(name)}(?:'s)?\\b`, "gi"), " "), text);
+  let out: GameSpec | undefined;
+  const changes: string[] = [];
+  spec.quests.forEach((q, qi) => {
+    if (!q.mission) return;
+    q.stages.forEach((st, si) => {
+      const o = st.objective;
+      if (PERSON_OBJECTIVES.has(o.type) || !st.text) return;
+      const bare = strip(st.text);
+      const who = people.find((n) => n.id !== o.ref && n.id !== o.to && new RegExp(`\\b${esc(n.name)}\\b`, "i").test(bare));
+      if (!who) return;
+      const line = clip(stageLine(spec, st), 80);
+      if (!line || line === st.text) return;
+      out ??= structuredClone(spec);
+      out.quests[qi]!.stages[si]!.text = line;
+      changes.push(`quests[${qi}].stages[${si}].text: named ${who.name}, who is not what the ${o.type} stage asks for; now "${line}"`);
+    });
+  });
+  return { spec: out ?? spec, changes };
 }
 
 /** The fallback for dialogue promises: each line loses the sentences that carry a promise (the helper's rewrite). */

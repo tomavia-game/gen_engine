@@ -97,5 +97,7 @@ function barkOut(npc: string, b: NonNullable<GameSpec["npcs"][number]["barks"]>[
   const c = b.if[0];
   if (!c) return { npc, text: b.text, when: "always", ref: "" };
   if (c.test === "flag") return { npc, text: b.text, when: c.op === "not" ? "not_flag" : "flag", ref: c.ref };
-  return { npc, text: b.text, when: c.op === "active" ? "quest_active" : "quest_done", ref: c.ref };
+  if (c.test === "act") return { npc, text: b.text, when: "act", ref: String(c.op === "gt" ? c.n + 1 : c.n) };
+  if (c.test === "night") return { npc, text: b.text, when: c.op === "not" ? "day" : "night", ref: "" };
+  return { npc, text: b.text, when: c.op === "active" ? "quest_active" : c.op === "inactive" ? "quest_waiting" : "quest_done", ref: c.ref };
 }

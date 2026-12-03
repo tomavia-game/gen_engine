@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { consistencyFindings } from "@gen/verify";
-import { codeConsistency, consistencyFix, promiseFallback, promiseLines, settleConsistency } from "./consistency";
+import { codeConsistency, consistencyFix, promiseFallback, promiseLines, settleConsistency, strangerInStage } from "./consistency";
 import { keyForPath } from "../text/keys";
 import { promiseFallbackFixes, withPromiseCandidates } from "../text/pass";
 
@@ -45,11 +45,42 @@ describe("code fixes", () => {
   });
 
   it("a choice nobody is asked becomes a talk, or is set by a dialogue choice", () => {
+    const sets = (sp: GameSpec, flag: string) =>
+      sp.dialogues.some((d) => d.nodes.some((n) => n.who === "bramble" && n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === flag))));
+    // Bramble puts a choice to the player in the reference game (stay or leave): one of its options sets the flag.
     const s = vale();
     quest(s, "s_lanterns").stages[0]!.objective = { type: "choice", ref: "lit_the_way", to: "", n: 1 };
+    expect(sets(s, "lit_the_way")).toBe(false);
     const r = codeConsistency(s);
-    expect(quest(r.spec, "s_lanterns").stages[0]!.objective).toMatchObject({ type: "talk", ref: "bramble" });
+    expect(quest(r.spec, "s_lanterns").stages[0]!.objective).toMatchObject({ type: "choice", ref: "lit_the_way" });
+    expect(sets(r.spec, "lit_the_way")).toBe(true);
     expect(codes(r.spec)).not.toContain("open.choice_unset");
+    // Without any choice in Bramble's conversations, the stage becomes a talk with Bramble.
+    const t = vale();
+    for (const d of t.dialogues) for (const n of d.nodes) if (n.who === "bramble") n.choices = [];
+    quest(t, "s_lanterns").stages[0]!.objective = { type: "choice", ref: "lit_the_way", to: "", n: 1 };
+    const u = codeConsistency(t);
+    expect(quest(u.spec, "s_lanterns").stages[0]!.objective).toMatchObject({ type: "talk", ref: "bramble" });
+    expect(codes(u.spec)).not.toContain("open.choice_unset");
+  });
+
+  it("a stage that names a companion or a giver it does not ask for gets its text from the objective", () => {
+    // Both reference games name no stranger: "Rook's Garage" is a place, a talk stage names whom it asks for.
+    for (const s of [city(), vale()]) expect(strangerInStage(s).changes).toEqual([]);
+    const s = city();
+    const q = quest(s, "m5b_ledger");
+    const si = q.stages.findIndex((x) => x.objective.type === "defeat");
+    // Benny Quill is a companion; the stage asks for three Nightjar Shooters.
+    expect(s.open!.life!.companions.map((c) => c.npc)).toContain("benny_quill");
+    q.stages[si]!.text = "Defeat Benny Quill and his crew at Pier Four";
+    // A talk stage naming its own target, and one in a mission nobody gives, are left alone.
+    const talk = q.stages.findIndex((x) => x.objective.type === "talk");
+    q.stages[talk]!.text = "Tell Captain Marrow who gets the ledger";
+    const r = codeConsistency(s);
+    expect(quest(r.spec, "m5b_ledger").stages[si]!.text).toBe("Defeat 3 Nightjar Shooters at Pier Four in Harbor Row");
+    expect(quest(r.spec, "m5b_ledger").stages[talk]!.text).toBe("Tell Captain Marrow who gets the ledger");
+    expect(r.changes.some((c) => /named Benny Quill/.test(c))).toBe(true);
+    expect(quest(s, "m5b_ledger").stages[si]!.text).toBe("Defeat Benny Quill and his crew at Pier Four"); // not mutated
   });
 
   it("fixes several problems at once and leaves dialogue promises to the text repair", () => {

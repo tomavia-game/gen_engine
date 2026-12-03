@@ -350,8 +350,9 @@ export function plainFinale(spec: GameSpec): { spec: GameSpec; changes: string[]
       stages = [stageOf(`Go to ${placeName(place)}`, "reach", place, kept)];
     }
   }
-  // Already plain: the same objectives, nothing timed, nothing that fails it.
-  const shape = (list: QuestStage[]) => list.map((x) => `${x.objective.type}:${x.objective.ref}:${x.timer ? 1 : 0}:${(x.fail ?? []).length}:${(x.begin ?? []).length}`).join("|");
+  // Already plain: the same objectives, nothing timed, nothing that fails it, nothing spawned when a stage
+  // begins. A call is a line on screen and makes no stage harder, so a finale that only calls is plain already.
+  const shape = (list: QuestStage[]) => list.map((x) => `${x.objective.type}:${x.objective.ref}:${x.timer ? 1 : 0}:${(x.fail ?? []).length}:${(x.begin ?? []).filter((a) => a.do !== "call").length}`).join("|");
   if (shape(fin.stages) === shape(stages)) return { spec, changes: [] };
   fin.stages = stages;
   pruneDangling(s, () => {});

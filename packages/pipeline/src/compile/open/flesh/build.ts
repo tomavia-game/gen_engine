@@ -52,6 +52,25 @@ const MAX_LANDMARKS = 8;
 const isDistrict = (r: Region) => r.layout === "top_open" && !!r.district;
 export const isStreet = (r: Region | undefined) => !!r?.district && STREET.has(r.district.style) && !r.district.safe;
 
+/**
+ * Items the animals of the wild section will give (drops and a herd's produce), resolved to item ids.
+ * Settling recipe inputs runs before the animals are built, and must not trade a cooking recipe's raw
+ * meat or fish for something else just because the animal that gives it is not built yet.
+ */
+export function animalGives(oc: OpenCtx, ctx: Ctx, items: Item[], huntOnly = false): string[] {
+  const ids = new Set(items.map((i) => i.id));
+  const out = new Set<string>();
+  for (const c of oc.flesh?.creatures ?? []) {
+    // huntOnly: what bringing an animal down gives (no fish, no herd's produce), which the bot can get too.
+    if (huntOnly && slug(c.kind, "") === "fish") continue;
+    for (const ref of [...list(c.drops).map((d) => d.item), ...(huntOnly ? [] : [c.gives])]) {
+      const id = ctx.t.item.resolve(ref, undefined, 0.75);
+      if (id && ids.has(id)) out.add(id);
+    }
+  }
+  return [...out];
+}
+
 export function buildFlesh(oc: OpenCtx, ctx: Ctx, w: FleshWorld, fix: (m: string) => void): FleshTables {
   const a = allowed(oc);
   const p = oc.plan;
@@ -127,9 +146,14 @@ export function buildFlesh(oc: OpenCtx, ctx: Ctx, w: FleshWorld, fix: (m: string
       const id = item(x.name, ["armor"]);
       if (!id) continue;
       const sellers = w.npcs.filter((n) => n.shop.length);
-      const seller = w.npcs.find((n) => n.id === ctx.t.npc.resolve(x.seller, sellers.map((s) => s.id))) ?? sellers[0];
-      if (!seller || w.npcs.some((n) => n.shop.some((s) => s.item === id))) continue;
-      if (seller.shop.length >= SHOP_MAX_OPEN) continue;
+      if (w.npcs.some((n) => n.shop.some((s) => s.item === id))) continue;
+      // The shop named, else the first with room: armour nobody sells could never be worn.
+      const named = w.npcs.find((n) => n.id === ctx.t.npc.resolve(x.seller, sellers.map((s) => s.id))) ?? sellers[0];
+      const seller = named && named.shop.length < SHOP_MAX_OPEN ? named : sellers.find((n) => n.shop.length < SHOP_MAX_OPEN);
+      if (!seller) {
+        fix(`armour ${id}: every shop is full; nobody sells it`);
+        continue;
+      }
       seller.shop.push({ item: id, price: ECONOMY.price[3]! });
       fix(`npc ${seller.id}: sells the armour ${id}`);
     }
@@ -154,7 +178,8 @@ export function buildFlesh(oc: OpenCtx, ctx: Ctx, w: FleshWorld, fix: (m: string
     const drops = list(c.drops).map((d) => ({ item: item(d.item), n: int(d.n, 1, 1, 8) })).filter((d) => d.item).slice(0, 3);
     if ((kind === "prey" || kind === "fish") && !drops.length) return fix(`creature ${id}: a ${kind} that gives nothing; dropped`);
     const tamable = kind === "herd" || kind === "pet" || kind === "steed";
-    let food = tamable ? item(c.food, ["food", "material", "seed"]) : "";
+    // Anything the player can carry and hand over: food, a material, a seed, or berries that heal.
+    let food = tamable ? item(c.food, ["food", "material", "seed", "heal"]) : "";
     if (tamable && !food) {
       food = w.items.find((x) => x.kind === "food")?.id ?? "";
       if (!food) return fix(`creature ${id}: nothing to tame it with; dropped`);
@@ -319,6 +344,7 @@ export function buildFlesh(oc: OpenCtx, ctx: Ctx, w: FleshWorld, fix: (m: string
 
 /** Loot searched buildings and stashes may hold: ordinary goods, never keys or quest items, most useful first. */
 export function lootFor(items: Item[], max = 4): string[] {
-  const rank: Record<string, number> = { heal: 0, consumable: 1, ammo: 2, food: 3, currency: 4, material: 5 };
+  // Placeable blocks (torches, planks) are ordinary goods too, after everything else.
+  const rank: Record<string, number> = { heal: 0, consumable: 1, ammo: 2, food: 3, currency: 4, material: 5, block: 6 };
   return items.filter((i) => i.kind in rank).sort((x, y) => rank[x.kind]! - rank[y.kind]!).map((i) => i.id).slice(0, max);
 }
