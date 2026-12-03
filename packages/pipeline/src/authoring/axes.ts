@@ -8,7 +8,7 @@
  * the job and passed back to runPipeline, where the answers are applied.
  */
 import {
-  GENRES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, pickOnboardingQuestions, recipeFor, sheetFamily,
+  GENRES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
   type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
 import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
@@ -110,9 +110,10 @@ const SURVIVAL_WORDS = /\b(surviv\w+|craft\w*|mining|mine (ore|rock|stone|iron)|
  * reading is better and is used whenever it arrives.
  */
 export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
-  if (!OPEN_WORLD_WORDS.test(prompt)) return read;
+  const named = namedSandbox(prompt);
+  if (!OPEN_WORLD_WORDS.test(prompt) && !named) return read;
   const city = CITY_WORDS.test(prompt);
-  const genre = city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure";
+  const genre = named ?? (city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure");
   const set: Partial<AxisChoice> = {};
   for (const [axis, value] of [["structure", "open_world"], ["genre", genre], ["view", "top"]] as const) {
     if (optionIds(axis).includes(value)) set[axis] = value;
@@ -130,9 +131,13 @@ export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoi
  * adventure.
  */
 export function openOnlyWhenAsked(prompt: string, o: Partial<IntakeOut>, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  // "make <a well-known sandbox>" asks for that kind of open world, whatever the model made of it.
+  if (namedSandbox(prompt)) return choiceFromPrompt(prompt, read);
   const { known, choice } = read;
   const guessedOpen = isOpenGenre(choice.genre) || choice.structure === "open_world";
-  const asked = OPEN_WORLD_WORDS.test(prompt) || known.structure === "open_world" || isOpenGenre(known.genre ?? "");
+  // The request names an existing game and the model reads it as an open world: that is asking for one.
+  const byReference = guessedOpen && (o.references ?? []).some((r) => str(r?.name));
+  const asked = OPEN_WORLD_WORDS.test(prompt) || known.structure === "open_world" || isOpenGenre(known.genre ?? "") || byReference;
   if (!guessedOpen || asked) return read;
   const next = { ...choice };
   if (isOpenGenre(next.genre)) {

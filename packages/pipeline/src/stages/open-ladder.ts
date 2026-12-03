@@ -29,6 +29,8 @@ const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
 
 /** Keys in openStep's `tried` map for the once-only steps (no quest id has these characters). */
 export const QUIET = "~quiet";
+/** Key in `tried` counting the story missions cut so far. */
+export const CUTS = "~cuts";
 export const PLAIN = "~plain";
 
 /** The missions a shipped open world must have been seen to finish: story missions and the finale. */
@@ -144,6 +146,36 @@ function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | nu
       st.begin = (st.begin ?? []).filter((a) => a.do === "give_vehicle");
       return `${was} became a drive to ${to}`;
     }
+    case "tail": {
+      // Following someone unseen is the hardest stage to prove: the mission keeps where it led, as a plain walk there.
+      const to = inOpen(spec, o.to) ? o.to : "";
+      if (!to) break;
+      Object.assign(o, { type: "reach", ref: to, to: "", n: 1 });
+      st.fail = [];
+      delete st.timer;
+      st.begin = (st.begin ?? []).filter((a) => a.do !== "spawn_vehicle");
+      return `tail became a walk to ${to}`;
+    }
+    case "job":
+    case "buy": {
+      // The side job or the purchase becomes a visit to its place; a place to buy is handed over there.
+      const at = o.type === "job" ? spec.jobs?.find((j) => j.id === o.ref)?.at : spec.properties?.find((x) => x.id === o.ref)?.at;
+      if (!at || !inOpen(spec, at)) break;
+      const was = o.type;
+      if (was === "buy") st.then = [...(st.then ?? []), { do: "give_property", ref: o.ref, n: 0, at: "", text: "" }];
+      Object.assign(o, { type: "reach", ref: at, to: "", n: 1 });
+      st.fail = [];
+      delete st.timer;
+      return was === "buy" ? `buy became a visit to ${at}; the place is handed over` : `job became a visit to ${at}`;
+    }
+    case "tame":
+    case "discover":
+      if (o.n > 1) {
+        const was = o.n;
+        o.n = Math.max(1, Math.floor(o.n / 2));
+        return `${o.type} ${o.ref} ${was} -> ${o.n}`;
+      }
+      break;
     case "escape":
       if (q.stages.length > 1) {
         keepWayOpeners(spec, st.then ?? [], q.stages[k === 0 ? 1 : k - 1]!);
@@ -215,7 +247,7 @@ function usedLater(spec: GameSpec, item: string): boolean {
   return spec.quests.some((q) => q.stages.some((st) => st.objective.type !== "gather" && st.objective.type !== "craft" && st.objective.ref === item));
 }
 
-const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal"]);
+const DROPPABLE = new Set(["escape", "build", "gather", "craft", "reach", "drive", "destroy", "chase", "race", "escort", "steal", "tail", "tame", "discover", "job", "buy"]);
 
 /** Step 5: cut a story mission from the chain; the missions that required it require what it required. */
 function cutStory(spec: GameSpec, q: Quest): boolean {
@@ -279,8 +311,10 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
       done = `side ${kindM === "activity" ? "activity" : "mission"} ${q.id} cut`;
       set("cut_side");
     }
-    // Before a story mission is cut or the finale rewritten: the optional systems that make the world busy go, once.
-    if (!done && (kindM === "story" || kindM === "finale") && !f.route && !tried.has(QUIET)) {
+    // The optional systems that make the world busy go, once: before the finale is rewritten, or when a second
+    // story mission is about to be cut. One failing mission is cut on its own, so a single hard mission does not
+    // cost the whole game its street events and companions.
+    if (!done && (kindM === "finale" || (kindM === "story" && (tried.get(CUTS) ?? 0) >= 1)) && !f.route && !tried.has(QUIET)) {
       tried.set(QUIET, 1);
       const qw = quietWorld(s);
       if (qw.changes.length) {
@@ -305,6 +339,7 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
       // Never the first mission (it starts the chain from the home district) and never the finale.
       if (story.length > 1 && story[0]!.id !== q.id && cutStory(s, q)) {
         done = `story mission ${q.id} cut; the chain goes around it`;
+        tried.set(CUTS, (tried.get(CUTS) ?? 0) + 1);
         set("cut_story");
       }
     }

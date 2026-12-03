@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
-import { finaleBlocked, openStep, PLAIN, QUIET, stripStep } from "./open-ladder";
+import { CUTS, finaleBlocked, openStep, PLAIN, QUIET, stripStep } from "./open-ladder";
 import { carryPlaytestIssues, cutFailedSide, cutOptional, plainFinale, quietWorld } from "./open-optional";
 import { degrade } from "./repair";
 
@@ -114,16 +114,23 @@ describe("quiet world and plain finale", () => {
     expect(story(r.spec)).toEqual(story(sp));
   });
 
-  it("openStep quiets the world before it cuts a story mission, and makes a failing finale plain instead of giving up", () => {
+  it("openStep cuts one failing story mission on its own, quiets the world before a second cut, and makes a failing finale plain instead of giving up", () => {
     const s = busyCity();
-    const m3 = qi(s, "m3_runner");
-    const stuck: Issue = err("playtest.open_mission_timeout", `quests[${m3}].stages[0]`, "(m3_runner, story, seed 1)");
-    const tried = new Map<string, number>([["m3_runner", 3]]);
-    const a = openStep(s, report([stuck]), tried);
-    expect(a.kind).toBe("quiet");
-    expect(a.spec.quests.some((q) => q.id === "m3_runner")).toBe(true);
-    const b = openStep(a.spec, report([stuck]), tried);
-    expect(b.kind).toBe("cut_story");
+    const stuckAt = (sp: GameSpec, id: string): Issue => err("playtest.open_mission_timeout", `quests[${qi(sp, id)}].stages[0]`, `(${id}, story, seed 1)`);
+    const tried = new Map<string, number>([["m3_runner", 3], ["m4_witness", 3]]);
+    // One hard mission does not cost the game its street events and companions.
+    const a = openStep(s, report([stuckAt(s, "m3_runner")]), tried);
+    expect(a.kind).toBe("cut_story");
+    expect(a.spec.quests.some((q) => q.id === "m3_runner")).toBe(false);
+    expect(a.spec.open!.life!.events).toBeGreaterThan(0);
+    expect(tried.get(CUTS)).toBe(1);
+    // A second one failing points at the world: it is made quiet first, and only then is the mission cut.
+    const b = openStep(a.spec, report([stuckAt(a.spec, "m4_witness")]), tried);
+    expect(b.kind).toBe("quiet");
+    expect(b.spec.quests.some((q) => q.id === "m4_witness")).toBe(true);
+    expect(b.spec.open!.life!.events).toBe(0);
+    const cut2 = openStep(b.spec, report([stuckAt(b.spec, "m4_witness")]), tried);
+    expect(cut2.kind).toBe("cut_story");
 
     const t = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
     const fin = t.quests[qi(t, "m6_finale")]!;
@@ -138,6 +145,39 @@ describe("quiet world and plain finale", () => {
     expect(c.spec.quests.find((q) => q.id === "m6_finale")!.stages.map((x) => x.objective.type)).toEqual(["reach", "defeat"]);
     // Tried once: nothing more for the finale, so the ladder moves on to the sure path.
     expect(openStep(c.spec, report([lost]), triedF).kind).toBe("none");
+  });
+});
+
+describe("stages built on the new objectives become plain visits before a mission is cut", () => {
+  const stuckOn = (s: GameSpec, id: string, k: number): Issue => err("playtest.open_mission_stuck", `quests[${qi(s, id)}].stages[${k}]`, `(${id}, story, seed 1) is stuck`);
+
+  it("a buy stage the bot cannot finish becomes a visit to the place, which is handed over", () => {
+    const s = busyCity();
+    const k = s.quests[qi(s, "m4_witness")]!.stages.length - 1;
+    const r = openStep(s, report([stuckOn(s, "m4_witness", k)]), new Map([["m4_witness", 1]]));
+    expect(r.kind).toBe("simplify");
+    const st = r.spec.quests.find((q) => q.id === "m4_witness")!.stages[k]!;
+    expect(st.objective).toMatchObject({ type: "reach", ref: s.properties![0]!.at });
+    expect(st.then.some((a) => a.do === "give_property" && a.ref === "pier_loft")).toBe(true);
+    expect(r.spec.open!.life!.events).toBeGreaterThan(0);
+  });
+
+  it("a tail becomes a walk to where it led, and a job stage a visit to the job's place", () => {
+    const s = structuredClone(busyCity()) as GameSpec;
+    const to = s.regions.find((x) => x.layout === "top_open")!.landmarks[0]!.id;
+    s.jobs![0]!.at = to;
+    const m3 = s.quests[qi(s, "m3_runner")]!;
+    m3.stages[0] = { ...m3.stages[0]!, objective: { type: "tail", ref: "dix_halloran", to, n: 1 }, fail: [{ kind: "spotted", ref: "", n: 0 }], timer: 2 };
+    const m2 = s.quests[qi(s, "m2_hot_cargo")]!;
+    m2.stages[0] = { ...m2.stages[0]!, objective: { type: "job", ref: "night_cabs", to: "", n: 2 } };
+    const sp = parseSpec(s);
+    const r = openStep(sp, report([stuckOn(sp, "m3_runner", 0), stuckOn(sp, "m2_hot_cargo", 0)]), new Map([["m3_runner", 1], ["m2_hot_cargo", 1]]));
+    const tail = r.spec.quests.find((q) => q.id === "m3_runner")!.stages[0]!;
+    expect(tail.objective).toMatchObject({ type: "reach", ref: to });
+    expect(tail.fail ?? []).toEqual([]);
+    expect(tail.timer).toBeUndefined();
+    expect(r.spec.quests.find((q) => q.id === "m2_hot_cargo")!.stages[0]!.objective).toMatchObject({ type: "reach", ref: to });
+    expect(story(r.spec)).toEqual(story(sp));
   });
 });
 
