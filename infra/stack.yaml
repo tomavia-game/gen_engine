@@ -49,7 +49,7 @@ Parameters:
     MinValue: 0
   DailySpendCapUsd:
     Type: Number
-    Default: 20
+    Default: 50
     MinValue: 0
   CreateAccessCode:
     Type: String

@@ -1,0 +1,413 @@
+{
+ "job": "flesh_animals_fantasy",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_moon_stag",
+   "kind": "creature",
+   "name": "Moon Stag",
+   "tags": [
+    "moon",
+    "stag",
+    "animal",
+    "creature",
+    "prey",
+    "steed",
+    "fantasy",
+    "deer",
+    "antlers",
+    "glowing",
+    "magic",
+    "blue",
+    "white",
+    "silver",
+    "pale"
+   ],
+   "desc": "Animal (prey, steed): a pale silver-white stag with softly glowing blue antlers, side view facing right.",
+   "biomes": [
+    "forest",
+    "haunted",
+    "sky_islands",
+    "crystal_cave",
+    "meadow"
+   ],
+   "file": "creature/crt_moon_stag.webp",
+   "w": 345,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 345,
+      "h": 384,
+      "px": 173,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 195,
+   "hueShare": 0.181,
+   "colors": [
+    "#d7c8c7",
+    "#f4e7d8",
+    "#b7acb6",
+    "#593726",
+    "#88d7e7"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "steed",
+    "fantasy",
+    "deer",
+    "antlers",
+    "glowing",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_fantasy#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_alien_grazer",
+   "kind": "creature",
+   "name": "Alien Grazer",
+   "tags": [
+    "alien",
+    "grazer",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "scifi",
+    "purple",
+    "gentle",
+    "six",
+    "legged"
+   ],
+   "desc": "Animal (herd, prey): a gentle six-legged purple alien grazing beast with a long neck, side view facing right.",
+   "biomes": [
+    "alien",
+    "space_station"
+   ],
+   "file": "creature/crt_alien_grazer.webp",
+   "w": 384,
+   "h": 303,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 303,
+      "px": 192,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.304,
+   "colors": [
+    "#b58999",
+    "#d8b6aa",
+    "#876779",
+    "#653929",
+    "#f3dbc4"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "alien",
+    "scifi",
+    "grazer"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_fantasy#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_puff_hopper",
+   "kind": "creature",
+   "name": "Puff Hopper",
+   "tags": [
+    "puff",
+    "hopper",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "alien",
+    "scifi",
+    "cute",
+    "small",
+    "teal",
+    "round",
+    "fluffy"
+   ],
+   "desc": "Animal (pet, prey): a round fluffy teal alien creature with big ears and short hopping legs, side view facing right.",
+   "biomes": [
+    "alien",
+    "space_station",
+    "candyland"
+   ],
+   "file": "creature/crt_puff_hopper.webp",
+   "w": 384,
+   "h": 332,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 332,
+      "px": 192,
+      "py": 332
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 36,
+   "hueShare": 0.392,
+   "colors": [
+    "#87a996",
+    "#ead4a8",
+    "#678b86",
+    "#b6b996",
+    "#e69a76"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "alien",
+    "scifi",
+    "cute",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_fantasy#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_riding_lizard",
+   "kind": "creature",
+   "name": "Riding Lizard",
+   "tags": [
+    "riding",
+    "lizard",
+    "animal",
+    "creature",
+    "steed",
+    "fantasy",
+    "reptile",
+    "green",
+    "large",
+    "frilled"
+   ],
+   "desc": "Animal (steed): a large green riding lizard with a frilled neck and a bare back, side view facing right.",
+   "biomes": [
+    "jungle",
+    "desert",
+    "swamp",
+    "alien"
+   ],
+   "file": "creature/crt_riding_lizard.webp",
+   "w": 384,
+   "h": 328,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 328,
+      "px": 192,
+      "py": 328
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 56,
+   "hueShare": 0.821,
+   "colors": [
+    "#a7a759",
+    "#777948",
+    "#563817",
+    "#f6da96",
+    "#d7c876"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "fantasy",
+    "lizard",
+    "reptile",
+    "riding"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_fantasy#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_crystal_beetle",
+   "kind": "creature",
+   "name": "Crystal Beetle",
+   "tags": [
+    "crystal",
+    "beetle",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "fantasy",
+    "insect",
+    "blue",
+    "pale",
+    "slow",
+    "shell"
+   ],
+   "desc": "Animal (herd, prey): a big slow beetle with a shell of pale blue crystals, side view facing right.",
+   "biomes": [
+    "crystal_cave",
+    "cave",
+    "mountain"
+   ],
+   "file": "creature/crt_crystal_beetle.webp",
+   "w": 384,
+   "h": 243,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 243,
+      "px": 192,
+      "py": 243
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 214,
+   "hueShare": 0.206,
+   "colors": [
+    "#a7b8d7",
+    "#685768",
+    "#887687",
+    "#c7d8e4",
+    "#b79899"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "fantasy",
+    "beetle",
+    "crystal",
+    "insect"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_fantasy#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_glow_jelly",
+   "kind": "creature",
+   "name": "Glow Jelly",
+   "tags": [
+    "glow",
+    "jelly",
+    "animal",
+    "creature",
+    "fish",
+    "jellyfish",
+    "glowing",
+    "sea",
+    "alien",
+    "pink",
+    "softly"
+   ],
+   "desc": "Animal (fish): a softly glowing pink jellyfish, side view facing right.",
+   "biomes": [
+    "underwater",
+    "beach",
+    "alien"
+   ],
+   "file": "creature/crt_glow_jelly.webp",
+   "w": 356,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 356,
+      "h": 384,
+      "px": 178,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 353,
+   "hueShare": 0.674,
+   "colors": [
+    "#e8a8b7",
+    "#fbd8c6",
+    "#e68998",
+    "#b65867",
+    "#c78ab5"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "fish",
+    "jellyfish",
+    "glowing",
+    "sea",
+    "alien"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_fantasy#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:24:23.100Z"
+}

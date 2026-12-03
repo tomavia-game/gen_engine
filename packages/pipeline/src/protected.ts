@@ -71,7 +71,9 @@ export function renameProtected(spec: GameSpec, find: (t: string) => string[] = 
       const out: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(node)) {
         const p = path ? `${path}.${k}` : k;
-        out[k] = typeof v === "string" && TEXT_KEYS.has(k) ? replaceIn(v, p) : typeof v === "string" ? v : walk(v, p);
+        // A bystander's `lines` (L1) are player-facing strings in an array.
+        if (k === "lines" && Array.isArray(v)) out[k] = v.map((x, i) => (typeof x === "string" ? replaceIn(x, `${p}[${i}]`) : walk(x, `${p}[${i}]`)));
+        else out[k] = typeof v === "string" && TEXT_KEYS.has(k) ? replaceIn(v, p) : typeof v === "string" ? v : walk(v, p);
       }
       return out;
     }

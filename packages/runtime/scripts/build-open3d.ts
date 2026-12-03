@@ -1,7 +1,9 @@
 // Build open-world bundles for the 3D harness: the open fixtures, their world (the real
 // generator's once it builds open areas, else dev/openMock.ts) and assets resolved offline
 // from the real library. Writes dev/dist/open3d/<name>.json.
-// Usage: npx tsx scripts/build-open3d.ts [name ...]
+// Usage: npx tsx scripts/build-open3d.ts [name ...] [--flesh]
+//        --flesh also writes <name>_flesh.json: the dev variant with every fleshing-out system on
+//        (dev/flesh.ts), its world built by the real generator (harnessOpen.html?flesh=1)
 //        npx tsx scripts/build-open3d.ts --spec <file.json> <name>   (a spec, or any file with a `spec`
 //        field such as a pipeline smoke result; its art is resolved offline from the library like the fixtures')
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,6 +15,7 @@ import { listSlots } from "@gen/worldgen";
 import type { SlotNeed } from "@gen/pipeline/assets/slots";
 import { referencedAssets, resolveAssetsOffline, resolveNeeds } from "@gen/pipeline/assets/offline";
 import { openWorldFor } from "./open-world";
+import { fleshVariant } from "../dev/flesh";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(readFileSync(join(root, "../../library/manifest.json"), "utf8")) as AssetManifest;
@@ -39,15 +42,21 @@ function worldNeeds(keys: string[]): SlotNeed[] {
 
 const sp = process.argv.indexOf("--spec");
 const specs: Record<string, GameSpec> = { ...OPEN_FIXTURES };
-let want = process.argv.slice(2);
+const flesh = process.argv.includes("--flesh");
+let want = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 if (sp >= 0) {
   const raw = JSON.parse(readFileSync(process.argv[sp + 1]!, "utf8")) as { spec?: GameSpec } & GameSpec;
   const name = process.argv[sp + 2] ?? "generated";
   specs[name] = raw.spec ?? raw;
   want = [name];
 }
+const jobs: [string, GameSpec][] = [];
 for (const [name, spec0] of Object.entries(specs)) {
   if (want.length && !want.includes(name)) continue;
+  jobs.push([name, spec0]);
+  if (flesh && spec0.open) jobs.push([`${name}_flesh`, fleshVariant(spec0)]);
+}
+for (const [name, spec0] of jobs) {
   // OPEN_SEED=<n> builds the world of another seed into <name>_s<n>.json.
   const seed = process.env.OPEN_SEED ? Number(process.env.OPEN_SEED) : spec0.meta.seed;
   const spec: GameSpec = { ...spec0, meta: { ...spec0.meta, render: "3d", seed } };

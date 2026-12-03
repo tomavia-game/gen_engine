@@ -7,6 +7,7 @@ import type { AssetManifest, GameSpec, PipelineHost, ProgressUpdate, Shot } from
 import { decompile } from "../compile/decompile";
 import { decompileStory } from "../compile/open/decompile";
 import type { StoryOut } from "../authoring/story";
+import type { StreetsOut, WildOut } from "../authoring/flesh";
 import { missionLooks, missionTruth, truthOf } from "../text/comprehension";
 import { CostMeter } from "../providers/cost";
 import type { ImageRequest, ImageResult, JsonRequest, Models, Moderation, VisionRequest } from "../providers/types";
@@ -116,6 +117,11 @@ export class FakeModels implements Models {
             sandbox: d.open.sandbox ?? { vehicles: [], factions: [], peds: [], guns: [] },
             crafting: d.open.crafting ?? { blocks: [], recipes: [], tools: [], materials: [] },
             missions: d.open.missions,
+            // The fleshed-out parts (docs/FLESHOUT.md): a compiled game's own, else ones made from its tables.
+            streets: d.open.streets ?? fakeStreets(this.spec),
+            wild: d.open.wild ?? fakeWild(this.spec),
+            repair_streets: d.open.streets ?? fakeStreets(this.spec),
+            repair_wild: d.open.wild ?? fakeWild(this.spec),
             repair_briefOpen: d.open.briefOpen,
             repair_sandbox: d.open.sandbox,
             repair_crafting: d.open.crafting,
@@ -172,6 +178,64 @@ export function fakeHost(opts: { env?: Record<string, string>; shots?: Shot[] | 
     requestShots: async () => opts.shots ?? null,
   };
   return { host, progress, stored };
+}
+
+/**
+ * A streets section for a fixture: its pedestrians' small talk, a side job in each of two
+ * districts, a place to buy, armour from its first shopkeeper, a companion, notes and a collectible.
+ */
+export function fakeStreets(spec: GameSpec): StreetsOut {
+  const districts = spec.regions.filter((r) => r.district && !r.district.safe);
+  const car = (spec.vehicles ?? []).find((v) => v.kind === "car" && !v.siren)?.id ?? "";
+  const law = spec.open?.wanted.faction ?? "";
+  const gang = (spec.factions ?? []).find((f) => f.id !== law && f.kind !== "crew" && f.members.length);
+  const story = spec.quests.filter((q) => q.mission?.kind === "story");
+  const npcs = spec.npcs.filter((n) => n.id !== spec.open?.story?.rival);
+  return {
+    talk: (spec.peds ?? []).slice(0, 3).map((p) => ({ who: p.id, lines: [`Busy round here since the market moved.`, `Traffic has been slow since the bridge closed.`], nerve: "flee" as const })),
+    jobs: [
+      ...(car && districts[0] ? [{ name: "Night Fares", kind: "taxi", at: "Cab Rank", region: districts[0].id, vehicle: car, faction: "", target: "", item: "", pay: 2 }] : []),
+      ...(gang && districts[1] ? [{ name: "Bounty Board", kind: "bounty", at: "Notice Board", region: districts[1].id, vehicle: "", faction: gang.id, target: gang.members[0]!, item: "", pay: 3 }] : []),
+    ],
+    properties: districts[0] ? [{ name: "Corner Flat", at: "Corner Flat", region: districts[0].id, price: 1, income: 1, vehicle: "" }] : [],
+    armor: [{ name: "Padded Vest", lookTags: "grey padded vest", tier: 2, seller: spec.npcs.find((n) => n.shop.length)?.id ?? "" }],
+    companions: npcs[1] ? [{ npc: npcs[1].id, role: "fighter", weapon: "", after: story[1]?.id ?? "" }] : [],
+    notes: [
+      { name: "Torn Letter", text: `Meet me at ${spec.regions[0]?.name ?? "the square"} after dark.`, flag: "" },
+      { name: "Old Ledger Page", text: "Someone owes the harbour a lot of money.", flag: "" },
+    ],
+    collectible: { name: "Lucky Token", lookTags: "small brass token" },
+  };
+}
+
+/** A wild section for a fixture: prey, a herd animal, a pet, a steed and a fish, their foods, a crop and the rod. */
+export function fakeWild(spec: GameSpec): WildOut {
+  const plant = (spec.blocks ?? []).find((b) => b.kind === "plant" && b.abundance > 0)?.id ?? "";
+  const wild = spec.regions.find((r) => r.district && !["downtown", "residential", "industrial", "harbor", "oldtown"].includes(r.district.style))?.id ?? "";
+  const animal = (name: string, kind: string, extra: Partial<NonNullable<WildOut["creatures"]>[number]> = {}) =>
+    ({ name, kind, lookTags: name.toLowerCase(), region: wild, abundance: 2, hp: 1, drops: [], food: "", gives: "", night: false, ...extra });
+  return {
+    creatures: [
+      animal("Red Deer", "prey", { drops: [{ item: "Raw Venison", n: 2 }], abundance: 3 }),
+      animal("Hill Goat", "herd", { food: "Wheat", gives: "Goat Milk", hp: 2 }),
+      animal("Grey Hound", "pet", { food: "Raw Venison", hp: 2 }),
+      animal("Brown Pony", "steed", { food: "Wheat", hp: 2 }),
+      animal("Pike", "fish", { drops: [{ item: "Raw Pike", n: 1 }] }),
+    ],
+    foods: [
+      { name: "Raw Venison", tier: 1, lookTags: "raw red meat", cookedFrom: "" },
+      { name: "Roast Venison", tier: 3, lookTags: "roast meat on the bone", cookedFrom: "Raw Venison" },
+      { name: "Raw Pike", tier: 1, lookTags: "a green fish", cookedFrom: "" },
+    ],
+    crops: [{ name: "Wheat", lookTags: "golden wheat", grow: 2, gives: "Wheat", seed: "Wheat Seeds", wild: plant }],
+    rod: { name: "Fishing Rod", lookTags: "bent willow rod" },
+    companions: spec.npcs[1] ? [{ npc: spec.npcs[1].id, role: "medic", weapon: "", after: "" }] : [],
+    notes: [
+      { name: "Miner's Journal", text: "The iron seam runs under the cairn.", flag: "" },
+      { name: "Burnt Page", text: "The last gate opens to the brightest stone.", flag: "" },
+    ],
+    collectible: { name: "Moon Shell", lookTags: "pale spiral shell" },
+  };
 }
 
 /**

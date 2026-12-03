@@ -126,6 +126,7 @@ export async function prepareRun(input: PipelineInput, host: PipelineHost, deps:
   const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
   // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
   const policy = policyFor(input, state);
+  if (policy.mature) axes = { ...axes, mature: true };
   const models = withContentPolicy(baseModels, policy);
   const notes = (planned?.notes ?? input.notes ?? "").trim();
 

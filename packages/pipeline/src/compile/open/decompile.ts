@@ -6,6 +6,7 @@
 import type { GameSpec } from "@gen/spec";
 import type { BriefOpenOut, CraftingOut, MissionsOut, OpenSections, SandboxOut } from "../../authoring/open";
 import type { StoryOut } from "../../authoring/story";
+import { decompileFlesh } from "./flesh/decompile";
 
 export function decompileOpen(spec: GameSpec): OpenSections | null {
   const open = spec.open;
@@ -87,7 +88,8 @@ export function decompileOpen(spec: GameSpec): OpenSections | null {
       } as MissionsOut["missions"][number];
     }),
   };
-  return { family: open.family, briefOpen, sandbox, crafting, missions, ...(open.story ? { story: decompileStory(spec) } : {}) };
+  const flesh = decompileFlesh(spec);
+  return { family: open.family, briefOpen, sandbox, crafting, missions, ...(open.story ? { story: decompileStory(spec) } : {}), streets: flesh.streets, wild: flesh.wild, settings: flesh.settings };
 }
 
 /**

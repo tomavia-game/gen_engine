@@ -25,6 +25,7 @@ import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, 
 import { getText, keyForPath } from "./keys";
 import { goalTemplate, stepPhrase } from "./templates";
 import { budgetOf } from "../util/budget";
+import { promiseFallback, promiseLines } from "../stages/consistency";
 
 export interface ComprehensionRecord {
   label: "first" | "after_repair" | "after_fallback";
@@ -79,7 +80,7 @@ export function textFacts(spec: GameSpec): string {
   return lines.join("\n");
 }
 
-interface Candidate {
+export interface Candidate {
   path: string;
   text: string;
   problems: string[];
@@ -121,8 +122,37 @@ const textRepairSchema = () =>
     }), "One entry per line you rewrite. Leave out lines that are already fine."),
   });
 
+/**
+ * Q2: dialogue promises (open.dialogue_promise, @gen/verify's consistency checks) join the
+ * rewrite: a giver's line promising a step, place or item none of their missions has, with
+ * the reason. Lines already listed get the reason added.
+ */
+export function withPromiseCandidates(spec: GameSpec, cands: Candidate[]): Candidate[] {
+  const out = cands.map((c) => ({ ...c, problems: [...c.problems] }));
+  for (const p of promiseLines(spec)) {
+    const c = out.find((x) => x.path === p.path);
+    if (c) c.problems.push(p.problem);
+    else out.push({ path: p.path, text: p.text, problems: [p.problem] });
+  }
+  return out;
+}
+
+/**
+ * Rewrites stored by stable key for the dialogue promises still in a spec: the helper's own
+ * rewrite of each line (its promise sentences dropped). The fallback after the model's try.
+ */
+export function promiseFallbackFixes(spec: GameSpec): Record<string, string> {
+  const fixed = promiseFallback(spec).spec;
+  const out: Record<string, string> = {};
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => {
+    const t = fixed.dialogues[di]?.nodes[ni]?.text;
+    if (t !== undefined && t !== n.text) out[keyForPath(spec, `dialogues[${di}].nodes[${ni}].text`)] = t;
+  }));
+  return out;
+}
+
 /** One mid-model call that rewrites failing strings. Returns rewrites keyed by stable key. */
-async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {
+export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {
   if (!cands.length) return {};
   const steps = spec.dialogues.flatMap((d) => stepsGivenBy(spec, d.id).map((st) => `- ${spec.npcs.find((n) => n.dialogue === d.id)?.name ?? d.id} gives: ${stepPhrase(spec, spec.quests.find((q) => q.id === st.quest)!.stages[st.stage]!.objective)}`));
   const user = [
@@ -175,18 +205,27 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
   const missions = await comprehendMissions(run, raw);
   const missionsBad = missionsFailed(missions?.judged ?? null);
   run.notes.push(missionNote("first", missions?.judged ?? null));
+  const promises = promiseLines(raw).length;
+  if (promises) run.notes.push(`consistency: ${promises} giver lines promise what their missions do not have`);
 
   if (!measure) {
-    if ((before.length || (first && !first.pass) || missionsBad) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
+    if ((before.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
       try {
-        const fixes = await textRepair(run, raw, withMissionCandidates(raw, candidates(raw, before, first), missions?.looks ?? [], missions?.judged ?? null));
+        const fixes = await textRepair(run, raw, withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, before, first), missions?.looks ?? [], missions?.judged ?? null)));
         res.rewritten = Object.keys(fixes).length;
         sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...fixes } };
       } catch (err) {
         run.log(`[text_repair] failed: ${String((err as Error).message).slice(0, 200)}`);
       }
-    } else if (before.length || (first && !first.pass) || missionsBad) res.skipped = "text repair skipped: behind schedule";
+    } else if (before.length || (first && !first.pass) || missionsBad || promises) res.skipped = "text repair skipped: behind schedule";
     let final = build(run, sections).spec;
+    // Promises the model did not fix (or had no time for): the helper's rewrite, stored like any other.
+    const left = promiseFallbackFixes(final);
+    if (Object.keys(left).length) {
+      sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...left } };
+      final = build(run, sections).spec;
+      run.notes.push(`consistency: ${Object.keys(left).length} giver lines rewritten by code (their promise dropped)`);
+    }
     if (missionsBad && run.deadline.has(MIN_MS_FOR_REPAIR - 20_000)) {
       const again = await comprehendMissions(run, final);
       run.notes.push(missionNote("after_repair", again?.judged ?? null));

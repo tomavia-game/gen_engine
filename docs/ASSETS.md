@@ -8,11 +8,11 @@ Every game draws from one shared library of painted sprites, textures and backdr
 
 ```
 library/
-  manifest.json        the catalogue: one entry per asset (2,271 entries, 396 of them open-world art)
+  manifest.json        the catalogue: one entry per asset (2,394 entries, 396 of them open-world art and 123 from the fleshing-out round)
   ledger.jsonl         every image request made while generating the library, with its cost
   _jobs/<job>.json     one record per generation job: attempt used, problems found, assets produced
   _spike/              output of the first image-generation test; not referenced by games, not synced
-  backdrop/ boss/ cap/ character/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ vehicle/ weapon/
+  backdrop/ boss/ cap/ character/ creature/ effect/ enemy/ item/ projectile/ prop/<biome>/ prop/objects/ texture/ vehicle/ weapon/
 ```
 
 | Kind | Count | Notes |
@@ -28,6 +28,7 @@ library/
 | cap | 30 | Top-edge strips (grass fringe, snow) per biome |
 | projectile | 28 | |
 | effect | 24 | |
+| creature | 54 | Animals for `spec.creatures`, one side view each (fleshing-out round, below) |
 
 There are no portrait assets: dialogue portraits use the character's own sprite.
 
@@ -114,11 +115,23 @@ Added by work package A1 ([OPENWORLD-ASSETS.md](OPENWORLD-ASSETS.md) is the shop
 
 **Slots** (`packages/pipeline/src/assets/open.ts`, used by `offline.ts`): `vehicle:<id>` by kind role, never a wreck, with a hue rotation toward the first colour word of the look; `ped:<id>` from modern civilians in city games; `block:<id>` by block kind; `poi:<kind>:<biome>` from set pieces with roles `poi` and the kind; street terrain from the biome's own, else the old town's for the city biomes, else the biome's path, floor or wall. Generic objects in the city biomes take the tech family (wood in the suburbs). In open-world games guns prefer gun art, ammo, tools and money their kind and tier, and city games prefer the modern cast. `pnpm --filter @gen/pipeline exec tsx scripts/slot-coverage.ts --fixtures open_saltmarrow open_sundered_vale -v` lists every pick.
 
+## Fleshing-out art (animals, food, seeds, armour, notes, crops)
+
+Added by work package A2 of [FLESHOUT.md](FLESHOUT.md). Taxonomy in `taxonomy/flesh.ts`, jobs in `taxonomy/jobs_flesh.ts`, appended after the open-world jobs. Groups: `flesh_items`, `flesh_blocks`, `flesh_animals`.
+
+- **Item icons** (64): 28 food (raw and cooked meat and fish, bread, grain, milk, eggs, fruit, vegetables, stew, canned food, street food, drinks, one alien fruit), 8 seeds (pouches, packets, a sack, a seed potato, a glowing seed), 8 armour pieces (padded, ballistic, leather, plate, chainmail, two helmets, a sci-fi plate; roles `tier1` to `tier5`), 8 notes (letter, torn page, journal, photograph, tape, data chip, map scrap, folded note) and 8 collectibles for open worlds. Each carries its item kind as a role.
+- **Crops** (9): upright plant props with roles `block`, `crop`, `plant` and the crop's word (carrot, potato, corn, pumpkin, cabbage, tomato, berries, seedlings, an alien glow crop); the older wheat crop prop has the same roles.
+- **Animals** (54): asset kind `creature` (an additive value of `AssetKind`), files under `creature/`. One side view per file, facing right (`facing: "right"`), pivot at the feet, `tiles` the animal's height. Roles: `animal`, `creature`, the creature kinds it suits (`prey`, `herd`, `pet`, `steed`, `fish`) and words such as `mammal`, `bird`, `fantasy`, `alien`; `biomes` lists where it belongs. Wild, farm, companion and riding animals, fish and birds, cold, desert, jungle and town animals, and twelve fantasy and science fiction ones.
+
+**Slots** (`packages/pipeline/src/assets/open.ts`): `creature:<id>` ranks every animal by the creature's name and look tags, with its kind as the first preference and its first region's biome as a bonus, and keeps three runners-up as alternates. In open worlds, items of kind food, seed, armor, note and collectible resolve only from icons with their kind's role (armour also prefers its tier). `block:<id>` of kind `crop` resolves to crop props.
+
 ## What it cost
 
 The library was generated on 2026-12-01 in about one hour (04:36 to 05:37 UTC): 966 image requests, $31.48 in total ($25.43 on `gpt-image-2.6-sunburst` for characters, creatures, props and sheets; $6.05 on `gpt-image-2.6-flare` for textures and icons), against an owner budget of about $120. A medium-quality 1024 image costs about $0.045. The ledger records 136 requests that did not return a usable image.
 
 The open-world art (A1) was added the same day (10:22 to 10:57 UTC): 238 requests, $9.25, for 193 jobs and 396 assets. Vehicles, bosses and wrecks used `high` quality, which on these models costs about the same as `medium` ($0.04 per 1536x1024). The image provider declined two sheets (held rocket launcher, flamethrower and taser; the gun inventory icons) in their original and in a plainer wording; they were dropped, so gun pickups have no icon of their own (the melee icons exist).
+
+The fleshing-out art (A2) was added on 2026-12-03: 14 requests, $0.54, every sheet accepted on its first attempt (ledger total $40.73 before, $41.27 after).
 
 ## Known issues
 

@@ -1,0 +1,709 @@
+{
+ "job": "flesh_icons_food_b",
+ "group": "flesh_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_hot_dog",
+   "kind": "item",
+   "name": "Hot Dog",
+   "tags": [
+    "hot",
+    "dog",
+    "item",
+    "icon",
+    "food",
+    "street food",
+    "modern",
+    "bun",
+    "line",
+    "mustard",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A hot dog in a bun with a line of mustard, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_hot_dog.webp",
+   "w": 192,
+   "h": 164,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 164,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.971,
+   "colors": [
+    "#b75616",
+    "#f6ba57",
+    "#ec9529",
+    "#da7616",
+    "#882609"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_noodle_box",
+   "kind": "item",
+   "name": "Noodle Box",
+   "tags": [
+    "noodle",
+    "box",
+    "item",
+    "icon",
+    "food",
+    "noodles",
+    "street food",
+    "modern",
+    "paper",
+    "takeaway",
+    "chopsticks",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A paper takeaway box of noodles with chopsticks, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_noodle_box.webp",
+   "w": 159,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 159,
+      "h": 192,
+      "px": 80,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.952,
+   "colors": [
+    "#b77737",
+    "#d69b55",
+    "#381905",
+    "#975b27",
+    "#e9b874"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "noodles",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_coffee_cup",
+   "kind": "item",
+   "name": "Coffee Cup",
+   "tags": [
+    "coffee",
+    "cup",
+    "item",
+    "icon",
+    "food",
+    "drink",
+    "modern",
+    "paper",
+    "sleeve",
+    "lid",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A paper coffee cup with a sleeve and a lid, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_coffee_cup.webp",
+   "w": 130,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 130,
+      "h": 192,
+      "px": 65,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.807,
+   "colors": [
+    "#654837",
+    "#c88a45",
+    "#382419",
+    "#e8d4ba",
+    "#975b27"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "drink",
+    "coffee",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_berry_pie",
+   "kind": "item",
+   "name": "Berry Pie",
+   "tags": [
+    "berry",
+    "pie",
+    "item",
+    "icon",
+    "food",
+    "baked",
+    "gold",
+    "purple",
+    "round",
+    "golden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A round golden pie with purple berry filling, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_berry_pie.webp",
+   "w": 192,
+   "h": 161,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 161,
+      "px": 96,
+      "py": 81
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.906,
+   "colors": [
+    "#e89936",
+    "#c66a16",
+    "#f5b757",
+    "#371704",
+    "#98470a"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "pie",
+    "baked"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_corn_cob",
+   "kind": "item",
+   "name": "Corn Cob",
+   "tags": [
+    "corn",
+    "cob",
+    "item",
+    "icon",
+    "food",
+    "vegetables",
+    "crop",
+    "yellow",
+    "green",
+    "husk",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A yellow corn cob in its green husk, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_corn_cob.webp",
+   "w": 151,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 151,
+      "h": 192,
+      "px": 76,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 75,
+   "hueShare": 0.613,
+   "colors": [
+    "#87a818",
+    "#283503",
+    "#56790a",
+    "#eaa605",
+    "#c67902"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "corn",
+    "vegetables",
+    "crop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_star_fruit",
+   "kind": "item",
+   "name": "Star Fruit",
+   "tags": [
+    "star",
+    "fruit",
+    "item",
+    "icon",
+    "food",
+    "alien",
+    "glowing",
+    "scifi",
+    "blue",
+    "pale",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A glowing pale blue alien fruit shaped like a star, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_star_fruit.webp",
+   "w": 180,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 180,
+      "h": 192,
+      "px": 90,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 206,
+   "hueShare": 0.533,
+   "colors": [
+    "#193558",
+    "#a8c9e9",
+    "#57a7d8",
+    "#263805",
+    "#77c7d7"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#b0f0ff"
+   },
+   "roles": [
+    "food",
+    "item",
+    "fruit",
+    "alien",
+    "glowing",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_jerky",
+   "kind": "item",
+   "name": "Jerky",
+   "tags": [
+    "jerky",
+    "item",
+    "icon",
+    "food",
+    "meat",
+    "dried",
+    "brown",
+    "strips",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A few strips of dried brown meat jerky, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_jerky.webp",
+   "w": 185,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 14,
+   "hueShare": 0.964,
+   "colors": [
+    "#974936",
+    "#381509",
+    "#672a18",
+    "#b96538",
+    "#d98549"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "meat",
+    "dried"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_mushroom_skewer",
+   "kind": "item",
+   "name": "Mushroom Skewer",
+   "tags": [
+    "mushroom",
+    "skewer",
+    "item",
+    "icon",
+    "food",
+    "cooked",
+    "brown",
+    "roasted",
+    "mushrooms",
+    "wooden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "Roasted brown mushrooms on a wooden skewer, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_mushroom_skewer.webp",
+   "w": 140,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 140,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.922,
+   "colors": [
+    "#371907",
+    "#673718",
+    "#984608",
+    "#a86927",
+    "#c78838"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "mushroom",
+    "cooked"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_fried_egg",
+   "kind": "item",
+   "name": "Fried Egg",
+   "tags": [
+    "fried",
+    "egg",
+    "item",
+    "icon",
+    "food",
+    "cooked",
+    "black",
+    "iron",
+    "pan",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A fried egg in a small black iron pan, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_fried_egg.webp",
+   "w": 191,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 191,
+      "h": 192,
+      "px": 96,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.635,
+   "colors": [
+    "#362b24",
+    "#f3e6c8",
+    "#0b0705",
+    "#65554a",
+    "#fcc705"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "egg",
+    "cooked"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_cabbage",
+   "kind": "item",
+   "name": "Cabbage",
+   "tags": [
+    "cabbage",
+    "item",
+    "icon",
+    "food",
+    "vegetables",
+    "crop",
+    "green",
+    "round",
+    "head",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A round green head of cabbage, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_cabbage.webp",
+   "w": 192,
+   "h": 188,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 188,
+      "px": 96,
+      "py": 94
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 75,
+   "hueShare": 0.807,
+   "colors": [
+    "#769927",
+    "#c7d958",
+    "#98b737",
+    "#192604",
+    "#487727"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "vegetables",
+    "cabbage",
+    "crop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_roast_chicken",
+   "kind": "item",
+   "name": "Roast Chicken",
+   "tags": [
+    "roast",
+    "chicken",
+    "item",
+    "icon",
+    "food",
+    "meat",
+    "cooked",
+    "gold",
+    "whole",
+    "golden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A whole golden roast chicken, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_roast_chicken.webp",
+   "w": 192,
+   "h": 179,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 179,
+      "px": 96,
+      "py": 90
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.973,
+   "colors": [
+    "#e67803",
+    "#c75902",
+    "#984505",
+    "#381501",
+    "#f49917"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "meat",
+    "cooked",
+    "chicken"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_orange",
+   "kind": "item",
+   "name": "Orange",
+   "tags": [
+    "orange",
+    "item",
+    "icon",
+    "food",
+    "fruit",
+    "green",
+    "bright",
+    "leaf",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A bright orange fruit with a green leaf, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_orange.webp",
+   "w": 190,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 190,
+      "h": 192,
+      "px": 95,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.813,
+   "colors": [
+    "#fa9704",
+    "#c94604",
+    "#f36a01",
+    "#497509",
+    "#fbb628"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "fruit",
+    "orange"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_b#0",
+    "batch": "flesh_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:23:32.578Z"
+}

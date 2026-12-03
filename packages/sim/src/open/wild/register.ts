@@ -11,6 +11,7 @@ import { TRIGGER_IMPLS } from "../../logic";
 import { BLOCK_KIND_IMPLS, CREATURE_KIND_IMPLS, POI_KIND_IMPLS, TOOL_KIND_IMPLS } from "../impls";
 import { registerOpenSystem } from "../systems";
 import { registerWildGuide } from "./guide";
+import { registerWildHow } from "./how";
 import {
   WILD_BLOCK_KINDS, WILD_CREATURE_KINDS, WILD_ITEM_KINDS, WILD_OBJECTIVES, WILD_POI_KINDS, WILD_TOOL_KINDS, WILD_TRIGGERS,
 } from "./logic";
@@ -25,3 +26,4 @@ Object.assign(TOOL_KIND_IMPLS, WILD_TOOL_KINDS);
 Object.assign(POI_KIND_IMPLS, WILD_POI_KINDS);
 Object.assign(CREATURE_KIND_IMPLS, WILD_CREATURE_KINDS);
 registerWildGuide();
+registerWildHow();

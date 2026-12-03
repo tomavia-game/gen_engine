@@ -43,10 +43,24 @@ export function StoryHud({ quiet }: { quiet: boolean }): ReactElement | null {
   return (
     <>
       {open.act ? <ActLayer act={open.act} covered={covered} /> : null}
-      {!covered && open.call ? <CallCard call={open.call} /> : null}
-      {!covered && open.stealth ? <StealthLayer s={open.stealth} /> : null}
     </>
   );
+}
+
+/** The call card, in the flesh HUD's top-centre column (G2: index.tsx lays the columns out). */
+export function StoryCall({ quiet }: { quiet: boolean }): ReactElement | null {
+  useStoryStyles();
+  const { state, paused } = useHud();
+  const call = state.open?.call;
+  return !quiet && !paused && call ? <CallCard call={call} /> : null;
+}
+
+/** The notice meter and the tail gauge, in the flesh HUD's bottom-centre column. */
+export function StoryStealth({ quiet }: { quiet: boolean }): ReactElement | null {
+  useStoryStyles();
+  const { state, paused } = useHud();
+  const s = state.open?.stealth;
+  return !quiet && !paused && s ? <StealthLayer s={s} /> : null;
 }
 
 function ActLayer({ act, covered }: { act: NonNullable<OpenView["act"]>; covered: boolean }): ReactElement | null {

@@ -1,15 +1,9 @@
-# Open-world run F (from the integration branch after G6), one prompt at a time: the seven prompts of
-# runs D and E, then two that test intake's routing. Since run E: tool requirements cannot be circular,
-# the finale comes home as the last rung, boats are moored on water, and an open world is the default
-# only when the prompt asks for one.
+# Fleshing-out run A (topic branch after the wave 2 pipeline merges: systems decided in code, the streets
+# and wild parts, the consistency pass, the new ladder rungs), one prompt at a time. The first two are the
+# shortest prompts a creator would type; the last two answer the design sheet (camera).
 @concurrency 1
-@out open-f
-[mature] an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor
-an open-world survival game in a haunted forest where you chop trees, mine ore, craft tools, build a shelter before nightfall and finally defeat the ancient tree spirit
-an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people and finally face the dragon on the mountain
-[mature] an open-world city at war between two gangs where you work as a courier on a motorbike, take jobs from both sides, shake off the police and bring down the boss who started the war
-an open-world frozen island where you gather wood and stone, craft warm gear, build a camp, explore old research stations and defeat the ice giant at the summit
-[mature] an open-world desert border town where you are a smuggler with a pickup truck, run contraband past the sheriff's patrols, buy guns from a scrapyard dealer and finally storm the cartel boss's ranch
-an open-world pirate archipelago where you sail between islands, do jobs for the harbor towns, fight sea raiders and finally defeat the kraken in its cove
-[mature] roam a whole city as a taxi driver who takes jobs from a crime boss, steals faster cars, loses the police and finally brings the boss down
-a rowing adventure across foggy islands to reach the last lighthouse
+@out flesh-a
+[mature] make GTA
+make minecraft
+[mature] [answers camera=first] an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor
+[answers camera=chase] an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people, tame animals and finally face the dragon on the mountain

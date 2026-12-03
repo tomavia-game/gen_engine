@@ -17,6 +17,7 @@ import type { InputSource, Renderer } from "../contracts";
 import type { GameInput } from "./dom";
 import { driveIntent, driveVector } from "./drive";
 import type { OpenIntent } from "./openBindings";
+import { optionCommand, promptStack } from "./prompts";
 import type { Vec } from "./stick";
 
 export interface FrameContext {
@@ -57,7 +58,7 @@ export function lookCursor(px: number, py: number, look: number, hit: { x: numbe
 export const DRAG_RAD_PER_PX = 0.0065;
 
 /** The open-world parts of `GameInput`; absent on the fallback keyboard input. */
-type OpenInput = InputSource & Pick<GameInput, "setProfile" | "setDriving" | "takeIntent" | "controls" | "pointer" | "touchTarget" | "twinStick"> & Partial<Pick<GameInput, "setLook">>;
+type OpenInput = InputSource & Pick<GameInput, "setProfile" | "setDriving" | "takeIntent" | "controls" | "pointer" | "touchTarget" | "twinStick"> & Partial<Pick<GameInput, "setLook" | "setPromptContext">>;
 
 function openInput(input: InputSource): OpenInput | null {
   const i = input as Partial<OpenInput>;
@@ -99,6 +100,12 @@ export function resolveIntent(intent: OpenIntent, state: SimState, spec: GameSpe
       const items = heldBlockItems(spec, state);
       return items.length ? { type: "build", item: items[0]! } : null;
     }
+    case "option:1":
+    case "option:2":
+      return optionCommand(promptStack(state, spec), intent === "option:1" ? 1 : 2);
+    case "sneak":
+    case "view":
+      return null;
     default: {
       const n = Number(intent.slice("select:".length));
       if (open.build) {
@@ -124,6 +131,9 @@ export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
   const open = state.open;
   const vehicle = open?.vehicle ?? null;
   game.setDriving(!!vehicle);
+  // G2: the prompt on screen decides what Space, B, X, Y, T and U do this tick (prompts.ts).
+  const stack = promptStack(state, spec);
+  game.setPromptContext?.({ jump: stack.jump, padOptions: stack.padOptions });
   const frame = input.read(ctx.aimFrom);
   const c = game.controls();
   const view0 = renderer?.view?.();
@@ -200,6 +210,14 @@ export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
         ctx.onCycleCamera?.();
         continue;
       }
+      if (i === "option:1" || i === "option:2") {
+        const cmd = optionCommand(stack, i === "option:1" ? 1 : 2);
+        if (cmd) {
+          frame.ui = cmd;
+          break;
+        }
+        continue;
+      }
       const cmd = resolveIntent(i, state, spec);
       if (cmd) {
         frame.ui = cmd;
@@ -207,7 +225,8 @@ export function readFrame(input: InputSource, ctx: FrameContext): InputFrame {
       }
     }
   }
-  // In a vehicle the Jump bit is the horn; on foot the top-view sim has no jump, so drop it.
-  if (!vehicle) frame.buttons &= ~Button.Jump;
+  // In a vehicle the Jump bit is the horn. On foot it climbs, jumps across, vaults, rides
+  // zip lines and drops (X1 exploration); a game without exploration has no jump, so drop it.
+  if (!vehicle && !spec.open.explore) frame.buttons &= ~Button.Jump;
   return frame;
 }

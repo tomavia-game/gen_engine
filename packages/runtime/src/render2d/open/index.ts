@@ -2,7 +2,8 @@
  * The 2D renderer's open-world scene (docs/OPENWORLD.md, "2D fallback (R2)"):
  * top-down and north-up, chunk render textures for everything flat (chunks.ts,
  * paint.ts), upright props streamed per chunk (props.ts), vehicles rotated by
- * heading (vehicles.ts), and night from the clock (daynight.ts). Renderer2D builds
+ * heading (vehicles.ts), night from the clock (daynight.ts), and door mats, secret
+ * glints and side-job signs (marks.ts, G2). Renderer2D builds
  * this instead of the regional top-view terrain when an area has `open`.
  */
 import { Container } from "pixi.js";
@@ -15,6 +16,7 @@ import type { TerrainLight } from "../terrain/side";
 import { ChunkCache, type ChunkStats } from "./chunks";
 import { applyEdits, classifyArea, roadMarkings, type OpenGrid } from "./classify";
 import { clockPreset, nightness } from "./daynight";
+import { MarkLayer } from "./marks";
 import { PropLayer } from "./props";
 import { VehicleLayer } from "./vehicles";
 
@@ -44,6 +46,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
   const chunks = new ChunkCache({ ctx, area, grid, markings: roadMarkings(area), ppt: CHUNK_PPT[q], blockIds }, CHUNK_CAP[q], q === "low" ? 4 : 6);
   const props = new PropLayer(ctx, area, grid, blockIds, layer);
   const vehicles = new VehicleLayer(ctx.spec, ctx.lib, ctx.tex, layer);
+  const marks = new MarkLayer(area, layer);
   const applied = new Map<number, number>();
   let editRev = -1;
   let first = true;
@@ -74,6 +77,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
       const pe = state.entities.find((e) => e.id === state.player.entity);
       player = pe && !(pe.flags & Flag.Driving) ? { x: pe.x, y: pe.y } : null;
       vehicles.sync(state.entities, state.tick, alpha, dt, night, cam, lights);
+      marks.sync(state, (state.tick + alpha) / 60);
       // Lamps and windows glow after dark; torches and glowing ore always do.
       for (const l of props.lights) lights.add(cam, l.x, l.y, l.r, l.color, 0.12 + 0.88 * night, 0, 0.9);
       if (night > 0.1) for (const l of props.windows) lights.add(cam, l.x, l.y, l.r, l.color, 0.75 * night, 0, 0.6);
@@ -88,6 +92,7 @@ export function buildOpenScene(ctx: SceneCtx, world: Pick<BuiltWorld, "blocks">,
     },
     destroy() {
       vehicles.clear();
+      marks.destroy();
       props.destroy();
       chunks.destroy();
     },

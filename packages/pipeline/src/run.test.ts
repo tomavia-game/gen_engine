@@ -7,6 +7,7 @@ import { CostMeter } from "./providers/cost";
 import { FakeModels, VirtualClock, fakeActs, fakeHost, fakeIntake, fakeStory, type FakeOptions } from "./testing/fake";
 import { NARRATIVE_GROUP } from "./stages/fill";
 import { decompile } from "./compile/decompile";
+import { staticCheck } from "@gen/verify";
 
 async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}, deps: Pick<RunDeps, "stopAfter"> = {}) {
   const clock = new VirtualClock();
@@ -157,6 +158,25 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
       expect(spec.quests.find((q) => q.mission?.kind === "finale")!.mission!.act).toBe(3);
       expect(story.endings.at(-1)!.if).toEqual([]);
       expect(story.rival).toBe(OPEN_FIXTURES[name]!.npcs.at(-1)!.id);
+      // The fleshed-out systems (docs/FLESHOUT.md): the family's defaults decide the parts and what compile builds.
+      expect(models.calls).toContain(family === "city" ? "streets" : "wild");
+      expect(models.calls).not.toContain(family === "city" ? "wild" : "streets");
+      const actPrompt = models.requests.find((r) => r.label === "missions_act1")!.user;
+      expect(actPrompt).toMatch(/New objectives you may use/);
+      if (family === "city") {
+        expect(spec.jobs?.length).toBeGreaterThan(0);
+        expect(spec.properties?.length).toBeGreaterThan(0);
+        expect(spec.open!.life?.talk).toBe(true);
+        expect(spec.player.abilities).toEqual(expect.arrayContaining(["climb", "sneak"]));
+        expect(actPrompt).not.toMatch(/- tame:/);
+      } else {
+        expect(spec.creatures?.map((c) => c.kind).sort()).toEqual(["fish", "herd", "pet", "prey", "steed"]);
+        expect(spec.open!.needs?.hunger).toBeGreaterThan(0);
+        expect(spec.blocks!.some((b) => b.kind === "crop")).toBe(true);
+        expect(actPrompt).toMatch(/- tame:/);
+      }
+      const flesh = /^(wild\.|life\.|city\.|open\.explore_|open\.story_)/;
+      expect(staticCheck(spec).issues.filter((i) => i.severity === "error" && flesh.test(i.code))).toEqual([]);
     });
   }
 

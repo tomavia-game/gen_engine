@@ -449,7 +449,7 @@ export const FEATURE_OPTIONS: Readonly<Record<OpenFeature, { label: string; fami
   rooftops: { label: "Rooftops to climb", families: ["city", "core"] },
   secrets: { label: "Hidden stashes", families: ["city", "core", "survival"] },
   bystanders: { label: "People who talk back", families: ["city", "core"] },
-  street_events: { label: "Things happening in the street", families: ["city", "core"] },
+  street_events: { label: "Things that happen without a mission", families: ["city", "core", "survival"] },
   companions: { label: "Allies who follow you", families: ["city", "core", "survival"] },
   stealth: { label: "Sneaking", families: ["city", "core"] },
   side_jobs: { label: "Side jobs for cash", families: ["city", "core"] },
@@ -462,7 +462,7 @@ export const FEATURE_OPTIONS: Readonly<Record<OpenFeature, { label: string; fami
 
 /** Systems ticked by default per family (before filtering by what is available). */
 export const FEATURE_DEFAULTS: Readonly<Record<OpenFamily, OpenFeature[]>> = {
-  city: ["interiors", "rooftops", "bystanders", "street_events", "side_jobs", "property", "stealth"],
+  city: ["interiors", "rooftops", "secrets", "bystanders", "street_events", "companions", "side_jobs", "property", "stealth"],
   survival: ["hunger", "farming", "animals", "fishing", "secrets"],
   core: ["interiors", "secrets", "bystanders", "companions", "animals"],
   both: ["interiors", "bystanders", "street_events", "side_jobs", "hunger", "farming", "animals"],
@@ -570,25 +570,32 @@ export function designSheet(input: SheetInput): SheetQuestion[] {
     const def = options.some((o) => o.id === choice[axis.id]) ? choice[axis.id] : options[0]!.id;
     out.push({ id: axis.id, kind: "one", ...SHEET_PLACE[axis.id], text: axis.question, options, default: def, advanced: !upFront.has(axis.id) });
   }
-  if (family) {
+  // A regional guess whose sheet can still turn into an open world (an open genre or the open-world
+  // layout is offered) asks the open-world questions too, marked as such; the choice applies only if
+  // the creator picks an open world, and an untouched default then follows the family picked.
+  const genreAsked = out.find((q) => q.id === "genre")?.options.some((o) => Object.hasOwn(OPEN_GENRES, o.id)) ?? false;
+  const layoutAsked = out.find((q) => q.id === "structure")?.options.some((o) => o.id === "open_world") ?? false;
+  const asFamily: OpenFamily | "" = family || (genreAsked || layoutAsked ? "both" : "");
+  if (asFamily) {
+    const onlyOpen = (help: string) => (family ? help : `${help} Only used if you pick an open world.`);
     const cams = camerasFor(input.cameras);
     if (cams.length >= 2) {
       out.push({
-        id: "camera", kind: "one", ...SHEET_PLACE.camera, text: SHEET_TEXT.camera,
+        id: "camera", kind: "one", ...SHEET_PLACE.camera, help: onlyOpen(SHEET_PLACE.camera.help), text: SHEET_TEXT.camera,
         options: cams.map((c) => ({ id: c, label: CAMERA_OPTIONS[c].label, hint: CAMERA_OPTIONS[c].desc })),
-        default: defaultCamera(family, input.cameras)!, advanced: false,
+        default: defaultCamera(family || "core", input.cameras)!, advanced: !family,
       });
     }
     out.push({
-      id: "size", kind: "one", ...SHEET_PLACE.size, text: SHEET_TEXT.size,
+      id: "size", kind: "one", ...SHEET_PLACE.size, help: onlyOpen(SHEET_PLACE.size.help), text: SHEET_TEXT.size,
       options: SIZE_OPTIONS.map((s) => ({ id: s.id, label: s.label, hint: s.desc })), default: "M", advanced: true,
     });
-    const feats = featuresFor(family, input.features);
+    const feats = featuresFor(asFamily, input.features);
     if (feats.length) {
       out.push({
-        id: "features", kind: "many", ...SHEET_PLACE.features, text: SHEET_TEXT.features,
+        id: "features", kind: "many", ...SHEET_PLACE.features, help: onlyOpen(SHEET_PLACE.features.help), text: SHEET_TEXT.features,
         options: feats.map((f) => ({ id: f, label: FEATURE_OPTIONS[f].label, hint: OPEN_FEATURES[f].desc })),
-        default: defaultFeatures(family, input.features).join(","), max: feats.length, advanced: true,
+        default: defaultFeatures(family || "core", input.features).join(","), max: feats.length, advanced: true,
       });
     }
   }

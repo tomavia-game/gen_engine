@@ -94,7 +94,7 @@ function MoneyChip(): ReactElement | null {
   );
 }
 
-const TOP_ICON: Record<string, Parameters<typeof OwIcon>[0]["name"]> = { map: "map", craft: "hammer", build: "block" };
+const TOP_ICON: Record<string, Parameters<typeof OwIcon>[0]["name"]> = { map: "map", craft: "hammer", build: "block", view: "center" };
 
 function MenuButtons(): ReactElement {
   const { spec, kind, state, game } = useHud();

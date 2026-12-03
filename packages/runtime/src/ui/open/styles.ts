@@ -303,6 +303,10 @@ const OPEN_CSS = css`
   /* A phone held sideways: the build bar sits in the top band between the minimap and the mission
      card, clear of the player, the ghost and the thumbs. */
   .gx-ow[data-kind="touch"] .gx-ow-build{top:var(--gx-et);max-width:min(46cqw,26em);font-size:.86em}
+  /* The next-step card keeps its instruction, how and then lines; the map tip goes, and the weapon
+     chip moves down so the card never runs under it. */
+  .gx-ow-tipline{display:none}
+  .gx-ow[data-kind="touch"] .gx-ow-right{top:36cqh}
 }
 @container (max-width:700px){
   .gx-ow-mapbody{grid-template-columns:minmax(0,1fr) 12.5em}

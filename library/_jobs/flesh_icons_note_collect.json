@@ -1,0 +1,934 @@
+{
+ "job": "flesh_icons_note_collect",
+ "group": "flesh_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_wax_letter",
+   "kind": "item",
+   "name": "Wax Letter",
+   "tags": [
+    "wax",
+    "letter",
+    "item",
+    "icon",
+    "note",
+    "envelope",
+    "red",
+    "folded",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A folded letter in an envelope with a red wax seal, an item icon for a note item.",
+   "biomes": [],
+   "file": "item/itm_wax_letter.webp",
+   "w": 192,
+   "h": 155,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 155,
+      "px": 96,
+      "py": 78
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 34,
+   "hueShare": 0.845,
+   "colors": [
+    "#e6cba6",
+    "#f8e7c6",
+    "#896746",
+    "#170a03",
+    "#c9a57a"
+   ],
+   "roles": [
+    "note",
+    "item",
+    "letter",
+    "envelope"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_torn_page",
+   "kind": "item",
+   "name": "Torn Page",
+   "tags": [
+    "torn",
+    "page",
+    "item",
+    "icon",
+    "note",
+    "paper",
+    "yellowed",
+    "faint",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A torn yellowed paper page with faint scribbled lines, an item icon for a note item.",
+   "biomes": [],
+   "file": "item/itm_torn_page.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 35,
+   "hueShare": 0.978,
+   "colors": [
+    "#ebc589",
+    "#d8a868",
+    "#291607",
+    "#a67947",
+    "#573719"
+   ],
+   "roles": [
+    "note",
+    "item",
+    "page",
+    "paper",
+    "torn"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_journal",
+   "kind": "item",
+   "name": "Journal",
+   "tags": [
+    "journal",
+    "item",
+    "icon",
+    "note",
+    "diary",
+    "book",
+    "leather",
+    "bound",
+    "strap",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small leather-bound journal with a strap, an item icon for a note item.",
+   "biomes": [],
+   "file": "item/itm_journal.webp",
+   "w": 173,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 173,
+      "h": 192,
+      "px": 87,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 24,
+   "hueShare": 0.89,
+   "colors": [
+    "#874a26",
+    "#381909",
+    "#090200",
+    "#a86536",
+    "#a98559"
+   ],
+   "roles": [
+    "note",
+    "item",
+    "journal",
+    "diary",
+    "book"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_photograph",
+   "kind": "item",
+   "name": "Photograph",
+   "tags": [
+    "photograph",
+    "item",
+    "icon",
+    "note",
+    "photo",
+    "picture",
+    "white",
+    "old",
+    "faded",
+    "house",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "An old faded photograph of a little house, with a white border, an item icon for a note item.",
+   "biomes": [],
+   "file": "item/itm_photograph.webp",
+   "w": 178,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 178,
+      "h": 192,
+      "px": 89,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.881,
+   "colors": [
+    "#f8e6c8",
+    "#775839",
+    "#e6cba7",
+    "#a88968",
+    "#543c25"
+   ],
+   "roles": [
+    "note",
+    "item",
+    "photograph",
+    "photo",
+    "picture"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_cassette_tape",
+   "kind": "item",
+   "name": "Cassette Tape",
+   "tags": [
+    "cassette",
+    "tape",
+    "item",
+    "icon",
+    "note",
+    "recording",
+    "modern",
+    "black",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small black cassette tape, an item icon for a note item.",
+   "biomes": [],
+   "file": "item/itm_cassette_tape.webp",
+   "w": 192,
+   "h": 145,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 145,
+      "px": 96,
+      "py": 73
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.436,
+   "colors": [
+    "#3b3634",
+    "#1b1715",
+    "#e4caa7",
+    "#665949",
+    "#f6e3c4"
+   ],
+   "roles": [
+    "note",
+    "item",
+    "tape",
+    "cassette",
+    "recording",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_data_chip",
+   "kind": "item",
+   "name": "Data Chip",
+   "tags": [
+    "data",
+    "chip",
+    "item",
+    "icon",
+    "note",
+    "scifi",
+    "tech",
+    "gold",
+    "green",
+    "contacts",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small green data chip with gold contacts, an item icon for a note item.",
+   "biomes": [],
+   "file": "item/itm_data_chip.webp",
+   "w": 175,
+   "h": 148,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 175,
+      "h": 148,
+      "px": 88,
+      "py": 74
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 40,
+   "hueShare": 0.313,
+   "colors": [
+    "#49653b",
+    "#262816",
+    "#433c36",
+    "#f8c767",
+    "#0c0c08"
+   ],
+   "roles": [
+    "note",
+    "item",
+    "data",
+    "chip",
+    "scifi",
+    "tech"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_map_scrap",
+   "kind": "item",
+   "name": "Map Scrap",
+   "tags": [
+    "map",
+    "scrap",
+    "item",
+    "icon",
+    "note",
+    "treasure",
+    "clue",
+    "red",
+    "torn",
+    "old",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A torn scrap of an old map with a red cross, an item icon for a note item.",
+   "biomes": [],
+   "file": "item/itm_map_scrap.webp",
+   "w": 192,
+   "h": 169,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 169,
+      "px": 96,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 39,
+   "hueShare": 0.87,
+   "colors": [
+    "#e5b977",
+    "#c99956",
+    "#a88945",
+    "#291707",
+    "#95987a"
+   ],
+   "roles": [
+    "note",
+    "item",
+    "map",
+    "treasure",
+    "clue"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_folded_note",
+   "kind": "item",
+   "name": "Folded Note",
+   "tags": [
+    "folded",
+    "note",
+    "item",
+    "icon",
+    "paper",
+    "message",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A folded paper note, an item icon for a note item.",
+   "biomes": [],
+   "file": "item/itm_folded_note.webp",
+   "w": 192,
+   "h": 166,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 166,
+      "px": 96,
+      "py": 83
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.966,
+   "colors": [
+    "#d6ab75",
+    "#f5d6a6",
+    "#b98955",
+    "#281608",
+    "#855c34"
+   ],
+   "roles": [
+    "note",
+    "item",
+    "paper",
+    "folded",
+    "message"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_hidden_package",
+   "kind": "item",
+   "name": "Hidden Package",
+   "tags": [
+    "hidden",
+    "package",
+    "item",
+    "icon",
+    "collectible",
+    "parcel",
+    "city",
+    "brown",
+    "paper",
+    "tied",
+    "string",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small brown paper parcel tied with string, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_hidden_package.webp",
+   "w": 192,
+   "h": 173,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 173,
+      "px": 96,
+      "py": 87
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.946,
+   "colors": [
+    "#986637",
+    "#d9a567",
+    "#774b25",
+    "#281508",
+    "#b8834b"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "package",
+    "parcel",
+    "city"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_vinyl_record",
+   "kind": "item",
+   "name": "Vinyl Record",
+   "tags": [
+    "vinyl",
+    "record",
+    "item",
+    "icon",
+    "collectible",
+    "music",
+    "modern",
+    "red",
+    "black",
+    "plain",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A black vinyl record with a plain red centre, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_vinyl_record.webp",
+   "w": 192,
+   "h": 164,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 164,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 17,
+   "hueShare": 0.525,
+   "colors": [
+    "#1b1716",
+    "#46382b",
+    "#b93726",
+    "#69533b",
+    "#a88559"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "record",
+    "music",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_bronze_coin",
+   "kind": "item",
+   "name": "Bronze Coin",
+   "tags": [
+    "bronze",
+    "coin",
+    "item",
+    "icon",
+    "collectible",
+    "old",
+    "relic",
+    "worn",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A worn old bronze coin, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_bronze_coin.webp",
+   "w": 161,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 161,
+      "h": 157,
+      "px": 81,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.943,
+   "colors": [
+    "#885727",
+    "#aa7438",
+    "#593615",
+    "#291607",
+    "#ca9656"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "coin",
+    "old",
+    "relic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_lucky_dice",
+   "kind": "item",
+   "name": "Lucky Dice",
+   "tags": [
+    "lucky",
+    "dice",
+    "item",
+    "icon",
+    "collectible",
+    "red",
+    "pair",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A pair of red dice, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_lucky_dice.webp",
+   "w": 192,
+   "h": 168,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 168,
+      "px": 96,
+      "py": 84
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 7,
+   "hueShare": 0.851,
+   "colors": [
+    "#b6291b",
+    "#6a1612",
+    "#d9432d",
+    "#170301",
+    "#875836"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "dice",
+    "lucky"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_stone_idol",
+   "kind": "item",
+   "name": "Stone Idol",
+   "tags": [
+    "stone",
+    "idol",
+    "item",
+    "icon",
+    "collectible",
+    "relic",
+    "ancient",
+    "grey",
+    "carved",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small carved grey stone idol, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_stone_idol.webp",
+   "w": 123,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 123,
+      "h": 192,
+      "px": 62,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.773,
+   "colors": [
+    "#463829",
+    "#665749",
+    "#887767",
+    "#a99786",
+    "#1a130a"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "idol",
+    "relic",
+    "ancient"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_alien_relic",
+   "kind": "item",
+   "name": "Alien Relic",
+   "tags": [
+    "alien",
+    "relic",
+    "item",
+    "icon",
+    "collectible",
+    "glowing",
+    "scifi",
+    "violet",
+    "triangle",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small glowing violet alien triangle relic, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_alien_relic.webp",
+   "w": 192,
+   "h": 165,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 165,
+      "px": 96,
+      "py": 83
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 278,
+   "hueShare": 0.684,
+   "colors": [
+    "#784797",
+    "#563758",
+    "#170916",
+    "#3b2538",
+    "#9857c7"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#b0f0ff"
+   },
+   "roles": [
+    "collectible",
+    "item",
+    "relic",
+    "alien",
+    "glowing",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_brass_bird",
+   "kind": "item",
+   "name": "Brass Bird",
+   "tags": [
+    "brass",
+    "bird",
+    "item",
+    "icon",
+    "collectible",
+    "figurine",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small brass bird figurine, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_brass_bird.webp",
+   "w": 182,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 192,
+      "px": 91,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.877,
+   "colors": [
+    "#593814",
+    "#875a25",
+    "#271606",
+    "#a87635",
+    "#d59b47"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "figurine",
+    "bird",
+    "brass"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_bottle_cap",
+   "kind": "item",
+   "name": "Bottle Cap",
+   "tags": [
+    "bottle",
+    "cap",
+    "item",
+    "icon",
+    "collectible",
+    "modern",
+    "red",
+    "shiny",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A shiny red bottle cap, an item icon for a collectible item.",
+   "biomes": [],
+   "file": "item/itm_bottle_cap.webp",
+   "w": 177,
+   "h": 146,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 177,
+      "h": 146,
+      "px": 89,
+      "py": 73
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 7,
+   "hueShare": 0.937,
+   "colors": [
+    "#d73728",
+    "#a8261a",
+    "#280905",
+    "#771912",
+    "#e75946"
+   ],
+   "roles": [
+    "collectible",
+    "item",
+    "cap",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_note_collect#0",
+    "batch": "flesh_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:24:33.047Z"
+}

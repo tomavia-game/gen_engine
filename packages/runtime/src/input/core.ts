@@ -19,12 +19,23 @@ import {
 } from "./bindings";
 import { EMPTY_PAD, type PadState } from "./gamepad";
 import {
-  OPEN_KEY_BUTTONS, OPEN_KEY_INTENTS, OPEN_KEY_TURN, OPEN_MOUSE_BUTTONS, OPEN_PAD_INTENTS, WHEEL_TUNING,
+  BACK_HOLD_MS, OPEN_KEY_BUTTONS, OPEN_KEY_INTENTS, OPEN_KEY_TURN, OPEN_MOUSE_BUTTONS, OPEN_PAD_INTENTS, WHEEL_TUNING,
   type BindingProfile, type DriveControl, type OpenIntent,
 } from "./openBindings";
 import { clampUnit, type Vec } from "./stick";
 
 export type InputMode = "game" | "menu";
+
+/**
+ * G2: what the prompt stack (prompts.ts) gives the shared controls this tick, set by
+ * `readFrame`: `jump` makes Space and the pad's B jump instead of dash; `padOptions` (0 to
+ * 2) lets X and then Y take the prompt's second and third choices instead of attacking
+ * and throwing.
+ */
+export interface PromptContext {
+  jump: boolean;
+  padOptions: number;
+}
 
 export interface CoreOptions {
   view: View;
@@ -135,6 +146,11 @@ export class InputCore {
   private _look = false;
   private lookAcc: Vec = { x: 0, y: 0 };
   private touchLookAcc: Vec = { x: 0, y: 0 };
+  /** G2: the prompt stack's hold on the shared controls, and sneaking toggled on. */
+  private prompt: PromptContext = { jump: false, padOptions: 0 };
+  private sneakOn = false;
+  /** When the pad's Back went down (ms), until released: a tap opens the map. */
+  private backDownAt: number | null = null;
 
   constructor(opts: CoreOptions) {
     this.view = opts.view;
@@ -160,6 +176,24 @@ export class InputCore {
     this.turnKeys = [];
     this.rmb = null;
     this.dragAcc = 0;
+    this.sneakOn = false;
+    this.backDownAt = null;
+  }
+
+  /** G2: what the prompt on screen does with the shared controls (see `PromptContext`). */
+  setPromptContext(ctx: PromptContext): void {
+    this.prompt = { jump: ctx.jump, padOptions: Math.max(0, Math.min(2, ctx.padOptions | 0)) };
+  }
+
+  /** G2: sneaking is toggled on (Q, the left stick click, the touch Sneak button). */
+  get sneaking(): boolean {
+    return this.sneakOn;
+  }
+
+  /** The button a key gives now: Space jumps while the prompt offers a jump on foot. */
+  private keyBit(code: string): number | undefined {
+    if (this._profile === "open" && code === "Space" && this.prompt.jump && !this.driving) return Button.Jump;
+    return this.keyButtons[code];
   }
 
   private get keyButtons(): Readonly<Record<string, number>> {
@@ -183,6 +217,8 @@ export class InputCore {
     this.suppressed |= triggers;
     this.tapped &= ~triggers;
     this.padBits = on ? this.pad.driveButtons : this.pad.buttons;
+    // Getting in ends sneaking; getting out does not bring it back.
+    if (on) this.sneakOn = false;
   }
 
   /**
@@ -222,6 +258,11 @@ export class InputCore {
   }
 
   private intent(i: OpenIntent): void {
+    if (i === "sneak") {
+      // A toggle the input layer holds for the sim's held Sneak button; never in a menu or a vehicle.
+      if (this._mode === "game" && !this.driving) this.sneakOn = !this.sneakOn;
+      return;
+    }
     if (this.intents.length < INTENT_QUEUE_MAX) this.intents.push(i);
   }
 
@@ -366,7 +407,7 @@ export class InputCore {
       if (!this.dirKeys.some((k) => k.code === code)) this.dirKeys.push({ code, dir });
       if (this._mode === "menu") this.nav(dir);
     }
-    const bit = this.keyButtons[code];
+    const bit = this.keyBit(code);
     if (bit) {
       if (!repeat && !this.keyBits.has(code)) this.tapped |= bit;
       this.keyBits.set(code, bit);
@@ -489,8 +530,9 @@ export class InputCore {
   }
 
   /** Feed a merged gamepad snapshot (see `readPads`). `now` in ms drives menu repeat. */
-  padUpdate(state: PadState, now: number): void {
+  padUpdate(raw: PadState, now: number): void {
     const prev = this.pad.raw;
+    const state = this._profile === "open" ? this.openPad(raw, prev) : raw;
     this.pad = state;
     const bits = this.driving ? state.driveButtons : state.buttons;
     this.tapped |= bits & ~this.padBits;
@@ -505,6 +547,12 @@ export class InputCore {
     // The open profile gives Back to the map; Start alone pauses there.
     const pause = pressed(Pad.Start) || (!open && pressed(Pad.Back));
     if (open) {
+      // Back: a tap opens (or closes) the map on release; held, the HUD opens "What now?".
+      if (pressed(Pad.Back)) this.backDownAt = now;
+      if (prev.has(Pad.Back) && !state.raw.has(Pad.Back)) {
+        if (this.backDownAt !== null && now - this.backDownAt < BACK_HOLD_MS) this.intent("map");
+        this.backDownAt = null;
+      }
       for (const [index, intent] of OPEN_PAD_INTENTS) {
         // In menus the d-pad navigates; Back still closes the map it opened.
         if (pressed(index) && (this._mode === "game" || index === Pad.Back)) this.intent(intent);
@@ -529,6 +577,33 @@ export class InputCore {
       this.nav(dir as NavAction);
       this.padNavNext = now + PAD_TUNING.navRepeat;
     }
+  }
+
+  /**
+   * G2: the open profile's pad buttons that depend on the prompt and on driving (see
+   * openBindings.ts OPEN_PAD_BUTTONS): B jumps while the prompt offers a jump, X and Y take
+   * the prompt's choices while it shows them, the stick clicks toggle sneaking and cycle the
+   * camera on foot, and the right stick click is the horn in a vehicle.
+   */
+  private openPad(state: PadState, prev: ReadonlySet<number>): PadState {
+    const has = (i: number) => state.raw.has(i);
+    const pressed = (i: number) => state.raw.has(i) && !prev.has(i);
+    const game = this._mode === "game";
+    let b = state.buttons;
+    let d = state.driveButtons;
+    if (!this.driving && this.prompt.jump && has(Pad.B)) b = (b & ~Button.Dash) | Button.Jump;
+    if (!this.driving && this.prompt.padOptions >= 1 && has(Pad.X)) {
+      if (!has(Pad.RT)) b &= ~Button.Attack;
+      if (pressed(Pad.X) && game) this.intent("option:1");
+    }
+    if (!this.driving && this.prompt.padOptions >= 2 && has(Pad.Y)) {
+      b &= ~Button.Special;
+      if (pressed(Pad.Y) && game) this.intent("option:2");
+    }
+    if (pressed(Pad.LS) && game) this.intent("sneak");
+    if (pressed(Pad.RS) && game && !this.driving) this.intent("view");
+    if (has(Pad.RS)) d |= Button.Jump;
+    return { ...state, buttons: b, driveButtons: d };
   }
 
   /* ----------------------------------------------------------------- touch */
@@ -579,6 +654,7 @@ export class InputCore {
 
   private rawButtons(): number {
     let bits = this.mouseBits | (this.driving ? this.pad.driveButtons : this.pad.buttons) | this.touchBits;
+    if (this.sneakOn && this._profile === "open" && !this.driving) bits |= Button.Sneak;
     for (const b of this.keyBits.values()) bits |= b;
     if (this.touchAimFiring()) bits |= Button.Attack;
     return bits;

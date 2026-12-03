@@ -179,6 +179,57 @@ function lead(instruction: string, rest: string, max: number): string {
   return both.length <= max ? both : trimToSentences(both, max).length >= instruction.length ? trimToSentences(both, max) : clip(instruction, max);
 }
 
+/** Barks (L1) and bystander lines: optional small talk. */
+export const SMALL_TALK = /^npcs\[\d+\]\.barks\[\d+\]\.text$|^peds\[\d+\]\.lines\[\d+\]$/;
+/** Act titles and intros, ending titles and texts (M1). */
+const STORY_TEXT = /^open\.story\.(acts|endings)\[\d+\]\.(title|intro|text)$/;
+
+/** The first story mission of an act (1-based), else undefined. */
+function firstOfAct(spec: Spec, act: number): Spec["quests"][number] | undefined {
+  return spec.quests.find((q) => q.mission && (q.mission.kind === "story" || q.mission.kind === "finale") && (q.mission.act ?? 1) === act);
+}
+
+/**
+ * Plain story text from the spec (writing-briefings, writing-endings): an act's title is its
+ * number, its intro the first thing the act asks; an ending says the goal was done.
+ */
+export function storyTemplate(spec: Spec, path: string): string {
+  const m = /^open\.story\.(acts|endings)\[(\d+)\]\.(title|intro|text)$/.exec(path);
+  if (!m) return "";
+  const k = Number(m[2]);
+  if (m[1] === "acts") {
+    if (m[3] === "title") return `Act ${k + 1}`;
+    const q = firstOfAct(spec, k + 1);
+    const st = q?.stages[0];
+    return st ? `Next: ${lowerFirst(stepPhrase(spec, st.objective))}.` : "";
+  }
+  if (m[3] === "title") return "The End";
+  return clip(`You did it: ${lowerFirst(goalTemplate(spec).replace(/\.$/, ""))}.`, PLAIN_LIMITS.ending);
+}
+
+/** The action a `...[k].text` path points into, or undefined. */
+function actionAt(spec: Spec, textPath: string): { do: string } | undefined {
+  const keys = textPath.replace(/\.text$/, "").match(/[^.[\]]+/g) ?? [];
+  let cur: unknown = spec;
+  for (const k of keys) cur = cur && typeof cur === "object" ? (cur as Record<string, unknown>)[k] : undefined;
+  return cur && typeof cur === "object" && "do" in cur ? (cur as { do: string }) : undefined;
+}
+
+/** Removes barks and bystander lines that still fail the plain-text checks. Returns a note per removal. */
+export function dropSmallTalk(spec: Spec): string[] {
+  const bad = plainTextIssues(spec).filter((i) => SMALL_TALK.test(i.path) && (i.code === "text.filler_line" || i.code === "text.small_talk")).map((i) => i.path);
+  const out: string[] = [];
+  const idx = (p: string) => (p.match(/\d+/g) ?? []).map(Number);
+  // Highest index first, so earlier indices stay valid.
+  for (const p of [...new Set(bad)].sort((a, b) => { const x = idx(a), y = idx(b); return y[0]! - x[0]! || y[1]! - x[1]!; })) {
+    const [a, b] = idx(p) as [number, number];
+    if (p.startsWith("npcs")) spec.npcs[a]?.barks?.splice(b, 1);
+    else spec.peds?.[a]?.lines?.splice(b, 1);
+    out.push(`${p}: small talk that gave an instruction or said nothing, left out`);
+  }
+  return out;
+}
+
 export interface Enforced {
   rewrites: string[];
 }
@@ -235,6 +286,30 @@ export function enforcePlainText(spec: Spec): Enforced {
   for (const i of plainTextIssues(spec)) {
     const m = i.path.match(/^dialogues\[(\d+)\]\.nodes\[(\d+)\]\.text$/);
     const cur = getText(spec, i.path) ?? "";
+    if (SMALL_TALK.test(i.path) && (i.code === "text.filler_line" || i.code === "text.small_talk")) {
+      // Barks and bystander lines are optional small talk: a tic is cleaned; anything else that fails is removed below.
+      if (i.code === "text.filler_line" && TIC.test(cur) && !isFiller(cleanTics(cur))) set(i.path, cleanTics(cur), "ellipses and stammers removed");
+      continue;
+    }
+    if (i.code === "text.filler_line" && STORY_TEXT.test(i.path)) {
+      const cleaned = cleanTics(cur);
+      const next = cleaned && !isFiller(cleaned) && !TIC.test(cleaned) ? cleaned : storyTemplate(spec, i.path);
+      // An act intro is optional: with nothing plain to say, it says nothing.
+      if (!next && /\.intro$/.test(i.path)) { if (setText(spec, i.path, "")) rewrites.push(`${i.path}: emptied, nothing plain to say`); }
+      else set(i.path, next, "story text written plainly");
+      continue;
+    }
+    if (i.code === "text.filler_line" && /\.text$/.test(i.path) && /(begin|then|rewards|do)\[\d+\]\.text$/.test(i.path)) {
+      const cleaned = cleanTics(cur);
+      const st = i.path.match(/^quests\[(\d+)\]\.stages\[(\d+)\]/);
+      const o = st ? spec.quests[Number(st[1])]?.stages[Number(st[2])]?.objective : undefined;
+      set(i.path, cleaned && !isFiller(cleaned) ? cleaned : o ? `${stepPhrase(spec, o)}.` : "Good work. Keep going.", "call written plainly");
+      continue;
+    }
+    if (i.code === "text.filler_line" && /^items\[\d+\]\.desc$/.test(i.path)) {
+      set(i.path, cleanTics(cur), "ellipses removed");
+      continue;
+    }
     if (i.code === "text.filler_line" && m) {
       const di = Number(m[1]);
       const cleaned = TIC.test(cur) ? cleanTics(cur) : cur;
@@ -245,10 +320,14 @@ export function enforcePlainText(spec: Spec): Enforced {
       if (useful) set(i.path, useful, "filler line replaced with a useful one");
     } else if (i.code === "text.filler_line" && /^text\.intro\[\d+\]$/.test(i.path)) set(i.path, cleanTics(cur), "ellipses removed");
     else if (i.code === "text.wordy" && !/^text\.goal$|^quests\[\d+\]\.title$/.test(i.path)) {
-      const lim = /^dialogues/.test(i.path) ? PLAIN_LIMITS.dialogue : /^text\.intro/.test(i.path) ? PLAIN_LIMITS.intro : /stages/.test(i.path) ? PLAIN_LIMITS.stage : PLAIN_LIMITS.feedback;
+      const call = /(begin|then|rewards|do)\[\d+\]\.text$/.test(i.path) && /^call$/.test(actionAt(spec, i.path)?.do ?? "");
+      const lim = SMALL_TALK.test(i.path) ? PLAIN_LIMITS.bark : /^open\.story\.endings/.test(i.path) ? PLAIN_LIMITS.ending : call ? PLAIN_LIMITS.call
+        : /^dialogues/.test(i.path) ? PLAIN_LIMITS.dialogue : /^text\.intro/.test(i.path) ? PLAIN_LIMITS.intro : /stages\[\d+\]\.text$/.test(i.path) ? PLAIN_LIMITS.stage : PLAIN_LIMITS.feedback;
       set(i.path, trimToSentences(cur, lim), "shortened");
     }
   }
+  // Barks and bystander lines that still fail (an instruction, nothing said) are left out: small talk is optional.
+  rewrites.push(...dropSmallTalk(spec));
   // A stage line that still does not start with a verb (e.g. after trimming) gets the template.
   spec.quests.forEach((q, qi) => q.stages.forEach((s, si) => {
     if (!startsWithVerb(s.text)) set(`quests[${qi}].stages[${si}].text`, stepPhrase(spec, s.objective), "stage line from its objective");

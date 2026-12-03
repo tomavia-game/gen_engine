@@ -187,6 +187,7 @@ export function EndScreen({ active, onRestart }: { active: boolean; onRestart():
         <div className={`gx-panel gx-modal gx-end${won ? "" : " is-lost"}`} ref={ref} role="dialog" aria-label={won ? "Victory" : "Game over"}>
           <span className="gx-end-kicker">{won ? "Victory" : "Game over"}</span>
           <h2 className="gx-modal-title gx-display" style={{ fontSize: "2.2em" }}>{spec.meta.title}</h2>
+          {won && notices.endTitle ? <p className="gx-end-title" style={{ margin: 0, fontWeight: 800, fontSize: "1.25em", color: "var(--gx-accent)" }}>{notices.endTitle}</p> : null}
           {text ? <p className="gx-end-text">{text}</p> : null}
           <div className="gx-stats">
             {stats.map(([k, v]) => (

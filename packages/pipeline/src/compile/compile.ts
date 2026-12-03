@@ -35,6 +35,8 @@ import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uni
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { pruneDangling } from "./prune";
+import { buildFlesh } from "./open/flesh/build";
+import { settleFlesh } from "./open/flesh/settle";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
 import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
@@ -727,11 +729,13 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
+    // Exploration, street life, needs, animals, crops, jobs, places to buy and companions (docs/FLESHOUT.md).
+    const flesh = buildFlesh(c, ctx, { player, items, npcs, regions, quests, peds, blocks, vehicles, factions, enemies, weapons, start, open }, fix);
     // The story bible: acts, endings and the rival; each mission's act; the characters' barks.
     const story = buildStory(c, ctx, { quests, npcs, dialogues, rules }, fix);
     if (story) open.story = story;
     buildBarks(narr.barks, ctx, npcs, quests, fix);
-    return { vehicles, factions, peds, blocks, recipes, open };
+    return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
 
   /* --------------------------------------------------------- win and lose */
@@ -996,7 +1000,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     behaviors,
     progression: { currency, xp, draft },
     // Open-world tables appear only when they have entries (a survival game has no vehicles).
-    ...(ow ? { ...nonEmpty({ vehicles: ow.vehicles, factions: ow.factions, peds: ow.peds, blocks: ow.blocks, recipes: ow.recipes }), open: ow.open } : {}),
+    ...(ow ? { ...nonEmpty({ vehicles: ow.vehicles, factions: ow.factions, peds: ow.peds, blocks: ow.blocks, recipes: ow.recipes, creatures: ow.creatures, jobs: ow.jobs, properties: ow.properties }), open: ow.open } : {}),
     win: { kind: winKind, ref: winRef, n: winN, text: winText || clip(`${title}: complete.`, 240) },
     lose: { death: !oc && o(sk.lose).death === "permadeath" ? "permadeath" : "respawn", timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
     text: {
@@ -1005,6 +1009,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       hints: list(tab.hints).map((h) => ({ about: slug(h.about, "move"), text: clip(h.text, 120) })).filter((h) => h.text).slice(0, 8),
     },
   };
+  // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
+  if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };

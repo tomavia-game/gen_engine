@@ -55,6 +55,26 @@ describe("an open world only when it is asked for", () => {
     expect(openOnlyWhenAsked("a fox courier", o, read)).toBe(read);
   });
 
+  it("a request that names a well-known sandbox is that kind of open world, whatever the model guessed", () => {
+    // What the small model returned for these two prompts in a real run: a side-view platformer.
+    const side = out({ known: {}, guess: { genre: "collectathon", structure: "stages", view: "side" }, questions: [] });
+    const blocks = openOnlyWhenAsked("make minecraft", side, choiceFromIntake(side));
+    expect(blocks.choice).toMatchObject({ genre: "survival_sandbox", structure: "open_world", view: "top" });
+    expect(blocks.known).toMatchObject({ genre: "survival_sandbox", structure: "open_world" });
+    const city = openOnlyWhenAsked("Make GTA", side, choiceFromIntake(side));
+    expect(city.choice).toMatchObject({ genre: "city_sandbox", structure: "open_world", view: "top" });
+    expect(choiceFromPrompt("something like skyrim but tiny", choiceFromIntake({})).choice.genre).toBe("open_adventure");
+    // The sheet then starts in the camera that kind of game is played in.
+    const cam = (prompt: string) => sheetState(side, prompt).questions.find((q) => q.id === "camera")?.default;
+    expect(cam("make minecraft")).toBe("first");
+    expect(cam("make GTA")).toBe("chase");
+  });
+
+  it("a named game the model reads as an open world stays one", () => {
+    const o = out({ known: {}, guess: { genre: "open_adventure", structure: "open_world", view: "top" }, references: [{ name: "Some Island Game", feel: "roam one island freely" }], questions: [] });
+    expect(openOnlyWhenAsked("a game like that island one", o, choiceFromIntake(o)).choice.structure).toBe("open_world");
+  });
+
   it("with no model answer, plain words in the prompt still make an open world", () => {
     const read = choiceFromPrompt("an open-world crime city with stolen cars", choiceFromIntake({}));
     expect(read.choice).toMatchObject({ genre: "city_sandbox", structure: "open_world", view: "top" });
@@ -148,6 +168,28 @@ describe("the design sheet from intake", () => {
     expect(r.camera).toBeUndefined();
     expect(r.axes.camera).toBeUndefined();
     expect(r.axes.features).toBeUndefined();
+  });
+
+  it("an open world picked after a regional guess gets its own family's camera and systems unless the creator chose them", () => {
+    const regional = out({
+      known: {},
+      guess: { genre: "twin_stick_shooter", structure: "stages", view: "top", difficulty: "standard", length: "standard", tone: "intense" },
+      secondaryGenre: "none",
+      questions: [],
+    });
+    const s = sheetState(regional, "a shooter");
+    const ids = s.questions.map((q) => q.id);
+    expect(s.questions.some((q) => (q.id === "genre" && q.options.some((o) => o.id === "survival_sandbox")) || (q.id === "structure" && q.options.some((o) => o.id === "open_world")))).toBe(true);
+    expect(ids).toEqual(expect.arrayContaining(["camera", "size", "features"]));
+    const pick: Record<string, string> = s.questions.some((q) => q.id === "genre" && q.options.some((o) => o.id === "survival_sandbox")) ? { genre: "survival_sandbox" } : { structure: "open_world" };
+    const untouched = designChoices(s, pick);
+    expect(untouched.axes.features).toBeUndefined();
+    expect(untouched.camera).toBeUndefined();
+    const ticked = designChoices(s, { ...pick, features: "secrets,companions", camera: "overhead" });
+    expect(ticked.axes.features).toEqual(["secrets", "companions"]);
+    expect(ticked.camera).toBe("overhead");
+    // Staying regional drops them all.
+    expect(designChoices(s, { features: "secrets" }).axes.features).toBeUndefined();
   });
 
   it("v:2 states stored before the sheet still load and apply", () => {

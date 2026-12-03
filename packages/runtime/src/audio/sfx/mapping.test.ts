@@ -77,9 +77,6 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
 /** Events that are purely visual or drive music through state. */
 const SILENT = new Set([
   "shake", "hitstop", "flash", "ambience",
-  // docs/FLESHOUT.md: silent until the presentation pass gives each a sound; remove an id here when it has one.
-  "say", "world_event", "companion", "call", "act", "stealth", "climb", "secret", "building", "need", "eat", "tame",
-  "grown", "fish", "job", "property", "busted", "sell", "lesson",
 ]);
 
 const spec = testSpec();
@@ -106,6 +103,31 @@ describe("event to sound mapping", () => {
       expect(Math.abs(c.pan)).toBeLessThanOrEqual(PAN_MAX);
       expect(c.vol).toBeGreaterThan(0);
     }
+  });
+
+  it("gives the docs/FLESHOUT.md events their sounds, quiet for the frequent ones (G2)", () => {
+    const s = SAMPLES;
+    const one = (e: SimEvent) => map([e])[0]!;
+    expect(sounds([{ ...s.world_event, state: "start" }, { ...s.world_event, state: "done" }, { ...s.world_event, state: "missed" }]))
+      .toEqual(["event_start", "event_done", "event_missed"]);
+    expect(sounds([{ ...s.fish, state: "cast" }, { ...s.fish, state: "bite" }, { ...s.fish, state: "catch" }, { ...s.fish, state: "miss" }]))
+      .toEqual(["fish_cast", "fish_bite", "fish_catch", "fish_miss"]);
+    expect(sounds([{ ...s.stealth, state: "hidden" }, { ...s.stealth, state: "noticed" }, { ...s.stealth, state: "spotted" }]))
+      .toEqual(["stealth_hidden", "stealth_notice", "stealth_spotted"]);
+    expect(sounds([{ ...s.job, state: "start" }, { ...s.job, state: "step" }, { ...s.job, state: "done" }, { ...s.job, state: "failed" }]))
+      .toEqual(["job_start", "job_step", "job_done", "job_fail"]);
+    expect(sounds([{ t: "need", need: "hunger", state: "ok" }])).toEqual([]);
+    // Frequent sounds stay quiet and low; the moments the player must notice are loud and high.
+    for (const e of [s.say, s.climb, s.grown, { ...s.job, state: "step" as const }]) {
+      expect(one(e).priority).toBeLessThanOrEqual(5);
+      expect(one(e).vol).toBeLessThanOrEqual(0.7);
+    }
+    for (const e of [s.act, s.busted, { ...s.fish, state: "bite" as const }, { ...s.stealth, state: "spotted" as const }]) {
+      expect(one(e).priority).toBeGreaterThanOrEqual(9);
+    }
+    // One chatter blip and one crop chime per tick; a sale or income already voiced by money stays quiet.
+    expect(sounds([s.say, { ...s.say, id: 5 }, s.grown, { ...s.grown, x: 11 }])).toHaveLength(2);
+    expect(sounds([s.sell, { t: "money", n: 30, total: 30 }])).toEqual(["cash_in"]);
   });
 
   it("covers every variant of multi-state events", () => {

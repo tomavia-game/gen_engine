@@ -1,0 +1,4315 @@
+{
+ "prompt": "make minecraft",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-03T03:23:38.096Z",
+ "intake": {
+  "ok": true,
+  "summary": "A blocky survival sandbox where you chop, mine and craft tools, then build a shelter before dangerous nights arrive.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "collectathon",
+      "label": "Treasure hunt",
+      "hint": "Stages packed with things to find and a collection to complete."
+     },
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     }
+    ],
+    "default": "collectathon",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "stages",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "combat",
+    "text": "How should your hero fight the creatures that come out at night?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Close fight plus throws",
+      "hint": "A sword for close fights and something to throw or shoot from range."
+     },
+     {
+      "id": "close",
+      "label": "Up close only",
+      "hint": "Strike and dodge with a sword or tool at short range."
+     },
+     {
+      "id": "hands_free",
+      "label": "Automatic attacks",
+      "hint": "Your weapons fire by themselves while you focus on building and moving."
+     }
+    ],
+    "default": "mixed",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them."
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "gear",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how tough enemies are and how forgiving a defeat is.",
+    "advanced": true
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "light",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should the world feel like?",
+    "options": [
+     {
+      "id": "playful",
+      "label": "Bright and silly",
+      "hint": "Bouncy music, bold colours and friendly blocky creatures."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm and calm",
+      "hint": "Soft colours, gentle music and a peaceful building pace."
+     },
+     {
+      "id": "spooky",
+      "label": "Dark and spooky",
+      "hint": "Lanterns in the dark, creaking caves and things that go bump at night."
+     }
+    ],
+    "default": "playful",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0015,
+   "tokensIn": 9027,
+   "tokensOut": 780,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "collectathon",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "collectathon",
+   "combat": "mixed",
+   "structure": "stages",
+   "progression": "gear",
+   "narrative": "light",
+   "tone": "playful",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Blockwild",
+  "view": "side",
+  "regions": 2,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 2,
+  "quests": 1,
+  "dialogueNodes": 8,
+  "rules": 0,
+  "checklist": "8/9"
+ },
+ "timings": {
+  "brief": 40.9,
+  "brief_extras": 6.3,
+  "encounters": 8.7,
+  "skeleton_fighters": 11.1,
+  "skeleton_regions": 12.6,
+  "skeleton_people": 14.9,
+  "skeleton_logic": 15.4,
+  "skeleton": 15.4,
+  "asset_match": 3.9,
+  "rules": 6.3,
+  "tables": 9.4,
+  "narrative": 13.9,
+  "comprehension": 3.4,
+  "text_repair": 1.5,
+  "verify_static": 0.2,
+  "verify_full": 29.6,
+  "repair_skeleton": 26.2
+ },
+ "pipelineSeconds": 119.1,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "text template: quests[0].title: quest title as an instruction"
+  ],
+  "ladder": {
+   "path": "last_resort",
+   "fullRuns": 17,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:cobble_camp: region cobble_camp: side_linear, 0 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: moon_gem_hunt; 1 optional beats cut; 1 hidden objects shown",
+    "open: 3 gates opened",
+    "layouts: region pebble_mines: size M; region sky_stack: side_vertical -> side_linear",
+    "softer: boss king_grumblock: toughness 2, attacks one tier softer, 3 phases",
+    "bare:bloomy_meadow: region bloomy_meadow: 4 beats cut",
+    "spine: spine only: cobble_camp -> moon_pit; regions cut: bloomy_meadow, pebble_mines, sky_stack; main quest talk -> defeat"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "checklist.fail",
+    "dialogue.start_shadowed",
+    "dialogue.unreachable_node",
+    "enemy.unused",
+    "flag.unused",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.softlock",
+    "playtest.unreachable",
+    "quest.item_unobtainable",
+    "rule.never_fires",
+    "text.quest_giver_vague",
+    "world.check",
+    "world.count_short"
+   ],
+   "runs": [
+    "first: 3.2s, playtests softlock, fail: world.count_short The door meadow_door in cobble_camp needs 3 × gem_cube; the built world places 5 (bloomy_meadow 2, pebble_mines 2, sky_stack 1) and the spec | world.count_short Quest fill_camp_chest stage 1 (\"Find 3 Gem Cubes in Cobble Camp\") needs 3 × gem_cube; the built world places 5 (bloomy_meadow 2, pebble_mine | playtest.softlock Playtest (seed 1234) made no progress at region cobble_camp at x 3.5, y 28.0 while working on \"fill_camp_chest stage 1: Find 3 Gem Cubes in ",
+    "seed+1+counts: 1.5s, playtests softlock, fail: world.count_short The door meadow_door in cobble_camp needs 3 × gem_cube; the built world places 5 (bloomy_meadow 2, pebble_mines 3) and the spec gives 1 more | world.count_short Quest fill_camp_chest stage 1 (\"Find 3 Gem Cubes in Cobble Camp\") needs 3 × gem_cube; the built world places 5 (bloomy_meadow 2, pebble_mine | playtest.softlock Playtest (seed 9153) made no progress at region cobble_camp at x 3.5, y 28.0 while working on \"fill_camp_chest stage 1: Find 3 Gem Cubes in ",
+    "simplify:cobble_camp: 1.4s, playtests softlock, fail: world.count_short The door meadow_door in cobble_camp needs 3 × gem_cube; the built world places 5 (bloomy_meadow 2, pebble_mines 3) and the spec gives 1 more | world.count_short Quest fill_camp_chest stage 1 (\"Find 3 Gem Cubes in Cobble Camp\") needs 3 × gem_cube; the built world places 5 (bloomy_meadow 2, pebble_mine | playtest.softlock Playtest (seed 9153) made no progress at region cobble_camp at x 3.5, y 28.0 while working on \"fill_camp_chest stage 1: Find 3 Gem Cubes in ",
+    "seed+2: 1.2s, playtests softlock, fail: world.count_short The door meadow_door in cobble_camp needs 3 × gem_cube; the built world places 2 (pebble_mines 2) and the spec gives 1 more in play, but non | world.count_short Quest fill_camp_chest stage 1 (\"Find 3 Gem Cubes in Cobble Camp\") needs 3 × gem_cube; the built world places 2 (pebble_mines 2) and the spec | playtest.softlock Playtest (seed 24991) made no progress at region cobble_camp at x 3.5, y 28.0 while working on \"fill_camp_chest stage 1: Find 3 Gem Cubes in",
+    "seed+3: 1.4s, playtests softlock, fail: world.count_short The door meadow_door in cobble_camp needs 3 × gem_cube; the built world places 3 (bloomy_meadow 1, pebble_mines 2) and the spec gives 1 more | world.count_short Quest fill_camp_chest stage 1 (\"Find 3 Gem Cubes in Cobble Camp\") needs 3 × gem_cube; the built world places 3 (bloomy_meadow 1, pebble_mine | playtest.softlock Playtest (seed 48748) made no progress at region cobble_camp at x 3.5, y 28.0 while working on \"fill_camp_chest stage 1: Find 3 Gem Cubes in",
+    "model repair: 1.7s, playtests softlock, fail: world.count_short The door bloomy_meadow_door_o7 in bloomy_meadow needs 3 × gem_cube; the built world places 3 (bloomy_meadow 1, pebble_mines 2) and the spec  | world.count_short Quest fill_camp_chest stage 2 (\"Find 2 Gem Cubes in Pebble Mines\") needs 3 × gem_cube; the built world places 3 (bloomy_meadow 1, pebble_min | playtest.softlock Playtest (seed 48748) made no progress at region bloomy_meadow at x 58.2, y 16.0 while working on \"fill_camp_chest stage 2: Find 2 Gem Cubes",
+    "trim: 1.4s, playtests softlock, fail: world.count_short The door bloomy_meadow_door_o7 in bloomy_meadow needs 3 × gem_cube; the built world places 4 (bloomy_meadow 1, pebble_mines 2, sky_stack 1)  | world.count_short Quest fill_camp_chest stage 2 (\"Find 2 Gem Cubes in Pebble Mines\") needs 3 × gem_cube; the built world places 4 (bloomy_meadow 1, pebble_min | playtest.softlock Playtest (seed 48748) made no progress at region bloomy_meadow at x 58.2, y 16.0 while working on \"fill_camp_chest stage 2: Find 2 Gem Cubes",
+    "trim, seed 135857: 1s, playtests softlock, fail: world.count_short The door bloomy_meadow_door_o7 in bloomy_meadow needs 3 × gem_cube; the built world places 4 (cobble_camp 1, pebble_mines 2, sky_stack 1) an | world.count_short Quest fill_camp_chest stage 2 (\"Find 2 Gem Cubes in Pebble Mines\") needs 3 × gem_cube; the built world places 4 (cobble_camp 1, pebble_mines | playtest.softlock Playtest (seed 135857) made no progress at region cobble_camp at x 131.2, y 10.0 while working on \"fill_camp_chest stage 2: Find 2 Gem Cubes",
+    "open: 2.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region pebble_mines at x 77.2, y 13.0 the bot cannot reach the next goal of \"fill_camp_chest stage 2: Find 2 Gem | inject.quest_stage From the situation where it begins, stage 2 of fill_camp_chest (\"Find 2 Gem Cubes in Pebble Mines\") did not complete: time; the player ended",
+    "open, seed 135857: 1.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region bloomy_meadow at x 183.7, y 17.0 the bot cannot reach the next goal of \"fill_camp_chest stage 2: Find 2  | inject.quest_stage From the situation where it begins, stage 2 of fill_camp_chest (\"Find 2 Gem Cubes in Pebble Mines\") did not complete: time; the player ended",
+    "layouts: 1.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region pebble_mines at x 83.2, y 19.0 the bot cannot reach the next goal of \"fill_camp_chest stage 2: Find 2 Gem | inject.quest_stage From the situation where it begins, stage 2 of fill_camp_chest (\"Find 2 Gem Cubes in Pebble Mines\") did not complete: time; the player ended",
+    "layouts, seed 135857: 1.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region bloomy_meadow at x 183.7, y 17.0 the bot cannot reach the next goal of \"fill_camp_chest stage 2: Find 2  | inject.quest_stage From the situation where it begins, stage 2 of fill_camp_chest (\"Find 2 Gem Cubes in Pebble Mines\") did not complete: time; the player ended",
+    "softer: 1.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region pebble_mines at x 83.2, y 19.0 the bot cannot reach the next goal of \"fill_camp_chest stage 2: Find 2 Gem | inject.quest_stage From the situation where it begins, stage 2 of fill_camp_chest (\"Find 2 Gem Cubes in Pebble Mines\") did not complete: time; the player ended",
+    "softer, seed 135857: 1.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region bloomy_meadow at x 183.7, y 17.0 the bot cannot reach the next goal of \"fill_camp_chest stage 2: Find 2  | inject.quest_stage From the situation where it begins, stage 2 of fill_camp_chest (\"Find 2 Gem Cubes in Pebble Mines\") did not complete: time; the player ended",
+    "bare: 1.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region pebble_mines at x 83.2, y 19.0 the bot cannot reach the next goal of \"fill_camp_chest stage 2: Find 2 Gem | inject.quest_stage From the situation where it begins, stage 2 of fill_camp_chest (\"Find 2 Gem Cubes in Pebble Mines\") did not complete: cannot reach pebble_mi",
+    "bare, seed 135857: 3.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region pebble_mines at x 63.2, y 17.0 the bot cannot reach the next goal of \"fill_camp_chest stage 2: Find 2 Ge | inject.quest_stage From the situation where it begins, stage 2 of fill_camp_chest (\"Find 2 Gem Cubes in Pebble Mines\") did not complete: time; the player ended",
+    "spine: 1.5s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine"
+   ],
+   "cut": [
+    "side quests cut: moon_gem_hunt",
+    "1 optional beats cut",
+    "1 hidden objects shown",
+    "3 gates opened",
+    "region pebble_mines: size M",
+    "region sky_stack: side_vertical -> side_linear",
+    "boss king_grumblock: toughness 2, attacks one tier softer, 3 phases",
+    "region bloomy_meadow: 4 beats cut",
+    "spine only: cobble_camp -> moon_pit; regions cut: bloomy_meadow, pebble_mines, sky_stack; main quest talk -> defeat"
+   ],
+   "authoredRegions": 5
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "enemy.unused enemies[2]",
+   "enemy.unused enemies[4]",
+   "dialogue.unreachable_node dialogues[0].nodes[4]",
+   "dialogue.unreachable_node dialogues[0].nodes[5]",
+   "dialogue.unreachable_node dialogues[1].nodes[1]",
+   "item.unobtainable items[3]",
+   "item.unobtainable items[4]",
+   "item.unobtainable items[5]",
+   "item.unobtainable items[9]",
+   "checklist.fail brief.checklist[4]",
+   "text.quest_giver_vague dialogues[0]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "2 collectible items (need 1)"
+   },
+   {
+    "id": "c_has_ability_stomp",
+    "pass": true,
+    "note": "stomp is available"
+   },
+   {
+    "id": "c_uses_weapon_kind_thrown_bomb",
+    "pass": true,
+    "note": "1 thrown_bomb weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_has_shop_3",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_min_regions_5",
+    "pass": false,
+    "note": "2 regions (need 5)"
+   },
+   {
+    "id": "c_manual_5",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "c_boss_min_phases_king_grumblock",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "5/5 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 1 problems before, 1 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: moon_gem_hunt; 1 optional beats cut; 1 hidden objects shown; 3 gates opened; region pebble_mines: size M; region sky_stack: side_vertical -> side_linear; boss king_grumblock: toughness 2, attacks one tier softer, 3 phases; region bloomy_meadow: 4 beats cut; spine only: cobble_camp -> moon_pit; regions cut: bloomy_meadow, pebble_mines, sky_stack; main quest talk -> defeat",
+  "text: 17 names of removed things (Bloomy Meadow, Slime Hill, Old Windmill, Pebble Mines, Ore Lake, Ferra's Cart); 8 lines naming them rewritten",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[0].title"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat King Grumblock in the Moon Pit to fill the Camp Chest and end the long night.",
+     "firstStep": "Find 3 Gem Cubes in Cobble Camp, then bring them to Tilda at the Camp Chest.",
+     "where": "Cobble Camp",
+     "confusing": "Tilda says to head on to Bloomy Meadow next, but quest step 1 says to find 3 Gem Cubes in Cobble Camp first, and the title's goal is defeating King Grumblock, which the quest log doesn't mention."
+    }
+   }
+  ],
+  "rewritten": 1,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.8866,
+  "tokensIn": 257727,
+  "tokensOut": 24000,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Blockwild",
+   "tagline": "Dig, stomp and bounce through blocky stages to collect Gem Cubes before the night monsters swarm.",
+   "synopsis": "You are Pip Cobble, a block miner who must fill the Camp Chest with Gem Cubes for Tilda. Then defeat King Grumblock in the Moon Pit to end the long night.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Bright, silly and blocky by day; tense and spooky when night falls.",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Swing your Pick at crates and walls, stomp critters and follow coin trails to Gem Cubes, then race to a campfire before night.",
+   "fantasy": "You are a plucky block miner who digs, bonks and bounces through a cube-shaped wilderness.",
+   "twist": "Every few minutes night falls: monsters pour out, but glowing Moon Gems appear that you can only grab in the dark.",
+   "checklist": [
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Gem Cubes are a counted collectible set that opens each new stage.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_has_ability_stomp",
+     "text": "You start able to stomp on critters and bounce off them.",
+     "check": "has_ability",
+     "ref": "stomp",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_thrown_bomb",
+     "text": "You fight with a Stone Pick swing and throw Boom Blocks.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_3",
+     "text": "Moe's Shop sells Apples, Boom Blocks, Heart Blocks and the Iron Pick for Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_5",
+     "text": "The journey runs through at least 5 stages, from Cobble Camp to the Moon Pit.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "c_manual_5",
+     "text": "Night falls on a timer, darkening the world and sending out Cube Zombies.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_king_grumblock",
+     "text": "King Grumblock fights in 3 phases in the Moon Pit.",
+     "check": "boss_min_phases",
+     "ref": "king_grumblock",
+     "n": 3
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "adventurous",
+    "explore": "playful",
+    "combat": "frantic",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Pip Cobble",
+   "look": {
+    "tags": "blocky square-headed kid miner, orange overalls, yellow hard hat, green shirt, stone pickaxe",
+    "asset": "chr_dwarf_miner"
+   },
+   "hp": 3,
+   "speed": 4,
+   "jump": 4,
+   "aim": "facing",
+   "abilities": [
+    "double_jump",
+    "stomp"
+   ],
+   "primary": "stone_pick",
+   "secondary": "boom_block",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "stone_pick",
+    "name": "Stone Pick",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "blocky grey stone pickaxe with brown wooden handle, wide swing arc",
+     "asset": "wpn_held_stone_pick"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "boom_block",
+    "name": "Boom Block",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "red cube bomb with white fuse and yellow spark, blocky",
+     "asset": "wpn_cannon_arm"
+    },
+    "damage": 3,
+    "speed": 2,
+    "range": 3,
+    "knockback": 3,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 1,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "iron_pick",
+    "name": "Iron Pick",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "blocky silver iron pickaxe with brown handle, shiny cube head",
+     "asset": "wpn_held_iron_pick"
+    },
+    "damage": 4,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "moss_walker",
+    "name": "Moss Walker",
+    "archetype": "walker",
+    "look": {
+     "tags": "small green mossy cube with dot eyes and tiny feet, grassy top",
+     "asset": "enm_moss_slime"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 1,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coin",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "cube_zombie",
+    "name": "Cube Zombie",
+    "archetype": "chaser",
+    "look": {
+     "tags": "goofy green blocky zombie, square head, torn blue shirt, arms out",
+     "asset": "enm_zombie_shambler"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coin",
+      "chance": 0.7
+     },
+     {
+      "item": "apple",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "boing_slime",
+    "name": "Boing Slime",
+    "archetype": "hopper",
+    "look": {
+     "tags": "translucent pink-lime jelly cube with big eyes, bouncy",
+     "asset": "enm_jelly_slime"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coin",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fuse_box",
+    "name": "Fuse Box",
+    "archetype": "exploder",
+    "look": {
+     "tags": "brown wooden crate with angry face, lit fuse and sparks on top",
+     "asset": "enm_bomb_bot"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "fire",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coin",
+      "chance": 0.5
+     },
+     {
+      "item": "apple",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "shell_crab",
+    "name": "Shell Crab",
+    "archetype": "shielded",
+    "look": {
+     "tags": "grey stone cube crab with big front shell, orange claws, stubby legs",
+     "asset": "enm_rock_crab"
+    },
+    "toughness": 3,
+    "speed": 1,
+    "power": 3,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coin",
+      "chance": 0.8
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "puff_bat",
+    "name": "Puff Bat",
+    "archetype": "flyer",
+    "look": {
+     "tags": "fluffy round lavender bat cube with small wings and sleepy eyes",
+     "asset": "enm_forest_bat"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "coin",
+      "chance": 0.6
+     },
+     {
+      "item": "apple",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "king_grumblock",
+    "name": "King Grumblock",
+    "title": "Lord of the Long Night",
+    "look": {
+     "tags": "giant grumpy dark purple stone cube, tiny gold crown, glowing yellow eyes, thick block fists",
+     "scale": 2,
+     "asset": "bos_crystal_golem"
+    },
+    "toughness": 1,
+    "movement": "patrol",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "cube_zombie"
+       }
+      ],
+      "bark": "I rise up, then slam down. Jump or dash over the shockwaves!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "bomb_lob",
+        "power": 1,
+        "speed": 1,
+        "element": "fire",
+        "minion": ""
+       },
+       {
+        "pattern": "spikes",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my shadow on the floor. I land right where it grows!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "arcane",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "No more games! Stomp my minions and keep moving."
+     }
+    ],
+    "intro": "I am King Grumblock! I keep the night going. Jump over my shockwaves when I slam!",
+    "defeat": "Ouch! The night is over. Day returns to Blockwild, and the Moon Pit goes quiet.",
+    "drops": [
+     {
+      "item": "gem_cube",
+      "chance": 1
+     },
+     {
+      "item": "coin",
+      "chance": 1
+     },
+     {
+      "item": "heart_block",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "tilda",
+    "name": "Tilda",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "blocky girl builder, red bandana, tan vest, big wooden mallet, blue overalls, square head",
+     "asset": "chr_farm_girl"
+    },
+    "bible": {
+     "personality": "Bossy, energetic and proud. Secretly scared of the dark but hides it.",
+     "voice": "Short, loud orders. Ends with 'go go go'. Calls the player 'Miner'.",
+     "wants": "Fill the Camp Chest with Gem Cubes and feel safe at night."
+    },
+    "dialogue": "tilda_talk",
+    "shop": [],
+    "region": "cobble_camp",
+    "at": "camp_chest"
+   },
+   {
+    "id": "moe",
+    "name": "Moe",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "round blocky trader, purple hat, huge brown backpack, gold tooth grin, striped apron",
+     "asset": "npc_merchant"
+    },
+    "bible": {
+     "personality": "Loud, cheerful and greedy for Coins, but fair.",
+     "voice": "Shouts prices like a market crier. Says 'friend-o'. Calls the player 'Cobble Kid'.",
+     "wants": "Sell every item in his stall and collect shiny Coins."
+    },
+    "dialogue": "moe_talk",
+    "shop": [
+     {
+      "item": "apple",
+      "price": 5
+     },
+     {
+      "item": "heart_block",
+      "price": 25
+     },
+     {
+      "item": "iron_pick",
+      "price": 40
+     }
+    ],
+    "region": "cobble_camp",
+    "at": "moes_shop"
+   }
+  ],
+  "items": [
+   {
+    "id": "gem_cube",
+    "name": "Gem Cube",
+    "kind": "collectible",
+    "look": {
+     "tags": "shiny cyan cube gem, white sparkle, bright faceted blocky crystal",
+     "asset": "itm_gem_fragment"
+    },
+    "desc": "Collect these to open the next stage. Bring them to the Camp Chest to count toward your goal.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "moon_gem",
+    "name": "Moon Gem",
+    "kind": "collectible",
+    "look": {
+     "tags": "glowing pale yellow crescent-cut cube gem, soft white glow, floating",
+     "asset": "itm_moon_shard"
+    },
+    "desc": "Only glows in the dark. Find them at night for Tilda's side quest, then deliver them to her.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "coin",
+    "name": "Coin",
+    "kind": "currency",
+    "look": {
+     "tags": "small gold square coin, bright shine, blocky rim",
+     "asset": "itm_gold_coin"
+    },
+    "desc": "Spend at Moe's Shop on Apples, Boom Blocks, Heart Blocks and the Iron Pick. Found in coin trails.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "magnet_rock",
+    "name": "Magnet Rock",
+    "kind": "ability",
+    "look": {
+     "tags": "red and grey horseshoe-shaped blocky rock, silver tips, sparks",
+     "asset": "itm_magnet_charm"
+    },
+    "desc": "Lets you pull Coins to you from a distance. Coins come to you.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "swim_fins",
+    "name": "Swim Fins",
+    "kind": "ability",
+    "look": {
+     "tags": "pair of blocky teal flippers, yellow straps, water droplets",
+     "asset": "itm_swim_flippers"
+    },
+    "desc": "Lets you swim underwater. Found in a chest there.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "leaf_cape",
+    "name": "Leaf Cape",
+    "kind": "ability",
+    "look": {
+     "tags": "green cape made of square leaves, gold clasp, light and floaty",
+     "asset": "itm_glider_cape"
+    },
+    "desc": "Lets you glide between floating blocks. Found in a chest there.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "iron_pick",
+    "name": "Iron Pick",
+    "kind": "weapon",
+    "look": {
+     "tags": "blocky pickaxe with grey iron head, brown wood handle, shiny edge",
+     "asset": "itm_stone_pick"
+    },
+    "desc": "A stronger Pick for breaking walls and hitting enemies harder. Buy it from Moe's Shop for Coins.",
+    "ref": "iron_pick",
+    "n": 0
+   },
+   {
+    "id": "heart_block",
+    "name": "Heart Block",
+    "kind": "upgrade",
+    "look": {
+     "tags": "red cube shaped like a heart, white highlight, pixel shine",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Raises your max health by one heart. Buy it from Moe's Shop for Coins.",
+    "ref": "heart_block",
+    "n": 0
+   },
+   {
+    "id": "apple",
+    "name": "Apple",
+    "kind": "heal",
+    "look": {
+     "tags": "red blocky apple, green square leaf, shiny highlight",
+     "asset": "itm_apple"
+    },
+    "desc": "Restores health right away. Buy it from Moe's Shop for Coins.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "night_wall_plan",
+    "name": "Night Wall Plan",
+    "kind": "quest",
+    "look": {
+     "tags": "rolled blue paper plan tied with string, tiny wall drawing",
+     "asset": "itm_blueprint_scroll"
+    },
+    "desc": "Tilda's plan for a Night Wall. Give her 20 Coins to build it, so fewer Cube Zombies reach the camp.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heart_block",
+    "name": "Heart Block",
+    "desc": "Adds one heart of max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "swift_boots",
+    "name": "Swift Boots",
+    "desc": "Run a little faster.",
+    "stat": "move_speed",
+    "amount": 10,
+    "maxStacks": 2
+   },
+   {
+    "id": "wide_reach",
+    "name": "Wide Reach",
+    "desc": "Pick up Coins from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "camp_chest_obj",
+    "type": "altar",
+    "name": "Camp Chest",
+    "look": {
+     "tags": "big blocky wooden chest with gold corners and a glowing gem slot",
+     "asset": "obj_altar_wood"
+    },
+    "region": "cobble_camp",
+    "at": "camp_chest",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "camp_sign",
+    "type": "sign",
+    "name": "Camp Sign",
+    "look": {
+     "tags": "square wooden signpost with painted arrows, orange and yellow",
+     "asset": "prop_village_village_signpost"
+    },
+    "region": "cobble_camp",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "Find Gem Cubes to open each new stage, and Moon Gems at night.",
+    "hidden": false
+   },
+   {
+    "id": "camp_fire",
+    "type": "campfire",
+    "name": "Camp Fire",
+    "look": {
+     "tags": "blocky stone ring with orange cube flames and logs",
+     "asset": "obj_campfire_wood"
+    },
+    "region": "cobble_camp",
+    "at": "moes_shop",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "moon_gem_pickup",
+    "type": "pickup",
+    "name": "Moon Gem",
+    "look": {
+     "tags": "glowing violet cube gem with a white sparkle",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "cobble_camp",
+    "at": "camp_chest",
+    "item": "moon_gem",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "cobble_camp",
+    "name": "Cobble Camp",
+    "biome": "village",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 1,
+    "palette": "sunny_meadow",
+    "lighting": "day",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "tilda"
+     },
+     {
+      "beat": "shop",
+      "ref": "moe"
+     },
+     {
+      "beat": "landmark",
+      "ref": "camp_chest"
+     },
+     {
+      "beat": "treasure",
+      "ref": "moon_gem"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "moss_walker",
+      "weight": 3
+     },
+     {
+      "enemy": "cube_zombie",
+      "weight": 1.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "camp_chest",
+      "name": "Camp Chest",
+      "tags": "big wooden blocky chest with gold trim, glowing gem slots, beside a campfire"
+     },
+     {
+      "id": "moes_shop",
+      "name": "Moe's Shop",
+      "tags": "square market stall, striped red awning, crates of apples and tools"
+     }
+    ],
+    "connections": [
+     {
+      "to": "moon_pit"
+     }
+    ],
+    "waves": {
+     "count": 4,
+     "seconds": 30
+    },
+    "intro": "Cobble Camp: Tilda needs Gem Cubes. Moe sells gear."
+   },
+   {
+    "id": "moon_pit",
+    "name": "Moon Pit",
+    "biome": "crystal_cave",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "crystal_glow",
+    "lighting": "night",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "king_grumblock"
+     },
+     {
+      "beat": "landmark",
+      "ref": "grumblock_throne"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "cube_zombie",
+      "weight": 3
+     },
+     {
+      "enemy": "fuse_box",
+      "weight": 1.5
+     },
+     {
+      "enemy": "puff_bat",
+      "weight": 1.5
+     }
+    ],
+    "boss": "king_grumblock",
+    "landmarks": [
+     {
+      "id": "grumblock_throne",
+      "name": "Grumblock Throne",
+      "tags": "huge grey stone cube throne with purple crystals and a crooked crown"
+     }
+    ],
+    "connections": [
+     {
+      "to": "cobble_camp"
+     }
+    ],
+    "intro": "Moon Pit: King Grumblock leaps. Watch his shadow."
+   }
+  ],
+  "start": "cobble_camp",
+  "quests": [
+   {
+    "id": "fill_camp_chest",
+    "title": "Defeat King Grumblock",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Tilda",
+      "objective": {
+       "type": "talk",
+       "ref": "tilda",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat King Grumblock",
+      "objective": {
+       "type": "defeat",
+       "ref": "king_grumblock",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "King Grumblock is beaten and day returns."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "tilda_talk",
+    "starts": [
+     {
+      "node": "tilda_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "tilda_first",
+      "who": "tilda",
+      "text": "Defeat King Grumblock in the Moon Pit. You need the Gem Cube to get through. Fill my Camp Chest, go go go!",
+      "emote": "happy",
+      "next": "tilda_night",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tilda_night",
+      "who": "tilda",
+      "text": "At night, Cube Zombies chase you. Hit them with your Stone Pick or stomp them. Want to help build a Night Wall?",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give 20 Coins (fewer Cube Zombies at night)",
+        "next": "tilda_thanks",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Keep your Coins (buy gear at Moe's Shop)",
+        "next": "tilda_fine",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Leave",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "tilda_thanks",
+      "who": "tilda",
+      "text": "Night Wall is going up! Fewer Cube Zombies now. Not that I was scared. Go go go!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tilda_fine",
+      "who": "tilda",
+      "text": "Fine, buy gear at Moe's Shop. Just stay safe out there. Go go go!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tilda_repeat",
+      "who": "tilda",
+      "text": "Bring Gem Cubes to open the way. Find 3 Moon Gems at night for me too. Go go go!",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "tilda_after",
+      "who": "tilda",
+      "text": "You found the Moon Gems! The Camp Chest shines. Keep collecting Gem Cubes, Miner. Go go go!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moe_talk",
+    "starts": [
+     {
+      "node": "moe_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "moe_first",
+      "who": "moe",
+      "text": "Apples heal you! Heart Blocks make you stronger! The Iron Pick is a new weapon! Pay in Coins, friend-o!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "moe_repeat",
+      "who": "moe",
+      "text": "Still here, Cobble Kid! Apples heal, Heart Blocks make you stronger, the Iron Pick hits harder. Bring Coins, friend-o!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "coin",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "fill_camp_chest",
+   "n": 0,
+   "text": "You defeated King Grumblock. You won!"
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "King Grumblock flattened you in the Moon Pit. Watch his shadow and jump away before he lands, then try again."
+  },
+  "text": {
+   "goal": "Defeat King Grumblock in the Moon Pit.",
+   "intro": [
+    "Defeat King Grumblock in the Moon Pit.",
+    "Talk to Tilda at the Camp Chest."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Blockwild",
+   "tagline": "Dig, stomp and explore blocky stages to collect Gem Cubes before night monsters swarm.",
+   "tone": "Bright, silly and blocky by day; tense and spooky when night falls.",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are a plucky block miner who digs, bonks and bounces through a cube-shaped wilderness.",
+   "loop": "Swing your Pick at crates and walls, stomp critters and follow coin trails to Gem Cubes, then race to a campfire before night.",
+   "twist": "Every few minutes night falls: monsters pour out, but glowing Moon Gems appear that you can only grab in the dark.",
+   "twistMechanics": "A timer rule sets flag night, lighting night, music tense, spawns Cube Zombies and buffs enemies; flag_set reveals hidden Moon Gem pickups; a later timer restores day.",
+   "player": {
+    "name": "Pip Cobble",
+    "concept": "A cheerful square-headed miner who wants to fill the Camp Chest with every Gem Cube.",
+    "lookTags": "blocky square-headed kid miner, orange overalls, yellow hard hat, green shirt, stone pickaxe",
+    "startAbilities": [
+     "double_jump",
+     "stomp"
+    ],
+    "laterAbilities": [
+     "magnet",
+     "swim",
+     "glide"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Stone Pick",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Boom Block",
+     "kind": "thrown_bomb",
+     "role": "secondary"
+    },
+    {
+     "name": "Iron Pick",
+     "kind": "melee_swing",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Gem Cube",
+     "kind": "collectible",
+     "purpose": "Counted set that opens each new stage."
+    },
+    {
+     "name": "Moon Gem",
+     "kind": "collectible",
+     "purpose": "Night-only bonus finds for Tilda's side quest."
+    },
+    {
+     "name": "Coin",
+     "kind": "currency",
+     "purpose": "Buy gear and apples at Moe's Shop."
+    },
+    {
+     "name": "Magnet Rock",
+     "kind": "ability",
+     "purpose": "Grants magnet to pull coins from afar."
+    },
+    {
+     "name": "Swim Fins",
+     "kind": "ability",
+     "purpose": "Grants swim for the underground lake."
+    },
+    {
+     "name": "Leaf Cape",
+     "kind": "ability",
+     "purpose": "Grants glide for the Sky Stack."
+    },
+    {
+     "name": "Iron Pick",
+     "kind": "weapon",
+     "purpose": "Stronger Pick sold at Moe's Shop."
+    },
+    {
+     "name": "Heart Block",
+     "kind": "upgrade",
+     "purpose": "Raises max health by one heart."
+    },
+    {
+     "name": "Apple",
+     "kind": "heal",
+     "purpose": "Restores health right away."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Tilda",
+     "role": "mentor and quest giver",
+     "concept": "A bossy builder who needs Gem Cubes to finish her Camp Chest; secretly scared of the dark.",
+     "region": "Cobble Camp"
+    },
+    {
+     "name": "Moe",
+     "role": "shopkeeper",
+     "concept": "A loud cube trader who sells Apples, Boom Blocks, Heart Blocks and the Iron Pick.",
+     "region": "Cobble Camp"
+    },
+    {
+     "name": "Ferra",
+     "role": "guide",
+     "concept": "A sooty miner who warns you that Fuse Boxes explode, so hit them and jump away.",
+     "region": "Pebble Mines"
+    },
+    {
+     "name": "Gus",
+     "role": "comic relief",
+     "concept": "A sheep on a cloud who tells you King Grumblock leaps, so watch for his shadow.",
+     "region": "Sky Stack"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Cobble Camp",
+     "biome": "village",
+     "layout": "side_hub",
+     "difficulty": 1,
+     "purpose": "Learn to swing, stomp and shop; first night falls at the Camp Chest.",
+     "gateIn": "",
+     "landmarks": [
+      "Camp Chest",
+      "Moe's Shop"
+     ]
+    },
+    {
+     "name": "Bloomy Meadow",
+     "biome": "meadow",
+     "layout": "side_linear",
+     "difficulty": 3,
+     "purpose": "Stomp chains over pits on Boing Slimes; find the Magnet Rock.",
+     "gateIn": "3 Gem Cubes",
+     "landmarks": [
+      "Slime Hill",
+      "Old Windmill"
+     ]
+    },
+    {
+     "name": "Pebble Mines",
+     "biome": "cave",
+     "layout": "side_hub",
+     "difficulty": 5,
+     "purpose": "Break walls, dodge Fuse Boxes, get Swim Fins and dive the lake.",
+     "gateIn": "6 Gem Cubes",
+     "landmarks": [
+      "Ore Lake",
+      "Ferra's Cart"
+     ]
+    },
+    {
+     "name": "Sky Stack",
+     "biome": "sky_islands",
+     "layout": "side_vertical",
+     "difficulty": 4,
+     "purpose": "Breather climb: grab the Leaf Cape and glide between floating blocks.",
+     "gateIn": "9 Gem Cubes",
+     "landmarks": [
+      "Cloud Farm",
+      "Top Block"
+     ]
+    },
+    {
+     "name": "Moon Pit",
+     "biome": "crystal_cave",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "Final night fight against King Grumblock.",
+     "gateIn": "12 Gem Cubes",
+     "landmarks": [
+      "Grumblock Throne"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Moss Walker",
+     "archetype": "walker",
+     "concept": "A slow green cube that pats along ledges; great to stomp.",
+     "region": "Cobble Camp"
+    },
+    {
+     "name": "Cube Zombie",
+     "archetype": "chaser",
+     "concept": "A goofy green block that chases you only at night.",
+     "region": "Cobble Camp"
+    },
+    {
+     "name": "Boing Slime",
+     "archetype": "hopper",
+     "concept": "A jelly cube that hops at you; stomp it for a big bounce.",
+     "region": "Bloomy Meadow"
+    },
+    {
+     "name": "Fuse Box",
+     "archetype": "exploder",
+     "concept": "A hissing crate that runs at you and blows up walls too.",
+     "region": "Pebble Mines"
+    },
+    {
+     "name": "Shell Crab",
+     "archetype": "shielded",
+     "concept": "A stone crab that blocks hits from the front; hit it from behind.",
+     "region": "Pebble Mines"
+    },
+    {
+     "name": "Puff Bat",
+     "archetype": "flyer",
+     "concept": "A fluffy bat that swoops slowly; bounce off it to reach high nooks.",
+     "region": "Sky Stack"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "King Grumblock",
+     "title": "Lord of the Long Night",
+     "concept": "A giant grumpy cube who keeps night alive; tests stomping, dodging and gliding over shockwaves.",
+     "phases": [
+      "slam, summon",
+      "leap, bomb_lob, spikes",
+      "enrage, rain, slam"
+     ],
+     "region": "Moon Pit"
+    }
+   ],
+   "progression": "Gem Cubes open stages by count; earned abilities reach secrets; coins buy Heart Blocks, Boom Blocks and the Iron Pick.",
+   "beats": [
+    "Tilda needs Gem Cubes to fill her Camp Chest.",
+    "First night falls; Cube Zombies crash the Camp.",
+    "Ferra shows you the flooded Ore Lake in Pebble Mines.",
+    "Gus warns that King Grumblock keeps the night going.",
+    "You beat King Grumblock in the Moon Pit and day returns."
+   ],
+   "choice": "Give Tilda 20 Coins to build a Night Wall for fewer Cube Zombies, or keep the coins for gear.",
+   "checklist": [
+    {
+     "text": "Gem Cubes are a counted collectible set that opens each new stage.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "text": "You start able to stomp on critters and bounce off them.",
+     "check": "has_ability",
+     "ref": "stomp",
+     "n": 0
+    },
+    {
+     "text": "You fight with a Stone Pick swing and throw Boom Blocks.",
+     "check": "uses_weapon_kind",
+     "ref": "thrown_bomb",
+     "n": 0
+    },
+    {
+     "text": "Moe's Shop sells Apples, Boom Blocks, Heart Blocks and the Iron Pick for Coins.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "The journey runs through at least 5 stages, from Cobble Camp to the Moon Pit.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "text": "Night falls on a timer, darkening the world and sending out Cube Zombies.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "King Grumblock fights in 3 phases in the Moon Pit.",
+     "check": "boss_min_phases",
+     "ref": "King Grumblock",
+     "n": 3
+    }
+   ],
+   "designNotes": [
+    "Night brings Cube Zombies, and Moon Gems you can only grab in the dark",
+    "Stomp a Boing Slime to bounce extra high",
+    "Hit a Fuse Box, then jump away fast"
+   ],
+   "titleCard": "A blocky kid miner in orange overalls and yellow hard hat leaps mid-stomp off a jelly cube, pickaxe raised, above floating grassy block islands; to the left a bright sunny sky, to the right a deep blue night with a glowing moon and a giant grumpy cube king silhouetted on a crystal throne, gem cubes sparkling along the arc of the jump."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Pip Cobble",
+    "lookTags": "blocky square-headed kid miner, orange overalls, yellow hard hat, green shirt, stone pickaxe",
+    "hp": 3,
+    "speed": 4,
+    "jump": 4,
+    "aim": "facing",
+    "abilities": [
+     "double_jump",
+     "stomp"
+    ],
+    "primary": "stone_pick",
+    "secondary": "boom_block",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "stone_pick",
+     "name": "Stone Pick",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "blocky grey stone pickaxe with brown wooden handle, wide swing arc"
+    },
+    {
+     "id": "boom_block",
+     "name": "Boom Block",
+     "kind": "thrown_bomb",
+     "damage": 3,
+     "speed": 2,
+     "range": 3,
+     "knockback": 3,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 1,
+     "homing": false,
+     "arc": true,
+     "lookTags": "red cube bomb with white fuse and yellow spark, blocky"
+    },
+    {
+     "id": "iron_pick",
+     "name": "Iron Pick",
+     "kind": "melee_swing",
+     "damage": 4,
+     "speed": 3,
+     "range": 3,
+     "knockback": 3,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "blocky silver iron pickaxe with brown handle, shiny cube head"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "moss_walker",
+     "name": "Moss Walker",
+     "archetype": "walker",
+     "lookTags": "small green mossy cube with dot eyes and tiny feet, grassy top",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 1,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "coin",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "cube_zombie",
+     "name": "Cube Zombie",
+     "archetype": "chaser",
+     "lookTags": "goofy green blocky zombie, square head, torn blue shirt, arms out",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "coin",
+       "chance": 0.7
+      },
+      {
+       "item": "apple",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "boing_slime",
+     "name": "Boing Slime",
+     "archetype": "hopper",
+     "lookTags": "translucent pink-lime jelly cube with big eyes, bouncy",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "coin",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "fuse_box",
+     "name": "Fuse Box",
+     "archetype": "exploder",
+     "lookTags": "brown wooden crate with angry face, lit fuse and sparks on top",
+     "toughness": 2,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "fire",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "coin",
+       "chance": 0.5
+      },
+      {
+       "item": "apple",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "shell_crab",
+     "name": "Shell Crab",
+     "archetype": "shielded",
+     "lookTags": "grey stone cube crab with big front shell, orange claws, stubby legs",
+     "toughness": 3,
+     "speed": 1,
+     "power": 3,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "coin",
+       "chance": 0.8
+      }
+     ]
+    },
+    {
+     "id": "puff_bat",
+     "name": "Puff Bat",
+     "archetype": "flyer",
+     "lookTags": "fluffy round lavender bat cube with small wings and sleepy eyes",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "coin",
+       "chance": 0.6
+      },
+      {
+       "item": "apple",
+       "chance": 0.1
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "king_grumblock",
+     "name": "King Grumblock",
+     "title": "Lord of the Long Night",
+     "lookTags": "giant grumpy dark purple stone cube, tiny gold crown, glowing yellow eyes, thick block fists",
+     "toughness": 3,
+     "movement": "patrol",
+     "flying": false,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "tilda",
+     "name": "Tilda",
+     "role": "mentor and quest giver",
+     "lookTags": "blocky girl builder, red bandana, tan vest, big wooden mallet, blue overalls, square head",
+     "personality": "Bossy, energetic and proud. Secretly scared of the dark but hides it.",
+     "voice": "Short, loud orders. Ends with 'go go go'. Calls the player 'Miner'.",
+     "wants": "Fill the Camp Chest with Gem Cubes and feel safe at night.",
+     "region": "cobble_camp",
+     "at": "camp_chest",
+     "shop": []
+    },
+    {
+     "id": "moe",
+     "name": "Moe",
+     "role": "shopkeeper",
+     "lookTags": "round blocky trader, purple hat, huge brown backpack, gold tooth grin, striped apron",
+     "personality": "Loud, cheerful and greedy for Coins, but fair.",
+     "voice": "Shouts prices like a market crier. Says 'friend-o'. Calls the player 'Cobble Kid'.",
+     "wants": "Sell every item in his stall and collect shiny Coins.",
+     "region": "cobble_camp",
+     "at": "moes_shop",
+     "shop": [
+      {
+       "item": "apple",
+       "price": 5
+      },
+      {
+       "item": "heart_block",
+       "price": 25
+      },
+      {
+       "item": "iron_pick",
+       "price": 40
+      }
+     ]
+    },
+    {
+     "id": "ferra",
+     "name": "Ferra",
+     "role": "guide",
+     "lookTags": "sooty blocky miner, grey helmet with lamp, black smudged face, orange vest, big boots",
+     "personality": "Calm, gruff and careful. Cares about safety in the mines.",
+     "voice": "Plain and steady. Gives one warning at a time. Calls the player 'rookie'.",
+     "wants": "Keep rookies safe from Fuse Boxes and get the Swim Fins used well.",
+     "region": "pebble_mines",
+     "at": "ferras_cart",
+     "shop": []
+    },
+    {
+     "id": "gus",
+     "name": "Gus",
+     "role": "comic relief",
+     "lookTags": "fluffy white blocky sheep, sitting on a small pink cloud block, tiny goggles",
+     "personality": "Sleepy, silly and oddly wise about King Grumblock.",
+     "voice": "Slow and rambling but ends with the useful tip. Says 'baa-rilliant'. Calls the player 'woolly friend'.",
+     "wants": "A nap on his cloud and for the long night to end.",
+     "region": "sky_stack",
+     "at": "cloud_farm",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "gem_cube",
+     "name": "Gem Cube",
+     "kind": "collectible",
+     "lookTags": "shiny cyan cube gem, white sparkle, bright faceted blocky crystal",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "moon_gem",
+     "name": "Moon Gem",
+     "kind": "collectible",
+     "lookTags": "glowing pale yellow crescent-cut cube gem, soft white glow, floating",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "coin",
+     "name": "Coin",
+     "kind": "currency",
+     "lookTags": "small gold square coin, bright shine, blocky rim",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "magnet_rock",
+     "name": "Magnet Rock",
+     "kind": "ability",
+     "lookTags": "red and grey horseshoe-shaped blocky rock, silver tips, sparks",
+     "ref": "magnet",
+     "n": 0
+    },
+    {
+     "id": "swim_fins",
+     "name": "Swim Fins",
+     "kind": "ability",
+     "lookTags": "pair of blocky teal flippers, yellow straps, water droplets",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "leaf_cape",
+     "name": "Leaf Cape",
+     "kind": "ability",
+     "lookTags": "green cape made of square leaves, gold clasp, light and floaty",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "iron_pick",
+     "name": "Iron Pick",
+     "kind": "weapon",
+     "lookTags": "blocky pickaxe with grey iron head, brown wood handle, shiny edge",
+     "ref": "iron_pick",
+     "n": 0
+    },
+    {
+     "id": "heart_block",
+     "name": "Heart Block",
+     "kind": "upgrade",
+     "lookTags": "red cube shaped like a heart, white highlight, pixel shine",
+     "ref": "heart_block",
+     "n": 0
+    },
+    {
+     "id": "apple",
+     "name": "Apple",
+     "kind": "heal",
+     "lookTags": "red blocky apple, green square leaf, shiny highlight",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "night_wall_plan",
+     "name": "Night Wall Plan",
+     "kind": "quest",
+     "lookTags": "rolled blue paper plan tied with string, tiny wall drawing",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "heart_block",
+     "name": "Heart Block",
+     "desc": "Adds one heart of max health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "swift_boots",
+     "name": "Swift Boots",
+     "desc": "Run a little faster.",
+     "stat": "move_speed",
+     "amount": 10,
+     "maxStacks": 2
+    },
+    {
+     "id": "wide_reach",
+     "name": "Wide Reach",
+     "desc": "Pick up Coins from farther away.",
+     "stat": "pickup_range",
+     "amount": 25,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "camp_chest_obj",
+     "type": "altar",
+     "name": "Camp Chest",
+     "lookTags": "big blocky wooden chest with gold corners and a glowing gem slot",
+     "region": "cobble_camp",
+     "at": "camp_chest",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "camp_sign",
+     "type": "sign",
+     "name": "Camp Sign",
+     "lookTags": "square wooden signpost with painted arrows, orange and yellow",
+     "region": "cobble_camp",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Bloomy Meadow. Find Gem Cubes to open each new stage, and Moon Gems at night.",
+     "hidden": false
+    },
+    {
+     "id": "camp_fire",
+     "type": "campfire",
+     "name": "Camp Fire",
+     "lookTags": "blocky stone ring with orange cube flames and logs",
+     "region": "cobble_camp",
+     "at": "moes_shop",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "meadow_door",
+     "type": "door",
+     "name": "Meadow Gate",
+     "lookTags": "wooden block gate with green vines and a gem slot",
+     "region": "cobble_camp",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "meadow_chest",
+     "type": "chest",
+     "name": "Magnet Chest",
+     "lookTags": "wooden chest with a red horseshoe magnet painted on the lid",
+     "region": "bloomy_meadow",
+     "at": "old_windmill",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "magnet_rock",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "meadow_pad",
+     "type": "bounce_pad",
+     "name": "Jelly Pad",
+     "lookTags": "pink jelly cube spring pad with a shiny top",
+     "region": "bloomy_meadow",
+     "at": "slime_hill",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "mines_wall",
+     "type": "breakable",
+     "name": "Cracked Wall",
+     "lookTags": "grey stone block wall with white cracks and a gem glint inside",
+     "region": "pebble_mines",
+     "at": "ferras_cart",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "gem_cube",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "fins_chest",
+     "type": "chest",
+     "name": "Fins Chest",
+     "lookTags": "damp blue wooden chest with teal fin symbol",
+     "region": "pebble_mines",
+     "at": "ferras_cart",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "swim_fins",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "cape_chest",
+     "type": "chest",
+     "name": "Cape Chest",
+     "lookTags": "white cloud-shaped chest with a green leaf on the lid",
+     "region": "sky_stack",
+     "at": "cloud_farm",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "leaf_cape",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "moon_gem_pickup",
+     "type": "pickup",
+     "name": "Moon Gem",
+     "lookTags": "glowing violet cube gem with a white sparkle",
+     "region": "cobble_camp",
+     "at": "camp_chest",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "moon_gem",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "moon_gate",
+     "type": "door",
+     "name": "Moon Pit Gate",
+     "lookTags": "dark crystal block door with purple glow and a gem slot",
+     "region": "sky_stack",
+     "at": "top_block",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "cobble_camp",
+     "name": "Cobble Camp",
+     "biome": "village",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 1,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "tilda"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "gem_cube"
+      },
+      {
+       "beat": "shop",
+       "ref": "moe"
+      },
+      {
+       "beat": "landmark",
+       "ref": "camp_chest"
+      },
+      {
+       "beat": "treasure",
+       "ref": "moon_gem"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "camp_chest",
+       "name": "Camp Chest",
+       "tags": "big wooden blocky chest with gold trim, glowing gem slots, beside a campfire"
+      },
+      {
+       "id": "moes_shop",
+       "name": "Moe's Shop",
+       "tags": "square market stall, striped red awning, crates of apples and tools"
+      }
+     ],
+     "connections": [
+      {
+       "to": "bloomy_meadow",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Cobble Camp: Tilda needs Gem Cubes. Moe sells gear."
+    },
+    {
+     "id": "bloomy_meadow",
+     "name": "Bloomy Meadow",
+     "biome": "meadow",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 3,
+     "lighting": "day",
+     "weather": "petals",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "gem_cube"
+      },
+      {
+       "beat": "treasure",
+       "ref": "magnet_rock"
+      },
+      {
+       "beat": "teach",
+       "ref": "magnet"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "gem_cube"
+      },
+      {
+       "beat": "landmark",
+       "ref": "slime_hill"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "old_windmill"
+      },
+      {
+       "beat": "treasure",
+       "ref": "moon_gem"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "slime_hill",
+       "name": "Slime Hill",
+       "tags": "grassy blocky hill dotted with green jelly cubes and flowers"
+      },
+      {
+       "id": "old_windmill",
+       "name": "Old Windmill",
+       "tags": "square wooden windmill with big spinning blade blocks, stone base"
+      }
+     ],
+     "connections": [
+      {
+       "to": "cobble_camp",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "pebble_mines",
+       "gate": {
+        "kind": "items",
+        "ref": "gem_cube",
+        "n": 3
+       }
+      }
+     ],
+     "intro": "Bloomy Meadow: Boing Slimes hop here. Find the Magnet Rock."
+    },
+    {
+     "id": "pebble_mines",
+     "name": "Pebble Mines",
+     "biome": "cave",
+     "layout": "side_linear",
+     "size": "L",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "dust",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "ferra"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "gem_cube"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "swim_fins"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ore_lake"
+      },
+      {
+       "beat": "secret",
+       "ref": "gem_cube"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ferras_cart"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "ore_lake",
+       "name": "Ore Lake",
+       "tags": "underground blocky lake, dark blue water, glowing ore cubes on the shore"
+      },
+      {
+       "id": "ferras_cart",
+       "name": "Ferra's Cart",
+       "tags": "rusty mine cart on rails piled with coal blocks and a lantern"
+      }
+     ],
+     "connections": [
+      {
+       "to": "bloomy_meadow",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "sky_stack",
+       "gate": {
+        "kind": "items",
+        "ref": "gem_cube",
+        "n": 4
+       }
+      }
+     ],
+     "intro": "Pebble Mines: Fuse Boxes explode here. Find the Swim Fins."
+    },
+    {
+     "id": "sky_stack",
+     "name": "Sky Stack",
+     "biome": "sky_islands",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "day",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "leaf_cape"
+      },
+      {
+       "beat": "teach",
+       "ref": "glide"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "gus"
+      },
+      {
+       "beat": "secret",
+       "ref": "gem_cube"
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "cloud_farm"
+      },
+      {
+       "beat": "landmark",
+       "ref": "top_block"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "cloud_farm",
+       "name": "Cloud Farm",
+       "tags": "floating block island with wheat cubes, a tiny barn and a white sheep"
+      },
+      {
+       "id": "top_block",
+       "name": "Top Block",
+       "tags": "highest floating stone cube with a flag and a golden glow"
+      }
+     ],
+     "connections": [
+      {
+       "to": "pebble_mines",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "moon_pit",
+       "gate": {
+        "kind": "items",
+        "ref": "gem_cube",
+        "n": 5
+       }
+      }
+     ],
+     "intro": "Sky Stack: Climb with the Leaf Cape. Gus waits on a cloud."
+    },
+    {
+     "id": "moon_pit",
+     "name": "Moon Pit",
+     "biome": "crystal_cave",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "night",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "king_grumblock"
+      },
+      {
+       "beat": "landmark",
+       "ref": "grumblock_throne"
+      }
+     ],
+     "boss": "king_grumblock",
+     "landmarks": [
+      {
+       "id": "grumblock_throne",
+       "name": "Grumblock Throne",
+       "tags": "huge grey stone cube throne with purple crystals and a crooked crown"
+      }
+     ],
+     "connections": [
+      {
+       "to": "sky_stack",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Moon Pit: King Grumblock leaps. Watch his shadow."
+    }
+   ],
+   "start": "cobble_camp",
+   "quests": [
+    {
+     "id": "fill_camp_chest",
+     "title": "Fill the Camp Chest",
+     "desc": "Tilda needs Gem Cubes to finish the Camp Chest.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find a Gem Cube in Bloomy Meadow",
+       "objective": {
+        "type": "collect",
+        "ref": "gem_cube",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Good find. Keep looking for Gem Cubes in Pebble Mines."
+        }
+       ]
+      },
+      {
+       "text": "Find 2 Gem Cubes in Pebble Mines",
+       "objective": {
+        "type": "collect",
+        "ref": "gem_cube",
+        "to": "",
+        "n": 3
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You have 3 Gem Cubes. Head up to Sky Stack."
+        }
+       ]
+      },
+      {
+       "text": "Climb to the Top Block in Sky Stack",
+       "objective": {
+        "type": "reach",
+        "ref": "top_block",
+        "to": "",
+        "n": 0
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Moon Pit is open. King Grumblock waits."
+        }
+       ]
+      },
+      {
+       "text": "Defeat King Grumblock in the Moon Pit",
+       "objective": {
+        "type": "defeat",
+        "ref": "king_grumblock",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "King Grumblock is beaten and day returns."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "moon_gem_hunt",
+     "title": "Find 3 Moon Gems for Tilda",
+     "desc": "Tilda wants Moon Gems, which only appear at night.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Collect 3 Moon Gems at night",
+       "objective": {
+        "type": "collect",
+        "ref": "moon_gem",
+        "to": "",
+        "n": 3
+       },
+       "then": []
+      },
+      {
+       "text": "Bring 3 Moon Gems to Tilda in Cobble Camp",
+       "objective": {
+        "type": "deliver",
+        "ref": "moon_gem",
+        "to": "tilda",
+        "n": 3
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "heart_block",
+       "n": 1,
+       "at": "",
+       "text": "Tilda gives you a Heart Block."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "night_falls",
+     "on": "timer",
+     "ref": "",
+     "n": 150,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "night",
+       "op": "not",
+       "n": 0
+      },
+      {
+       "test": "in_region",
+       "ref": "moon_pit",
+       "op": "not",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "night",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_lighting",
+       "ref": "night",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "spawn_enemy",
+       "ref": "cube_zombie",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "buff_enemies",
+       "ref": "",
+       "n": 20,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Night falls. Find the glowing Moon Gems."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "moon_gems_appear",
+     "on": "flag_set",
+     "ref": "night",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "moon_gem_pickup",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Moon Gems glow nearby. Grab them in the dark."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "day_returns",
+     "on": "timer",
+     "ref": "",
+     "n": 240,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "night",
+       "op": "is",
+       "n": 0
+      },
+      {
+       "test": "in_region",
+       "ref": "moon_pit",
+       "op": "not",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "clear_flag",
+       "ref": "night",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_lighting",
+       "ref": "day",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "adventurous",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Day returns. Keep finding Gem Cubes."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "night_wall_built",
+     "on": "flag_set",
+     "ref": "chose_night_wall",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "take_item",
+       "ref": "coin",
+       "n": 20,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Night Wall built. Fewer Cube Zombies will come."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "grumblock_enraged",
+     "on": "boss_phase",
+     "ref": "king_grumblock",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "King Grumblock is enraged. Glide over his shockwaves."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "coin",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "fill_camp_chest",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "tilda_talk",
+     "npc": "tilda",
+     "starts": [
+      {
+       "node": "tilda_after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "moon_gem_hunt",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tilda_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_tilda",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tilda_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "tilda_first",
+       "who": "tilda",
+       "text": "Head on to Bloomy Meadow next, Miner. You need the Gem Cube to get through. Fill my Camp Chest, go go go!",
+       "emote": "happy",
+       "next": "tilda_night",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_tilda",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "tilda_night",
+       "who": "tilda",
+       "text": "At night, Cube Zombies chase you. Hit them with your Stone Pick or stomp them. Want to help build a Night Wall?",
+       "emote": "worried",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give 20 Coins (fewer Cube Zombies at night)",
+         "next": "tilda_thanks",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "coin",
+           "op": "ge",
+           "n": 20
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "coin",
+           "n": 20,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "chose_night_wall",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep your Coins (buy gear at Moe's Shop)",
+         "next": "tilda_fine",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_coins",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Leave",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "tilda_thanks",
+       "who": "tilda",
+       "text": "Night Wall is going up! Fewer Cube Zombies now. Not that I was scared. Go go go!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tilda_fine",
+       "who": "tilda",
+       "text": "Fine, buy gear at Moe's Shop. Just stay safe out there. Go go go!",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tilda_repeat",
+       "who": "tilda",
+       "text": "Bloomy Meadow is next, Miner. Bring Gem Cubes to open the way. Find 3 Moon Gems at night for me too. Go go go!",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tilda_after",
+       "who": "tilda",
+       "text": "You found the Moon Gems! The Camp Chest shines. Keep collecting Gem Cubes, Miner. Go go go!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "moe_talk",
+     "npc": "moe",
+     "starts": [
+      {
+       "node": "moe_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_moe",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "moe_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "moe_first",
+       "who": "moe",
+       "text": "Apples heal you! Heart Blocks make you stronger! The Iron Pick is a new weapon! Pay in Coins, friend-o!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_moe",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "moe_repeat",
+       "who": "moe",
+       "text": "Still here, Cobble Kid! Apples heal, Heart Blocks make you stronger, the Iron Pick hits harder. Bring Coins, friend-o! Next stop is Bloomy Meadow.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "ferra_talk",
+     "npc": "ferra",
+     "starts": [
+      {
+       "node": "ferra_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_ferra",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "ferra_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "ferra_first",
+       "who": "ferra",
+       "text": "Head on to Sky Stack next, rookie. You need the Gem Cube to get through. Dive Ore Lake with Swim Fins first.",
+       "emote": "neutral",
+       "next": "ferra_warn",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_ferra",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "ferra_warn",
+       "who": "ferra",
+       "text": "Fuse Boxes explode. Hit one, then jump away fast. They blow up walls too.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "ferra_repeat",
+       "who": "ferra",
+       "text": "Sky Stack is next, rookie. Get the Gem Cube to open the way. Hit Fuse Boxes, then jump away.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "gus_talk",
+     "npc": "gus",
+     "starts": [
+      {
+       "node": "gus_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_gus",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "gus_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "gus_first",
+       "who": "gus",
+       "text": "Head on to the Moon Pit next, woolly friend. You need the Gem Cube to get through. Baa-rilliant, right?",
+       "emote": "happy",
+       "next": "gus_tip",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_gus",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "gus_tip",
+       "who": "gus",
+       "text": "King Grumblock leaps. Watch for his shadow on the floor and move away before he lands.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "gus_repeat",
+       "who": "gus",
+       "text": "The Moon Pit is next, woolly friend. Get the Gem Cube to open it. Watch King Grumblock's shadow when he leaps.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "king_grumblock",
+     "intro": "I am King Grumblock! I keep the night going. Jump over my shockwaves when I slam!",
+     "defeat": "Ouch! The night is over. Day returns to Blockwild, and the Moon Pit goes quiet.",
+     "drops": [
+      {
+       "item": "gem_cube",
+       "chance": 1
+      },
+      {
+       "item": "coin",
+       "chance": 1
+      },
+      {
+       "item": "heart_block",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "I rise up, then slam down. Jump or dash over the shockwaves!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": "cube_zombie"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Watch my shadow on the floor. I land right where it grows!",
+       "attacks": [
+        {
+         "pattern": "leap",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "bomb_lob",
+         "power": 2,
+         "speed": 2,
+         "element": "fire",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "No more games! Stomp my minions and keep moving.",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 3,
+         "element": "arcane",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "cobble_camp",
+     "enemies": [
+      {
+       "enemy": "moss_walker",
+       "weight": 3
+      },
+      {
+       "enemy": "cube_zombie",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 4,
+     "waveSeconds": 30
+    },
+    {
+     "region": "bloomy_meadow",
+     "enemies": [
+      {
+       "enemy": "boing_slime",
+       "weight": 3
+      },
+      {
+       "enemy": "moss_walker",
+       "weight": 2
+      },
+      {
+       "enemy": "cube_zombie",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "pebble_mines",
+     "enemies": [
+      {
+       "enemy": "fuse_box",
+       "weight": 3
+      },
+      {
+       "enemy": "shell_crab",
+       "weight": 2.5
+      },
+      {
+       "enemy": "moss_walker",
+       "weight": 1
+      },
+      {
+       "enemy": "cube_zombie",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "sky_stack",
+     "enemies": [
+      {
+       "enemy": "puff_bat",
+       "weight": 3
+      },
+      {
+       "enemy": "boing_slime",
+       "weight": 1.5
+      },
+      {
+       "enemy": "shell_crab",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "moon_pit",
+     "enemies": [
+      {
+       "enemy": "cube_zombie",
+       "weight": 3
+      },
+      {
+       "enemy": "fuse_box",
+       "weight": 1.5
+      },
+      {
+       "enemy": "puff_bat",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat King Grumblock in the Moon Pit.",
+   "tagline": "Dig, stomp and bounce through blocky stages to collect Gem Cubes before the night monsters swarm.",
+   "synopsis": "You are Pip Cobble, a block miner who must fill the Camp Chest with Gem Cubes for Tilda. Swing your Stone Pick, stomp critters, and collect Gem Cubes through Bloomy Meadow, Pebble Mines and Sky Stack. Then defeat King Grumblock in the Moon Pit to end the long night.",
+   "intro": [
+    "Defeat King Grumblock in the Moon Pit to fill the Camp Chest and end the long night.",
+    "Find 3 Gem Cubes in Cobble Camp. Then bring them to Tilda at the Camp Chest.",
+    "Night is coming, and Cube Zombies will crash the camp when it falls."
+   ],
+   "items": [
+    {
+     "id": "gem_cube",
+     "desc": "Collect these to open the next stage. Bring them to the Camp Chest to count toward your goal."
+    },
+    {
+     "id": "moon_gem",
+     "desc": "Only glows in the dark. Find them at night for Tilda's side quest, then deliver them to her."
+    },
+    {
+     "id": "coin",
+     "desc": "Spend at Moe's Shop on Apples, Boom Blocks, Heart Blocks and the Iron Pick. Found in coin trails."
+    },
+    {
+     "id": "magnet_rock",
+     "desc": "Lets you pull Coins to you from a distance. Found in the chest at Bloomy Meadow. Coins come to you."
+    },
+    {
+     "id": "swim_fins",
+     "desc": "Lets you swim underwater. Use them to dive the Ore Lake in Pebble Mines. Found in a chest there."
+    },
+    {
+     "id": "leaf_cape",
+     "desc": "Lets you glide between floating blocks. Use it to reach the Top Block in Sky Stack. Found in a chest there."
+    },
+    {
+     "id": "iron_pick",
+     "desc": "A stronger Pick for breaking walls and hitting enemies harder. Buy it from Moe's Shop for Coins."
+    },
+    {
+     "id": "heart_block",
+     "desc": "Raises your max health by one heart. Buy it from Moe's Shop for Coins."
+    },
+    {
+     "id": "apple",
+     "desc": "Restores health right away. Buy it from Moe's Shop for Coins."
+    },
+    {
+     "id": "night_wall_plan",
+     "desc": "Tilda's plan for a Night Wall. Give her 20 Coins to build it, so fewer Cube Zombies reach the camp."
+    }
+   ],
+   "winText": "You defeated King Grumblock in the Moon Pit and brought back the day. The Camp Chest is full of Gem Cubes, and Tilda is proud of you.",
+   "loseText": "King Grumblock flattened you in the Moon Pit. Watch his shadow and jump away before he lands, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "cozy",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "adventurous",
+     "explore": "playful",
+     "combat": "frantic",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "cobble_camp",
+     "palette": "sunny_meadow"
+    },
+    {
+     "region": "bloomy_meadow",
+     "palette": "verdant_dawn"
+    },
+    {
+     "region": "pebble_mines",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "sky_stack",
+     "palette": "sky_blue"
+    },
+    {
+     "region": "moon_pit",
+     "palette": "crystal_glow"
+    }
+   ]
+  },
+  "textFixes": {
+   "quests{fill_camp_chest}.title": "Fill the Camp Chest with Gem Cubes"
+  }
+ },
+ "slots": {
+  "resolved": 75,
+  "generated": 0
+ },
+ "seconds": 123.8,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.8,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.6,
+   "stop": "end_turn",
+   "tokensIn": 9027,
+   "tokensOut": 780,
+   "cachedIn": 0,
+   "cacheWrite": 9006,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 40.9,
+   "stop": "end_turn",
+   "tokensIn": 18373,
+   "tokensOut": 3821,
+   "cachedIn": 0,
+   "cacheWrite": 17513,
+   "images": 0,
+   "usd": 0.1674
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 18107,
+   "tokensOut": 592,
+   "cachedIn": 0,
+   "cacheWrite": 14774,
+   "images": 0,
+   "usd": 0.099
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 12191,
+   "tokensOut": 1034,
+   "cachedIn": 0,
+   "cacheWrite": 8809,
+   "images": 0,
+   "usd": 0.0391
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.1,
+   "stop": "end_turn",
+   "tokensIn": 21746,
+   "tokensOut": 1430,
+   "cachedIn": 0,
+   "cacheWrite": 17963,
+   "images": 0,
+   "usd": 0.0668
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.6,
+   "stop": "end_turn",
+   "tokensIn": 21012,
+   "tokensOut": 2096,
+   "cachedIn": 0,
+   "cacheWrite": 17192,
+   "images": 0,
+   "usd": 0.0716
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.9,
+   "stop": "end_turn",
+   "tokensIn": 20686,
+   "tokensOut": 1694,
+   "cachedIn": 0,
+   "cacheWrite": 16893,
+   "images": 0,
+   "usd": 0.0668
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.4,
+   "stop": "end_turn",
+   "tokensIn": 22232,
+   "tokensOut": 2252,
+   "cachedIn": 0,
+   "cacheWrite": 18426,
+   "images": 0,
+   "usd": 0.0762
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.9,
+   "stop": "end_turn",
+   "tokensIn": 12264,
+   "tokensOut": 1121,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0017
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 20462,
+   "tokensOut": 910,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0572
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9.4,
+   "stop": "end_turn",
+   "tokensIn": 15142,
+   "tokensOut": 2131,
+   "cachedIn": 0,
+   "cacheWrite": 8776,
+   "images": 0,
+   "usd": 0.0028
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.9,
+   "stop": "end_turn",
+   "tokensIn": 16197,
+   "tokensOut": 2066,
+   "cachedIn": 0,
+   "cacheWrite": 9961,
+   "images": 0,
+   "usd": 0.058
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.4,
+   "stop": "end_turn",
+   "tokensIn": 983,
+   "tokensOut": 528,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.5,
+   "stop": "end_turn",
+   "tokensIn": 10507,
+   "tokensOut": 45,
+   "cachedIn": 0,
+   "cacheWrite": 9189,
+   "images": 0,
+   "usd": 0.0261
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.8,
+   "stop": "end_turn",
+   "tokensIn": 23474,
+   "tokensOut": 2190,
+   "cachedIn": 0,
+   "cacheWrite": 14498,
+   "images": 0,
+   "usd": 0.0761
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "end_turn",
+   "tokensIn": 24351,
+   "tokensOut": 2090,
+   "cachedIn": 0,
+   "cacheWrite": 15455,
+   "images": 0,
+   "usd": 0.0773
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 37416,
+   "tokensOut": 4560,
+   "cachedIn": 606,
+   "cacheWrite": 17782,
+   "usd": 0.0064,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 36480,
+   "tokensOut": 4413,
+   "cachedIn": 0,
+   "cacheWrite": 32287,
+   "usd": 0.2664,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 10,
+   "tokensIn": 192858,
+   "tokensOut": 15807,
+   "cachedIn": 0,
+   "cacheWrite": 142810,
+   "usd": 0.6152,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after last resort repair (17 full runs, seeds 9153/24991/48748/135857/135857/135857/135857/135857, ladder trim > open > layouts > softer > bare > spine)"
+ ],
+ "usd": 0.8881,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4644,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4644,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 45538,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 45540,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 51878,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 60968,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 60968,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 60968,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 74942,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 74942,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 79920,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 79949,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 83348,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 84922,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 86368,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 87620,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 89017,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 104374,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 106694,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 110355,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 113536,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 116487,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 122253,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 123734,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 123781,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 123781,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 123782,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
