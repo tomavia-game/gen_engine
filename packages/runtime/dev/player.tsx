@@ -9,6 +9,7 @@
  *   ?seed=<n>          world seed (default: the spec's)
  *   ?renderer=auto|2d|3d  open worlds: force a renderer (3d also turns off the slow-frame fallback)
  *   ?quality=low|high  rendering quality (default: guessed from the device)
+ *   ?flesh=1           open-world fixtures with every fleshing-out system switched on (dev/flesh.ts)
  */
 import { createRoot } from "react-dom/client";
 import { StrictMode, useState } from "react";
@@ -19,6 +20,7 @@ import { overrideEngine } from "../src/player/deps";
 import { ScriptedSim } from "./scriptedSim";
 import { worldFor } from "./worlds";
 import { spikeAssets } from "./spikeAssets";
+import { fleshVariant } from "./flesh";
 
 declare global {
   interface Window {
@@ -31,7 +33,8 @@ const q = new URLSearchParams(location.search);
 const game = q.get("game") ?? "side_emberwake";
 // bundle=<name>: a game from scripts/build-games.ts (spec and library assets); the shell builds its own world.
 const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; assets: ResolvedAssets }) : null;
-const spec = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
+const picked = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
+const spec = q.get("flesh") === "1" ? fleshVariant(picked) : picked;
 const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
 
 if (q.get("engine") === "scripted") {
