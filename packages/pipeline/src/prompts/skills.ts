@@ -12,7 +12,7 @@ import { designSkillsBlock, skillsBlock } from "../skills";
 
 export const PROMPT_STAGES = [
   "brief", "skeleton", "narrative", "encounters", "tables", "text_repair", "comprehension", "repair",
-  "brief_open", "sandbox", "crafting", "missions",
+  "brief_open", "sandbox", "crafting", "missions", "story",
 ] as const;
 export type PromptStage = (typeof PROMPT_STAGES)[number];
 
@@ -36,6 +36,8 @@ export const STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   sandbox: [PLAIN, "writing-item-and-ability-text"],
   crafting: [PLAIN, "writing-item-and-ability-text"],
   missions: [PLAIN, "writing-objectives"],
+  // The story bible: act intros, ending text, and the cast's voices that dialogue is written from.
+  story: [PLAIN, "writing-briefings", "writing-endings", "writing-directive-dialogue"],
 };
 
 /** Design skills an open-world game's stage loads (on top of STAGE_SKILLS). */
@@ -43,7 +45,8 @@ export const OPEN_STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   brief: ["openworld-layout", "mission-chains", "traversal-vehicles"],
   // The regions part, and the rules that share this prompt.
   skeleton: ["openworld-layout", "sandbox-systems"],
-  narrative: [],
+  // Givers' first words and the chain they brief (open worlds write deeper dialogue and barks from the story bible).
+  narrative: ["openworld-onboarding", "mission-chains"],
   encounters: [],
   tables: ["openworld-onboarding"],
   text_repair: [],
@@ -53,6 +56,7 @@ export const OPEN_STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   sandbox: ["sandbox-systems", "traversal-vehicles"],
   crafting: ["survival-loop"],
   missions: ["mission-design", "mission-chains", "openworld-onboarding", "side-activities", "survival-loop"],
+  story: ["mission-chains", "openworld-onboarding"],
 };
 
 /** The skills block for a stage, empty when it loads none. `open` adds the open-world design skills. */

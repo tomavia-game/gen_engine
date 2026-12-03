@@ -132,16 +132,30 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
       expect(spec.meta.render).toBe("3d");
       expect(spec.quests.filter((q) => q.mission).length).toBe(OPEN_FIXTURES[name]!.quests.length);
       expect(models.calls).toContain("brief_open");
-      expect(models.calls).toContain("missions");
+      expect(models.calls).toContain("story");
+      // One missions call per act of the story bible, none for the whole game.
+      for (const act of [1, 2, 3]) expect(models.calls).toContain(`missions_act${act}`);
+      expect(models.calls).not.toContain("missions");
       for (const p of parts) expect(models.calls).toContain(p);
       expect(models.calls).not.toContain(family === "city" ? "crafting" : "sandbox");
       // The logic part writes no quests in an open world.
       expect(debug.sections.skeleton.quests ?? []).toEqual([]);
       expect(debug.sections.open?.missions?.missions.length).toBe(OPEN_FIXTURES[name]!.quests.length);
-      // The settings run after the brief, in parallel with the skeleton; the open parts follow them.
+      // The settings and the bible run after the brief; the skeleton waits for the bible's cast; the acts follow both.
       const order = models.calls;
       expect(order.indexOf("brief_open")).toBeGreaterThan(order.indexOf("brief"));
-      expect(order.indexOf("missions")).toBeGreaterThan(order.indexOf("brief_open"));
+      expect(order.indexOf("story")).toBeGreaterThan(order.indexOf("brief"));
+      expect(order.indexOf("skeleton_people")).toBeGreaterThan(order.indexOf("story"));
+      for (const act of [1, 2, 3]) expect(order.indexOf(`missions_act${act}`)).toBeGreaterThan(Math.max(order.indexOf("brief_open"), order.indexOf("story")));
+      // The story compiles: three acts, every mission in one, in order along the chain, and an ending that always applies.
+      const story = spec.open!.story!;
+      expect(story.acts.map((a) => a.title)).toEqual(["Act 1", "Act 2", "Act 3"]);
+      expect(spec.quests.filter((q) => q.mission).every((q) => q.mission!.act! >= 1 && q.mission!.act! <= 3)).toBe(true);
+      const chain = spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.mission!.act!);
+      expect([...chain].sort()).toEqual(chain);
+      expect(spec.quests.find((q) => q.mission?.kind === "finale")!.mission!.act).toBe(3);
+      expect(story.endings.at(-1)!.if).toEqual([]);
+      expect(story.rival).toBe(OPEN_FIXTURES[name]!.npcs.at(-1)!.id);
     });
   }
 

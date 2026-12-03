@@ -14,6 +14,7 @@ import { digest, timed, type Run } from "./context";
 import { playtestsAvailable } from "../adapters/verify";
 import { characterBriefing, openingFacts } from "../text/briefing";
 import { budgetOf } from "../util/budget";
+import { storyForDialogue } from "../prompts/story";
 
 export interface Fill {
   narrative: NarrativeOut | null;
@@ -81,12 +82,54 @@ export const NARRATIVE_CAP_MS = 50_000;
 
 export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpec): Promise<NarrativeOut | null> {
   if (!preview.npcs.length) return { dialogues: [] };
+  if (run.open) return openNarrative(run, brief, preview);
   return optional(run, "narrative", () =>
     run.models.json<NarrativeOut>({
       role: "mid", label: "narrative", system: narrativeSystem(run.axes.view, !!run.open), user: narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview)),
-      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), run.open ? budgetOf(run).narrativeMs : NARRATIVE_CAP_MS),
+      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS),
     }),
   );
+}
+
+/** Characters per narrative call in an open world: more than this and the cast is split over two calls in parallel. */
+export const NARRATIVE_GROUP = 6;
+
+/**
+ * Open worlds: deeper conversations and barks for a cast of up to sixteen, written from
+ * the story bible. A large cast is split in two calls that run in parallel: the givers
+ * and the rival (whose conversations carry the story) and everyone else. Each call's
+ * answer is kept only for its own characters. A failed call leaves its characters to
+ * compile's one-line greeting; null only when every call failed.
+ */
+async function openNarrative(run: Run, brief: BriefOut, preview: GameSpec): Promise<NarrativeOut | null> {
+  const givers = new Set(preview.quests.flatMap((q) => (q.mission?.giver ? [q.mission.giver] : [])));
+  const rival = preview.open?.story?.rival ?? "";
+  const first = preview.npcs.filter((n) => givers.has(n.id) || n.id === rival);
+  const rest = preview.npcs.filter((n) => !first.includes(n));
+  const groups = preview.npcs.length <= NARRATIVE_GROUP ? [preview.npcs] : [first.length ? first : rest.slice(0, NARRATIVE_GROUP), first.length ? rest : rest.slice(NARRATIVE_GROUP)].filter((g) => g.length);
+  const briefing = characterBriefing(preview).split("\n");
+  const story = storyForDialogue(run.story);
+  const results = await Promise.all(groups.map((g, i) => {
+    const ids = new Set(g.map((n) => n.id));
+    const mine = briefing.filter((l) => g.some((n) => l.includes(`(${n.id})`))).join("\n");
+    const only = groups.length > 1 ? `Write dialogues and barks only for these characters (others are written by another designer): ${g.map((n) => `${n.name} (${n.id})`).join(", ")}.` : "";
+    const label = i === 0 ? "narrative" : "narrative_cast";
+    return optional(run, label, () =>
+      run.models.json<NarrativeOut>({
+        role: "mid", label, system: narrativeSystem(run.axes.view, true), user: [narrativeUser(JSON.stringify(brief), digest(preview), mine), story, only].filter(Boolean).join("\n\n"),
+        schema: narrativeSchema(true).json, schemaName: "narrative", effort: "low", maxTokens: 24000, timeoutMs: Math.min(fillTimeout(run), budgetOf(run).narrativeMs),
+      }),
+    ).then((out) => (out && groups.length > 1 ? keepOwn(out, ids) : out));
+  }));
+  const ok = results.filter((r): r is NarrativeOut => !!r);
+  if (!ok.length) return null;
+  return { dialogues: ok.flatMap((r) => r.dialogues ?? []), barks: ok.flatMap((r) => r.barks ?? []) };
+}
+
+/** A narrative answer restricted to the characters a call was given (by dialogue owner and bark speaker). */
+function keepOwn(out: NarrativeOut, ids: Set<string>): NarrativeOut {
+  const owner = (d: NarrativeOut["dialogues"][number]) => d.npc || d.nodes?.find((n) => ids.has(n.who))?.who || "";
+  return { dialogues: (out.dialogues ?? []).filter((d) => ids.has(owner(d))), barks: (out.barks ?? []).filter((b) => ids.has(b.npc)) };
 }
 
 /**

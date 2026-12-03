@@ -16,6 +16,13 @@ import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
 import { budgetOf } from "../util/budget";
+import { notesBlock } from "../prompts/story";
+
+/** A user message with the creator's notes (PipelineInput.notes) after it, as binding wishes. */
+export function withNotes(user: string, notes: string | undefined): string {
+  const block = notesBlock(notes);
+  return block ? `${user}\n\n${block}` : user;
+}
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
@@ -29,7 +36,7 @@ export async function stageBrief(run: Run, role: "top" | "mid" = "top"): Promise
   const core = await timed(run, "brief", () =>
     run.models.json<BriefOut>({
       role, label: role === "top" ? "brief" : "brief_mid", system: briefSystem(run.axes.view, !!run.open), context: designContext(run),
-      user: briefUser(run.prompt, run.axes, run.preferences), schema: pick(full, coreKeys), schemaName: "brief",
+      user: withNotes(briefUser(run.prompt, run.axes, run.preferences), run.creatorNotes), schema: pick(full, coreKeys), schemaName: "brief",
       // The top model's brief usually takes 20 to 40 s; past 65 s the faster mid model takes over (see run.ts).
       effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(role === "top" ? 65_000 : 50_000), noRetry: role === "top",
     }),
@@ -43,7 +50,7 @@ export async function stageBriefExtras(run: Run, brief: BriefOut): Promise<Pick<
     const out = await timed(run, "brief_extras", () =>
       run.models.json<Pick<BriefOut, "checklist" | "designNotes" | "titleCard">>({
         role: "top", label: "brief_extras", system: briefSystem(run.axes.view, !!run.open), context: designContext(run),
-        user: briefExtrasUser(run.prompt, run.axes, run.preferences, JSON.stringify(brief)),
+        user: withNotes(briefExtrasUser(run.prompt, run.axes, run.preferences, JSON.stringify(brief)), run.creatorNotes),
         schema: pick(briefSchema(run.axes.view, !!run.open).json, [...BRIEF_EXTRA_KEYS]), schemaName: "brief_extras",
         effort: "low", maxTokens: 8000, timeoutMs: run.deadline.callTimeout(60_000),
       }),

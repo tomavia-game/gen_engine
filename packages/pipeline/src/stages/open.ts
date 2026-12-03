@@ -24,6 +24,8 @@ import { briefOpenSystem, briefOpenUser, openPartSystem, openPartUser, openPlanT
 import { slug, uniqueSlug } from "../util/text";
 import { idPlan, writeTimeout } from "./design";
 import { timed, type Run } from "./context";
+import { stageActMissions } from "./story";
+import type { StoryOut } from "../authoring/story";
 import { budgetOf } from "../util/budget";
 
 /**
@@ -100,18 +102,32 @@ async function openPart<T>(run: Run, part: "sandbox" | "crafting" | "missions", 
 /**
  * The open parts, in parallel, after the open world's settings. Missions are
  * written for every family; sandbox and crafting only where the family has them.
+ *
+ * With a story bible (stages/story.ts) the missions are written one call per act from
+ * its mission plan, once the bible is there; sandbox and crafting do not wait for it.
+ * `brief` is the brief with the bible's cast already added. Without a bible (or when it
+ * failed) one call writes every mission, as before.
  */
-export async function stageOpenParts(run: Run, brief: BriefOut, briefOpen: BriefOpenOut | null): Promise<OpenSections> {
+export async function stageOpenParts(run: Run, brief: BriefOut, briefOpen: BriefOpenOut | null, story: Promise<StoryOut | null> | StoryOut | null = null): Promise<OpenSections> {
   const family = run.open!;
   const b = JSON.stringify(brief);
   const plans = [`Id plan:\n${idPlan(brief)}`, openPlanText(openIdPlan(briefOpen)), briefOpen ? `Open-world settings:\n${JSON.stringify({ ...briefOpen, places: undefined })}` : ""].filter(Boolean).join("\n\n");
   const user = (p: "sandbox" | "crafting" | "missions") => openPartUser(run.prompt, run.axes, family, b, plans, p);
   const t0 = run.clock.now();
-  const [sandbox, crafting, missions] = await Promise.all([
+  const writeMissions = async (): Promise<{ missions: MissionsOut | null; story: StoryOut | null }> => {
+    const st = await story;
+    if (st?.acts?.length) {
+      const byAct = await stageActMissions(run, brief, plans, st);
+      if (byAct) return { missions: byAct, story: st };
+      run.notes.push("missions by act all failed; written in one call");
+    }
+    return { missions: await openPart<MissionsOut>(run, "missions", missionsSchema(), user("missions")), story: st };
+  };
+  const [sandbox, crafting, written] = await Promise.all([
     writesSandbox(family) ? openPart<SandboxOut>(run, "sandbox", sandboxSchema(), user("sandbox")) : Promise.resolve(null),
     writesCrafting(family) ? openPart<CraftingOut>(run, "crafting", craftingSchema(), user("crafting")) : Promise.resolve(null),
-    openPart<MissionsOut>(run, "missions", missionsSchema(), user("missions")),
+    writeMissions(),
   ]);
   run.timings.open_parts = run.clock.now() - t0;
-  return { family, briefOpen, sandbox, crafting, missions };
+  return { family, briefOpen, sandbox, crafting, missions: written.missions, ...(written.story ? { story: written.story } : {}) };
 }
