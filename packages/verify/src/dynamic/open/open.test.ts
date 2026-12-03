@@ -12,7 +12,7 @@ import { missionPlan } from "../../open/plan";
 import { RoadMap } from "./roads";
 import { Window, windowPath } from "./window";
 import { OpenNav } from "./nav";
-import { finaleGates, ladderIssues, ladderTools, type LadderRun } from "./ladder";
+import { finaleGates, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import { countWorld } from "../count";
 import { dropBalance, missionIssues, openPlaytests, playMission, startInjection, type MissionRun } from "./playtest";
 
@@ -99,6 +99,19 @@ describe("plans and reports", () => {
     const open = fixture("open_sundered_vale");
     for (const r of open.regions) for (const c of r.connections) if (c.gate?.kind === "tool") delete c.gate;
     expect(ladderTools(open)).toEqual([]);
+  });
+
+  it("two tools of one kind and tier are one rung, and either stands on it", () => {
+    const spec = fixture("open_sundered_vale");
+    const wood = spec.items.find((i) => i.id === "wood_pick")!;
+    spec.items.push({ ...structuredClone(wood), id: "wooden_pick", name: "Wooden Pick" });
+    spec.recipes!.push({ ...structuredClone(spec.recipes!.find((r) => r.item === "wood_pick")!), id: "r_wooden_pick", item: "wooden_pick" });
+    expect(ladderTools(spec)).toEqual(["wood_pick", "stone_pick", "iron_pick"]);
+    expect(ladderHeld(spec, { wooden_pick: 1 }, "wood_pick")).toBe(true);
+    // A higher tier in the bag stands on the lower rungs too; a lower one does not reach up.
+    expect(ladderHeld(spec, { iron_pick: 1 }, "stone_pick")).toBe(true);
+    expect(ladderHeld(spec, { wood_pick: 1 }, "stone_pick")).toBe(false);
+    expect(ladderHeld(spec, {}, "wood_pick")).toBe(false);
   });
 
   it("a slow ladder blocks only when a missing tool opens a gate on the way to the finale", () => {

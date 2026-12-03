@@ -37,9 +37,25 @@ export function ladderTools(spec: GameSpec): string[] {
   for (const k of kinds) {
     const top = gateTier.get(k)!;
     const byTier = tools.filter((t) => t.ref === k && (t.n ?? 1) <= top && spec.recipes?.some((r) => r.item === t.id)).sort((a, b) => (a.n ?? 1) - (b.n ?? 1));
-    out.push(...byTier.map((t) => t.id));
+    // One rung per tier: a game with a "Wooden Pick" and a "Wood Pick" of the same tier has one first rung, and
+    // either of them stands on it (`ladderHeld`).
+    const seen = new Set<number>();
+    for (const t of byTier) {
+      const n = t.n ?? 1;
+      if (seen.has(n)) continue;
+      seen.add(n);
+      out.push(t.id);
+    }
   }
   return out;
+}
+
+/** Is this rung reached: the tool itself in the bag, or another tool of its kind at its tier or above? */
+export function ladderHeld(spec: GameSpec, inventory: Record<string, number>, tool: string): boolean {
+  if ((inventory[tool] ?? 0) > 0) return true;
+  const t = spec.items.find((i) => i.id === tool);
+  if (!t || t.kind !== "tool") return false;
+  return spec.items.some((i) => i.kind === "tool" && i.ref === t.ref && (i.n ?? 1) >= (t.n ?? 1) && (inventory[i.id] ?? 0) > 0);
 }
 
 /** Play the story missions from a fresh start until every ladder tool has been held. Null when the game has no ladder. */
@@ -53,7 +69,7 @@ export function runLadder(spec: GameSpec, world: BuiltWorld, seed: number, o: Pa
   const at: Record<string, number> = {};
   const reached: string[] = [];
   const note = () => {
-    for (const t of tiers) if (!at[t] && (sim.state.player.inventory[t] ?? 0) > 0) {
+    for (const t of tiers) if (!at[t] && ladderHeld(spec, sim.state.player.inventory, t)) {
       at[t] = Math.round(sim.state.tick / 6) / 10;
       reached.push(t);
       bot.say(`ladder: ${t} held`);

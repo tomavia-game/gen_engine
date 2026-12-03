@@ -23,7 +23,7 @@ import { OpenBot, type BossStart, type OpenBotOptions } from "./bot";
 import { balanceOpenBosses, OPEN_TARGETS } from "./balance";
 import type { BossBalance } from "../balance";
 import { missionDirector, quiet } from "./director";
-import { LADDER_CAP, ladderIssues, ladderTools, type LadderRun } from "./ladder";
+import { LADDER_CAP, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import type { OpenRunResult } from "./types";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
@@ -257,7 +257,7 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
       if (ladder && main && ladder.unbroken && ladder.reached.length < tiers.length) {
         ladder.cpuMs += run.cpuMs;
         ladder.last = run;
-        for (const t of tiers) if (ladder.at[t] === undefined && (sim.state.player.inventory[t] ?? 0) > 0) {
+        for (const t of tiers) if (ladder.at[t] === undefined && ladderHeld(spec, sim.state.player.inventory, t)) {
           ladder.at[t] = Math.round(sim.state.tick / 6) / 10;
           ladder.reached.push(t);
         }
