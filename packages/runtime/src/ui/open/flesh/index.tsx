@@ -32,9 +32,11 @@ function SneakBadge({ quiet }: { quiet: boolean }): ReactElement | null {
 
 /**
  * On touch the open HUD's own blocks (the minimap cluster with its menu row, the mission
- * panel) change height with their content and the screen; the status column starts under
- * the menu row and, in portrait, the cards under the mission panel. Measured a few times a
- * second into CSS variables on the HUD root (fleshStyle.ts reads them, with fallbacks).
+ * panel, the top-centre cards) change height with their content and the screen. In portrait
+ * the status column starts under the menu row and the cards under the mission panel; in
+ * landscape, where the stick leaves no room under the menu row, the status column starts
+ * under the top-centre cards. Measured a few times a second into CSS variables on the HUD
+ * root (fleshStyle.ts reads them, with fallbacks).
  */
 function useTouchAnchors(on: boolean): void {
   useEffect(() => {
@@ -44,16 +46,22 @@ function useTouchAnchors(on: boolean): void {
       const root = document.querySelector<HTMLElement>(".gx-ow");
       if (!root) return;
       const r = root.getBoundingClientRect();
-      const menu = root.querySelector(".gx-ow-mbtns")?.getBoundingClientRect();
-      const panel = root.querySelector(".gx-ow-right")?.getBoundingClientRect();
-      const col = menu ? `${Math.round(menu.bottom - r.top + 6)}px` : "";
-      const top = panel ? `${Math.round(panel.bottom - r.top + 6)}px` : "";
-      if (col + top === last) return;
-      last = col + top;
-      if (col) root.style.setProperty("--gx-fl-coltop", col);
-      else root.style.removeProperty("--gx-fl-coltop");
-      if (top) root.style.setProperty("--gx-fl-toptop", top);
-      else root.style.removeProperty("--gx-fl-toptop");
+      const below = (sel: string) => {
+        const b = root.querySelector(sel)?.getBoundingClientRect();
+        return b ? `${Math.round(b.bottom - r.top + 6)}px` : "";
+      };
+      const vars: [string, string][] = [
+        ["--gx-fl-coltop", below(".gx-ow-mbtns")],
+        ["--gx-fl-toptop", below(".gx-ow-right")],
+        ["--gx-fl-cardsend", below(".gx-fl-top")],
+      ];
+      const key = vars.map((v) => v[1]).join(",");
+      if (key === last) return;
+      last = key;
+      for (const [name, v] of vars) {
+        if (v) root.style.setProperty(name, v);
+        else root.style.removeProperty(name);
+      }
     };
     measure();
     const id = window.setInterval(measure, 400);

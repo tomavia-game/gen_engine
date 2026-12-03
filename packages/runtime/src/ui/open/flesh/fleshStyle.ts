@@ -5,13 +5,18 @@
  * overlapping; the shared chip and bar styles of the HUD (`gx-chip`, `gx-bar`) draw them.
  *
  * Desktop: below the health block, above the minimap cluster. Touch (the minimap is top
- * left there): under the minimap, clear of the stick. Portrait phones get a narrower
- * column and smaller type.
+ * left there): in portrait under the minimap's menu row, clear of the stick; in landscape
+ * right of the minimap cluster, under the top-centre cards. Phones get a narrower column
+ * and smaller type.
  */
 export const FLESH_CSS = `
 .gx-fl-col{position:absolute;left:var(--gx-el);top:calc(var(--gx-et) + 6.6em);bottom:calc(var(--gx-eb) + 18em);display:flex;flex-direction:column;align-items:flex-start;gap:.4em;width:min(14em,34cqw);pointer-events:none;overflow:hidden}
-.gx-ow[data-kind="touch"] .gx-fl-col{top:var(--gx-fl-coltop,calc(var(--gx-et) + 15.5em));bottom:calc(var(--gx-eb) + 15em);font-size:.86em}
-@container (max-aspect-ratio: 3/4){.gx-fl-col{width:min(12em,40cqw)}}
+/* A landscape phone has no height between the menu row and the stick: the column sits right of the minimap cluster, under the top-centre cards, left of the player. */
+.gx-ow[data-kind="touch"] .gx-fl-col{left:23cqw;top:var(--gx-fl-cardsend,calc(var(--gx-et) + 6em));bottom:calc(var(--gx-eb) + 9em);width:min(14em,22cqw);font-size:.86em}
+@container (max-aspect-ratio: 3/4){
+  .gx-fl-col{width:min(12em,40cqw)}
+  .gx-ow[data-kind="touch"] .gx-fl-col{left:var(--gx-el);top:var(--gx-fl-coltop,calc(var(--gx-et) + 15.5em));bottom:calc(var(--gx-eb) + 15em);width:min(12em,40cqw)}
+}
 .gx-fl-col:empty{display:none}
 .gx-fl-top,.gx-fl-bottom{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.5em;pointer-events:none}
 .gx-fl-top{top:calc(var(--gx-et) + 3.4em);left:calc(var(--gx-el) + 19em);right:calc(var(--gx-er) + 28em)}
@@ -26,7 +31,7 @@ export const FLESH_CSS = `
 /* Touch, portrait: the cards under the mission panel, right of the status column; the stack above the left stick, left of the buttons. */
 @container (max-aspect-ratio: 3/4){
   .gx-ow[data-kind="touch"] .gx-fl-top{left:calc(var(--gx-el) + 42cqw);right:var(--gx-er);top:var(--gx-fl-toptop,calc(var(--gx-et) + 15.5em))}
-  .gx-ow[data-kind="touch"] .gx-fl-bottom{bottom:calc(var(--gx-eb) + 16.8em);left:var(--gx-el);right:auto;margin:0;width:62cqw;align-items:flex-start}
+  .gx-ow[data-kind="touch"] .gx-fl-bottom{bottom:calc(var(--gx-eb) + 18.6em);left:var(--gx-el);right:auto;margin:0;width:62cqw;align-items:flex-start}
 }
 .gx-fl-group{display:flex;flex-direction:column;gap:.3em;width:100%;box-sizing:border-box}
 .gx-fl-group.gx-chip{padding:.4em .6em;border-radius:.6em}
