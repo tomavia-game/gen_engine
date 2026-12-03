@@ -135,7 +135,7 @@ export function TodoList({ max = 6, heading = true }: { max?: number; heading?: 
                 {t.tracked ? "Tracking" : "Track"}
               </button>
             ) : <span />}
-            <span className="gx-cl-tx">{t.text}</span>
+            <span className="gx-cl-tx"><TokenText text={t.text} /></span>
           </li>
         ))}
       </ul>

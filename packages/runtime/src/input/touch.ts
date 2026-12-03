@@ -5,8 +5,9 @@
  * they mean, so a layout change never needs a HUD change.
  *
  * Three layouts, all for two thumbs, the left thumb always on the stick:
- * - foot: the classic buttons, plus reload and next weapon with an arsenal, and a
- *   top row with map, crafting (or bag) and build.
+ * - foot: the classic buttons, plus reload and next weapon with an arsenal, the sneak
+ *   toggle with the `sneak` ability, and a top row with map, crafting (or bag), build
+ *   and the camera view.
  * - drive: the left stick points where to go (push further to go faster); under the
  *   right thumb a big brake (hold to reverse) and a big drift (handbrake), get out,
  *   horn, and fire when the vehicle or the arsenal has a gun.
@@ -20,7 +21,7 @@ import type { DriveControl, OpenIntent } from "./openBindings";
 export type TouchLayoutMode = "foot" | "drive" | "build";
 
 export interface TouchControl {
-  id: "brake" | "handbrake" | "exit" | "horn" | "fire" | "place" | "mine" | "next" | "prev" | "leave" | "reload" | "map" | "craft" | "build";
+  id: "brake" | "handbrake" | "exit" | "horn" | "fire" | "place" | "mine" | "next" | "prev" | "leave" | "reload" | "map" | "craft" | "build" | "sneak" | "view";
   /** Short label under the button (also its aria label). */
   label: string;
   /** Suggested icon from the HUD's icon set. */
@@ -60,8 +61,8 @@ export interface TouchLayout {
 const BIG: [number, number][] = [[4.4, 4.4], [10.0, 2.9]];
 const SMALL: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9]];
 /** Foot layout extras sit above the classic small slots so they never cover one. */
-const FOOT_EXTRA: [number, number][] = [[3.0, 14.4], [7.6, 13.2]];
-const TOP: [number, number][] = [[2.6, 2.6], [6.6, 2.6], [10.6, 2.6]];
+const FOOT_EXTRA: [number, number][] = [[3.0, 14.4], [7.6, 13.2], [12.2, 11.8]];
+const TOP: [number, number][] = [[2.6, 2.6], [6.6, 2.6], [10.6, 2.6], [14.6, 2.6]];
 
 export function touchMode(state: SimState): TouchLayoutMode {
   if (state.open?.vehicle) return "drive";
@@ -78,6 +79,8 @@ export function touchLayout(state: SimState, spec: GameSpec): TouchLayout {
   const crafts = (open?.recipes.length ?? 0) > 0 || (spec.recipes?.length ?? 0) > 0;
   addTop({ id: "craft", label: crafts ? "Craft" : "Bag", icon: crafts ? "campfire" : "gem", intent: "craft" });
   if (mode !== "drive" && heldBlockItems(spec, state).length > 0) addTop({ id: "build", label: mode === "build" ? "Done" : "Build", icon: "plus", intent: "build" });
+  // G2: the camera cycle (Y, RS) on touch, on foot; the renderer ignores it when it has one view.
+  if (mode === "foot" && spec.meta.view !== "side") addTop({ id: "view", label: "View", icon: "center", intent: "view" });
 
   if (mode === "drive") {
     const armed = !!open?.vehicle?.weapon || (open?.arsenal?.weapons.length ?? 0) > 0;
@@ -107,5 +110,9 @@ export function touchLayout(state: SimState, spec: GameSpec): TouchLayout {
   const guns = open?.arsenal?.weapons.length ?? 0;
   if (guns > 0) buttons.push({ id: "reload", label: "Reload", icon: "restart", bit: Button.Reload, at: FOOT_EXTRA[0]!, size: "small" });
   if (guns > 1) buttons.push({ id: "next", label: "Swap", icon: "chevron", bit: Button.Next, at: FOOT_EXTRA[1]!, size: "small" });
+  // G2: sneaking is a toggle on every device (the input layer holds Button.Sneak while it is on).
+  if (state.player.abilities.includes("sneak")) {
+    buttons.push({ id: "sneak", label: "Sneak", icon: "down", intent: "sneak", at: FOOT_EXTRA[buttons.length]!, size: "small" });
+  }
   return { mode, stick: "move", tapToTarget: false, buttons, top, classic: true };
 }

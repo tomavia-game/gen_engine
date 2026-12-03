@@ -7,7 +7,7 @@
 import type { InputFrame, UiCommand, View } from "@gen/spec";
 import type { InputKind, InputSource } from "../contracts";
 import type { NavAction } from "./bindings";
-import { DRAG_TURN, InputCore, type InputMode, type RawControls } from "./core";
+import { DRAG_TURN, InputCore, type InputMode, type PromptContext, type RawControls } from "./core";
 import type { BindingProfile, DriveControl, OpenIntent } from "./openBindings";
 import type { Vec } from "./stick";
 import { readPads, type PadLike } from "./gamepad";
@@ -55,6 +55,10 @@ export interface GameInput extends InputSource {
   setProfile(profile: BindingProfile): void;
   /** Pad triggers become accelerator and brake while driving (set from state by camera.ts). */
   setDriving(on: boolean): void;
+  /** G2: what the prompt stack does with Space, B, X and Y this tick (set by camera.ts). */
+  setPromptContext(ctx: PromptContext): void;
+  /** G2: sneaking is toggled on (Q, the left stick click, the touch Sneak button). */
+  readonly sneaking: boolean;
   takeIntent(): OpenIntent | null;
   controls(): RawControls;
   /** Mouse position in CSS pixels relative to the game element while the mouse is the device in use. */
@@ -339,6 +343,10 @@ export function createDomInput(options: DomInputOptions): GameInput {
     },
     setProfile: (p) => core.setProfile(p),
     setDriving: (on) => core.setDriving(on),
+    setPromptContext: (ctx) => core.setPromptContext(ctx),
+    get sneaking() {
+      return core.sneaking;
+    },
     takeIntent: () => core.takeIntent(),
     controls: () => core.controls(),
     touch,

@@ -52,6 +52,16 @@ export function openControlGroups(
   if (has(Button.Special)) foot.push(row("special", "Special"));
   if (has(Button.Dash)) foot.push(row("dash", "Sprint or dodge"));
   foot.push(row("interact", vehicles ? "Talk, use, get in" : "Talk, use"));
+  // G2: the prompt stack's other choices, climbing and sneaking, only when the game has them.
+  if ((spec.jobs?.length ?? 0) > 0 || (spec.properties?.length ?? 0) > 0 || !!spec.open?.life) {
+    if (kind === "touch") foot.push(row("option", "Other choices: tap the line"));
+    else {
+      foot.push(row("option", "Second choice at a prompt"));
+      foot.push(row("option2", "Third choice at a prompt"));
+    }
+  }
+  if (has(Button.Jump)) foot.push(row("jump", "Jump, climb"));
+  if (has(Button.Sneak)) foot.push(row("sneak", "Sneak (on or off)"));
   if (has(Button.Item)) foot.push(row("item", "Use item"));
   if (arsenal) {
     foot.push(row("reload", "Reload"));
