@@ -23,6 +23,7 @@ import { timed, type Run, type Sections } from "../stages/context";
 import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, type ComprehensionAnswer, type Judgement } from "./comprehension";
 import { getText, keyForPath } from "./keys";
 import { goalTemplate, stepPhrase } from "./templates";
+import { budgetOf } from "../util/budget";
 
 export interface ComprehensionRecord {
   label: "first" | "after_repair" | "after_fallback";
@@ -43,14 +44,13 @@ export interface TextPassResult {
   skipped?: string;
 }
 
-const MIN_MS_FOR_REPAIR = 85_000;
 
 export async function comprehend(run: Run, spec: GameSpec): Promise<Judgement | null> {
   try {
     const answer = await timed(run, "comprehension", () =>
       run.models.json<ComprehensionAnswer>({
         role: "small", label: "comprehension", system: COMPREHENSION_SYSTEM, user: renderFirstLook(firstLook(spec)),
-        schema: comprehensionSchema().json, schemaName: "comprehension", effort: "low", maxTokens: 2000, timeoutMs: run.deadline.callTimeout(20_000),
+        schema: comprehensionSchema().json, schemaName: "comprehension", effort: "low", maxTokens: 2000, timeoutMs: run.deadline.callTimeout(budgetOf(run).comprehensionMs),
       }),
     );
     return judge(answer, truthOf(spec));
@@ -134,7 +134,7 @@ async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise
   const out = await timed(run, "text_repair", () =>
     run.models.json<Out>({
       role: "mid", label: "text_repair", system: TEXT_REPAIR_SYSTEM, user, schema: textRepairSchema().json, schemaName: "text_repair",
-      effort: "low", maxTokens: 12000, timeoutMs: run.deadline.callTimeout(40_000),
+      effort: "low", maxTokens: 12000, timeoutMs: run.deadline.callTimeout(budgetOf(run).textRepairMs),
     }),
   );
   const allowed = new Set(cands.map((c) => c.path));
@@ -162,6 +162,8 @@ function comprehensionFallback(spec: GameSpec, sections: Sections): Sections {
 
 export async function textPass(run: Run, initial: Sections): Promise<TextPassResult> {
   const measure = run.textMode === "measure";
+  // Repair, a second look and a template fallback, each only with enough time left for verification after it.
+  const MIN_MS_FOR_REPAIR = budgetOf(run).textRepairMinMs;
   let sections = initial;
   const raw = build(run, sections, { enforce: false }).spec;
   const before = plainTextIssues(raw);

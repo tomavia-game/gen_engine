@@ -13,6 +13,8 @@ import { pick } from "../schema/builder";
 import { digest, timed, type Run } from "./context";
 import { playtestsAvailable } from "../adapters/verify";
 import { characterBriefing, openingFacts } from "../text/briefing";
+import { budgetOf } from "../util/budget";
+import { storyForDialogue } from "../prompts/story";
 
 export interface Fill {
   narrative: NarrativeOut | null;
@@ -35,8 +37,10 @@ async function optional<T>(run: Run, label: string, fn: () => Promise<T>): Promi
  * about 20 s once playtests are registered in @gen/verify, 10 s for static checks only.
  */
 const fillTimeout = (run: Run) => {
-  const reserve = playtestsAvailable() ? 20_000 : 10_000;
-  return Math.min(run.deadline.callTimeout(70_000), Math.max(8_000, run.deadline.remaining() - reserve));
+  const b = budgetOf(run);
+  // Open worlds keep their verification reserve: every story mission is played before the game ships.
+  const reserve = run.open ? b.verifyReserveMs : playtestsAvailable() ? 20_000 : 10_000;
+  return Math.min(run.deadline.callTimeout(b.fillMs), Math.max(8_000, run.deadline.remaining() - reserve));
 };
 
 export function startEarlyFill(run: Run, brief: BriefOut, plan: string): { encounters: Promise<EncountersOut | null> } {
@@ -78,12 +82,57 @@ export const NARRATIVE_CAP_MS = 50_000;
 
 export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpec): Promise<NarrativeOut | null> {
   if (!preview.npcs.length) return { dialogues: [] };
+  if (run.open) return openNarrative(run, brief, preview);
   return optional(run, "narrative", () =>
     run.models.json<NarrativeOut>({
       role: "mid", label: "narrative", system: narrativeSystem(run.axes.view, !!run.open), user: narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview)),
       schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS),
     }),
   );
+}
+
+/** Characters per narrative call in an open world: more than this and the cast is split over two calls in parallel. */
+export const NARRATIVE_GROUP = 6;
+
+/**
+ * Open worlds: deeper conversations and barks for a cast of up to sixteen, written from
+ * the story bible. A cast over NARRATIVE_GROUP is split in two halves written in parallel,
+ * the givers and the rival (whose conversations carry the story) first. Each call's
+ * answer is kept only for its own characters. A failed call leaves its characters to
+ * compile's one-line greeting; null only when every call failed.
+ */
+async function openNarrative(run: Run, brief: BriefOut, preview: GameSpec): Promise<NarrativeOut | null> {
+  const givers = new Set(preview.quests.flatMap((q) => (q.mission?.giver ? [q.mission.giver] : [])));
+  const rival = preview.open?.story?.rival ?? "";
+  const first = preview.npcs.filter((n) => givers.has(n.id) || n.id === rival);
+  const rest = preview.npcs.filter((n) => !first.includes(n));
+  // Halves of the cast in story order (givers and the rival first): in a real run every named character can be a giver.
+  const ordered = [...first, ...rest];
+  const half = Math.ceil(ordered.length / 2);
+  const groups = ordered.length <= NARRATIVE_GROUP ? [ordered] : [ordered.slice(0, half), ordered.slice(half)];
+  const briefing = characterBriefing(preview).split("\n");
+  const story = storyForDialogue(run.story);
+  const results = await Promise.all(groups.map((g, i) => {
+    const ids = new Set(g.map((n) => n.id));
+    const mine = briefing.filter((l) => g.some((n) => l.includes(`(${n.id})`))).join("\n");
+    const only = groups.length > 1 ? `Write dialogues and barks only for these characters (others are written by another designer): ${g.map((n) => `${n.name} (${n.id})`).join(", ")}.` : "";
+    const label = i === 0 ? "narrative" : "narrative_cast";
+    return optional(run, label, () =>
+      run.models.json<NarrativeOut>({
+        role: "mid", label, system: narrativeSystem(run.axes.view, true), user: [narrativeUser(JSON.stringify(brief), digest(preview), mine), story, only].filter(Boolean).join("\n\n"),
+        schema: narrativeSchema(true).json, schemaName: "narrative", effort: "low", maxTokens: 24000, timeoutMs: Math.min(fillTimeout(run), budgetOf(run).narrativeMs),
+      }),
+    ).then((out) => (out && groups.length > 1 ? keepOwn(out, ids) : out));
+  }));
+  const ok = results.filter((r): r is NarrativeOut => !!r);
+  if (!ok.length) return null;
+  return { dialogues: ok.flatMap((r) => r.dialogues ?? []), barks: ok.flatMap((r) => r.barks ?? []) };
+}
+
+/** A narrative answer restricted to the characters a call was given (by dialogue owner and bark speaker). */
+function keepOwn(out: NarrativeOut, ids: Set<string>): NarrativeOut {
+  const owner = (d: NarrativeOut["dialogues"][number]) => d.npc || d.nodes?.find((n) => ids.has(n.who))?.who || "";
+  return { dialogues: (out.dialogues ?? []).filter((d) => ids.has(owner(d))), barks: (out.barks ?? []).filter((b) => ids.has(b.npc)) };
 }
 
 /**

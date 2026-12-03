@@ -2,10 +2,12 @@
  * runPipeline: brief -> skeleton -> parallel fill (+ assets in the background)
  * -> compile -> verify/repair -> asset resolution -> visual check -> bundle.
  *
- * Overall deadline about 170 s. When behind, optional work is skipped (second
- * repair round, custom sprites, visual check) instead of overrunning; the fill
- * stages and repairs degrade to code defaults on failure. Only the brief and
- * skeleton are required.
+ * Overall deadline about 170 s for a regional game and about 360 s for an open
+ * world, which also writes a story bible and its missions act by act
+ * (util/budget.ts). When behind, optional work is skipped (second repair round,
+ * custom sprites, visual check) instead of overrunning; the fill stages and
+ * repairs degrade to code defaults on failure. Only the brief and skeleton are
+ * required. With a reviewed plan (plan.ts) the brief and story come from it.
  */
 import { parseSpec, type GameBundle, type PipelineHost, type PipelineInput, type PipelineOutput, type Reveal } from "@gen/spec";
 import { applyAnswers, isIntakeState, type IntakeState } from "./authoring/axes";
@@ -31,8 +33,21 @@ import { clip } from "./util/text";
 import { PipelineError } from "./errors";
 import { markMature, policyFor, withContentPolicy } from "./prompts/mature";
 import { contentReview } from "./stages/review";
+import { stageStory, withStoryCast } from "./stages/story";
+import { isPlanState, type PlanState } from "./stages/plan-state";
+import { OPEN_BUDGET, REGIONAL_BUDGET, budgetOf } from "./util/budget";
 
-export const DEFAULT_DEADLINE_MS = 170_000;
+/**
+ * The default deadline of an open world (about six minutes); regional games keep
+ * REGIONAL_DEADLINE_MS. PIPELINE_DEADLINE_MS overrides both (util/budget.ts).
+ */
+export const DEFAULT_DEADLINE_MS = OPEN_BUDGET.deadlineMs;
+export const REGIONAL_DEADLINE_MS = REGIONAL_BUDGET.deadlineMs;
+
+/** The reviewed plan's state (plan.ts) when the input carries one. */
+export function planStateOf(input: PipelineInput): PlanState | null {
+  return isPlanState(input.plan?.state) ? input.plan!.state : null;
+}
 
 export interface RunDeps {
   models?: Models;
@@ -63,22 +78,38 @@ export interface PipelineDebug {
 
 export { PipelineError };
 
-export async function runPipelineDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
+/** Everything a run needs before its first model call: the intake state, axes, family, budget, models and the Run. */
+export interface Prepared {
+  run: Run;
+  state: IntakeState;
+  models: Models;
+  meter: CostMeter;
+  deadline: Deadline;
+  policy: ReturnType<typeof policyFor>;
+}
+
+/**
+ * Shared by runPipeline and runPlan. The intake state comes from the reviewed plan, the
+ * input, or a fresh intake call. Open worlds get the longer budget (util/budget.ts).
+ */
+export async function prepareRun(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<Prepared> {
   const clock = deps.clock ?? realClock;
   const meter = deps.meter ?? new CostMeter();
-  const deadline = new Deadline(clock, deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || DEFAULT_DEADLINE_MS));
   const log = deps.log ?? (() => {});
-  const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
 
+  const planned = planStateOf(input);
   let state: IntakeState;
-  if (isIntakeState(input.intake)) state = input.intake;
+  if (planned && isIntakeState(planned.intake)) state = planned.intake;
+  else if (isIntakeState(input.intake)) state = input.intake;
   else {
     // Intake cost is the host's to account for (the server adds it separately), so it gets its own meter.
     const i = await intake(input.prompt, host, { clock });
     if (!i.ok) throw new PipelineError(i.refusal ?? "This idea can't be made into a game.");
     state = i.state as IntakeState;
   }
-  const applied = applyAnswers(state, input.answers ?? {}, input.notes);
+  // The creator's own note goes through the design choices (the preferences block quotes it once); what a
+  // plan review added on top of it (change requests) travels in `creatorNotes` below.
+  const applied = applyAnswers(state, planned?.answers ?? input.answers ?? {}, input.notes);
   const preferences = applied.preferences;
   let axes = applied.axes;
   // Open worlds (docs/OPENWORLD.md): a family from the axes, top view, unless open worlds are not switched on yet.
@@ -90,9 +121,13 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     family = "";
   }
   if (family) axes = { ...axes, view: "top" };
+  const budget = budgetOf(family ? { open: family } : {});
+  const deadline = new Deadline(clock, deps.deadlineMs ?? (Number(host.env.PIPELINE_DEADLINE_MS) || budget.deadlineMs));
+  const baseModels = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(25_000), log });
   // Mature content (M1, prompts/mature.ts): the one hook that adds the confirmed-18+ or tone-down block to every writing stage.
   const policy = policyFor(input, state);
   const models = withContentPolicy(baseModels, policy);
+  const notes = (planned?.notes ?? input.notes ?? "").trim();
 
   let lastPct = 0;
   const run: Run = {
@@ -101,6 +136,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     prompt: input.prompt, gameId: input.gameId, seed: input.seed,
     timings: {}, notes: [...openNotes],
     ...(family ? { open: family } : {}),
+    ...(notes ? { creatorNotes: notes } : {}),
     async progress(stage, status, pct, extra = {}) {
       // Background work (title card, sprites) reports out of band; overall progress never goes backwards.
       pct = lastPct = Math.max(lastPct, Math.min(100, pct));
@@ -111,11 +147,19 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
       }
     },
   };
+  return { run, state, models, meter, deadline, policy };
+}
+
+export async function runPipelineDetailed(input: PipelineInput, host: PipelineHost, deps: RunDeps = {}): Promise<{ output: PipelineOutput; debug: PipelineDebug }> {
+  const { run, models, meter, deadline, policy } = await prepareRun(input, host, deps);
+  const planned = planStateOf(input);
+  const axes = run.axes;
 
   /* -------------------------------------------------------------- brief */
-  await run.progress("brief", "running", 8, { note: "Designing the game" });
+  await run.progress("brief", "running", 8, { note: planned ? "Building the plan you approved" : "Designing the game" });
   // A brief the top model does not finish in time is written by the mid model rather than failing the job.
-  const brief = await required(run, "brief", () => stageBrief(run), () => stageBrief(run, "mid"));
+  // A reviewed plan already has its brief and story bible: the build starts from them.
+  const brief: BriefOut = planned ? structuredClone(planned.brief) : await required(run, "brief", () => stageBrief(run), () => stageBrief(run, "mid"));
   const reveal: Partial<Reveal> = {
     title: clip(brief.title, 60),
     tagline: clip(brief.tagline, 120),
@@ -135,15 +179,25 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
   assets.startTitleCard(brief);
 
   /* ------------------------------------- skeleton (+ early fill alongside) */
-  await run.progress("skeleton", "running", 22, { note: "Building the world" });
+  await run.progress("skeleton", "running", 22, { note: run.open ? "Writing the story" : "Building the world" });
   const early = startEarlyFill(run, brief, idPlan(brief));
-  // Open worlds: the world's settings (top model), then sandbox, crafting and missions (mid), alongside the skeleton.
-  const openWork = run.open ? stageBriefOpen(run, brief).then((bo) => stageOpenParts(run, brief, bo)) : Promise.resolve(undefined);
+  // Open worlds: the world's settings (top model) start now; the story bible (top model) runs alongside them and
+  // its cast joins the brief's before the skeleton is written, so every named character becomes a person in the world.
+  const settings = run.open ? stageBriefOpen(run, brief) : null;
+  if (run.open) {
+    run.story = planned ? planned.story : await stageStory(run, brief);
+    brief.cast = withStoryCast(brief, run.story).cast;
+    if (run.story) await run.progress("skeleton", "running", 26, { note: "Building the world", reveal: { cast: [brief.player?.name, ...(brief.cast ?? []).map((c) => c.name)].filter(Boolean).slice(0, 8) as string[], notes: (run.story.acts ?? []).map((a) => clip(`${a.title}: ${a.intro}`, 90)).slice(0, 3) } });
+  }
+  // Then sandbox, crafting and the missions of each act (mid), alongside the skeleton.
+  const openWork = settings ? settings.then((bo) => stageOpenParts(run, brief, bo, run.story ?? null)) : Promise.resolve(undefined);
   const rawSkeleton = await required(run, "skeleton", () => stageSkeleton(run, brief));
   const rawOpen = await openWork;
   // Canonicalise: compile once, then decompile, so every later stage sees final ids.
   const preview = compile({ seed: run.seed, axes, brief, skeleton: rawSkeleton, open: rawOpen });
   const canonical = decompile(preview.spec);
+  // The bible keeps what the spec does not (premise, relations, choices): later stages and repairs read it as written.
+  if (canonical.open && rawOpen?.story) canonical.open.story = rawOpen.story;
   const skeleton: SkeletonOut = canonical.skeleton;
   await run.progress("skeleton", "done", 45, {
     reveal: { cast: [preview.spec.player.name, ...preview.spec.npcs.map((n) => n.name)].slice(0, 6), regions: preview.spec.regions.map((r) => r.name) },

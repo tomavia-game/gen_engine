@@ -6,7 +6,7 @@
 import type { GameSpec, Gate } from "@gen/spec";
 import { defaultAxes, type Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
-import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
+import type { BarkOut, BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { priceTier } from "./open/closure";
 import { decompileOpen } from "./open/decompile";
 
@@ -72,6 +72,7 @@ export function decompile(spec: GameSpec): {
   };
   const narrative: NarrativeOut = {
     dialogues: spec.dialogues.map((d) => ({ id: d.id, npc: spec.npcs.find((n) => n.dialogue === d.id)?.id ?? "", starts: d.starts, nodes: d.nodes })),
+    ...(spec.npcs.some((n) => n.barks?.length) ? { barks: spec.npcs.flatMap((n) => (n.barks ?? []).map((b) => barkOut(n.id, b))) } : {}),
   };
   const encounters: EncountersOut = {
     bosses: spec.bosses.map((b) => ({ boss: b.id, intro: b.intro, defeat: b.defeat, drops: b.drops, phases: b.phases })),
@@ -89,4 +90,12 @@ export function decompile(spec: GameSpec): {
     regions: spec.regions.map((r) => ({ region: r.id, palette: r.palette })),
   };
   return { axes, brief, skeleton, narrative, encounters, tables, ...(open ? { open } : {}) };
+}
+
+/** A compiled bark as the narrative section writes it (the inverse of compile/open/story.ts buildBarks). */
+function barkOut(npc: string, b: NonNullable<GameSpec["npcs"][number]["barks"]>[number]): BarkOut {
+  const c = b.if[0];
+  if (!c) return { npc, text: b.text, when: "always", ref: "" };
+  if (c.test === "flag") return { npc, text: b.text, when: c.op === "not" ? "not_flag" : "flag", ref: c.ref };
+  return { npc, text: b.text, when: c.op === "active" ? "quest_active" : "quest_done", ref: c.ref };
 }

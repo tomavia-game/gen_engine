@@ -13,8 +13,8 @@ import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
 import { confirmMature, matureFromIntake } from "./mature";
 import { parseAnswers, parseFlag, parseLimit, parseMature, parsePrompt, parseShots, parseText } from "./validate";
 
-/** A running job that has not been updated for this long is treated as dead (worker timeout is 10 min). */
-const STALE_JOB_MS = 12 * 60_000;
+/** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
+const STALE_JOB_MS = 17 * 60_000;
 
 export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
 

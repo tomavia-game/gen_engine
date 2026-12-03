@@ -10,10 +10,12 @@
  */
 import type { GameSpec, Issue } from "@gen/spec";
 import { CODES, type IssueCode } from "@gen/verify";
-import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema, type OpenSections } from "../authoring/open";
+import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema, type MissionsOut, type OpenSections } from "../authoring/open";
+import { orderMissions } from "./story";
 import { briefOpenSystem, openPartSystem, repairUser } from "../prompts/stages";
 import { pick, type JsonSchema } from "../schema/builder";
 import { digest, timed, type Run, type Sections } from "./context";
+import { budgetOf } from "../util/budget";
 
 export type OpenStage = "briefOpen" | "sandbox" | "crafting" | "missions";
 export interface OpenTarget {
@@ -61,12 +63,32 @@ export const CODE_TARGETS: [RegExp, OpenTarget[]][] = [
   [/^open\.(mission_place|mission_cycle|finale|mission_locked|giver_unreachable|stage_invalid|timer_not_route|fail_invalid)$/, [{ stage: "missions", key: "missions" }]],
   [/^open\.(recipe_input|station_invalid|tool_uncraftable|supply_short)$/, [{ stage: "crafting", key: "blocks" }, { stage: "crafting", key: "recipes" }, { stage: "crafting", key: "tools" }]],
   [/^open\.(unaffordable|plan_unsourced)$/, [{ stage: "missions", key: "missions" }]],
+  // Fleshing out (docs/FLESHOUT.md): acts, calls and tails are written with the missions, and a discover stage
+  // is a mission stage. Endings and the exploration settings are settled in compile, not by a section.
+  [/^open\.(story_act|story_act_order|story_ref|story_tail|explore_discover)$/, [{ stage: "missions", key: "missions" }]],
   [/^open\.wanted_ranks$/, [{ stage: "sandbox", key: "factions" }, { stage: "briefOpen", key: "law" }, { stage: "briefOpen", key: "maxStars" }]],
   // Missions are the open world's quests.
   [/^(quest|win)\./, [{ stage: "missions", key: "missions" }]],
 ];
 
-const SPEC_PATH = /\b((?:quests|vehicles|factions|blocks|recipes|peds|regions)\[\d+\][\w.[\]]*)/g;
+/** How many acts a missions section is written in (0: one section without acts). */
+export function actsOf(m: MissionsOut): number {
+  return Math.max(0, ...m.missions.map((x) => x.act ?? 0));
+}
+
+/** The act a mission issue belongs to: its quest's act, else the finale's (the last act). */
+export function actOfIssue(spec: GameSpec, issue: Issue, acts: number): number {
+  for (const src of [issue.path, issue.message]) {
+    const m = /quests\[(\d+)\]/.exec(src);
+    const act = m ? spec.quests[Number(m[1])]?.mission?.act : undefined;
+    if (act) return Math.min(acts, act);
+  }
+  return acts;
+}
+
+const issueLines = (issues: Issue[]) => issues.map((i) => `- [${i.code}: ${CODES[i.code as IssueCode]?.desc ?? ""}] at ${i.path}: ${i.message}${i.hint ? ` Fix: ${i.hint}` : ""}`).join("\n");
+
+const SPEC_PATH =/\b((?:quests|vehicles|factions|blocks|recipes|peds|regions)\[\d+\][\w.[\]]*)/g;
 
 /** The open-world sections an issue implicates (empty when none). */
 export function openTargetsFor(issue: Issue): OpenTarget[] {
@@ -116,8 +138,37 @@ export function openRepair(run: Run, sections: Sections, spec: GameSpec, errors:
     async run(next: Sections) {
       const briefJson = JSON.stringify(sections.brief);
       const dg = digest(spec);
-      const timeout = run.deadline.callTimeout(45_000);
+      const timeout = run.deadline.callTimeout(budgetOf(run).repairMs);
       const merged: OpenSections = { ...open, ...(next.open ?? {}) };
+      // A story in acts: mission issues are repaired one act at a time, and the other acts' missions are kept as written.
+      const missions = byStage.get("missions");
+      const acts = missions && open.missions ? actsOf(open.missions) : 0;
+      if (missions && acts) {
+        byStage.delete("missions");
+        const byAct = new Map<number, Issue[]>();
+        for (const i of missions.issues) {
+          const a = actOfIssue(spec, i, acts);
+          byAct.set(a, [...(byAct.get(a) ?? []), i]);
+        }
+        let current = open.missions!.missions;
+        await Promise.all([...byAct].map(async ([act, issues]) => {
+          const schema = pick(missionsSchema({ act, acts }).json, ["missions"]);
+          const cur = { missions: current.filter((m) => (m.act ?? 1) === act) };
+          try {
+            const out = await timed(run, `repair_missions_act${act}`, () =>
+              run.models.json<MissionsOut>({
+                role: "mid", label: `repair_missions_act${act}`, system: openPartSystem("missions"), user: repairUser(briefJson, JSON.stringify(cur), issueLines(issues), dg),
+                schema, schemaName: "repair_missions", effort: "low", maxTokens: 20000, timeoutMs: timeout,
+              }),
+            );
+            const fixed = (out.missions ?? []).map((m) => ({ ...m, act }));
+            if (fixed.length) current = orderMissions([...current.filter((m) => (m.act ?? 1) !== act), ...fixed]);
+          } catch (err) {
+            run.log(`[repair_missions_act${act}] failed: ${String((err as Error).message).slice(0, 200)}`);
+          }
+        }));
+        merged.missions = { missions: current };
+      }
       await Promise.all(
         [...byStage].map(async ([stage, g]) => {
           const schema = pick(SCHEMA[stage](), [...g.keys]);

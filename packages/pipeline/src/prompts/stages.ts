@@ -11,7 +11,7 @@ import { stageSkills } from "./skills";
 import { INTAKE_SAFETY } from "./mature";
 import { preferencesBlock } from "./preferences";
 
-const HOUSE = `You are the design team of a game studio that turns a one-line idea into a complete, small, polished 2D game.
+export const HOUSE = `You are the design team of a game studio that turns a one-line idea into a complete, small, polished 2D game.
 The engine is fixed and already built: it plays any game described in its vocabulary. You choose and combine vocabulary; you never invent mechanics, stats or code.
 Studio rules:
 - Original work only. Never use names, characters, places, logos or level designs of existing games, films, books or franchises, even when the player mentions them. Borrow only feel and mechanics, described generically.
@@ -299,8 +299,16 @@ You are the narrative designer. Write one dialogue graph per NPC. Every conversa
 - When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off. Each choice's text says its consequence. Name choice flags "chose_<option>" (a rules designer reacts to those names).
 - Keep it short: 3-6 nodes per NPC, up to 8 for the main quest giver. Never mention game mechanics by button names.
 
-${open ? `In this open world, missions are offered by their givers on the map, not by dialogue: a giver's first line says the mission's job, where and what the player gets; never start_quest a mission.\n\n` : ""}${stageSkills("narrative", open)}`;
+${open ? `${OPEN_NARRATIVE}\n\n` : ""}${stageSkills("narrative", open)}`;
 }
+
+const OPEN_NARRATIVE = `# This game is an open world with a story in acts
+These rules replace the node counts above.
+- Missions are offered by their givers on the map, not by dialogue: never start_quest a mission. The engine writes every mission's steps. A giver briefs their mission in character: what, where and what the player gets, with the step's exact names, then why it matters to them. Never contradict the step, never name a different target or place.
+- Conversations follow the story: conditional starts (quest active or done on the giver's missions, the story's choice flags) so a giver says something new before, during and after each of their missions, ending with one plain start. 4-8 nodes per character, up to 12 for a giver of several missions, at most six conditional starts.
+- The story bible's choices: offer each in the named character's conversation as two or three choices whose do sets the flag (set_flag with the bible's flag) and whose text says the consequence. Later lines, starts and barks react to that flag, so the choice is seen.
+- Barks: 2-4 per named character, under 100 characters, in their voice: one everyday greeting (when always) and lines that react to a choice flag or to a mission done or active. A bark is never an instruction or the next step; the engine shows those.
+- The rival taunts and threatens in their own voice, and at least one of their lines reacts to what the player has done.`;
 
 export function narrativeUser(briefJson: string, skeletonDigest: string, briefing = ""): string {
   return `Design brief:\n${briefJson}\n\nSkeleton (ids you may reference):\n${skeletonDigest}\n\n${briefing ? `What each character must tell the player (put it in their first line, with these exact names):\n${briefing}\n\n` : ""}Write the dialogues.`;

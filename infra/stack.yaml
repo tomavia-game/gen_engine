@@ -41,7 +41,7 @@ Parameters:
     MinValue: 0
   MaxUsdPerGame:
     Type: Number
-    Default: 1
+    Default: 4
     MinValue: 0
   MaxJobsPerIpPerDay:
     Type: Number
@@ -406,7 +406,8 @@ Resources:
       Code: ../packages/server/dist/lambda/worker
       Role: !GetAtt WorkerRole.Arn
       MemorySize: 3008
-      Timeout: 600
+      # An open world's run is budgeted at about six minutes plus the repair ladder's grace (docs/PIPELINE.md).
+      Timeout: 900
       EphemeralStorage:
         Size: 1024
       LoggingConfig:

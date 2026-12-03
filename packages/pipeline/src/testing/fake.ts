@@ -5,6 +5,8 @@
  */
 import type { AssetManifest, GameSpec, PipelineHost, ProgressUpdate, Shot } from "@gen/spec";
 import { decompile } from "../compile/decompile";
+import { decompileStory } from "../compile/open/decompile";
+import type { StoryOut } from "../authoring/story";
 import { truthOf } from "../text/comprehension";
 import { CostMeter } from "../providers/cost";
 import type { ImageRequest, ImageResult, JsonRequest, Models, Moderation, VisionRequest } from "../providers/types";
@@ -56,6 +58,8 @@ export interface FakeOptions {
 
 export class FakeModels implements Models {
   readonly calls: string[] = [];
+  /** Every JSON request, in call order (tests read prompts from it). */
+  readonly requests: JsonRequest[] = [];
   readonly images: string[] = [];
   constructor(private spec: GameSpec, private clock: VirtualClock, private meter: CostMeter, private opts: FakeOptions = {}) {}
 
@@ -66,6 +70,7 @@ export class FakeModels implements Models {
 
   async json<T>(req: JsonRequest): Promise<T> {
     this.calls.push(req.label);
+    this.requests.push(req);
     await this.delay(req.label);
     this.meter.record({ label: req.label, model: "openai:gpt-6-luna", kind: "text", usage: { tokensIn: 1000, tokensOut: 500, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: 1000, ok: true }, req.role);
     if (this.opts.fail?.includes(req.label)) throw new Error(`fake failure: ${req.label}`);
@@ -108,8 +113,18 @@ export class FakeModels implements Models {
             repair_sandbox: d.open.sandbox,
             repair_crafting: d.open.crafting,
             repair_missions: d.open.missions,
+            // The story bible and the missions of each act (stages/story.ts).
+            story: fakeStory(this.spec),
+            ...Object.fromEntries([1, 2, 3].flatMap((act) => {
+              const acts = fakeActs(this.spec);
+              const missions = { missions: (d.open!.missions?.missions ?? []).filter((m) => (acts.get(m.id) ?? 1) === act) };
+              return [[`missions_act${act}`, missions], [`repair_missions_act${act}`, missions]];
+            })),
+            narrative_cast: d.narrative,
           }
         : {}),
+      plan_revise: d.brief,
+      plan_revise_mid: d.brief,
     };
     if (!(req.label in byLabel)) throw new Error(`fake: no answer for ${req.label}`);
     return JSON.parse(JSON.stringify(byLabel[req.label])) as T;
@@ -150,6 +165,51 @@ export function fakeHost(opts: { env?: Record<string, string>; shots?: Shot[] | 
     requestShots: async () => opts.shots ?? null,
   };
   return { host, progress, stored };
+}
+
+/**
+ * The act of each mission of a fixture for the fake story: the story missions split into
+ * three runs in order (the finale in the last), side content in the act of what it requires.
+ * A spec that already has acts keeps them.
+ */
+export function fakeActs(spec: GameSpec): Map<string, number> {
+  const out = new Map<string, number>();
+  const missions = spec.quests.filter((q) => q.mission);
+  const story = missions.filter((q) => q.mission!.kind === "story");
+  story.forEach((q, i) => out.set(q.id, q.mission!.act ?? 1 + Math.floor((i * 3) / Math.max(1, story.length))));
+  for (const q of missions) if (q.mission!.kind === "finale") out.set(q.id, q.mission!.act ?? 3);
+  for (const q of missions) if (!out.has(q.id)) out.set(q.id, q.mission!.act ?? out.get(q.mission!.requires[0]?.ref ?? "") ?? 1);
+  return out;
+}
+
+/** A story bible for a fixture: its people as the cast, the last one the rival, its missions in three acts, two endings. */
+export function fakeStory(spec: GameSpec): StoryOut {
+  if (spec.open?.story) return decompileStory(spec);
+  const acts = fakeActs(spec);
+  const missions = spec.quests.filter((q) => q.mission);
+  const region = (id: string) => spec.regions.find((r) => r.id === id)?.name ?? id;
+  const npc = (id: string) => spec.npcs.find((n) => n.id === id)?.name ?? "";
+  const rival = spec.npcs[spec.npcs.length - 1];
+  const finale = missions.find((q) => q.mission!.kind === "finale");
+  return {
+    premise: `${spec.brief.fantasy} ${spec.text.goal}`.trim(),
+    player: { name: spec.player.name, want: spec.text.goal, flaw: "Trusts too easily." },
+    rival: { name: rival?.name ?? "", want: rival?.bible.wants ?? "", method: "Works through others." },
+    cast: spec.npcs.map((n) => ({ name: n.name, role: n.role, wants: n.bible.wants, relation: "Knows the player.", voice: n.bible.voice, region: region(n.region) })),
+    acts: [1, 2, 3].map((a) => ({
+      title: `Act ${a}`,
+      intro: a === 1 ? "You start out at home." : a === 2 ? "The city opens up." : "Time to end it.",
+      turn: "Things change.",
+      missions: missions.filter((q) => q.mission!.kind === "story" && acts.get(q.id) === a).map((q) => ({ title: q.title, giver: npc(q.mission!.giver), beat: q.desc })),
+      side: missions.filter((q) => (q.mission!.kind === "side" || q.mission!.kind === "activity") && acts.get(q.id) === a).map((q) => q.title),
+    })),
+    finale: { title: finale?.title ?? "The Finale", beat: finale?.desc ?? "" },
+    choices: [],
+    endings: [
+      { title: "The Quiet Ending", text: "You walked away, and the streets forgot your name.", flag: "chose_walk_away", set: true },
+      { title: "The End", text: spec.win.text || "You won.", flag: "", set: true },
+    ],
+  };
 }
 
 /** An intake answer in the current schema: view and genre known, the rest guessed. */

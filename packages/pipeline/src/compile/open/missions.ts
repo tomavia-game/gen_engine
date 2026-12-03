@@ -6,7 +6,7 @@
  * and the fail conditions escorts and chases need.
  */
 import { ECONOMY, MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage } from "@gen/spec";
-import { BEGIN_ACTIONS } from "../../authoring/open";
+import { BEGIN_ACTIONS, callsEnabled } from "../../authoring/open";
 import { normActions, type Ctx } from "../logic";
 import { bool, int, slug, str } from "../../util/text";
 import { list, o, type OpenCtx, type Rec } from "./context";
@@ -24,24 +24,32 @@ export function missionQuests(oc: OpenCtx): Rec[] {
     auto: false,
     stages: list(m.stages).map((s) => {
       const b = o(s.begin);
+      // Mid-mission chatter (a call when the stage begins) compiles only once the simulation plays calls.
+      const call = o(s.call);
+      const calls = callsEnabled() && str(call.from) && str(call.text) ? [{ do: "call", ref: call.from, text: call.text }] : [];
       return {
         text: s.text,
         objective: { type: s.type, ref: s.ref, to: s.to, n: s.n },
         then: list(s.then),
-        begin: str(b.do) ? [b] : [],
+        begin: [...(str(b.do) ? [b] : []), ...calls],
         timer: s.timer,
         fail: str(s.fail) ? [{ kind: s.fail, ref: s.failRef }] : [],
       };
     }),
     rewards: list(m.rewards),
     next: "",
-    mission: { kind: m.kind, giver: m.giver, at: m.at, requires: m.requires, reward: m.reward, rep: m.rep, repeat: m.repeat },
+    mission: { kind: m.kind, giver: m.giver, at: m.at, requires: m.requires, reward: m.reward, rep: m.rep, repeat: m.repeat, act: m.act },
   }));
 }
 
 /** Begin actions, timer and fail conditions of one stage (open worlds only). */
 export function stageExtras(raw: Rec, objective: QuestStage["objective"], ctx: Ctx, winText: string): Pick<QuestStage, "begin" | "timer" | "fail"> {
-  const begin = normActions(list(raw.begin).filter((a) => (BEGIN_ACTIONS as readonly string[]).includes(slug(a.do, ""))), ctx, 2, { winText });
+  // At most two actions that change the world, plus one call (a line on screen, safe to run twice).
+  const allowed = list(raw.begin).filter((a) => (BEGIN_ACTIONS as readonly string[]).includes(slug(a.do, "")));
+  const begin = [
+    ...normActions(allowed.filter((a) => slug(a.do, "") !== "call"), ctx, 2, { winText }),
+    ...normActions(allowed.filter((a) => slug(a.do, "") === "call"), ctx, 1, { winText }),
+  ];
   const timer = TIMED_OBJECTIVES.has(objective.type) ? int(raw.timer, 0, 0, 5) : 0;
   const fails: string[] = ids(MISSION_FAILS);
   const fail: MissionFailRef[] = [];
@@ -93,6 +101,8 @@ export function missionMeta(raw: Rec, ctx: Ctx): (Mission & { rawRequires: unkno
       .filter((r) => r.faction && r.n !== 0)
       .slice(0, 3),
     repeat: kind === "activity" ? (m.repeat === undefined ? true : bool(m.repeat)) : false,
+    // The story act (1-based) the per-act missions call wrote it for; settled against the bible's acts later.
+    ...(int(m.act, 0, 0, 5) > 0 ? { act: int(m.act, 0, 0, 5) } : {}),
   };
 }
 
@@ -197,7 +207,11 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
       if (st.timer && !(st.fail ?? []).some((f) => f.kind === "time_out")) st.fail = [...(st.fail ?? []), { kind: "time_out" as const, ref: "", n: 0 }].slice(0, 3);
       const begins = st.begin ?? [];
       const has = (d: string, ref?: string) => begins.some((a) => a.do === d && (!ref || a.ref === ref));
-      const add = (a: Action) => (st.begin = [...begins, a].slice(0, 2));
+      // Two world actions at most; a call rides along without taking a place.
+      const add = (a: Action) => {
+        const cur = st.begin ?? [];
+        st.begin = [...cur.filter((x) => x.do !== "call"), a].slice(0, 2).concat(cur.filter((x) => x.do === "call"));
+      };
       if ((ob.type === "steal" || ob.type === "chase") && w.spec.vehicles.some((v) => v.id === ob.ref) && !has("spawn_vehicle", ob.ref)) {
         add({ do: "spawn_vehicle", ref: ob.ref, n: 1, at: elsewhere(ob.to), text: "" });
         fix(`mission ${q.id}: ${ob.type} stage spawns its vehicle ${ob.ref}`);
@@ -307,7 +321,7 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
       if ((ob.type !== "collect" && ob.type !== "deliver") || !ob.ref || src.has(ob.ref)) continue;
       const earlier = q.stages.slice(0, q.stages.indexOf(st)).some((x) => x.objective.type === "collect" && x.objective.ref === ob.ref);
       if (earlier) continue;
-      if ((st.begin ?? []).length >= 2) continue;
+      if ((st.begin ?? []).filter((a) => a.do !== "call").length >= 2) continue;
       const at = placeOf(q, ob.type === "collect" ? ob.to : "");
       st.begin = [...(st.begin ?? []), { do: "spawn_item", ref: ob.ref, n: Math.max(1, ob.n), at, text: "" }];
       src.set(ob.ref, new Set(["other"]));

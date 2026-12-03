@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
-import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, surePath } from "./open-ladder";
+import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
 import { choiceFix, settleCounts } from "./repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -222,5 +222,20 @@ describe("static code fixes", () => {
     const r = choiceFix([`quests[${qi}].stages[${k}].objective.ref`]).apply(s);
     expect(r.spec.quests[qi]!.stages[k]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
     expect(r.changes).toHaveLength(1);
+  });
+});
+
+describe("static stage stripping", () => {
+  const unreachable = (qi: number, si: number): Issue => ({ code: "quest.stage_unreachable", severity: "error", path: `quests[${qi}].stages[${si}].objective`, message: "can never be completed" });
+
+  it("keeps the finale's last fight, but drops a last talk that cannot happen (a real run)", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.mission?.kind === "finale");
+    const fight = s.quests[qi]!.stages.length - 1;
+    expect(stripStatic(s, report([], [unreachable(qi, fight)]))).toEqual([]);
+    s.quests[qi]!.stages.push({ text: "Talk to Rook", objective: { type: "talk", ref: "rook_tamsin", to: "", n: 1 }, then: [] } as never);
+    const talk = s.quests[qi]!.stages.length - 1;
+    expect(stripStatic(s, report([], [unreachable(qi, talk)]))).toHaveLength(1);
+    expect(s.quests[qi]!.stages.at(-1)!.objective.type).toBe("defeat");
   });
 });

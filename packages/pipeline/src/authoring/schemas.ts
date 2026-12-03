@@ -236,8 +236,24 @@ export type GateOut = Infer<ReturnType<typeof gate>>;
 
 /* --------------------------------------------------------------- narrative */
 
-export const narrativeSchema = () =>
+/** When a bark is said (compile turns it into the bark's conditions). */
+export const BARK_WHEN = ["always", "flag", "not_flag", "quest_done", "quest_active"] as const;
+
+const barksSchema = () =>
+  S.arr(S.obj({
+    npc: S.str("npc id who says it"),
+    text: S.str("Under 100 chars, in their voice: a greeting, or a reaction to what the player did. Never an instruction or the next step."),
+    when: S.en(BARK_WHEN, "always: the everyday greeting; flag/not_flag: once a choice flag is set or while it is not; quest_done/quest_active: after or during a mission"),
+    ref: S.str("the flag or mission id for when, or \"\""),
+  }), "Open worlds: 2-4 lines per named character, one with when always.");
+
+/**
+ * `open`: an open world, whose characters also call out barks as the player passes
+ * (Npc.barks). Ordinary games get exactly the schema they had.
+ */
+export const narrativeSchema = (open = false) =>
   S.obj({
+    ...(open ? { barks: barksSchema() } : {}),
     dialogues: S.arr(S.obj({
       id: S.str(),
       npc: S.str("npc id who owns this conversation"),
@@ -253,7 +269,8 @@ export const narrativeSchema = () =>
       })),
     })),
   });
-export type NarrativeOut = Infer<ReturnType<typeof narrativeSchema>>;
+export type BarkOut = Infer<ReturnType<typeof barksSchema>>[number];
+export type NarrativeOut = Omit<Infer<ReturnType<typeof narrativeSchema>>, "barks"> & { barks?: BarkOut[] };
 
 /* -------------------------------------------------------------- encounters */
 

@@ -1,6 +1,7 @@
 import type { GameSpec, OpenFamily, PipelineHost, Reveal, StageId, StageStatus } from "@gen/spec";
 import type { Axes } from "../authoring/axes";
 import type { OpenSections } from "../authoring/open";
+import type { StoryOut } from "../authoring/story";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import type { CostMeter } from "../providers/cost";
 import type { Models } from "../providers/types";
@@ -38,6 +39,10 @@ export interface Run {
   textMode?: "fix" | "measure";
   /** The open-world family when this game is an open world (docs/OPENWORLD.md); unset for every other game. */
   open?: OpenFamily;
+  /** The creator's free-text note (PipelineInput.notes): binding wishes for the brief and the story bible. */
+  creatorNotes?: string;
+  /** The story bible of an open world (stages/story.ts), once written; later stages write from it. */
+  story?: StoryOut | null;
   log: (line: string) => void;
   /** Wall-clock ms per stage, for the dev script and reports. */
   timings: Record<string, number>;
