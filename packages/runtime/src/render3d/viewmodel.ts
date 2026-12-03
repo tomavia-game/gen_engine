@@ -71,6 +71,11 @@ export function actPose(kind: string, age: number, rise: number): "" | "climb" |
   return kind === "zip" ? "zip" : "climb";
 }
 
+/**
+ * The rest poses below put the wrists about a quarter of the view's height above its bottom
+ * edge at the overlay camera's 60 degrees; this lifts the whole rig there.
+ */
+const RAISE = 0.1;
 const FILL = new THREE.Color(0.62, 0.58, 0.52);
 const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0): THREE.BufferGeometry => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 /** A cylinder lying along -z (forward), from z0 back to z1, radius r (r2 at the far end). */
@@ -149,7 +154,9 @@ export class ViewModel {
     this.food.visible = false;
     this.sun.position.set(0.4, 1, 0.6);
     this.scene.add(this.hemi, this.sun, this.rig);
-    this.rig.add(this.right, this.left, this.held, this.food);
+    this.rig.add(this.right, this.left, this.held);
+    // The food is not in the rig: the rig lowers the held thing while eating, the food rises.
+    this.scene.add(this.food);
   }
 
   private geo<T extends THREE.BufferGeometry>(g: T): T {
@@ -422,11 +429,12 @@ export class ViewModel {
     const s = Math.sin((1 - this.swingT) * Math.PI) * (this.swingT > 0 ? 1 : 0);
     const idle = Math.sin(this.time * 1.7) * 0.004;
     // The held thing lowers out of sight while the hands climb or hold a zip line, and while eating.
-    const away = pose === "climb" || pose === "zip" ? 1 : this.eatT > 0 ? 0.6 : 0;
-    this.rig.position.set(bx, by - this.dipT * 0.25 + idle - away * 0.35, this.kickT * (this.kind === "rifle" ? 0.07 : 0.05));
+    const away = pose === "climb" || pose === "zip" ? 1 : 0;
+    this.rig.position.set(bx, RAISE + by - this.dipT * 0.25 + idle - away * 0.35, this.kickT * (this.kind === "rifle" ? 0.07 : 0.05));
     this.rig.rotation.set(this.kickT * (this.kind === "rifle" ? 0.08 : 0.14), 0, -bx * 1.5 * this.sway);
     this.held.rotation.set(-s * 1.1, s * 0.35, s * 0.4);
     this.held.position.set(-s * 0.08, s * 0.05, -s * 0.1);
+    if (this.eatT > 0) this.held.position.y -= 0.35;
     this.held.visible = away < 1;
     this.right.position.copy(this.restR.p);
     this.right.rotation.copy(this.restR.r);
@@ -462,10 +470,10 @@ export class ViewModel {
       const e = 1 - this.eatT;
       const up = Math.min(1, e / 0.35);
       this.food.visible = true;
-      this.food.position.set(0.06 - up * 0.04, -0.42 + up * 0.28, -0.32);
+      this.food.position.set(0.05 - up * 0.04, -0.3 + up * 0.2, -0.32);
       this.food.rotation.set(0, 0, Math.sin(e * 18) * 0.05 * (e > 0.35 ? 1 : 0));
       this.food.scale.setScalar(e > 0.8 ? Math.max(0.01, (1 - e) / 0.2) : 1);
-      this.left.position.set(0.02, -0.24 + up * 0.2, -0.36);
+      this.left.position.set(0.05, -0.4 + up * 0.2, -0.26);
       this.left.rotation.set(0.6, 0.3, 0.6);
     } else this.food.visible = false;
     if (this.wheel) this.wheel.rotation.z = -steer * 1.2;

@@ -233,7 +233,10 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
         pin.scale.set(0.045, 0.056, 1);
         // Closer than a few tiles, the column would fill the view in first person: fade it out.
         const d = Math.hypot(goal.x - px, goal.y - py);
-        beamMat.opacity = Math.max(0.15, Math.min(1, (d - 2) / 10));
+        // From the street the camera can stand right by the target too (the chase boom): fade by
+        // whichever is nearer, and further, so a giver standing in the column still reads.
+        const dc = horizon ? Math.min(d, Math.hypot(goal.x - cp.x, goal.y - cp.z)) : d;
+        beamMat.opacity = Math.max(horizon ? 0.06 : 0.15, Math.min(1, (dc - 2) / 10));
       }
 
       // Route chevrons (not while the player is up on a roof: the guide says how to get down first).

@@ -67,7 +67,8 @@ export function itemsExtra(ctx: OpenExtraCtx): OpenExtra | null {
         if (ev.t === "pickup") {
           const z = ctx.stand(ev.x, ev.y) + (Math.hypot(ev.x - (me?.x ?? ev.x), ev.y - (me?.y ?? ev.y)) < 2 ? lift : 0);
           push(ev.item, ev.x, ev.y, z + 0.4, n++ * 0.18);
-        } else if (ev.t === "fish" && ev.state === "catch" && me) {
+        } else if (ev.t === "fish" && ev.state === "catch" && me && !events.some((x) => x.t === "pickup" && x.item === ev.item)) {
+          // A catch gives its drops as pickups at the float; pop the fish only when it did not.
           push(ev.item, me.x, me.y, ctx.stand(me.x, me.y) + lift + 0.6, 0);
         }
       }

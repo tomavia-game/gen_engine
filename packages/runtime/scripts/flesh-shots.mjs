@@ -249,7 +249,7 @@ try {
   } else {
     // Survival: animals in their district, a crop planted, a line cast, night with a torch.
     const green = W0.pois.find((p) => p.district === "greenhollow") ?? W0.pois[0];
-    await inject({ pos: { x: green.x + 3, y: green.y + 3 }, hour: 10, items: { wheat_seeds: 4, fishing_rod: 1, torch_item: 3, roast_venison: 2 } });
+    await inject({ pos: { x: green.x + 3, y: green.y + 3 }, hour: 10, items: { wheat_seeds: 4, fishing_rod: 1, torch_item: 3, roast_venison: 2, wood_pick: 1 } });
     for (let i = 0; i < 12; i++) {
       await waitTicks(60);
       if ((await S()).creatures >= 2) break;
@@ -263,11 +263,30 @@ try {
     console.log("nearest animal:", JSON.stringify(near));
     if (near) {
       // Stand a few tiles off the animal, looking at it.
+      // From where the player stands when it is near (a spot moved to can be inside a rock),
+      // else a few tiles off it on the line back to the player.
       const dx = near.px - near.x, dy = near.py - near.y, l = Math.hypot(dx, dy) || 1;
-      const at = { x: near.x + (dx / l) * 3.5, y: near.y + (dy / l) * 3.5 };
-      await inject({ pos: at });
+      const at = l < 12 ? { x: near.px, y: near.py } : { x: near.x + (dx / l) * 4, y: near.y + (dy / l) * 4 };
+      if (l >= 12) await inject({ pos: at });
       await waitTicks(2);
       await scene("animals", () => look(yawTo(at.x, at.y, near.x, near.y), -0.12));
+    }
+    // Eating in first person: the food rises to the mouth (its library picture). Shot at once,
+    // without the settle, since the bite lasts about a second of render time.
+    if (modes.includes("first") && (!only || only.split(",").includes("eat"))) {
+      await setMode("first");
+      await inject({ needs: { hunger: 0.3 } });
+      await frames(20);
+      await ctl(() => document.querySelector("[data-gen-player]").__genPlayer.input.pushUi({ type: "eat", item: "roast_venison" }));
+      await waitTicks(2);
+      await hold(true);
+      await frames(2);
+      const file = join(out, `${tag}_eat_first.png`);
+      await page.screenshot({ path: file, timeout: 240000 });
+      report.shots.eat_first = { file, ...(await S()) };
+      console.log(file);
+      await hold(false);
+      await setMode("overhead");
     }
     await scene("night_torch", async () => {
       await inject({ hour: 23 });
