@@ -17,6 +17,9 @@
  * a question decides: camera, size, features, difficulty, length, ...); it may follow "[mature]".
  * "[mature] <prompt>" runs the prompt as if the creator ticked the 18+ box (it
  * counts only when intake finds mature themes) and records meta.mature and themes.
+ * "[review] <prompt>" takes the path the web app takes with "review the plan first": the plan phase
+ * (`runPlan`), then the build from the approved plan. "[review: make the rival a woman] <prompt>" also
+ * asks for that change before approving. The plan shown to the creator is recorded as `plan`.
  *
  * Every prompt also emits a GitHub annotation (notice or error) with its
  * headline numbers, so a run can be read from the check-run annotations.
@@ -27,8 +30,9 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AssetManifest, GameSpec, PipelineHost, ProgressUpdate } from "@gen/spec";
+import type { AssetManifest, GameSpec, PipelineHost, PipelineInput, ProgressUpdate } from "@gen/spec";
 import { runPipelineDetailed } from "../src/index";
+import { runPlanDetailed } from "../src/plan";
 import { intake as runIntakeWith } from "../src/stages/intake";
 import { CostMeter, type CallRecord } from "../src/providers/cost";
 import { slug } from "../src/util/text";
@@ -44,6 +48,8 @@ interface Job {
   mature?: boolean;
   /** "[answers camera=first size=large features=a,b]": design-sheet answers by what they decide (camera, size, features, difficulty, length, ...). */
   answers?: Record<string, string>;
+  /** "[review]" or "[review: change request]": plan first, an optional change, then the build from the plan. */
+  review?: { change?: string };
   env: Record<string, string>;
   /** Sub-folder of the results dir ("@out <name>" line), so before-and-after batches do not overwrite each other. */
   out?: string;
@@ -97,22 +103,28 @@ function parseRequest(text: string): Job[] {
       jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env }, out });
       continue;
     }
-    if (line.startsWith("[mature]") || line.startsWith("[answers ")) {
-      // Prefixes in any order: "[mature]" and "[answers k=v k=v]".
+    if (line.startsWith("[mature]") || line.startsWith("[answers ") || line.startsWith("[review")) {
+      // Prefixes in any order: "[mature]", "[answers k=v k=v]" and "[review]" or "[review: change]".
       let rest = line;
       let mature = false;
       let answers: Record<string, string> | undefined;
+      let review: { change?: string } | undefined;
       for (;;) {
         if (rest.startsWith("[mature]")) {
           mature = true;
           rest = rest.slice(8).trim();
+        } else if (rest.startsWith("[review]") || rest.startsWith("[review:")) {
+          const end = rest.indexOf("]");
+          const change = rest.slice(8, end).trim();
+          review = change ? { change } : {};
+          rest = rest.slice(end + 1).trim();
         } else if (rest.startsWith("[answers ")) {
           const end = rest.indexOf("]");
           answers = Object.fromEntries(rest.slice(9, end).trim().split(/\s+/).map((kv) => kv.split("=") as [string, string]).filter(([k, v]) => k && v));
           rest = rest.slice(end + 1).trim();
         } else break;
       }
-      jobs.push({ prompt: rest, images: false, ...(mature ? { mature } : {}), ...(answers ? { answers } : {}), env: { ...env }, out });
+      jobs.push({ prompt: rest, images: false, ...(mature ? { mature } : {}), ...(answers ? { answers } : {}), ...(review ? { review } : {}), env: { ...env }, out });
       continue;
     }
     if (line.startsWith("[intake]")) {
@@ -174,8 +186,25 @@ async function runOne(job: Job, outDir: string) {
       result.ok = false;
       result.error = `refused: ${intake.refusal}`;
     } else {
+      const input: PipelineInput = { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: answersById(intake.state, job.answers), intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) };
+      // The reviewed path, as the server's job runner takes it: plan, an optional change request, then build from the plan's state.
+      let planState: unknown;
+      if (job.review) {
+        const tp = Date.now();
+        let planned = await runPlanDetailed(input, host, { meter });
+        const first = { ok: planned.ok, seconds: round((Date.now() - tp) / 1000, 1), plan: planned.plan };
+        let revised: Record<string, unknown> | undefined;
+        if (job.review.change && planned.ok) {
+          const tr = Date.now();
+          const again = await runPlanDetailed({ ...input, plan: { state: planned.state }, planChanges: [job.review.change] }, host, { meter });
+          revised = { change: job.review.change, ok: again.ok, ...(again.refusal ? { refusal: again.refusal } : {}), seconds: round((Date.now() - tr) / 1000, 1), plan: again.plan };
+          if (again.ok) planned = again;
+        }
+        planState = planned.state;
+        result.review = { first, ...(revised ? { revised } : {}) };
+      }
       const { output, debug } = await runPipelineDetailed(
-        { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: answersById(intake.state, job.answers), intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) },
+        planState !== undefined ? { ...input, plan: { state: planState } } : input,
         host,
         { meter, log: (l) => console.log(`[${slug(job.prompt).slice(0, 24)}] ${l}`) },
       );
