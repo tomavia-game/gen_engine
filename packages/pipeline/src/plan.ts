@@ -12,6 +12,7 @@
  * - checkNotes checks free text the way intake checks a prompt (the content limits, and
  *   the mature themes it adds). It never rewrites the text.
  */
+import { fleshPlan, fleshSystems } from "./authoring/flesh";
 import type { CheckNotes, GamePlan, JobCost, PipelineHost, PipelineInput, PlanOutput, RunPlan } from "@gen/spec";
 import { BRIEF_EXTRA_KEYS, briefSchema, type BriefOut } from "./authoring/schemas";
 import type { StoryOut } from "./authoring/story";
@@ -117,7 +118,9 @@ export function gamePlanOf(state: PlanState, run: Pick<Run, "open" | "axes" | "n
         ...(s.finale?.title ? [{ title: t(s.finale.title, 60), about: t(s.finale.beat, 300) }] : []),
       ]
     : (b.beats ?? []).map((x, i) => ({ title: `Part ${i + 1}`, about: t(x, 300) }));
-  const systems = [...(run.open ? SYSTEMS[run.open] ?? [] : []), t(b.loop, 160)];
+  // The family's core systems, then the ones the sheet decided (docs/FLESHOUT.md), then the loop.
+  const flesh = run.open ? fleshSystems(fleshPlan(run.open, run.axes)) : [];
+  const systems = [...(run.open ? SYSTEMS[run.open] ?? [] : []), ...flesh, t(b.loop, 160)];
   if (s?.endings?.length) systems.push(`A story in ${s.acts?.length || 3} acts with ${s.endings.length} endings`);
   return {
     title: t(b.title, 60),

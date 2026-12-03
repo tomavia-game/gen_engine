@@ -54,6 +54,8 @@ describe("the plan phase", () => {
     expect(out.plan.view).toBe("open");
     expect(out.plan.story.map((s) => s.title)).toEqual(["Act 1", "Act 2", "Act 3", expect.any(String)]);
     expect(out.plan.systems.some((s) => /3 acts/.test(s))).toBe(true);
+    // The systems the sheet decided, in the player's words (a city's defaults: buildings, rooftops, side jobs...).
+    expect(out.plan.systems).toEqual(expect.arrayContaining(["Buildings you can go into and search", "Side jobs for cash: fares, deliveries and bounties"]));
     expect(out.plan.cast[0]!.role).toBe("You");
     expect(out.plan.cast.length).toBeGreaterThan(2);
   });

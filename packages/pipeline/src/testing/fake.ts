@@ -120,6 +120,8 @@ export class FakeModels implements Models {
             // The fleshed-out parts (docs/FLESHOUT.md): a compiled game's own, else ones made from its tables.
             streets: d.open.streets ?? fakeStreets(this.spec),
             wild: d.open.wild ?? fakeWild(this.spec),
+            repair_streets: d.open.streets ?? fakeStreets(this.spec),
+            repair_wild: d.open.wild ?? fakeWild(this.spec),
             repair_briefOpen: d.open.briefOpen,
             repair_sandbox: d.open.sandbox,
             repair_crafting: d.open.crafting,
