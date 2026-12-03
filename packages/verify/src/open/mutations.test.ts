@@ -283,14 +283,14 @@ const cases: Case[] = [
       s.rules.push({ id: "r_life", on: "start", if: [], do: [{ do: "recruit", ref: "dix_halloran", n: 0, at: "", text: "" }], once: true } as never);
     },
     want: [
-      { code: "open.life_ref", path: "open.life.companions[0].weapon", message: /rocket/ },
-      { code: "open.life_ref", path: /^rules\[\d+\]\.do\[0\]\.ref$/, message: /dix_halloran/ },
+      { code: "life.ref", path: "open.life.companions[0].weapon", message: /rocket/ },
+      { code: "life.ref", path: /^rules\[\d+\]\.do\[0\]\.ref$/, message: /dix_halloran/ },
     ],
   },
   {
     name: "a street event the game cannot run", fixture: V,
     mutate: (s) => { s.open!.life = { talk: true, rob: false, events: 3, eventKinds: ["trader"], companions: [] }; },
-    want: [{ code: "open.event_unfit", path: "open.life.eventKinds[0]", message: /cannot happen/ }],
+    want: [{ code: "life.event_unfit", path: "open.life.eventKinds[0]", message: /cannot happen/ }],
   },
 ];
 

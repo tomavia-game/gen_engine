@@ -170,8 +170,8 @@ export const CODES = {
   "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
   "open.plan_unsourced": { severity: "error", desc: "A mission start the plan injects holds a flag or gate key that nothing a player does before it provides." },
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
-  "open.life_ref": { severity: "error", desc: "A companion, or a recruit, dismiss, has_companion or world_event, names an NPC, weapon, quest or street event the game does not have (open/life.ts)." },
-  "open.event_unfit": { severity: "error", desc: "A street event kind the game cannot run (no pedestrians, no hostiles, no currency...), or events switched on without kinds (warn) (open/life.ts)." },
+  "life.ref": { severity: "error", desc: "A companion, or a recruit, dismiss, has_companion or world_event, names an NPC, weapon, quest or street event the game does not have (open/life.ts)." },
+  "life.event_unfit": { severity: "error", desc: "A street event kind the game cannot run (no pedestrians, no hostiles, no currency...), or events switched on without kinds (warn) (open/life.ts)." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
 
   /*

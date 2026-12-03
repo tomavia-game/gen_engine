@@ -4,7 +4,7 @@ import type { GameSpec, Issue } from "@gen/spec";
 import { staticCheck } from "../static";
 import { openFixture } from "./testkit";
 
-const lifeIssues = (spec: GameSpec): Issue[] => staticCheck(spec).issues.filter((i) => i.code === "open.life_ref" || i.code === "open.event_unfit");
+const lifeIssues = (spec: GameSpec): Issue[] => staticCheck(spec).issues.filter((i) => i.code === "life.ref" || i.code === "life.event_unfit");
 
 function city(life: Partial<NonNullable<NonNullable<GameSpec["open"]>["life"]>> = {}): GameSpec {
   const s = openFixture("open_saltmarrow");
@@ -46,7 +46,7 @@ describe("life checks", () => {
     const vale = openFixture("open_sundered_vale");
     vale.open!.life = { talk: true, rob: false, events: 2, eventKinds: ["mugging"], companions: [] };
     const [hit] = lifeIssues(vale);
-    expect(hit).toMatchObject({ code: "open.event_unfit", severity: "error", path: "open.life.eventKinds[0]" });
+    expect(hit).toMatchObject({ code: "life.event_unfit", severity: "error", path: "open.life.eventKinds[0]" });
     expect(hit!.message).toMatch(/pedestrians/);
     const off = lifeIssues(city({ events: 0 }));
     expect(off).toHaveLength(1);
