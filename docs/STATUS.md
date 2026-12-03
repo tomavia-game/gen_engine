@@ -100,6 +100,8 @@ Real-model runs with Claude (`packages/pipeline/smoke-results/flesh-a` to `flesh
 | E | "make GTA" (18+) | Passed: 215 s, $2.06, nine story missions and the finale, three acts, three side jobs, two places to buy, chase camera. Three stages lost their timer, a steal became a drive and a stage that destroys three supply trucks was dropped. |
 | E | "make minecraft" | Passed: 215 s, $1.97, nine story missions and the finale, first person, eight kinds of animal. It shipped with its two pick gates opened and its finale made plain, on three faults (below). All fixed; the stored result passes on replay with every gate and the finale as written (one other world seed, nothing changed). |
 | E | Frozen island, first person, large | Passed: 191 s, $0.88, nine story missions and the finale. Nothing in the story was changed (another world seed, one side activity cut). |
+| F | "make GTA" (18+) | Passed at the first run with nothing changed: 259 s, $2.48, ten story missions and the finale won by the bot, three acts, three side missions, three side jobs, three places to buy, chase camera. |
+| F | "make minecraft" | Passed: 258 s, $2.02, ten story missions and the finale won by the bot on every run, first person, eight kinds of animal. The plan check dropped two stages before play: a ride on a mount the player may not have by then, and a stage written after the boss whose defeat already wins the game. |
 
 What run A led to: the bot walks out of a building whose stage is outside, hides in a nearby building (never a police station) to lose a wanted level, tails by car, sneaks, and eats when starving; foes a defeat stage spawns and guards posted in a boss's tower fight whatever their faction thinks of the player; a "clear" stage names the region's boss when only the boss is left; the ladder turns a failing tail, side-job or purchase stage into a plain visit before it cuts the mission, and quiets the world only for the finale or after a first cut; AI cars no longer stall at corners and reach places off the car roads.
 
@@ -111,7 +113,9 @@ What run D led to. In the engine: touching a checkpoint counts as its use (an "a
 
 What run E led to. In the engine: a gated door opens as soon as its gate is met, wherever the player stands, so a stage "Open the Lair Door" for a door that already stood open never ended; walking up to such a door counts as opening it, and the how line says "Walk up to it with the Sun Key. It opens by itself." In compile: a station's same-named material is the item that places it (the game had two items called Furnace, and the one the mission had the player craft could not be put down). In the bot: it walks into a gated doorway; a road route to a goal under a district wall ends on that district's own roads (a furnace put down in the meadow below the caves could not be walked back to); headway along a road route counts as progress and the walk to a chained mission's start is not the mission's time (in a large world the bot was called stuck while it walked the long way round a wall).
 
-Test spend of the round: about $46 of the $100 allowed (five smoke runs with Claude, 21 games, and the stand-in runs of wave 2).
+Run F was the measurement on the code that went to `main`; nothing was changed after it. On that code every stored result of runs A to E also passes when replayed without model calls (21 of 21: the 18 open worlds keep nine or ten story missions and the finale, 7 of them with nothing changed at the first run).
+
+Test spend of the round: about $50 of the $100 allowed (six smoke runs with Claude, 23 games, and the stand-in runs of wave 2).
 
 ### Known weak spots
 
