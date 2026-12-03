@@ -562,7 +562,7 @@ export class Engine {
       }
       // C1: a job is met where it starts (its place gives its vehicle; else that vehicle);
       // jobs that bring targets down need a way to damage. Property: its door is reached
-      // (whether the story pays its price is open.buy_unaffordable, packages/verify/src/open/city.ts).
+      // (whether the story pays its price is city.buy_unaffordable, packages/verify/src/open/city.ts).
       case "job": {
         const job = this.m.spec.jobs?.find((j) => j.id === o.ref) ?? (o.ref ? undefined : this.m.spec.jobs?.[0]);
         if (!job) return false;

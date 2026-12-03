@@ -280,12 +280,12 @@ const cases: Case[] = [
   {
     name: "a taxi job without a vehicle", fixture: S,
     mutate: (s) => { cityAdditions(s); s.jobs![0]!.vehicle = ""; },
-    want: [{ code: "open.job_invalid", path: "jobs[0].vehicle", message: /names no vehicle/ }],
+    want: [{ code: "city.job_invalid", path: "jobs[0].vehicle", message: /names no vehicle/ }],
   },
   {
     name: "a property at a landmark that does not exist", fixture: S,
     mutate: (s) => { cityAdditions(s); s.properties![0]!.at = "nowhere"; },
-    want: [{ code: "open.property_invalid", path: "properties[0].at", message: /not a landmark/ }],
+    want: [{ code: "city.property_invalid", path: "properties[0].at", message: /not a landmark/ }],
   },
   {
     name: "a story mission must buy a place nobody can pay for", fixture: S,
@@ -296,7 +296,7 @@ const cases: Case[] = [
       const st = quest(s, "m1_wheels").stages[0]!;
       quest(s, "m1_wheels").stages.unshift({ ...st, text: "Buy the Quay Loft", objective: { ...st.objective, type: "buy", ref: "quay_loft", n: 1, to: "" }, begin: [], fail: [], timer: 0 });
     },
-    want: [{ code: "open.buy_unaffordable", path: /^quests\[\d+\]\.stages\[0\]\.objective\.ref$/, message: /no side job/ }],
+    want: [{ code: "city.buy_unaffordable", path: /^quests\[\d+\]\.stages\[0\]\.objective\.ref$/, message: /no side job/ }],
   },
 ];
 
@@ -367,7 +367,7 @@ describe("open-world mutations", () => {
 
   it("exercises every open-world code", () => {
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
-    const missing = Object.keys(CODES).filter((k) => (k.startsWith("open.") || k === "text.limit") && !wanted.has(k));
+    const missing = Object.keys(CODES).filter((k) => (k.startsWith("open.") || k.startsWith("city.") || k === "text.limit") && !wanted.has(k));
     expect(missing).toEqual([]);
   });
 

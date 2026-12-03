@@ -8,7 +8,7 @@ import { cityAdditions } from "@gen/sim/open/city/test-helpers";
 import { staticCheck } from "../static";
 import { openFixture } from "./testkit";
 
-const CITY_CODES = ["open.job_invalid", "open.property_invalid", "open.buy_unaffordable", "open.outside_open", "ref.missing"];
+const CITY_CODES = ["city.job_invalid", "city.property_invalid", "city.buy_unaffordable", "open.outside_open", "ref.missing"];
 
 function check(mut?: (s: GameSpec) => void): Issue[] {
   const s = openFixture("open_saltmarrow");
@@ -29,7 +29,7 @@ describe("side jobs and property: static checks", () => {
       s.jobs![2]!.faction = "brass_gulls";
       s.jobs![4]!.faction = "nobody";
     });
-    const paths = issues.filter((i) => i.code === "open.job_invalid").map((i) => i.path);
+    const paths = issues.filter((i) => i.code === "city.job_invalid").map((i) => i.path);
     expect(paths).toContain("jobs[0].vehicle");
     expect(paths).toContain("jobs[2].faction");
     expect(paths).toContain("jobs[4].faction");
@@ -41,8 +41,8 @@ describe("side jobs and property: static checks", () => {
       s.jobs![1]!.at = "";
       s.jobs![1]!.vehicle = "watch_van";
     });
-    expect(issues.find((i) => i.code === "open.job_invalid" && i.path === "jobs[0].at")?.severity).toBe("warn");
-    expect(issues.find((i) => i.code === "open.job_invalid" && i.path === "jobs[1].at")?.message).toMatch(/nothing gives the player one/);
+    expect(issues.find((i) => i.code === "city.job_invalid" && i.path === "jobs[0].at")?.severity).toBe("warn");
+    expect(issues.find((i) => i.code === "city.job_invalid" && i.path === "jobs[1].at")?.message).toMatch(/nothing gives the player one/);
   });
 
   it("flags a property at the wrong kind of place and unknown refs in objectives and actions", () => {
@@ -50,7 +50,7 @@ describe("side jobs and property: static checks", () => {
       s.properties![0]!.at = "glass_plaza";
       s.quests[0]!.stages[0]!.objective = { ...s.quests[0]!.stages[0]!.objective, type: "buy", ref: "nowhere" };
     });
-    expect(issues.find((i) => i.code === "open.property_invalid" && i.path === "properties[0].at")).toBeTruthy();
+    expect(issues.find((i) => i.code === "city.property_invalid" && i.path === "properties[0].at")).toBeTruthy();
     expect(issues.find((i) => i.code === "ref.missing" && i.path === "quests[0].stages[0].objective.ref")).toBeTruthy();
   });
 
@@ -60,13 +60,13 @@ describe("side jobs and property: static checks", () => {
       const q = s.quests.find((x) => x.mission?.kind === "story")!;
       q.stages.unshift({ ...q.stages[0]!, text: "Buy the Quay Loft", objective: { ...q.stages[0]!.objective, type: "buy", ref: "quay_loft", n: 1, to: "" }, begin: [], fail: [], timer: 0 });
     };
-    const withJobs = check(buyFirst).find((i) => i.code === "open.buy_unaffordable");
+    const withJobs = check(buyFirst).find((i) => i.code === "city.buy_unaffordable");
     expect(withJobs?.message).toMatch(/side-job runs/);
     const without = check((s) => {
       buyFirst(s);
       s.jobs = [];
       for (const r of s.regions) for (const l of r.landmarks) if (l.poi === "job") l.poi = "landmark";
-    }).find((i) => i.code === "open.buy_unaffordable");
+    }).find((i) => i.code === "city.buy_unaffordable");
     expect(without?.severity).toBe("error");
   });
 

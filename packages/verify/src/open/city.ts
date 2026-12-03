@@ -47,7 +47,7 @@ export function checkCity(ctx: Ctx): void {
   const kinds = new Set<string>(available(JOB_KINDS));
   const owned = obtainableVehicles(spec);
   const law = spec.open.wanted?.faction ?? "";
-  const bad = (path: string, msg: string, fix: string, sev?: "warn") => ctx.add("open.job_invalid", path, msg, fix, sev);
+  const bad = (path: string, msg: string, fix: string, sev?: "warn") => ctx.add("city.job_invalid", path, msg, fix, sev);
 
   (spec.jobs ?? []).forEach((j, ji) => {
     const p = `jobs[${ji}]`;
@@ -85,10 +85,10 @@ export function checkCity(ctx: Ctx): void {
   (spec.properties ?? []).forEach((pr, pi) => {
     const p = `properties[${pi}]`;
     const l = landmark(spec, pr.at);
-    if (!l) ctx.add("open.property_invalid", `${p}.at`, `Property ${pr.id} is at ${pr.at}, which is not a landmark.`, `Use a landmark id of a district.`);
-    else if (!l.open) ctx.add("open.property_invalid", `${p}.at`, `Property ${pr.id} is at ${pr.at}, which is not in a top_open district.`, `Move it to a district landmark.`);
-    else if (l.poi !== "property") ctx.add("open.property_invalid", `${p}.at`, `Property ${pr.id} is at ${pr.at}, a ${l.poi || "plain"} landmark; places for sale are landmarks of poi kind property.`, `Set poi: "property" on landmark ${pr.at}.`, "warn");
-    if (pr.vehicle && !vehicles.has(pr.vehicle)) ctx.add("open.property_invalid", `${p}.vehicle`, `Property ${pr.id} parks vehicle ${pr.vehicle}, which is not in the vehicles table.`, `Use a vehicle id, or "".`);
+    if (!l) ctx.add("city.property_invalid", `${p}.at`, `Property ${pr.id} is at ${pr.at}, which is not a landmark.`, `Use a landmark id of a district.`);
+    else if (!l.open) ctx.add("city.property_invalid", `${p}.at`, `Property ${pr.id} is at ${pr.at}, which is not in a top_open district.`, `Move it to a district landmark.`);
+    else if (l.poi !== "property") ctx.add("city.property_invalid", `${p}.at`, `Property ${pr.id} is at ${pr.at}, a ${l.poi || "plain"} landmark; places for sale are landmarks of poi kind property.`, `Set poi: "property" on landmark ${pr.at}.`, "warn");
+    if (pr.vehicle && !vehicles.has(pr.vehicle)) ctx.add("city.property_invalid", `${p}.vehicle`, `Property ${pr.id} parks vehicle ${pr.vehicle}, which is not in the vehicles table.`, `Use a vehicle id, or "".`);
   });
 
   const jobIds = new Set((spec.jobs ?? []).map((j) => j.id));
@@ -147,13 +147,13 @@ export function checkCityPlan(ctx: Ctx, plan: MissionPlan): void {
       const jobs = (spec.jobs ?? []).filter((j) => available(JOB_KINDS).includes(j.kind as never) && (!j.at || start.regions.includes(landmark(spec, j.at)?.region ?? "")));
       const path = `quests[${qi}].stages[${si}].objective.ref`;
       if (!jobs.length) {
-        ctx.add("open.buy_unaffordable", path, `Mission ${q.id} asks the player to buy ${pr.id} for ${price}, but the story pays ${start.money} by then and no side job is open to earn the rest.`,
+        ctx.add("city.buy_unaffordable", path, `Mission ${q.id} asks the player to buy ${pr.id} for ${price}, but the story pays ${start.money} by then and no side job is open to earn the rest.`,
           `Lower the property's price tier, raise the reward tier of a mission before ${q.id}, or add a side job in a district the player has reached.`, main ? "error" : "warn");
         return;
       }
       const best = Math.max(...jobs.map((j) => payOf(j.pay)));
       const n = Math.ceil(short / best);
-      ctx.add("open.buy_unaffordable", path, `Mission ${q.id} asks the player to buy ${pr.id} for ${price}; the story pays ${start.money} by then, so the player needs about ${n} side-job runs first.`,
+      ctx.add("city.buy_unaffordable", path, `Mission ${q.id} asks the player to buy ${pr.id} for ${price}; the story pays ${start.money} by then, so the player needs about ${n} side-job runs first.`,
         `Lower the price tier or raise an earlier mission's reward if the grind is not meant.`, n > 6 ? "warn" : "info");
     });
   }

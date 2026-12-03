@@ -711,8 +711,8 @@ describe("mutation suite", () => {
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
-      // Open-world codes and the content limits are exercised by open/mutations.test.ts on the open fixtures.
-      ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k === "text.limit")]);
+      // Open-world codes (C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
+      ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("city.") || k === "text.limit")]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
     const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));
