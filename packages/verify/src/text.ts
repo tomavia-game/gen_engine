@@ -43,6 +43,8 @@ export function collectText(spec: GameSpec): TextString[] {
     const p = `npcs[${i}]`;
     t(`${p}.name`, n.name, 40, true); t(`${p}.role`, n.role, 60, true); look(`${p}.look`, n.look);
     t(`${p}.bible.personality`, n.bible.personality, 200, true); t(`${p}.bible.voice`, n.bible.voice, 200, true); t(`${p}.bible.wants`, n.bible.wants, 200, true);
+    // L1 barks: what they call out as the player passes (small talk; optional, so never required).
+    (n.barks ?? []).forEach((b, j) => t(`${p}.barks[${j}].text`, b.text, 100));
   });
   spec.items.forEach((it, i) => { t(`items[${i}].name`, it.name, 40, true); t(`items[${i}].desc`, it.desc, 140); look(`items[${i}].look`, it.look); });
   spec.upgrades.forEach((u, i) => { t(`upgrades[${i}].name`, u.name, 40, true); t(`upgrades[${i}].desc`, u.desc, 120, true); });
@@ -71,8 +73,18 @@ export function collectText(spec: GameSpec): TextString[] {
   // Open-world tables (absent in every other game).
   spec.vehicles?.forEach((v, i) => { t(`vehicles[${i}].name`, v.name, 40, true); look(`vehicles[${i}].look`, v.look); });
   spec.factions?.forEach((f, i) => t(`factions[${i}].name`, f.name, 40, true));
-  spec.peds?.forEach((p, i) => { t(`peds[${i}].name`, p.name, 40); look(`peds[${i}].look`, p.look); });
+  spec.peds?.forEach((p, i) => {
+    t(`peds[${i}].name`, p.name, 40); look(`peds[${i}].look`, p.look);
+    (p.lines ?? []).forEach((l, j) => t(`peds[${i}].lines[${j}]`, l, 100));
+  });
   spec.blocks?.forEach((b, i) => { t(`blocks[${i}].name`, b.name, 40, true); look(`blocks[${i}].look`, b.look); });
+  // Fleshing out (docs/FLESHOUT.md): side jobs, property, animals, acts and endings. Optional content: an empty
+  // string here is a plain-text warning the pipeline rebuilds, never a blocking error that could cost the story.
+  spec.jobs?.forEach((j, i) => t(`jobs[${i}].name`, j.name, 40));
+  spec.properties?.forEach((p, i) => t(`properties[${i}].name`, p.name, 40));
+  spec.creatures?.forEach((c, i) => { t(`creatures[${i}].name`, c.name, 40); t(`creatures[${i}].look.tags`, c.look?.tags, 160); });
+  spec.open?.story?.acts.forEach((a, i) => { t(`open.story.acts[${i}].title`, a.title, 40); t(`open.story.acts[${i}].intro`, a.intro, 160); });
+  spec.open?.story?.endings.forEach((e, i) => { t(`open.story.endings[${i}].title`, e.title, 50); t(`open.story.endings[${i}].text`, e.text, 240); });
   spec.behaviors.forEach((b, bi) => b.states.forEach((s, si) => [...s.enter, ...s.tick].forEach((st, i) => {
     if (st.do === "say") t(`behaviors[${bi}].states[${si}].steps[${i}].text`, st.text, 120, true);
   })));
@@ -113,6 +125,7 @@ export function checkTextRules(ctx: Ctx): void {
     ["items", spec.items], ["upgrades", spec.upgrades], ["regions", spec.regions],
     ["quests", spec.quests.map((q) => ({ name: q.title }))],
     ["vehicles", spec.vehicles ?? []], ["factions", spec.factions ?? []], ["blocks", spec.blocks ?? []],
+    ["jobs", spec.jobs ?? []], ["properties", spec.properties ?? []], ["creatures", spec.creatures ?? []],
   ];
   for (const [table, rows] of tables) {
     const seen = new Map<string, number>();
@@ -383,11 +396,11 @@ export function winNames(spec: Spec): string[] {
 }
 
 /** Soft length limits for text read during play (the schema's hard limits are larger). */
-export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 44, feedback: 90, goal: 160 } as const;
+export const PLAIN_LIMITS = { dialogue: 200, intro: 160, stage: 70, questTitle: 44, feedback: 90, goal: 160, bark: 90, call: 120, ending: 200 } as const;
 
 export type PlainCode =
   | "text.goal_missing" | "text.goal_vague" | "text.quest_giver_vague" | "text.shop_vague" | "text.filler_line"
-  | "text.no_verb" | "text.region_intro" | "text.wordy";
+  | "text.no_verb" | "text.region_intro" | "text.wordy" | "text.small_talk";
 
 export interface PlainIssue {
   code: PlainCode;
@@ -462,13 +475,76 @@ export function plainTextIssues(spec: Spec): PlainIssue[] {
     if (r.intro && !r.intro.toLowerCase().startsWith(r.name.toLowerCase())) add("text.region_intro", `regions[${ri}].intro`, `The banner for ${r.name} does not start with its name: "${r.intro}".`, `Write "${r.name}: <one plain line about what is here>".`);
   });
 
-  // Toasts and banners stay short.
+  // Toasts and banners stay short; a call (M1) is one plain line.
   forEachActionList(spec, (arr, path) => (arr as { do: string; text?: string }[]).forEach((a, i) => {
     const len = (a.text ?? "").length;
-    if ((a.do === "toast" || a.do === "banner") && len > PLAIN_LIMITS.feedback) add("text.wordy", `${path}[${i}].text`, `This ${a.do} is ${len} characters.`, `Keep ${a.do}s under ${PLAIN_LIMITS.feedback} characters.`);
+    const p = `${path}[${i}].text`;
+    if ((a.do === "toast" || a.do === "banner") && len > PLAIN_LIMITS.feedback) add("text.wordy", p, `This ${a.do} is ${len} characters.`, `Keep ${a.do}s under ${PLAIN_LIMITS.feedback} characters.`);
+    if (a.do === "call" && a.text) {
+      if (TIC.test(a.text)) add("text.filler_line", p, `The call "${a.text}" trails off or stammers.`, "Write it as one full, plain sentence without ellipses or stammering.");
+      else if (isFiller(a.text)) add("text.filler_line", p, `The call "${a.text}" says nothing the player can use.`, "Say what happened or what the caller wants, in one plain line.");
+      else if (len > PLAIN_LIMITS.call) add("text.wordy", p, `This call is ${len} characters.`, `Keep a call under ${PLAIN_LIMITS.call} characters: one plain line.`);
+    }
   }));
+
+  plainOpenText(spec, add);
   return out;
 }
+
+/** Words that make a sentence an instruction: an imperative verb first, or "you need to" and the like. */
+const ASKS = /\byou(?:'ll| will)? (?:need|have|must|should|gotta|got) to\b|\byou must\b/i;
+
+/** Names the player could be sent to or after: every place, person, item, enemy and boss of the game. */
+function sendableNames(spec: Spec): string[] {
+  return [...new Set(namedEntities(spec).map((e) => e.name).filter((n) => normName(n).length >= 3))];
+}
+
+/**
+ * The text the fleshing-out round added (docs/FLESHOUT.md): barks, bystander lines, notes, acts and
+ * endings. Barks and bystander lines are small talk: one that gives an instruction naming a place,
+ * person or thing is reported (`text.small_talk`), because a step told only there is a step most
+ * players never hear; the engine and the givers tell the player what to do. Act intros follow
+ * writing-briefings and endings writing-endings: full, plain sentences.
+ */
+function plainOpenText(spec: Spec, add: (code: PlainCode, path: string, message: string, hint: string) => void): void {
+  const names = sendableNames(spec);
+  const open = !!spec.open;
+  const smallTalk = (path: string, text: string, who: string) => {
+    if (!text.trim() || isFiller(text)) {
+      add("text.filler_line", path, `${who} says "${text}", which tells the player nothing.`, "Write one short line about the place, the person or what just happened, or leave it out.");
+      return;
+    }
+    if (TIC.test(text)) {
+      add("text.filler_line", path, `${who}'s line "${text}" trails off or stammers.`, "Write it as a full, plain sentence without ellipses or stammering.");
+      return;
+    }
+    const instructs = sentencesOf(text).some((s) => (startsWithVerb(s, open) || ASKS.test(s)) && names.some((n) => namesPhrase(s, n)));
+    if (instructs) add("text.small_talk", path, `${who}'s line "${text}" gives an instruction, but small talk is easy to miss and is never where a step is told.`, "Make it small talk about the place or the person (no instruction); the giver's dialogue and the mission tracker tell the player what to do.");
+    else if (text.length > PLAIN_LIMITS.bark) add("text.wordy", path, `${who}'s line is ${text.length} characters.`, `Keep barks and bystander lines under ${PLAIN_LIMITS.bark} characters.`);
+  };
+  spec.npcs.forEach((n, i) => (n.barks ?? []).forEach((b, j) => smallTalk(`npcs[${i}].barks[${j}].text`, b.text, n.name)));
+  (spec.peds ?? []).forEach((p, i) => (p.lines ?? []).forEach((l, j) => smallTalk(`peds[${i}].lines[${j}]`, l, p.name || "A bystander")));
+
+  // Notes (item kind note): their description is the text read.
+  spec.items.forEach((it, i) => {
+    if (it.kind === "note" && TIC.test(it.desc)) add("text.filler_line", `items[${i}].desc`, `The note "${it.name}" trails off: "${it.desc}".`, "Write the note as full, plain sentences without ellipses.");
+  });
+
+  const story = spec.open?.story;
+  story?.acts.forEach((a, i) => {
+    const p = `open.story.acts[${i}]`;
+    if (!a.title.trim()) add("text.filler_line", `${p}.title`, `Act ${i + 1} has no title.`, "Give the act a short title of two to four words.");
+    if (a.intro && (TIC.test(a.intro) || isFiller(a.intro))) add("text.filler_line", `${p}.intro`, `The intro of act ${i + 1} ("${a.intro}") says nothing plain.`, "Write one plain sentence: what changed and what the player is after now.");
+  });
+  story?.endings.forEach((e, i) => {
+    const p = `open.story.endings[${i}]`;
+    if (!e.title.trim()) add("text.filler_line", `${p}.title`, `Ending ${e.id} has no title.`, "Give the ending a short title.");
+    if (!e.text.trim() || isFiller(e.text) || TIC.test(e.text)) add("text.filler_line", `${p}.text`, `Ending ${e.id} does not say what happened ("${e.text}").`, "Say plainly what happened because of the player's choices and how things stand now.");
+    else if (e.text.length > PLAIN_LIMITS.ending) add("text.wordy", `${p}.text`, `Ending ${e.id} is ${e.text.length} characters.`, `Keep an ending under ${PLAIN_LIMITS.ending} characters.`);
+  });
+}
+
+const sentencesOf = (text: string): string[] => text.split(/(?<=[.!?])\s+/).filter((s) => s.trim());
 
 /* ============================================================ stale names */
 
