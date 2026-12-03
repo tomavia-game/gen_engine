@@ -23,6 +23,7 @@ import {
 import { openAvailable } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
 import type { StoryOut } from "./story";
+import type { FleshSettings, StreetsOut, WildOut } from "./flesh";
 
 /** Families that write the sandbox part (vehicles and factions) and the crafting part (blocks and recipes). */
 export const writesSandbox = (f: OpenFamily | "") => f === "city" || f === "both" || f === "core";
@@ -137,7 +138,7 @@ export interface MissionsScope {
 }
 
 const missionCount = (scope?: MissionsScope): string => {
-  if (!scope) return "5-6 story missions, a finale, 2-3 activities and at most 2 side missions.";
+  if (!scope) return "9-10 story missions over three acts, a finale, 2-3 activities and at most 2 side missions.";
   const finale = scope.act === scope.acts ? ", then the finale" : "";
   return `Act ${scope.act} of ${scope.acts} only: its 3-4 story missions in order (the ids planned for this act)${finale}, and its 1-2 side missions or activities.`;
 };
@@ -187,4 +188,9 @@ export interface OpenSections {
   missions: MissionsOut | null;
   /** The story bible (authoring/story.ts): acts, endings, the rival. Absent or null when it was not written. */
   story?: StoryOut | null;
+  /** Fleshed-out systems (authoring/flesh.ts): city-side and survival-side content. Absent or null when not written. */
+  streets?: StreetsOut | null;
+  wild?: WildOut | null;
+  /** Settings of a compiled game (decompile only; models never write this). */
+  settings?: FleshSettings;
 }

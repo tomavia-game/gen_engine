@@ -173,7 +173,7 @@ Write the blocks, recipes, tools and materials from the brief and the open-world
 Every recipe input must come from a block the previous tool tier can mine, or from another recipe; every station a recipe names must itself be craftable.`,
   missions: `# Your job: the missions
 Write every mission of the game from the brief and the ids that exist:
-- 5-6 story missions in order, then one finale; 2-3 activities and at most 2 side missions. Each has a giver (npc id) or a place (landmark id), the mission ids it requires, a money reward tier, reputation changes, and 2-4 stages.
+- A story in three acts: nine or ten story missions in order (three or four per act), then one finale; 2-3 activities and at most 2 side missions. Each has a giver (npc id) or a place (landmark id), the mission ids it requires, a money reward tier, reputation changes, and stages: 3-5 for a story mission or the finale, 2-3 for an activity or side mission.
 - Each stage: one objective (type, ref, to, n), a tracker line, an optional timer tier on route objectives, at most one fail condition, at most one begin action (spawn the vehicle to steal or chase, give the race car, raise the wanted level, spawn the item to pick up), and rare completion actions.
 - Rewards: give_item the next gun or tool, set_flag that opens the next sealed district, unlock_recipe, add_rep.
 Reference only ids that exist (listed below). Missions are the game's quests: do not write other quests.`,

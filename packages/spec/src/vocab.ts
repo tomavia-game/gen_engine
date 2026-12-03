@@ -752,19 +752,19 @@ export type CreatureKind = keyof typeof CREATURE_KINDS;
  * suits and which are on by default; the pipeline test checks every enabled id maps to spec fields.
  */
 export const OPEN_FEATURES = v({
-  interiors: { desc: "Ordinary buildings can be entered and searched for loot.", views: ["top"], enabled: false },
-  rooftops: { desc: "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines.", views: ["top"], enabled: false },
-  secrets: { desc: "Hidden stashes and collectibles reward exploring off the roads.", views: ["top"], enabled: false },
-  bystanders: { desc: "People in the street can be spoken to and react to what the player does.", views: ["top"], enabled: false },
-  street_events: { desc: "Things happen without a mission: muggings, brawls, races, ambushes, traders.", views: ["top"], enabled: false },
-  companions: { desc: "Allies who follow the player and fight beside them.", views: ["top"], enabled: false },
-  stealth: { desc: "Sneak past guards, tail targets and stay out of sight.", views: ["top"], enabled: false },
-  side_jobs: { desc: "Repeatable paid work: fares, deliveries, bounties.", views: ["top"], enabled: false },
-  property: { desc: "Buy places that become safehouses and pay income.", views: ["top"], enabled: false },
-  hunger: { desc: "Hunger and food: hunt, cook and eat to stay strong.", views: ["top"], enabled: false },
-  farming: { desc: "Plant seeds and harvest crops.", views: ["top"], enabled: false },
-  animals: { desc: "Wild animals to hunt and tame, pets and steeds.", views: ["top"], enabled: false },
-  fishing: { desc: "Catch fish with a rod.", views: ["top"], enabled: false },
+  interiors: { desc: "Ordinary buildings can be entered and searched for loot.", views: ["top"] },
+  rooftops: { desc: "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines.", views: ["top"] },
+  secrets: { desc: "Hidden stashes and collectibles reward exploring off the roads.", views: ["top"] },
+  bystanders: { desc: "People in the street can be spoken to and react to what the player does.", views: ["top"] },
+  street_events: { desc: "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders.", views: ["top"] },
+  companions: { desc: "Allies who follow the player and fight beside them.", views: ["top"] },
+  stealth: { desc: "Sneak past guards, tail targets and stay out of sight.", views: ["top"] },
+  side_jobs: { desc: "Repeatable paid work: fares, deliveries, bounties.", views: ["top"] },
+  property: { desc: "Buy places that become safehouses and pay income.", views: ["top"] },
+  hunger: { desc: "Hunger and food: hunt, cook and eat to stay strong.", views: ["top"] },
+  farming: { desc: "Plant seeds and harvest crops.", views: ["top"] },
+  animals: { desc: "Wild animals to hunt and tame, pets and steeds.", views: ["top"] },
+  fishing: { desc: "Catch fish with a rod.", views: ["top"] },
 });
 export type OpenFeature = keyof typeof OPEN_FEATURES;
 

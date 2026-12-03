@@ -6,7 +6,7 @@
  * dropped rather than shipped dangling.
  */
 import {
-  ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, available,
+  ABILITIES, ACTIONS, CONDITIONS, CRIMES, GATE_KINDS, LIGHTING, MUSIC_MOODS, OBJECTIVES, POI_KINDS, TOOL_KINDS, TRIGGERS, VEHICLE_KINDS, WEATHER, WORLD_EVENTS, available,
   ids, type Action, type Cond, type Gate, type Objective, type View,
 } from "@gen/spec";
 import { abilityFor, isIn } from "./view";
@@ -34,6 +34,10 @@ export interface Tables {
   ped: IdTable;
   /** Story endings (spec.open.story.endings), so set_ending can name them. */
   ending: IdTable;
+  /** Fleshed-out open worlds (docs/FLESHOUT.md, P2): animals, side jobs and places to buy. */
+  creature: IdTable;
+  job: IdTable;
+  property: IdTable;
 }
 
 export interface Ctx {
@@ -65,10 +69,13 @@ export const newTables = (): Tables => ({
   recipe: new IdTable("recipe"),
   ped: new IdTable("ped"),
   ending: new IdTable("ending"),
+  creature: new IdTable("creature"),
+  job: new IdTable("job"),
+  property: new IdTable("property"),
 });
 
 type RefKind = keyof Tables | "flag" | "var" | "ability" | "mood" | "weather" | "lighting" | "none" | "any_enemy" | "enemy_or_boss" | "region_or_landmark" | "npc_or_object"
-  | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle";
+  | "tool_kind" | "vehicle_kind" | "vehicle_or_kind" | "vehicle_or_enemy" | "crime" | "landmark_or_object" | "object_or_vehicle" | "world_event" | "discover";
 
 /** Resolve a ref of a given kind; "" when it cannot be resolved. Free names (flags, vars) are slugged. */
 export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
@@ -106,6 +113,15 @@ export function resolveRef(kind: RefKind, ref: unknown, ctx: Ctx): string {
       return ctx.t.vehicle.resolve(r, undefined, 0.6) || ctx.t.enemy.resolve(r, undefined, 0.6) || ctx.t.vehicle.resolve(r) || ctx.t.enemy.resolve(r);
     case "crime":
       return pickKey([...CRIMES], r);
+    case "world_event":
+      return pickKey(available(WORLD_EVENTS), r);
+    case "discover": {
+      // discover: a point-of-interest kind, "secret" for hidden things, or "" for any new place.
+      const s = slug(r, "");
+      if (!s) return "";
+      if (/secret|stash|hidden|collectible|note/.test(s)) return "secret";
+      return pickKey(ids(POI_KINDS), s);
+    }
     case "landmark_or_object":
       return ctx.t.landmark.resolve(r, undefined, 0.6) || ctx.t.object.resolve(r) || ctx.t.landmark.resolve(r);
     case "object_or_vehicle": {
@@ -150,7 +166,11 @@ const ACTION_REF: Record<string, RefKind> = {
   add_rep: "faction", give_vehicle: "vehicle", spawn_vehicle: "vehicle", unlock_recipe: "recipe", fail_quest: "quest",
   // Story (M1): a call comes from a named character; set_ending names an ending of the bible. Both compile only once enabled.
   call: "npc", set_ending: "ending",
+  // Fleshed-out open worlds (P2): companions, street events and places to buy. Compile settles them against the tables.
+  recruit: "npc", world_event: "world_event", give_property: "property",
 };
+/** Actions whose ref may be empty, and how it resolves when given (dismiss: everyone when empty). */
+const ACTION_OPTIONAL_REF: Record<string, RefKind> = { dismiss: "npc" };
 const ACTION_NEEDS_TEXT = new Set(["toast", "banner", "hint", "win", "lose", "call"]);
 const ACTION_N: Record<string, [number, number, number]> = {
   // [default, min, max]
@@ -167,7 +187,8 @@ export function normAction(a: unknown, ctx: Ctx, defaults: { winText?: string } 
   const kind = slug(x.do, "");
   if (!isIn(ACTIONS, kind)) return null;
   const refKind = ACTION_REF[kind] ?? "none";
-  const ref = resolveRef(refKind, x.ref, ctx);
+  const optional = ACTION_OPTIONAL_REF[kind];
+  const ref = optional ? resolveRef(optional, x.ref, ctx) : resolveRef(refKind, x.ref, ctx);
   if (refKind !== "none" && !ref) return null;
   let text = clip(x.text, 240);
   if (ACTION_NEEDS_TEXT.has(kind) && !text) {
@@ -207,7 +228,11 @@ const COND_REF: Record<string, RefKind> = {
   hp_pct: "none", chance: "none",
   // Open world.
   rep: "faction", knows_recipe: "recipe", wanted: "none", hour: "none", night: "none",
+  // Fleshed-out open worlds (P2).
+  owns: "property", act: "none",
 };
+/** Conditions whose ref may be empty (has_companion: anyone is following). */
+const COND_OPTIONAL_REF: Record<string, RefKind> = { has_companion: "npc" };
 const COMPARE_OPS = ["eq", "ne", "lt", "le", "gt", "ge"];
 
 export function normCond(c: unknown, ctx: Ctx): Cond | null {
@@ -216,7 +241,7 @@ export function normCond(c: unknown, ctx: Ctx): Cond | null {
   if (!isIn(CONDITIONS, test)) return null;
   const refKind = COND_REF[test] ?? "none";
   // in_vehicle: any vehicle when empty, else a vehicle id or kind.
-  const ref = test === "in_vehicle" ? resolveRef("vehicle_or_kind", x.ref, ctx) : resolveRef(refKind, x.ref, ctx);
+  const ref = test === "in_vehicle" ? resolveRef("vehicle_or_kind", x.ref, ctx) : test in COND_OPTIONAL_REF ? resolveRef(COND_OPTIONAL_REF[test]!, x.ref, ctx) : resolveRef(refKind, x.ref, ctx);
   if (refKind !== "none" && !ref) return null;
   let op = slug(x.op, "");
   let n = num(x.n, 0);
@@ -224,6 +249,8 @@ export function normCond(c: unknown, ctx: Ctx): Cond | null {
     case "night":
     case "in_vehicle":
     case "knows_recipe":
+    case "has_companion":
+    case "owns":
       op = op === "not" || op === "ne" ? "not" : "is";
       n = 0;
       break;
@@ -325,11 +352,17 @@ const OBJ_REF: Record<string, RefKind> = {
   // Open world (docs/OPENWORLD.md, Missions).
   chase: "vehicle_or_enemy", race: "landmark", escort: "npc", steal: "vehicle", destroy: "object_or_vehicle",
   gather: "item", craft: "item",
+  // Fleshed-out open worlds (P2): follow someone to a landmark.
+  tail: "npc",
 };
-/** Open-world objectives whose ref may be empty, and how their ref resolves when it is given. */
-const OBJ_OPTIONAL_REF: Record<string, RefKind> = { escape: "faction", build: "block", drive: "vehicle_kind" };
+/**
+ * Open-world objectives whose ref may be empty, and how their ref resolves when it is given. The
+ * fleshed-out ones (tame, job, buy, discover) are settled against the built tables in
+ * compile/open/flesh/settle.ts: an empty or unknown ref is filled there, or the stage is replaced.
+ */
+const OBJ_OPTIONAL_REF: Record<string, RefKind> = { escape: "faction", build: "block", drive: "vehicle_kind", tame: "creature", job: "job", buy: "property", discover: "discover" };
 /** Open-world objectives with a destination landmark in `to` (required for all but chase). */
-const OBJ_TO: Record<string, boolean> = { race: true, escort: true, steal: true, drive: true, chase: false };
+const OBJ_TO: Record<string, boolean> = { race: true, escort: true, steal: true, drive: true, chase: false, tail: true };
 
 export function normObjective(o: unknown, ctx: Ctx): Objective | null {
   const x = (o ?? {}) as Record<string, unknown>;

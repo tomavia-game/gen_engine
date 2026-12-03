@@ -16,18 +16,24 @@ import { briefOpenSystem, openPartSystem, repairUser } from "../prompts/stages";
 import { pick, type JsonSchema } from "../schema/builder";
 import { digest, timed, type Run, type Sections } from "./context";
 import { budgetOf } from "../util/budget";
+import { streetsSchema, wildSchema, type FleshPlan } from "../authoring/flesh";
+import { fleshSystem } from "../prompts/flesh";
+import { runFleshPlan } from "./flesh";
 
-export type OpenStage = "briefOpen" | "sandbox" | "crafting" | "missions";
+export type OpenStage = "briefOpen" | "sandbox" | "crafting" | "missions" | "streets" | "wild";
 export interface OpenTarget {
   stage: OpenStage;
   key: string;
 }
 
-const SCHEMA: Record<OpenStage, () => JsonSchema> = {
+/** Each section's schema; the fleshed-out ones hold only the systems this game has (authoring/flesh.ts). */
+const SCHEMA: Record<OpenStage, (plan: FleshPlan | null) => JsonSchema> = {
   briefOpen: () => briefOpenSchema().json,
   sandbox: () => sandboxSchema().json,
   crafting: () => craftingSchema().json,
   missions: () => missionsSchema().json,
+  streets: (plan) => (plan ? streetsSchema(plan).json : { type: "object", properties: {} }),
+  wild: (plan) => (plan ? wildSchema(plan).json : { type: "object", properties: {} }),
 };
 
 const BRIEF_OPEN_SETTINGS = ["family", "size", "home", "goal", "dayLength", "startHour", "nights", "law", "maxStars", "heat", "arsenal", "startVehicle", "deathCost", "map"];
@@ -46,6 +52,12 @@ const PATH_TARGETS: [RegExp, OpenTarget[]][] = [
   [/^regions\[\d+\]\.district/, [{ stage: "briefOpen", key: "districts" }]],
   [/^regions\[\d+\]\.landmarks\[\d+\]\.(poi|interior)/, [{ stage: "briefOpen", key: "places" }]],
   [/^open\.(home|startVehicle|wanted|clock|size|map|arsenal|deathCost)/, BRIEF_OPEN_SETTINGS.map((key) => ({ stage: "briefOpen" as const, key }))],
+  // Fleshed-out tables (docs/FLESHOUT.md). Companions are the streets section's (the wild's in a survival game).
+  [/^creatures/, [{ stage: "wild", key: "creatures" }]],
+  [/^jobs/, [{ stage: "streets", key: "jobs" }]],
+  [/^properties/, [{ stage: "streets", key: "properties" }]],
+  [/^open\.life\.companions/, [{ stage: "streets", key: "companions" }]],
+  [/^peds\[\d+\]\.(lines|nerve)/, [{ stage: "streets", key: "talk" }]],
 ];
 
 /**
@@ -70,9 +82,34 @@ export const CODE_TARGETS: [RegExp, OpenTarget[]][] = [
   [/^open\.(count_unmet|choice_unset)$/, [{ stage: "missions", key: "missions" }]],
   [/^open\.drop_tool$/, [{ stage: "crafting", key: "blocks" }]],
   [/^open\.wanted_ranks$/, [{ stage: "sandbox", key: "factions" }, { stage: "briefOpen", key: "law" }, { stage: "briefOpen", key: "maxStars" }]],
+  // Fleshed-out systems (docs/FLESHOUT.md). Compile settles most of them (compile/open/flesh/settle.ts, see
+  // SETTLED_ELSEWHERE); what reaches a model is content only it can change.
+  [/^wild\.(ref|food|unused)$/, [{ stage: "wild", key: "creatures" }, { stage: "wild", key: "foods" }, { stage: "wild", key: "crops" }, { stage: "wild", key: "rod" }]],
+  [/^city\.job_invalid$/, [{ stage: "streets", key: "jobs" }]],
+  [/^city\.property_invalid$/, [{ stage: "streets", key: "properties" }]],
+  [/^city\.buy_unaffordable$/, [{ stage: "missions", key: "missions" }, { stage: "streets", key: "properties" }]],
+  [/^life\.ref$/, [{ stage: "streets", key: "companions" }, { stage: "missions", key: "missions" }]],
   // Missions are the open world's quests.
   [/^(quest|win)\./, [{ stage: "missions", key: "missions" }]],
 ];
+
+/**
+ * Codes no open-world section repairs, each with where it is settled instead. The repair test checks that every
+ * open-world, wild, life and city code is either in CODE_TARGETS or here.
+ */
+export const SETTLED_ELSEWHERE: Readonly<Record<string, string>> = {
+  "open.district_not_open": "a warning; no section change",
+  "open.special_unanchored": "a warning; no section change",
+  "open.seal_kind": "region connections: the skeleton's regions part (regular mapping) and compile/open/seals.ts",
+  "open.seal_leak": "region connections: the skeleton's regions part (regular mapping)",
+  "open.seal_multiple": "region connections: the skeleton's regions part (regular mapping)",
+  "open.story_ending": "compile/open/story.ts (endings, the last unconditional, set_ending)",
+  "open.story_no_sneak": "compile/open/flesh/settle.ts (the player starts able to sneak)",
+  "open.explore_ref": "compile/open/flesh/settle.ts (collectible, loot, notes, entered_building)",
+  "open.explore_climb": "compile/open/flesh/settle.ts (the player starts able to climb)",
+  "open.dialogue_promise": "dialogue paths: the narrative (regular mapping)",
+  "life.event_unfit": "compile/open/flesh/settle.ts (only kinds the engine can run; events off without kinds)",
+};
 
 /** How many acts a missions section is written in (0: one section without acts). */
 export function actsOf(m: MissionsOut): number {
@@ -94,7 +131,7 @@ const issueLines = (issues: Issue[]) => issues.map((i) => `- [${i.code}: ${CODES
 const SPEC_PATH =/\b((?:quests|vehicles|factions|blocks|recipes|peds|regions)\[\d+\][\w.[\]]*)/g;
 
 /** The open-world sections an issue implicates (empty when none). */
-export function openTargetsFor(issue: Issue): OpenTarget[] {
+export function openTargetsFor(issue: Issue, family?: string): OpenTarget[] {
   const out: OpenTarget[] = [];
   const byPath = (p: string) => {
     for (const [re, ts] of PATH_TARGETS) if (re.test(p)) out.push(...ts);
@@ -102,8 +139,10 @@ export function openTargetsFor(issue: Issue): OpenTarget[] {
   byPath(issue.path);
   for (const [re, ts] of CODE_TARGETS) if (re.test(issue.code)) out.push(...ts);
   for (const m of issue.message.matchAll(SPEC_PATH)) byPath(m[1]!);
+  // A survival game writes its companions in the wild section.
+  const routed = family === "survival" ? out.map((t) => (t.stage === "streets" && t.key === "companions" ? { stage: "wild" as const, key: "companions" } : t)) : out;
   const seen = new Set<string>();
-  return out.filter((t) => (seen.has(`${t.stage}.${t.key}`) ? false : (seen.add(`${t.stage}.${t.key}`), true)));
+  return routed.filter((t) => (seen.has(`${t.stage}.${t.key}`) ? false : (seen.add(`${t.stage}.${t.key}`), true)));
 }
 
 export interface OpenRepair {
@@ -119,10 +158,13 @@ export interface OpenRepair {
 export function openRepair(run: Run, sections: Sections, spec: GameSpec, errors: Issue[]): OpenRepair {
   const open = sections.open;
   if (!open) return { rest: errors, any: false, run: async () => {} };
+  const plan = runFleshPlan(run);
+  /** A fleshed-out section is repaired only for the systems this game has. */
+  const has = (t: OpenTarget) => !!SCHEMA[t.stage](plan).properties?.[t.key];
   const byStage = new Map<OpenStage, { keys: Set<string>; issues: Issue[] }>();
   const rest: Issue[] = [];
   for (const e of errors) {
-    const ts = openTargetsFor(e).filter((t) => t.stage !== "sandbox" || open.sandbox || open.family !== "survival").filter((t) => t.stage !== "crafting" || open.crafting || open.family === "survival" || open.family === "both");
+    const ts = openTargetsFor(e, open.family).filter((t) => (t.stage !== "streets" && t.stage !== "wild") || has(t)).filter((t) => t.stage !== "sandbox" || open.sandbox || open.family !== "survival").filter((t) => t.stage !== "crafting" || open.crafting || open.family === "survival" || open.family === "both");
     // An issue whose own path or code is open-world belongs to the open sections only; one that merely
     // cites an open-world path in its message also goes through the regular mapping.
     const own = PATH_TARGETS.some(([re]) => re.test(e.path)) || CODE_TARGETS.some(([re]) => re.test(e.code));
@@ -174,11 +216,11 @@ export function openRepair(run: Run, sections: Sections, spec: GameSpec, errors:
       }
       await Promise.all(
         [...byStage].map(async ([stage, g]) => {
-          const schema = pick(SCHEMA[stage](), [...g.keys]);
+          const schema = pick(SCHEMA[stage](plan), [...g.keys]);
           const current = (open[stage] ?? {}) as Record<string, unknown>;
           const cur = Object.fromEntries([...g.keys].map((k) => [k, current[k] ?? (schema.properties![k]!.type === "array" ? [] : "")]));
           const issues = g.issues.map((i) => `- [${i.code}: ${CODES[i.code as IssueCode]?.desc ?? ""}] at ${i.path}: ${i.message}${i.hint ? ` Fix: ${i.hint}` : ""}`).join("\n");
-          const system = stage === "briefOpen" ? briefOpenSystem() : openPartSystem(stage);
+          const system = stage === "briefOpen" ? briefOpenSystem() : stage === "streets" || stage === "wild" ? fleshSystem(stage) : openPartSystem(stage);
           try {
             const out = await timed(run, `repair_${stage}`, () =>
               run.models.json<Record<string, unknown>>({
