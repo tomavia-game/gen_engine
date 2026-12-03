@@ -9,6 +9,7 @@ import type { Axes } from "../authoring/axes";
 import { vocabText } from "./vocab";
 import { stageSkills } from "./skills";
 import { INTAKE_SAFETY } from "./mature";
+import { preferencesBlock } from "./preferences";
 
 const HOUSE = `You are the design team of a game studio that turns a one-line idea into a complete, small, polished 2D game.
 The engine is fixed and already built: it plays any game described in its vocabulary. You choose and combine vocabulary; you never invent mechanics, stats or code.
@@ -208,7 +209,7 @@ export function briefUser(prompt: string, axes: Axes, preferences: string[]): st
   return [
     `Player's request:\n"""${prompt.slice(0, 1200)}"""`,
     `Design axes chosen at intake:\n${axesText(axes)}`,
-    preferences.length ? `The player's onboarding answers (honour these):\n- ${preferences.join("\n- ")}` : "",
+    preferencesBlock(preferences),
     `Write the brief.`,
   ].filter(Boolean).join("\n\n");
 }

@@ -78,7 +78,7 @@ export async function runPipelineDetailed(input: PipelineInput, host: PipelineHo
     if (!i.ok) throw new PipelineError(i.refusal ?? "This idea can't be made into a game.");
     state = i.state as IntakeState;
   }
-  const applied = applyAnswers(state, input.answers ?? {});
+  const applied = applyAnswers(state, input.answers ?? {}, input.notes);
   const preferences = applied.preferences;
   let axes = applied.axes;
   // Open worlds (docs/OPENWORLD.md): a family from the axes, top view, unless open worlds are not switched on yet.

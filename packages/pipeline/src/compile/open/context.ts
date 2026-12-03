@@ -4,7 +4,7 @@
  * rest of compile() resolves references into them (docs/OPENWORLD.md).
  */
 import type { OpenFamily } from "@gen/spec";
-import type { Axes } from "../../authoring/axes";
+import { decidedSize, type Axes } from "../../authoring/axes";
 import { writesCrafting, writesSandbox, type OpenSections } from "../../authoring/open";
 import { openFamilyFor } from "@gen/design";
 import { IdTable } from "../ids";
@@ -32,7 +32,8 @@ export function openContext(open: Partial<OpenSections> | null | undefined, axes
   const family = (["city", "survival", "both", "core"].includes(fam) ? fam : "core") as OpenFamily;
   return {
     family,
-    briefOpen: o(open.briefOpen),
+    // The world size chosen on the design sheet decides open.size (authoring/axes.ts decidedSize).
+    briefOpen: decidedSize(axes, o(open.briefOpen)),
     sandbox: o(open.sandbox),
     crafting: o(open.crafting),
     missions: o(open.missions),

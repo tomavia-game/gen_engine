@@ -1,8 +1,8 @@
 /**
  * Stage 1: intake. Moderation (free) and the small model run in parallel.
  * Produces the safety verdict, the mature themes in the prompt, reference
- * handling, design axes and two or three onboarding questions tailored to the
- * prompt.
+ * handling, design axes and the design sheet (every question that applies, the
+ * least certain ones up front in the prompt's own terms; docs/FLESHOUT.md, O1).
  *
  * Refusals (docs/OPENWORLD.md, "Mature content"): moderation refuses outright only
  * for sexual, sexual/minors, hate, harassment and self-harm; the model refuses only
@@ -12,7 +12,7 @@
  * backup) so the creator can confirm 18+, and never refuse on their own.
  */
 import type { IntakeOutput, MatureTheme, PipelineHost } from "@gen/spec";
-import { axesFromChoice, choiceFromIntake, choiceFromPrompt, engagingDefaults, openOnlyWhenAsked, questionsFromIntake, type IntakeState } from "../authoring/axes";
+import { axesFromChoice, choiceFromIntake, choiceFromPrompt, engagingDefaults, openOnlyWhenAsked, sheetFromIntake, type IntakeState, type SheetOptions } from "../authoring/axes";
 import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
@@ -32,6 +32,8 @@ export interface IntakeDeps {
   models?: Models;
   meter?: CostMeter;
   clock?: Clock;
+  /** Camera modes and optional systems the sheet offers; default what @gen/spec enables (tests inject lists). */
+  sheet?: SheetOptions;
 }
 
 export async function intake(prompt: string, host: PipelineHost, deps: IntakeDeps = {}): Promise<IntakeOutput> {
@@ -71,7 +73,8 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   const known = read.known;
   const choice = engagingDefaults(read.choice, known, prompt);
   const axes = axesFromChoice(choice, out);
-  const { questions, questionAxis } = questionsFromIntake(out, known, choice);
+  // The design sheet: every question that applies, the least certain ones up front (docs/FLESHOUT.md, O1).
+  const { questions, questionAxis } = sheetFromIntake(out, known, choice, deps.sheet);
   // Questions and the summary are shown to the player: no protected names there either.
   const scrub = (s: string) => scrubText(s);
   for (const q of questions) {
@@ -81,7 +84,7 @@ export async function intake(prompt: string, host: PipelineHost, deps: IntakeDep
   const summary = scrub(clip(out.summary || prompt, 200));
   const mature = detectThemes(prompt, out.mature, mod?.flagged ? mod.categories : []);
   // The themes ride in the opaque state too, so the run knows them (prompts/mature.ts policyFor).
-  const state: IntakeState & { mature?: MatureTheme[] } = { v: 2, axes, choice, summary, questions, questionAxis, ...(mature.length ? { mature } : {}) };
+  const state: IntakeState & { mature?: MatureTheme[] } = { v: 3, axes, choice, known, summary, questions, questionAxis, ...(mature.length ? { mature } : {}) };
   await host.progress({ stage: "intake", status: "done", pct: 5, cost }).catch(() => {});
   return { ok: true, summary, questions, state, cost, ...(mature.length ? { mature } : {}) };
 }

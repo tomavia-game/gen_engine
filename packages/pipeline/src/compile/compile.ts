@@ -20,7 +20,7 @@ import {
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen/spec";
-import type { Axes } from "../authoring/axes";
+import { decidedCamera, decidedDifficulty, decidedMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
 import type { OpenSections } from "../authoring/open";
@@ -866,7 +866,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 
   // Open worlds: the player meets the finale with the best weapon the game offers (an arsenal), not the starting fists.
   const ttkPlayer = oc ? { ...player, primary: [...weapons].filter((w) => w.kind !== "none" && w.kind !== "heal_pulse").sort((x, y) => y.damage - x.damage)[0]?.id ?? player.primary } : player;
-  capTimeToKill({ view, player: ttkPlayer, weapons, items, enemies, bosses, regions, difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"] }, fix);
+  capTimeToKill({ view, player: ttkPlayer, weapons, items, enemies, bosses, regions, difficulty: decidedDifficulty(a.axes, brief.difficulty) }, fix);
 
   /* ------------------------------------------------------ gate semantics */
 
@@ -953,8 +953,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       // Open worlds render in 3D on capable devices (the player falls back to 2D).
       render: oc ? "3d" : "2d",
       tone: clip(brief.tone || a.axes.tone, 80),
-      minutes: clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60),
-      difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"],
+      // The design sheet's answers decide length, difficulty and camera in code (authoring/axes.ts).
+      minutes: decidedMinutes(a.axes, clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60), !!oc),
+      difficulty: decidedDifficulty(a.axes, brief.difficulty),
+      ...decidedCamera(a.axes, !!oc),
     },
     brief: {
       loop: clip(brief.loop || "Explore, fight and grow stronger.", 300),
