@@ -1,15 +1,12 @@
-# Fleshing-out run C (after the fixes run B led to: a key in a treasure chest is a source for the plan; armour
-# and other things used up on the spot count for a stage that asks for them; a tool used as an ingredient gets
-# a material of its own; a hand-over of money nobody gave becomes a talk; foes an earlier stage posted fight
-# when the next stage asks for their defeat; the prompt marks only what the Interact press goes to; a car
-# rocking against a wall is reset).
-# One prompt at a time. The first four are run B's open worlds again; the last two take the path the web app
-# takes with "review the plan first", one with a change request and one without.
+# Fleshing-out run D (after the fixes run C led to: a first weapon that does not swing mines with bare hands;
+# every usable object counts for an "activate" stage; a mission offered at a place opens for a player already
+# standing there; one single-use object asked for several times is split over its twins; a boss a mission names
+# is due in the plan only while that mission is taken; a search that runs out of states is backed by the paced
+# one; the bot cuts through thick seal walls and places a station where it needs it; balance never costs a
+# mission the bot finished; intake reads someone working for crews across a city as an open world).
+# One prompt at a time: the two survival prompts that failed in run C, and the harbour city that came out regional.
 @concurrency 1
-@out flesh-c
-[mature] make GTA
+@out flesh-d
 make minecraft
 [answers camera=first size=L] a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition
-[mature] [answers camera=chase features=interiors,rooftops,bystanders,street_events,companions,stealth,side_jobs,property] a neon city where you are a courier who climbs rooftops, takes side jobs, buys a hideout and brings down the corporation that owns the police
-[review: make the rival a woman and give the player a horse to ride from the start] a frontier valley where you are a bounty hunter who rides between three towns, takes bounties, buys a ranch and brings in the gang that burned your home
-[mature] [review] a rainy harbour city where you are a smuggler with a fast boat who works for two rival crews and has to pick one before the port authority closes in
+[mature] a rainy harbour city where you are a smuggler with a fast boat who works for two rival crews and has to pick one before the port authority closes in
