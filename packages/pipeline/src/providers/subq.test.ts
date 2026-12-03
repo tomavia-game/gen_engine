@@ -7,6 +7,7 @@ import { CostMeter } from "./cost";
 import { looksLikePlainRefusal, OpenAIProvider } from "./openai";
 import { createModels, timeProfile } from "./router";
 import { createSubQ, profileOf, SUBQ_PROFILE } from "./subq";
+import { isConcurrencyLimit, Semaphore, waitForCapacity } from "./limit";
 import type { JsonRequest } from "./types";
 
 const schema = S.obj({ title: S.str(), kind: S.en(["a", "b"]) }).json;
@@ -125,6 +126,25 @@ describe("router with the savant preset", () => {
     expect(calls[1]!.req.user).toContain('"c" is not one of a, b');
     expect(meter.notes.some((n) => n.includes("did not match"))).toBe(true);
   });
+  it("keeps a reply that does not match when there is no time to ask again, or when the second reply fails", async () => {
+    const usage = { tokensIn: 10, tokensOut: 10, cachedIn: 0, cacheWrite: 0, images: 0 };
+    let calls = 0;
+    vi.spyOn(OpenAIProvider.prototype, "json").mockImplementation(async function () {
+      if (calls++ === 1) throw new Error("reply was empty");
+      return { value: { title: "x", kind: "c" }, usage, stop: "completed" };
+    });
+    const late = new CostMeter();
+    const out1 = await createModels({ env: { MODEL_PRESET: "savant" }, meter: late, clock: new VirtualClock(), canRetry: () => false }).json<{ kind: string }>(req());
+    expect(out1.kind).toBe("c");
+    expect(calls).toBe(1);
+    expect(late.notes.some((n) => n.includes("no time to ask again"))).toBe(true);
+    calls = 0;
+    const meter = new CostMeter();
+    const out2 = await createModels({ env: { MODEL_PRESET: "savant" }, meter, clock: new VirtualClock(), canRetry: () => true }).json<{ kind: string }>(req());
+    expect(out2.kind).toBe("c");
+    expect(calls).toBe(2);
+    expect(meter.notes.some((n) => n.includes("first reply was used"))).toBe(true);
+  });
   it("leaves the default path as it was: strict schema, the stage's own effort and allowance", async () => {
     const calls: { req: JsonRequest; instructed?: boolean }[] = [];
     vi.spyOn(OpenAIProvider.prototype, "json").mockImplementation(async function (_model, r, opts) {
@@ -137,5 +157,45 @@ describe("router with the savant preset", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.instructed).toBe(false);
     expect(calls[0]!.req).toEqual(req({ effort: "high" }));
+  });
+});
+
+describe("SubQ concurrency", () => {
+  it("keeps at most max calls open and runs the rest in order", async () => {
+    const gate = new Semaphore(2);
+    let open = 0;
+    let peak = 0;
+    const order: number[] = [];
+    const job = (i: number) =>
+      gate.run(async () => {
+        open++;
+        peak = Math.max(peak, open);
+        await new Promise((r) => setTimeout(r, 5));
+        order.push(i);
+        open--;
+      });
+    await Promise.all([0, 1, 2, 3, 4].map(job));
+    expect(peak).toBe(2);
+    expect(order.slice(2)).toEqual([2, 3, 4]);
+  });
+  it("waits out an account-wide concurrency 429 with growing pauses, but no other error", async () => {
+    const clock = new VirtualClock();
+    const limit = () => Object.assign(new Error("429 Concurrent requests limit exceeded for model 'subq-savant-1.4'"), { status: 429 });
+    let n = 0;
+    const out = await waitForCapacity(async () => {
+      if (n++ < 2) throw limit();
+      return "ok";
+    }, clock, { attempts: 4, baseMs: 2000 });
+    expect(out).toBe("ok");
+    expect(n).toBe(3);
+    expect(isConcurrencyLimit(limit())).toBe(true);
+    expect(isConcurrencyLimit(Object.assign(new Error("rate limited"), { status: 429 }))).toBe(false);
+    let m = 0;
+    const refused = waitForCapacity(async () => {
+      m++;
+      throw limit();
+    }, clock, { attempts: 4, baseMs: 2000, canWait: () => false });
+    await expect(refused).rejects.toThrow("Concurrent");
+    expect(m).toBe(1);
   });
 });

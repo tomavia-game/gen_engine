@@ -4,6 +4,7 @@ import { RefusalError, retryOnce, SchemaRejectedError } from "../util/retry";
 import { AnthropicProvider } from "./anthropic";
 import type { CostMeter } from "./cost";
 import { OpenAIProvider } from "./openai";
+import { Semaphore, waitForCapacity } from "./limit";
 import { createSubQ, presetOf, profileOf, savantRoles, type ProviderProfile } from "./subq";
 import {
   refString,
@@ -155,16 +156,8 @@ export function createModels(opts: RouterOptions): Models {
     (env.PIPELINE_MAX_TOKENS ?? "").split(",").map((x) => x.split(":")).filter((x) => x.length === 2 && Number(x[1]) > 0).map(([k, v]) => [k!.trim(), Number(v)] as const),
   );
 
-  /** One instructed-JSON call, validated, and once more with the problems listed when it does not match. */
-  async function instructedValidated<T>(ref: ModelRef, req: JsonRequest, images: VisionRequest["images"] | undefined, note: (problems: string[]) => void): Promise<T> {
-    const retry = { canRetry: req.noRetry ? () => false : opts.canRetry };
-    const first = await retryOnce(() => callOnce(ref, req, true, images), clock, retry);
-    const problems = validate(first, req.schema);
-    if (!problems.length) return first as T;
-    note(problems);
-    const again = await callOnce(ref, { ...req, user: `${req.user}\n\nYour previous reply had these problems; fix them:\n- ${problems.join("\n- ")}` }, true, images);
-    return again as T;
-  }
+  /** Per provider with a profile: how many of this job's calls may be open at once. */
+  const gates = new Map<string, Semaphore>();
 
   /**
    * A provider with a profile (providers/subq.ts): its effort and output allowance, its JSON mode,
@@ -173,15 +166,30 @@ export function createModels(opts: RouterOptions): Models {
    */
   async function profiled<T>(ref: ModelRef, profile: ProviderProfile, req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
     req = { ...req, effort: profile.effort(req.effort, req.role), maxTokens: profile.maxTokens(req.maxTokens) };
-    const note = (problems: string[]) =>
-      meter.note(`${refString(ref)}: ${req.label} reply did not match the "${req.schemaName}" schema (${problems.length} problems: ${problems.slice(0, 3).join("; ").slice(0, 240)}); asked again with them listed`);
-    if (profile.json === "instructed") return instructedValidated<T>(ref, req, images, note);
+    const instructed = profile.json === "instructed";
     const retry = { canRetry: req.noRetry ? () => false : opts.canRetry };
-    const first = await retryOnce(() => callOnce(ref, req, false, images), clock, retry);
-    const problems = profile.validate ? validate(first, req.schema) : [];
+    const gate = gates.get(ref.provider) ?? gates.set(ref.provider, new Semaphore(profile.maxConcurrent)).get(ref.provider)!;
+    const capacity = { attempts: profile.capacityRetries, baseMs: profile.capacityWaitMs, canWait: opts.canRetry };
+    const call = (r: JsonRequest) => gate.run(() => waitForCapacity(() => callOnce(ref, r, instructed, images), clock, capacity));
+    const first = await retryOnce(() => call(req), clock, retry);
+    const problems = instructed || profile.validate ? validate(first, req.schema) : [];
     if (!problems.length) return first as T;
-    note(problems);
-    return (await callOnce(ref, { ...req, user: `${req.user}\n\nYour previous reply had these problems; fix them:\n- ${problems.join("\n- ")}` }, false, images)) as T;
+    const what = `${refString(ref)}: ${req.label} reply did not match the "${req.schemaName}" schema (${problems.length} problems: ${problems.slice(0, 3).join("; ").slice(0, 240)})`;
+    // The reply parsed, and compile repairs what it lacks: asking again is worth it only when the deadline affords it,
+    // and a second reply that fails leaves the first one standing.
+    if (opts.canRetry && !opts.canRetry()) {
+      meter.note(`${what}; kept as it was (no time to ask again)`);
+      return first as T;
+    }
+    meter.note(`${what}; asked again with them listed`);
+    try {
+      const again = await call({ ...req, user: `${req.user}\n\nYour previous reply had these problems; fix them:\n- ${problems.join("\n- ")}` });
+      return (validate(again, req.schema).length <= problems.length ? again : first) as T;
+    } catch (err) {
+      if (err instanceof RefusalError) throw err;
+      meter.note(`${req.label}: the corrected reply failed (${String((err as Error).message).slice(0, 120)}); the first reply was used`);
+      return first as T;
+    }
   }
 
   async function structured<T>(req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
@@ -212,7 +220,11 @@ export function createModels(opts: RouterOptions): Models {
     }
     meter.note(`strict schema "${req.schemaName}" rejected by ${refString(ref)} at every level; instructed JSON used`);
     // Instructed JSON: validate, and retry once with the problems listed.
-    return instructedValidated<T>(ref, req, images, () => {});
+    const first = await retryOnce(() => callOnce(ref, req, true, images), clock, { canRetry: req.noRetry ? () => false : opts.canRetry });
+    const problems = validate(first, req.schema);
+    if (!problems.length) return first as T;
+    const again = await callOnce(ref, { ...req, user: `${req.user}\n\nYour previous reply had these problems; fix them:\n- ${problems.join("\n- ")}` }, true, images);
+    return again as T;
   }
 
   return {

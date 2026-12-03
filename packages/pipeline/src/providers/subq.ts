@@ -43,8 +43,13 @@ export interface ProviderProfile {
   validate: boolean;
   /** Per-call time caps (`Deadline.callTimeout`) are multiplied by this. */
   callScale: number;
-  /** The run's overall deadline (and intake's) is multiplied by this. */
+  /** The run's overall deadline is multiplied by this (intake keeps its own). */
   deadlineScale: number;
+  /** Calls one job keeps open at once on this provider; the rest queue. */
+  maxConcurrent: number;
+  /** A "too many open requests" 429 waits and tries again this many times (pauses double from `capacityWaitMs`). */
+  capacityRetries: number;
+  capacityWaitMs: number;
 }
 
 /**
@@ -63,16 +68,23 @@ export interface ProviderProfile {
  *   Instructed JSON never did, and its replies matched the schema as often, so Savant is asked for
  *   instructed JSON and every reply is validated (SubQ also accepts schemas strict mode would
  *   reject, so strict was no guarantee either).
- * - Time caps double and the overall deadline grows by 1.6 (regional about 270 s, open worlds about
- *   580 s, under the worker Lambda's 900 s with the ladder's grace and the review).
+ * - Time caps double and the overall deadline grows by 1.8 (regional 306 s, open worlds 648 s;
+ *   with the ladder's 90 s grace and a late review a job ends by about 800 s, under the worker Lambda's 900 s).
+ * - The account allows about seven requests open at once per model ("Concurrent requests limit
+ *   exceeded", 429, answered at once); an open world starts ten or more together. A job keeps at
+ *   most six open and queues the rest; a 429 of that kind (other jobs on the same account) waits
+ *   2, 4, 8 and 16 s before the model layer's ordinary single retry.
  */
 export const SUBQ_PROFILE: ProviderProfile = {
-  effort: (requested) => (requested === "high" ? "medium" : requested ?? "low"),
+  effort: (requested) => (requested === "high" ? "medium" : (requested ?? "low")),
   maxTokens: (requested) => Math.min(48_000, (requested ?? 16_000) + 12_000),
   json: "instructed",
   validate: true,
   callScale: 2,
-  deadlineScale: 1.6,
+  deadlineScale: 1.8,
+  maxConcurrent: 6,
+  capacityRetries: 4,
+  capacityWaitMs: 2_000,
 };
 
 export function profileOf(ref: ModelRef): ProviderProfile | undefined {
