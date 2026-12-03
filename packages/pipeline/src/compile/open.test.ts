@@ -489,6 +489,14 @@ describe("open-world text", () => {
     expect(stepPhrase(city, city.quests[0]!.stages[0]!.objective)).toBe("Steal the Courier Van and drive it to Rook's Garage in the Old Quarter");
     const vale = OPEN_FIXTURES.open_sundered_vale!;
     expect(stepPhrase(vale, vale.quests[0]!.stages[0]!.objective)).toBe("Gather 3 Oak Logs in Greenhollow");
+    // The fleshed-out objectives name the target and the place too (docs/FLESHOUT.md).
+    const line = (spec: GameSpec, o: Partial<GameSpec["quests"][number]["stages"][number]["objective"]>) => stepPhrase(spec, { type: "reach", ref: "", to: "", n: 1, ...o } as never);
+    expect(line(city, { type: "job", ref: "cab_fares", n: 1 })).toBe("Finish a fare for Gull Cabs in the Old Quarter");
+    expect(line(city, { type: "job", ref: "parcels", n: 3 })).toBe("Finish 3 deliveries for Parcel Run at the Parcel Lockers in Palm Heights");
+    expect(line(city, { type: "buy", ref: "quay_loft" })).toMatch(/^Buy the Quay Loft in /);
+    expect(line(city, { type: "tail", ref: "vesper_kade", to: "pier_four" })).toBe("Follow Vesper Kade to Pier Four in Harbor Row without being seen");
+    expect(line(city, { type: "discover", ref: "secret", n: 1 })).toBe("Find a hidden stash in a building or on a roof");
+    expect(line(vale, { type: "tame", ref: "ridge_goat", n: 1 })).toMatch(/^Tame a Ridge Goat in .+: feed it Berries$/);
   });
 });
 

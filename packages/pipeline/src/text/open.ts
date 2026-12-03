@@ -23,6 +23,15 @@ const placeName = (spec: Spec, id: string) => {
   const r = spec.regions.find((x) => x.id === id);
   return r ? placeInSentence(r.name) : "";
 };
+/**
+ * " at Pier Four in Harbor Row", or only " in Harbor Row" when the landmark carries the thing's own name
+ * ("Buy the Quay Loft in the Old Quarter", not "at Quay Loft"); "" for an unknown landmark.
+ */
+const namedPlace = (spec: Spec, id: string, name: string) => {
+  const l = landmark(spec, id);
+  if (!l) return "";
+  return l.name.toLowerCase().replace(/^the /, "") === name.toLowerCase().replace(/^the /, "") ? ` ${inPlace(l.region)}` : ` at ${placeName(spec, id)}`;
+};
 const the = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `the ${name}`);
 /** "3 Oak Logs", "1 Stone"; a name already ending in s is kept. */
 const many = (n: number, name: string) => (n === 1 ? `${n} ${name}` : `${n} ${plural(name)}`);
@@ -96,17 +105,14 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
       const job = (spec.jobs ?? []).find((x) => x.id === o.ref);
       if (!job) return "";
       const unit = JOB_UNIT[job.kind] ?? ["job", "jobs"];
-      const where = job.at ? placeName(spec, job.at) : "";
+      const where = job.at ? namedPlace(spec, job.at, job.name) : "";
       const ride = !where && job.vehicle ? (spec.vehicles ?? []).find((v) => v.id === job.vehicle)?.name : "";
-      return `Finish ${n > 1 ? `${n} ${unit[1]}` : indefinite(unit[0])} for ${job.name}${where ? ` at ${where}` : ride ? ` in ${indefinite(ride)}` : ""}`;
+      return `Finish ${n > 1 ? `${n} ${unit[1]}` : indefinite(unit[0])} for ${job.name}${where || (ride ? ` in ${indefinite(ride)}` : "")}`;
     }
     case "buy": {
       const prop = (spec.properties ?? []).find((x) => x.id === o.ref);
       if (!prop) return "";
-      const l = landmark(spec, prop.at);
-      // The place is usually named after the property: "Buy the Quay Loft in the Old Quarter".
-      const where = !l ? "" : l.name.toLowerCase() === prop.name.toLowerCase() ? ` ${inPlace(l.region)}` : ` at ${placeName(spec, prop.at)}`;
-      return `Buy ${the(prop.name)}${where}`;
+      return `Buy ${the(prop.name)}${namedPlace(spec, prop.at, prop.name)}`;
     }
     default:
       return "";

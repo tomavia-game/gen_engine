@@ -53,7 +53,11 @@ describe("templates for the new text", () => {
     s.open!.story!.endings[0]!.text = "";
     enforcePlainText(s);
     expect(s.open!.story!.acts[0]!.title).toBe("Act 1");
-    expect(s.open!.story!.acts[1]!.intro).toBe("");
+    // The intro says what the act's first story mission asks (Saltmarrow's act 2 opens with the runner chase).
+    expect(s.quests.find((q) => q.mission?.kind === "story" && q.mission.act === 2)!.id).toBe("m3_runner");
+    expect(s.open!.story!.acts[1]!.intro).toBe("Next: catch the Syndicate Runner before it reaches Lighthouse Point in Harbor Row.");
+    // An act no story mission belongs to says nothing rather than something empty.
+    expect(storyTemplate(s, "open.story.acts[4].intro")).toBe("");
     expect(s.open!.story!.endings[0]!.text).toMatch(/^You did it: /);
     expect(issuesAt(s, /open\.story/)).toEqual([]);
   });

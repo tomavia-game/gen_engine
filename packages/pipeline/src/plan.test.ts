@@ -10,6 +10,8 @@ import type { JsonRequest } from "./providers/types";
 import { decompile } from "./compile/decompile";
 
 const OPEN = { env: { PIPELINE_OPEN_WORLD: "1", PIPELINE_NO_IMAGES: "1" } };
+/** The reference city's own act titles: the fake bible hands back the story the game was written with. */
+const CITY_ACTS = OPEN_FIXTURES.open_saltmarrow!.open!.story!.acts.map((a) => a.title);
 
 /** A fake intake that refuses any text mentioning "forbidden" (a stand-in for a content-limit refusal). */
 const refusingIntake = (spec: GameSpec) => (req: JsonRequest) =>
@@ -52,7 +54,8 @@ describe("the plan phase", () => {
     expect(out.ok).toBe(true);
     expect(models.calls.slice(before)).toEqual(["brief", "story"]);
     expect(out.plan.view).toBe("open");
-    expect(out.plan.story.map((s) => s.title)).toEqual(["Act 1", "Act 2", "Act 3", expect.any(String)]);
+    expect(CITY_ACTS).toHaveLength(3);
+    expect(out.plan.story.map((s) => s.title)).toEqual([...CITY_ACTS, expect.any(String)]);
     expect(out.plan.systems.some((s) => /3 acts/.test(s))).toBe(true);
     // The systems the sheet decided, in the player's words (a city's defaults: buildings, rooftops, side jobs...).
     expect(out.plan.systems).toEqual(expect.arrayContaining(["Buildings you can go into and search", "Side jobs for cash: fares, deliveries and bounties"]));
@@ -90,7 +93,7 @@ describe("the plan phase", () => {
     for (const act of [1, 2, 3]) expect(calls).toContain(`missions_act${act}`);
     const spec = r.output.bundle.spec;
     expect(() => parseSpec(spec)).not.toThrow();
-    expect(spec.open?.story?.acts.map((a) => a.title)).toEqual(["Act 1", "Act 2", "Act 3"]);
+    expect(spec.open?.story?.acts.map((a) => a.title)).toEqual(CITY_ACTS);
     expect(spec.meta.title).toBe((planned.state as { brief: { title: string } }).brief.title);
   });
 

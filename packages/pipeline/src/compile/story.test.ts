@@ -89,12 +89,14 @@ describe("the story of an open world (P1)", () => {
         { text: "Turn him in.", next: "end", if: [], do: [] },
       ];
       a.open!.story!.endings = [
-        { title: "Free", text: "You let the courier go and the docks owe you.", flag: "", set: true },
-        { title: "Mercy", text: "Captain Marrow walks free and remembers it.", flag: "chose_spare", set: true },
+        { id: "", title: "Free", text: "You let the courier go and the docks owe you.", flag: "", set: true },
+        { id: "spared", title: "Mercy", text: "Captain Marrow walks free and remembers it.", flag: "chose_spare", set: true },
       ];
     }));
     const endings = spec.open!.story!.endings;
     expect(endings.map((e) => e.title)).toEqual(["Mercy", "Free"]);
+    // The bible's id is kept (set_ending names it); without one, the id comes from the title.
+    expect(endings.map((e) => e.id)).toEqual(["spared", "free"]);
     expect(endings[0]!.if).toEqual([{ test: "flag", ref: "chose_spare", op: "is", n: 0 }]);
     expect(endings[1]!.if).toEqual([]);
   });
