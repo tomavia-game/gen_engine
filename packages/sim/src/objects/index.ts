@@ -951,6 +951,7 @@ export function interactPass(g: Game): void {
   const P = g.d.pl;
   let best: Entity | null = null;
   let bd = Infinity;
+  const look = g.input.look !== undefined && Number.isFinite(g.input.look) && !g.side ? g.input.look : undefined;
   const list = g.d.state.entities as Entity[];
   for (let i = 0; i < list.length; i++) {
     const e = list[i]!;
@@ -966,7 +967,9 @@ export function interactPass(g: Game): void {
       ok = !!impl?.use && (impl.canUse?.(g, e) ?? true);
     }
     if (!ok) continue;
-    const d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
+    let d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
+    // F1: with a chase or first-person camera, what is in front wins over what is nearer beside or behind.
+    if (look !== undefined) d *= 1 + 2 * (1 - (d > 1e-6 ? ((e.x - p.x) * Math.cos(look) + (e.y - p.y) * Math.sin(look)) / Math.sqrt(d) : 1));
     if (d < bd) {
       bd = d;
       best = e;

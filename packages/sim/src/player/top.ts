@@ -6,6 +6,7 @@ import { FEEL } from "../feel";
 import { approach, sign } from "../math";
 import { moveBody } from "../world/collide";
 import { emitMove, hazardCheck, trackSafeSpot } from "./common";
+import { faceLook } from "../combat/aim";
 
 export function updateTopPlayer(g: Game): void {
   const e = g.player;
@@ -72,6 +73,9 @@ export function updateTopPlayer(g: Game): void {
 
   if (Math.abs(mx) > 0.1) e.facing = sign(mx);
   if (mx !== 0 || my !== 0) e.dir = Math.atan2(my, mx);
+  // F1: a chase or first-person camera's heading overrides the walk, so movement strafes.
+  const look = g.input.look;
+  if (look !== undefined && Number.isFinite(look)) faceLook(e, look);
 
   if (P.swing) setAnim(e, "attack");
   else if (e.hurtT < 12) setAnim(e, "hurt");

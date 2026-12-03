@@ -525,6 +525,18 @@ export const CAMERA = {
    * first-person or chase view: the fairness floor says nothing appears in what the player sees.
    */
   fadeBand: 6,
+  /**
+   * Aim assist with `InputFrame.look`, radians either side of the crosshair: a hostile in
+   * sight inside this cone is aimed at, so a sprite seen side on is not missed by a hair.
+   */
+  assist: 0.09,
+  /** Seconds a change of camera mode, or getting in or out of a vehicle, blends over. */
+  blend: 0.45,
+  /** Chase camera: shoulder offset to the right in tiles, and how close to a wall it may come. */
+  shoulder: 0.55,
+  wallGap: 0.3,
+  /** Seconds after the last look input before a vehicle camera swings back behind the vehicle. */
+  recentre: 1.6,
 } as const;
 
 /** X1 exploration (worldgen and sim). */
