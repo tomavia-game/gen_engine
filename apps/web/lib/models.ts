@@ -12,7 +12,7 @@ import { MODEL_CHOICES, type ApiHealth, type Job, type ModelChoice } from "@gen/
 /** Creator-facing words for the Savant switch and the tag on its jobs. */
 export const SAVANT_COPY = {
   label: "Write it with SubQ Savant",
-  help: "A small, fast model writes your game. It costs far less, and the game may come out simpler.",
+  help: "A small, low-cost model writes your game. It takes longer, up to thirteen minutes for an open world, and the game may come out simpler.",
   tag: "Written with SubQ Savant",
   /** The play bar has room for a short tag only. */
   short: "SubQ Savant",
