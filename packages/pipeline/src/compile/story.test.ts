@@ -31,6 +31,13 @@ function enable(table: Record<string, { enabled?: boolean }>, id: string) {
   e.enabled = true;
   restore.push(() => (e.enabled = was));
 }
+/** The simulation plays these now; a test of the "not yet" path switches one off for its duration. */
+function disable(table: Record<string, { enabled?: boolean }>, id: string) {
+  const e = table[id]!;
+  const was = e.enabled;
+  e.enabled = false;
+  restore.push(() => (e.enabled = was));
+}
 const restore: (() => void)[] = [];
 afterEach(() => {
   while (restore.length) restore.pop()!();
@@ -113,6 +120,8 @@ describe("the story of an open world (P1)", () => {
       st.call = { from: "rook_tamsin", text: "Cops are on the bridge. Take the back way." };
       a.narrative!.dialogues![0]!.nodes[0]!.do = [{ do: "set_ending", ref: "The End", n: 0, at: "", text: "" }];
     };
+    disable(ACTIONS, "call");
+    disable(ACTIONS, "set_ending");
     const off = compile(authoring(CITY, fakeStory(CITY), withCall)).spec;
     const calls = (s: GameSpec) => s.quests.flatMap((q) => q.stages.flatMap((st) => (st.begin ?? []).filter((a) => a.do === "call")));
     expect(calls(off)).toEqual([]);
