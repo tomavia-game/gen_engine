@@ -11,9 +11,20 @@ import { valeSpec, valeWorld } from "../survival/test-helpers";
 import { creatureDef } from "./data";
 import { makeCreature } from "./creatures";
 
-/** The survival fixture with every V1 field set (wave 2 adds them to the fixture itself). */
+/** The survival fixture without quests, with every V1 field set (wave 2 adds them to the fixture itself). */
 export function wildVale(mut?: (s: GameSpec) => void): GameSpec {
   return valeSpec((s) => {
+    addWild(s);
+    mut?.(s);
+  });
+}
+
+/**
+ * Add V1's fields to a copy of the survival fixture: hunger and warmth, food, cooking at a
+ * campfire, a crop whose seeds tall grass also drops, animals of every kind, a rod and fish.
+ */
+export function addWild(s: GameSpec): void {
+  {
     s.open!.needs = { hunger: 3, warmth: 2 };
     s.items.push(
       Item.parse({ id: "raw_venison", name: "Raw Venison", kind: "food", look: { tags: "raw red meat" }, n: 1 }),
@@ -43,8 +54,9 @@ export function wildVale(mut?: (s: GameSpec) => void): GameSpec {
       Creature.parse({ id: "trout", name: "Trout", kind: "fish", look: { tags: "trout" }, abundance: 3, drops: [{ item: "raw_trout", n: 1 }] }),
       Creature.parse({ id: "night_owl", name: "Barn Owl", kind: "prey", look: { tags: "owl" }, regions: ["greenhollow"], abundance: 2, night: true, drops: [{ item: "hide", n: 1 }] }),
     ];
-    mut?.(s);
-  });
+    const grass = s.blocks!.find((b) => b.id === "fiber_grass");
+    if (grass) grass.drops.push({ item: "wheat_seeds", n: 1 });
+  }
 }
 
 /**

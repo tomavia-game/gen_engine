@@ -17,6 +17,7 @@ import { forEachActionList } from "../view";
 import { checkDistricts } from "./districts";
 import { checkMissions } from "./missions";
 import { checkSurvival } from "./survival";
+import { checkWild } from "./wild";
 import { supplyEstimate } from "./supply";
 import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
@@ -38,6 +39,7 @@ export function checkOpen(ctx: Ctx): void {
   checkDistricts(ctx);
   checkMissions(ctx);
   checkSurvival(ctx);
+  checkWild(ctx);
   checkWanted(ctx);
   for (const row of supplyEstimate(spec)) {
     if (!row.short) continue;
@@ -78,12 +80,12 @@ function checkWanted(ctx: Ctx): void {
 
 /** Open-world vocabulary ids in the shared tables (the engine runs them only in open worlds). */
 export const OPEN_IDS = {
-  objectives: new Set(["escape", "chase", "race", "escort", "steal", "destroy", "gather", "craft", "build", "drive"]),
+  objectives: new Set(["escape", "chase", "race", "escort", "steal", "destroy", "gather", "craft", "build", "drive", "tame"]),
   gates: new Set(["tool", "rep", "vehicle"]),
   items: new Set(["tool", "block", "material", "ammo", "vehicle", "blueprint"]),
   actions: new Set(["add_wanted", "clear_wanted", "add_rep", "give_money", "give_vehicle", "spawn_vehicle", "set_time", "unlock_recipe", "fail_quest", "mark", "unmark"]),
   conditions: new Set(["wanted", "in_vehicle", "hour", "night", "rep", "knows_recipe"]),
-  triggers: new Set(["vehicle_entered", "vehicle_wrecked", "wanted_changed", "crime", "time_of_day", "night_began", "day_began", "crafted", "block_mined", "block_placed", "mission_failed", "rep_reached"]),
+  triggers: new Set(["vehicle_entered", "vehicle_wrecked", "wanted_changed", "crime", "time_of_day", "night_began", "day_began", "crafted", "block_mined", "block_placed", "mission_failed", "rep_reached", "tamed"]),
 };
 
 /** Open-world data in a game without `open`: the engine runs none of it there. */

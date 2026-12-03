@@ -29,6 +29,7 @@
 import {
   ECONOMY, FACTION, type Block, type GameSpec, type Gate, type Mission, type Recipe, type Vehicle,
 } from "@gen/spec";
+import { wildMines } from "./wild";
 
 export interface MineSource {
   block: string;
@@ -110,6 +111,7 @@ export function buildOpenModel(spec: GameSpec): OpenModel | undefined {
     const regions = b.regions.length ? b.regions.filter((r) => districts.has(r)) : [...districts];
     mines.push({ block: b.id, index, regions, tool: b.tool, tier: b.tier, drops: b.drops });
   });
+  mines.push(...wildMines(spec, districts));
   const recipes = new Map((spec.recipes ?? []).map((r) => [r.id, r] as const));
   const recipesFor = new Map<string, Recipe[]>();
   for (const r of recipes.values()) recipesFor.set(r.item, [...(recipesFor.get(r.item) ?? []), r]);
