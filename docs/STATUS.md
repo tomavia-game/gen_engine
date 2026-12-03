@@ -97,7 +97,9 @@ Real-model runs with Claude (`packages/pipeline/smoke-results/flesh-a` to `flesh
 | D | "make minecraft" | Passed: 232 s, $1.93, seven story missions and the finale won by the bot. Two story missions were cut and the pick gates opened, on three faults (below). All fixed; the stored result passes on replay at the first run with all nine story missions and the finale, nothing changed. |
 | D | Frozen island, first person, large | Passed: 233 s, $0.95, nine story missions and the finale. A stage that asked for three caught fish was cut to one, the stage that tames the sled dog (it eats raw fish) was dropped and three gates were opened. With one ladder rung per tool tier and a bot that fishes, the stored result passes on replay at the first run, nothing changed. |
 | D | Rainy harbour city (18+) | Passed, now as an open-world city: 222 s, $2.05, nine story missions and the finale. A steal became a drive, two drive stages were dropped, a tail became a walk, three timers were removed and two key gates opened. |
-RUN_E_ROWS
+| E | "make GTA" (18+) | Passed: 215 s, $2.06, nine story missions and the finale, three acts, three side jobs, two places to buy, chase camera. Three stages lost their timer, a steal became a drive and a stage that destroys three supply trucks was dropped. |
+| E | "make minecraft" | Passed: 215 s, $1.97, nine story missions and the finale, first person, eight kinds of animal. It shipped with its two pick gates opened and its finale made plain, on three faults (below). All fixed; the stored result passes on replay with every gate and the finale as written (one other world seed, nothing changed). |
+| E | Frozen island, first person, large | Passed: 191 s, $0.88, nine story missions and the finale. Nothing in the story was changed (another world seed, one side activity cut). |
 
 What run A led to: the bot walks out of a building whose stage is outside, hides in a nearby building (never a police station) to lose a wanted level, tails by car, sneaks, and eats when starving; foes a defeat stage spawns and guards posted in a boss's tower fight whatever their faction thinks of the player; a "clear" stage names the region's boss when only the boss is left; the ladder turns a failing tail, side-job or purchase stage into a plain visit before it cuts the mission, and quiets the world only for the finale or after a first cut; AI cars no longer stall at corners and reach places off the car roads.
 
@@ -107,7 +109,9 @@ What run C led to. In the engine: a player whose first weapon does not swing min
 
 What run D led to. In the engine: touching a checkpoint counts as its use (an "activate" stage that named one never completed), and the how line under an "activate" step says how that kind of object is used: a press beside it, a walk onto it, or blows. In the checks: a stage that asks for several of a tool whose material was split off asks for the material. In the bot: what is used by touch is walked onto; a person standing beside a doorway is reached without stepping through the door; the tool ladder has one rung per tier, and any tool of that kind and tier stands on it (two wooden picks made the second rung one nobody stood on, and the game shipped with its gates opened); it fishes, making a rod first when it holds none. In intake: someone who works for crews across a city is read as an open world.
 
-Test spend of the round: RUN_SPEND.
+What run E led to. In the engine: a gated door opens as soon as its gate is met, wherever the player stands, so a stage "Open the Lair Door" for a door that already stood open never ended; walking up to such a door counts as opening it, and the how line says "Walk up to it with the Sun Key. It opens by itself." In compile: a station's same-named material is the item that places it (the game had two items called Furnace, and the one the mission had the player craft could not be put down). In the bot: it walks into a gated doorway; a road route to a goal under a district wall ends on that district's own roads (a furnace put down in the meadow below the caves could not be walked back to).
+
+Test spend of the round: about $46 of the $100 allowed (five smoke runs with Claude, 21 games, and the stand-in runs of wave 2).
 
 ### Known weak spots
 
