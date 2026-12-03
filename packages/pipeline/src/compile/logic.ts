@@ -32,6 +32,8 @@ export interface Tables {
   block: IdTable;
   recipe: IdTable;
   ped: IdTable;
+  /** Story endings (spec.open.story.endings), so set_ending can name them. */
+  ending: IdTable;
 }
 
 export interface Ctx {
@@ -62,6 +64,7 @@ export const newTables = (): Tables => ({
   block: new IdTable("block"),
   recipe: new IdTable("recipe"),
   ped: new IdTable("ped"),
+  ending: new IdTable("ending"),
 });
 
 type RefKind = keyof Tables | "flag" | "var" | "ability" | "mood" | "weather" | "lighting" | "none" | "any_enemy" | "enemy_or_boss" | "region_or_landmark" | "npc_or_object"
@@ -145,8 +148,10 @@ const ACTION_REF: Record<string, RefKind> = {
   grant_ability: "ability", grant_upgrade: "upgrade",
   // Open world.
   add_rep: "faction", give_vehicle: "vehicle", spawn_vehicle: "vehicle", unlock_recipe: "recipe", fail_quest: "quest",
+  // Story (M1): a call comes from a named character; set_ending names an ending of the bible. Both compile only once enabled.
+  call: "npc", set_ending: "ending",
 };
-const ACTION_NEEDS_TEXT = new Set(["toast", "banner", "hint", "win", "lose"]);
+const ACTION_NEEDS_TEXT = new Set(["toast", "banner", "hint", "win", "lose", "call"]);
 const ACTION_N: Record<string, [number, number, number]> = {
   // [default, min, max]
   give_item: [1, 1, 99], take_item: [1, 1, 99], spawn_enemy: [1, 1, 8], heal: [50, 1, 100], hurt: [20, 1, 100],
@@ -225,8 +230,9 @@ export function normCond(c: unknown, ctx: Ctx): Cond | null {
     case "wanted":
     case "hour":
     case "rep":
+    case "act":
       if (!COMPARE_OPS.includes(op)) op = "ge";
-      n = test === "wanted" ? clamp(Math.round(n), 0, 5) : test === "hour" ? clamp(Math.round(n), 0, 23) : clamp(Math.round(n), -100, 100);
+      n = test === "wanted" ? clamp(Math.round(n), 0, 5) : test === "hour" ? clamp(Math.round(n), 0, 23) : test === "act" ? clamp(Math.round(n), 1, 5) : clamp(Math.round(n), -100, 100);
       break;
     case "flag":
     case "in_region":

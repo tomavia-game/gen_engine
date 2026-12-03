@@ -21,6 +21,8 @@ export interface OpenCtx {
   sandbox: Rec;
   crafting: Rec;
   missions: Rec;
+  /** The story bible (authoring/story.ts); {} when none was written. */
+  story: Rec;
   /** Raw records of the open-world tables, in the order their ids were registered. */
   raw: { vehicles: Rec[]; factions: Rec[]; peds: Rec[]; blocks: Rec[]; recipes: Rec[] };
 }
@@ -36,6 +38,7 @@ export function openContext(open: Partial<OpenSections> | null | undefined, axes
     sandbox: o(open.sandbox),
     crafting: o(open.crafting),
     missions: o(open.missions),
+    story: o(open.story),
     raw: { vehicles: [], factions: [], peds: [], blocks: [], recipes: [] },
   };
 }
