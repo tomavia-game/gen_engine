@@ -5,7 +5,7 @@
  * The long acceptance runs are in open.acceptance.test.ts.
  */
 import { describe, expect, it } from "vitest";
-import { Tile, parseSpec, type Area, type GameSpec, type Sim } from "@gen/spec";
+import { Tile, districtAt, parseSpec, type Area, type GameSpec, type Sim } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
@@ -32,6 +32,35 @@ describe("road routes", () => {
       expect(r!.points[r!.points.length - 1]).toEqual({ x: b.x, y: b.y });
       expect(r!.length).toBeGreaterThanOrEqual(Math.hypot(a.x - b.x, a.y - b.y) - 1e-6);
     }
+  });
+});
+
+describe("road routes by a district border", () => {
+  it("end on the goal district's own roads when the ten nearest road points are all across the border", () => {
+    // From a real run: a furnace put down in a meadow under the caves' wall. The route back to it ran from a
+    // cave road straight at the wall, because every near road point was the caves' own.
+    const area = buildWorld(fixture("open_sundered_vale"), 1).areas.open!;
+    const roads = new RoadMap(area);
+    const district = (q: { x: number; y: number }) => districtAt(area, q.x, q.y);
+    const nodeDistrict = roads.nodes.map(district);
+    const withRoads = new Set(nodeDistrict);
+    const home = area.open!.pois.find((p) => p.kind === "home")!;
+    let spots = 0;
+    let across = 0;
+    for (let y = 2; y < area.h - 2; y += 3) for (let x = 2; x < area.w - 2; x += 3) {
+      if (area.tiles[y * area.w + x] !== Tile.Empty) continue;
+      const at = { x: x + 0.5, y: y + 0.5 };
+      const d = district(at);
+      if (!d || !withRoads.has(d) || roads.nearest(at.x, at.y, 10, "foot").some((i) => nodeDistrict[i] === d)) continue;
+      spots++;
+      const r = roads.route(home.x, home.y, at.x, at.y, "foot");
+      const last = r?.points[r.points.length - 2];
+      if (!last || district(last) !== d) across++;
+    }
+    // The reference world has dozens of such spots; before the wider look more than half of their routes came
+    // in across the border.
+    expect(spots).toBeGreaterThan(20);
+    expect(across).toBeLessThanOrEqual(spots / 10);
   });
 });
 
