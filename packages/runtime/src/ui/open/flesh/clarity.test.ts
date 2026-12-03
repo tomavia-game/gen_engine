@@ -99,7 +99,7 @@ describe("free-roam list", () => {
 });
 
 describe("prompt verbs match the guide", () => {
-  const npc = (flags: number) => ({ id: 7, kind: "npc" as const, ref: "rook_tamsin", x: 31, y: 22, z: 0, vx: 0, vy: 0, w: 1, h: 1, facing: 1, dir: 0, anim: "idle", animT: 0, hp: 1, maxHp: 1, flags, hurtT: 99, scale: 1, telegraphs: [], variant: "", light: 0 });
+  const npc = (flags: number) => ({ id: 7, kind: "npc" as const, ref: "rook_tamsin", x: 31, y: 22, z: 0, vx: 0, vy: 0, w: 1, h: 1, facing: 1, dir: 0, anim: "idle" as const, animT: 0, hp: 1, maxHp: 1, flags, hurtT: 99, scale: 1, telegraphs: [], variant: "", light: 0 });
 
   it("a shopkeeper with a job on offer is talked to", () => {
     const base = state({ entities: [npc(Flag.Interactable)], open: openView() });
