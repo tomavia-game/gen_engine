@@ -14,7 +14,8 @@ import type { Game } from "../game";
 import { Knowledge } from "./knowledge";
 import { Ctx } from "./places";
 import { Planner, type Plan, type Spot } from "./plan";
-import { OBJECTIVE_GUIDES } from "./registry";
+import { HOW_GUIDES, OBJECTIVE_GUIDES } from "./registry";
+import { trackedQuest } from "../open/tutorial/data";
 import { bossName, enemyCount, itemCount, itemOne, landmarkName, npcName } from "./names";
 import { sentence } from "./words";
 
@@ -171,8 +172,12 @@ function computeGuide(c: Ctx): GuideView | null {
   let plan: Plan | null = null;
   const p = new Planner(c, true);
   const finale = goal?.q ? "" : openFinale(g);
+  // Work from the first unfinished mission of the chain, not the finale, so a long story
+  // never runs the planner out of depth (and never falls back to the win text).
+  const front = finale ? openFront(g, finale) : "";
   try {
-    if (finale) plan = p.questDone(finale);
+    if (front) plan = p.questDone(front);
+    if (!plan && finale && front !== finale) plan = new Planner(c, true).questDone(finale);
     if (!plan && goal) plan = p.objective(goal.o, goal.q);
     else if (!plan && g.spec.win.kind === "quest" && g.spec.win.ref) plan = p.questDone(g.spec.win.ref);
   } catch (err) {
@@ -180,12 +185,17 @@ function computeGuide(c: Ctx): GuideView | null {
   }
   if (plan) {
     const target = goal && !finale && !plan.reason ? stageTarget(p, goal.o, goal.q, plan) : targetOf(c, plan.spot);
-    return { instruction: withDirections(c, plan), reason: plan.reason, target };
+    const view: GuideView = { instruction: withDirections(c, plan), reason: plan.reason, target };
+    if (g.spec.open) openExtras(c, view, plan, finale ? null : goal, front);
+    return view;
   }
   if (!goal) return null;
   // Nothing sensible to work back through: the stage's own instruction.
   const own = goal.q ? instructionIn(c, goal.o, goal.q, goal.fallback) : { text: sentence(goal.fallback), target: null };
-  return own.text ? { instruction: own.text, reason: "", target: own.target } : null;
+  if (!own.text) return null;
+  const view: GuideView = { instruction: own.text, reason: "", target: own.target };
+  if (g.spec.open) openExtras(c, view, { text: own.text, reason: "", spot: null }, goal, "");
+  return view;
 }
 
 /** Open worlds: the mission the guide works toward when none is active (the finale, else the last main mission not done). */
@@ -195,6 +205,89 @@ function openFinale(g: Game): string {
   const pick = missions.find((q) => q.mission!.kind === "finale") ?? missions[missions.length - 1];
   if (!pick) return "";
   return g.d.quests.find((x) => x.id === pick.id)?.state === "done" ? "" : pick.id;
+}
+
+/**
+ * Where the guide starts when no mission is active: the mission the player chose to track,
+ * else the first unfinished mission on the way to the finale, found by walking back through
+ * the `quest` requirements one step at a time (no recursion, so chains of any length cost
+ * the same as one). The planner then works back from there only through what that mission
+ * itself needs.
+ */
+export function openFront(g: Game, finale: string): string {
+  const tracked = trackedQuest(g);
+  if (tracked) return tracked;
+  const state = (id: string) => g.d.quests.find((x) => x.id === id)?.state;
+  let cur = finale;
+  const seen = new Set<string>();
+  while (!seen.has(cur)) {
+    seen.add(cur);
+    const qd = g.spec.quests.find((x) => x.id === cur);
+    if (!qd?.mission || state(cur) === "active") return cur;
+    const prev = qd.mission.requires.find((r) => r.kind === "quest" && !!r.ref && state(r.ref) !== "done" && g.spec.quests.some((x) => x.id === r.ref));
+    if (!prev) return cur;
+    cur = prev.ref!;
+  }
+  return cur;
+}
+
+/**
+ * Open worlds: fill `how`, `progress` and `after` for the step. `how` is the plan's own
+ * line, else the objective's when the step is the stage itself. `progress` is the plan's
+ * count, else the stage's. `after` is what follows: the stage itself after a detour, the
+ * next stage after a stage, or the mission's first step after going to its giver.
+ */
+function openExtras(c: Ctx, view: GuideView, plan: Plan, goal: { o: Objective; q: QuestData | null } | null, front: string): void {
+  const g = c.g;
+  const stageItself = !!goal?.q && !plan.reason;
+  let how = plan.how ?? "";
+  if (!how && stageItself) {
+    const fn = HOW_GUIDES[goal!.o.type];
+    if (fn) how = fn({ g, o: goal!.o, name: plan.spot?.label ?? "", driving: !!g.d.state.open?.vehicle });
+  }
+  if (how) view.how = how;
+  let progress = plan.progress;
+  if (!progress && stageItself) {
+    const qv = g.d.state.quests.find((x) => x.id === goal!.q!.id);
+    if (qv && qv.goal > 1) progress = { n: Math.min(qv.progress, qv.goal), of: qv.goal };
+  }
+  if (progress) view.progress = progress;
+  const after = afterLines(c, plan, goal, front);
+  if (after.length) view.after = after;
+}
+
+/** At most two short lines of what follows the step. */
+function afterLines(c: Ctx, plan: Plan, goal: { o: Objective; q: QuestData | null } | null, front: string): string[] {
+  const g = c.g;
+  const q = goal?.q;
+  if (q) {
+    const qd = g.spec.quests.find((x) => x.id === q.id);
+    if (!qd) return [];
+    if (plan.reason) {
+      const line = g.d.state.quests.find((x) => x.id === q.id)?.instruction ?? "";
+      return line ? [line] : [];
+    }
+    const nx = qd.stages[q.stage + 1];
+    if (nx) {
+      const text = instructionIn(c, nx.objective, { id: q.id, state: "active", stage: q.stage + 1, progress: 0, timer: 0, base: 0 }, nx.text).text;
+      return text ? [text] : [];
+    }
+    return qd.mission ? [`That finishes ${qd.title}.`] : [];
+  }
+  if (!front) return [];
+  const qd = g.spec.quests.find((x) => x.id === front);
+  const fq = g.d.quests.find((x) => x.id === front);
+  const first = qd?.stages[0];
+  if (!qd?.mission || !fq || fq.state === "active" || !first) return [];
+  const text = instructionIn(c, first.objective, { id: qd.id, state: "inactive", stage: 0, progress: 0, timer: 0, base: 0 }, first.text).text;
+  return [text ? `${qd.title}: ${text}` : `${qd.title}.`];
+}
+
+function sameExtras(a: GuideView, b: GuideView): boolean {
+  if (a.how !== b.how || a.progress?.n !== b.progress?.n || a.progress?.of !== b.progress?.of) return false;
+  const x = a.after ?? [];
+  const y = b.after ?? [];
+  return x.length === y.length && x.every((l, i) => l === y[i]);
 }
 
 function sameTarget(a: ObjectiveTarget | null, b: ObjectiveTarget | null): boolean {
@@ -225,7 +318,7 @@ export function recomputeGuide(g: Game): void {
   const next = computeGuide(c);
   const cur = s.guide;
   if (!next) s.guide = null;
-  else if (!cur || cur.instruction !== next.instruction || cur.reason !== next.reason || !sameTarget(cur.target, next.target)) s.guide = next;
+  else if (!cur || cur.instruction !== next.instruction || cur.reason !== next.reason || !sameTarget(cur.target, next.target) || !sameExtras(cur, next)) s.guide = next;
 }
 
 /** Live targets follow their entity; no allocation. */

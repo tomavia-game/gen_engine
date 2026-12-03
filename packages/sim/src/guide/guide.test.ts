@@ -160,7 +160,7 @@ describe("instructions", () => {
     escape: () => ({ g: open("open_saltmarrow", { type: "escape", n: 1 }), text: "Lose the Harbor Watch: get out of sight and leave the search circle." }),
     chase: () => ({
       g: open("open_saltmarrow", { type: "chase", ref: "syndicate_driver", to: "lighthouse_point" }, { begin: [{ do: "spawn_enemy", ref: "syndicate_driver", n: 1, at: "glass_plaza" }] }, "glass_plaza"),
-      text: "Catch the Syndicate Driver before they reach Lighthouse Point in Harbor Row.", label: "the Syndicate Driver",
+      text: "Take down the Syndicate Driver before they reach Lighthouse Point in Harbor Row.", label: "the Syndicate Driver",
     }),
     race: () => ({ g: open("open_saltmarrow", { type: "race", ref: "race_line", to: "lighthouse_point", n: 3 }, {}, "race_line", 12), text: "Race to checkpoint 1 of 3.", label: "checkpoint 1" }),
     escort: () => ({ g: open("open_saltmarrow", { type: "escort", ref: "ines_larkspur", to: "gull_hall" }, {}, "larkspur_house"), text: "Take Ines Larkspur to Gull Hall in Harbor Row.", label: "Gull Hall" }),

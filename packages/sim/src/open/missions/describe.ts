@@ -4,7 +4,8 @@
  * from the game's names, what to do and where, and gives the spot the HUD points at:
  *
  *   escape   "Lose the Harbor Watch: get out of sight and leave the search circle."  (no target)
- *   chase    "Catch the Syndicate Runner before it reaches Lighthouse Point in Harbor Row."  (the target, live)
+ *   chase    "Wreck the Syndicate Runner before it reaches Lighthouse Point in Harbor Row."  (the target, live;
+ *            "Take down the Syndicate Driver before they reach ..." for a person: the verb is what completes it)
  *   race     "Race to checkpoint 3 of 6."  (the next checkpoint)
  *   escort   "Take Ines Larkspur to Gull Hall in Harbor Row." / "Go back for Ines Larkspur."
  *   steal    "Steal the Courier Van at Pier Four in Harbor Row." then "Drive the Courier Van to Rook's Garage in the Old Quarter."
@@ -133,7 +134,8 @@ function chase(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   const vehicle = isVehicleId(p.g.spec, o.ref);
   const dest = o.to ? landmarkSpot(p, o.to) : null;
   const until = dest ? ` before ${vehicle ? "it reaches" : "they reach"} ${dest.label} ${p.c.where(dest.area, dest)}` : "";
-  const text = sentence(`Catch ${name}${until}`);
+  // The verb says what completes the stage: a vehicle counts once wrecked, a person once down.
+  const text = sentence(`${vehicle ? "Wreck" : "Take down"} ${name}${until}`);
   const e = trackedEntity(p, q, o.ref, ["vehicle", "enemy"]);
   if (e) return { text, reason: "", spot: liveSpot(p, e, name) };
   const at = beginSpot(p, q, o.ref, name);

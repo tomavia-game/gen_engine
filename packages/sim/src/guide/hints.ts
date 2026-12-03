@@ -134,7 +134,8 @@ export function interactText(g: Game, e: Entity): string {
 
 /** Opening lessons, queued at the start of play. */
 export function openingLessons(g: Game): string[] {
-  const out = ["move"];
+  // Open worlds teach moving in the opening lessons (open/tutorial), with the beacon and the route.
+  const out = g.spec.open ? [] : ["move"];
   for (const a of g.d.state.player.abilities) if (START_LESSONS.has(a)) out.push(a);
   return out;
 }

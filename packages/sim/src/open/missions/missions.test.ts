@@ -257,7 +257,7 @@ describe("chase", () => {
     const plaza = lm(g, "glass_plaza");
     start(g, "m", { x: plaza.x + 6, y: plaza.y });
     const e = live(g).find((x) => x.ref === "syndicate_driver" && x.ai.owMission === "m")!;
-    expect(view(g, "m").instruction).toBe("Catch the Syndicate Driver before they reach Lighthouse Point in Harbor Row.");
+    expect(view(g, "m").instruction).toBe("Take down the Syndicate Driver before they reach Lighthouse Point in Harbor Row.");
     expect(view(g, "m").target?.entity).toBe(e.id);
     e.alive = false;
     e.hp = 0;

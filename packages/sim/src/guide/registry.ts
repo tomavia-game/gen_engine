@@ -17,6 +17,7 @@
  */
 import type { Objective, ObjectiveTarget } from "@gen/spec";
 import type { QuestData } from "../data";
+import type { Game } from "../game";
 import type { GateSpec } from "../logic/gates";
 import type { Plan, Planner, Spot } from "./plan";
 
@@ -48,4 +49,40 @@ export const ROUTE_GUIDES: RouteGuide[] = [];
 /** Register (or replace) one objective type's describer and targeter. */
 export function registerObjectiveGuide(type: string, guide: ObjectiveGuide): void {
   OBJECTIVE_GUIDES[type] = guide;
+}
+
+/* ------------------------------------------------------------ how (K1) */
+
+/**
+ * What a `how` line is written from: the game, the objective or gate the step is about
+ * (when it is one), and the name of the person or thing it is about, in sentence form
+ * ("Rook", "the Courier Van", "Stone"). `driving` is true while the player is in a vehicle.
+ */
+export interface HowCtx {
+  g: Game;
+  o?: Objective;
+  gate?: GateSpec;
+  name: string;
+  driving: boolean;
+}
+
+/**
+ * How to do a step: the control and the method in one plain sentence with control tokens
+ * ("Walk up to Rook and press {interact}."), or "" when the instruction says it all.
+ */
+export type HowGuide = (h: HowCtx) => string;
+
+/**
+ * `how` lines by key. A key is an objective type ("steal"), `gate:<kind>` ("gate:tool")
+ * for a step that passes a gate, or `step:<what>` for the steps the planner works back
+ * through (talk, buy, pickup, open, break, use, fight, mine, craft, place,
+ * enter_vehicle, reach). Every objective type and gate kind an open world can use has an
+ * entry (guide/how.ts fills the existing ones); a system that adds an objective type
+ * registers its line with `registerHow` from its own register.ts.
+ */
+export const HOW_GUIDES: Record<string, HowGuide> = {};
+
+/** Register (or replace) one `how` line. */
+export function registerHow(key: string, how: HowGuide): void {
+  HOW_GUIDES[key] = how;
 }
