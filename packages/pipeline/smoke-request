@@ -1,12 +1,10 @@
-# Fleshing-out run D (after the fixes run C led to: a first weapon that does not swing mines with bare hands;
-# every usable object counts for an "activate" stage; a mission offered at a place opens for a player already
-# standing there; one single-use object asked for several times is split over its twins; a boss a mission names
-# is due in the plan only while that mission is taken; a search that runs out of states is backed by the paced
-# one; the bot cuts through thick seal walls and places a station where it needs it; balance never costs a
-# mission the bot finished; intake reads someone working for crews across a city as an open world).
-# One prompt at a time: the two survival prompts that failed in run C, and the harbour city that came out regional.
+# Fleshing-out run E, the last check before the merge to main (after the fixes run D led to: a stage that asks
+# for several of a tool whose material was split off asks for the material; a checkpoint's touch counts as its
+# use and the how line says how each kind of object is used; the bot walks onto touch objects, keeps off a
+# doorway beside the person it talks to, stands on one ladder rung per tool tier and fishes).
+# One prompt at a time: the two prompts the round was asked to get close to, and the frozen island that fishes.
 @concurrency 1
-@out flesh-d
+@out flesh-e
+[mature] make GTA
 make minecraft
 [answers camera=first size=L] a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition
-[mature] a rainy harbour city where you are a smuggler with a fast boat who works for two rival crews and has to pick one before the port authority closes in
