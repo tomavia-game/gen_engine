@@ -11,6 +11,7 @@ import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import { RoadMap } from "./roads";
 import { Window, windowPath } from "./window";
+import { OpenNav } from "./nav";
 import { finaleGates, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import { countWorld } from "../count";
 import { dropBalance, missionIssues, openPlaytests, playMission, startInjection, type MissionRun } from "./playtest";
@@ -60,6 +61,33 @@ describe("window navigation", () => {
     const partial = windowPath(w2, 1.5, 1.5, 5.5, 1.5, 0.5)!;
     expect(partial.complete).toBe(false);
     expect(partial.points[partial.points.length - 1]!.x).toBe(2.5);
+  });
+
+  it("the walk up to someone beside a doorway stays off the doorway", () => {
+    // The door (column 4 of the top row) lies on the straight line from the walker to the person just past it.
+    const a = area(["##########", "#........#", "#........#", "#........#", "##########"]);
+    a.exits = [{ id: "to_den", rect: { x: 4, y: 1, w: 1, h: 1 }, toArea: "den", toAnchor: "" }];
+    const walk = (beside: boolean) => {
+      const me = { x: 1.5, y: 1.5 };
+      const host = { sim: { ...simFor(a), state: { entities: [] } } as unknown as Sim, tick: 0, me: () => me, hasAbility: () => false, canFight: () => false };
+      const nav = new OpenNav(host, a);
+      nav.beside = beside;
+      let onDoor = false;
+      for (let t = 0; t < 600; t++) {
+        host.tick = t;
+        const r = nav.drive(5.7, 1.5, 0.5);
+        if (r.kind !== "move") break;
+        me.x += r.input.moveX * 0.06;
+        me.y += r.input.moveY * 0.06;
+        if (me.x >= 4 && me.x <= 5 && me.y >= 1 && me.y <= 2) onDoor = true;
+      }
+      return { onDoor, left: Math.hypot(me.x - 5.7, me.y - 1.5) };
+    };
+    const shy = walk(true);
+    expect(shy.onDoor).toBe(false);
+    expect(shy.left).toBeLessThan(0.6);
+    // A goal that is the doorway itself (a place to walk into) keeps it open, as before.
+    expect(walk(false).onDoor).toBe(true);
   });
 });
 

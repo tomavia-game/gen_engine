@@ -132,6 +132,20 @@ describe("a tool standing in for a raw material", () => {
     expect(out.recipes!.some((r) => r.item !== "stone_pick" && r.inputs.some((i) => i.item === "stone_pick"))).toBe(false);
   });
 
+  it("a stage that asks for several of the tool asks for the material; one of the tool stays the tool", () => {
+    const s = confused();
+    const q = s.quests.find((x) => x.mission?.kind === "story")!;
+    const base = q.stages[0]!;
+    q.stages.push(
+      { ...structuredClone(base), text: "Collect 8 Rock for a Furnace", objective: { ...base.objective, type: "collect", ref: "stone_pick", to: "", n: 8 } },
+      { ...structuredClone(base), text: "Get a Stone Pick", objective: { ...base.objective, type: "collect", ref: "stone_pick", to: "", n: 1 } },
+    );
+    const { spec: out } = splitToolMaterial(s);
+    const st = out.quests.find((x) => x.id === q.id)!.stages;
+    expect(st.at(-2)!.objective).toMatchObject({ type: "collect", ref: "stone_rock_chunk", n: 8 });
+    expect(st.at(-1)!.objective).toMatchObject({ type: "collect", ref: "stone_pick", n: 1 });
+  });
+
   it("leaves a game alone when no recipe uses the dropped tool as an ingredient, and the reference games", () => {
     const s = V();
     s.blocks![0]!.drops.push({ item: "wood_axe", n: 1 });

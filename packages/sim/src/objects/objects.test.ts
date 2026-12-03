@@ -180,6 +180,17 @@ describe("object types", () => {
     expect(g.state.quests.find((q) => q.id === "use_it")!.state).toBe("done");
   });
 
+  it("touching a checkpoint completes an activate stage that names it", () => {
+    const g = topWith([{ ...obj("k", "checkpoint", 9.5, 3.5), ref: "forge_rest" }], activateQuest("forge_rest"));
+    run(g, 120, { moveX: 1 });
+    expect(g.d.checkpoint.x).toBe(9.5);
+    expect(g.d.used.forge_rest).toBe(1);
+    expect(g.state.quests.find((q) => q.id === "use_it")!.state).toBe("done");
+    // Standing on it longer does not count again.
+    run(g, 30);
+    expect(g.d.used.forge_rest).toBe(1);
+  });
+
   it("breaking a breakable counts as a use", () => {
     const g = topWith([{ ...obj("x", "breakable", 6.5, 3.5), ref: "old_crate" }]);
     run(g, 3, { moveX: 1 });

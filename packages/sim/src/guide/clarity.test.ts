@@ -146,6 +146,18 @@ describe("the how registry", () => {
     expect(missing).toEqual([]);
   });
 
+  it("says how an object is used by what it is: a press, a walk onto it, or blows", () => {
+    const g = openGame(openSpec(CITY));
+    const how = (ref: string) => HOW_GUIDES.activate!({ g, o: { type: "activate", ref, to: "", n: 1 }, name: "", driving: false });
+    expect(how("switch")).toMatch(/press \{interact\}/);
+    expect(how("checkpoint")).toMatch(/^Walk onto it/);
+    expect(how("pressure_plate")).toMatch(/^Walk onto it/);
+    expect(how("breakable")).toMatch(/\{attack\}.*until it breaks/);
+    // By the object's own type when the stage names an object id.
+    const some = g.spec.objects.find((x) => x.type === "breakable" || x.type === "pylon");
+    if (some) expect(how(some.id)).toMatch(/until it breaks/);
+  });
+
   it("names the control with a token in every line that asks for a button press", () => {
     const g = openGame(openSpec(CITY));
     for (const [key, fn] of Object.entries(HOW_GUIDES)) {

@@ -44,6 +44,8 @@ export function guideGoal(bot: OpenBot): Goal | null {
       }
       case "object": {
         if (/^(Smash|Break|Destroy|Wreck)/i.test(g.instruction) || e.variant === "breakable") return { kind: "smash", area: st.areaId, entity: e.id, x: e.x, y: e.y, why };
+        // Used by touch, not with a press: walk onto it.
+        if (e.variant === "checkpoint" || e.variant === "pressure_plate") return { kind: "go", area: st.areaId, x: e.x, y: e.y, r: 0.4, why, feet: true };
         return { kind: "use", area: st.areaId, ref: e.ref, entity: e.id, x: e.x, y: e.y, why };
       }
       default: break;

@@ -63,7 +63,17 @@ const OBJECTIVES: Record<string, HowGuide> = {
   defeat: fight,
   collect: () => "Walk over them to pick them up. Open containers with {interact}.",
   deliver: ({ name }) => `Carry it to ${name || "them"}, walk up and press {interact} to hand it over.`,
-  activate: () => "Stand next to it and press {interact}.",
+  // By what the object is: some are used by walking onto them or by breaking them, not with a press.
+  activate: ({ g, o }) => {
+    const ref = o?.ref ?? "";
+    switch (g.spec.objects.find((x) => x.id === ref)?.type ?? ref) {
+      case "checkpoint": return "Walk onto it. It lights up when it counts.";
+      case "pressure_plate": return "Walk onto it and stand there.";
+      case "breakable":
+      case "pylon": return `${attackWords(g)} until it breaks.`;
+      default: return "Stand next to it and press {interact}.";
+    }
+  },
   survive: ({ g }) => `Stay alive: keep moving with {move} and ${guns(g) ? "fire with {attack}" : "fight back with {attack}"}.`,
   choice: () => "Talk to them with {interact} and pick an answer.",
   defend: ({ g }) => `Stay close to it and ${guns(g) ? "shoot" : "hit"} anything that attacks it with {attack}.`,

@@ -220,8 +220,9 @@ const NATURAL = new Set(["tree", "plant", "soil", "rock", "ore", "seal"]);
  * the drop for some other ingredient would leave those recipes asking for tools, so the block gets a
  * material of its own, named after it:
  * - every block that dropped the tool drops the material;
- * - every other recipe that took the tool as an ingredient takes the material, and a gather stage that
- *   asked for the tool asks for the material;
+ * - every other recipe that took the tool as an ingredient takes the material, and so does a stage that
+ *   meant it: a gather stage that asked for the tool, and a collect or deliver stage that asked for more
+ *   than one of it;
  * - the tool's own recipe takes two of it as well, when a lower tool can mine the block (a stone pick is
  *   then made of stone, and the ladder climbs through it).
  * Pure; returns the same spec when nothing matches.
@@ -251,7 +252,12 @@ export function splitToolMaterial(spec: GameSpec): { spec: GameSpec; changes: st
       if (r.item === tool) continue;
       for (const i of r.inputs) if (i.item === tool) i.item = id;
     }
-    for (const q of out.quests) for (const st of q.stages) if (st.objective.type === "gather" && st.objective.ref === tool) st.objective.ref = id;
+    // Stages that meant the material: anything mined for, and a count no one holds of a tool (eight Stone Picks
+    // "for a furnace" are the furnace's eight stones). One of the tool is the tool: "get a Stone Pick" stays.
+    for (const q of out.quests) for (const st of q.stages) {
+      const o = st.objective;
+      if (o.ref === tool && (o.type === "gather" || ((o.type === "collect" || o.type === "deliver") && o.n > 1))) o.ref = id;
+    }
     // The tool itself is made of the material when a lower tool of the block's kind can mine it.
     const lower = primary.tier === 0 || out.items.some((i) => i.kind === "tool" && i.id !== tool && i.ref === primary.tool && i.n >= primary.tier && i.n < (def.n || 1));
     const own = (out.recipes ?? []).filter((r) => r.item === tool);

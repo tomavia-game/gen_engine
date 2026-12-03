@@ -730,7 +730,7 @@ export class OpenBot {
             const side = (k: number) => ({ x: e.x + (-ay / al) * off * k, y: e.y + (ax / al) * off * k });
             // Close in on the target's far side as well (touching it, the target is nearest whatever stands behind).
             const touch = { x: e.x + (ax / al) * off * 0.5, y: e.y + (ay / al) * off * 0.5 };
-            const spots = [{ x: sx, y: sy }, side(1), side(-1), touch].filter((q) => !this.sim.solidAt(q.x, q.y));
+            const spots = [{ x: sx, y: sy }, side(1), side(-1), touch].filter((q) => !this.sim.solidAt(q.x, q.y) && !this.onDoorway(q.x, q.y));
             // A spot reached where the other thing is still nearer is no good: the next one.
             const cur = spots[(Math.floor(st.tick / 180) + this.spotBump) % Math.max(1, spots.length)] ?? { x: sx, y: sy };
             if (Math.hypot(p.x - cur.x, p.y - cur.y) < 0.3) this.spotBump++;
@@ -756,7 +756,12 @@ export class OpenBot {
           this.idle();
           return null;
         }
-        return this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, true);
+        // A person or thing beside a door: the walk up to them stays off the doorway.
+        const nav = this.nav();
+        nav.beside = g.kind !== "board";
+        const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, true);
+        nav.beside = false;
+        return out;
       }
       case "smash": {
         const e = this.state.entities.find((x) => x.id === g.entity);
@@ -1205,6 +1210,12 @@ export class OpenBot {
    * nearer than the edge of any vehicle. The nearest such place that is not in a wall or a vehicle; a place
    * stood on for a second without getting the prompt is not offered again for this goal. Null when none.
    */
+  /** On a doorway of this area (a body's width around it): standing there takes the bot into that place. */
+  private onDoorway(x: number, y: number): boolean {
+    const pad = 0.45;
+    return this.area().exits.some((ex) => x >= ex.rect.x - pad && x <= ex.rect.x + ex.rect.w + pad && y >= ex.rect.y - pad && y <= ex.rect.y + ex.rect.h + pad);
+  }
+
   private clearSpot(t: EntityView, key: string): { x: number; y: number } | null {
     const p = this.me();
     const tick = this.state.tick;
@@ -1220,7 +1231,7 @@ export class OpenBot {
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const q = { x: t.x + Math.cos(a) * r, y: t.y + Math.sin(a) * r };
-        if (this.sim.solidAt(q.x, q.y) || this.clearBad.spots.has(name(q))) continue;
+        if (this.sim.solidAt(q.x, q.y) || this.onDoorway(q.x, q.y) || this.clearBad.spots.has(name(q))) continue;
         let ok = true;
         for (const v of rivals) {
           if (v.kind === "vehicle") {

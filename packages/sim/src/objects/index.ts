@@ -320,11 +320,19 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     update(g, e) {
       if (!playerTouches(g, e, -0.6)) return;
       const cp = g.d.checkpoint;
-      if (cp.area === g.area.id && cp.x === e.x && cp.y === e.y) return;
+      if (cp.area === g.area.id && cp.x === e.x && cp.y === e.y) {
+        // The one the player already rests at (the start, or a save from before touches counted): touching
+        // it counts once, so a stage that names it does not wait for a trip to another and back.
+        if (!g.d.used[e.ref]) countUse(g, e);
+        return;
+      }
       setCheckpoint(g, e.x, e.y, true);
       for (const x of g.d.state.entities as Entity[]) if (x.variant === "checkpoint" && x !== e) setAnim(x, "off");
       setAnim(e, "on");
       evt(g, e, "on");
+      // A checkpoint is used by touching it: that is its count toward an `activate` stage.
+      countUse(g, e);
+      g.signal("interact", e.ref, 0);
     },
   },
   sign: {
@@ -677,10 +685,11 @@ function altarReady(g: Game, e: Entity): boolean {
 
 /**
  * Object types whose use handler does not count itself (a switch, a plate, an altar and a torch count when
- * they turn on; a breakable and a pylon when they break). Every object a stage may name counts toward an
- * `activate` objective: "Use the Den Door Portal" or "Open the Shore Chest" would otherwise never end.
+ * they turn on; a checkpoint when it is touched; a breakable and a pylon when they break). Every object a
+ * stage may name counts toward an `activate` objective: "Use the Den Door Portal" or "Open the Shore Chest"
+ * would otherwise never end.
  */
-const COUNTS_ON_USE = new Set(["chest", "door", "sign", "portal", "checkpoint", "campfire"]);
+const COUNTS_ON_USE = new Set(["chest", "door", "sign", "portal", "campfire"]);
 
 /** Count a use toward `activate` objectives, by object id and by type. */
 function countUse(g: Game, e: Entity): void {
