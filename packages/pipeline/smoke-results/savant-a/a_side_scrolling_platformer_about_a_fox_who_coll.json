@@ -1,0 +1,3858 @@
+{
+ "prompt": "a side-scrolling platformer about a fox who collects lanterns to light the forest and beats the owl king",
+ "images": false,
+ "env": {
+  "MODEL_PRESET": "savant"
+ },
+ "startedAt": "2026-12-03T23:16:30.906Z",
+ "intake": {
+  "ok": true,
+  "summary": "A side-scrolling forest platformer where a fox gathers lanterns to bring light back to the woods and defeat the owl king.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     },
+     {
+      "id": "survivor_arena",
+      "label": "Survive the horde",
+      "hint": "Your weapons fire on their own; level up and outlast waves of enemies."
+     },
+     {
+      "id": "boss_rush",
+      "label": "Boss after boss",
+      "hint": "Nothing but big, handcrafted boss fights, one after another."
+     }
+    ],
+    "default": "action_platformer",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses.",
+    "advanced": true
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "stages",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "combat",
+    "text": "How should the fox fight the owl king's minions?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Lantern and claws",
+      "hint": "Strike up close with the lantern and tail swipes."
+     },
+     {
+      "id": "mixed",
+      "label": "Claws and light",
+      "hint": "A close main attack plus a lantern toss for distant foes."
+     },
+     {
+      "id": "ranged",
+      "label": "Lantern light bolts",
+      "hint": "Keep your distance and throw glowing light at enemies."
+     }
+    ],
+    "default": "mixed",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them."
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "collection",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How tough should the platforming and boss fight be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Gentle woodland",
+      "hint": "Forgiving jumps and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Fair challenge",
+      "hint": "A balanced test that most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Sharp claws",
+      "hint": "Tricky jumps and hard fights for practised hands."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how tough enemies are and how forgiving a defeat is."
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should the lantern-lit forest feel like?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Fog and hidden paths",
+      "hint": "A quiet forest full of secrets and soft lantern glow."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm woodland",
+      "hint": "Gentle colours, friendly creatures and a comforting adventure."
+     },
+     {
+      "id": "heroic",
+      "label": "Bright quest",
+      "hint": "A bold, sunny adventure with a triumphant finale."
+     },
+     {
+      "id": "spooky",
+      "label": "Owl-haunted shadows",
+      "hint": "Creeping darkness, eerie calls and a scarier owl king."
+     }
+    ],
+    "default": "mysterious",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0014,
+   "tokensIn": 5278,
+   "tokensOut": 2327,
+   "images": 0,
+   "notes": [
+    "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+   ]
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "mixed",
+   "structure": "stages",
+   "progression": "collection",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": false,
+ "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea.\n    at verifyAndRepair (/home/user/gen_engine/.claude/worktrees/agent-a9988059bbe0cbb5f/packages/pipeline/src/stages/repair.ts:391:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async runPipelineDetailed (/home/user/gen_engine/.claude/worktrees/agent-a9988059bbe0cbb5f/packages/pipeline/src/run.ts:227:10)\n    at async runOne (/home/user/gen_engine/.claude/worktrees/agent-a9988059bbe0cbb5f/packages/pipeline/scripts/smoke.ts:206:33)\n    at async <anonymous> (/home/user/gen_engine/.claude/worktrees/agent-a9988059bbe0cbb5f/packages/pipeline/scripts/smoke.ts:301:19)\n    at async Promise.all (index 0)\n    at async main (/home/user/gen_engine/.claude/worktrees/agent-a9988059bbe0cbb5f/packages/pipeline/scripts/smoke.ts:298:3)",
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "The Lantern Fox",
+   "tagline": "Carry the last lantern through a fogbound forest and light it back up.",
+   "synopsis": "You are Flick, a small fox lantern-keeper with the last lit lantern in Bramblewood. Bring back Lost Lanterns to open the way, learn dash, double jump and glide, and face Owl King Vane in his Roost.",
+   "seed": 151695,
+   "view": "side",
+   "render": "2d",
+   "tone": "Mysterious and warm: deep blue fog, soft lantern glow, quiet scares and Moss's",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Run, jump, claw and toss your lantern through each stage. Hunt Lost Lanterns in hidden nooks, because every one you bring back lights more of the path.",
+   "fantasy": "You are Flick, a small fox lantern-keeper carrying the last warm light into a forest gone dark.",
+   "twist": "Collecting lanterns is the same act as opening the world: each light you bring back reveals more forest.",
+   "checklist": [
+    {
+     "id": "c_has_ability_dash",
+     "text": "Flick learns dash to open the way into Glowcap Hollow.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The journey has four regions from Bramblewood Path to the Owl King's Roost.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_min_enemies_6",
+     "text": "Six kinds of enemies pressure the path, cave and marsh.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "id": "c_boss_min_phases_owl_king_vane",
+     "text": "Owl King Vane fights in three phases at the Moonlit Perch.",
+     "check": "boss_min_phases",
+     "ref": "owl_king_vane",
+     "n": 3
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Lost Lanterns are collectibles that open the way forward.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_has_choice_5",
+     "text": "Odile's promise changes the final battle against her father.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Wren the magpie runs a shop for Glow Dust and potions.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Flick",
+   "look": {
+    "tags": "small russet fox, cream chest, white-tipped bushy tail, moss-green scarf, brass lantern on a strap"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 4,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump",
+    "light"
+   ],
+   "primary": "claw_swipe",
+   "secondary": "lantern_toss",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "claw_swipe",
+    "name": "Claw Swipe",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "quick arc of pale claw marks with a faint warm glint, three-hit combo"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "lantern_toss",
+    "name": "Lantern Toss",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small brass lantern lobbed forward trailing warm golden sparks"
+    },
+    "damage": 2,
+    "speed": 2,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 1,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "glowmoth_ring",
+    "name": "Glowmoth Ring",
+    "kind": "orbit",
+    "look": {
+     "tags": "two pale glowing moths circling the fox, soft gold dust in their wake"
+    },
+    "damage": 1,
+    "speed": 2,
+    "range": 2,
+    "knockback": 1,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "thornback_beetle",
+    "name": "Thornback Beetle",
+    "archetype": "walker",
+    "look": {
+     "tags": "round brown beetle, thorny ridged shell, stubby legs, dull amber eye"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "glow_dust",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dusk_moth",
+    "name": "Dusk Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "wide grey moth, ragged wings, faint violet glow on its wingtips"
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "glow_dust",
+      "chance": 0.35
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "cave_cricket",
+    "name": "Cave Cricket",
+    "archetype": "hopper",
+    "look": {
+     "tags": "long-legged pale green cricket, big black eyes, twitching antennae"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "glow_dust",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lantern_snatcher",
+    "name": "Lantern Snatcher",
+    "archetype": "chaser",
+    "look": {
+     "tags": "lean shadow with long grasping arms and two pinprick white eyes"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "glow_dust",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "bog_shade",
+    "name": "Bog Shade",
+    "archetype": "shielded",
+    "look": {
+     "tags": "marsh wraith with a flat glistening front shell, dripping green tatters"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "glow_dust",
+      "chance": 0.6
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "spore_spitter",
+    "name": "Spore Spitter",
+    "archetype": "shooter",
+    "look": {
+     "tags": "bulbous pale mushroom creature with a puckered spout and short root legs"
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "glow_dust",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "owl_king_vane",
+    "name": "Owl King Vane",
+    "title": "Keeper of the Long Night",
+    "look": {
+     "tags": "tall grey owl, heavy feathered crown, long dark cloak of fog, glowing amber eyes",
+     "scale": 1.7
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My feathers fan out before they fly. Step sideways when I spread my wings!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "dusk_moth"
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "When I slam the perch, jump the shockwaves. My guards only last a while."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The ring leaves a moving gap. Follow it, and do not stand where I leap!"
+     }
+    ],
+    "intro": "You carry a lantern into my long night. I will show you how small it is.",
+    "defeat": "The fog lifts from my Roost. I was afraid, and now I am only tired.",
+    "drops": [
+     {
+      "item": "glow_dust",
+      "chance": 1
+     },
+     {
+      "item": "honey_drop",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "odile",
+    "name": "Odile",
+    "role": "mystery",
+    "look": {
+     "tags": "small owlet, fluffy down, wide amber eyes, dusk-blue wing tips, wears a thin silver circlet"
+    },
+    "bible": {
+     "personality": "Quiet and watchful. Odile loves the forest and is afraid of what her father has become, but she still defends him.",
+     "voice": "Soft and careful, choosing each word. Calls you 'lantern bearer' and asks before she tells you anything.",
+     "wants": "For her father to stop being feared, and for the long night to end without hurting him."
+    },
+    "dialogue": "odile_dialogue",
+    "shop": [],
+    "region": "owl_kings_roost",
+    "at": "the_moonlit_perch"
+   }
+  ],
+  "items": [
+   {
+    "id": "lost_lantern",
+    "name": "Lost Lantern",
+    "kind": "collectible",
+    "look": {
+     "tags": "small dented brass lantern, warm amber glass, thin loop handle, faint drifting ember inside"
+    },
+    "desc": "Relights the forest paths and reveals more of each region. Bring 3 to open the way to the Roost.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "glow_dust",
+    "name": "Glow Dust",
+    "kind": "currency",
+    "look": {
+     "tags": "pinch of golden-green powder, soft sparkle, tiny glass vial"
+    },
+    "desc": "Glow Dust. Spend it at Wren's Cart in Mistfen Marsh on Honey Drops.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "dash_ember",
+    "name": "Dash Ember",
+    "kind": "ability",
+    "look": {
+     "tags": "single bright ember, orange core, thin trail of sparks, cupped in a walnut shell"
+    },
+    "desc": "Grants dash. You can now rush forward, and the way into Glowcap Hollow is open.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "twin_flame",
+    "name": "Twin Flame",
+    "kind": "ability",
+    "look": {
+     "tags": "two small flames joined at one wick, blue and gold, floating in a clay dish"
+    },
+    "desc": "Grants double jump. Jump again in midair to reach the high shelf in Glowcap Hollow.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "feather_charm",
+    "name": "Feather Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "long pale moth feather, silver thread binding, glossy bead, light as air"
+    },
+    "desc": "Grants glide. Hold jump in the air to float across the marsh.",
+    "ref": "glide",
+    "n": 0
+   },
+   {
+    "id": "dusk_key",
+    "name": "Dusk Key",
+    "kind": "key",
+    "look": {
+     "tags": "black iron key, crescent bow, owl-shaped teeth, cold purple sheen"
+    },
+    "desc": "Opens the Dusk Gate from Mistfen Marsh to Owl King's Roost.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "honey_drop",
+    "name": "Honey Drop",
+    "kind": "heal",
+    "look": {
+     "tags": "amber honey candy, waxy leaf wrap, tiny bee stamp on the wrapper"
+    },
+    "desc": "Restores one heart. Wren sells it at her cart in Mistfen Marsh.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "glowmoth_ring",
+    "name": "Glowmoth Ring",
+    "kind": "weapon",
+    "look": {
+     "tags": "ring of three glowing moths, cream wings, golden bodies, orbiting a thin silver band"
+    },
+    "desc": "Moths orbit you and sting nearby foes. Tallow follows your lantern now.",
+    "ref": "glowmoth_ring",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "sturdy_heart",
+    "name": "Sturdy Heart",
+    "desc": "Adds one more heart to your health.",
+    "stat": "max_hp",
+    "amount": 20,
+    "maxStacks": 2
+   },
+   {
+    "id": "sharp_claws",
+    "name": "Sharp Claws",
+    "desc": "Your claw swipes deal more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   },
+   {
+    "id": "long_whiskers",
+    "name": "Long Whiskers",
+    "desc": "You draw in pickups from farther away.",
+    "stat": "pickup_range",
+    "amount": 25,
+    "maxStacks": 2
+   }
+  ],
+  "objects": [
+   {
+    "id": "perch_campfire",
+    "type": "campfire",
+    "name": "Perch Campfire",
+    "look": {
+     "tags": "small ring of moonlit stones, low blue-gold flame, folded blanket of dry leaves"
+    },
+    "region": "owl_kings_roost",
+    "at": "the_moonlit_perch",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "owl_kings_roost",
+    "name": "Owl King's Roost",
+    "biome": "ruins",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 8,
+    "palette": "haunted_violet",
+    "lighting": "night",
+    "weather": "leaves",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_moonlit_perch"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "odile"
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "owl_king_vane"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "bog_shade",
+      "weight": 3
+     },
+     {
+      "enemy": "cave_cricket",
+      "weight": 1.5
+     },
+     {
+      "enemy": "lantern_snatcher",
+      "weight": 1.5
+     }
+    ],
+    "boss": "owl_king_vane",
+    "landmarks": [
+     {
+      "id": "the_moonlit_perch",
+      "name": "The Moonlit Perch",
+      "tags": "Wide stone perch open to a pale moon, ringed by broken pillars and drifting owl feathers."
+     }
+    ],
+    "connections": [],
+    "waves": {
+     "count": 7,
+     "seconds": 30
+    },
+    "intro": "Owl King's Roost: Odile waits on the Perch. Owl King Vane rules above."
+   }
+  ],
+  "start": "owl_kings_roost",
+  "quests": [
+   {
+    "id": "relight_the_forest",
+    "title": "Defeat Owl King Vane",
+    "desc": "",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Odile",
+      "objective": {
+       "type": "talk",
+       "ref": "odile",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Owl King Vane",
+      "objective": {
+       "type": "defeat",
+       "ref": "owl_king_vane",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "odile_dialogue",
+    "starts": [
+     {
+      "node": "odile_intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "odile_intro",
+      "who": "odile",
+      "text": "Defeat the Owl King Vane in Owl King's Roost. He fogged the forest to keep it still, and he is more afraid than cruel. Will you spare him if I ask?",
+      "emote": "sad",
+      "next": "odile_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "odile_choice",
+      "who": "odile",
+      "text": "Choose what you promise me before you face him.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Promise to spare him (I drop a Honey Drop into the fight)",
+        "next": "odile_promise",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Refuse to promise (the ending names the forest's new silence)",
+        "next": "odile_refuse",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Ask what happened to him first",
+        "next": "odile_story",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "odile_story",
+      "who": "odile",
+      "text": "He was the keeper of the Roost, and the long night grew from his fear of losing it. He tests every keeper who climbs here. Now choose.",
+      "emote": "thinking",
+      "next": "odile_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "odile_promise",
+      "who": "odile",
+      "text": "Thank you. When my father reaches his second phase, I will drop a Honey Drop into the arena. It heals you; use it when his feathers rain.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "odile_refuse",
+      "who": "odile",
+      "text": "Then the forest may go quiet again. I will not stop you, lantern bearer.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "odile_after_spare",
+      "who": "odile",
+      "text": "Owl King Vane waits at the Moonlit Perch. You promised to spare him; I will drop a Honey Drop in his second phase.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "odile_after_refuse",
+      "who": "odile",
+      "text": "Owl King Vane waits at the Moonlit Perch. You refused my promise, so the ending will name the forest's new silence.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [],
+  "behaviors": [],
+  "progression": {
+   "currency": "glow_dust",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_the_forest",
+   "n": 0,
+   "text": "You defeated Owl King Vane and relit the Bramblewood. The fog lifts, and the forest glows warm again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Owl King Vane's feather rain caught you. Watch where the feathers fall and jump between them, then try again."
+  },
+  "text": {
+   "goal": "Defeat Owl King Vane in Owl King's Roost and relight the Bramblewood.",
+   "intro": [
+    "Owl King Vane has fogged the Bramblewood. Bring back its light and defeat him in Owl King's Roost.",
+    "Start in Bramblewood Path. Talk to Moss at Moss's Lantern Post.",
+    "Every Lost Lantern you return lights more of the path."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "The Lantern Fox",
+   "tagline": "Relight a fogbound forest as a small fox, one lost lantern at a time.",
+   "tone": "Mysterious and warm: deep blue fog, soft lantern glow, quiet scares and Moss's dry humor.",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are Flick, a small fox lantern-keeper carrying the last warm light into a forest gone dark.",
+   "loop": "Run, jump, claw and toss your lantern through each stage. Hunt Lost Lanterns in hidden nooks, because every one you bring back lights more of the path.",
+   "twist": "Collecting lanterns is the same act as opening the world: each light you bring back reveals more forest.",
+   "twistMechanics": "Lost Lanterns are collectibles; items gates need 3 of them, item_collected rules set flags that open or reveal bridges, doors and torches, set_lighting brightens each region, and the light ability reveals Glowcap Hollow's dark.",
+   "player": {
+    "name": "Flick",
+    "concept": "A young fox lantern-keeper with more curiosity than sense and the last lit lantern of Bramblewood.",
+    "lookTags": "small russet fox, cream chest, white-tipped tail, moss-green scarf, carries a brass lantern",
+    "startAbilities": [
+     "wall_jump",
+     "light"
+    ],
+    "laterAbilities": [
+     "dash",
+     "double_jump",
+     "glide"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Claw Swipe",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Lantern Toss",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    },
+    {
+     "name": "Glowmoth Ring",
+     "kind": "orbit",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Lost Lantern",
+     "kind": "collectible",
+     "purpose": "Relights forest paths; 3 open the Roost"
+    },
+    {
+     "name": "Glow Dust",
+     "kind": "currency",
+     "purpose": "Buys potions and the Glowmoth Ring"
+    },
+    {
+     "name": "Dash Ember",
+     "kind": "ability",
+     "purpose": "Grants dash"
+    },
+    {
+     "name": "Twin Flame",
+     "kind": "ability",
+     "purpose": "Grants double jump"
+    },
+    {
+     "name": "Feather Charm",
+     "kind": "ability",
+     "purpose": "Grants glide"
+    },
+    {
+     "name": "Dusk Key",
+     "kind": "key",
+     "purpose": "Opens the Dusk Gate to the Roost"
+    },
+    {
+     "name": "Honey Drop",
+     "kind": "heal",
+     "purpose": "Restores one heart"
+    },
+    {
+     "name": "Glowmoth Ring",
+     "kind": "weapon",
+     "purpose": "Moths orbit you and sting nearby foes"
+    }
+   ],
+   "cast": [
+    {
+     "name": "Moss",
+     "role": "mentor",
+     "concept": "Grumpy and warm, she keeps the last lit lantern and hides that she once lit the Owl King's hall.",
+     "region": "Bramblewood Path"
+    },
+    {
+     "name": "Tallow",
+     "role": "ally",
+     "concept": "A moth freed from a web who joins as the Glowmoth Ring, still afraid of the dark.",
+     "region": "Glowcap Hollow"
+    },
+    {
+     "name": "Wren",
+     "role": "shopkeeper",
+     "concept": "A magpie trader who sells potions for Glow Dust and pays well for gossip about the Owl King.",
+     "region": "Mistfen Marsh"
+    },
+    {
+     "name": "Odile",
+     "role": "mystery",
+     "concept": "The Owl King's young daughter, who loves the forest and fears what her father has become.",
+     "region": "Owl King's Roost"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Bramblewood Path",
+     "biome": "forest",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Teaches clawing, lantern tossing and nook-hunting; ends with the Dash Ember in the Old Well.",
+     "gateIn": "",
+     "landmarks": [
+      "Moss's Lantern Post",
+      "The Old Well"
+     ]
+    },
+    {
+     "name": "Glowcap Hollow",
+     "biome": "cave",
+     "layout": "side_vertical",
+     "difficulty": 4,
+     "purpose": "A dark climb where your lantern light reveals the way; free Tallow and earn the Twin Flame.",
+     "gateIn": "Dash",
+     "landmarks": [
+      "Glowcap Grove",
+      "The Sunken Shelf"
+     ]
+    },
+    {
+     "name": "Mistfen Marsh",
+     "biome": "swamp",
+     "layout": "side_linear",
+     "difficulty": 6,
+     "purpose": "Foggy hazard run against shades and spitters; the Lantern Eater guards the Feather Charm.",
+     "gateIn": "Double Jump",
+     "landmarks": [
+      "Wren's Cart",
+      "The Drowned Bridge"
+     ]
+    },
+    {
+     "name": "Owl King's Roost",
+     "biome": "ruins",
+     "layout": "side_arena",
+     "difficulty": 8,
+     "purpose": "A quiet rest with Odile, then the Owl King tests your jumps, dashes and reads.",
+     "gateIn": "Dusk Key",
+     "landmarks": [
+      "The Moonlit Perch"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Thornback Beetle",
+     "archetype": "walker",
+     "concept": "A plodding beetle that patrols the path and turns at ledges.",
+     "region": "Bramblewood Path"
+    },
+    {
+     "name": "Dusk Moth",
+     "archetype": "flyer",
+     "concept": "Hovers in a slow wave, then swoops; it makes every jump a timing choice.",
+     "region": "Bramblewood Path"
+    },
+    {
+     "name": "Cave Cricket",
+     "archetype": "hopper",
+     "concept": "Leaps at you from the dark; its landing spot is telegraphed, so watch the floor.",
+     "region": "Glowcap Hollow"
+    },
+    {
+     "name": "Lantern Snatcher",
+     "archetype": "chaser",
+     "concept": "A hungry shadow that chases your light and turns badly at walls.",
+     "region": "Glowcap Hollow"
+    },
+    {
+     "name": "Bog Shade",
+     "archetype": "shielded",
+     "concept": "Blocks your claws from the front; dash behind it or toss a lantern over it.",
+     "region": "Mistfen Marsh"
+    },
+    {
+     "name": "Spore Spitter",
+     "archetype": "shooter",
+     "concept": "Keeps its distance and spits aimed spores after a short tell.",
+     "region": "Mistfen Marsh"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "The Lantern Eater",
+     "title": "The Glutton of Mistfen",
+     "concept": "A huge moth stuffed with stolen marsh light; it tests your new double jump.",
+     "phases": [
+      "Phase 1: hovers and bomb lobs while spikes erupt under your feet.",
+      "Phase 2: summons glow grubs, then spirals light streams you must weave through."
+     ],
+     "region": "Mistfen Marsh"
+    },
+    {
+     "name": "Owl King Vane",
+     "title": "Keeper of the Long Night",
+     "concept": "A proud owl who fogged the forest to keep it still; he tests jumps, dashes and reads.",
+     "phases": [
+      "Phase 1: sweep melee, fan of feathers, then a charge across the perch.",
+      "Phase 2: slam shockwaves, rain of feathers, summoned owl guards and dash combos.",
+      "Phase 3: enrage; ring volleys with moving gaps, then a leap onto your lantern spot."
+     ],
+     "region": "Owl King's Roost"
+    }
+   ],
+   "progression": "Lost Lanterns open the way: 3 reach the Roost. Dash Ember, Twin Flame and Feather Charm each unlock a region, and Glow Dust buys Honey Drops.",
+   "beats": [
+    "Moss sends you from the Lantern Post to find the lanterns lost in the fog.",
+    "In Glowcap Hollow you free Tallow, who becomes your ring of orbiting moths.",
+    "Wren the magpie trades Glow Dust, potions and a rumor about the Dusk Gate.",
+    "The Lantern Eater swallowed the marsh light; you take the Feather Charm from its hoard.",
+    "Odile the owlet warns you that her father is more afraid than cruel.",
+    "You relight the Roost and face Owl King Vane in the long dark."
+   ],
+   "choice": "At the Roost, Odile asks you to spare her father. If you promise, she drops a Honey Drop into the arena at his second phase. If you refuse, the ending names the forest's new silence.",
+   "checklist": [
+    {
+     "text": "Flick learns dash to open the way into Glowcap Hollow.",
+     "check": "has_ability",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "text": "The journey has four regions from Bramblewood Path to the Owl King's Roost.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Six kinds of enemies pressure the path, cave and marsh.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 6
+    },
+    {
+     "text": "Owl King Vane fights in three phases at the Moonlit Perch.",
+     "check": "boss_min_phases",
+     "ref": "Owl King Vane",
+     "n": 3
+    },
+    {
+     "text": "Lost Lanterns are collectibles that open the way forward.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "text": "Odile's promise changes the final battle against her father.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Wren the magpie runs a shop for Glow Dust and potions.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every Lost Lantern you bring back lights more of the path.",
+    "The Owl King's feathers fall where you will land.",
+    "Tallow's moth ring stings what your claws cannot reach."
+   ],
+   "titleCard": "A small russet fox with a moss-green scarf stands on a mossy fallen log, holding a brass lantern high. Warm light spills across a fogbound forest of twisted oaks and pale mushrooms, while a huge owl silhouette waits in the blue dark above."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Flick",
+    "lookTags": "small russet fox, cream chest, white-tipped bushy tail, moss-green scarf, brass lantern on a strap",
+    "hp": 3,
+    "speed": 3,
+    "jump": 4,
+    "aim": "facing",
+    "abilities": [
+     "wall_jump",
+     "light"
+    ],
+    "primary": "claw_swipe",
+    "secondary": "lantern_toss",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "claw_swipe",
+     "name": "Claw Swipe",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "quick arc of pale claw marks with a faint warm glint, three-hit combo"
+    },
+    {
+     "id": "lantern_toss",
+     "name": "Lantern Toss",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 2,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 1,
+     "homing": false,
+     "arc": false,
+     "lookTags": "small brass lantern lobbed forward trailing warm golden sparks"
+    },
+    {
+     "id": "glowmoth_ring",
+     "name": "Glowmoth Ring",
+     "kind": "orbit",
+     "damage": 1,
+     "speed": 2,
+     "range": 2,
+     "knockback": 1,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "two pale glowing moths circling the fox, soft gold dust in their wake"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "thornback_beetle",
+     "name": "Thornback Beetle",
+     "archetype": "walker",
+     "lookTags": "round brown beetle, thorny ridged shell, stubby legs, dull amber eye",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "glow_dust",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "dusk_moth",
+     "name": "Dusk Moth",
+     "archetype": "flyer",
+     "lookTags": "wide grey moth, ragged wings, faint violet glow on its wingtips",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "glow_dust",
+       "chance": 0.35
+      }
+     ]
+    },
+    {
+     "id": "cave_cricket",
+     "name": "Cave Cricket",
+     "archetype": "hopper",
+     "lookTags": "long-legged pale green cricket, big black eyes, twitching antennae",
+     "toughness": 2,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "glow_dust",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "lantern_snatcher",
+     "name": "Lantern Snatcher",
+     "archetype": "chaser",
+     "lookTags": "lean shadow with long grasping arms and two pinprick white eyes",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "glow_dust",
+       "chance": 0.5
+      }
+     ]
+    },
+    {
+     "id": "bog_shade",
+     "name": "Bog Shade",
+     "archetype": "shielded",
+     "lookTags": "marsh wraith with a flat glistening front shell, dripping green tatters",
+     "toughness": 3,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "glow_dust",
+       "chance": 0.6
+      }
+     ]
+    },
+    {
+     "id": "spore_spitter",
+     "name": "Spore Spitter",
+     "archetype": "shooter",
+     "lookTags": "bulbous pale mushroom creature with a puckered spout and short root legs",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "glow_dust",
+       "chance": 0.4
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "the_lantern_eater",
+     "name": "The Lantern Eater",
+     "title": "The Glutton of Mistfen",
+     "lookTags": "huge swollen moth, swollen belly full of stolen lantern light, tattered wings, many small glowing eyes",
+     "toughness": 1,
+     "movement": "hover",
+     "flying": true,
+     "scale": 1.5
+    },
+    {
+     "id": "owl_king_vane",
+     "name": "Owl King Vane",
+     "title": "Keeper of the Long Night",
+     "lookTags": "tall grey owl, heavy feathered crown, long dark cloak of fog, glowing amber eyes",
+     "toughness": 1,
+     "movement": "stalk",
+     "flying": true,
+     "scale": 1.7
+    }
+   ],
+   "npcs": [
+    {
+     "id": "moss",
+     "name": "Moss",
+     "role": "mentor",
+     "lookTags": "old grey badger, round spectacles, patched moss-green shawl, carries a stub of candle and a brass lantern hook",
+     "personality": "Grumpy and warm. She has kept the last lit lantern burning for years, hides that she once lit the Owl King's hall, and pretends not to worry about you.",
+     "voice": "Short, dry sentences. Calls you 'fox' or 'little keeper'. Complains, then gives you exactly what you need.",
+     "wants": "To see the forest lit again without admitting how much she misses the old Roost.",
+     "region": "bramblewood_path",
+     "at": "mosss_lantern_post",
+     "shop": []
+    },
+    {
+     "id": "tallow",
+     "name": "Tallow",
+     "role": "ally",
+     "lookTags": "pale moth, soft cream wings with gold eye-spots, one wing torn, big dark eyes, small trembling antennae",
+     "personality": "Brave for a moment, then nervous. Tallow was caught in a spider web and wants to help, but the dark still makes them freeze.",
+     "voice": "Quick and hushed, with many small questions. Calls you 'lantern fox' and thanks you every time you light something.",
+     "wants": "To be useful and to stop being afraid of the dark.",
+     "region": "glowcap_hollow",
+     "at": "the_sunken_shelf",
+     "shop": []
+    },
+    {
+     "id": "wren",
+     "name": "Wren",
+     "role": "shopkeeper",
+     "lookTags": "slim magpie, glossy black and white feathers, blue tail, red merchant sash, tiny brass scale on a cart",
+     "personality": "Cheerful and nosy. Wren collects gossip as eagerly as coins and prices everything with a raised eyebrow.",
+     "voice": "Fast and friendly. Starts with the price, then the story. Calls you 'keeper' and 'my best customer'.",
+     "wants": "To know what the Owl King is hiding, and to sell you something while you tell her.",
+     "region": "mistfen_marsh",
+     "at": "wrens_cart",
+     "shop": [
+      {
+       "item": "honey_drop",
+       "price": 10
+      }
+     ]
+    },
+    {
+     "id": "odile",
+     "name": "Odile",
+     "role": "mystery",
+     "lookTags": "small owlet, fluffy down, wide amber eyes, dusk-blue wing tips, wears a thin silver circlet",
+     "personality": "Quiet and watchful. Odile loves the forest and is afraid of what her father has become, but she still defends him.",
+     "voice": "Soft and careful, choosing each word. Calls you 'lantern bearer' and asks before she tells you anything.",
+     "wants": "For her father to stop being feared, and for the long night to end without hurting him.",
+     "region": "owl_kings_roost",
+     "at": "the_moonlit_perch",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "lost_lantern",
+     "name": "Lost Lantern",
+     "kind": "collectible",
+     "lookTags": "small dented brass lantern, warm amber glass, thin loop handle, faint drifting ember inside",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "glow_dust",
+     "name": "Glow Dust",
+     "kind": "currency",
+     "lookTags": "pinch of golden-green powder, soft sparkle, tiny glass vial",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "dash_ember",
+     "name": "Dash Ember",
+     "kind": "ability",
+     "lookTags": "single bright ember, orange core, thin trail of sparks, cupped in a walnut shell",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "twin_flame",
+     "name": "Twin Flame",
+     "kind": "ability",
+     "lookTags": "two small flames joined at one wick, blue and gold, floating in a clay dish",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "feather_charm",
+     "name": "Feather Charm",
+     "kind": "ability",
+     "lookTags": "long pale moth feather, silver thread binding, glossy bead, light as air",
+     "ref": "glide",
+     "n": 0
+    },
+    {
+     "id": "dusk_key",
+     "name": "Dusk Key",
+     "kind": "key",
+     "lookTags": "black iron key, crescent bow, owl-shaped teeth, cold purple sheen",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "honey_drop",
+     "name": "Honey Drop",
+     "kind": "heal",
+     "lookTags": "amber honey candy, waxy leaf wrap, tiny bee stamp on the wrapper",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "glowmoth_ring",
+     "name": "Glowmoth Ring",
+     "kind": "weapon",
+     "lookTags": "ring of three glowing moths, cream wings, golden bodies, orbiting a thin silver band",
+     "ref": "glowmoth_ring",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "sturdy_heart",
+     "name": "Sturdy Heart",
+     "desc": "Adds one more heart to your health.",
+     "stat": "max_hp",
+     "amount": 20,
+     "maxStacks": 2
+    },
+    {
+     "id": "sharp_claws",
+     "name": "Sharp Claws",
+     "desc": "Your claw swipes deal more damage.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    },
+    {
+     "id": "long_whiskers",
+     "name": "Long Whiskers",
+     "desc": "You draw in pickups from farther away.",
+     "stat": "pickup_range",
+     "amount": 25,
+     "maxStacks": 2
+    }
+   ],
+   "objects": [
+    {
+     "id": "moss_sign",
+     "type": "sign",
+     "name": "Moss's Signpost",
+     "lookTags": "weathered oak post with a claw-carved arrow, moss-green paint, tiny brass lantern hooked on top",
+     "region": "bramblewood_path",
+     "at": "mosss_lantern_post",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: the Old Well. Lost Lanterns hide in nooks. Bring 3 to relight the Drowned Bridge.",
+     "hidden": false
+    },
+    {
+     "id": "bramble_checkpoint",
+     "type": "checkpoint",
+     "name": "Path Checkpoint",
+     "lookTags": "ring of flat stones around a squat brass lantern, warm glow, drifting fireflies",
+     "region": "bramblewood_path",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "glowcap_torch",
+     "type": "torch",
+     "name": "Glowcap Torch",
+     "lookTags": "iron wall sconce crusted with blue mushrooms, unlit wick, faint ember in the cup",
+     "region": "glowcap_hollow",
+     "at": "glowcap_grove",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "glowcap_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "glowcap_door",
+     "type": "door",
+     "name": "Glowcap Gate",
+     "lookTags": "arch of woven roots and pale mushroom caps, dark gap in the middle, glowing spore dust",
+     "region": "glowcap_hollow",
+     "at": "the_sunken_shelf",
+     "gate": {
+      "kind": "flag",
+      "ref": "glowcap_lit",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "marsh_checkpoint",
+     "type": "checkpoint",
+     "name": "Marsh Checkpoint",
+     "lookTags": "leaning stone lantern on a reed island, green glass panes, soft amber flame",
+     "region": "mistfen_marsh",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "drowned_bridge_gate",
+     "type": "door",
+     "name": "Drowned Bridge Gate",
+     "lookTags": "rotting rope bridge with a post at each end, three empty lantern hooks, thick fog",
+     "region": "mistfen_marsh",
+     "at": "the_drowned_bridge",
+     "gate": {
+      "kind": "items",
+      "ref": "lost_lantern",
+      "n": 3
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dusk_key_chest",
+     "type": "chest",
+     "name": "Sunken Chest",
+     "lookTags": "barnacled brass chest half sunk in mud, owl-shaped clasp, faint blue glow",
+     "region": "mistfen_marsh",
+     "at": "the_drowned_bridge",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "dusk_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "dusk_gate",
+     "type": "door",
+     "name": "Dusk Gate",
+     "lookTags": "tall iron gate of owl-wing bars, feather-shaped keyhole, dusk-purple rust",
+     "region": "mistfen_marsh",
+     "at": "the_drowned_bridge",
+     "gate": {
+      "kind": "key",
+      "ref": "dusk_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "wren_sign",
+     "type": "sign",
+     "name": "Wren's Price Board",
+     "lookTags": "chalk-scratched slate nailed to a cart wheel, magpie feather quill, bright white marks",
+     "region": "mistfen_marsh",
+     "at": "wrens_cart",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Wren's Cart: Honey Drops for Glow Dust. Past the Drowned Bridge: the Dusk Gate needs the Dusk Key.",
+     "hidden": false
+    },
+    {
+     "id": "perch_campfire",
+     "type": "campfire",
+     "name": "Perch Campfire",
+     "lookTags": "small ring of moonlit stones, low blue-gold flame, folded blanket of dry leaves",
+     "region": "owl_kings_roost",
+     "at": "the_moonlit_perch",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "bramblewood_path",
+     "name": "Bramblewood Path",
+     "biome": "forest",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "mosss_lantern_post"
+      },
+      {
+       "beat": "npc",
+       "ref": "moss"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_lantern"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_old_well"
+      },
+      {
+       "beat": "treasure",
+       "ref": "dash_ember"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "mosss_lantern_post",
+       "name": "Moss's Lantern Post",
+       "tags": "Crooked wooden post hung with one glowing brass lantern, moss bearding its base, fog curling through warm amber light."
+      },
+      {
+       "id": "the_old_well",
+       "name": "The Old Well",
+       "tags": "Round stone well choked with ferns, its dark mouth glowing faint ember-orange from something lost below."
+      }
+     ],
+     "connections": [
+      {
+       "to": "glowcap_hollow",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Bramblewood Path: Moss waits at the Lantern Post. Watch for beetles."
+    },
+    {
+     "id": "glowcap_hollow",
+     "name": "Glowcap Hollow",
+     "biome": "cave",
+     "layout": "side_vertical",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dark",
+     "weather": "spores",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "glowcap_grove"
+      },
+      {
+       "beat": "vertical",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "tallow"
+      },
+      {
+       "beat": "treasure",
+       "ref": "glowmoth_ring"
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_lantern"
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "twin_flame"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "glowcap_grove",
+       "name": "Glowcap Grove",
+       "tags": "Cluster of waist-high mushrooms glowing teal and violet, their caps lighting a damp stone hollow."
+      },
+      {
+       "id": "the_sunken_shelf",
+       "name": "The Sunken Shelf",
+       "tags": "Tilted slab of ancient shelf-stone half-sunk in black water, crystals glinting along its cracked edge."
+      }
+     ],
+     "connections": [
+      {
+       "to": "mistfen_marsh",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Glowcap Hollow: It is dark in here. Your lantern light shows the way."
+    },
+    {
+     "id": "mistfen_marsh",
+     "name": "Mistfen Marsh",
+     "biome": "swamp",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "eerie",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "wrens_cart"
+      },
+      {
+       "beat": "npc",
+       "ref": "wren"
+      },
+      {
+       "beat": "shop",
+       "ref": "wren"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "lost_lantern"
+      },
+      {
+       "beat": "moving_platforms",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "feather_charm"
+      },
+      {
+       "beat": "teach",
+       "ref": "glide"
+      },
+      {
+       "beat": "treasure",
+       "ref": "dusk_key"
+      },
+      {
+       "beat": "boss",
+       "ref": "the_lantern_eater"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "the_lantern_eater",
+     "landmarks": [
+      {
+       "id": "wrens_cart",
+       "name": "Wren's Cart",
+       "tags": "Patchwork cart of mismatched wheels and tin pots, hung with jangling trinkets and a single warm lamp."
+      },
+      {
+       "id": "the_drowned_bridge",
+       "name": "The Drowned Bridge",
+       "tags": "Sagging rope-and-plank bridge half under murky water, reeds poking through the broken boards."
+      }
+     ],
+     "connections": [
+      {
+       "to": "owl_kings_roost",
+       "gate": {
+        "kind": "key",
+        "ref": "dusk_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Mistfen Marsh: Wren's Cart is ahead. Shades and spitters lurk in the fog."
+    },
+    {
+     "id": "owl_kings_roost",
+     "name": "Owl King's Roost",
+     "biome": "ruins",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 8,
+     "lighting": "night",
+     "weather": "leaves",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_moonlit_perch"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "odile"
+      },
+      {
+       "beat": "waves",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "owl_king_vane"
+      }
+     ],
+     "boss": "owl_king_vane",
+     "landmarks": [
+      {
+       "id": "the_moonlit_perch",
+       "name": "The Moonlit Perch",
+       "tags": "Wide stone perch open to a pale moon, ringed by broken pillars and drifting owl feathers."
+      }
+     ],
+     "connections": [],
+     "intro": "Owl King's Roost: Odile waits on the Perch. Owl King Vane rules above."
+    }
+   ],
+   "start": "bramblewood_path",
+   "quests": [
+    {
+     "id": "relight_the_forest",
+     "title": "Relight the Bramblewood",
+     "desc": "The forest stays dark until its lost lanterns burn again.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Moss at Moss's Lantern Post",
+       "objective": {
+        "type": "talk",
+        "ref": "moss",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Dash Ember in the Old Well",
+       "objective": {
+        "type": "collect",
+        "ref": "dash_ember",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Free Tallow in Glowcap Hollow",
+       "objective": {
+        "type": "talk",
+        "ref": "tallow",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "glowmoth_ring",
+         "n": 1,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Bring 3 Lost Lanterns to the Drowned Bridge",
+       "objective": {
+        "type": "collect",
+        "ref": "lost_lantern",
+        "to": "",
+        "n": 3
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat the Lantern Eater in Mistfen Marsh",
+       "objective": {
+        "type": "defeat",
+        "ref": "the_lantern_eater",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "give_item",
+         "ref": "feather_charm",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "hint",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Hold jump while falling to glide."
+        }
+       ]
+      },
+      {
+       "text": "Talk to Odile at the Moonlit Perch",
+       "objective": {
+        "type": "talk",
+        "ref": "odile",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat Owl King Vane at the Moonlit Perch",
+       "objective": {
+        "type": "defeat",
+        "ref": "owl_king_vane",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "dust_for_wren",
+     "title": "Gather Glow Dust for Wren",
+     "desc": "Wren trades warm potions for Glow Dust.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Bring 5 Glow Dust to Wren's Cart",
+       "objective": {
+        "type": "collect",
+        "ref": "glow_dust",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "honey_drop",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Wren hands you a Honey Drop. It heals one heart."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "lantern_lights_the_path",
+     "on": "item_collected",
+     "ref": "lost_lantern",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Lost Lantern returned. The forest path glows a little brighter."
+      }
+     ],
+     "once": false
+    },
+    {
+     "id": "glowcap_torch_opens_door",
+     "on": "flag_set",
+     "ref": "glowcap_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "open",
+       "ref": "glowcap_door",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Glowcap door is open. Climb on."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "lantern_eater_second_wind",
+     "on": "boss_phase",
+     "ref": "the_lantern_eater",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Lantern Eater wakes. Dodge the light streams and hit its belly."
+      },
+      {
+       "do": "set_music",
+       "ref": "frantic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "odile_drops_a_heal",
+     "on": "boss_phase",
+     "ref": "owl_king_vane",
+     "n": 2,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_spare",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "spawn_item",
+       "ref": "honey_drop",
+       "n": 1,
+       "at": "the_moonlit_perch",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Odile drops a Honey Drop into the arena."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "the_roost_goes_quiet",
+     "on": "boss_defeated",
+     "ref": "owl_king_vane",
+     "n": 0,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_refuse",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Owl King falls. Odile leaves the Roost in silence."
+      },
+      {
+       "do": "set_music",
+       "ref": "melancholy",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "glow_dust",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "relight_the_forest",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "moss_dialogue",
+     "npc": "moss",
+     "starts": [
+      {
+       "node": "moss_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "moss_quest_given",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "moss_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "moss_first",
+       "who": "moss",
+       "text": "Find the Dash Ember on Bramblewood Path. It is in the Old Well at the end of the path, past the beetles and moths. Bring back any Lost Lantern you find: light is the only map out here.",
+       "emote": "neutral",
+       "next": "moss_tips",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "moss_quest_given",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "moss_tips",
+       "who": "moss",
+       "text": "Use your Claw Swipe on Thornback Beetles and toss your lantern at Dusk Moths. If a ledge is too high, wall-jump between the twisted oaks.",
+       "emote": "thinking",
+       "next": "moss_nooks",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "moss_nooks",
+       "who": "moss",
+       "text": "Lost Lanterns hide in nooks off the path. Every one you bring back lights more of Bramblewood Path, so search before you move on.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "moss_repeat",
+       "who": "moss",
+       "text": "The Dash Ember is still in the Old Well on Bramblewood Path. Once you have it, dash through the gap into Glowcap Hollow. I will keep the post lit.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "tallow_dialogue",
+     "npc": "tallow",
+     "starts": [
+      {
+       "node": "tallow_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "tallow_freed",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "tallow_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "tallow_first",
+       "who": "tallow",
+       "text": "Find 3 Lost Lanterns on Bramblewood Path. The dark in Glowcap Hollow listens for your light, and 3 will open the way. I will come with you as the Glowmoth Ring.",
+       "emote": "worried",
+       "next": "tallow_ring",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "tallow_freed",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "tallow_ring",
+       "who": "tallow",
+       "text": "The moths in my ring sting what your claws cannot reach. Cave Crickets jump from the dark, so watch the floor before you land.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "tallow_repeat",
+       "who": "tallow",
+       "text": "You still need 3 Lost Lanterns from Bramblewood Path. I will keep close; the dark is quieter when your lantern is bright.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "wren_dialogue",
+     "npc": "wren",
+     "starts": [
+      {
+       "node": "wren_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "wren_met",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "wren_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "wren_first",
+       "who": "wren",
+       "text": "I sell Honey Drops for Glow Dust. A Honey Drop heals you when you are hurt. Pay in Glow Dust, and tell me what you saw in Mistfen Marsh while I wrap it.",
+       "emote": "happy",
+       "next": "wren_tips",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "wren_met",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "wren_tips",
+       "who": "wren",
+       "text": "Bog Shades block your claws from the front. Dash behind them or toss your lantern over their heads. Spore Spitters spit after a short tell, so move when they puff up.",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "wren_repeat",
+       "who": "wren",
+       "text": "The Lantern Eater has the marsh light. Its hoard holds the Feather Charm, and the Dusk Key is in a chest near the Drowned Bridge. I still sell Honey Drops for Glow Dust.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "odile_dialogue",
+     "npc": "odile",
+     "starts": [
+      {
+       "node": "odile_after_spare",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_spare",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "odile_after_refuse",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_refuse",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "odile_intro",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "odile_intro",
+       "who": "odile",
+       "text": "Defeat the Owl King Vane in Owl King's Roost. He fogged the forest to keep it still, and he is more afraid than cruel. Will you spare him if I ask?",
+       "emote": "sad",
+       "next": "odile_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "odile_choice",
+       "who": "odile",
+       "text": "Choose what you promise me before you face him.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Promise to spare him (I drop a Honey Drop into the fight)",
+         "next": "odile_promise",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_spare",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Refuse to promise (the ending names the forest's new silence)",
+         "next": "odile_refuse",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_refuse",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Ask what happened to him first",
+         "next": "odile_story",
+         "if": [],
+         "do": []
+        }
+       ]
+      },
+      {
+       "id": "odile_story",
+       "who": "odile",
+       "text": "He was the keeper of the Roost, and the long night grew from his fear of losing it. He tests every keeper who climbs here. Now choose.",
+       "emote": "thinking",
+       "next": "odile_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "odile_promise",
+       "who": "odile",
+       "text": "Thank you. When my father reaches his second phase, I will drop a Honey Drop into the arena. It heals you; use it when his feathers rain.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "odile_refuse",
+       "who": "odile",
+       "text": "Then the forest may go quiet again. I will not stop you, lantern bearer.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "odile_after_spare",
+       "who": "odile",
+       "text": "Owl King Vane waits at the Moonlit Perch. You promised to spare him; I will drop a Honey Drop in his second phase.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "odile_after_refuse",
+       "who": "odile",
+       "text": "Owl King Vane waits at the Moonlit Perch. You refused my promise, so the ending will name the forest's new silence.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "the_lantern_eater",
+     "intro": "You brought a little light into my marsh. I will eat that too.",
+     "defeat": "The stolen marsh light pours out of me. The Feather Charm is yours.",
+     "drops": [
+      {
+       "item": "feather_charm",
+       "chance": 1
+      },
+      {
+       "item": "glow_dust",
+       "chance": 0.6
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 55,
+       "bark": "My bombs fall where you stand. Watch the marks and keep moving!",
+       "attacks": [
+        {
+         "pattern": "bomb_lob",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 1,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The grubs come first, then my light spiral. Weave through the gaps!",
+       "attacks": [
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "cave_cricket"
+        },
+        {
+         "pattern": "spiral",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "spikes",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "bomb_lob",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "owl_king_vane",
+     "intro": "You carry a lantern into my long night. I will show you how small it is.",
+     "defeat": "The fog lifts from my Roost. I was afraid, and now I am only tired.",
+     "drops": [
+      {
+       "item": "glow_dust",
+       "chance": 1
+      },
+      {
+       "item": "honey_drop",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "My feathers fan out before they fly. Step sideways when I spread my wings!",
+       "attacks": [
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "When I slam the perch, jump the shockwaves. My guards only last a while.",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "dusk_moth"
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The ring leaves a moving gap. Follow it, and do not stand where I leap!",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "bramblewood_path",
+     "enemies": [
+      {
+       "enemy": "thornback_beetle",
+       "weight": 3
+      },
+      {
+       "enemy": "dusk_moth",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glowcap_hollow",
+     "enemies": [
+      {
+       "enemy": "cave_cricket",
+       "weight": 3
+      },
+      {
+       "enemy": "lantern_snatcher",
+       "weight": 2
+      },
+      {
+       "enemy": "dusk_moth",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "mistfen_marsh",
+     "enemies": [
+      {
+       "enemy": "bog_shade",
+       "weight": 3
+      },
+      {
+       "enemy": "spore_spitter",
+       "weight": 2
+      },
+      {
+       "enemy": "lantern_snatcher",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "owl_kings_roost",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Owl King Vane in Owl King's Roost and relight the Bramblewood.",
+   "tagline": "Carry the last lantern through a fogbound forest and light it back up.",
+   "synopsis": "You are Flick, a small fox lantern-keeper with the last lit lantern in Bramblewood. Bring back Lost Lanterns to open the way, learn dash, double jump and glide, and face Owl King Vane in his Roost.",
+   "intro": [
+    "Owl King Vane has fogged the Bramblewood. Bring back its light and defeat him in Owl King's Roost.",
+    "Start in Bramblewood Path. Talk to Moss at Moss's Lantern Post.",
+    "Every Lost Lantern you return lights more of the path."
+   ],
+   "items": [
+    {
+     "id": "lost_lantern",
+     "desc": "Relights the forest paths and reveals more of each region. Bring 3 to open the way to the Roost."
+    },
+    {
+     "id": "glow_dust",
+     "desc": "Glow Dust. Spend it at Wren's Cart in Mistfen Marsh on Honey Drops."
+    },
+    {
+     "id": "dash_ember",
+     "desc": "Grants dash. You can now rush forward, and the way into Glowcap Hollow is open."
+    },
+    {
+     "id": "twin_flame",
+     "desc": "Grants double jump. Jump again in midair to reach the high shelf in Glowcap Hollow."
+    },
+    {
+     "id": "feather_charm",
+     "desc": "Grants glide. Hold jump in the air to float across the marsh."
+    },
+    {
+     "id": "dusk_key",
+     "desc": "Opens the Dusk Gate from Mistfen Marsh to Owl King's Roost."
+    },
+    {
+     "id": "honey_drop",
+     "desc": "Restores one heart. Wren sells it at her cart in Mistfen Marsh."
+    },
+    {
+     "id": "glowmoth_ring",
+     "desc": "Moths orbit you and sting nearby foes. Tallow follows your lantern now."
+    }
+   ],
+   "winText": "You defeated Owl King Vane and relit the Bramblewood. The fog lifts, and the forest glows warm again.",
+   "loseText": "Owl King Vane's feather rain caught you. Watch where the feathers fall and jump between them, then try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "cozy",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "bramblewood_path",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "glowcap_hollow",
+     "palette": "crystal_glow"
+    },
+    {
+     "region": "mistfen_marsh",
+     "palette": "toxic_swamp"
+    },
+    {
+     "region": "owl_kings_roost",
+     "palette": "haunted_violet"
+    }
+   ]
+  }
+ },
+ "failure": {
+  "ladder": {
+   "path": "failed",
+   "fullRuns": 23,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857,
+    135857,
+    143776,
+    135857,
+    143776,
+    151695
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:mistfen_marsh: region mistfen_marsh: side_linear, 1 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "trim: side quests cut: dust_for_wren; 1 optional beats cut",
+    "open: 5 gates opened",
+    "layouts: region glowcap_hollow: side_vertical -> side_linear",
+    "softer: boss the_lantern_eater: toughness 1, attacks one tier softer, 2 phases; boss owl_king_vane: toughness 1, attacks one tier softer, 3 phases",
+    "bare:glowcap_hollow: region glowcap_hollow: 3 beats cut",
+    "spine: spine only: bramblewood_path -> owl_kings_roost; regions cut: glowcap_hollow, mistfen_marsh; main quest talk -> defeat",
+    "single: single region: owl_kings_roost; regions cut: bramblewood_path; main quest talk -> defeat"
+   ],
+   "codes": [
+    "world.count_lowered",
+    "world.check",
+    "playtest.softlock",
+    "inject.quest_stage",
+    "playtest.unreachable",
+    "item.key_unused",
+    "playtest.timeout",
+    "enemy.unused",
+    "dialogue.unreachable_node",
+    "item.unobtainable",
+    "checklist.fail",
+    "text.quest_giver_vague"
+   ],
+   "runs": [
+    "first: 2.4s, playtests softlock, fail: playtest.softlock Playtest (seed 1234) made no progress at region mistfen_marsh at x 3.5, y 28.0 while working on \"relight_the_forest stage 4: Bring 3 Lost La | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Bring 3 Lost Lanterns to the Drowned Bridge\") did not complete: No chain",
+    "seed+1+counts: 2.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region mistfen_marsh at x 3.5, y 28.0 the bot cannot reach the next goal of \"relight_the_forest stage 4: Bring 3  | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Bring 3 Lost Lanterns to the Drowned Bridge\") did not complete: cannot r",
+    "simplify:mistfen_marsh: 2.3s, playtests softlock, fail: playtest.softlock Playtest (seed 9153) made no progress at region mistfen_marsh at x 3.5, y 28.0 while working on \"relight_the_forest stage 4: Bring 3 Lost La | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Bring 3 Lost Lanterns to the Drowned Bridge\") did not complete: No chain",
+    "seed+2: 2s, playtests softlock, fail: playtest.softlock Playtest (seed 24991) made no progress at region mistfen_marsh at x 3.5, y 28.0 while working on \"relight_the_forest stage 4: Bring 3 Lost L | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Bring 3 Lost Lanterns to the Drowned Bridge\") did not complete: No chain",
+    "seed+3: 2.1s, playtests softlock, fail: playtest.softlock Playtest (seed 48748) made no progress at region mistfen_marsh at x 3.5, y 28.0 while working on \"relight_the_forest stage 4: Bring 3 Lost L | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Bring 3 Lost Lanterns to the Drowned Bridge\") did not complete: No chain",
+    "model repair: 13.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region glowcap_hollow at x 31.5, y 98.0 the bot cannot reach the next goal of \"relight_the_forest stage 4: Find  | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "trim: 11.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region glowcap_hollow at x 28.3, y 73.0 the bot cannot reach the next goal of \"relight_the_forest stage 4: Find  | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "trim, seed 135857: 6.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region mistfen_marsh at x 3.5, y 28.0 the bot cannot reach the next goal of \"relight_the_forest stage 4: Find 3 | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "open: 5.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region bramblewood_path at x 212.5, y 22.0 the bot cannot reach the next goal of \"relight_the_forest stage 4: Fi | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: cannot reach b",
+    "open, seed 135857: 10.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region glowcap_hollow at x 28.7, y 65.0 the bot cannot reach the next goal of \"relight_the_forest stage 4: Find | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "layouts: 4.1s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1263.9s of play, at region glowcap_hollow at x 62.7, y 28.0, while working on: relight_the_fores | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "layouts, seed 135857: 3.1s, playtests timeout, fail: playtest.timeout Playtest (seed 135857) ran out of time after 1260.1s of play, at region glowcap_hollow at x 153.2, y 22.0, while working on: relight_the_for | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "softer: 3.8s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1263.9s of play, at region glowcap_hollow at x 62.7, y 28.0, while working on: relight_the_fores | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "softer, seed 135857: 4.2s, playtests timeout, fail: playtest.timeout Playtest (seed 135857) ran out of time after 1260.1s of play, at region glowcap_hollow at x 153.2, y 22.0, while working on: relight_the_for | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "bare: 3.4s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1260.8s of play, at region glowcap_hollow at x 188.7, y 24.0, while working on: relight_the_fore | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "bare, seed 135857: 3.6s, playtests timeout, fail: playtest.timeout Playtest (seed 135857) ran out of time after 1260s of play, at region glowcap_hollow at x 88.8, y 25.0, while working on: relight_the_forest | inject.quest_stage From the situation where it begins, stage 4 of relight_the_forest (\"Find 3 Lost Lanterns in Mistfen Marsh\") did not complete: time; the play",
+    "spine: 0.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region owl_kings_roost at x 36.5, y 24.0 the bot cannot reach the next goal of \"relight_the_forest stage 2: Defe | inject.quest_stage From the situation where it begins, stage 2 of relight_the_forest (\"Defeat Owl King Vane\") did not complete: time; the player ended at regio",
+    "spine, seed 135857: 0.6s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region owl_kings_roost at x 35.5, y 25.0 the bot cannot reach the next goal of \"relight_the_forest stage 2: Def | inject.quest_stage From the situation where it begins, stage 2 of relight_the_forest (\"Defeat Owl King Vane\") did not complete: time; the player ended at regio",
+    "spine, seed 143776: 0.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 143776): from region owl_kings_roost at x 33.8, y 23.0 the bot cannot reach the next goal of \"relight_the_forest stage 2: Def | inject.quest_stage From the situation where it begins, stage 2 of relight_the_forest (\"Defeat Owl King Vane\") did not complete: time; the player ended at regio",
+    "single: 0.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region owl_kings_roost at x 36.5, y 24.0 the bot cannot reach the next goal of \"relight_the_forest stage 2: Defe | inject.quest_stage From the situation where it begins, stage 2 of relight_the_forest (\"Defeat Owl King Vane\") did not complete: time; the player ended at regio",
+    "single, seed 135857: 0.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region owl_kings_roost at x 35.5, y 25.0 the bot cannot reach the next goal of \"relight_the_forest stage 2: Def | inject.quest_stage From the situation where it begins, stage 2 of relight_the_forest (\"Defeat Owl King Vane\") did not complete: time; the player ended at regio",
+    "single, seed 143776: 0.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 143776): from region owl_kings_roost at x 35.5, y 23.0 the bot cannot reach the next goal of \"relight_the_forest stage 2: Def | inject.quest_stage From the situation where it begins, stage 2 of relight_the_forest (\"Defeat Owl King Vane\") did not complete: time; the player ended at regio",
+    "single, seed 151695: 0.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 151695): from region owl_kings_roost at x 35.5, y 25.0 the bot cannot reach the next goal of \"relight_the_forest stage 2: Def"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "layouts",
+    "softer",
+    "bare",
+    "spine",
+    "single"
+   ],
+   "cut": [
+    "side quests cut: dust_for_wren",
+    "1 optional beats cut",
+    "5 gates opened",
+    "region glowcap_hollow: side_vertical -> side_linear",
+    "boss the_lantern_eater: toughness 1, attacks one tier softer, 2 phases",
+    "boss owl_king_vane: toughness 1, attacks one tier softer, 3 phases",
+    "region glowcap_hollow: 3 beats cut",
+    "spine only: bramblewood_path -> owl_kings_roost; regions cut: glowcap_hollow, mistfen_marsh; main quest talk -> defeat",
+    "single region: owl_kings_roost; regions cut: bramblewood_path; main quest talk -> defeat"
+   ],
+   "authoredRegions": 4
+  },
+  "issues": [
+   "playtest.unreachable regions[0]: Playtest (seed 151695): from region owl_kings_roost at x 35.5, y 25.0 the bot cannot reach the next goal of \"relight_the_forest stage 2: Defeat Owl King Vane: defeat owl_king_vane\": cannot reach owl_kings_roost 123.5,25.0: no jump route from the ledge at x 9-65, y 25 to 123.5,25.0 within the jump envelope (max climb 4.1, max gap 5.7)."
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Relight the Bramblewood by defeating Owl King Vane in Owl King's Roost.",
+     "firstStep": "Talk to Moss at Moss's Lantern Post.",
+     "where": "Moss's Lantern Post",
+     "confusing": "Moss says to toss your lantern at Dusk Moths, but also says to bring back Lost Lanterns; the screens do not explain whether the lantern you carry is the same as a Lost Lantern."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "seconds": 307.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.7,
+   "stop": "completed",
+   "tokensIn": 5278,
+   "tokensOut": 2327,
+   "cachedIn": 3456,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014,
+   "instructed": true
+  },
+  {
+   "label": "brief",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 70.5,
+   "stop": "completed",
+   "tokensIn": 12291,
+   "tokensOut": 10886,
+   "cachedIn": 8192,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0059,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "completed",
+   "tokensIn": 14648,
+   "tokensOut": 1553,
+   "cachedIn": 9088,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014,
+   "instructed": true
+  },
+  {
+   "label": "brief_extras",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.6,
+   "stop": "completed",
+   "tokensIn": 12691,
+   "tokensOut": 1568,
+   "cachedIn": 8192,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0013,
+   "instructed": true
+  },
+  {
+   "label": "encounters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.8,
+   "stop": "completed",
+   "tokensIn": 7579,
+   "tokensOut": 1915,
+   "cachedIn": 3968,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_people",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13.5,
+   "stop": "completed",
+   "tokensIn": 14185,
+   "tokensOut": 1889,
+   "cachedIn": 13440,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 33.1,
+   "stop": "completed",
+   "tokensIn": 14305,
+   "tokensOut": 5701,
+   "cachedIn": 13440,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0031,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 52.8,
+   "stop": "completed",
+   "tokensIn": 14812,
+   "tokensOut": 9170,
+   "cachedIn": 13440,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0049,
+   "instructed": true
+  },
+  {
+   "label": "tables",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "completed",
+   "tokensIn": 9861,
+   "tokensOut": 1800,
+   "cachedIn": 4608,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015,
+   "instructed": true
+  },
+  {
+   "label": "rules",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.2,
+   "stop": "completed",
+   "tokensIn": 13193,
+   "tokensOut": 2852,
+   "cachedIn": 8576,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.002,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 36.1,
+   "stop": "completed",
+   "tokensIn": 10275,
+   "tokensOut": 6412,
+   "cachedIn": 4992,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0038,
+   "instructed": true
+  },
+  {
+   "label": "asset_match",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 55.4,
+   "stop": "completed",
+   "tokensIn": 8548,
+   "tokensOut": 7805,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0048,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 28.9,
+   "stop": "completed",
+   "tokensIn": 10315,
+   "tokensOut": 4978,
+   "cachedIn": 9088,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0027,
+   "instructed": true
+  },
+  {
+   "label": "comprehension",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9,
+   "stop": "completed",
+   "tokensIn": 575,
+   "tokensOut": 1198,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0007,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "completed",
+   "tokensIn": 13951,
+   "tokensOut": 830,
+   "cachedIn": 8320,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0011,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.9,
+   "stop": "completed",
+   "tokensIn": 14585,
+   "tokensOut": 2025,
+   "cachedIn": 12416,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014,
+   "instructed": true
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "subq:subq-savant-1.4": {
+   "calls": 16,
+   "tokensIn": 177092,
+   "tokensOut": 62909,
+   "cachedIn": 121216,
+   "cacheWrite": 0,
+   "usd": 0.0386,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "subq:subq-savant-1.4: narrative reply did not match the \"narrative\" schema (2 problems: $.dialogues[2].nodes[1].do: missing; $.dialogues[3].nodes[1].do: missing); asked again with them listed",
+  "comprehension: pass",
+  "verification: failed after the whole ladder (playtest.unreachable)"
+ ],
+ "usd": 0.0383,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 14711,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 14712,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 85172,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 85175,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 95744,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 138029,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 138029,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 138029,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 203205,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 203205,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 212230,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 212290,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 214989,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 217297,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 219577,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 221654,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 223779,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 246779,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 264668,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 280689,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Simplifying the levels"
+  },
+  {
+   "t": 288006,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 296117,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 303144,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Keeping the main path only"
+  },
+  {
+   "t": 304968,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Making a sure path"
+  }
+ ]
+}

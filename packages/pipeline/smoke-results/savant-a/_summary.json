@@ -1,0 +1,402 @@
+{
+ "at": "2026-12-03T23:49:28.410Z",
+ "runs": [
+  {
+   "prompt": "a game about being a lighthouse keeper's cat",
+   "ok": true,
+   "seconds": 264.2,
+   "usd": 0.04,
+   "axes": {
+    "genre": "top_down_adventure",
+    "view": "top",
+    "combat": "close",
+    "choice": {
+     "view": "top",
+     "genre": "top_down_adventure",
+     "combat": "close",
+     "structure": "town_and_dungeons",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 43.8,
+    "brief_extras": 7.6,
+    "encounters": 20.8,
+    "skeleton_fighters": 21.8,
+    "skeleton_people": 29.8,
+    "skeleton_logic": 56,
+    "skeleton_regions": 97.1,
+    "skeleton": 97.1,
+    "tables": 8.1,
+    "rules": 22.1,
+    "asset_match": 37.6,
+    "narrative": 79.9,
+    "comprehension": 8,
+    "verify_static": 0.3,
+    "repair_skeleton": 4.8,
+    "verify_full": 21.8
+   },
+   "headline": {
+    "title": "Tidewreck Light",
+    "view": "top",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 2,
+    "npcs": 4,
+    "quests": 3,
+    "dialogueNodes": 31,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Gloam in the Lantern Room and relight The Lamp at the Lamp Room.",
+      "firstStep": "Talk to Mara Quill.",
+      "where": "Mara's Kitchen in Gullharbour.",
+      "confusing": "The Firefly Lantern is at the Wrecked Boat in the quest log, but Mara Quill says it is on Saltmarsh Shore."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a hard precision platformer about a paper bird escaping a burning library",
+   "ok": true,
+   "seconds": 209.9,
+   "usd": 0.0302,
+   "axes": {
+    "genre": "precision_platformer",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "precision_platformer",
+     "combat": "close",
+     "structure": "stages",
+     "progression": "collection",
+     "narrative": "light",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "tough"
+    }
+   },
+   "timings": {
+    "brief": 65.1,
+    "skeleton_people": 8,
+    "brief_extras": 9.3,
+    "skeleton_fighters": 10.6,
+    "encounters": 13.7,
+    "skeleton_regions": 23.9,
+    "skeleton_logic": 37.7,
+    "skeleton": 37.7,
+    "tables": 9.8,
+    "rules": 9.8,
+    "asset_match": 21,
+    "narrative": 52.3,
+    "comprehension": 1.6,
+    "verify_static": 0.3,
+    "verify_full": 23.1,
+    "repair_skeleton": 26.2
+   },
+   "headline": {
+    "title": "Ashwing",
+    "view": "side",
+    "regions": 4,
+    "enemies": 5,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 1,
+    "dialogueNodes": 8,
+    "rules": 5,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Red Index at the Furnace Crown, then reach the Escape Vent before the library burns down.",
+      "firstStep": "Find the Brass Bookmark in Ember Stacks.",
+      "where": "Ember Stacks",
+      "confusing": "Marrow says to head on to the Smoke Shafts next, but the quest log's first step is still finding the Brass Bookmark in Ember Stacks."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a side-scrolling platformer about a fox who collects lanterns to light the forest and beats the owl king",
+   "ok": false,
+   "seconds": 307.3,
+   "usd": 0.0383,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "mixed",
+     "structure": "stages",
+     "progression": "collection",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Relight the Bramblewood by defeating Owl King Vane in Owl King's Roost.",
+      "firstStep": "Talk to Moss at Moss's Lantern Post.",
+      "where": "Moss's Lantern Post",
+      "confusing": "Moss says to toss your lantern at Dusk Moths, but also says to bring back Lost Lanterns; the screens do not explain whether the lantern you carry is the same as a Lost Lantern."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a dungeon crawler where you are a goblin accountant",
+   "ok": true,
+   "seconds": 270,
+   "usd": 0.041,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "close",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "close",
+     "structure": "stages",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35.4,
+    "brief_extras": 6.7,
+    "skeleton_fighters": 8.3,
+    "encounters": 14.9,
+    "skeleton_people": 15.7,
+    "skeleton_regions": 32.7,
+    "skeleton_logic": 39.6,
+    "skeleton": 39.6,
+    "tables": 9.6,
+    "rules": 12.2,
+    "narrative": 44.1,
+    "comprehension": 1.9,
+    "asset_match": 46.9,
+    "text_repair": 2.5,
+    "verify_static": 0.3,
+    "repair_skeleton": 159.6,
+    "verify_full": 27.7
+   },
+   "headline": {
+    "title": "Quill and Coin",
+    "view": "side",
+    "regions": 2,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 9,
+    "rules": 0,
+    "checklist": "4/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Recover the Golden Ledger from Head Auditor Grumm: defeat Head Auditor Grumm in the Grand Audit Chamber, then reach the Great Ledger.",
+      "firstStep": "Talk to Chief Clerk Moss at Moss's Desk.",
+      "where": "Inkwell Halls",
+      "confusing": "Moss says to bring the receipts to \"the door past my desk,\" but also calls it \"the receipt door in the halls\" - it's unclear exactly where that door is."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "make a crime city open world",
+   "ok": true,
+   "seconds": 629.5,
+   "usd": 0.0884,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "ranged",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 53.7,
+    "brief_extras": 5.2,
+    "encounters": 11.6,
+    "brief_open": 27.9,
+    "story": 104.6,
+    "skeleton_fighters": 9.2,
+    "sandbox": 10.8,
+    "skeleton_logic": 15.4,
+    "streets": 19.8,
+    "skeleton_regions": 19.8,
+    "skeleton_people": 24,
+    "skeleton": 24,
+    "missions_act1": 51.7,
+    "missions_act3": 56.4,
+    "missions_act2": 58.6,
+    "missions": 58.6,
+    "open_parts": 58.6,
+    "rules": 11.4,
+    "tables": 20.7,
+    "asset_match": 37.7,
+    "narrative_cast": 48.9,
+    "narrative": 111.3,
+    "comprehension": 3.7,
+    "comprehension_missions": 80,
+    "text_repair": 49.2,
+    "verify_static": 5.3,
+    "repair_skeleton": 18.5,
+    "repair_missions_act1": 33.5,
+    "verify_full": 121.2
+   },
+   "headline": {
+    "title": "Rooftop Heat",
+    "view": "top",
+    "regions": 6,
+    "enemies": 8,
+    "bosses": 1,
+    "npcs": 10,
+    "quests": 17,
+    "dialogueNodes": 56,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Get Nell Kade's stolen ledger back, then defeat Dax Kell at the top of the Kell Tower.",
+      "firstStep": "Talk to Nell Kade at the Blue Heron Diner.",
+      "where": "Blue Heron Diner",
+      "confusing": "The quest log is empty even though Nell Kade has just given me a first job."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a survival game in a haunted forest, open world",
+   "ok": true,
+   "seconds": 770.6,
+   "usd": 0.0913,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "light",
+     "tone": "spooky",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 99.5,
+    "brief_extras": 6.7,
+    "encounters": 13.9,
+    "brief_open": 24.3,
+    "story": 179.3,
+    "skeleton_fighters": 12.4,
+    "skeleton_logic": 17.1,
+    "wild": 19.1,
+    "skeleton_regions": 24.7,
+    "skeleton_people": 26.3,
+    "skeleton": 26.3,
+    "missions_act1": 81.1,
+    "missions_act3": 121.4,
+    "crafting": 121.5,
+    "missions_act2": 123.6,
+    "missions": 123.6,
+    "open_parts": 123.6,
+    "tables": 24,
+    "rules": 24.6,
+    "narrative_cast": 72.8,
+    "asset_match": 73.2,
+    "narrative": 156.7,
+    "comprehension": 14.1,
+    "comprehension_missions": 44.5,
+    "verify_static": 0.3,
+    "verify_full": 141.1
+   },
+   "headline": {
+    "title": "Lanternfall",
+    "view": "top",
+    "regions": 6,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 8,
+    "quests": 14,
+    "dialogueNodes": 47,
+    "rules": 5,
+    "checklist": "7/7"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": true,
+     "step": false,
+     "place": false,
+     "answer": {
+      "goal": "Defeat the Lantern Eater in the Root Cellar and free the lamplighters it swallowed.",
+      "firstStep": "Make the Workbench",
+      "where": "Home Clearing",
+      "confusing": "The quest log is empty even though Wick gives a job."
+     }
+    }
+   ]
+  }
+ ]
+}

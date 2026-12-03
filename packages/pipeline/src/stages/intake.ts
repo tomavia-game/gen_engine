@@ -16,7 +16,7 @@ import { axesFromChoice, choiceFromIntake, choiceFromPrompt, engagingDefaults, o
 import { intakeSchema, type IntakeOut } from "../authoring/intake";
 import { INTAKE_SYSTEM, intakeUser } from "../prompts/stages";
 import { CostMeter } from "../providers/cost";
-import { createModels } from "../providers/router";
+import { createModels, timeProfile } from "../providers/router";
 import type { Models, Moderation } from "../providers/types";
 import { Deadline, realClock, type Clock } from "../util/clock";
 import { RefusalError } from "../util/retry";
@@ -39,8 +39,11 @@ export interface IntakeDeps {
 export async function intake(prompt: string, host: PipelineHost, deps: IntakeDeps = {}): Promise<IntakeOutput> {
   const clock = deps.clock ?? realClock;
   const meter = deps.meter ?? new CostMeter();
-  const deadline = new Deadline(clock, 40_000);
-  const models = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(12_000) });
+  // A slower model's profile stretches the call cap (Savant: 24 s), not the 40 s: intake answers inside the
+  // API's 30 s request, so the retry gate grows with the cap and a retry still ends in time.
+  const pace = deps.models ? { callScale: 1 } : timeProfile(host.env);
+  const deadline = new Deadline(clock, 40_000, pace.callScale);
+  const models = deps.models ?? createModels({ env: host.env, meter, clock, canRetry: () => deadline.has(12_000 * pace.callScale) });
   await host.progress({ stage: "intake", status: "running", pct: 1 }).catch(() => {});
 
   const moderation: Promise<Moderation | null> = models.moderate(prompt).catch(() => null);

@@ -4,7 +4,8 @@ import { RefusalError, retryOnce, SchemaRejectedError } from "../util/retry";
 import { AnthropicProvider } from "./anthropic";
 import type { CostMeter } from "./cost";
 import { OpenAIProvider } from "./openai";
-import { createSubQ, presetOf, savantRoles } from "./subq";
+import { Semaphore, waitForCapacity } from "./limit";
+import { createSubQ, presetOf, profileOf, savantRoles, type ProviderProfile } from "./subq";
 import {
   refString,
   type ImageRequest,
@@ -86,6 +87,23 @@ export function resolveRouting(env: Record<string, string | undefined>): { roles
   return { roles, vision, notes };
 }
 
+/**
+ * How much a run's clock stretches for its text models: the largest scales of any text role's
+ * provider profile (providers/subq.ts), 1 and 1 when no role has one. `prepareRun` and intake
+ * apply it to their Deadline; nothing else in the pipeline reads a provider's speed.
+ */
+export function timeProfile(env: Record<string, string | undefined>): { callScale: number; deadlineScale: number } {
+  let callScale = 1;
+  let deadlineScale = 1;
+  for (const ref of Object.values(resolveRouting(env).roles)) {
+    const p = profileOf(ref);
+    if (!p) continue;
+    callScale = Math.max(callScale, p.callScale);
+    deadlineScale = Math.max(deadlineScale, p.deadlineScale);
+  }
+  return { callScale, deadlineScale };
+}
+
 export interface RouterOptions {
   env: Record<string, string | undefined>;
   meter: CostMeter;
@@ -138,10 +156,48 @@ export function createModels(opts: RouterOptions): Models {
     (env.PIPELINE_MAX_TOKENS ?? "").split(",").map((x) => x.split(":")).filter((x) => x.length === 2 && Number(x[1]) > 0).map(([k, v]) => [k!.trim(), Number(v)] as const),
   );
 
+  /** Per provider with a profile: how many of this job's calls may be open at once. */
+  const gates = new Map<string, Semaphore>();
+
+  /**
+   * A provider with a profile (providers/subq.ts): its effort and output allowance, its JSON mode,
+   * and validation of every reply. The strictness ladder below is for providers whose strict mode
+   * is enforced; a profile that asks for strict output still has its replies checked.
+   */
+  async function profiled<T>(ref: ModelRef, profile: ProviderProfile, req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
+    req = { ...req, effort: profile.effort(req.effort, req.role), maxTokens: profile.maxTokens(req.maxTokens) };
+    const instructed = profile.json === "instructed";
+    const retry = { canRetry: req.noRetry ? () => false : opts.canRetry };
+    const gate = gates.get(ref.provider) ?? gates.set(ref.provider, new Semaphore(profile.maxConcurrent)).get(ref.provider)!;
+    const capacity = { attempts: profile.capacityRetries, baseMs: profile.capacityWaitMs, canWait: opts.canRetry };
+    const call = (r: JsonRequest) => gate.run(() => waitForCapacity(() => callOnce(ref, r, instructed, images), clock, capacity));
+    const first = await retryOnce(() => call(req), clock, retry);
+    const problems = instructed || profile.validate ? validate(first, req.schema) : [];
+    if (!problems.length) return first as T;
+    const what = `${refString(ref)}: ${req.label} reply did not match the "${req.schemaName}" schema (${problems.length} problems: ${problems.slice(0, 3).join("; ").slice(0, 240)})`;
+    // The reply parsed, and compile repairs what it lacks: asking again is worth it only when the deadline affords it,
+    // and a second reply that fails leaves the first one standing.
+    if (opts.canRetry && !opts.canRetry()) {
+      meter.note(`${what}; kept as it was (no time to ask again)`);
+      return first as T;
+    }
+    meter.note(`${what}; asked again with them listed`);
+    try {
+      const again = await call({ ...req, user: `${req.user}\n\nYour previous reply had these problems; fix them:\n- ${problems.join("\n- ")}` });
+      return (validate(again, req.schema).length <= problems.length ? again : first) as T;
+    } catch (err) {
+      if (err instanceof RefusalError) throw err;
+      meter.note(`${req.label}: the corrected reply failed (${String((err as Error).message).slice(0, 120)}); the first reply was used`);
+      return first as T;
+    }
+  }
+
   async function structured<T>(req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
     const cap = maxTokenCaps.get(req.label);
     if (cap) req = { ...req, maxTokens: cap };
     const ref = (images ? vision : roles)[req.role];
+    const profile = profileOf(ref);
+    if (profile) return profiled<T>(ref, profile, req, images);
     const key = `${refString(ref)}|${req.schemaName}`;
     // Strict decoding first; when the provider rejects the schema (e.g. "compiled grammar is too large"),
     // step down to the same structure with large enums as described strings, then to instructed JSON.

@@ -142,6 +142,32 @@ A library of enemy behaviours written by SubQ Savant, proven in the sim and revi
 
 ## Weak, broken or unverified
 
+### SubQ Savant (measured 2026-12-03)
+
+`MODEL_PRESET=savant` runs every text stage on SubQ's `subq-savant-1.4` (docs/PIPELINE.md, "Provider specifics"). Six prompts, one at a time, images off, `packages/pipeline/smoke-results/savant-a/`:
+
+| Prompt | Kind | Finished | Seconds | Dollars | Degraded to code defaults | Verify | Missions kept |
+|---|---|---|---|---|---|---|---|
+| a game about being a lighthouse keeper's cat | top | yes | 264 | 0.040 | none | passed after code repairs (2 runs), all 4 regions, checklist 9/9 | |
+| a hard precision platformer about a paper bird escaping a burning library | side | yes | 210 | 0.030 | none | simplified (11 runs), all 4 regions, checklist 8/9 | |
+| a side-scrolling platformer about a fox who collects lanterns ... owl king | side | **no** | 307 | 0.038 | none | failed after the whole ladder (23 runs, `playtest.unreachable`) | |
+| a dungeon crawler where you are a goblin accountant | side (should be top) | yes | 270 | 0.041 | **intake** timed out at 24 s, so the prompt's words chose the axes | last resort, spine of 2 of 4 regions, checklist 4/9 | |
+| make a crime city open world | open city | yes | 630 | 0.088 | none | simplified (5 runs), 6 districts | 10 of 10 story missions and the finale (one stage simplified) |
+| a survival game in a haunted forest, open world | open survival | yes | 771 | 0.091 | asset matching (offline picks); text repair and static repair skipped as behind schedule | simplified (5 runs), 6 districts; comprehension check failed (first step, place) | 8 of 10 story missions and the finale |
+
+Five of six finished, for $0.03 to $0.09 a game (Claude: $0.30 to $1.60), in 210 to 310 s for a regional game (Claude: about 120 s) and 630 to 770 s for an open world (Claude: 105 to 190 s). All text, including intake, cost $0.58 across ten whole games during the work.
+
+Why the first run failed and what changed: Savant thinks for 2,000 to 10,000 tokens on every call whatever effort it is asked for, at 110 to 170 tokens a second, so the real brief took 45 to 95 s (strict schema, medium effort: 57 s and 60 s; low: 46 s, 76 s and 107 s; minimal: 45 s, 81 s, 94 s) against 65 s for the top attempt and 50 s for the mid one. Strict `json_schema` also padded one brief in ten with whitespace until the allowance ran out (107 s, no JSON), and SubQ reports such a reply as `completed`. Now (`SUBQ_PROFILE`): instructed JSON validated against the schema, the allowance plus 12,000 tokens, call caps doubled and the deadline times 1.8, at most six calls open at once (SubQ allows about seven per account and answers the next with a 429). The brief then finished first time in all ten whole games (35 to 100 s, median about 64 s).
+
+Weak on Savant:
+
+- **Slow.** The critical path is brief, story bible (open worlds: 90 to 180 s, 17,000 to 21,000 output tokens), skeleton and missions, narrative (50 to 160 s). Open worlds reach verification at 440 to 600 s, so the haunted forest skipped text repair and the static repair round, and its comprehension check failed. An open world can end at about 800 s with the ladder's grace, inside the worker Lambda's 900 s but with little room.
+- **Intake** takes 8 to 25 s and is capped at 24 s (it answers inside the API's 30 s request); about one call in ten misses, and the game is then made from the prompt's words (the goblin dungeon crawler became a side-view platformer). Lowering effort does not help (minimal: 13 to 23 s).
+- **Schema slips.** Replies usually match, but a dialogue node's `do`, a mission stage's `to` or `call` are often left out; five of the six games paid 20 to 50 s for one corrected reply. Asset matching sometimes times out at 60 s and falls back to offline picks (harmless).
+- **Mission text.** Savant's mission comprehension answers were poor (1 to 6 of 11 missions understood before repair in three open worlds), so text repair rewrites more; this may be the judge as much as the writer, since Savant plays both.
+- **Regional playability** matches what Claude games show on the same prompts: the paper bird and the fox platformer reach the simplified or last-resort rungs with Claude too (`reliability-a` to `-c`, `flesh-b`); the fox failure here is a layout the ladder could not make the bot finish.
+- Not measured: the plan-review path, mature prompts, games with images, two Savant jobs at once (they would queue on the account's concurrency limit).
+
 ### Regional games: generation reliability (fixed and merged on 2026-12-01; keep measuring)
 
 This is about games without `spec.open` (side view and regional top view). Before: with full verification on, most real generations ended in "We couldn't make that game playable this time": 3 of 13 Claude smoke runs ended with a game (`smoke-results/text-before`, `text-after`, `text-check`), 1 of 6 on the six prompts re-run below.

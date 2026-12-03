@@ -1,0 +1,5891 @@
+{
+ "prompt": "a game about being a lighthouse keeper's cat",
+ "images": false,
+ "env": {
+  "MODEL_PRESET": "savant"
+ },
+ "startedAt": "2026-12-03T23:08:36.782Z",
+ "intake": {
+  "ok": true,
+  "summary": "You play as a lighthouse keeper's cat, padding through a lamp-lit coastal tower and its rocky shore, keeping the beacon burning through stormy nights.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of night should the lighthouse cat have?",
+    "options": [
+     {
+      "id": "top_down_adventure",
+      "label": "Adventure around the tower",
+      "hint": "Explore the lighthouse and its shore, with a dungeon-like basement and something lurking at the"
+     },
+     {
+      "id": "cozy_exploration",
+      "label": "Cosy wander by the lamp",
+      "hint": "No pressure: potter around, help visitors and find small treasures."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Unlock the old tower",
+      "hint": "Find new cat powers that open paths you already saw in the tower."
+     }
+    ],
+    "default": "top_down_adventure",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+   },
+   {
+    "id": "combat",
+    "text": "How should the cat deal with trouble?",
+    "options": [
+     {
+      "id": "close",
+      "label": "Claws and pounces",
+      "hint": "Strike up close, dodge, strike again with tooth and claw."
+     },
+     {
+      "id": "none",
+      "label": "No fighting at all",
+      "hint": "Sneak, explore, solve and charm your way through instead."
+     },
+     {
+      "id": "mixed",
+      "label": "Claws plus a knock-it-over",
+      "hint": "A close-range main attack plus something to throw or swat from afar."
+     }
+    ],
+    "default": "close",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them."
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "abilities",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how tough enemies are and how forgiving a defeat is.",
+    "advanced": true
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "some",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "What should the lighthouse feel like?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Foggy and full of secrets",
+      "hint": "Quiet ruins, rolling sea fog and places that hide things."
+     },
+     {
+      "id": "cozy",
+      "label": "Warm lamp and gentle sea",
+      "hint": "Soft colours, friendly visitors and a purring fire in the keeper's room."
+     },
+     {
+      "id": "spooky",
+      "label": "Creaking and dark",
+      "hint": "Lanterns in the dark, groaning beams and things that go bump in the cellar."
+     }
+    ],
+    "default": "mysterious",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   }
+  ],
+  "cost": {
+   "usd": 0.0006,
+   "tokensIn": 5265,
+   "tokensOut": 1002,
+   "images": 0,
+   "notes": [
+    "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+   ]
+  }
+ },
+ "axes": {
+  "genre": "top_down_adventure",
+  "view": "top",
+  "combat": "close",
+  "choice": {
+   "view": "top",
+   "genre": "top_down_adventure",
+   "combat": "close",
+   "structure": "town_and_dungeons",
+   "progression": "abilities",
+   "narrative": "some",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Tidewreck Light",
+  "view": "top",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 2,
+  "npcs": 4,
+  "quests": 3,
+  "dialogueNodes": 31,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 43.8,
+  "brief_extras": 7.6,
+  "encounters": 20.8,
+  "skeleton_fighters": 21.8,
+  "skeleton_people": 29.8,
+  "skeleton_logic": 56,
+  "skeleton_regions": 97.1,
+  "skeleton": 97.1,
+  "tables": 8.1,
+  "rules": 22.1,
+  "asset_match": 37.6,
+  "narrative": 79.9,
+  "comprehension": 8,
+  "verify_static": 0.3,
+  "repair_skeleton": 4.8,
+  "verify_full": 21.8
+ },
+ "pipelineSeconds": 256.2,
+ "routing": {
+  "small": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "mid": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "top": {
+   "provider": "subq",
+   "model": "subq-savant-1.4"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": [
+   "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models."
+  ]
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [
+   "boss phase 3 repeated the previous phase; added leap"
+  ],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 2,
+   "seeds": [],
+   "fixes": [
+    "counts: no change",
+    "bosses: boss old_barnacle: toughness 1, attacks one tier softer, 3 phases; boss gloam: toughness 1, attacks one tier softer, 3 phases"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "balance.failed",
+    "flag.unused",
+    "inject.quest_stage",
+    "item.unobtainable",
+    "playtest.lost"
+   ],
+   "runs": [
+    "first: 11.8s, playtests lost/lost, fail: inject.quest_stage From the situation where it begins, stage 6 of relight_tidewreck_light (\"Defeat Gloam in the Lamp Room\") did not complete: time; the player  | balance.failed After auto-balance: The mid-skill bot lost (seed 1234) at region the_lantern_room at x 70.7, y 8.9: gave up on boss gloam after 2 failed att",
+    "counts+bosses: 10.1s, playtests lost/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused quests[1].stages[0].then[0]",
+   "flag.unused rules[4].do[0]",
+   "item.unobtainable items[4]",
+   "playtest.lost regions[3]",
+   "balance.boss_window bosses[0]",
+   "balance.boss_window bosses[1]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_light",
+    "pass": true,
+    "note": "light is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_boss_min_phases_gloam",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_uses_weapon_kind_melee_swing",
+    "pass": true,
+    "note": "1 melee_swing weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_uses_layout_top_town",
+    "pass": true,
+    "note": "1 top_town region (need 1)"
+   },
+   {
+    "id": "c_has_choice_1",
+    "pass": true,
+    "note": "6 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_has_shop_1",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "14/14 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Gloam in the Lantern Room and relight The Lamp at the Lamp Room.",
+     "firstStep": "Talk to Mara Quill.",
+     "where": "Mara's Kitchen in Gullharbour.",
+     "confusing": "The Firefly Lantern is at the Wrecked Boat in the quest log, but Mara Quill says it is on Saltmarsh Shore."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.0394,
+  "tokensIn": 144032,
+  "tokensOut": 64548,
+  "images": 0,
+  "notes": [
+   "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+   "comprehension: pass",
+   "verification: passed after code repair (2 full runs)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Tidewreck Light",
+   "tagline": "Carry the last light through a fogbound lighthouse and relight The Lamp.",
+   "synopsis": "You are Pip, a harbour cat with a brass bell collar and a tiny lantern. Climb from Gullharbour through Saltmarsh Shore and The Undercroft to the Lantern Room, finding light, keys and new moves. Defeat Gloam and relight The Lamp before the fog swallows the harbour.",
+   "seed": 1234,
+   "view": "top",
+   "render": "2d",
+   "tone": "Cosy and mysterious: soft cat warmth against cold sea fog, with a stormy edge",
+   "minutes": 14,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Sneak, claw and pounce through foggy rooms, find keys and new moves, and carry light into dark corners. Every lit corner shows you something new, so exploring always pays.",
+   "fantasy": "You are the keeper's cat, small and brave, carrying the last spark of light up a fogbound tower.",
+   "twist": "Your lantern is also your key: light reveals hidden paths and sleeping spirits, and only where you shine can the fog be pushed back.",
+   "checklist": [
+    {
+     "id": "c_has_ability_light",
+     "text": "Pip finds the Firefly Lantern and lights dark rooms with it.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 1
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The journey covers Gullharbour, Saltmarsh Shore, the Undercroft and the Lantern Room.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_boss_min_phases_gloam",
+     "text": "Gloam the fog boss fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "gloam",
+     "n": 3
+    },
+    {
+     "id": "c_uses_weapon_kind_melee_swing",
+     "text": "Pip fights up close with her claws.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 1
+    },
+    {
+     "id": "c_uses_layout_top_town",
+     "text": "Gullharbour is a safe town with Mara and Bren.",
+     "check": "uses_layout",
+     "ref": "top_town",
+     "n": 1
+    },
+    {
+     "id": "c_has_choice_1",
+     "text": "You choose whether Moth keeps the Silver Bell.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "c_has_shop_1",
+     "text": "Bren sells fish suppers at his stall.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "cozy",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "eerie"
+   }
+  },
+  "player": {
+   "name": "Pip",
+   "look": {
+    "tags": "Small grey tabby cat with a white chest and paws, amber eyes, a brass bell collar, and a tiny lantern held in her jaws.",
+    "asset": "chr_cat_rogue",
+    "hue": 25
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash"
+   ],
+   "primary": "claws",
+   "secondary": "pounce",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "claws",
+    "name": "Claws",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "Two quick swipes of small white-tipped paws, leaving faint silver claw trails in the fog.",
+     "asset": "wpn_dagger"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   },
+   {
+    "id": "pounce",
+    "name": "Pounce",
+    "kind": "melee_thrust",
+    "look": {
+     "tags": "Pip leaps forward in a low grey streak, both front paws thrust out like small spears.",
+     "asset": "wpn_spear"
+    },
+    "damage": 3,
+    "speed": 2,
+    "range": 4,
+    "knockback": 3,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 1,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "bell_chime",
+    "name": "Bell Chime",
+    "kind": "aura",
+    "look": {
+     "tags": "A soft brass bell note spreads from Pip's collar as a ring of warm amber light."
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   }
+  ],
+  "enemies": [
+   {
+    "id": "kelp_crab",
+    "name": "Kelp Crab",
+    "archetype": "walker",
+    "look": {
+     "tags": "A scuttling shore crab wrapped in drooping green seaweed, with pale pinching claws and wet shell plates.",
+     "asset": "enm_crab_soldier",
+     "hue": 60
+    },
+    "toughness": 2,
+    "speed": 2,
+    "power": 2,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "gull_wretch",
+    "name": "Gull Wretch",
+    "archetype": "flyer",
+    "look": {
+     "tags": "A ragged grey gull with a crooked wing, hungry yellow eyes and a fishbone dangling from its beak.",
+     "asset": "enm_seagull"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "brine_eel",
+    "name": "Brine Eel",
+    "archetype": "chaser",
+    "look": {
+     "tags": "A long slithering eel with brine-slick skin, small pale eyes and a mouth full of needle teeth.",
+     "asset": "enm_shark_grunt"
+    },
+    "toughness": 3,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.25
+     },
+     {
+      "item": "fish_supper",
+      "chance": 0.05
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "lamp_mite",
+    "name": "Lamp Mite",
+    "archetype": "swarm",
+    "look": {
+     "tags": "A cluster of tiny glowing mites, each a speck of yellow light with fluttering wings and a hot little spark.",
+     "asset": "enm_frost_wisp",
+     "hue": -173
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 1,
+    "aggression": 3,
+    "element": "electric",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fog_wisp",
+    "name": "Fog Wisp",
+    "archetype": "shooter",
+    "look": {
+     "tags": "A pale drifting shape like cold breath given form, with two dim blue eyes and trailing mist.",
+     "asset": "enm_dark_eye",
+     "hue": -134
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "ice",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.2
+     }
+    ],
+    "behavior": "fog_wisp_lurks"
+   },
+   {
+    "id": "barnacle_brute",
+    "name": "Barnacle Brute",
+    "archetype": "brute",
+    "look": {
+     "tags": "A hulking shelled creature crusted with barnacles, heavy grey limbs and a cracked stone-like back.",
+     "asset": "enm_cave_troll"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "sea_glass",
+      "chance": 0.5
+     },
+     {
+      "item": "fish_supper",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "old_barnacle",
+    "name": "Old Barnacle",
+    "title": "Guardian of the Wreck",
+    "look": {
+     "tags": "A giant crab wearing a rusted ship's bell as a shell, with barnacled claws, weed-draped legs and one glowing green eye.",
+     "scale": 1.4,
+     "asset": "bos_kraken"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "I charge in a straight line! Step aside, then pounce while I am dizzy."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "slam",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "kelp_crab"
+       }
+      ],
+      "bark": "When I slam, the ground shakes outward. Jump over the waves!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "kelp_crab"
+       },
+       {
+        "pattern": "leap",
+        "power": 3,
+        "speed": 3,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My crabs scuttle out to help me. Claw them fast, or they pinch you blind."
+     }
+    ],
+    "intro": "So the little cat wants my lantern. I am Old Barnacle, and this wreck is mine.",
+    "defeat": "The lantern is yours, little cat. The bell on my back rings for you now.",
+    "drops": [
+     {
+      "item": "firefly_lantern",
+      "chance": 1
+     },
+     {
+      "item": "sea_glass",
+      "chance": 1
+     }
+    ]
+   },
+   {
+    "id": "gloam",
+    "name": "Gloam",
+    "title": "The Fog That Keeps the Light",
+    "look": {
+     "tags": "A tall drifting fog shape in a drowned keeper's coat, with pale lantern glow for eyes, trailing sea mist and rusted keys.",
+     "scale": 1.6,
+     "asset": "bos_void_eye",
+     "hue": -136
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       }
+      ],
+      "bark": "My fog flies in a fan. Run sideways, not straight at me!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "spiral",
+        "power": 1,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "fog_wisp"
+       }
+      ],
+      "bark": "I leap where you stand. Watch the shadow and move before I land!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "lamp_mite"
+       },
+       {
+        "pattern": "wall",
+        "power": 2,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "ring",
+        "power": 2,
+        "speed": 1,
+        "element": "ice",
+        "minion": ""
+       },
+       {
+        "pattern": "enrage",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "My shield holds until you light and break my mites. Shine your lantern on them!"
+     }
+    ],
+    "intro": "You carry a little light up my tower, cat. I am the fog that keeps it.",
+    "defeat": "The fog thins. I was a keeper once, and now the lamp is yours.",
+    "drops": [
+     {
+      "item": "lamp_shard",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "mara_quill",
+    "name": "Mara Quill",
+    "role": "mentor and quest giver",
+    "look": {
+     "tags": "Tall older woman in an oilskin coat, grey braid, lantern-scarred hands, warm brown eyes, smelling of salt and lamp oil.",
+     "asset": "npc_blacksmith"
+    },
+    "bible": {
+     "personality": "Steady and kind, but keeps a tight lid on grief. She treats Pip like crew, not a pet, and avoids the undercroft.",
+     "voice": "Low, unhurried harbour diction. Calls Pip 'little keeper' and gives one plain instruction before any feeling.",
+     "wants": "She wants the lamp relit before the fog takes the harbour, and she does not want anyone to find out what she lost below."
+    },
+    "dialogue": "mara_quill_talk",
+    "shop": [],
+    "region": "gullharbour",
+    "at": "maras_kitchen"
+   },
+   {
+    "id": "bren_saltwick",
+    "name": "Bren Saltwick",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "Round man in a patched wool cap and apron, salt-crusted beard, one eye squinting, a fish crate under one arm.",
+     "asset": "npc_merchant"
+    },
+    "bible": {
+     "personality": "Cheerful gossip with a careful streak. He will sell you supper and then change the subject if you mention the fog.",
+     "voice": "Quick, friendly market patter. Calls Pip 'cat' or 'little customer' and prices everything in Sea Glass.",
+     "wants": "He wants to keep his stall dry and his questions unanswered. He saw the fog rise and is scared of what it means."
+    },
+    "dialogue": "bren_saltwick_talk",
+    "shop": [
+     {
+      "item": "fish_supper",
+      "price": 5
+     }
+    ],
+    "region": "gullharbour",
+    "at": "brens_stall"
+   },
+   {
+    "id": "pike",
+    "name": "Pike",
+    "role": "comic relief and hint",
+    "look": {
+     "tags": "Sleek grey gull with a crooked wing, one bright button eye, and a stolen brass spoon tucked under a foot.",
+     "asset": "npc_pirate"
+    },
+    "bible": {
+     "personality": "Boastful, jumpy, and secretly helpful. He trades only when it makes him look clever.",
+     "voice": "Fast, squawky sentences. Calls Pip 'furball' and always names the danger before the joke.",
+     "wants": "He wants shiny things and a safe perch, and he knows the crab at Barnacle Rock has something worth stealing."
+    },
+    "dialogue": "pike_talk",
+    "shop": [],
+    "region": "saltmarsh_shore",
+    "at": "the_bell_buoy"
+   },
+   {
+    "id": "moth",
+    "name": "Moth",
+    "role": "mystery and side errand",
+    "look": {
+     "tags": "Small translucent ghost girl in a patched pinafore, moth-wing shadows at her back, a missing bell at her collar.",
+     "asset": "npc_ghost_lady"
+    },
+    "bible": {
+     "personality": "Shy and curious, more at ease with cats than people. She remembers the drowned keeper kindly and is scared of Gloam.",
+     "voice": "Soft, halting but complete sentences. Calls Pip 'warm one' and asks before she tells.",
+     "wants": "She wants her silver bell back, and she wants someone to know the keeper below did not mean to drown."
+    },
+    "dialogue": "moth_talk",
+    "shop": [],
+    "region": "the_undercroft",
+    "at": "moths_nook"
+   }
+  ],
+  "items": [
+   {
+    "id": "firefly_lantern",
+    "name": "Firefly Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "Tiny glass lantern with a live firefly inside, warm gold glow, dented brass cap, a short leather loop for a cat's jaws.",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Grants light. Shine it in dark rooms to reveal hidden paths and sleeping spirits.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "tide_boots",
+    "name": "Tide Boots",
+    "kind": "ability",
+    "look": {
+     "tags": "Pair of small oiled canvas boots with cork soles, seaweed-green stitching and barnacle studs.",
+     "asset": "itm_winged_boots"
+    },
+    "desc": "Grants swim. Cross flooded passages in The Undercroft and reach the tower stair.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "silver_bell",
+    "name": "Silver Bell",
+    "kind": "ability",
+    "look": {
+     "tags": "Palm-sized silver bell on a worn red ribbon, engraved with a moth, clear bright note.",
+     "asset": "itm_silver_coin"
+    },
+    "desc": "Grants magnet. Pulls pickups to you and rings at The Lamp.",
+    "ref": "magnet",
+    "n": 0
+   },
+   {
+    "id": "brass_key",
+    "name": "Brass Key",
+    "kind": "key",
+    "look": {
+     "tags": "Heavy brass key with a lighthouse stamped on the bow, green verdigris in the teeth.",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the tower door from Gullharbour down to The Undercroft.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "keepers_logbook",
+    "name": "Keeper's Logbook",
+    "kind": "quest",
+    "look": {
+     "tags": "Water-swollen leather logbook tied with tarred string, pages stained with salt rings.",
+     "asset": "itm_hidden_package"
+    },
+    "desc": "Mara's notes on the keeper who drowned. Read it to learn what happened below.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "fish_supper",
+    "name": "Fish Supper",
+    "kind": "heal",
+    "look": {
+     "tags": "Paper cone of fried fish and chips, steam curling, lemon wedge on top.",
+     "asset": "itm_fish_skewer"
+    },
+    "desc": "Restores health when eaten. Bren sells more at his stall in Gullharbour.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "sea_glass",
+    "name": "Sea Glass",
+    "kind": "currency",
+    "look": {
+     "tags": "Frosted sea glass chip, pale green-blue, smooth as soap.",
+     "asset": "itm_soul_orb",
+     "hue": -29
+    },
+    "desc": "Spend it at Bren's Stall in Gullharbour for fish suppers and upgrades.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "lamp_shard",
+    "name": "Lamp Shard",
+    "kind": "collectible",
+    "look": {
+     "tags": "Jagged shard of lamp glass glowing faint amber, wrapped in wire.",
+     "asset": "itm_comet_shard"
+    },
+    "desc": "Find 3 Lamp Shards. Each one adds a heart at Mara's Kitchen.",
+    "ref": "",
+    "n": 0
+   }
+  ],
+  "upgrades": [],
+  "objects": [
+   {
+    "id": "tower_door",
+    "type": "door",
+    "name": "Lighthouse Door",
+    "look": {
+     "tags": "Salt-stained oak door with iron bands and a brass keyhole, set in the whitewashed lighthouse base.",
+     "asset": "obj_door_wood"
+    },
+    "region": "gullharbour",
+    "at": "the_lighthouse_door",
+    "gate": {
+     "kind": "key",
+     "ref": "brass_key",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "brass_key_pickup",
+    "type": "pickup",
+    "name": "Brass Key",
+    "look": {
+     "tags": "Small tarnished brass key on a frayed rope, tangled in the chain of the bell buoy.",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "saltmarsh_shore",
+    "at": "the_bell_buoy",
+    "item": "brass_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "undercroft_torch",
+    "type": "torch",
+    "name": "Stair Torch",
+    "look": {
+     "tags": "Rusted bracket torch with a stub of tallow candle, unlit, beside the flooded stair.",
+     "asset": "obj_torch_tech"
+    },
+    "region": "the_undercroft",
+    "at": "the_flooded_stair",
+    "item": "",
+    "flag": "undercroft_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "moth_nook_candle",
+    "type": "torch",
+    "name": "Moth's Candle",
+    "look": {
+     "tags": "Half-melted candle in a chipped saucer on a stone ledge, ringed by dry seaweed.",
+     "asset": "obj_torch_tech"
+    },
+    "region": "the_undercroft",
+    "at": "moths_nook",
+    "item": "",
+    "flag": "moth_candle_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "undercroft_sign",
+    "type": "sign",
+    "name": "Stair Sign",
+    "look": {
+     "tags": "Battered painted board on a post, letters faded but still readable.",
+     "asset": "obj_sign_tech"
+    },
+    "region": "the_undercroft",
+    "at": "the_flooded_stair",
+    "item": "",
+    "flag": "",
+    "text": "Up: the Lighthouse Door. Down: the Bell Chamber. The flooded stair needs the Tide Boots.",
+    "hidden": false
+   },
+   {
+    "id": "bell_chamber_chest",
+    "type": "chest",
+    "name": "Bell Chamber Chest",
+    "look": {
+     "tags": "Barnacled sea chest with a silver bell motif, half sunk in shallow green water.",
+     "asset": "obj_chest_tech"
+    },
+    "region": "the_undercroft",
+    "at": "the_bell_chamber",
+    "item": "silver_bell",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "spiral_stair_checkpoint",
+    "type": "checkpoint",
+    "name": "Spiral Stair Lamp",
+    "look": {
+     "tags": "Small oil lamp on a ledge of the spiral stair, warm flame, worn brass base.",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "the_lantern_room",
+    "at": "the_spiral_stair",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gloam_pylon_east",
+    "type": "pylon",
+    "name": "Fog Pylon East",
+    "look": {
+     "tags": "Tall spindle of grey fog and wet stone, pulsing pale blue, east of the lamp.",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "the_lantern_room",
+    "at": "the_lamp_room",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gloam_pylon_west",
+    "type": "pylon",
+    "name": "Fog Pylon West",
+    "look": {
+     "tags": "Tall spindle of grey fog and wet stone, pulsing pale blue, west of the lamp.",
+     "asset": "obj_pylon_wood"
+    },
+    "region": "the_lantern_room",
+    "at": "the_lamp_room",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "lamp_altar",
+    "type": "altar",
+    "name": "The Lamp",
+    "look": {
+     "tags": "Great brass lighthouse lamp with cracked glass and no flame, ringed by a walkway railing.",
+     "asset": "obj_altar_wood"
+    },
+    "region": "the_lantern_room",
+    "at": "the_lamp_room",
+    "gate": {
+     "kind": "boss",
+     "ref": "gloam",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "gullharbour",
+    "name": "Gullharbour",
+    "biome": "village",
+    "layout": "top_town",
+    "size": "S",
+    "difficulty": 1,
+    "palette": "moonlit_town",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "mara_quill"
+     },
+     {
+      "beat": "shop",
+      "ref": "bren_saltwick"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_lighthouse_door"
+     },
+     {
+      "beat": "secret",
+      "ref": "sea_glass"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "maras_kitchen",
+      "name": "Mara's Kitchen",
+      "tags": "Warm stone kitchen with a copper kettle, a round window over the grey sea, and a cat basket by the stove."
+     },
+     {
+      "id": "brens_stall",
+      "name": "Bren's Stall",
+      "tags": "Striped awning stall of crates and hanging fish, lit by one lantern, a brass scale on the counter."
+     },
+     {
+      "id": "the_lighthouse_door",
+      "name": "The Lighthouse Door",
+      "tags": "Round iron door at the tower base, salt-rusted, with a brass keyhole and a carved gull above it."
+     }
+    ],
+    "connections": [
+     {
+      "to": "saltmarsh_shore"
+     },
+     {
+      "to": "the_undercroft",
+      "gate": {
+       "kind": "key",
+       "ref": "brass_key",
+       "n": 1
+      }
+     }
+    ],
+    "intro": "Gullharbour: Mara Quill waits in the kitchen. The lamp above is dark."
+   },
+   {
+    "id": "saltmarsh_shore",
+    "name": "Saltmarsh Shore",
+    "biome": "beach",
+    "layout": "top_overworld",
+    "size": "L",
+    "difficulty": 3,
+    "palette": "misty_morning",
+    "lighting": "dusk",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "pike"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lamp_shard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_wrecked_boat"
+     },
+     {
+      "beat": "treasure",
+      "ref": "firefly_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "teach",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "brass_key"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "boss",
+      "ref": "old_barnacle"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "kelp_crab",
+      "weight": 3
+     },
+     {
+      "enemy": "gull_wretch",
+      "weight": 2
+     }
+    ],
+    "boss": "old_barnacle",
+    "landmarks": [
+     {
+      "id": "the_wrecked_boat",
+      "name": "The Wrecked Boat",
+      "tags": "Ribs of a broken fishing boat half-buried in sand, green with weed, its bell still hanging."
+     },
+     {
+      "id": "the_bell_buoy",
+      "name": "The Bell Buoy",
+      "tags": "Red iron buoy tilting in the surf, a brass bell on top clanging in the wind."
+     },
+     {
+      "id": "barnacle_rock",
+      "name": "Barnacle Rock",
+      "tags": "Huge black boulder crusted white with barnacles, ringed by tide pools and pale crabs."
+     }
+    ],
+    "connections": [
+     {
+      "to": "the_undercroft"
+     },
+     {
+      "to": "gullharbour"
+     }
+    ],
+    "intro": "Saltmarsh Shore: Kelp Crabs guard the wreck. The Firefly Lantern is inside."
+   },
+   {
+    "id": "the_undercroft",
+    "name": "The Undercroft",
+    "biome": "sewer",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 5,
+    "palette": "deep_cave",
+    "lighting": "dark",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "moth"
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "tide_boots"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "teach",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "silver_bell"
+     },
+     {
+      "beat": "teach",
+      "ref": "magnet"
+     },
+     {
+      "beat": "teach",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lamp_shard"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "waves",
+      "ref": ""
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "brine_eel",
+      "weight": 3
+     },
+     {
+      "enemy": "lamp_mite",
+      "weight": 2
+     },
+     {
+      "enemy": "fog_wisp",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "the_flooded_stair",
+      "name": "The Flooded Stair",
+      "tags": "Stone steps descending into black water, moss on the walls, a faint green glow below."
+     },
+     {
+      "id": "moths_nook",
+      "name": "Moth's Nook",
+      "tags": "Small dry alcove above the waterline, lined with old blankets and a tin of buttons."
+     },
+     {
+      "id": "the_bell_chamber",
+      "name": "The Bell Chamber",
+      "tags": "Round brick chamber with a cracked bronze bell hanging from a chain over a dark pool."
+     }
+    ],
+    "connections": [
+     {
+      "to": "the_lantern_room"
+     },
+     {
+      "to": "gullharbour"
+     },
+     {
+      "to": "saltmarsh_shore"
+     }
+    ],
+    "waves": {
+     "count": 5,
+     "seconds": 30
+    },
+    "intro": "The Undercroft: Moth waits in the dark. Bring your lantern."
+   },
+   {
+    "id": "the_lantern_room",
+    "name": "The Lantern Room",
+    "biome": "ruins",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "storm_teal",
+    "lighting": "eerie",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "maze",
+      "ref": ""
+     },
+     {
+      "beat": "puzzle",
+      "ref": ""
+     },
+     {
+      "beat": "secret",
+      "ref": "lamp_shard"
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_broken_lens"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "the_lamp_room"
+     },
+     {
+      "beat": "boss",
+      "ref": "gloam"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "barnacle_brute",
+      "weight": 3
+     },
+     {
+      "enemy": "fog_wisp",
+      "weight": 2
+     },
+     {
+      "enemy": "brine_eel",
+      "weight": 2
+     },
+     {
+      "enemy": "lamp_mite",
+      "weight": 1
+     }
+    ],
+    "boss": "gloam",
+    "landmarks": [
+     {
+      "id": "the_spiral_stair",
+      "name": "The Spiral Stair",
+      "tags": "Winding stone stair around the tower's hollow core, worn steps, iron rail, fog rising."
+     },
+     {
+      "id": "the_broken_lens",
+      "name": "The Broken Lens",
+      "tags": "Shattered glass lens on a brass frame, shards glittering on the floor, sea wind hissing."
+     },
+     {
+      "id": "the_lamp_room",
+      "name": "The Lamp Room",
+      "tags": "Top of the tower: a great brass lamp under a glass dome, ringed by windows and storm clouds."
+     }
+    ],
+    "connections": [
+     {
+      "to": "the_undercroft"
+     }
+    ],
+    "intro": "The Lantern Room: Gloam guards the lamp. Bring the Silver Bell."
+   }
+  ],
+  "start": "gullharbour",
+  "quests": [
+   {
+    "id": "relight_tidewreck_light",
+    "title": "Relight Tidewreck Light",
+    "desc": "The harbour is fogbound until the lighthouse lamp burns again.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Mara Quill in the Harbour",
+      "objective": {
+       "type": "talk",
+       "ref": "mara_quill",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "hint",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Mara needs the lamp lit. Search the shore for the Firefly Lantern."
+       }
+      ]
+     },
+     {
+      "text": "Find the Firefly Lantern at the Wrecked Boat",
+      "objective": {
+       "type": "collect",
+       "ref": "firefly_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You found the Firefly Lantern. Dark rooms glow where you walk."
+       }
+      ]
+     },
+     {
+      "text": "Find the Brass Key on Saltmarsh Shore",
+      "objective": {
+       "type": "collect",
+       "ref": "brass_key",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You found the Brass Key. It opens the Lighthouse Door in Gullharbour."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Undercroft under the Lighthouse",
+      "objective": {
+       "type": "reach",
+       "ref": "the_undercroft",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You are under the tower. Watch for Brine Eels in the flooded water."
+       }
+      ]
+     },
+     {
+      "text": "Find the Tide Boots in the Undercroft",
+      "objective": {
+       "type": "collect",
+       "ref": "tide_boots",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You found the Tide Boots. You can swim through flooded tunnels."
+       }
+      ]
+     },
+     {
+      "text": "Defeat Gloam in the Lamp Room",
+      "objective": {
+       "type": "defeat",
+       "ref": "gloam",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The fog is beaten back. Relight the lamp."
+       }
+      ]
+     },
+     {
+      "text": "Relight the Lamp in the Lamp Room",
+      "objective": {
+       "type": "activate",
+       "ref": "lamp_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "banner",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Tidewreck Light burns again. The harbour is safe."
+       }
+      ]
+     }
+    ],
+    "rewards": [],
+    "next": ""
+   },
+   {
+    "id": "moths_candle",
+    "title": "Light Moth's Candle",
+    "desc": "Moth waits in the dark of the undercroft for a little light.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Light the Candle in Moth's Nook",
+      "objective": {
+       "type": "activate",
+       "ref": "moth_nook_candle",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "moth_candle_lit",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Moth's nook glows. She smiles for the first time."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Moth's charm warms your collar. Your heart grew."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "pikes_supper",
+    "title": "Bring Pike a Fish Supper",
+    "desc": "Pike the gull will trade gossip for a warm fish supper.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Buy a Fish Supper at Bren's Stall",
+      "objective": {
+       "type": "collect",
+       "ref": "fish_supper",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Bring the Fish Supper to Pike",
+      "objective": {
+       "type": "deliver",
+       "ref": "fish_supper",
+       "to": "pike",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Pike gulps the supper. He mutters about a crab at the wreck."
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "sea_glass",
+      "n": 5,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Pike dropped 5 Sea Glass. Bren takes Sea Glass at his stall."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "mara_quill_talk",
+    "starts": [
+     {
+      "node": "m_tower",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "swim",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "m_key",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "brass_key",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "m_light",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "light",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "m_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "m_first",
+      "who": "mara_quill",
+      "text": "The lamp's gone dark and the fog is swallowing the harbour. Find the Firefly Lantern on Saltmarsh Shore, and shine it into every dark corner.",
+      "emote": "worried",
+      "next": "m_first2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_first2",
+      "who": "mara_quill",
+      "text": "The Brass Key is out there too, near the wrecked boat. The lighthouse door stays locked without it. Bren sells suppers if the shore bites.",
+      "emote": "neutral",
+      "next": "m_ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_ask",
+      "who": "mara_quill",
+      "text": "Will you climb Tidewreck Light for me, little keeper?",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "I'll relight the lamp.",
+        "next": "m_accept",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Who kept the light before you?",
+        "next": "m_keeper",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "m_accept",
+      "who": "mara_quill",
+      "text": "Good cat. Lamp Shards add hearts, so bring them to my kitchen. Go now, and come back here when you're hurt.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_keeper",
+      "who": "mara_quill",
+      "text": "My brother kept the light before me, and he drowned in the undercroft flood. I don't go down there. Find the Firefly Lantern first.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_light",
+      "who": "mara_quill",
+      "text": "The Firefly Lantern is yours. Shine it on fog to find hidden paths. The Brass Key is on Saltmarsh Shore, near the wrecked boat.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_key",
+      "who": "mara_quill",
+      "text": "You have the Brass Key. Open the Lighthouse Door and go down to the Undercroft. Shine your lantern before you step.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "m_tower",
+      "who": "mara_quill",
+      "text": "The Tide Boots are on you, so the flooded stair can't stop you. Climb to the Lamp Room and relight the lamp at the altar.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "bren_saltwick_talk",
+    "starts": [
+     {
+      "node": "b_top",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "magnet",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "b_tower",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "swim",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "b_key",
+      "if": [
+       {
+        "test": "has_item",
+        "ref": "brass_key",
+        "op": "ge",
+        "n": 1
+       }
+      ]
+     },
+     {
+      "node": "b_light",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "light",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "b_intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "b_intro",
+      "who": "bren_saltwick",
+      "text": "I sell Fish Supper for Sea Glass. Eat one and it heals you right up. What'll it be, little customer?",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Buy a Fish Supper (1 Sea Glass)",
+        "next": "b_bought",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "sea_glass",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "sea_glass",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "fish_supper",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "What do you know about the fog?",
+        "next": "b_fog",
+        "if": [
+         {
+          "test": "flag",
+          "ref": "asked_bren_about_fog",
+          "op": "not",
+          "n": 0
+         }
+        ],
+        "do": []
+       },
+       {
+        "text": "About that fog again?",
+        "next": "b_fog2",
+        "if": [
+         {
+          "test": "flag",
+          "ref": "asked_bren_about_fog",
+          "op": "is",
+          "n": 0
+         }
+        ],
+        "do": []
+       },
+       {
+        "text": "Just looking.",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "b_bought",
+      "who": "bren_saltwick",
+      "text": "There you go. Save it for when your hearts run low; it heals you. Anything else, cat?",
+      "emote": "happy",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Another Fish Supper (1 Sea Glass)",
+        "next": "b_bought",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "sea_glass",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "sea_glass",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "fish_supper",
+          "n": 1,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "No, thanks.",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "b_fog",
+      "who": "bren_saltwick",
+      "text": "The fog came in with no wind behind it. I keep my mouth shut about that, and I'd keep your lantern lit.",
+      "emote": "worried",
+      "next": "b_fog2",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "asked_bren_about_fog",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "b_fog2",
+      "who": "bren_saltwick",
+      "text": "Mara keeps the tower. Ask her why the lamp went dark, not me. I sell Fish Supper, and it heals you.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "b_light",
+      "who": "bren_saltwick",
+      "text": "So you have the Firefly Lantern. The Brass Key is out on Saltmarsh Shore, near the wrecked boat. Fish Supper heals you, remember.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "b_key",
+      "who": "bren_saltwick",
+      "text": "You have the Brass Key, so the lighthouse door will open. Take a Fish Supper down with you; it heals you.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "b_tower",
+      "who": "bren_saltwick",
+      "text": "The Tide Boots! Then the tower stair is yours to swim. Take a Fish Supper; it heals you when the fog bites.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "b_top",
+      "who": "bren_saltwick",
+      "text": "You're near the top with that Silver Bell. One more Fish Supper for the fog up there; it heals you.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pike_talk",
+    "starts": [
+     {
+      "node": "p_lit",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "light",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "p_intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "p_intro",
+      "who": "pike",
+      "text": "Furball! The Brine Eels in the Undercroft chase you. Dash sideways, then claw them when they stop. Head on to the Undercroft next, past the wreck.",
+      "emote": "surprised",
+      "next": "p_intro2",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "p_intro2",
+      "who": "pike",
+      "text": "Mind Old Barnacle at the wreck too. It slams the sand, so pounce after the slam, never before.",
+      "emote": "neutral",
+      "next": "p_ask",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "p_ask",
+      "who": "pike",
+      "text": "What do you want, furball?",
+      "emote": "smug",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Where is the Brass Key?",
+        "next": "p_key",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "What do you want for a hint?",
+        "next": "p_fish",
+        "if": [],
+        "do": []
+       },
+       {
+        "text": "Nothing, Pike.",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "p_key",
+      "who": "pike",
+      "text": "In the lee of the wrecked boat, past Barnacle Rock. Grab it while the big crab is busy with you.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "p_fish",
+      "who": "pike",
+      "text": "A Fish Supper. Bring one and I'll trade you what I saw in the fog.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Hand over a Fish Supper (he trades a hint and 2 Sea Glass)",
+        "next": "p_hint",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "fish_supper",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "fish_supper",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "advance_quest",
+          "ref": "pikes_supper",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "give_item",
+          "ref": "sea_glass",
+          "n": 2,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not yet.",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "p_hint",
+      "who": "pike",
+      "text": "Good furball. The keeper below drowned, and the fog still wears his coat. Shine your lantern on Gloam and it flinches.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "p_lit",
+      "who": "pike",
+      "text": "So you have the lantern. Shine it on the foggy rocks and hidden things blink back. Head on to the Undercroft next, and dash sideways from the Brine Eels.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "moth_talk",
+    "starts": [
+     {
+      "node": "mo_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_give_bell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mo_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_keep_bell",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mo_bell",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "magnet",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mo_swim",
+      "if": [
+       {
+        "test": "has_ability",
+        "ref": "swim",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "mo_intro",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "mo_intro",
+      "who": "moth",
+      "text": "Warm one, my candle is out at my nook. Light it with your lantern and I'll stop shivering. The Brine Eels here bite at splashes, so swim quiet.",
+      "emote": "worried",
+      "next": "mo_more",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mo_more",
+      "who": "moth",
+      "text": "The keeper who drowned is below us, and he didn't mean to. Head on to the Lantern Room next, up the flooded stair.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mo_swim",
+      "who": "moth",
+      "text": "You swim now! The Bell Chamber is up the flooded stair, and the Silver Bell is in the chest there. Head on to the Lantern Room after that.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mo_bell",
+      "who": "moth",
+      "text": "You found my Silver Bell. You could give it to me, or ring it at the lamp. It hears what the fog hides.",
+      "emote": "surprised",
+      "next": "mo_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mo_choice",
+      "who": "moth",
+      "text": "What will you do with the Silver Bell?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Give it to Moth (she keeps it and gives you a heart charm)",
+        "next": "mo_give",
+        "if": [
+         {
+          "test": "has_item",
+          "ref": "silver_bell",
+          "op": "ge",
+          "n": 1
+         }
+        ],
+        "do": [
+         {
+          "do": "take_item",
+          "ref": "silver_bell",
+          "n": 1,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "set_flag",
+          "ref": "chose_give_bell",
+          "n": 0,
+          "at": "",
+          "text": ""
+         },
+         {
+          "do": "heal",
+          "ref": "",
+          "n": 25,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Keep it to ring at the lamp",
+        "next": "mo_keep",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_keep_bell",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "mo_give",
+      "who": "moth",
+      "text": "I'll keep it safe. Take this heart charm instead. The keeper would have liked you, warm one.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mo_keep",
+      "who": "moth",
+      "text": "Then ring it at the lamp altar. I'll stay quiet in my nook.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "mo_after",
+      "who": "moth",
+      "text": "The bell is settled between us. Head on to the Lantern Room next and ring the lamp.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "lantern_is_key_hint",
+    "on": "game_start",
+    "ref": "",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "hint",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "When you find the Firefly Lantern, shine it on dark spots to reveal hidden paths."
+     },
+     {
+      "do": "set_music",
+      "ref": "mysterious",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "undercroft_torch_reacts",
+    "on": "flag_set",
+    "ref": "undercroft_lit",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "interior",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The undercroft torch is lit. The tunnels are brighter now."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "gloam_shield_warning",
+    "on": "boss_phase",
+    "ref": "gloam",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Gloam shields the lamp. Shine your lantern on both pylons to break its shield."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "moth_keeps_bell",
+    "on": "flag_set",
+    "ref": "chose_give_bell",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Moth keeps the Silver Bell. The harbour bell rings and the fog leaves quietly."
+     },
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 100,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "bell_rung_in_lamp_room",
+    "on": "interact",
+    "ref": "lamp_altar",
+    "n": 0,
+    "if": [
+     {
+      "test": "has_item",
+      "ref": "silver_bell",
+      "op": "ge",
+      "n": 1
+     }
+    ],
+    "do": [
+     {
+      "do": "set_flag",
+      "ref": "chose_ring_bell",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "You ring the Silver Bell in the Lamp Room. The fog rolls back to sea."
+     },
+     {
+      "do": "set_music",
+      "ref": "triumphant",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [
+   {
+    "id": "fog_wisp_lurks",
+    "states": [
+     {
+      "id": "shadowed",
+      "enter": [
+       {
+        "do": "hide",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "become_invulnerable",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "tick": [
+       {
+        "do": "move_away_from_player",
+        "n": 1,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "every": 2,
+      "transitions": [
+       {
+        "to": "revealed",
+        "when": "in_light",
+        "n": 0,
+        "ref": ""
+       }
+      ]
+     },
+     {
+      "id": "revealed",
+      "enter": [
+       {
+        "do": "show",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "become_vulnerable",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       },
+       {
+        "do": "face_player",
+        "n": 0,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "tick": [
+       {
+        "do": "shoot_at_player",
+        "n": 1,
+        "ref": "",
+        "text": ""
+       }
+      ],
+      "every": 2.5,
+      "transitions": [
+       {
+        "to": "shadowed",
+        "when": "in_dark",
+        "n": 0,
+        "ref": ""
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "progression": {
+   "currency": "sea_glass",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "relight_tidewreck_light",
+   "n": 0,
+   "text": "You defeated Gloam and relit The Lamp in the Lamp Room. The fog rolls back to sea, and the harbour lights of Gullharbour shine again."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Gloam's fog put your lantern out. Light the pylons with your lantern to break its shield, then claw it, and try again."
+  },
+  "text": {
+   "goal": "Defeat Gloam in the Lantern Room and relight The Lamp at the Lamp Room.",
+   "intro": [
+    "The lighthouse lamp is out, and fog is creeping over Gullharbour. Relight The Lamp at the top of the tower.",
+    "Start by talking to Mara Quill at Mara's Kitchen in Gullharbour.",
+    "Without the light, the harbour will not see another ship home."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Tidewreck Light",
+   "tagline": "Explore a foggy lighthouse as a cat, carry the last light, and relight the lamp.",
+   "tone": "Cosy and mysterious: soft cat warmth against cold sea fog, with a stormy edge and gentle scares.",
+   "minutes": 14,
+   "difficulty": "standard",
+   "fantasy": "You are the keeper's cat, small and brave, carrying the last spark of light up a fogbound tower.",
+   "loop": "Sneak, claw and pounce through foggy rooms, find keys and new moves, and carry light into dark corners. Every lit corner shows you something new, so exploring always pays.",
+   "twist": "Your lantern is also your key: light reveals hidden paths and sleeping spirits, and only where you shine can the fog be pushed back.",
+   "twistMechanics": "Built from the light ability in dark lighting: hidden doors, torches and ghosts use reveal actions on flag_set, torch objects open flag doors, and Gloam's shield_phase pylons only break once lit.",
+   "player": {
+    "name": "Pip",
+    "concept": "A grey harbour cat with a brass bell collar, curious, quick and loyal to the keeper who feeds her.",
+    "lookTags": "Small grey tabby cat, white chest and paws, brass bell collar, amber eyes, a tiny lantern in her jaws.",
+    "startAbilities": [
+     "dash"
+    ],
+    "laterAbilities": [
+     "light",
+     "swim",
+     "magnet"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Claws",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Pounce",
+     "kind": "melee_thrust",
+     "role": "secondary"
+    },
+    {
+     "name": "Bell Chime",
+     "kind": "aura",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Firefly Lantern",
+     "kind": "ability",
+     "purpose": "Grants light; reveals dark rooms and hidden things."
+    },
+    {
+     "name": "Tide Boots",
+     "kind": "ability",
+     "purpose": "Grants swim; opens flooded passages."
+    },
+    {
+     "name": "Silver Bell",
+     "kind": "ability",
+     "purpose": "Grants magnet; pulls pickups and rings at the lamp."
+    },
+    {
+     "name": "Brass Key",
+     "kind": "key",
+     "purpose": "Opens the tower door down to the undercroft."
+    },
+    {
+     "name": "Keeper's Logbook",
+     "kind": "quest",
+     "purpose": "Mara's notes on the keeper who drowned."
+    },
+    {
+     "name": "Fish Supper",
+     "kind": "heal",
+     "purpose": "Restores health when eaten."
+    },
+    {
+     "name": "Sea Glass",
+     "kind": "currency",
+     "purpose": "Pays Bren for suppers and upgrades."
+    },
+    {
+     "name": "Lamp Shard",
+     "kind": "collectible",
+     "purpose": "Three shards; each one adds a heart."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Mara Quill",
+     "role": "mentor and quest giver",
+     "concept": "The lighthouse keeper who asks Pip to climb the tower, hiding that her brother drowned below.",
+     "region": "Gullharbour"
+    },
+    {
+     "name": "Bren Saltwick",
+     "role": "shopkeeper",
+     "concept": "Sells fish suppers and gossip; he saw the fog rise and will not say why.",
+     "region": "Gullharbour"
+    },
+    {
+     "name": "Pike",
+     "role": "comic relief and hint",
+     "concept": "A thieving gull who trades stolen trinkets for fish and warns about the crab.",
+     "region": "Saltmarsh Shore"
+    },
+    {
+     "name": "Moth",
+     "role": "mystery and side errand",
+     "concept": "A shy ghost child in the flooded undercroft who lost her silver bell and knows the way up.",
+     "region": "The Undercroft"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Gullharbour",
+     "biome": "village",
+     "layout": "top_town",
+     "difficulty": 1,
+     "purpose": "Meet Mara and Bren, learn the lamp is out, and buy your first supper.",
+     "gateIn": "",
+     "landmarks": [
+      "Mara's Kitchen",
+      "Bren's Stall",
+      "The Lighthouse Door"
+     ]
+    },
+    {
+     "name": "Saltmarsh Shore",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "difficulty": 3,
+     "purpose": "Teaches light and pouncing; the wreck hides the Firefly Lantern behind Old Barnacle.",
+     "gateIn": "",
+     "landmarks": [
+      "The Wrecked Boat",
+      "The Bell Buoy",
+      "Barnacle Rock"
+     ]
+    },
+    {
+     "name": "The Undercroft",
+     "biome": "sewer",
+     "layout": "top_dungeon",
+     "difficulty": 5,
+     "purpose": "Dark flooded tunnels test your lantern; find the Tide Boots and meet Moth.",
+     "gateIn": "Firefly Lantern",
+     "landmarks": [
+      "The Flooded Stair",
+      "Moth's Nook",
+      "The Bell Chamber"
+     ]
+    },
+    {
+     "name": "The Lantern Room",
+     "biome": "ruins",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Climb the tower with the bell, face Gloam, and relight the lamp.",
+     "gateIn": "Tide Boots",
+     "landmarks": [
+      "The Spiral Stair",
+      "The Broken Lens",
+      "The Lamp Room"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Kelp Crab",
+     "archetype": "walker",
+     "concept": "A scuttling crab in seaweed armour that pinches anything near the tide pools.",
+     "region": "Saltmarsh Shore"
+    },
+    {
+     "name": "Gull Wretch",
+     "archetype": "flyer",
+     "concept": "A ragged gull that hovers in waves, then swoops at your fish.",
+     "region": "Saltmarsh Shore"
+    },
+    {
+     "name": "Brine Eel",
+     "archetype": "chaser",
+     "concept": "A slithering eel that smells you and darts out of flooded pipes.",
+     "region": "The Undercroft"
+    },
+    {
+     "name": "Lamp Mite",
+     "archetype": "swarm",
+     "concept": "Tiny glowing mites that rush in clusters and pop when clawed.",
+     "region": "The Undercroft"
+    },
+    {
+     "name": "Fog Wisp",
+     "archetype": "shooter",
+     "concept": "A pale shape that keeps its distance and spits cold fog at you.",
+     "region": "The Undercroft"
+    },
+    {
+     "name": "Barnacle Brute",
+     "archetype": "brute",
+     "concept": "A heavy shelled thing that slams the stair with slow, telegraphed blows.",
+     "region": "The Lantern Room"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Old Barnacle",
+     "title": "Guardian of the Wreck",
+     "concept": "A giant crab wearing the wreck's bell and guarding the Firefly Lantern; it teaches you to pounce after its slam.",
+     "phases": [
+      "charge",
+      "slam",
+      "summon"
+     ],
+     "region": "Saltmarsh Shore"
+    },
+    {
+     "name": "Gloam",
+     "title": "The Fog That Keeps the Light",
+     "concept": "The drowned keeper's fog wrapped around the lamp; it tests your light, your pounce and the silver bell.",
+     "phases": [
+      "fan, ring",
+      "spiral, leap, summon",
+      "shield_phase, wall, ring, enrage"
+     ],
+     "region": "The Lantern Room"
+    }
+   ],
+   "progression": "Claws from the start; the Firefly Lantern opens dark rooms; the Tide Boots open flooded passages and the tower stair; the Silver Bell pulls pickups and rings at the lamp; Lamp Shards add hearts at Mara's kitchen.",
+   "beats": [
+    "Mara asks Pip to relight the lamp before the fog swallows the harbour.",
+    "The tower door is locked, and the Brass Key is lost on the shore.",
+    "In the undercroft, Moth says the last keeper drowned below.",
+    "The fog becomes Gloam, wearing the drowned keeper's voice.",
+    "Pip relights the lamp and the fog rolls back to sea."
+   ],
+   "choice": "Give the Silver Bell to Moth, or ring it in the Lamp Room. Moth keeps it and gives a heart charm, or the ending shows the harbour bell ringing as the fog leaves quietly.",
+   "checklist": [
+    {
+     "text": "Pip finds the Firefly Lantern and lights dark rooms with it.",
+     "check": "has_ability",
+     "ref": "light",
+     "n": 1
+    },
+    {
+     "text": "The journey covers Gullharbour, Saltmarsh Shore, the Undercroft and the Lantern Room.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Gloam the fog boss fights in three phases.",
+     "check": "boss_min_phases",
+     "ref": "Gloam",
+     "n": 3
+    },
+    {
+     "text": "Pip fights up close with her claws.",
+     "check": "uses_weapon_kind",
+     "ref": "melee_swing",
+     "n": 1
+    },
+    {
+     "text": "Gullharbour is a safe town with Mara and Bren.",
+     "check": "uses_layout",
+     "ref": "top_town",
+     "n": 1
+    },
+    {
+     "text": "You choose whether Moth keeps the Silver Bell.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "text": "Bren sells fish suppers at his stall.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 1
+    }
+   ],
+   "designNotes": [
+    "Your lantern is a key: shine it on fog to find the way.",
+    "Old Barnacle guards the wreck. Pounce after its slam.",
+    "Two endings wait at the lamp: keep the bell or give it away."
+   ],
+   "titleCard": "A small grey tabby cat with a brass bell collar stands on the wet stone spiral stair of a lighthouse, a tiny lantern glowing in her jaws. Warm amber light from the lantern pushes back rolling sea fog that curls up the steps like pale fingers. Above, the great lamp room is dark and broken-lensed; far below, storm waves crash against black rocks and the harbour lights are dim. Painterly muted blues, sea greens and one warm pool of gold, the cat small and brave at the centre of the frame."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Pip",
+    "lookTags": "Small grey tabby cat with a white chest and paws, amber eyes, a brass bell collar, and a tiny lantern held in her jaws.",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash"
+    ],
+    "primary": "claws",
+    "secondary": "pounce",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "claws",
+     "name": "Claws",
+     "kind": "melee_swing",
+     "damage": 2,
+     "speed": 3,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "Two quick swipes of small white-tipped paws, leaving faint silver claw trails in the fog."
+    },
+    {
+     "id": "pounce",
+     "name": "Pounce",
+     "kind": "melee_thrust",
+     "damage": 3,
+     "speed": 2,
+     "range": 4,
+     "knockback": 3,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 1,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "Pip leaps forward in a low grey streak, both front paws thrust out like small spears."
+    },
+    {
+     "id": "bell_chime",
+     "name": "Bell Chime",
+     "kind": "aura",
+     "damage": 2,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "A soft brass bell note spreads from Pip's collar as a ring of warm amber light."
+    }
+   ],
+   "enemies": [
+    {
+     "id": "kelp_crab",
+     "name": "Kelp Crab",
+     "archetype": "walker",
+     "lookTags": "A scuttling shore crab wrapped in drooping green seaweed, with pale pinching claws and wet shell plates.",
+     "toughness": 2,
+     "speed": 2,
+     "power": 2,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "gull_wretch",
+     "name": "Gull Wretch",
+     "archetype": "flyer",
+     "lookTags": "A ragged grey gull with a crooked wing, hungry yellow eyes and a fishbone dangling from its beak.",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "brine_eel",
+     "name": "Brine Eel",
+     "archetype": "chaser",
+     "lookTags": "A long slithering eel with brine-slick skin, small pale eyes and a mouth full of needle teeth.",
+     "toughness": 3,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.25
+      },
+      {
+       "item": "fish_supper",
+       "chance": 0.05
+      }
+     ]
+    },
+    {
+     "id": "lamp_mite",
+     "name": "Lamp Mite",
+     "archetype": "swarm",
+     "lookTags": "A cluster of tiny glowing mites, each a speck of yellow light with fluttering wings and a hot little spark.",
+     "toughness": 1,
+     "speed": 4,
+     "power": 1,
+     "aggression": 3,
+     "element": "electric",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "fog_wisp",
+     "name": "Fog Wisp",
+     "archetype": "shooter",
+     "lookTags": "A pale drifting shape like cold breath given form, with two dim blue eyes and trailing mist.",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "ice",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "barnacle_brute",
+     "name": "Barnacle Brute",
+     "archetype": "brute",
+     "lookTags": "A hulking shelled creature crusted with barnacles, heavy grey limbs and a cracked stone-like back.",
+     "toughness": 3,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "sea_glass",
+       "chance": 0.5
+      },
+      {
+       "item": "fish_supper",
+       "chance": 0.2
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "old_barnacle",
+     "name": "Old Barnacle",
+     "title": "Guardian of the Wreck",
+     "lookTags": "A giant crab wearing a rusted ship's bell as a shell, with barnacled claws, weed-draped legs and one glowing green eye.",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 1.4
+    },
+    {
+     "id": "gloam",
+     "name": "Gloam",
+     "title": "The Fog That Keeps the Light",
+     "lookTags": "A tall drifting fog shape in a drowned keeper's coat, with pale lantern glow for eyes, trailing sea mist and rusted keys.",
+     "toughness": 1,
+     "movement": "hover",
+     "flying": true,
+     "scale": 1.6
+    }
+   ],
+   "npcs": [
+    {
+     "id": "mara_quill",
+     "name": "Mara Quill",
+     "role": "mentor and quest giver",
+     "lookTags": "Tall older woman in an oilskin coat, grey braid, lantern-scarred hands, warm brown eyes, smelling of salt and lamp oil.",
+     "personality": "Steady and kind, but keeps a tight lid on grief. She treats Pip like crew, not a pet, and avoids the undercroft.",
+     "voice": "Low, unhurried harbour diction. Calls Pip 'little keeper' and gives one plain instruction before any feeling.",
+     "wants": "She wants the lamp relit before the fog takes the harbour, and she does not want anyone to find out what she lost below.",
+     "region": "gullharbour",
+     "at": "maras_kitchen",
+     "shop": []
+    },
+    {
+     "id": "bren_saltwick",
+     "name": "Bren Saltwick",
+     "role": "shopkeeper",
+     "lookTags": "Round man in a patched wool cap and apron, salt-crusted beard, one eye squinting, a fish crate under one arm.",
+     "personality": "Cheerful gossip with a careful streak. He will sell you supper and then change the subject if you mention the fog.",
+     "voice": "Quick, friendly market patter. Calls Pip 'cat' or 'little customer' and prices everything in Sea Glass.",
+     "wants": "He wants to keep his stall dry and his questions unanswered. He saw the fog rise and is scared of what it means.",
+     "region": "gullharbour",
+     "at": "brens_stall",
+     "shop": [
+      {
+       "item": "fish_supper",
+       "price": 5
+      }
+     ]
+    },
+    {
+     "id": "pike",
+     "name": "Pike",
+     "role": "comic relief and hint",
+     "lookTags": "Sleek grey gull with a crooked wing, one bright button eye, and a stolen brass spoon tucked under a foot.",
+     "personality": "Boastful, jumpy, and secretly helpful. He trades only when it makes him look clever.",
+     "voice": "Fast, squawky sentences. Calls Pip 'furball' and always names the danger before the joke.",
+     "wants": "He wants shiny things and a safe perch, and he knows the crab at Barnacle Rock has something worth stealing.",
+     "region": "saltmarsh_shore",
+     "at": "the_bell_buoy",
+     "shop": []
+    },
+    {
+     "id": "moth",
+     "name": "Moth",
+     "role": "mystery and side errand",
+     "lookTags": "Small translucent ghost girl in a patched pinafore, moth-wing shadows at her back, a missing bell at her collar.",
+     "personality": "Shy and curious, more at ease with cats than people. She remembers the drowned keeper kindly and is scared of Gloam.",
+     "voice": "Soft, halting but complete sentences. Calls Pip 'warm one' and asks before she tells.",
+     "wants": "She wants her silver bell back, and she wants someone to know the keeper below did not mean to drown.",
+     "region": "the_undercroft",
+     "at": "moths_nook",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "firefly_lantern",
+     "name": "Firefly Lantern",
+     "kind": "ability",
+     "lookTags": "Tiny glass lantern with a live firefly inside, warm gold glow, dented brass cap, a short leather loop for a cat's jaws.",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "tide_boots",
+     "name": "Tide Boots",
+     "kind": "ability",
+     "lookTags": "Pair of small oiled canvas boots with cork soles, seaweed-green stitching and barnacle studs.",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "silver_bell",
+     "name": "Silver Bell",
+     "kind": "ability",
+     "lookTags": "Palm-sized silver bell on a worn red ribbon, engraved with a moth, clear bright note.",
+     "ref": "magnet",
+     "n": 0
+    },
+    {
+     "id": "brass_key",
+     "name": "Brass Key",
+     "kind": "key",
+     "lookTags": "Heavy brass key with a lighthouse stamped on the bow, green verdigris in the teeth.",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "keepers_logbook",
+     "name": "Keeper's Logbook",
+     "kind": "quest",
+     "lookTags": "Water-swollen leather logbook tied with tarred string, pages stained with salt rings.",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "fish_supper",
+     "name": "Fish Supper",
+     "kind": "heal",
+     "lookTags": "Paper cone of fried fish and chips, steam curling, lemon wedge on top.",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "sea_glass",
+     "name": "Sea Glass",
+     "kind": "currency",
+     "lookTags": "Frosted sea glass chip, pale green-blue, smooth as soap.",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "lamp_shard",
+     "name": "Lamp Shard",
+     "kind": "collectible",
+     "lookTags": "Jagged shard of lamp glass glowing faint amber, wrapped in wire.",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "upgrades": [],
+   "objects": [
+    {
+     "id": "tower_door",
+     "type": "door",
+     "name": "Lighthouse Door",
+     "lookTags": "Salt-stained oak door with iron bands and a brass keyhole, set in the whitewashed lighthouse base.",
+     "region": "gullharbour",
+     "at": "the_lighthouse_door",
+     "gate": {
+      "kind": "key",
+      "ref": "brass_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "brass_key_pickup",
+     "type": "pickup",
+     "name": "Brass Key",
+     "lookTags": "Small tarnished brass key on a frayed rope, tangled in the chain of the bell buoy.",
+     "region": "saltmarsh_shore",
+     "at": "the_bell_buoy",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "brass_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "undercroft_torch",
+     "type": "torch",
+     "name": "Stair Torch",
+     "lookTags": "Rusted bracket torch with a stub of tallow candle, unlit, beside the flooded stair.",
+     "region": "the_undercroft",
+     "at": "the_flooded_stair",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "undercroft_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "moth_nook_candle",
+     "type": "torch",
+     "name": "Moth's Candle",
+     "lookTags": "Half-melted candle in a chipped saucer on a stone ledge, ringed by dry seaweed.",
+     "region": "the_undercroft",
+     "at": "moths_nook",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "moth_candle_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "undercroft_sign",
+     "type": "sign",
+     "name": "Stair Sign",
+     "lookTags": "Battered painted board on a post, letters faded but still readable.",
+     "region": "the_undercroft",
+     "at": "the_flooded_stair",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Up: the Lighthouse Door. Down: the Bell Chamber. The flooded stair needs the Tide Boots.",
+     "hidden": false
+    },
+    {
+     "id": "bell_chamber_chest",
+     "type": "chest",
+     "name": "Bell Chamber Chest",
+     "lookTags": "Barnacled sea chest with a silver bell motif, half sunk in shallow green water.",
+     "region": "the_undercroft",
+     "at": "the_bell_chamber",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "silver_bell",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "spiral_stair_checkpoint",
+     "type": "checkpoint",
+     "name": "Spiral Stair Lamp",
+     "lookTags": "Small oil lamp on a ledge of the spiral stair, warm flame, worn brass base.",
+     "region": "the_lantern_room",
+     "at": "the_spiral_stair",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "gloam_pylon_east",
+     "type": "pylon",
+     "name": "Fog Pylon East",
+     "lookTags": "Tall spindle of grey fog and wet stone, pulsing pale blue, east of the lamp.",
+     "region": "the_lantern_room",
+     "at": "the_lamp_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "gloam_pylon_west",
+     "type": "pylon",
+     "name": "Fog Pylon West",
+     "lookTags": "Tall spindle of grey fog and wet stone, pulsing pale blue, west of the lamp.",
+     "region": "the_lantern_room",
+     "at": "the_lamp_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "lamp_altar",
+     "type": "altar",
+     "name": "The Lamp",
+     "lookTags": "Great brass lighthouse lamp with cracked glass and no flame, ringed by a walkway railing.",
+     "region": "the_lantern_room",
+     "at": "the_lamp_room",
+     "gate": {
+      "kind": "boss",
+      "ref": "gloam",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "gullharbour",
+     "name": "Gullharbour",
+     "biome": "village",
+     "layout": "top_town",
+     "size": "S",
+     "difficulty": 1,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "mara_quill"
+      },
+      {
+       "beat": "shop",
+       "ref": "bren_saltwick"
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_lighthouse_door"
+      },
+      {
+       "beat": "secret",
+       "ref": "sea_glass"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "maras_kitchen",
+       "name": "Mara's Kitchen",
+       "tags": "Warm stone kitchen with a copper kettle, a round window over the grey sea, and a cat basket by the stove."
+      },
+      {
+       "id": "brens_stall",
+       "name": "Bren's Stall",
+       "tags": "Striped awning stall of crates and hanging fish, lit by one lantern, a brass scale on the counter."
+      },
+      {
+       "id": "the_lighthouse_door",
+       "name": "The Lighthouse Door",
+       "tags": "Round iron door at the tower base, salt-rusted, with a brass keyhole and a carved gull above it."
+      }
+     ],
+     "connections": [
+      {
+       "to": "saltmarsh_shore",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "the_undercroft",
+       "gate": {
+        "kind": "key",
+        "ref": "brass_key",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Gullharbour: Mara Quill waits in the kitchen. The lamp above is dark."
+    },
+    {
+     "id": "saltmarsh_shore",
+     "name": "Saltmarsh Shore",
+     "biome": "beach",
+     "layout": "top_overworld",
+     "size": "L",
+     "difficulty": 3,
+     "lighting": "dusk",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "pike"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "lamp_shard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_wrecked_boat"
+      },
+      {
+       "beat": "treasure",
+       "ref": "firefly_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "teach",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "brass_key"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "boss",
+       "ref": "old_barnacle"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "old_barnacle",
+     "landmarks": [
+      {
+       "id": "the_wrecked_boat",
+       "name": "The Wrecked Boat",
+       "tags": "Ribs of a broken fishing boat half-buried in sand, green with weed, its bell still hanging."
+      },
+      {
+       "id": "the_bell_buoy",
+       "name": "The Bell Buoy",
+       "tags": "Red iron buoy tilting in the surf, a brass bell on top clanging in the wind."
+      },
+      {
+       "id": "barnacle_rock",
+       "name": "Barnacle Rock",
+       "tags": "Huge black boulder crusted white with barnacles, ringed by tide pools and pale crabs."
+      }
+     ],
+     "connections": [
+      {
+       "to": "the_undercroft",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gullharbour",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Saltmarsh Shore: Kelp Crabs guard the wreck. The Firefly Lantern is inside."
+    },
+    {
+     "id": "the_undercroft",
+     "name": "The Undercroft",
+     "biome": "sewer",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 5,
+     "lighting": "dark",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "moth"
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "tide_boots"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "teach",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "silver_bell"
+      },
+      {
+       "beat": "teach",
+       "ref": "magnet"
+      },
+      {
+       "beat": "teach",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "lamp_shard"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "the_flooded_stair",
+       "name": "The Flooded Stair",
+       "tags": "Stone steps descending into black water, moss on the walls, a faint green glow below."
+      },
+      {
+       "id": "moths_nook",
+       "name": "Moth's Nook",
+       "tags": "Small dry alcove above the waterline, lined with old blankets and a tin of buttons."
+      },
+      {
+       "id": "the_bell_chamber",
+       "name": "The Bell Chamber",
+       "tags": "Round brick chamber with a cracked bronze bell hanging from a chain over a dark pool."
+      }
+     ],
+     "connections": [
+      {
+       "to": "the_lantern_room",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "gullharbour",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "saltmarsh_shore",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "The Undercroft: Moth waits in the dark. Bring your lantern."
+    },
+    {
+     "id": "the_lantern_room",
+     "name": "The Lantern Room",
+     "biome": "ruins",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 8,
+     "lighting": "eerie",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "maze",
+       "ref": ""
+      },
+      {
+       "beat": "puzzle",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "lamp_shard"
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_broken_lens"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "the_lamp_room"
+      },
+      {
+       "beat": "boss",
+       "ref": "gloam"
+      }
+     ],
+     "boss": "gloam",
+     "landmarks": [
+      {
+       "id": "the_spiral_stair",
+       "name": "The Spiral Stair",
+       "tags": "Winding stone stair around the tower's hollow core, worn steps, iron rail, fog rising."
+      },
+      {
+       "id": "the_broken_lens",
+       "name": "The Broken Lens",
+       "tags": "Shattered glass lens on a brass frame, shards glittering on the floor, sea wind hissing."
+      },
+      {
+       "id": "the_lamp_room",
+       "name": "The Lamp Room",
+       "tags": "Top of the tower: a great brass lamp under a glass dome, ringed by windows and storm clouds."
+      }
+     ],
+     "connections": [
+      {
+       "to": "the_undercroft",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "The Lantern Room: Gloam guards the lamp. Bring the Silver Bell."
+    }
+   ],
+   "start": "gullharbour",
+   "quests": [
+    {
+     "id": "relight_tidewreck_light",
+     "title": "Relight Tidewreck Light",
+     "desc": "The harbour is fogbound until the lighthouse lamp burns again.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Mara Quill in the Harbour",
+       "objective": {
+        "type": "talk",
+        "ref": "mara_quill",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "hint",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Mara needs the lamp lit. Search the shore for the Firefly Lantern."
+        }
+       ]
+      },
+      {
+       "text": "Find the Firefly Lantern at the Wrecked Boat",
+       "objective": {
+        "type": "collect",
+        "ref": "firefly_lantern",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You found the Firefly Lantern. Dark rooms glow where you walk."
+        }
+       ]
+      },
+      {
+       "text": "Find the Brass Key on Saltmarsh Shore",
+       "objective": {
+        "type": "collect",
+        "ref": "brass_key",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You found the Brass Key. It opens the Lighthouse Door in Gullharbour."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Undercroft under the Lighthouse",
+       "objective": {
+        "type": "reach",
+        "ref": "the_undercroft",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You are under the tower. Watch for Brine Eels in the flooded water."
+        }
+       ]
+      },
+      {
+       "text": "Find the Tide Boots in the Undercroft",
+       "objective": {
+        "type": "collect",
+        "ref": "tide_boots",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You found the Tide Boots. You can swim through flooded tunnels."
+        }
+       ]
+      },
+      {
+       "text": "Defeat Gloam in the Lamp Room",
+       "objective": {
+        "type": "defeat",
+        "ref": "gloam",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The fog is beaten back. Relight the lamp."
+        }
+       ]
+      },
+      {
+       "text": "Relight the Lamp in the Lamp Room",
+       "objective": {
+        "type": "activate",
+        "ref": "lamp_altar",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "banner",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Tidewreck Light burns again. The harbour is safe."
+        }
+       ]
+      }
+     ],
+     "rewards": [],
+     "next": ""
+    },
+    {
+     "id": "moths_candle",
+     "title": "Light Moth's Candle",
+     "desc": "Moth waits in the dark of the undercroft for a little light.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Light the Candle in Moth's Nook",
+       "objective": {
+        "type": "activate",
+        "ref": "moth_nook_candle",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "moth_candle_lit",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Moth's nook glows. She smiles for the first time."
+        }
+       ]
+      }
+     ],
+     "rewards": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Moth's charm warms your collar. Your heart grew."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "pikes_supper",
+     "title": "Bring Pike a Fish Supper",
+     "desc": "Pike the gull will trade gossip for a warm fish supper.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Buy a Fish Supper at Bren's Stall",
+       "objective": {
+        "type": "collect",
+        "ref": "fish_supper",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Bring the Fish Supper to Pike",
+       "objective": {
+        "type": "deliver",
+        "ref": "fish_supper",
+        "to": "pike",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Pike gulps the supper. He mutters about a crab at the wreck."
+        }
+       ]
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "sea_glass",
+       "n": 5,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Pike dropped 5 Sea Glass. Bren takes Sea Glass at his stall."
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "lantern_is_key_hint",
+     "on": "game_start",
+     "ref": "",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "hint",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "When you find the Firefly Lantern, shine it on dark spots to reveal hidden paths."
+      },
+      {
+       "do": "set_music",
+       "ref": "mysterious",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "undercroft_torch_reacts",
+     "on": "flag_set",
+     "ref": "undercroft_lit",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "interior",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The undercroft torch is lit. The tunnels are brighter now."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "gloam_shield_warning",
+     "on": "boss_phase",
+     "ref": "gloam",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Gloam shields the lamp. Shine your lantern on both pylons to break its shield."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "moth_keeps_bell",
+     "on": "flag_set",
+     "ref": "chose_give_bell",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Moth keeps the Silver Bell. The harbour bell rings and the fog leaves quietly."
+      },
+      {
+       "do": "heal",
+       "ref": "",
+       "n": 100,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "bell_rung_in_lamp_room",
+     "on": "interact",
+     "ref": "lamp_altar",
+     "n": 0,
+     "if": [
+      {
+       "test": "has_item",
+       "ref": "silver_bell",
+       "op": "ge",
+       "n": 1
+      }
+     ],
+     "do": [
+      {
+       "do": "set_flag",
+       "ref": "chose_ring_bell",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "You ring the Silver Bell in the Lamp Room. The fog rolls back to sea."
+      },
+      {
+       "do": "set_music",
+       "ref": "triumphant",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "sea_glass",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "relight_tidewreck_light",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "mara_quill_talk",
+     "npc": "mara_quill",
+     "starts": [
+      {
+       "node": "m_tower",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "swim",
+         "op": "is",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "m_key",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "brass_key",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "m_light",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "light",
+         "op": "is",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "m_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "m_first",
+       "who": "mara_quill",
+       "text": "The lamp's gone dark and the fog is swallowing the harbour. Find the Firefly Lantern on Saltmarsh Shore, and shine it into every dark corner.",
+       "emote": "worried",
+       "next": "m_first2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_first2",
+       "who": "mara_quill",
+       "text": "The Brass Key is out there too, near the wrecked boat. The lighthouse door stays locked without it. Bren sells suppers if the shore bites.",
+       "emote": "neutral",
+       "next": "m_ask",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_ask",
+       "who": "mara_quill",
+       "text": "Will you climb Tidewreck Light for me, little keeper?",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "I'll relight the lamp.",
+         "next": "m_accept",
+         "if": [],
+         "do": []
+        },
+        {
+         "text": "Who kept the light before you?",
+         "next": "m_keeper",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "m_accept",
+       "who": "mara_quill",
+       "text": "Good cat. Lamp Shards add hearts, so bring them to my kitchen. Go now, and come back here when you're hurt.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_keeper",
+       "who": "mara_quill",
+       "text": "My brother kept the light before me, and he drowned in the undercroft flood. I don't go down there. Find the Firefly Lantern first.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_light",
+       "who": "mara_quill",
+       "text": "The Firefly Lantern is yours. Shine it on fog to find hidden paths. The Brass Key is on Saltmarsh Shore, near the wrecked boat.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_key",
+       "who": "mara_quill",
+       "text": "You have the Brass Key. Open the Lighthouse Door and go down to the Undercroft. Shine your lantern before you step.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "m_tower",
+       "who": "mara_quill",
+       "text": "The Tide Boots are on you, so the flooded stair can't stop you. Climb to the Lamp Room and relight the lamp at the altar.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "bren_saltwick_talk",
+     "npc": "bren_saltwick",
+     "starts": [
+      {
+       "node": "b_top",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "magnet",
+         "op": "is",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "b_tower",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "swim",
+         "op": "is",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "b_key",
+       "if": [
+        {
+         "test": "has_item",
+         "ref": "brass_key",
+         "op": "ge",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "b_light",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "light",
+         "op": "is",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "b_intro",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "b_intro",
+       "who": "bren_saltwick",
+       "text": "I sell Fish Supper for Sea Glass. Eat one and it heals you right up. What'll it be, little customer?",
+       "emote": "happy",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Buy a Fish Supper (1 Sea Glass)",
+         "next": "b_bought",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "sea_glass",
+           "op": "ge",
+           "n": 1
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "sea_glass",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "fish_supper",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "What do you know about the fog?",
+         "next": "b_fog",
+         "if": [
+          {
+           "test": "flag",
+           "ref": "asked_bren_about_fog",
+           "op": "not",
+           "n": 0
+          }
+         ],
+         "do": []
+        },
+        {
+         "text": "About that fog again?",
+         "next": "b_fog2",
+         "if": [
+          {
+           "test": "flag",
+           "ref": "asked_bren_about_fog",
+           "op": "is",
+           "n": 0
+          }
+         ],
+         "do": []
+        },
+        {
+         "text": "Just looking.",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "b_bought",
+       "who": "bren_saltwick",
+       "text": "There you go. Save it for when your hearts run low; it heals you. Anything else, cat?",
+       "emote": "happy",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Another Fish Supper (1 Sea Glass)",
+         "next": "b_bought",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "sea_glass",
+           "op": "ge",
+           "n": 1
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "sea_glass",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "fish_supper",
+           "n": 1,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "No, thanks.",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "b_fog",
+       "who": "bren_saltwick",
+       "text": "The fog came in with no wind behind it. I keep my mouth shut about that, and I'd keep your lantern lit.",
+       "emote": "worried",
+       "next": "b_fog2",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "asked_bren_about_fog",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "b_fog2",
+       "who": "bren_saltwick",
+       "text": "Mara keeps the tower. Ask her why the lamp went dark, not me. I sell Fish Supper, and it heals you.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "b_light",
+       "who": "bren_saltwick",
+       "text": "So you have the Firefly Lantern. The Brass Key is out on Saltmarsh Shore, near the wrecked boat. Fish Supper heals you, remember.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "b_key",
+       "who": "bren_saltwick",
+       "text": "You have the Brass Key, so the lighthouse door will open. Take a Fish Supper down with you; it heals you.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "b_tower",
+       "who": "bren_saltwick",
+       "text": "The Tide Boots! Then the tower stair is yours to swim. Take a Fish Supper; it heals you when the fog bites.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "b_top",
+       "who": "bren_saltwick",
+       "text": "You're near the top with that Silver Bell. One more Fish Supper for the fog up there; it heals you.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pike_talk",
+     "npc": "pike",
+     "starts": [
+      {
+       "node": "p_lit",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "light",
+         "op": "is",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "p_intro",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "p_intro",
+       "who": "pike",
+       "text": "Furball! The Brine Eels in the Undercroft chase you. Dash sideways, then claw them when they stop. Head on to the Undercroft next, past the wreck.",
+       "emote": "surprised",
+       "next": "p_intro2",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "p_intro2",
+       "who": "pike",
+       "text": "Mind Old Barnacle at the wreck too. It slams the sand, so pounce after the slam, never before.",
+       "emote": "neutral",
+       "next": "p_ask",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "p_ask",
+       "who": "pike",
+       "text": "What do you want, furball?",
+       "emote": "smug",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Where is the Brass Key?",
+         "next": "p_key",
+         "if": [],
+         "do": []
+        },
+        {
+         "text": "What do you want for a hint?",
+         "next": "p_fish",
+         "if": [],
+         "do": []
+        },
+        {
+         "text": "Nothing, Pike.",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "p_key",
+       "who": "pike",
+       "text": "In the lee of the wrecked boat, past Barnacle Rock. Grab it while the big crab is busy with you.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "p_fish",
+       "who": "pike",
+       "text": "A Fish Supper. Bring one and I'll trade you what I saw in the fog.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Hand over a Fish Supper (he trades a hint and 2 Sea Glass)",
+         "next": "p_hint",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "fish_supper",
+           "op": "ge",
+           "n": 1
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "fish_supper",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "advance_quest",
+           "ref": "pikes_supper",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "give_item",
+           "ref": "sea_glass",
+           "n": 2,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Not yet.",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "p_hint",
+       "who": "pike",
+       "text": "Good furball. The keeper below drowned, and the fog still wears his coat. Shine your lantern on Gloam and it flinches.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "p_lit",
+       "who": "pike",
+       "text": "So you have the lantern. Shine it on the foggy rocks and hidden things blink back. Head on to the Undercroft next, and dash sideways from the Brine Eels.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "moth_talk",
+     "npc": "moth",
+     "starts": [
+      {
+       "node": "mo_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_give_bell",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "mo_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_keep_bell",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "mo_bell",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "magnet",
+         "op": "is",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "mo_swim",
+       "if": [
+        {
+         "test": "has_ability",
+         "ref": "swim",
+         "op": "is",
+         "n": 1
+        }
+       ]
+      },
+      {
+       "node": "mo_intro",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "mo_intro",
+       "who": "moth",
+       "text": "Warm one, my candle is out at my nook. Light it with your lantern and I'll stop shivering. The Brine Eels here bite at splashes, so swim quiet.",
+       "emote": "worried",
+       "next": "mo_more",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mo_more",
+       "who": "moth",
+       "text": "The keeper who drowned is below us, and he didn't mean to. Head on to the Lantern Room next, up the flooded stair.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mo_swim",
+       "who": "moth",
+       "text": "You swim now! The Bell Chamber is up the flooded stair, and the Silver Bell is in the chest there. Head on to the Lantern Room after that.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mo_bell",
+       "who": "moth",
+       "text": "You found my Silver Bell. You could give it to me, or ring it at the lamp. It hears what the fog hides.",
+       "emote": "surprised",
+       "next": "mo_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mo_choice",
+       "who": "moth",
+       "text": "What will you do with the Silver Bell?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Give it to Moth (she keeps it and gives you a heart charm)",
+         "next": "mo_give",
+         "if": [
+          {
+           "test": "has_item",
+           "ref": "silver_bell",
+           "op": "ge",
+           "n": 1
+          }
+         ],
+         "do": [
+          {
+           "do": "take_item",
+           "ref": "silver_bell",
+           "n": 1,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "set_flag",
+           "ref": "chose_give_bell",
+           "n": 0,
+           "at": "",
+           "text": ""
+          },
+          {
+           "do": "heal",
+           "ref": "",
+           "n": 25,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Keep it to ring at the lamp",
+         "next": "mo_keep",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_keep_bell",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "mo_give",
+       "who": "moth",
+       "text": "I'll keep it safe. Take this heart charm instead. The keeper would have liked you, warm one.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mo_keep",
+       "who": "moth",
+       "text": "Then ring it at the lamp altar. I'll stay quiet in my nook.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "mo_after",
+       "who": "moth",
+       "text": "The bell is settled between us. Head on to the Lantern Room next and ring the lamp.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "old_barnacle",
+     "intro": "So the little cat wants my lantern. I am Old Barnacle, and this wreck is mine.",
+     "defeat": "The lantern is yours, little cat. The bell on my back rings for you now.",
+     "drops": [
+      {
+       "item": "firefly_lantern",
+       "chance": 1
+      },
+      {
+       "item": "sea_glass",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "I charge in a straight line! Step aside, then pounce while I am dizzy.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 1,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "When I slam, the ground shakes outward. Jump over the waves!",
+       "attacks": [
+        {
+         "pattern": "slam",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 1,
+         "speed": 1,
+         "element": "none",
+         "minion": "kelp_crab"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "My crabs scuttle out to help me. Claw them fast, or they pinch you blind.",
+       "attacks": [
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "kelp_crab"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "boss": "gloam",
+     "intro": "You carry a little light up my tower, cat. I am the fog that keeps it.",
+     "defeat": "The fog thins. I was a keeper once, and now the lamp is yours.",
+     "drops": [
+      {
+       "item": "lamp_shard",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 70,
+       "bark": "My fog flies in a fan. Run sideways, not straight at me!",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 1,
+         "speed": 1,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 1,
+         "speed": 1,
+         "element": "ice",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 35,
+       "bark": "I leap where you stand. Watch the shadow and move before I land!",
+       "attacks": [
+        {
+         "pattern": "spiral",
+         "power": 2,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "leap",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": "fog_wisp"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "My shield holds until you light and break my mites. Shine your lantern on them!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 1,
+         "element": "none",
+         "minion": "lamp_mite"
+        },
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "ring",
+         "power": 3,
+         "speed": 2,
+         "element": "ice",
+         "minion": ""
+        },
+        {
+         "pattern": "enrage",
+         "power": 1,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "gullharbour",
+     "enemies": [],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "saltmarsh_shore",
+     "enemies": [
+      {
+       "enemy": "kelp_crab",
+       "weight": 3
+      },
+      {
+       "enemy": "gull_wretch",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "the_undercroft",
+     "enemies": [
+      {
+       "enemy": "brine_eel",
+       "weight": 3
+      },
+      {
+       "enemy": "lamp_mite",
+       "weight": 2
+      },
+      {
+       "enemy": "fog_wisp",
+       "weight": 2
+      }
+     ],
+     "waveCount": 5,
+     "waveSeconds": 30
+    },
+    {
+     "region": "the_lantern_room",
+     "enemies": [
+      {
+       "enemy": "barnacle_brute",
+       "weight": 3
+      },
+      {
+       "enemy": "fog_wisp",
+       "weight": 2
+      },
+      {
+       "enemy": "brine_eel",
+       "weight": 2
+      },
+      {
+       "enemy": "lamp_mite",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": [
+    {
+     "id": "fog_wisp_lurks",
+     "enemy": "fog_wisp",
+     "states": [
+      {
+       "id": "shadowed",
+       "enter": [
+        {
+         "do": "hide",
+         "n": 0,
+         "ref": "",
+         "text": ""
+        },
+        {
+         "do": "become_invulnerable",
+         "n": 0,
+         "ref": "",
+         "text": ""
+        }
+       ],
+       "tick": [
+        {
+         "do": "move_away_from_player",
+         "n": 1,
+         "ref": "",
+         "text": ""
+        }
+       ],
+       "every": 2,
+       "transitions": [
+        {
+         "to": "revealed",
+         "when": "in_light",
+         "n": 0,
+         "ref": ""
+        }
+       ]
+      },
+      {
+       "id": "revealed",
+       "enter": [
+        {
+         "do": "show",
+         "n": 0,
+         "ref": "",
+         "text": ""
+        },
+        {
+         "do": "become_vulnerable",
+         "n": 0,
+         "ref": "",
+         "text": ""
+        },
+        {
+         "do": "face_player",
+         "n": 0,
+         "ref": "",
+         "text": ""
+        }
+       ],
+       "tick": [
+        {
+         "do": "shoot_at_player",
+         "n": 1,
+         "ref": "",
+         "text": ""
+        }
+       ],
+       "every": 2.5,
+       "transitions": [
+        {
+         "to": "shadowed",
+         "when": "in_dark",
+         "n": 0,
+         "ref": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "tables": {
+   "goal": "Defeat Gloam in the Lantern Room and relight The Lamp at the Lamp Room.",
+   "tagline": "Carry the last light through a fogbound lighthouse and relight The Lamp.",
+   "synopsis": "You are Pip, a harbour cat with a brass bell collar and a tiny lantern. Climb from Gullharbour through Saltmarsh Shore and The Undercroft to the Lantern Room, finding light, keys and new moves. Defeat Gloam and relight The Lamp before the fog swallows the harbour.",
+   "intro": [
+    "The lighthouse lamp is out, and fog is creeping over Gullharbour. Relight The Lamp at the top of the tower.",
+    "Start by talking to Mara Quill at Mara's Kitchen in Gullharbour.",
+    "Without the light, the harbour will not see another ship home."
+   ],
+   "items": [
+    {
+     "id": "firefly_lantern",
+     "desc": "Grants light. Shine it in dark rooms to reveal hidden paths and sleeping spirits."
+    },
+    {
+     "id": "tide_boots",
+     "desc": "Grants swim. Cross flooded passages in The Undercroft and reach the tower stair."
+    },
+    {
+     "id": "silver_bell",
+     "desc": "Grants magnet. Pulls pickups to you and rings at The Lamp."
+    },
+    {
+     "id": "brass_key",
+     "desc": "Opens the tower door from Gullharbour down to The Undercroft."
+    },
+    {
+     "id": "keepers_logbook",
+     "desc": "Mara's notes on the keeper who drowned. Read it to learn what happened below."
+    },
+    {
+     "id": "fish_supper",
+     "desc": "Restores health when eaten. Bren sells more at his stall in Gullharbour."
+    },
+    {
+     "id": "sea_glass",
+     "desc": "Spend it at Bren's Stall in Gullharbour for fish suppers and upgrades."
+    },
+    {
+     "id": "lamp_shard",
+     "desc": "Find 3 Lamp Shards. Each one adds a heart at Mara's Kitchen."
+    }
+   ],
+   "winText": "You defeated Gloam and relit The Lamp in the Lamp Room. The fog rolls back to sea, and the harbour lights of Gullharbour shine again.",
+   "loseText": "Gloam's fog put your lantern out. Light the pylons with your lantern to break its shield, then claw it, and try again.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "cozy",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "cozy",
+     "combat": "tense",
+     "boss": "eerie"
+    }
+   },
+   "regions": [
+    {
+     "region": "gullharbour",
+     "palette": "moonlit_town"
+    },
+    {
+     "region": "saltmarsh_shore",
+     "palette": "misty_morning"
+    },
+    {
+     "region": "the_undercroft",
+     "palette": "deep_cave"
+    },
+    {
+     "region": "the_lantern_room",
+     "palette": "storm_teal"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 132,
+  "generated": 0
+ },
+ "seconds": 264.2,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 1.2,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "completed",
+   "tokensIn": 5265,
+   "tokensOut": 1002,
+   "cachedIn": 5248,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0006,
+   "instructed": true
+  },
+  {
+   "label": "brief",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 43.8,
+   "stop": "completed",
+   "tokensIn": 11783,
+   "tokensOut": 6522,
+   "cachedIn": 8704,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0037,
+   "instructed": true
+  },
+  {
+   "label": "brief_extras",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.6,
+   "stop": "completed",
+   "tokensIn": 12141,
+   "tokensOut": 932,
+   "cachedIn": 8704,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009,
+   "instructed": true
+  },
+  {
+   "label": "encounters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.8,
+   "stop": "completed",
+   "tokensIn": 7611,
+   "tokensOut": 3158,
+   "cachedIn": 3968,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.002,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 21.8,
+   "stop": "completed",
+   "tokensIn": 14351,
+   "tokensOut": 2799,
+   "cachedIn": 13056,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0017,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_people",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 29.8,
+   "stop": "completed",
+   "tokensIn": 13898,
+   "tokensOut": 3653,
+   "cachedIn": 13056,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.002,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 56,
+   "stop": "completed",
+   "tokensIn": 14509,
+   "tokensOut": 8759,
+   "cachedIn": 9600,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.005,
+   "instructed": true
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 97.1,
+   "stop": "completed",
+   "tokensIn": 14020,
+   "tokensOut": 14842,
+   "cachedIn": 13056,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0076,
+   "instructed": true
+  },
+  {
+   "label": "tables",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.1,
+   "stop": "completed",
+   "tokensIn": 9952,
+   "tokensOut": 1148,
+   "cachedIn": 4608,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0012,
+   "instructed": true
+  },
+  {
+   "label": "rules",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 22.1,
+   "stop": "completed",
+   "tokensIn": 13232,
+   "tokensOut": 2695,
+   "cachedIn": 384,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0026,
+   "instructed": true
+  },
+  {
+   "label": "asset_match",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 37.6,
+   "stop": "completed",
+   "tokensIn": 7902,
+   "tokensOut": 4995,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0033,
+   "instructed": true
+  },
+  {
+   "label": "narrative",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 79.9,
+   "stop": "completed",
+   "tokensIn": 10398,
+   "tokensOut": 13025,
+   "cachedIn": 384,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0075,
+   "instructed": true
+  },
+  {
+   "label": "comprehension",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8,
+   "stop": "completed",
+   "tokensIn": 604,
+   "tokensOut": 1071,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0006,
+   "instructed": true
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "subq:subq-savant-1.4",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.8,
+   "stop": "completed",
+   "tokensIn": 13631,
+   "tokensOut": 949,
+   "cachedIn": 4992,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0014,
+   "instructed": true
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "subq:subq-savant-1.4": {
+   "calls": 14,
+   "tokensIn": 149297,
+   "tokensOut": 65550,
+   "cachedIn": 85760,
+   "cacheWrite": 0,
+   "usd": 0.0401,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "Model preset \"savant\": every text stage ran on subq:subq-savant-1.4; images, moderation and screenshot checks stay on the usual models.",
+  "comprehension: pass",
+  "verification: passed after code repair (2 full runs)"
+ ],
+ "usd": 0.04,
+ "progress": [
+  {
+   "t": 2,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 8011,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 8013,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 51785,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 51787,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 59339,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 148961,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 148961,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 148961,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 229002,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 229002,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 237093,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 237181,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 242127,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 253931,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (counts, bosses)"
+  },
+  {
+   "t": 264110,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 264185,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 264185,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 264186,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
