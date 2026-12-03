@@ -230,7 +230,7 @@ export class OpenWorld3D {
       group: this.group,
       ground: (x: number, y: number) => this.ground(x, y),
       stand: (x: number, y: number) => this.stand(x, y),
-      view: () => ({ x: this.cam.fx, y: this.cam.fy, yaw: this.cam.yaw, camera: this.cam.cam, pitch: this.cam.viewPitch, mode: this.cam.mode }),
+      view: () => ({ x: this.cam.fx, y: this.cam.fy, yaw: this.cam.yaw, camera: this.cam.cam, pitch: this.cam.viewPitch, mode: this.cam.mode, fade: this.fadeRing, lift: this.cam.drive ? 0 : this.cam.lift }),
     };
     for (const make of OPEN_EXTRAS) {
       const layer = make(ctx);
@@ -258,7 +258,8 @@ export class OpenWorld3D {
     if (h < this.heights.at(x, z) + 0.2) return true;
     const i = Math.floor(z) * a.w + Math.floor(x);
     const bi = this.buildingAt[i]!;
-    if (bi >= 0) return h < this.cutBox(bi).top;
+    // A walkable roof is open above its deck (D2: the chase camera stands over it behind a player up there).
+    if (bi >= 0) return h < (this.deckOf(bi) ?? this.cutBox(bi).top - 0.35) + 0.35;
     const c = this.heights.cls[i];
     if (c === TC.Block) {
       const def = this.blockDefs[this.chunkEnv.blockAt(i)];
@@ -270,6 +271,38 @@ export class OpenWorld3D {
 
   ground(x: number, y: number): number {
     return this.heights.at(x, y);
+  }
+
+  private decks = new Map<number, number>();
+
+  /** D2: the deck height of building bi's roof when it is walkable (chunk.ts draws it at the top of the storeys plus 0.12), else null. */
+  private deckOf(bi: number): number | null {
+    const b = this.o.area.open!.buildings[bi];
+    if (!b?.walkRoof) return null;
+    let d = this.decks.get(bi);
+    if (d === undefined) {
+      const r = this.heights.range(b.rect.x, b.rect.y, b.rect.w, b.rect.h);
+      this.decks.set(bi, (d = r.hi + Math.max(1, b.floors) * FLOOR_H + 0.12));
+    }
+    return d;
+  }
+
+  /** D2: the walkable roof deck over a point, or null (entities.ts stands raised entities on it). */
+  deckAt(x: number, y: number): number | null {
+    const a = this.o.area;
+    const ix = Math.floor(x), iy = Math.floor(y);
+    if (ix < 0 || iy < 0 || ix >= a.w || iy >= a.h) return null;
+    const bi = this.buildingAt[iy * a.w + ix]!;
+    return bi >= 0 ? this.deckOf(bi) : null;
+  }
+
+  /** D2: the building whose walkable roof is under a point, or -1. */
+  private roofUnder(x: number, y: number): number {
+    const a = this.o.area;
+    const ix = Math.floor(x), iy = Math.floor(y);
+    if (ix < 0 || iy < 0 || ix >= a.w || iy >= a.h) return -1;
+    const bi = this.buildingAt[iy * a.w + ix]!;
+    return bi >= 0 && this.deckOf(bi) !== null ? bi : -1;
   }
 
   stand(x: number, y: number): number {
@@ -617,6 +650,7 @@ export class OpenWorld3D {
       this.fog.near = this.cam.boomLength + this.radius * (0.3 + 0.1 * (1 - l.night));
       this.fog.far = this.cam.boomLength + this.radius * (0.9 - 0.12 * l.night);
     }
+    this.applyFar();
     this.wu.uNight.value = l.night;
     this.wu.uLit.value = l.lit;
     this.water.uSky.value.set(mix(l.skyHorizon, l.fog, 0.4));
@@ -624,6 +658,25 @@ export class OpenWorld3D {
     this.water.uSun.value.set(...(l.night > 0.5 ? l.moon : l.sun));
     this.sky.set(l);
     this.vehicles.lampsOn = l.lamps;
+  }
+
+  /**
+   * D2: the far plane. The overhead camera keeps R1's (1200 tiles; it looks down, so the
+   * frustum is short anyway). A chase or first-person camera looks along the ground to the
+   * horizon: everything past the fog's far distance is drawn the fog's colour on a fog-coloured
+   * sky, so the far plane sits just beyond it (`horizonFar`) and whole chunks behind it are
+   * culled by their bounds. The sky dome shrinks to fit inside it (it follows the camera, so
+   * its size never shows), and the markers that must show from anywhere (the mission beacon,
+   * a street event) come in along the line of sight when they lie beyond it (flesh/view3.ts).
+   */
+  private applyFar(): void {
+    const far = this.cam.mode === "overhead" ? 1200 : horizonFar(this.fog.far);
+    const c = this.cam.cam;
+    if (c.far !== far) {
+      c.far = far;
+      c.updateProjectionMatrix();
+    }
+    this.sky.setRadius(Math.min(800, far * 0.85));
   }
 
   get day(): DayLight {
@@ -763,7 +816,8 @@ export class OpenWorld3D {
       const bd = this.o.area.open!.buildings[bi]!;
       const { x, y, w, h } = bd.rect;
       const r = this.heights.range(x, y, w, h);
-      const top = r.hi + Math.max(1, bd.floors) * FLOOR_H + Math.max(bd.floors >= 3 ? 2.2 : 0.5, roofRise(bd));
+      // A walkable roof has no roof boxes (chunk.ts): its box ends at the parapet.
+      const top = r.hi + Math.max(1, bd.floors) * FLOOR_H + (bd.walkRoof ? 0.45 : Math.max(bd.floors >= 3 ? 2.2 : 0.5, roofRise(bd)));
       this.cutBoxes.set(bi, (b = { x0: x - 0.15, z0: y - 0.15, x1: x + w + 0.15, z1: y + h + 0.15, lo: r.lo - 0.6, top }));
     }
     return b;
@@ -805,8 +859,11 @@ export class OpenWorld3D {
     }
     const p = this.cam.cam.position;
     const cam: P3 = [p.x, p.y, p.z];
-    const g = this.heights.stand(px, py);
-    const near = this.buildingsNear(px, py, p.x, p.z);
+    // D2: on a roof the samples are at the player's height, and the roof underfoot is never cut.
+    const lift = this.cam.drive ? 0 : this.cam.lift;
+    const g = this.heights.stand(px, py) + lift;
+    const own = lift > 0.5 ? this.roofUnder(px, py) : -1;
+    const near = this.buildingsNear(px, py, p.x, p.z).filter((b) => b.id !== own);
     const ids = new Set(occluders(focusSamples(px, py, g, cam, this.cam.drive ? 1.8 : 1.1), cam, near));
     this.cutaway.update(dt, near.filter((b) => ids.has(b.id)));
     const cuts = this.cutaway.cuts(MAX_CUT);
@@ -885,6 +942,11 @@ export class OpenWorld3D {
     this.waterMat.dispose();
     this.group.removeFromParent();
   }
+}
+
+/** D2: the far plane of a horizon camera for a fog that is fully opaque at `fogFar` tiles: just beyond it, in whole tiles. */
+export function horizonFar(fogFar: number): number {
+  return Math.ceil(fogFar + 6);
 }
 
 const col = (c: number, white: THREE.Color): THREE.Color => (c === 0xffffff ? white : new THREE.Color(c));

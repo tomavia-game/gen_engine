@@ -14,12 +14,16 @@
 import * as THREE from "three";
 import type { SimState } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
+import { screenSize, withinFar } from "./view3";
 
-const SIGN_H = 4.2;
-const MARK_H = 3.4;
+/** Sign and marker heights over the ground: high for the overhead camera, at about two and a half tiles from the street (D2). */
+const SIGN_H = { overhead: 4.2, horizon: 2.7 };
+const MARK_H = { overhead: 3.4, horizon: 2.3 };
 
 interface Sign {
   key: string;
+  x: number;
+  y: number;
   sprite: THREE.Sprite;
   tex: THREE.CanvasTexture;
   text: string;
@@ -85,13 +89,15 @@ export function cityExtra(ctx: OpenExtraCtx): OpenExtra | null {
   const sign = (key: string, x: number, y: number, kicker: string, title: string, accent: string): Sign => {
     const tex = new THREE.CanvasTexture(signCanvas(kicker, title, accent));
     tex.colorSpace = THREE.SRGBColorSpace;
-    const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, fog: false });
+    // Fogged like the street it hangs in: a sign far down the road does not float clear of the haze.
+    const mat = new THREE.SpriteMaterial({ map: tex, depthWrite: false, transparent: true, fog: true });
     const sprite = new THREE.Sprite(mat);
     sprite.scale.set(4.8, 1.5, 1);
-    sprite.position.set(x, ctx.ground(x, y) + SIGN_H, y);
+    sprite.center.set(0.5, 0);
+    sprite.position.set(x, ctx.ground(x, y) + SIGN_H.overhead, y);
     sprite.renderOrder = 5;
     root.add(sprite);
-    const s = { key, sprite, tex, text: `${kicker}|${title}` };
+    const s = { key, sprite, tex, text: `${kicker}|${title}`, x, y };
     signs.push(s);
     return s;
   };
@@ -130,8 +136,19 @@ export function cityExtra(ctx: OpenExtraCtx): OpenExtra | null {
   root.add(ring);
   let t = 0;
 
+  let lastMode = "";
   const update = (state: SimState) => {
     const o = state.open;
+    const view = ctx.view();
+    const horizon = view.mode === "chase" || view.mode === "first";
+    if ((view.mode ?? "overhead") !== lastMode) {
+      lastMode = view.mode ?? "overhead";
+      // From the street a sign hangs over the door at a readable height and size; from above it stands higher.
+      for (const s of signs) {
+        s.sprite.position.y = ctx.ground(s.x, s.y) + (horizon ? SIGN_H.horizon : SIGN_H.overhead);
+        s.sprite.scale.set(horizon ? 3.2 : 4.8, horizon ? 1.0 : 1.5, 1);
+      }
+    }
     for (const pv of o?.properties ?? []) {
       const s = priceSigns.get(pv.id);
       if (!s) continue;
@@ -143,7 +160,14 @@ export function cityExtra(ctx: OpenExtraCtx): OpenExtra | null {
     mark.visible = ring.visible = show;
     if (show) {
       const g = ctx.stand(target.x, target.y);
-      mark.position.set(target.x, g + MARK_H + Math.sin(t * 3) * 0.25, target.y);
+      const cam = view.camera as THREE.PerspectiveCamera;
+      const c = cam.position;
+      const h = g + (horizon ? MARK_H.horizon : MARK_H.overhead) + Math.sin(t * 3) * 0.2;
+      // The marker shows through walls; from the street it keeps a readable size and stays inside the far plane.
+      const at = horizon ? withinFar([c.x, c.y, c.z], [target.x, h, target.y], cam.far) : [target.x, h, target.y];
+      mark.position.set(at[0]!, at[1]!, at[2]!);
+      const s = horizon ? screenSize(Math.hypot(at[0]! - c.x, at[1]! - c.y, at[2]! - c.z), cam.fov, 46, 0.55, 5) : 1.3;
+      mark.scale.set(s, s, 1);
       ring.position.set(target.x, ctx.ground(target.x, target.y) + 0.06, target.y);
     }
   };

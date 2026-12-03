@@ -6,6 +6,7 @@ import { CameraRig, boom, chasePose, firstPose, forward, lookHeading, pitchLimit
 import { yawFor } from "./orbitCam";
 import { lookHeading as inputLookHeading } from "../../input/camera";
 import { projectPoint } from "../project";
+import { placeWaypoint } from "../../ui/waypoint";
 import { viewFacing } from "../facing";
 
 const B = { x: 0, y: 0, w: 200, h: 200 };
@@ -142,13 +143,23 @@ describe("projectPoint", () => {
     expect(p.x).toBeCloseTo(400, 3);
     expect(p.y).toBeCloseTo(200, 3);
   });
-  it("puts a point behind the camera far off the bottom edge on its side", () => {
+  it("clamps a point behind the camera to the bottom edge on its side (D2)", () => {
     const left = projectPoint(new THREE.Vector3(-3, 1, 5), cam, 800, 400);
     expect(left.behind).toBe(true);
-    expect(left.y).toBeGreaterThan(400);
+    expect(left.y).toBe(400);
     expect(left.x).toBeLessThan(400);
+    expect(left.x).toBeGreaterThanOrEqual(0);
     const right = projectPoint(new THREE.Vector3(3, 1, 5), cam, 800, 400);
     expect(right.x).toBeGreaterThan(400);
+    expect(right.x).toBeLessThanOrEqual(800);
+    // Straight behind: the middle of the bottom edge; far to one side: the corner.
+    expect(projectPoint(new THREE.Vector3(0, 1, 5), cam, 800, 400).x).toBeCloseTo(400, 6);
+    expect(projectPoint(new THREE.Vector3(-50, 1, 1), cam, 800, 400).x).toBe(0);
+  });
+  it("places the HUD's arrow on the bottom edge for a target behind (waypoint)", () => {
+    const p = projectPoint(new THREE.Vector3(-3, 1, 5), cam, 800, 400);
+    const w = placeWaypoint({ target: { ...p, visible: !p.behind }, origin: { x: 400, y: 400 }, width: 800, height: 400, insets: { top: 20, right: 20, bottom: 20, left: 20 } });
+    expect(w.mode).toBe("edge");
   });
 });
 

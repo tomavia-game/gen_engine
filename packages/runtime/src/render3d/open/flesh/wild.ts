@@ -2,28 +2,55 @@
  * V1 survival depth: animals, crop growth stages, the fishing line (docs/FLESHOUT.md).
  *
  * The 3D open-world renderer builds this layer once per world and calls it every frame.
- * The work package owns this file and any others it adds beside it; it does not edit
- * OpenWorld3D.ts. Return null when the game does not use the system.
+ * Returns null when the game does not use the system.
  *
  * - Animals (entities of kind "creature") are claimed from the generic sprite path and
- *   drawn as upright cards: the library's art when it has a `creature:<id>` image, else a
- *   code-drawn animal in the colour its look tags name (fish never show; they live in
- *   the water). A tame animal carries a small heart.
- * - Crops near the player (`needs.crops`) are cards whose stalks grow with the stage.
- * - The fishing line: a line from the player to a bobber that dips and turns red on a bite.
+ *   drawn as upright, lit cards in one instanced batch per look (crowd.ts `DynCards`, as
+ *   pedestrians are): the library's art when the `creature:<id>` slot resolves (its walk
+ *   frames when it has them), else a code-drawn animal in the colour its look tags name
+ *   (D2). Cards stay upright from any camera, turn by the walk across the screen, cast a
+ *   soft shadow, and fade in across the chase and first-person fade band like every
+ *   moving thing (OPEN_FAIR). Fish never show; they live in the water. A tame animal
+ *   carries a small heart.
+ * - Crops near the player (`needs.crops`) are upright cards whose stalks grow with the stage.
+ * - The fishing line: a line from the rod tip to a bobber that dips and turns red on a
+ *   bite. In first person the rod tip is in front of the eye, low and to the right (D2),
+ *   not at the hidden body's shoulder.
  */
 import * as THREE from "three";
 import { Flag, type Creature, type EntityView, type SimEvent, type SimState } from "@gen/spec";
+import type { PlaceholderArt } from "../../../assets/placeholders";
+import type { Visual } from "../../../assets/library";
+import type { Frame3 } from "../../textures";
+import { DynCards } from "../crowd";
+import { viewFacing } from "../../facing";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
 import { drawAnimal, drawCrop, drawHeart, lookColor } from "./wildArt";
+import { fadeAt } from "./view3";
 
-interface Card {
-  sprite: THREE.Sprite;
+interface Animal {
   heart: THREE.Sprite | null;
   seen: boolean;
   /** Smoothed position: the sim moves animals a tile at a time between frames at low rates. */
   x: number;
   y: number;
+  walk: number;
+  visual: Visual | null;
+  frames: Partial<Record<string, Frame3[]>>;
+  recheck: number;
+}
+
+/** Drawn height of a code-drawn animal, tiles, by kind and collider (the card is a little wider than tall). */
+export function animalHeight(kind: string | undefined, w: number, h: number): number {
+  const base = Math.max(0.7, Math.max(w, h) * 1.6);
+  const s = kind === "steed" ? base * 1.5 : kind === "pet" ? base * 0.8 : base;
+  return s * 0.8;
+}
+
+/** The code-drawn animal as placeholder art (one frame, feet at the bottom centre). */
+function animalArt(c: Creature, w: number, h: number): PlaceholderArt {
+  const canvas = drawAnimal(c.kind, lookColor(c.look?.tags ?? c.name));
+  return { canvas, frames: { idle: [{ x: 0, y: 0, w: canvas.width, h: canvas.height, px: canvas.width / 2, py: canvas.height - 2 }] }, tiles: animalHeight(c.kind, w, h), facing: "right" };
 }
 
 export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
@@ -32,31 +59,23 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
   const hasCrops = (spec.blocks ?? []).some((b) => b.kind === "crop");
   const hasRod = spec.items.some((i) => i.kind === "tool" && i.ref === "rod");
   if (!defs.size && !hasCrops && !hasRod) return null;
+  if (typeof document === "undefined") return null;
 
   const root = new THREE.Group();
   root.name = "wild";
   ctx.group.add(root);
-  const tex = ctx.init.tex;
-  const mats = new Map<string, THREE.SpriteMaterial>();
-  const mat = (key: string, make: () => HTMLCanvasElement | THREE.Texture): THREE.SpriteMaterial => {
-    let m = mats.get(key);
-    if (!m) {
-      const t = make();
-      m = new THREE.SpriteMaterial({ map: t instanceof THREE.Texture ? t : tex.canvas(`wild:${key}`, () => t), transparent: true, alphaTest: 0.2, depthWrite: true });
-      mats.set(key, m);
-    }
-    return m;
-  };
-  const animalMat = (c: Creature): THREE.SpriteMaterial => {
-    const lib = ctx.init.lib.texture(`creature:${c.id}`);
-    const art = lib ? tex.three(lib.tex) : null;
-    // Library art arrives late: key by whether it is in, so the code-drawn card gives way to it.
-    return mat(`animal:${c.id}:${art ? "lib" : "ph"}`, () => art ?? drawAnimal(c.kind, lookColor(c.look?.tags ?? c.name)));
-  };
-  const heartMat = () => mat("heart", () => drawHeart());
+  const { tex, lib, shared, blobs } = ctx.init;
+  const high = ctx.init.quality === "high";
+  // Moving animals fade across the band; crops stand still and need no fade.
+  const animalCards = new DynCards(shared, { lean: 0.35, castShadow: high, seeThru: true, fade: true });
+  const cropCards = new DynCards(shared, { lean: 0.35, castShadow: false });
+  root.add(animalCards.group, cropCards.group);
+  const heartTex = tex.canvas("wild:heart", () => drawHeart());
+  const heartMat = new THREE.SpriteMaterial({ map: heartTex, transparent: true, depthWrite: false });
 
-  const animals = new Map<number, Card>();
-  const crops = new Map<string, THREE.Sprite>();
+  const animals = new Map<number, Animal>();
+  const white = { r: 1, g: 1, b: 1 };
+  const one = new THREE.Vector4(0, 0, 1, 1);
 
   const lineGeo = new THREE.BufferGeometry();
   lineGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(6), 3));
@@ -68,10 +87,15 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
   bobber.visible = false;
   root.add(line, bobber);
   let t = 0;
+  const tip = new THREE.Vector3();
+  const fwd = new THREE.Vector3();
+  const right = new THREE.Vector3();
 
-  const size = (c: Creature | undefined, e: EntityView): number => {
-    const base = Math.max(0.7, Math.max(e.w, e.h) * 1.6);
-    return c?.kind === "steed" ? base * 1.5 : c?.kind === "pet" ? base * 0.8 : base;
+  const look = (a: Animal, c: Creature, e: EntityView): void => {
+    const key = `creature:${c.id}`;
+    a.visual = lib.visual(key, `ph:creature:${c.id}`, () => animalArt(c, e.w, e.h));
+    a.frames = tex.frames(a.visual, key);
+    a.recheck = 0.5;
   };
 
   return {
@@ -79,74 +103,80 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
 
     prepare(state: SimState, _events: readonly SimEvent[], _alpha: number, dt: number) {
       t += dt;
-      for (const c of animals.values()) c.seen = false;
+      const view = ctx.view();
+      const horizon = view.mode === "chase" || view.mode === "first";
+      for (const a of animals.values()) a.seen = false;
+      animalCards.begin();
       for (const e of state.entities) {
         if (e.kind !== "creature") continue;
         const c = defs.get(e.ref);
-        if (c?.kind === "fish") continue;
-        let card = animals.get(e.id);
-        if (!card) {
-          const sprite = new THREE.Sprite(c ? animalMat(c) : heartMat());
-          sprite.center.set(0.5, 0);
-          root.add(sprite);
-          card = { sprite, heart: null, seen: true, x: e.x, y: e.y };
-          animals.set(e.id, card);
+        if (!c || c.kind === "fish") continue;
+        let a = animals.get(e.id);
+        if (!a) {
+          a = { heart: null, seen: true, x: e.x, y: e.y, walk: (e.id * 0.37) % 1, visual: null, frames: {}, recheck: 0 };
+          animals.set(e.id, a);
         }
-        card.seen = true;
+        a.seen = true;
         const k = Math.min(1, dt * 14);
-        card.x += (e.x - card.x) * k;
-        card.y += (e.y - card.y) * k;
-        if (Math.hypot(e.x - card.x, e.y - card.y) > 4) (card.x = e.x), (card.y = e.y);
-        if (c) {
-          const m = animalMat(c);
-          if (card.sprite.material !== m) card.sprite.material = m;
+        a.x += (e.x - a.x) * k;
+        a.y += (e.y - a.y) * k;
+        if (Math.hypot(e.x - a.x, e.y - a.y) > 4) (a.x = e.x), (a.y = e.y);
+        a.recheck -= dt;
+        // Library art arrives late: a placeholder is looked at again until the real one is in.
+        if (!a.visual || (a.visual.placeholder && a.recheck <= 0)) look(a, c, e);
+        if (e.flags & Flag.Hidden) continue;
+        const v = a.visual!;
+        const speed = Math.hypot(e.vx, e.vy);
+        const moving = e.anim === "move" || speed > 0.3;
+        if (moving) a.walk += dt * Math.max(2, speed * 1.4);
+        const walk = a.frames.walk, idle = a.frames.idle;
+        const list = moving && walk?.length ? walk : idle ?? walk;
+        const f = list?.[moving && list === walk ? Math.floor(a.walk) % list.length : 0];
+        const fade = fadeAt(view, a.x, a.y);
+        if (f && fade > 0) {
+          const hh = v.placeholder ? v.tiles : v.tiles * v.scale;
+          const ww = (hh * f.w) / f.h;
+          const bob = moving && !walk?.length ? Math.abs(Math.sin(a.walk * Math.PI)) * 0.05 : 0;
+          const gz = ctx.stand(a.x, a.y) + e.z;
+          // Facing: art faces right; mirror when the animal heads left on screen.
+          const flip = v.facing === "right" && (horizon ? viewFacing(e.dir, view.yaw, Math.cos(e.dir) < 0 ? -1 : 1).flip : Math.cos(e.dir) < -0.2);
+          const flash = e.hurtT >= 0 && e.hurtT < 9 ? 1 + (1 - e.hurtT / 9) * 1.2 : 1;
+          const dead = e.anim === "dead" ? Math.max(0.25, 1 - e.animT / 40) : 1;
+          const tint = v.tint;
+          animalCards.add(f.tex, {
+            x: a.x, y: a.y, z: gz + bob, w: ww, h: hh, uv: f.uv, ax: f.ax, ay: f.ay, flip,
+            r: (((tint >> 16) & 255) / 255) * flash * dead, g: (((tint >> 8) & 255) / 255) * flash * dead, b: ((tint & 255) / 255) * flash * dead,
+          });
+          const bw = Math.max(0.3, ww * 0.38);
+          blobs.add(a.x, a.y, bw, bw * 0.5, 0.6 * fade);
         }
-        const s = size(c, e);
-        // Facing: mirror the card when the animal heads left on screen (code-drawn art faces right).
-        const left = Math.cos(e.dir) < -0.2;
-        card.sprite.scale.set(left ? -s : s, s * 0.8, 1);
-        const gy = ctx.stand(card.x, card.y) + e.z;
-        card.sprite.position.set(card.x, gy, card.y);
         const tame = (e.flags & Flag.Tame) !== 0;
-        if (tame && !card.heart) {
-          card.heart = new THREE.Sprite(heartMat());
-          card.heart.scale.set(0.35, 0.35, 1);
-          root.add(card.heart);
+        if (tame && !a.heart) {
+          a.heart = new THREE.Sprite(heartMat);
+          a.heart.scale.set(0.35, 0.35, 1);
+          root.add(a.heart);
         }
-        if (card.heart) {
-          card.heart.visible = tame;
-          card.heart.position.set(card.x, gy + s * 0.8 + 0.25 + Math.sin(t * 3) * 0.05, card.y);
+        if (a.heart) {
+          a.heart.visible = tame && fade > 0.5;
+          const top = ctx.stand(a.x, a.y) + e.z + (v.placeholder ? v.tiles : v.tiles * v.scale);
+          a.heart.position.set(a.x, top + 0.3 + Math.sin(t * 3) * 0.05, a.y);
         }
       }
-      for (const [id, c] of animals) if (!c.seen) {
-        root.remove(c.sprite);
-        if (c.heart) root.remove(c.heart);
+      animalCards.end();
+      for (const [id, a] of animals) if (!a.seen) {
+        if (a.heart) root.remove(a.heart);
         animals.delete(id);
       }
 
-      // Crops: one card per planted tile in view, drawn for its stage.
+      // Crops: one upright card per planted tile in view, drawn for its stage.
+      cropCards.begin();
       const flat = state.open?.needs?.crops ?? [];
-      const live = new Set<string>();
       for (let i = 0; i + 3 < flat.length; i += 4) {
         const x = flat[i]!, y = flat[i + 1]!, stage = flat[i + 2]!, stages = flat[i + 3]!;
-        const key = `${x},${y}`;
-        live.add(key);
-        const m = mat(`crop:${stage}:${stages}`, () => drawCrop(stage, stages));
-        let s = crops.get(key);
-        if (!s) {
-          s = new THREE.Sprite(m);
-          s.center.set(0.5, 0);
-          root.add(s);
-          crops.set(key, s);
-        }
-        s.material = m;
-        s.scale.set(0.9, 0.9, 1);
-        s.position.set(x + 0.5, ctx.ground(x + 0.5, y + 0.5), y + 0.5);
+        const map = tex.canvas(`wild:crop:${stage}:${stages}`, () => drawCrop(stage, stages));
+        cropCards.add(map, { x: x + 0.5, y: y + 0.5, z: ctx.ground(x + 0.5, y + 0.5), w: 0.9, h: 0.9, uv: one, ax: 0.5, ay: 1, flip: false, ...white });
       }
-      for (const [k, s] of crops) if (!live.has(k)) {
-        root.remove(s);
-        crops.delete(k);
-      }
+      cropCards.end();
     },
 
     finish(state: SimState, _dt: number, px: number, py: number) {
@@ -160,8 +190,16 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
       const dip = bite ? -0.08 + Math.sin(t * 22) * 0.06 : Math.sin(t * 2.5) * 0.03;
       bobber.position.set(f.x, water + 0.06 + dip, f.y);
       bobberMat.color.setHex(bite ? 0xe03020 : 0xffffff);
+      const view = ctx.view();
+      if (view.mode === "first") {
+        // The rod's tip, in front of the eye, low and to the right (the hands hold the rod).
+        const cam = view.camera;
+        cam.getWorldDirection(fwd);
+        right.crossVectors(fwd, cam.up).normalize();
+        tip.copy(cam.position).addScaledVector(fwd, 1.1).addScaledVector(right, 0.35).y += 0.15;
+      } else tip.set(px, ctx.stand(px, py) + (view.lift ?? 0) + 1.3, py);
       const a = lineGeo.getAttribute("position") as THREE.BufferAttribute;
-      a.setXYZ(0, px, ctx.stand(px, py) + 1.3, py);
+      a.setXYZ(0, tip.x, tip.y, tip.z);
       a.setXYZ(1, f.x, water + 0.1 + dip, f.y);
       a.needsUpdate = true;
       line.visible = bobber.visible = true;
@@ -169,7 +207,9 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
 
     dispose() {
       ctx.group.remove(root);
-      for (const m of mats.values()) m.dispose();
+      animalCards.dispose();
+      cropCards.dispose();
+      heartMat.dispose();
       lineGeo.dispose();
       (line.material as THREE.Material).dispose();
       bobber.geometry.dispose();

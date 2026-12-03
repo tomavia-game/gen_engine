@@ -30,7 +30,25 @@ export interface OpenExtraCtx {
    * eye or shoulder height and sees to the horizon: draw upright things (cards facing the
    * camera, see `uCamUp`), not only ground decals, and keep markers readable side on.
    */
-  view(): { x: number; y: number; yaw: number; camera: THREE.Camera; pitch?: number; mode?: "overhead" | "chase" | "first" };
+  view(): ExtraView;
+}
+
+export interface ExtraView {
+  x: number;
+  y: number;
+  yaw: number;
+  camera: THREE.Camera;
+  pitch?: number;
+  mode?: "overhead" | "chase" | "first";
+  /**
+   * D2: the fade band of the chase and first-person cameras (centre, inner and outer radius in
+   * tiles), null with the overhead camera. Anything a layer draws over a moving thing fades
+   * with it (`fadeAlpha` in ../billboard.ts), so a bubble or a marker never shows where its
+   * owner is not drawn (OPEN_FAIR: nothing hostile appears inside what the player can see).
+   */
+  fade?: { x: number; y: number; inner: number; outer: number } | null;
+  /** D2: the player's height above the ground (a roof, a ladder), tiles. */
+  lift?: number;
 }
 
 export interface OpenExtra {

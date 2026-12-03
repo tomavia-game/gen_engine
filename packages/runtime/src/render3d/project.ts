@@ -5,8 +5,10 @@
  * A perspective divide mirrors a point behind the camera to the wrong side of the
  * screen, which would pin an objective marker on screen while the target is behind the
  * player. A point in front projects as usual; a point behind (or on the camera plane)
- * goes far outside the bottom edge, on the side it lies, so the HUD's edge arrow
- * (`ui/waypoint.ts`) points down and to that side: "turn around".
+ * is clamped to the bottom edge of the screen (D2), on the side it lies (the far corner
+ * when it is well to one side), so the HUD's edge arrow (`ui/waypoint.ts`) sits at the
+ * bottom pointing to that side: "turn around". Clamped, never far off screen, so a label
+ * placed at the point stays where the player can read it.
  */
 import * as THREE from "three";
 
@@ -26,7 +28,7 @@ export function projectPoint(p: THREE.Vector3, cam: THREE.PerspectiveCamera, w: 
     v.applyMatrix4(cam.projectionMatrix);
     return { x: (v.x * 0.5 + 0.5) * w, y: (-v.y * 0.5 + 0.5) * h, behind: false };
   }
-  // Behind: the side it lies on, pushed far below the screen.
+  // Behind: on the bottom edge, toward the side it lies on.
   const side = Math.max(-1, Math.min(1, v.x / Math.max(1e-3, Math.abs(v.z) + Math.abs(v.x))));
-  return { x: w / 2 + side * w * 2, y: h * 4, behind: true };
+  return { x: Math.max(0, Math.min(w, w / 2 + side * w)), y: h, behind: true };
 }

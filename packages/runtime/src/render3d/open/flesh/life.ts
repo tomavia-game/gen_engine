@@ -17,6 +17,7 @@ import * as THREE from "three";
 import { Flag, type EntityView, type SimEvent, type SimState } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
 import { BUBBLE_RANGE, bubbleScale, wrapBubble } from "./lifeText";
+import { fadeAt, hideOwn, screenSize, withinFar } from "./view3";
 
 const HEAD = 2.3;
 const MAX_BUBBLES = 12;
@@ -157,9 +158,21 @@ class LifeLayer implements OpenExtra {
     this.syncEvent(state, cam);
   }
 
+  /** D2: the height an entity's feet are drawn at: the ground plus its own height (a roof, a jump). */
+  private foot(e: EntityView): number {
+    return this.ctx.stand(e.x, e.y) + Math.max(0, e.z ?? 0);
+  }
+
   private syncBubbles(state: SimState, cam: THREE.Vector3): void {
+    const view = this.ctx.view();
     const talking: EntityView[] = [];
-    for (const e of state.entities) if (e.say && !(e.flags & Flag.Hidden)) talking.push(e);
+    // D2: in first person the player's own line is not drawn over the camera; anything beyond the fade band is not drawn at all.
+    for (const e of state.entities) {
+      if (!e.say || e.flags & Flag.Hidden) continue;
+      if (e.id === state.player.entity && hideOwn(view)) continue;
+      if (fadeAt(view, e.x, e.y) <= 0) continue;
+      talking.push(e);
+    }
     // Nearest first, at most MAX_BUBBLES.
     const d2 = (e: EntityView) => (e.x - cam.x) ** 2 + (e.y - cam.z) ** 2;
     talking.sort((a, b) => d2(a) - d2(b));
@@ -169,7 +182,8 @@ class LifeLayer implements OpenExtra {
       const dist = Math.sqrt(d2(e));
       if (dist > BUBBLE_RANGE) continue;
       const b = this.bubble(n++, e.say!);
-      const h = this.ctx.stand(e.x, e.y) + (e.z ?? 0) + HEAD * Math.max(0.8, e.scale || 1);
+      b.mat.opacity = fadeAt(view, e.x, e.y);
+      const h = this.foot(e) + HEAD * Math.max(0.8, e.scale || 1);
       const s = bubbleScale(Math.hypot(e.x - cam.x, h - cam.y, e.y - cam.z));
       b.sprite.scale.set(s * b.aspect, s, 1);
       b.sprite.center.set(0.5, 0);
@@ -203,15 +217,20 @@ class LifeLayer implements OpenExtra {
   }
 
   private syncCompanions(state: SimState, cam: THREE.Vector3): void {
+    const view = this.ctx.view();
     const comps = state.open?.companions ?? [];
     let n = 0;
     for (const c of comps) {
       const e = c.entity ? state.entities.find((x) => x.id === c.entity) : undefined;
       if (!e || e.flags & Flag.Hidden) continue;
+      const fade = fadeAt(view, e.x, e.y);
+      if (fade <= 0) continue;
       let ring = this.rings[n];
       let chev = this.chevrons[n];
       if (!ring || !chev) {
         ring = this.compRing.clone();
+        // Its own material: each ring fades with its companion.
+        ring.material = (this.compRing.material as THREE.MeshBasicMaterial).clone();
         chev = new THREE.Sprite(this.chevronMat);
         chev.renderOrder = 7;
         this.rings[n] = ring;
@@ -219,9 +238,10 @@ class LifeLayer implements OpenExtra {
         this.root.add(ring, chev);
       }
       n++;
-      const g = this.ctx.stand(e.x, e.y);
+      const g = this.foot(e);
       ring.position.set(e.x, g + 0.06, e.y);
       ring.visible = true;
+      (ring.material as THREE.MeshBasicMaterial).opacity = 0.8 * fade;
       const down = c.state === "down";
       chev.material = down ? this.downMat : this.chevronMat;
       const bob = down ? 0 : Math.sin(this.t * 3) * 0.08;
@@ -229,7 +249,7 @@ class LifeLayer implements OpenExtra {
       const s = Math.min(1.6, bubbleScale(Math.hypot(e.x - cam.x, h - cam.y, e.y - cam.z)) * 0.9);
       chev.scale.set(s, s, 1);
       chev.position.set(e.x, h, e.y);
-      chev.visible = true;
+      chev.visible = fade > 0.5;
     }
     for (let i = n; i < this.rings.length; i++) {
       this.rings[i]!.visible = false;
@@ -241,14 +261,23 @@ class LifeLayer implements OpenExtra {
     const ev = state.open?.event;
     this.beacon.visible = this.beaconCard.visible = !!ev;
     if (!ev) return;
+    const view = this.ctx.view();
     const g = this.ctx.ground(ev.x, ev.y);
     const pulse = 0.75 + Math.sin(this.t * 4) * 0.25;
-    this.beacon.position.set(ev.x, g, ev.y);
+    const camera = view.camera as THREE.PerspectiveCamera;
+    const horizon = view.mode === "chase" || view.mode === "first";
+    // D2: the chase and first-person cameras end at the fog: a far event's beacon comes in along
+    // the line of sight so it still shows; its card sits over heads, not 15 tiles up the column.
+    const lift = horizon ? 4.2 : 15;
+    const at = horizon ? withinFar([cam.x, cam.y, cam.z], [ev.x, g, ev.y], camera.far ?? 1e4) : [ev.x, g, ev.y];
+    const sk = horizon ? Math.min(1, Math.hypot(at[0] - cam.x, at[2] - cam.z) / Math.max(1, Math.hypot(ev.x - cam.x, ev.y - cam.z))) : 1;
+    this.beacon.position.set(at[0]!, at[1]!, at[2]!);
+    this.beacon.scale.set(1, sk, 1);
     (this.beacon.material as THREE.MeshBasicMaterial).opacity = 0.22 + 0.18 * pulse;
-    const d = Math.hypot(ev.x - cam.x, g + 15 - cam.y, ev.y - cam.z);
-    const s = Math.max(1.6, d * 0.045) * (0.9 + 0.1 * pulse);
+    const d = Math.hypot(at[0]! - cam.x, at[1]! + lift * sk - cam.y, at[2]! - cam.z);
+    const s = (horizon ? screenSize(d, camera.fov ?? 60, 54, 0.7, 6) : Math.max(1.6, d * 0.045)) * (0.9 + 0.1 * pulse);
     this.beaconCard.scale.set(s, s, 1);
-    this.beaconCard.position.set(ev.x, g + 15, ev.y);
+    this.beaconCard.position.set(at[0]!, at[1]! + lift * sk, at[2]!);
   }
 
   dispose(): void {
@@ -259,6 +288,7 @@ class LifeLayer implements OpenExtra {
     for (const t of this.textures) t.dispose();
     this.chevronMat.dispose();
     this.downMat.dispose();
+    for (const r of this.rings) (r.material as THREE.Material).dispose();
     (this.beaconCard.material as THREE.SpriteMaterial).dispose();
     this.compRing.geometry.dispose();
     (this.compRing.material as THREE.Material).dispose();

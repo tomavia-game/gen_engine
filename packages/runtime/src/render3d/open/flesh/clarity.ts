@@ -20,6 +20,7 @@ import type { SimState } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
 import { routeTo, type Pt } from "../../../ui/open/geo";
 import { CHEVRON_STEP, ICON_MAX, KIND_COLOR, beaconGoal, chevronsAlong, iconSpots, ribbonGoal, type Chevron } from "./clarityPlan";
+import { screenSize, withinFar } from "./view3";
 
 /** Column height (tiles): above every roof, so it shows over the skyline from far away. */
 const BEAM_H = 48;
@@ -28,8 +29,8 @@ const BEAM_R = 0.55;
 const ROUTE_EVERY = 0.4;
 /** Chevrons crawl this many steps per second. */
 const CRAWL = 0.6;
-/** Height of the giver badge above the ground (above a person and the "!" bubble). */
-const ICON_H = 3.5;
+/** Height of the giver badge above the ground (above a person and the "!" bubble); lower from the street (D2). */
+const ICON_H = { overhead: 3.5, horizon: 2.6 };
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
@@ -210,13 +211,20 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
       crawl = (crawl + dt * CRAWL) % 1;
       const s = latest ?? state;
       const playing = s.mode !== "won" && s.mode !== "lost" && s.mode !== "title";
+      const view = ctx.view();
+      const horizon = view.mode === "chase" || view.mode === "first";
+      const cam = view.camera as THREE.PerspectiveCamera;
+      const cp = cam.position;
 
       // Beacon.
       const goal = playing ? beaconGoal(s, area) : null;
       beacon.visible = !!goal;
       if (goal) {
         const h = ctx.stand(goal.x, goal.y);
-        beacon.position.set(goal.x, h, goal.y);
+        // D2: the chase and first-person cameras end at the fog; a beacon beyond it comes in along
+        // the line of sight (same bearing) so the column still shows over the skyline.
+        const at = horizon ? withinFar([cp.x, cp.y, cp.z], [goal.x, h, goal.y], cam.far) : [goal.x, h, goal.y];
+        beacon.position.set(at[0]!, at[1]!, at[2]!);
         beam.position.y = BEAM_H / 2;
         const pulse = (time * 0.8) % 1;
         ring.scale.setScalar(0.6 + pulse * 1.8);
@@ -228,14 +236,17 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
         beamMat.opacity = Math.max(0.15, Math.min(1, (d - 2) / 10));
       }
 
-      // Route chevrons.
-      const list = playing && s.areaId === area.id ? updateRoute(s, px, py) : [];
+      // Route chevrons (not while the player is up on a roof: the guide says how to get down first).
+      const onRoof = (view.lift ?? 0) > 1;
+      const list = playing && s.areaId === area.id && !onRoof ? updateRoute(s, px, py) : [];
+      // From eye height a flat chevron is a sliver: larger from the street.
+      const big = horizon ? 1.45 : 1;
       const n = Math.min(list.length, MAX_CHEV);
       for (let i = 0; i < n; i++) {
         const c = list[i]!;
         pos.set(c.x, ctx.ground(c.x, c.y) + 0.07, c.y);
         q.setFromAxisAngle(up, -c.dir);
-        const sz = 0.9 * (1 - c.t * 0.35);
+        const sz = 0.9 * big * (1 - c.t * 0.35);
         scl.set(sz, 1, sz);
         m4.compose(pos, q, scl);
         chevs.setMatrixAt(i, m4);
@@ -254,7 +265,10 @@ export function clarityExtra(ctx: OpenExtraCtx): OpenExtra | null {
         }
         icon.visible = true;
         icon.material = badge(sp.icon);
-        icon.position.set(sp.x, ctx.stand(sp.x, sp.y) + ICON_H + Math.sin(time * 2 + i) * 0.12, sp.y);
+        const ih = ctx.stand(sp.x, sp.y) + (horizon ? ICON_H.horizon : ICON_H.overhead) + Math.sin(time * 2 + i) * 0.12;
+        icon.position.set(sp.x, ih, sp.y);
+        const isz = horizon ? screenSize(Math.hypot(sp.x - cp.x, ih - cp.y, sp.y - cp.z), cam.fov, 40, 0.7, 4) : 1.5;
+        icon.scale.set(isz, isz, 1);
       }
     },
     dispose() {
