@@ -11,6 +11,7 @@ import type { OpenInit } from "./OpenWorld3D";
 import { cityExtra } from "./flesh/city";
 import { clarityExtra } from "./flesh/clarity";
 import { exploreExtra } from "./flesh/explore";
+import { itemsExtra } from "./flesh/items";
 import { lifeExtra } from "./flesh/life";
 import { storyExtra } from "./flesh/story";
 import { wildExtra } from "./flesh/wild";
@@ -67,4 +68,4 @@ export interface OpenExtra {
 export type OpenExtraFactory = (ctx: OpenExtraCtx) => OpenExtra | null;
 
 /** In draw order. */
-export const OPEN_EXTRAS: readonly OpenExtraFactory[] = [exploreExtra, wildExtra, cityExtra, lifeExtra, storyExtra, clarityExtra];
+export const OPEN_EXTRAS: readonly OpenExtraFactory[] = [exploreExtra, wildExtra, cityExtra, lifeExtra, storyExtra, clarityExtra, itemsExtra];

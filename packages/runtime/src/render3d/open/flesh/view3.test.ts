@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { fadeAt, hideOwn, screenSize, withinFar } from "./view3";
 import { GLINT_FAR, GLINT_NEAR, glintNear } from "./explore";
 import { animalHeight } from "./wild";
+import { POP_LIFE, popShape } from "./items";
 
 describe("view3", () => {
   it("fades by the band in chase and first person and never with the overhead camera", () => {
@@ -51,5 +52,16 @@ describe("flesh layer sizes", () => {
     expect(animalHeight("pet", 0.8, 0.8)).toBeLessThan(prey);
     expect(prey).toBeGreaterThan(0.5);
     expect(animalHeight("steed", 1.2, 1.2)).toBeLessThan(2.6);
+  });
+});
+
+describe("item pops", () => {
+  it("grow in, rise and slow, then shrink away within their life", () => {
+    expect(popShape(-0.1).size).toBe(0);
+    expect(popShape(0.05).size).toBeLessThan(1);
+    expect(popShape(0.4).size).toBe(1);
+    expect(popShape(0.5).rise).toBeGreaterThan(popShape(0.2).rise);
+    expect(popShape(POP_LIFE * 0.95).size).toBeLessThan(0.5);
+    expect(popShape(POP_LIFE).size).toBe(0);
   });
 });

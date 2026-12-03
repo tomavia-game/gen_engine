@@ -139,7 +139,9 @@ export function wildExtra(ctx: OpenExtraCtx): OpenExtra | null {
           const bob = moving && !walk?.length ? Math.abs(Math.sin(a.walk * Math.PI)) * 0.05 : 0;
           const gz = ctx.stand(a.x, a.y) + e.z;
           // Facing: art faces right; mirror when the animal heads left on screen.
-          const flip = v.facing === "right" && (horizon ? viewFacing(e.dir, view.yaw, Math.cos(e.dir) < 0 ? -1 : 1).flip : Math.cos(e.dir) < -0.2);
+          // Library animals are side views facing right (an asset without a facing too).
+          const right = v.facing === "right" || (!v.placeholder && v.facing === "none");
+          const flip = right && (horizon ? viewFacing(e.dir, view.yaw, Math.cos(e.dir) < 0 ? -1 : 1).flip : Math.cos(e.dir) < -0.2);
           const flash = e.hurtT >= 0 && e.hurtT < 9 ? 1 + (1 - e.hurtT / 9) * 1.2 : 1;
           const dead = e.anim === "dead" ? Math.max(0.25, 1 - e.animT / 40) : 1;
           const tint = v.tint;

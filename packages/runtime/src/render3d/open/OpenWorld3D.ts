@@ -222,7 +222,10 @@ export class OpenWorld3D {
     this.group.add(this.sky.group, this.gates.group, this.vehicles.group, this.pedCards.group, this.fronts.group, this.glows.mesh, this.build.group);
     this.buildSkirt();
     // Art for surfaces, vehicles and blocks starts loading now; layers and cards switch when it lands.
-    this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`), "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike"]);
+    this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`),
+      // D2: animals (resolved `creature:<id>` art) and every item, which can turn up anywhere in an open world (drops, catches, crafts, stashes).
+      ...(spec.creatures ?? []).filter((c) => c.kind !== "fish").map((c) => `creature:${c.id}`), ...spec.items.map((i) => `item:${i.id}`),
+      "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike"]);
     this.light = dayLight(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
     this.stats.layers = this.layers.specs.length;
     const ctx = {
