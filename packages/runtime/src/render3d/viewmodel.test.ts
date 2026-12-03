@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { OpenView, SimState } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { testState } from "../audio/testkit";
-import { actPose, heldKind, twoHanded } from "./viewmodel";
+import * as THREE from "three";
+import { PALETTES } from "@gen/design";
+import { ViewModel, actPose, heldKind, twoHanded } from "./viewmodel";
 
 const city = OPEN_FIXTURES.open_saltmarrow!;
 const vale = OPEN_FIXTURES.open_sundered_vale!;
@@ -67,5 +69,39 @@ describe("actPose", () => {
     expect(actPose("vault", 0.2, 0)).toBe("vault");
     expect(actPose("vault", 0.6, 0)).toBe("");
     expect(actPose("", 0, 5)).toBe("");
+  });
+});
+
+describe("ViewModel motion", () => {
+  const palette = PALETTES[0]!;
+  const food = { id: "roast_venison" };
+  const worldY = (o: THREE.Object3D) => o.getWorldPosition(new THREE.Vector3()).y;
+
+  it("raises the food to the mouth on an eat event, lowers the held tool, then puts the food away", () => {
+    const vm = new ViewModel(vale, palette);
+    const s = withOpen({}, { wood_pick: 1 });
+    vm.update(1 / 60, s, [], 0, 0);
+    const inner = vm as unknown as { food: THREE.Group; held: THREE.Group };
+    vm.update(1 / 60, s, [{ t: "eat", item: food.id }], 0, 0);
+    expect(inner.food.visible).toBe(true);
+    const low = worldY(inner.food);
+    for (let i = 0; i < 24; i++) vm.update(1 / 60, s, [], 0, 0);
+    expect(worldY(inner.food)).toBeGreaterThan(low + 0.1);
+    expect(inner.held.position.y).toBeLessThan(-0.2);
+    for (let i = 0; i < 90; i++) vm.update(1 / 60, s, [], 0, 0);
+    expect(inner.food.visible).toBe(false);
+    expect(inner.held.position.y).toBeCloseTo(0, 6);
+    vm.dispose();
+  });
+
+  it("kicks back on a shot", () => {
+    const vm = new ViewModel(city, palette);
+    const gun = withOpen({ arsenal: { weapons: ["pistol"], current: 0 } as unknown as OpenView["arsenal"] });
+    vm.update(1 / 60, gun, [], 0, 0);
+    const rig = (vm as unknown as { rig: THREE.Group }).rig;
+    const z0 = rig.position.z;
+    vm.update(1 / 60, gun, [{ t: "attack", id: gun.player.entity, weapon: "pistol", kind: "ranged_shot", x: 0, y: 0, dir: 0, combo: 0 }], 0, 0);
+    expect(rig.position.z).toBeGreaterThan(z0 + 0.02);
+    vm.dispose();
   });
 });
