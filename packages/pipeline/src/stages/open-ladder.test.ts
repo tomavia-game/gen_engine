@@ -55,6 +55,18 @@ describe("open-world ladder steps", () => {
     expect(s.regions.length).toBe(city().regions.length);
   });
 
+  it("a hand-over the bot cannot make becomes a talk with the person it was for", () => {
+    let s = city();
+    const q0 = s.quests.find((q) => q.id === "m2_hot_cargo")!;
+    const k = q0.stages.findIndex((st) => st.objective.type === "deliver");
+    const tried = new Map<string, number>([["m2_hot_cargo", 1]]);
+    const a = openStep(s, report([], [stuck(s, "m2_hot_cargo", k)]), tried);
+    expect(a.kind).toBe("simplify");
+    s = a.spec;
+    expect(s.quests.find((q) => q.id === "m2_hot_cargo")!.stages[k]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
+    expect(a.changes.join(" ")).toMatch(/deliver became a talk with rook_tamsin/);
+  });
+
   it("cuts a failing side activity, never the finale or the first mission", () => {
     const s = city();
     const tried = new Map<string, number>([["a_courier_rounds", 9], ["m6_finale", 9], ["m1_wheels", 9]]);

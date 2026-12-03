@@ -1151,7 +1151,8 @@ export class OpenBot {
       if (v.id === t.id) continue;
       let dv: number;
       if (v.kind === "vehicle") {
-        if (v.hp <= 0) continue;
+        // A person with the prompt takes the press whatever is parked beside them (vehicles/player.ts).
+        if (v.hp <= 0 || t.kind === "npc") continue;
         dv = Math.hypot(Math.max(0, Math.abs(p.x - v.x) - v.w / 2), Math.max(0, Math.abs(p.y - v.y) - v.h / 2));
       } else if (v.flags & Flag.Interactable) dv = Math.hypot(v.x - p.x, v.y - p.y) - Math.max(v.w, v.h) / 2;
       else continue;
@@ -1161,15 +1162,15 @@ export class OpenBot {
   }
 
   /**
-   * A person or object offered for interaction at least as near as this vehicle's edge: the
-   * sim gives Interact to them first, so getting in from here would only talk to them.
+   * A person offered for interaction (at any distance), or an object offered at least as near as this
+   * vehicle's edge: the sim gives Interact to them first, so getting in from here would only talk to them.
    */
   private closerPerson(v: EntityView): EntityView | null {
     const p = this.me();
     const dv = Math.hypot(Math.max(0, Math.abs(p.x - v.x) - v.w / 2), Math.max(0, Math.abs(p.y - v.y) - v.h / 2));
     for (const e of this.state.entities) {
       if (e.id === v.id || e.kind === "vehicle" || !(e.flags & Flag.Interactable)) continue;
-      if (Math.hypot(e.x - p.x, e.y - p.y) - Math.max(e.w, e.h) / 2 <= dv + 0.05) return e;
+      if (e.kind === "npc" || Math.hypot(e.x - p.x, e.y - p.y) - Math.max(e.w, e.h) / 2 <= dv + 0.05) return e;
     }
     return null;
   }

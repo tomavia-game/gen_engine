@@ -168,6 +168,22 @@ function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | nu
       delete st.timer;
       return was === "buy" ? `buy became a visit to ${at}; the place is handed over` : `job became a visit to ${at}`;
     }
+    case "deliver": {
+      // Fewer first. Then handing it over becomes a talk with the person it was for: the story keeps its
+      // meeting, and an item no player can be shown to hold by then (the first mission asking for money the
+      // story has not paid yet) no longer blocks it.
+      if (o.n > 1) {
+        const was = o.n;
+        o.n = Math.max(1, Math.floor(o.n / 2));
+        return `deliver ${o.ref} ${was} -> ${o.n}`;
+      }
+      const to = o.to;
+      if (!spec.npcs.some((n) => n.id === to)) break;
+      Object.assign(o, { type: "talk", ref: to, to: "", n: 1 });
+      st.fail = [];
+      delete st.timer;
+      return `deliver became a talk with ${to}`;
+    }
     case "tame":
     case "discover":
       if (o.n > 1) {
@@ -210,7 +226,8 @@ function simplify(spec: GameSpec, q: Quest, k: number, lost = true): string | nu
       break;
   }
   // Nothing simpler of the same kind: a stage whose result nothing later needs is dropped (the mission keeps
-  // its other stages). Collect, deliver and talk stay: later stages and the story hang on them.
+  // its other stages). Collect and talk stay, and so does a hand-over to something that is not a person: later
+  // stages and the story hang on them.
   if (q.stages.length > 1 && DROPPABLE.has(o.type) && !(PRODUCES.has(o.type) && usedLater(spec, o.ref))) {
     keepWayOpeners(spec, st.then ?? [], q.stages[k === 0 ? 1 : k - 1]!);
     q.stages.splice(k, 1);
