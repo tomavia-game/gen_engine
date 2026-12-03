@@ -21,7 +21,8 @@ export type AssetKind =
   | "portrait"
   | "titlecard"
   | "ui"
-  | "vehicle"; // open world: cars, boats, mounts; directional (see Asset.dirs)
+  | "vehicle" // open world: cars, boats, mounts; directional (see Asset.dirs)
+  | "creature"; // open world animals (spec.creatures): one side view facing right, pivot at the feet
 
 /** A rectangle in the image, in pixels, with the pivot the renderer anchors on. */
 export interface Frame {

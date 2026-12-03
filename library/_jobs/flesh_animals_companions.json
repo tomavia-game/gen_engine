@@ -1,0 +1,403 @@
+{
+ "job": "flesh_animals_companions",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_dog",
+   "kind": "creature",
+   "name": "Dog",
+   "tags": [
+    "dog",
+    "animal",
+    "creature",
+    "pet",
+    "mammal",
+    "canine",
+    "companion",
+    "white",
+    "brown",
+    "friendly"
+   ],
+   "desc": "Animal (pet): a friendly brown and white dog, side view facing right.",
+   "biomes": [
+    "city",
+    "downtown",
+    "suburbs",
+    "harbor",
+    "village",
+    "farm"
+   ],
+   "file": "creature/crt_dog.webp",
+   "w": 384,
+   "h": 326,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 326,
+      "px": 192,
+      "py": 326
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 1,
+   "colors": [
+    "#995627",
+    "#f6d5a8",
+    "#e6bb86",
+    "#c57836",
+    "#66391a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "mammal",
+    "dog",
+    "canine",
+    "companion"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_companions#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_tabby_cat",
+   "kind": "creature",
+   "name": "Tabby Cat",
+   "tags": [
+    "tabby",
+    "cat",
+    "animal",
+    "creature",
+    "pet",
+    "mammal",
+    "feline",
+    "companion",
+    "small",
+    "orange"
+   ],
+   "desc": "Animal (pet): an orange tabby cat, side view facing right.",
+   "biomes": [
+    "city",
+    "downtown",
+    "suburbs",
+    "harbor",
+    "village",
+    "farm"
+   ],
+   "file": "creature/crt_tabby_cat.webp",
+   "w": 384,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 339,
+      "px": 192,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 1,
+   "colors": [
+    "#eb9837",
+    "#d97619",
+    "#f8d7a8",
+    "#e8bc85",
+    "#683914"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "mammal",
+    "cat",
+    "feline",
+    "companion",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_companions#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_brown_horse",
+   "kind": "creature",
+   "name": "Brown Horse",
+   "tags": [
+    "brown",
+    "horse",
+    "animal",
+    "creature",
+    "steed",
+    "mammal",
+    "riding",
+    "dark",
+    "mane",
+    "bare"
+   ],
+   "desc": "Animal (steed): a brown horse with a dark mane and a bare back, side view facing right.",
+   "biomes": [
+    "meadow",
+    "farm",
+    "village",
+    "desert",
+    "forest",
+    "city"
+   ],
+   "file": "creature/crt_brown_horse.webp",
+   "w": 384,
+   "h": 343,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 343,
+      "px": 192,
+      "py": 343
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 1,
+   "colors": [
+    "#b56b34",
+    "#482a17",
+    "#794624",
+    "#85644b",
+    "#d69559"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "mammal",
+    "horse",
+    "riding"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_companions#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_pony",
+   "kind": "creature",
+   "name": "Pony",
+   "tags": [
+    "pony",
+    "animal",
+    "creature",
+    "steed",
+    "mammal",
+    "horse",
+    "riding",
+    "brown",
+    "shaggy",
+    "bare",
+    "back"
+   ],
+   "desc": "Animal (steed): a small shaggy brown pony with a bare back, side view facing right.",
+   "biomes": [
+    "meadow",
+    "farm",
+    "mountain",
+    "forest",
+    "snow"
+   ],
+   "file": "creature/crt_pony.webp",
+   "w": 384,
+   "h": 342,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 342,
+      "px": 192,
+      "py": 342
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 1,
+   "colors": [
+    "#a96634",
+    "#774825",
+    "#c88647",
+    "#daa668",
+    "#edc389"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "mammal",
+    "pony",
+    "horse",
+    "riding"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_companions#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_donkey",
+   "kind": "creature",
+   "name": "Donkey",
+   "tags": [
+    "donkey",
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "mammal",
+    "riding",
+    "grey",
+    "long",
+    "ears",
+    "bare"
+   ],
+   "desc": "Animal (steed, herd): a grey donkey with long ears and a bare back, side view facing right.",
+   "biomes": [
+    "desert",
+    "farm",
+    "village",
+    "mountain"
+   ],
+   "file": "creature/crt_donkey.webp",
+   "w": 371,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 371,
+      "h": 384,
+      "px": 186,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 1,
+   "colors": [
+    "#a78769",
+    "#4a3526",
+    "#876c55",
+    "#c9a885",
+    "#6a5444"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "mammal",
+    "donkey",
+    "riding"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_companions#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_camel",
+   "kind": "creature",
+   "name": "Camel",
+   "tags": [
+    "camel",
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "mammal",
+    "riding",
+    "desert",
+    "tan",
+    "humped",
+    "bare",
+    "back"
+   ],
+   "desc": "Animal (steed, herd): a tan one-humped camel with a bare back, side view facing right.",
+   "biomes": [
+    "desert",
+    "beach"
+   ],
+   "file": "creature/crt_camel.webp",
+   "w": 384,
+   "h": 345,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 345,
+      "px": 192,
+      "py": 345
+     }
+    ]
+   },
+   "tiles": 2,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 1,
+   "colors": [
+    "#e6a757",
+    "#b87837",
+    "#663a17",
+    "#8a5427",
+    "#f3c27a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "mammal",
+    "camel",
+    "riding",
+    "desert"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_companions#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:23:52.789Z"
+}

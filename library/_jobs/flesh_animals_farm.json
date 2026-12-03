@@ -1,0 +1,397 @@
+{
+ "job": "flesh_animals_farm",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_sheep",
+   "kind": "creature",
+   "name": "Sheep",
+   "tags": [
+    "sheep",
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "wool",
+    "farm",
+    "white",
+    "fluffy",
+    "woolly"
+   ],
+   "desc": "Animal (herd): a fluffy white woolly sheep, side view facing right.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village"
+   ],
+   "file": "creature/crt_sheep.webp",
+   "w": 384,
+   "h": 339,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 339,
+      "px": 192,
+      "py": 339
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.914,
+   "colors": [
+    "#f6dbb7",
+    "#d7b799",
+    "#5a3618",
+    "#b99479",
+    "#855a39"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "sheep",
+    "wool",
+    "farm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_farm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_dairy_cow",
+   "kind": "creature",
+   "name": "Dairy Cow",
+   "tags": [
+    "dairy",
+    "cow",
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "cattle",
+    "milk",
+    "farm",
+    "white",
+    "black"
+   ],
+   "desc": "Animal (herd): a black and white dairy cow, side view facing right.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village"
+   ],
+   "file": "creature/crt_dairy_cow.webp",
+   "w": 384,
+   "h": 271,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 271,
+      "px": 192,
+      "py": 271
+     }
+    ]
+   },
+   "tiles": 1.4,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.912,
+   "colors": [
+    "#f9e5c7",
+    "#665749",
+    "#583518",
+    "#d6b799",
+    "#d89578"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "cow",
+    "cattle",
+    "milk",
+    "farm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_farm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_hen",
+   "kind": "creature",
+   "name": "Hen",
+   "tags": [
+    "hen",
+    "animal",
+    "creature",
+    "herd",
+    "bird",
+    "chicken",
+    "eggs",
+    "farm",
+    "small",
+    "brown"
+   ],
+   "desc": "Animal (herd): a brown hen chicken, side view facing right.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village",
+    "suburbs"
+   ],
+   "file": "creature/crt_hen.webp",
+   "w": 328,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 328,
+      "h": 384,
+      "px": 164,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#c87935",
+    "#663714",
+    "#98572a",
+    "#e39c55",
+    "#d64a2a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "bird",
+    "chicken",
+    "hen",
+    "eggs",
+    "farm",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_farm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_pig",
+   "kind": "creature",
+   "name": "Pig",
+   "tags": [
+    "pig",
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "farm",
+    "pink",
+    "curly",
+    "tail"
+   ],
+   "desc": "Animal (herd): a pink farm pig with a curly tail, side view facing right.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village"
+   ],
+   "file": "creature/crt_pig.webp",
+   "w": 384,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 307,
+      "px": 192,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 19,
+   "hueShare": 1,
+   "colors": [
+    "#f9b798",
+    "#663a1a",
+    "#da947a",
+    "#fcd4b6",
+    "#b9755a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "pig",
+    "farm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_farm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_white_goat",
+   "kind": "creature",
+   "name": "White Goat",
+   "tags": [
+    "white",
+    "goat",
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "milk",
+    "farm",
+    "short",
+    "horns"
+   ],
+   "desc": "Animal (herd): a white farm goat with short horns and a little beard, side view facing right.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village",
+    "mountain"
+   ],
+   "file": "creature/crt_white_goat.webp",
+   "w": 379,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 379,
+      "h": 384,
+      "px": 190,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.837,
+   "colors": [
+    "#f8e5c7",
+    "#e8c9a7",
+    "#5a3618",
+    "#c9a788",
+    "#795436"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "mammal",
+    "goat",
+    "milk",
+    "farm"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_farm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_duck",
+   "kind": "creature",
+   "name": "Duck",
+   "tags": [
+    "duck",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "bird",
+    "eggs",
+    "farm",
+    "small",
+    "orange",
+    "white",
+    "beak"
+   ],
+   "desc": "Animal (herd, prey): a white farm duck with an orange beak, side view facing right.",
+   "biomes": [
+    "farm",
+    "meadow",
+    "village",
+    "swamp",
+    "beach"
+   ],
+   "file": "creature/crt_duck.webp",
+   "w": 362,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 362,
+      "h": 384,
+      "px": 181,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.82,
+   "colors": [
+    "#f9e6c8",
+    "#e7c9a8",
+    "#643b19",
+    "#c8a789",
+    "#d87719"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "bird",
+    "duck",
+    "eggs",
+    "farm",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_farm#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:23:51.390Z"
+}

@@ -1,0 +1,391 @@
+{
+ "job": "flesh_animals_cold",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_penguin",
+   "kind": "creature",
+   "name": "Penguin",
+   "tags": [
+    "penguin",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "bird",
+    "cold",
+    "white",
+    "black",
+    "standing"
+   ],
+   "desc": "Animal (prey, pet): a black and white penguin standing, side view facing right.",
+   "biomes": [
+    "snow",
+    "beach"
+   ],
+   "file": "creature/crt_penguin.webp",
+   "w": 292,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 292,
+      "h": 384,
+      "px": 146,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.736,
+   "colors": [
+    "#f7e3c8",
+    "#594944",
+    "#392419",
+    "#e6c9aa",
+    "#78635a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "bird",
+    "penguin",
+    "cold"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_cold#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_snow_hare",
+   "kind": "creature",
+   "name": "Snow Hare",
+   "tags": [
+    "snow",
+    "hare",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "rabbit",
+    "cold",
+    "small",
+    "white",
+    "long",
+    "ears"
+   ],
+   "desc": "Animal (prey): a white snow hare with long ears, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "creature/crt_snow_hare.webp",
+   "w": 336,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 336,
+      "h": 384,
+      "px": 168,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.247,
+   "colors": [
+    "#ead7c7",
+    "#c9b9b7",
+    "#6b432b",
+    "#b79987",
+    "#d9a796"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "hare",
+    "rabbit",
+    "cold",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_cold#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_bear_cub",
+   "kind": "creature",
+   "name": "Bear Cub",
+   "tags": [
+    "bear",
+    "cub",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "young",
+    "brown",
+    "round",
+    "walking"
+   ],
+   "desc": "Animal (pet, prey): a round brown bear cub walking on all fours, side view facing right.",
+   "biomes": [
+    "forest",
+    "mountain",
+    "snow",
+    "autumn_woods"
+   ],
+   "file": "creature/crt_bear_cub.webp",
+   "w": 384,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 287,
+      "px": 192,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 0.8,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 1,
+   "colors": [
+    "#b77649",
+    "#895539",
+    "#653c28",
+    "#d4925c",
+    "#ecba85"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "bear",
+    "young"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_cold#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_owl",
+   "kind": "creature",
+   "name": "Owl",
+   "tags": [
+    "owl",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "bird",
+    "night",
+    "brown",
+    "barn",
+    "perched",
+    "upright"
+   ],
+   "desc": "Animal (pet, prey): a brown barn owl perched upright, side view facing right.",
+   "biomes": [
+    "forest",
+    "haunted",
+    "autumn_woods",
+    "farm"
+   ],
+   "file": "creature/crt_owl.webp",
+   "w": 312,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 312,
+      "h": 384,
+      "px": 156,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.968,
+   "colors": [
+    "#d89658",
+    "#f4d9b8",
+    "#b77947",
+    "#59331c",
+    "#875738"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "bird",
+    "owl",
+    "night"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_cold#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_hedgehog",
+   "kind": "creature",
+   "name": "Hedgehog",
+   "tags": [
+    "hedgehog",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "small",
+    "brown"
+   ],
+   "desc": "Animal (pet, prey): a small brown hedgehog, side view facing right.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "suburbs",
+    "farm"
+   ],
+   "file": "creature/crt_hedgehog.webp",
+   "w": 384,
+   "h": 272,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 272,
+      "px": 192,
+      "py": 272
+     }
+    ]
+   },
+   "tiles": 0.35,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.999,
+   "colors": [
+    "#87573a",
+    "#643c26",
+    "#e6b789",
+    "#c7956a",
+    "#aa7854"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "hedgehog",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_cold#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_desert_lizard",
+   "kind": "creature",
+   "name": "Desert Lizard",
+   "tags": [
+    "desert",
+    "lizard",
+    "animal",
+    "creature",
+    "prey",
+    "reptile",
+    "small",
+    "orange",
+    "sandy"
+   ],
+   "desc": "Animal (prey): a sandy orange desert lizard, side view facing right.",
+   "biomes": [
+    "desert",
+    "ruins",
+    "temple",
+    "volcano"
+   ],
+   "file": "creature/crt_desert_lizard.webp",
+   "w": 384,
+   "h": 222,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 222,
+      "px": 192,
+      "py": 222
+     }
+    ]
+   },
+   "tiles": 0.35,
+   "facing": "right",
+   "hue": 29,
+   "hueShare": 0.998,
+   "colors": [
+    "#eaaa65",
+    "#d98946",
+    "#65381c",
+    "#f5c587",
+    "#c86a2b"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "lizard",
+    "reptile",
+    "desert",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_cold#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:25:27.268Z"
+}
