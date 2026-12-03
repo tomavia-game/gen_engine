@@ -4,6 +4,11 @@
  * on pale ground, a bright accent edge, and a fill that grows as `t`
  * approaches 1, flashing in the last fifth. Drawn over terrain without depth
  * writes so walls and sprites still sort correctly.
+ *
+ * F1: a chase or first-person camera sees a decal nearly edge on, so with `upright` set
+ * each warning also stands a warning sign over its origin (the attacker for lines and
+ * cones, the centre of a circle), filling and flashing with the same timing. Fairness
+ * (`FAIR.minTell`) depends on the warning being readable in every camera.
  */
 import * as THREE from "three";
 import type { Telegraph } from "@gen/spec";
@@ -84,6 +89,31 @@ interface Decal {
   mat: THREE.ShaderMaterial;
 }
 
+/** A warning sign drawn in code: a bright triangle with an exclamation mark on a dark rim. */
+export function warnCanvas(n = 128, accent = "#ffcc33"): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = c.height = n;
+  const g = c.getContext("2d")!;
+  const tri = (inset: number) => {
+    g.beginPath();
+    g.moveTo(n / 2, inset);
+    g.lineTo(n - inset, n - inset * 1.2);
+    g.lineTo(inset, n - inset * 1.2);
+    g.closePath();
+  };
+  g.lineJoin = "round";
+  g.fillStyle = "rgba(20,10,10,0.9)";
+  tri(4);
+  g.fill();
+  g.fillStyle = accent;
+  tri(n * 0.12);
+  g.fill();
+  g.fillStyle = "#1a0d0d";
+  g.fillRect(n * 0.46, n * 0.36, n * 0.08, n * 0.3);
+  g.fillRect(n * 0.46, n * 0.72, n * 0.08, n * 0.08);
+  return c;
+}
+
 export class Telegraphs3 {
   readonly group = new THREE.Group();
   private pool: Decal[] = [];
@@ -93,6 +123,11 @@ export class Telegraphs3 {
   private accent = new THREE.Color();
   private bright = new THREE.Color();
   private dark = new THREE.Color();
+  /** F1: also stand an upright warning over each telegraph (chase and first person). */
+  upright = false;
+  private signs: THREE.Sprite[] = [];
+  private signsUsed = 0;
+  private signMat: THREE.SpriteMaterial | null = null;
 
   constructor(accent: number) {
     this.geo.rotateX(-Math.PI / 2);
@@ -108,6 +143,30 @@ export class Telegraphs3 {
   begin(dt: number): void {
     this.time += dt;
     this.used = 0;
+    this.signsUsed = 0;
+  }
+
+  private sign(tg: Telegraph, groundY: number): void {
+    if (typeof document === "undefined") return;
+    if (!this.signMat) {
+      const tex = new THREE.CanvasTexture(warnCanvas(128, `#${this.bright.getHexString()}`));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      this.signMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false });
+    }
+    let s = this.signs[this.signsUsed];
+    if (!s) {
+      s = new THREE.Sprite(this.signMat);
+      s.renderOrder = 22;
+      this.signs.push(s);
+      this.group.add(s);
+    }
+    this.signsUsed++;
+    const t = Math.max(0, Math.min(1, tg.t));
+    const late = t > 0.8 && Math.sin(this.time * 40) > 0;
+    const k = 0.75 + t * 0.35 + (late ? 0.12 : 0);
+    s.visible = true;
+    s.scale.set(k, k, 1);
+    s.position.set(tg.x, groundY + 2.3 + Math.sin(this.time * 6) * 0.06, tg.y);
   }
 
   draw(tg: Telegraph, groundY = 0.03): void {
@@ -166,14 +225,18 @@ export class Telegraphs3 {
     d.mesh.position.set(tg.x + c * cx, groundY, tg.y + s * cx);
     // The shader's local x runs along dir from the telegraph's origin.
     u.uOff!.value = cx;
+    if (this.upright) this.sign(tg, groundY);
   }
 
   end(): void {
     for (let i = this.used; i < this.pool.length; i++) this.pool[i]!.mesh.visible = false;
+    for (let i = this.signsUsed; i < this.signs.length; i++) this.signs[i]!.visible = false;
   }
 
   dispose(): void {
     for (const d of this.pool) d.mat.dispose();
     this.geo.dispose();
+    this.signMat?.map?.dispose();
+    this.signMat?.dispose();
   }
 }

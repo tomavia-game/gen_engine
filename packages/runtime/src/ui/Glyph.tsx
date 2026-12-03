@@ -16,7 +16,7 @@ export const ACTION_ICON: Record<GlyphAction, IconName> = {
   // Open-world actions (input/openBindings.ts); touch shows these icons for them.
   reload: "restart", next: "chevron", prev: "chevron", wheel: "crit", map: "route", craft: "campfire", inventory: "gem", build: "plus",
   accelerate: "wind", brake: "down", steer: "wind", handbrake: "dash", horn: "sound", exit: "door", camera: "restart", select: "chevron",
-  place: "plus", mine: "bomb", target: "crit",
+  place: "plus", mine: "bomb", target: "crit", view: "route",
 };
 
 function one(label: string, kind: InputKind, key: number): ReactElement {

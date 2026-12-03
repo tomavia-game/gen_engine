@@ -8,11 +8,15 @@
  * contracts.ts describes, pauses when asked or when the tab is hidden, swaps
  * areas on `area` events and cleans everything up on destroy.
  */
-import type { BuiltWorld, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
-import type { AudioEngine, GamePlayerProps, GraphicsChoice, InputSource, Renderer } from "../contracts";
+import type { BuiltWorld, CameraMode, GameSpec, ResolvedAssets, Sim, SimEvent, SimState } from "@gen/spec";
+import type { AudioEngine, CameraChoice, GamePlayerProps, GraphicsChoice, InputSource, Renderer } from "../contracts";
 import { createRenderer2D } from "../render2d";
 import { createRenderer3D } from "../render3d";
 import { createInput, readFrame } from "../input";
+import { isGameInput } from "../input/dom";
+import type { CrosshairStatus } from "../ui/camera/Crosshair";
+import { setLookLabels } from "../input/openBindings";
+import { cameraModes, initialCamera, loadCameraPref, nextCamera, saveCameraPref } from "./camera";
 import { createAudio } from "../audio";
 import { FixedStep } from "./loop";
 import { HudStoreImpl } from "./hudStore";
@@ -72,8 +76,40 @@ export class PlayerController {
 
   constructor(private host: HTMLElement, private props: GamePlayerProps, private cb: PlayerCallbacks) {
     this.seed = props.seed ?? props.spec.meta.seed;
+    this.cameraMode = initialCamera(props.spec, loadCameraPref());
     this.canvas = this.newCanvas();
   }
+
+  /** F1: the camera mode of a 3D open world (player/camera.ts). */
+  private cameraMode: CameraMode;
+
+  /** F1: the camera choice for the pause menu and the cycle key. */
+  readonly camera: CameraChoice = {
+    current: () => this.cameraMode,
+    modes: () => cameraModes(),
+    set: (mode) => {
+      this.cameraMode = mode;
+      saveCameraPref(mode);
+      this.applyCamera();
+    },
+  };
+
+  /** True when the renderer in use has a camera choice (a 3D open world). */
+  get hasCamera(): boolean {
+    return !!this.spec.open && typeof this.renderer?.setCamera === "function";
+  }
+
+  /** Tell the renderer and the control labels which camera is in use. */
+  private applyCamera(): void {
+    const r = this.renderer;
+    const on = !!this.spec.open && typeof r?.setCamera === "function";
+    if (on) r!.setCamera!(this.cameraMode);
+    setLookLabels(on && this.cameraMode !== "overhead");
+  }
+
+  private cycleCamera = (): void => {
+    if (this.hasCamera) this.camera.set(nextCamera(this.cameraMode));
+  };
 
   /**
    * Every renderer gets its own canvas: destroying a Pixi or three renderer loses its WebGL
@@ -161,6 +197,7 @@ export class PlayerController {
     }
     this.renderer = next;
     this.kind = got;
+    this.applyCamera();
     this.bindContext();
     this.applySize();
     this.clock.reset();
@@ -224,6 +261,7 @@ export class PlayerController {
     this.renderer = renderer;
     if (this.destroyed) return renderer.destroy();
     this.ready = true;
+    this.applyCamera();
     if (first.watch && this.kind === "3d" && !onShots) this.watch = new SlowFrameWatch();
     this.observeSize();
     this.bindContext();
@@ -278,12 +316,16 @@ export class PlayerController {
     if (!this.paused && !this.hidden) {
       const step = this.clock.advance(dt);
       for (let i = 0; i < step.steps; i++) {
-        sim.step(readFrame(input, { renderer, state: sim.state, spec: this.spec, aimFrom: this.aimFrom(sim.state) }));
+        sim.step(readFrame(input, {
+          renderer, state: sim.state, spec: this.spec, aimFrom: this.aimFrom(sim.state),
+          onCycleCamera: this.cycleCamera, viewSize: { w: this.box.w, h: this.box.h },
+        }));
         for (const e of sim.drainEvents()) events.push(e);
       }
       alpha = step.alpha;
     }
     for (const e of events) {
+      if (e.t === "hit" && e.source === sim.state.player.entity) this.lastHit = { at: now, kill: e.killed };
       if (e.t === "area") {
         const area = this.world!.areas[e.to];
         if (area) void renderer.setArea(area);
@@ -303,6 +345,19 @@ export class PlayerController {
     this.audio!.handle(events, sim.state);
     this.store!.publish(sim.state, events, false);
     renderer.frame(sim.state, events, alpha, this.paused || this.hidden ? 0 : dt);
+  };
+
+  /** The player's last landed hit (performance.now ms), for the crosshair's hit marker. */
+  private lastHit = { at: Number.NEGATIVE_INFINITY, kill: false };
+
+  /** F1: what the crosshair overlay draws now (polled by `ui/camera/Crosshair.tsx` each frame). */
+  crosshair = (): CrosshairStatus => {
+    const input = this.input;
+    const mode = this.hasCamera ? this.renderer?.view?.().mode : undefined;
+    const play = !!input && !this.paused && !this.ended && (!isGameInput(input) || input.mode === "game");
+    const show = play && !!mode && mode !== "overhead" && !this.sim?.state.open?.vehicle;
+    const hint = show && !!input && input.kind === "keyboard" && isGameInput(input) && !input.lookLocked;
+    return { show, hint, hitAge: (performance.now() - this.lastHit.at) / 1000, kill: this.lastHit.kill };
   };
 
   /** Player's screen position, for mouse aiming. */
@@ -351,8 +406,8 @@ export class PlayerController {
     return this.world;
   }
 
-  /** The camera heading, for the HUD's minimap. */
-  view = (): { yaw: number } => this.renderer?.view?.() ?? { yaw: 0 };
+  /** The camera heading, for the HUD's minimap (F1: and its tilt and mode, for the crosshair). */
+  view = (): { yaw: number; pitch?: number; mode?: CameraMode } => this.renderer?.view?.() ?? { yaw: 0 };
 
   setVolume = (music: number, sfx: number): void => this.audio?.setVolume(music, sfx);
 

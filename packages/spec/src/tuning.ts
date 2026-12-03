@@ -516,8 +516,8 @@ export const CAMERA = {
   chase: { back: 4.2, up: 2.1, backDrive: 7.5, upDrive: 3.2 },
   /** Pitch limits in degrees (negative looks down). */
   pitch: { min: -70, max: 70, chaseMin: -35, chaseMax: 40 },
-  /** Radians per pixel of mouse movement and per second of full stick or key deflection. */
-  look: { mouse: 0.0024, stick: 2.6, key: 2.2 },
+  /** Radians per pixel of mouse movement (and of a touch drag), and per second of full stick or key deflection. */
+  look: { mouse: 0.0024, stick: 2.6, key: 2.2, touch: 0.006 },
   /** Near plane in tiles for first person, so walls an arm's length away do not clip. */
   near: 0.08,
   /**
@@ -525,6 +525,18 @@ export const CAMERA = {
    * first-person or chase view: the fairness floor says nothing appears in what the player sees.
    */
   fadeBand: 6,
+  /**
+   * Aim assist with `InputFrame.look`, radians either side of the crosshair: a hostile in
+   * sight inside this cone is aimed at, so a sprite seen side on is not missed by a hair.
+   */
+  assist: 0.09,
+  /** Seconds a change of camera mode, or getting in or out of a vehicle, blends over. */
+  blend: 0.45,
+  /** Chase camera: shoulder offset to the right in tiles, and how close to a wall it may come. */
+  shoulder: 0.55,
+  wallGap: 0.3,
+  /** Seconds after the last look input before a vehicle camera swings back behind the vehicle. */
+  recentre: 1.6,
 } as const;
 
 /** X1 exploration (worldgen and sim). */

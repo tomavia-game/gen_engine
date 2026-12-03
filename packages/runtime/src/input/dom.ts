@@ -61,6 +61,15 @@ export interface GameInput extends InputSource {
   readonly pointer: Vec | null;
   /** Last build-mode tap, CSS pixels, or null. */
   readonly touchTarget: Vec | null;
+  /**
+   * F1: look mode for a chase or first-person camera (set each tick by camera.ts). A click
+   * on the game captures the mouse (pointer lock) instead of attacking; Esc releases it;
+   * a menu releases it and closing the menu takes it back. On touch, a drag on the right
+   * of the screen looks around.
+   */
+  setLook(on: boolean): void;
+  /** True while the mouse is captured for looking (the HUD hides its "click to look" hint). */
+  readonly lookLocked: boolean;
 }
 
 export function isGameInput(input: InputSource | null | undefined): input is GameInput {
@@ -141,10 +150,55 @@ export function createDomInput(options: DomInputOptions): GameInput {
     if (core.keyUp(e.code) && keysAreOurs()) e.preventDefault();
   });
 
+  /* ----------------------------------------------------- F1 look capture */
+  let locked = false;
+  /** The lock was let go for a menu: take it back when play resumes. */
+  let relock = false;
+  /** The browser refused a lock (no support, sandboxed frame): clicks act as clicks again. */
+  let lockFailed = typeof (target as Partial<HTMLElement>).requestPointerLock !== "function";
+  const requestLock = () => {
+    if (lockFailed) return;
+    try {
+      const p = target.requestPointerLock() as unknown as Promise<void> | undefined;
+      p?.catch?.(() => {
+        // A re-lock without a click is refused by some browsers: the next click retries.
+        if (!relock) lockFailed = true;
+      });
+    } catch {
+      lockFailed = true;
+    }
+  };
+  const releaseLock = () => {
+    if (locked && doc.exitPointerLock) doc.exitPointerLock();
+  };
+  on(doc, "pointerlockchange", () => {
+    locked = doc.pointerLockElement === target;
+  });
+  on(doc, "pointerlockerror", () => {
+    if (!relock) lockFailed = true;
+  });
+  // Touch look: one finger on the right of the screen, away from the HUD's sticks and buttons.
+  let touchLook: { id: number; x: number; y: number } | null = null;
+  on(win, "pointermove", (e: PointerEvent) => {
+    if (!touchLook || e.pointerId !== touchLook.id) return;
+    core.touchLookMove(e.clientX - touchLook.x, e.clientY - touchLook.y);
+    touchLook.x = e.clientX;
+    touchLook.y = e.clientY;
+  });
+  const endTouchLook = (e: PointerEvent) => {
+    if (touchLook && e.pointerId === touchLook.id) touchLook = null;
+  };
+  on(win, "pointerup", endTouchLook);
+  on(win, "pointercancel", endTouchLook);
+
   /* ---------------------------------------------------------------- mouse */
   let lastMouse: { x: number; y: number } | null = null;
   on(win, "pointermove", (e: PointerEvent) => {
     if (e.pointerType !== "mouse") return;
+    if (locked) {
+      core.lookMove(e.movementX, e.movementY);
+      return;
+    }
     const r = target.getBoundingClientRect();
     const x = e.clientX - r.left;
     const y = e.clientY - r.top;
@@ -156,6 +210,12 @@ export function createDomInput(options: DomInputOptions): GameInput {
   on(target, "pointerdown", (e: PointerEvent) => {
     if (e.pointerType === "mouse") {
       const onUi = (e.target as Element | null)?.closest?.(`[${UI_ATTR}]`);
+      if (!onUi && core.look && core.mode === "game" && !locked && !lockFailed) {
+        // The capturing click only captures: it never attacks.
+        requestLock();
+        if (!target.contains(doc.activeElement)) target.focus({ preventScroll: true });
+        return;
+      }
       if (!onUi) {
         core.mouseButton(e.button, true, now());
         // Open profile: a right button held still becomes Secondary; moved sideways first, a camera drag.
@@ -164,6 +224,12 @@ export function createDomInput(options: DomInputOptions): GameInput {
       }
     } else {
       core.touchActivity(now());
+      const el = e.target as Element | null;
+      const r = target.getBoundingClientRect();
+      if (core.look && core.mode === "game" && !touchLook && e.clientX - r.left > r.width * 0.4
+        && !el?.closest?.(`button, .gx-tzone, [${UI_ATTR}], [${SCROLL_ATTR}]`)) {
+        touchLook = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      }
     }
   });
   on(win, "pointerup", (e: PointerEvent) => {
@@ -259,6 +325,18 @@ export function createDomInput(options: DomInputOptions): GameInput {
     get touchTarget() {
       return core.touchTarget;
     },
+    get lookLocked() {
+      return locked;
+    },
+    setLook(on: boolean) {
+      if (on === core.look) return;
+      core.setLook(on);
+      if (!on) {
+        relock = false;
+        touchLook = null;
+        releaseLock();
+      }
+    },
     setProfile: (p) => core.setProfile(p),
     setDriving: (on) => core.setDriving(on),
     takeIntent: () => core.takeIntent(),
@@ -271,7 +349,21 @@ export function createDomInput(options: DomInputOptions): GameInput {
     onNav: (fn) => core.onNav(fn),
     pushUi: (cmd: UiCommand) => core.pushUi(cmd),
     consumePause: () => core.consumePause(),
-    setMode: (mode) => core.setMode(mode),
+    setMode(mode) {
+      if (mode === core.mode) return;
+      core.setMode(mode);
+      // Menus and dialogue need the cursor; play takes the captured mouse back.
+      if (mode === "menu") {
+        touchLook = null;
+        if (locked) {
+          relock = true;
+          releaseLock();
+        }
+      } else if (relock && core.look) {
+        relock = false;
+        requestLock();
+      }
+    },
     setRelevant: (bits) => core.setRelevant(bits),
     destroy() {
       if (destroyed) return;
@@ -280,6 +372,7 @@ export function createDomInput(options: DomInputOptions): GameInput {
       if (raf) win.cancelAnimationFrame(raf);
       raf = 0;
       core.releaseAll();
+      releaseLock();
       target.style.touchAction = prevStyle.touchAction;
       target.style.userSelect = prevStyle.userSelect;
       target.style.setProperty("-webkit-user-select", prevStyle.webkitUserSelect);

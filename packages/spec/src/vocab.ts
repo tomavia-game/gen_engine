@@ -697,8 +697,8 @@ export type MissionFail = keyof typeof MISSION_FAILS;
  */
 export const CAMERA_MODES = v({
   overhead: { desc: "A raised camera looking down at the player and the streets around: the widest view, best for driving and building.", views: ["top"] },
-  chase: { desc: "A third-person camera behind the player's shoulder that the mouse or right stick turns: the view of a city crime game.", views: ["top"], enabled: false },
-  first: { desc: "First person through the player's eyes: the mouse or right stick looks around. Best for exploring, shooting and block worlds.", views: ["top"], enabled: false },
+  chase: { desc: "A third-person camera behind the player's shoulder that the mouse or right stick turns: the view of a city crime game.", views: ["top"] },
+  first: { desc: "First person through the player's eyes: the mouse or right stick looks around. Best for exploring, shooting and block worlds.", views: ["top"] },
 });
 export type CameraMode = keyof typeof CAMERA_MODES;
 

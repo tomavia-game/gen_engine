@@ -23,8 +23,14 @@ export interface OpenExtraCtx {
   /** Ground height in tiles at a tile position, and the height to stand an entity at (roofs and bridges included). */
   ground(x: number, y: number): number;
   stand(x: number, y: number): number;
-  /** The camera: the point it follows, its heading in radians and the three.js camera. */
-  view(): { x: number; y: number; yaw: number; camera: THREE.Camera };
+  /**
+   * The camera: the point it follows, its heading in radians and the three.js camera.
+   * F1: `mode` is "overhead", "chase" or "first"; `pitch` the tilt in radians in chase and
+   * first person (positive up, 0 overhead). In chase and first person the camera stands at
+   * eye or shoulder height and sees to the horizon: draw upright things (cards facing the
+   * camera, see `uCamUp`), not only ground decals, and keep markers readable side on.
+   */
+  view(): { x: number; y: number; yaw: number; camera: THREE.Camera; pitch?: number; mode?: "overhead" | "chase" | "first" };
 }
 
 export interface OpenExtra {

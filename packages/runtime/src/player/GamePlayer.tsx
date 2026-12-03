@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { GamePlayerProps, InputSource } from "../contracts";
 import { Hud } from "../ui";
+import { Crosshair } from "../ui/camera/Crosshair";
 import { PlayerController, type PlayerStatus } from "./controller";
 import type { HudStoreImpl } from "./hudStore";
 
@@ -83,8 +84,10 @@ export function GamePlayer(props: GamePlayerProps) {
           view={ctrl.view}
           saves={ctrl.saves ?? undefined}
           graphics={props.spec.open && props.renderer !== "2d" && props.renderer !== "3d" ? ctrl.graphics : undefined}
+          camera={ctrl.hasCamera ? ctrl.camera : undefined}
         />
       )}
+      {kit && ctrl && !props.onShots && props.spec.open && <Crosshair status={ctrl.crosshair} />}
       {fell && ctrl && !props.onShots && (
         <FallbackNotice
           reason={fell}
