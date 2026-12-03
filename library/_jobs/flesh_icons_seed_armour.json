@@ -1,0 +1,944 @@
+{
+ "job": "flesh_icons_seed_armour",
+ "group": "flesh_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_wheat_seed_pouch",
+   "kind": "item",
+   "name": "Wheat Seed Pouch",
+   "tags": [
+    "wheat",
+    "seed",
+    "pouch",
+    "item",
+    "icon",
+    "grain",
+    "gold",
+    "cloth",
+    "spilling",
+    "golden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small cloth pouch spilling golden grain seeds, an item icon for a seed item.",
+   "biomes": [],
+   "file": "item/itm_wheat_seed_pouch.webp",
+   "w": 192,
+   "h": 169,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 169,
+      "px": 96,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.99,
+   "colors": [
+    "#d8a975",
+    "#885936",
+    "#a97548",
+    "#381909",
+    "#eac696"
+   ],
+   "roles": [
+    "seed",
+    "item",
+    "wheat",
+    "grain",
+    "pouch"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_carrot_seed_packet",
+   "kind": "item",
+   "name": "Carrot Seed Packet",
+   "tags": [
+    "carrot",
+    "seed",
+    "packet",
+    "item",
+    "icon",
+    "paper",
+    "painted",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small paper seed packet with a painted carrot on it, no lettering, an item icon for a seed item.",
+   "biomes": [],
+   "file": "item/itm_carrot_seed_packet.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.923,
+   "colors": [
+    "#ebc996",
+    "#d5a66b",
+    "#b88856",
+    "#371a08",
+    "#996c43"
+   ],
+   "roles": [
+    "seed",
+    "item",
+    "carrot",
+    "packet"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_pumpkin_seeds",
+   "kind": "item",
+   "name": "Pumpkin Seeds",
+   "tags": [
+    "pumpkin",
+    "seeds",
+    "item",
+    "icon",
+    "seed",
+    "pale",
+    "pile",
+    "flat",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A little pile of pale flat pumpkin seeds, an item icon for a seed item.",
+   "biomes": [],
+   "file": "item/itm_pumpkin_seeds.webp",
+   "w": 192,
+   "h": 117,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 117,
+      "px": 96,
+      "py": 59
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.993,
+   "colors": [
+    "#d7a868",
+    "#f4d7a7",
+    "#b98549",
+    "#996736",
+    "#663a17"
+   ],
+   "roles": [
+    "seed",
+    "item",
+    "pumpkin"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_corn_seed_sack",
+   "kind": "item",
+   "name": "Corn Seed Sack",
+   "tags": [
+    "corn",
+    "seed",
+    "sack",
+    "item",
+    "icon",
+    "yellow",
+    "tiny",
+    "burlap",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A tiny burlap sack of yellow corn kernels, an item icon for a seed item.",
+   "biomes": [],
+   "file": "item/itm_corn_seed_sack.webp",
+   "w": 163,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 163,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.978,
+   "colors": [
+    "#986637",
+    "#c99659",
+    "#774a27",
+    "#e4b779",
+    "#371907"
+   ],
+   "roles": [
+    "seed",
+    "item",
+    "corn",
+    "sack"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_seed_potato",
+   "kind": "item",
+   "name": "Seed Potato",
+   "tags": [
+    "seed",
+    "potato",
+    "item",
+    "icon",
+    "sprout",
+    "green",
+    "brown",
+    "sprouts",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A brown potato with small green sprouts, an item icon for a seed item.",
+   "biomes": [],
+   "file": "item/itm_seed_potato.webp",
+   "w": 192,
+   "h": 171,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 171,
+      "px": 96,
+      "py": 86
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 29,
+   "hueShare": 0.905,
+   "colors": [
+    "#975927",
+    "#b97634",
+    "#683a19",
+    "#d99746",
+    "#371a07"
+   ],
+   "roles": [
+    "seed",
+    "item",
+    "potato",
+    "sprout"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_flower_seed_packet",
+   "kind": "item",
+   "name": "Flower Seed Packet",
+   "tags": [
+    "flower",
+    "seed",
+    "packet",
+    "item",
+    "icon",
+    "pink",
+    "paper",
+    "painted",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small paper seed packet with a painted pink flower on it, no lettering, an item icon for a seed item.",
+   "biomes": [],
+   "file": "item/itm_flower_seed_packet.webp",
+   "w": 161,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 161,
+      "h": 192,
+      "px": 81,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.791,
+   "colors": [
+    "#ebc997",
+    "#d5a56b",
+    "#b68757",
+    "#e57889",
+    "#371a09"
+   ],
+   "roles": [
+    "seed",
+    "item",
+    "flower",
+    "packet"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_seed_jar",
+   "kind": "item",
+   "name": "Seed Jar",
+   "tags": [
+    "seed",
+    "jar",
+    "item",
+    "icon",
+    "mixed",
+    "glass",
+    "seeds",
+    "cork",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A small glass jar of mixed seeds with a cork, an item icon for a seed item.",
+   "biomes": [],
+   "file": "item/itm_seed_jar.webp",
+   "w": 125,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 125,
+      "h": 192,
+      "px": 63,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.585,
+   "colors": [
+    "#686668",
+    "#888688",
+    "#1a1819",
+    "#a8a7a7",
+    "#473927"
+   ],
+   "roles": [
+    "seed",
+    "item",
+    "jar",
+    "mixed"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_magic_seed",
+   "kind": "item",
+   "name": "Magic Seed",
+   "tags": [
+    "magic",
+    "seed",
+    "item",
+    "icon",
+    "glowing",
+    "fantasy",
+    "green",
+    "single",
+    "large",
+    "soft",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A single large seed glowing soft green, an item icon for a seed item.",
+   "biomes": [],
+   "file": "item/itm_magic_seed.webp",
+   "w": 167,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 167,
+      "h": 192,
+      "px": 84,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 75,
+   "hueShare": 0.952,
+   "colors": [
+    "#c6ec97",
+    "#abec68",
+    "#c6c969",
+    "#858928",
+    "#285804"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#b0f0ff"
+   },
+   "roles": [
+    "seed",
+    "item",
+    "magic",
+    "glowing",
+    "fantasy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_padded_vest",
+   "kind": "item",
+   "name": "Padded Vest",
+   "tags": [
+    "padded",
+    "vest",
+    "item",
+    "icon",
+    "armor",
+    "cloth",
+    "tier1",
+    "quilted",
+    "cream",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A quilted cream cloth padded vest, an item icon for a armor item.",
+   "biomes": [],
+   "file": "item/itm_padded_vest.webp",
+   "w": 139,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 139,
+      "h": 192,
+      "px": 70,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.932,
+   "colors": [
+    "#e5cba6",
+    "#c9aa84",
+    "#a88867",
+    "#462816",
+    "#764929"
+   ],
+   "roles": [
+    "armor",
+    "item",
+    "vest",
+    "padded",
+    "cloth",
+    "tier1"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_ballistic_vest",
+   "kind": "item",
+   "name": "Ballistic Vest",
+   "tags": [
+    "ballistic",
+    "vest",
+    "item",
+    "icon",
+    "armor",
+    "kevlar",
+    "modern",
+    "tier3",
+    "dark",
+    "navy",
+    "bulletproof",
+    "pockets",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A dark navy bulletproof vest with pockets and straps, no lettering, an item icon for a armor item.",
+   "biomes": [],
+   "file": "item/itm_ballistic_vest.webp",
+   "w": 157,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 157,
+      "h": 192,
+      "px": 79,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 228,
+   "hueShare": 0.555,
+   "colors": [
+    "#171a26",
+    "#343849",
+    "#4c5267",
+    "#6c7286",
+    "#9e9796"
+   ],
+   "roles": [
+    "armor",
+    "item",
+    "vest",
+    "ballistic",
+    "kevlar",
+    "modern",
+    "tier3"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_leather_armour",
+   "kind": "item",
+   "name": "Leather Armour",
+   "tags": [
+    "leather",
+    "armour",
+    "item",
+    "icon",
+    "armor",
+    "tier2",
+    "brown",
+    "chest",
+    "buckles",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A brown leather chest armour with buckles, an item icon for a armor item.",
+   "biomes": [],
+   "file": "item/itm_leather_armour.webp",
+   "w": 192,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 189,
+      "px": 96,
+      "py": 95
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 19,
+   "hueShare": 0.846,
+   "colors": [
+    "#482518",
+    "#180a06",
+    "#864929",
+    "#a8643a",
+    "#c98559"
+   ],
+   "roles": [
+    "armor",
+    "item",
+    "leather",
+    "tier2"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_breastplate",
+   "kind": "item",
+   "name": "Breastplate",
+   "tags": [
+    "breastplate",
+    "item",
+    "icon",
+    "armor",
+    "metal",
+    "steel",
+    "plate",
+    "tier4",
+    "polished",
+    "rivets",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A polished steel breastplate with rivets, an item icon for a armor item.",
+   "biomes": [],
+   "file": "item/itm_breastplate.webp",
+   "w": 158,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 158,
+      "h": 192,
+      "px": 79,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 219,
+   "hueShare": 0.041,
+   "colors": [
+    "#181719",
+    "#595558",
+    "#787578",
+    "#c4bbb6",
+    "#383638"
+   ],
+   "roles": [
+    "armor",
+    "item",
+    "metal",
+    "steel",
+    "plate",
+    "tier4"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_iron_helmet",
+   "kind": "item",
+   "name": "Iron Helmet",
+   "tags": [
+    "iron",
+    "helmet",
+    "item",
+    "icon",
+    "armor",
+    "tier2",
+    "round",
+    "nose",
+    "guard",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A round iron helmet with a nose guard, an item icon for a armor item.",
+   "biomes": [],
+   "file": "item/itm_iron_helmet.webp",
+   "w": 164,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 164,
+      "h": 192,
+      "px": 82,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 20,
+   "hueShare": 0.418,
+   "colors": [
+    "#473b36",
+    "#281b14",
+    "#685a55",
+    "#978a85",
+    "#b8a598"
+   ],
+   "roles": [
+    "armor",
+    "item",
+    "helmet",
+    "iron",
+    "tier2"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_motorbike_helmet",
+   "kind": "item",
+   "name": "Motorbike Helmet",
+   "tags": [
+    "motorbike",
+    "helmet",
+    "item",
+    "icon",
+    "armor",
+    "modern",
+    "tier2",
+    "black",
+    "dark",
+    "face",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A black full-face motorbike helmet with a dark visor, no logos, an item icon for a armor item.",
+   "biomes": [],
+   "file": "item/itm_motorbike_helmet.webp",
+   "w": 170,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 170,
+      "h": 192,
+      "px": 85,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 234,
+   "hueShare": 0.021,
+   "colors": [
+    "#181719",
+    "#383537",
+    "#5b5554",
+    "#867a75",
+    "#a89a93"
+   ],
+   "roles": [
+    "armor",
+    "item",
+    "helmet",
+    "modern",
+    "tier2"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_chainmail_shirt",
+   "kind": "item",
+   "name": "Chainmail Shirt",
+   "tags": [
+    "chainmail",
+    "shirt",
+    "item",
+    "icon",
+    "armor",
+    "metal",
+    "tier3",
+    "grey",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A grey chainmail shirt, an item icon for a armor item.",
+   "biomes": [],
+   "file": "item/itm_chainmail_shirt.webp",
+   "w": 175,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 175,
+      "h": 192,
+      "px": 88,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 18,
+   "hueShare": 0.022,
+   "colors": [
+    "#292627",
+    "#494646",
+    "#6a6766",
+    "#8a8785",
+    "#0a0808"
+   ],
+   "roles": [
+    "armor",
+    "item",
+    "chainmail",
+    "metal",
+    "tier3"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_power_plate",
+   "kind": "item",
+   "name": "Power Plate",
+   "tags": [
+    "power",
+    "plate",
+    "item",
+    "icon",
+    "armor",
+    "scifi",
+    "glowing",
+    "tier5",
+    "blue",
+    "white",
+    "sleek",
+    "armoured",
+    "chest",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A sleek white and blue armoured chest plate with a glowing core, an item icon for a armor item.",
+   "biomes": [],
+   "file": "item/itm_power_plate.webp",
+   "w": 185,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 185,
+      "h": 192,
+      "px": 93,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 205,
+   "hueShare": 0.196,
+   "colors": [
+    "#16171a",
+    "#dad9d6",
+    "#aaa6a6",
+    "#353639",
+    "#888589"
+   ],
+   "light": {
+    "r": 1,
+    "color": "#b0f0ff"
+   },
+   "roles": [
+    "armor",
+    "item",
+    "scifi",
+    "glowing",
+    "tier5"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_seed_armour#0",
+    "batch": "flesh_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:23:33.203Z"
+}

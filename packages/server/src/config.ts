@@ -86,7 +86,7 @@ export function loadConfig(env: Env = process.env): Config {
     storage,
     pipeline,
     maxJobsPerIpPerDay: num(env, "MAX_JOBS_PER_IP_PER_DAY", 8),
-    dailySpendCapUsd: num(env, "DAILY_SPEND_CAP_USD", 20),
+    dailySpendCapUsd: num(env, "DAILY_SPEND_CAP_USD", 50),
     createAccessCode: env.CREATE_ACCESS_CODE?.trim() || undefined,
     maxPromptChars: num(env, "MAX_PROMPT_CHARS", 600),
     allowedOrigins: (env.ALLOWED_ORIGIN ?? "")

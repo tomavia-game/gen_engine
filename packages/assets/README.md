@@ -15,7 +15,7 @@ Tooling for the painted art library in `library/`: image generation with a spend
 | `manifest.ts` | Builds and validates `library/manifest.json` from the job records |
 | `search.ts` | Tag search over the manifest, used by the pipeline's asset stage |
 | `contact.ts` | Contact sheets for review |
-| `taxonomy/` | What the library contains: biomes, characters, enemies, items, objects, and the job list (`jobs.ts`); open-world art in `vehicles.ts`, `modern.ts`, `openworld.ts`, `biomes_e.ts`, with its jobs in `jobs_ow.ts` |
+| `taxonomy/` | What the library contains: biomes, characters, enemies, items, objects, and the job list (`jobs.ts`); open-world art in `vehicles.ts`, `modern.ts`, `openworld.ts`, `biomes_e.ts`, with its jobs in `jobs_ow.ts`; food, seed, armour, note and collectible icons, crops and animals in `flesh.ts`, with their jobs in `jobs_flesh.ts` |
 
 ## Commands
 
@@ -32,6 +32,8 @@ pnpm --filter @gen/assets exec tsx scripts/review-frames.ts vehicle dirs /tmp/re
 
 Job types: `sheet`, `poses`, `states`, `texture`, `strip`, `backdrop`, and `dirs` for vehicles and mounts (six views in a three by two grid, sliced into `frames.dir` S, SE, E, NE, N with a bottom-centre pivot and `frames.top` facing east with a centre pivot; see "Open-world art" in docs/ASSETS.md). A sheet entry's `alias` adds animation names that reuse its idle frame (the wrecks' `wreck`).
 
+Animals are their own asset kind, `creature` (groups `flesh_animals`; icons are `flesh_items`, crops `flesh_blocks`): one side view per file, facing right, pivot at the feet, roles `animal`, `creature` and the creature kinds they suit (`prey`, `herd`, `pet`, `steed`, `fish`). The 3D renderer shows the whole file as an upright card, so do not make them strips.
+
 All options are documented at the top of `scripts/gen-library.ts`. Full workflow, conventions and costs: [docs/ASSETS.md](../../docs/ASSETS.md).
 
 ## Gotchas
@@ -39,6 +41,6 @@ All options are documented at the top of `scripts/gen-library.ts`. Full workflow
 - The default spend cap is $110, measured from `library/ledger.jsonl`, so it holds across runs. Commit the ledger with the art.
 - Raw downloads are cached in `.cache/assets-work/` (git-ignored); `--reprocess` reuses them at no cost.
 - Library files are cached as immutable on the CDN: a changed image needs a new file name.
-- New jobs go after every older job (open-world jobs are appended by `openWorldJobs`), because ids are de-duplicated in creation order and an existing id must never change.
+- New jobs go after every older job (open-world jobs are appended by `openWorldJobs`, then `fleshJobs`), because ids are de-duplicated in creation order and an existing id must never change.
 - `--cap` is an absolute ledger total, not a budget for one run: pass the current total plus what this run may spend.
 - `sharp` is a native module. It is excluded from the Lambda bundle and installed separately for Linux x64 by `pnpm lambda:build`.

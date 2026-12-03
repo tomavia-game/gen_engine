@@ -1,0 +1,421 @@
+{
+ "job": "flesh_animals_myth",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_winged_horse",
+   "kind": "creature",
+   "name": "Winged Horse",
+   "tags": [
+    "winged",
+    "horse",
+    "animal",
+    "creature",
+    "steed",
+    "fantasy",
+    "wings",
+    "flying",
+    "riding",
+    "magic",
+    "white",
+    "feathered"
+   ],
+   "desc": "Animal (steed): a white winged horse with feathered wings folded and a bare back, side view facing right.",
+   "biomes": [
+    "sky_islands",
+    "meadow",
+    "castle",
+    "mountain"
+   ],
+   "file": "creature/crt_winged_horse.webp",
+   "w": 384,
+   "h": 354,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 354,
+      "px": 192,
+      "py": 354
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.6,
+   "colors": [
+    "#f6e8d5",
+    "#e5ccb4",
+    "#c7aa97",
+    "#a78878",
+    "#583826"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "fantasy",
+    "horse",
+    "wings",
+    "flying",
+    "riding",
+    "magic"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_myth#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_fire_salamander",
+   "kind": "creature",
+   "name": "Fire Salamander",
+   "tags": [
+    "fire",
+    "salamander",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "fantasy",
+    "glowing",
+    "orange",
+    "black",
+    "softly"
+   ],
+   "desc": "Animal (prey, pet): a black and orange salamander with softly glowing ember spots, side view facing right.",
+   "biomes": [
+    "volcano",
+    "cave",
+    "desert"
+   ],
+   "file": "creature/crt_fire_salamander.webp",
+   "w": 384,
+   "h": 189,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 189,
+      "px": 192,
+      "py": 189
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.968,
+   "colors": [
+    "#584539",
+    "#874828",
+    "#37190b",
+    "#b75818",
+    "#d67717"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "fantasy",
+    "salamander",
+    "fire",
+    "glowing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_myth#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_moss_tortoise",
+   "kind": "creature",
+   "name": "Moss Tortoise",
+   "tags": [
+    "moss",
+    "tortoise",
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "fantasy",
+    "green",
+    "giant",
+    "slow"
+   ],
+   "desc": "Animal (herd, steed): a giant slow tortoise with green moss and tiny ferns growing on its shell, side view facing right.",
+   "biomes": [
+    "forest",
+    "swamp",
+    "jungle",
+    "ruins"
+   ],
+   "file": "creature/crt_moss_tortoise.webp",
+   "w": 384,
+   "h": 301,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 301,
+      "px": 192,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 1.3,
+   "facing": "right",
+   "hue": 41,
+   "hueShare": 0.9,
+   "colors": [
+    "#97764a",
+    "#695539",
+    "#b9935b",
+    "#878726",
+    "#382616"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "fantasy",
+    "tortoise",
+    "moss"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_myth#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_robot_dog",
+   "kind": "creature",
+   "name": "Robot Dog",
+   "tags": [
+    "robot",
+    "dog",
+    "animal",
+    "creature",
+    "pet",
+    "scifi",
+    "machine",
+    "glowing",
+    "blue",
+    "white",
+    "friendly",
+    "panels"
+   ],
+   "desc": "Animal (pet): a friendly little robot dog of white panels with a glowing blue eye, side view facing right.",
+   "biomes": [
+    "space_station",
+    "lab",
+    "factory",
+    "downtown",
+    "alien"
+   ],
+   "file": "creature/crt_robot_dog.webp",
+   "w": 384,
+   "h": 374,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 374,
+      "px": 192,
+      "py": 374
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.401,
+   "colors": [
+    "#ecd9c5",
+    "#baa596",
+    "#462a18",
+    "#595955",
+    "#988679"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "scifi",
+    "robot",
+    "dog",
+    "machine",
+    "glowing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_myth#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_hover_ray",
+   "kind": "creature",
+   "name": "Hover Ray",
+   "tags": [
+    "hover",
+    "ray",
+    "animal",
+    "creature",
+    "steed",
+    "prey",
+    "fish",
+    "alien",
+    "scifi",
+    "flying",
+    "glowing",
+    "teal",
+    "manta",
+    "floating"
+   ],
+   "desc": "Animal (steed, prey, fish): a manta ray shaped alien creature floating, teal with glowing spots, side view facing right.",
+   "biomes": [
+    "alien",
+    "underwater",
+    "sky_islands"
+   ],
+   "file": "creature/crt_hover_ray.webp",
+   "w": 384,
+   "h": 296,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 296,
+      "px": 192,
+      "py": 296
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 182,
+   "hueShare": 0.852,
+   "colors": [
+    "#276877",
+    "#279795",
+    "#19362b",
+    "#77b8a9",
+    "#48b5aa"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#b0d8ff"
+   },
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "prey",
+    "fish",
+    "alien",
+    "scifi",
+    "ray",
+    "flying",
+    "glowing"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_myth#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_giant_snail",
+   "kind": "creature",
+   "name": "Giant Snail",
+   "tags": [
+    "giant",
+    "snail",
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "fantasy",
+    "slow",
+    "orange",
+    "friendly",
+    "spiral"
+   ],
+   "desc": "Animal (steed, herd): a giant friendly snail with a spiral orange shell, side view facing right.",
+   "biomes": [
+    "swamp",
+    "candyland",
+    "forest",
+    "jungle"
+   ],
+   "file": "creature/crt_giant_snail.webp",
+   "w": 384,
+   "h": 287,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 287,
+      "px": 192,
+      "py": 287
+     }
+    ]
+   },
+   "tiles": 1.2,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.999,
+   "colors": [
+    "#e8b778",
+    "#c86638",
+    "#e7873a",
+    "#c89967",
+    "#f7d39a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "steed",
+    "herd",
+    "fantasy",
+    "snail",
+    "slow"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_myth#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:25:29.198Z"
+}
