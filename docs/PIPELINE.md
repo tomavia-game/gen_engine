@@ -62,7 +62,7 @@ The pipeline reads its configuration from `host.env`. On AWS these are Lambda en
 | (stand-ins) | `openai:gpt-6-luna`, `openai:gpt-6.2-sol`, `openai:gpt-6.2-astra` | Used per tier when no Claude credential is present. |
 | `MODEL_IMAGE`, `MODEL_IMAGE_FAST` | `gpt-image-2.6-sunburst`, `gpt-image-2.6-flare` | Image models. |
 | `MAX_IMAGES_PER_GAME` | 4 in code, 6 on the stack | Image cap per game (title card included), clamped to 0..12. |
-| `MAX_USD_PER_GAME` | 1.5 in code, 1 on the stack | No new image is started if the game's metered spend plus $0.06 would exceed this. It does not stop text stages. |
+| `MAX_USD_PER_GAME` | 1.5 in code, 4 on the stack | No new image is started if the game's metered spend plus $0.06 would exceed this. It does not stop text stages. |
 | `PIPELINE_DEADLINE_MS` | 170000 | Overall deadline. |
 | `PIPELINE_NO_IMAGES` | unset | `1` turns image generation off (smoke runs do this unless a prompt asks for images). |
 | `PIPELINE_TEXT_PASS` | unset | `measure` runs the text checks and the comprehension check but changes no text. |
