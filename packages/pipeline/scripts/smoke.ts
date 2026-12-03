@@ -13,6 +13,8 @@
  * examples/<dir name>/. A line "@env KEY=VALUE" sets an env
  * override for the prompts after it (e.g. "@env MODEL_TOP=anthropic:claude-opus-5-5"),
  * and "@out <name>" writes the results of the prompts after it to <results dir>/<name>/.
+ * "[answers camera=first size=large features=a,b] <prompt>" answers the design sheet (keys are what
+ * a question decides: camera, size, features, difficulty, length, ...); it may follow "[mature]".
  * "[mature] <prompt>" runs the prompt as if the creator ticked the 18+ box (it
  * counts only when intake finds mature themes) and records meta.mature and themes.
  *
@@ -25,7 +27,7 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AssetManifest, PipelineHost, ProgressUpdate } from "@gen/spec";
+import type { AssetManifest, GameSpec, PipelineHost, ProgressUpdate } from "@gen/spec";
 import { runPipelineDetailed } from "../src/index";
 import { intake as runIntakeWith } from "../src/stages/intake";
 import { CostMeter, type CallRecord } from "../src/providers/cost";
@@ -40,9 +42,36 @@ interface Job {
   intakeOnly?: boolean;
   /** "[mature]": the creator ticked the 18+ box. */
   mature?: boolean;
+  /** "[answers camera=first size=large features=a,b]": design-sheet answers by what they decide (camera, size, features, difficulty, length, ...). */
+  answers?: Record<string, string>;
   env: Record<string, string>;
   /** Sub-folder of the results dir ("@out <name>" line), so before-and-after batches do not overwrite each other. */
   out?: string;
+}
+
+/** Design-sheet answers keyed by what they decide become answers keyed by the intake's question ids. */
+function answersById(state: unknown, byTarget: Record<string, string> | undefined): Record<string, string> {
+  const axis = (state as { questionAxis?: Record<string, string> } | null)?.questionAxis ?? {};
+  const out: Record<string, string> = {};
+  for (const [qid, target] of Object.entries(axis)) if (byTarget?.[target] !== undefined) out[qid] = byTarget[target]!;
+  return out;
+}
+
+/** Which open-world systems a generated game has, in a few numbers, so a result file can be judged at a glance. */
+function systemsOf(s: GameSpec): Record<string, unknown> {
+  const o = s.open!;
+  const missions = s.quests.filter((q) => q.mission);
+  const objectives: Record<string, number> = {};
+  for (const q of missions) for (const st of q.stages) objectives[st.objective.type] = (objectives[st.objective.type] ?? 0) + 1;
+  return {
+    family: o.family, camera: s.meta.camera ?? "overhead", abilities: s.player.abilities,
+    story: missions.filter((q) => q.mission!.kind === "story").length, side: missions.filter((q) => q.mission!.kind !== "story" && q.mission!.kind !== "finale").length,
+    acts: o.story?.acts.length ?? 0, endings: o.story?.endings.length ?? 0, objectives,
+    explore: o.explore ?? null, life: o.life ? { ...o.life, companions: o.life.companions.length } : null, needs: o.needs ?? null,
+    jobs: (s.jobs ?? []).map((j) => j.kind), properties: (s.properties ?? []).length, creatures: (s.creatures ?? []).map((c) => c.kind),
+    food: s.items.filter((i) => i.kind === "food").length, notes: s.items.filter((i) => i.kind === "note").length, armor: s.items.filter((i) => i.kind === "armor").length,
+    barks: s.npcs.filter((n) => n.barks?.length).length, pedLines: (s.peds ?? []).filter((p) => p.lines?.length).length,
+  };
 }
 
 function parseRequest(text: string): Job[] {
@@ -68,8 +97,22 @@ function parseRequest(text: string): Job[] {
       jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env }, out });
       continue;
     }
-    if (line.startsWith("[mature]")) {
-      jobs.push({ prompt: line.slice(8).trim(), images: false, mature: true, env: { ...env }, out });
+    if (line.startsWith("[mature]") || line.startsWith("[answers ")) {
+      // Prefixes in any order: "[mature]" and "[answers k=v k=v]".
+      let rest = line;
+      let mature = false;
+      let answers: Record<string, string> | undefined;
+      for (;;) {
+        if (rest.startsWith("[mature]")) {
+          mature = true;
+          rest = rest.slice(8).trim();
+        } else if (rest.startsWith("[answers ")) {
+          const end = rest.indexOf("]");
+          answers = Object.fromEntries(rest.slice(9, end).trim().split(/\s+/).map((kv) => kv.split("=") as [string, string]).filter(([k, v]) => k && v));
+          rest = rest.slice(end + 1).trim();
+        } else break;
+      }
+      jobs.push({ prompt: rest, images: false, ...(mature ? { mature } : {}), ...(answers ? { answers } : {}), env: { ...env }, out });
       continue;
     }
     if (line.startsWith("[intake]")) {
@@ -132,7 +175,7 @@ async function runOne(job: Job, outDir: string) {
       result.error = `refused: ${intake.refusal}`;
     } else {
       const { output, debug } = await runPipelineDetailed(
-        { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: {}, intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) },
+        { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: answersById(intake.state, job.answers), intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) },
         host,
         { meter, log: (l) => console.log(`[${slug(job.prompt).slice(0, 24)}] ${l}`) },
       );
@@ -146,6 +189,8 @@ async function runOne(job: Job, outDir: string) {
         quests: s.quests.length, dialogueNodes: s.dialogues.reduce((n, d) => n + d.nodes.length, 0), rules: s.rules.length,
         checklist: `${r.checklist.filter((c) => c.pass).length}/${r.checklist.length}`,
       };
+      if (s.open) result.systems = systemsOf(s);
+      if (job.answers) result.answers = job.answers;
       result.timings = Object.fromEntries(Object.entries(debug.timings).map(([k, v]) => [k, round(v / 1000, 1)]));
       result.pipelineSeconds = round(debug.totalMs / 1000, 1);
       result.routing = debug.routing;
