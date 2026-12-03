@@ -220,7 +220,7 @@ describe("endings", () => {
     g.inject({ flags: { won_now: true } });
     const out = run(g, 2);
     expect(g.state.mode).toBe("won");
-    expect(ev(out, "end")).toEqual([{ t: "end", result: "won", text: "The Gulls run the harbor with you." }]);
+    expect(ev(out, "end")).toEqual([{ t: "end", result: "won", text: "The Gulls run the harbor with you.", title: "Queen of the Docks" }]);
     expect(ev(out, "banner")[0]).toMatchObject({ text: "Queen of the Docks" });
     expect(g.state.flags["ending:gull"]).toBe(true);
     expect(story(g).ending).toBe("gull");

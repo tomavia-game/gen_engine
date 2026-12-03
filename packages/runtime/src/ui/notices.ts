@@ -97,6 +97,8 @@ export class Notices {
   bump: Record<string, number> = {};
   hurtAt = 0;
   endText = "";
+  /** The ending's title, when the story chose one (the `end` event's `title`). */
+  endTitle = "";
 
   constructor(private now: () => number) {}
 
@@ -377,6 +379,7 @@ export class Notices {
           break;
         case "end":
           this.endText = e.text;
+          this.endTitle = e.title ?? "";
           break;
         default:
           break;

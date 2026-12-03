@@ -106,6 +106,23 @@ export function handleOpenEvents(notices: Notices, events: readonly SimEvent[], 
         else if (e.phase === "night" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "night", title: "Night has fallen. Stay near light." });
         else if (e.phase === "dawn" && (spec.open.clock.nights ?? 0) > 0) notices.push("minor", { key: "dawn", title: `Day ${e.day} begins`, tone: "good" });
         break;
+      // G2: the result of a street event (the card above showed it while it ran).
+      case "world_event":
+        if (e.state !== "start") {
+          const done = e.state === "done";
+          notices.push("minor", {
+            key: "world_event", replace: true, title: e.text || (done ? "Street event done" : "Street event missed"),
+            sub: done ? "Street event done" : "Street event missed", ...(done ? { tone: "good" as const } : {}), ms: 4200,
+          });
+        }
+        break;
+      // G2: busted is a big moment; the sim's toast says what it cost, this says what happened.
+      case "busted":
+        notices.push("major", {
+          key: "busted", replace: true, title: "Busted", sub: "The law caught you",
+          body: "You are let go at the nearest station or safehouse. Next time, get out of sight until the stars fade.",
+        });
+        break;
       default:
         break;
     }

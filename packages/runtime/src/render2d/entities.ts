@@ -45,7 +45,7 @@ const ANIM_FRAMES: Record<Anim, AnimName[]> = {
 /** Object types drawn stretched to their collider instead of at sprite height. */
 const FIT_TYPES = /platform|push_block|crusher|laser_gate/;
 
-const SIDE_ORDER: Record<string, number> = { zone: 0, object: 1, npc: 2, pickup: 3, enemy: 4, boss: 5, player: 6, projectile: 7 };
+const SIDE_ORDER: Record<string, number> = { zone: 0, object: 1, npc: 2, ped: 2, creature: 2, vehicle: 2, pickup: 3, enemy: 4, boss: 5, player: 6, projectile: 7 };
 
 export interface EntityEnv {
   spec: GameSpec;
@@ -307,6 +307,9 @@ export class EntityLayer {
         return lib.visual(`npc:${e.ref}`, `ph:npc:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint }));
       case "ped":
         return lib.visual(`ped:${e.ref}`, `ph:ped:${e.ref}`, () => creatureArt("npc", e.ref, { accent, tint }));
+      // V1 animals (G2): their own art when the library has it, else a creature placeholder, never the projectile orb.
+      case "creature":
+        return lib.visual(`creature:${e.ref}`, `ph:creature:${e.ref}`, () => creatureArt("enemy", e.ref, { accent, tint }));
       case "pickup":
         return lib.visual(`item:${e.ref}`, `ph:item:${e.ref}`, () => itemArt(e.ref, accent));
       case "object": {

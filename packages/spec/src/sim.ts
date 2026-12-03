@@ -797,7 +797,8 @@ export type SimEvent =
   | { t: "area"; from: string; to: string }
   | { t: "ambience"; lighting: string; weather: string; music: string }
   | { t: "respawn"; x: number; y: number }
-  | { t: "end"; result: "won" | "lost"; text: string }
+  /** `title`: the ending's title when the story chose one (spec.open.story.endings), for the end screen. */
+  | { t: "end"; result: "won" | "lost"; text: string; title?: string }
   // Open world events (docs/OPENWORLD.md). The comment names the work package that emits each.
   /** S2 */
   | { t: "vehicle"; id: number; ref: string; state: "enter" | "exit" | "wreck" | "horn" | "siren_on" | "siren_off" | "skid"; x: number; y: number }

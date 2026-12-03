@@ -16,6 +16,7 @@ import { decodeExplored, isExplored, chunkGrid, mapView, markerPoint, routeGoal,
 import { chunkCanvases, drawGround, drawLabel, drawMarker, drawPlayer, drawRoute, drawSearch, fitCanvas, toScreen, toWorld, type Cam } from "./mapdraw";
 import { MISSION_ICONS, markerStyle } from "./markers";
 import { lockMarkers } from "./locks";
+import { fleshMarkers, restyleMarkers } from "./fleshMarkers";
 import { MarkerBadge, OwIcon } from "./icons";
 import { TodoList } from "./flesh/ClarityHud";
 import { OpenKey } from "./keys";
@@ -176,7 +177,7 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
       const water = o.vehicle?.kind === "boat" || o.vehicle?.kind === "hover";
       drawRoute(ctx, view, routeTo(area.open!.roads, mv.player, goal.at, water), goal.own ? WAYPOINT_COLOR : ROUTE_COLOR, 4);
     }
-    const list = [...o.markers, ...lockMarkers(world, spec, state, area)]
+    const list = [...restyleMarkers(o.markers, state), ...lockMarkers(world, spec, state, area), ...fleshMarkers(state, area)]
       .map((m) => ({ m, st: markerStyle(m.icon), p: markerPoint(area, m, state.entities) }))
       .filter((x) => x.p)
       .sort((a, b) => a.st.z - b.st.z);
@@ -290,8 +291,9 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
 
   const law = lawName(spec);
   const legend = useMemo(() => {
-    const seen = new Set<string>(o.markers.map((m) => m.icon));
+    const seen = new Set<string>(restyleMarkers(o.markers, state).map((m) => m.icon));
     if (world && area && lockMarkers(world, spec, state, area).length) seen.add("locked");
+    if (area) for (const m of fleshMarkers(state, area)) seen.add(m.icon);
     if (o.waypoint) seen.add("waypoint");
     return [...seen].filter((i) => i !== "custom").sort((a, b) => markerStyle(b).z - markerStyle(a).z);
   }, [o.markers, o.waypoint]);

@@ -218,6 +218,7 @@ export function Hud(props: HudProps): ReactElement {
     if (state.mode === "title") {
       notices.clear();
       notices.endText = "";
+      notices.endTitle = "";
     }
   }, [state.mode, notices]);
 
