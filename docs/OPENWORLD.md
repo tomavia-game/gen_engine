@@ -43,7 +43,7 @@ The reference is `open_saltmarrow` ("Saltmarrow After Dark").
 
 ### City sandbox: across the game
 
-Six story missions, each opening something: a weapon, a faction's goodwill, a district (the Cinder Yards bridge after mission 4), the tower (after mission 5). Missions mix objective types so no two play alike: steal, escape, chase, escort, destroy under a timer, then a finale boss. Between them the city is a toy box: traffic to steal from, a wanted system that escalates through five ranks, two gangs whose hostility follows the player's choices, three repeatable activities that pay into weapons and cars. Length about 40 minutes; one save slot continues it.
+Six story missions in the first design, ten in the reference game since the wave 2 fleshing out (R2), in three acts, each opening something: a weapon, a faction's goodwill, a district (the Cinder Yards bridge after The Witness), the tower (after Cut the Wires). Missions mix objective types so no two play alike: steal, escape, a side job and a purchase (A Place of Your Own), chase, a tail on foot (Follow the Money), a stealth delivery that fails if the Syndicate sees you (The Bribe File), escort, destroy under a timer, a choice at Gull Hall then a car tail to Pier Four and a fight there (The Ledger's Price), then a finale boss. Between them the city is a toy box: traffic to steal from, a wanted system that escalates through five ranks, two gangs whose hostility follows the player's choices, three repeatable activities that pay into weapons and cars. Length about 40 minutes; one save slot continues it.
 
 ### Survival sandbox: the first ten minutes
 
@@ -58,7 +58,7 @@ The reference is `open_sundered_vale` ("The Sundered Vale").
 
 ### Survival sandbox: across the game
 
-A ladder of three tool tiers where each tier is also a key: wood mines stone, the stone pick breaks the Ironroot Seal into the Deepdelve (iron), the iron pick breaks the Ashstone Seal into the Ashfields (sunstone), the Sunkey crafted from sunstone and iron opens the Ember Spire and its boss. Nights get more dangerous as the player ventures further; the home base with its bed, torches and stations is the anchor. One side activity (light the clearing) unlocks an optional sword recipe. About 45 minutes.
+A ladder of three tool tiers where each tier is also a key: wood mines stone, the stone pick breaks the Ironroot Seal into the Deepdelve (iron), the iron pick breaks the Ashstone Seal into the Ashfields (sunstone), the Sunkey crafted from sunstone and iron opens the Ember Spire and its boss. Nights get more dangerous as the player ventures further; the home base with its bed, torches and stations is the anchor. One side activity (light the clearing) unlocks an optional sword recipe. Since the wave 2 fleshing out (R2) the Vale also has hunger and warmth, a campfire to cook on, deer to hunt, a goat to tame for milk (Fire and Food, and the side mission A Goat for the Clearing), a fox pup and a pony to tame, wheat to grow, trout to fish, notes and sun coins hidden in the ruins, Ottoline as a medic companion after Into the Deepdelve, and three acts with calls and three endings. About 45 minutes.
 
 ### The core with any theme
 
