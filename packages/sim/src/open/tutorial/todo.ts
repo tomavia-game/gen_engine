@@ -19,6 +19,7 @@ import { sentence } from "../../guide/words";
 import { missions } from "../missions/data";
 import { offerable } from "../missions/offers";
 import { landmarkPoint } from "../missions/places";
+import { trackedQuest } from "./data";
 
 /** Ticks between rebuilds of the list. */
 export const TODO_EVERY = 30;
@@ -72,7 +73,10 @@ const missionSource: TodoSource = (g, here) => {
     if (!pt) continue;
     if (active) text = `${text} ${sentence("After your current mission")}`;
     const v: TodoView = { id: `mission:${qd.id}`, kind: ms.kind, title: qd.title, text, area: pt.area, x: pt.x, y: pt.y, dist: todoDist(here, pt.area, pt.x, pt.y) };
-    if (!active) v.quest = qd.id;
+    if (!active) {
+      v.quest = qd.id;
+      if (trackedQuest(g) === qd.id) v.tracked = true;
+    }
     out.push(v);
   }
   return out;

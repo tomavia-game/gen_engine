@@ -17,6 +17,7 @@ import { chunkCanvases, drawGround, drawLabel, drawMarker, drawPlayer, drawRoute
 import { MISSION_ICONS, markerStyle } from "./markers";
 import { lockMarkers } from "./locks";
 import { MarkerBadge, OwIcon } from "./icons";
+import { TodoList } from "./flesh/ClarityHud";
 import { OpenKey } from "./keys";
 import { KIND_LABEL, lawName } from "./missions";
 import { ROUTE_COLOR, WAYPOINT_COLOR } from "./Minimap";
@@ -357,6 +358,7 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
                 </button>
               ))}
               {!entries.length ? <p className="gx-ow-empty">Nothing marked yet. Explore to find places and people with jobs.</p> : null}
+              <TodoList max={4} />
             </div>
             <div className="gx-ow-legend" aria-label="Legend">
               <span className="gx-ow-leg"><i className="gx-ow-line" style={{ background: ROUTE_COLOR }} />Route to your next step</span>

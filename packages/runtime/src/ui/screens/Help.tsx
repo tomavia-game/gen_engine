@@ -1,6 +1,7 @@
 /**
- * "What now?": the goal, the next step and why, every active objective, and the
- * controls for the device in use. Opened with H or Tab, the left stick click, or
+ * "What now?": the goal, the next step and why, every active objective, in an open
+ * world what else is on offer (the free-roam list, with Track), and the controls for
+ * the device in use. Opened with H or Tab, the left stick click, or
  * the "?" button; the game is paused while it is open. The pause menu shows the
  * same summary above its buttons.
  */
@@ -12,6 +13,7 @@ import { Icon } from "../icons";
 import { ObjectivesSummary } from "./Summary";
 import { ControlsReference } from "./Pause";
 import { HelpGlyph } from "../HelpGlyph";
+import { TodoList } from "../open/flesh/ClarityHud";
 
 export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
   const { sound } = useHud();
@@ -31,7 +33,10 @@ export function HelpPanel({ onClose }: { onClose(): void }): ReactElement {
           </span>
         </div>
         <div className="gx-pause-cols">
-          <ObjectivesSummary />
+          <div>
+            <ObjectivesSummary />
+            <TodoList />
+          </div>
           <ControlsReference />
         </div>
         <button type="button" className="gx-btn" data-gx-autofocus="" {...{ [NAV_ATTR]: "" }} onClick={close}>

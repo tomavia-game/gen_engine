@@ -580,6 +580,8 @@ export interface TodoView {
   dist: number;
   /** The quest id to pass to the `track` command, when it can be tracked. */
   quest?: string;
+  /** True for the mission the player chose with `track` (the guide and the beacon follow it). */
+  tracked?: boolean;
 }
 
 /** M1: a call from a character. Does not stop play. */

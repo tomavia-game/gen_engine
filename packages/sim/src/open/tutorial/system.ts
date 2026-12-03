@@ -109,6 +109,8 @@ export const tutorialSystem: OpenSystem = {
   ui(g: Game, cmd: UiCommand) {
     if (cmd.type !== "track") return false;
     track(g, cmd.quest);
+    // The list shows which mission is tracked: rebuild it now rather than at the next turn.
+    if (g.d.state.open) g.d.state.open.todo = undefined;
     return true;
   },
 
