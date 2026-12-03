@@ -701,10 +701,20 @@ export class Planner {
         const foes = k.regions.get(o.ref)?.enemies.map((e) => e.enemy) ?? [];
         let left = 0;
         if (c.region === o.ref) for (const e of this.g.d.state.entities as Entity[]) if (e.kind === "enemy" && e.alive && !e.gone && e.team === Team.Hostile) left++;
-        const plan = this.hunt(foes, 0, o.ref) ?? (c.region !== o.ref ? this.reachRegion(o.ref) : null);
         const text = `Defeat every enemy ${inPlace(k.regionName(o.ref))}${left ? ` (${left} left)` : ""}`;
-        if (plan) plan.text = sentence(text);
-        return plan ?? { text: sentence(text), reason: "", spot: null };
+        const plan = this.hunt(foes, 0, o.ref);
+        if (plan) {
+          plan.text = sentence(text);
+          return plan;
+        }
+        // A region is clear only once its boss is down too. With the others gone the boss is the
+        // step, said by name: "every enemy" with nobody left to point at tells the player nothing.
+        const boss = k.regions.get(o.ref)?.boss;
+        const last = boss ? this.fight(boss) : null;
+        if (last) return last;
+        const way = c.region !== o.ref ? this.reachRegion(o.ref) : null;
+        if (way) way.text = sentence(text);
+        return way ?? { text: sentence(text), reason: "", spot: null };
       }
       default:
         return OBJECTIVE_GUIDES[o.type]?.describe(this, o, q) ?? null;

@@ -73,6 +73,39 @@ describe("neutral factions", () => {
     expect(attitudeOf(60)).toBe("friendly");
   });
 
+  it("members posted in a special region fight whatever their faction thinks outside, unless it is friendly", () => {
+    // A generated finale asked the player to clear a tower of the law's officers: neutral at zero stars, they
+    // stood idle, and went idle again each time the wanted level ran out inside.
+    const g = city();
+    onRoad(g, 120.5);
+    const street = put(g, "watch_officer", 124.5);
+    const thug = put(g, "nightjar_thug", 126.5);
+    expect(street.team).toBe(Team.Neutral);
+    expect(thug.team).toBe(Team.Neutral);
+    g.inject({ area: "nightjar_tower" });
+    const cop = put(g, "watch_officer", g.player.x + 3, g.player.y);
+    const guard = put(g, "tower_guard", g.player.x + 4, g.player.y);
+    const mate = put(g, "gull_deckhand", g.player.x + 5, g.player.y);
+    expect(crime(g).stars).toBe(0);
+    expect(cop.team).toBe(Team.Hostile);
+    expect(guard.team).toBe(Team.Hostile);
+    expect(mate.team).toBe(Team.Hostile);
+    run(g, 2);
+    expect(cop.flags & Flag.Hostile).toBeTruthy();
+    // A faction the player has befriended keeps the peace in its own hall.
+    addRep(g, "brass_gulls", 3);
+    addRep(g, "brass_gulls", 3);
+    addRep(g, "brass_gulls", 3);
+    expect(attitudeOf(repOf(g, "brass_gulls"))).toBe("friendly");
+    run(g, 1);
+    expect(mate.team).toBe(Team.Neutral);
+    expect(guard.team).toBe(Team.Hostile);
+    // A building of a district is not a stronghold.
+    const shop = g.world.areas.open!.open!.pois.find((p) => p.interior)!;
+    g.inject({ area: shop.interior! });
+    expect(put(g, "watch_officer", g.player.x + 2, g.player.y).team).toBe(Team.Neutral);
+  });
+
   it("the law ignores the player at zero stars and turns hostile when wanted", () => {
     const g = city();
     onRoad(g, 120.5);

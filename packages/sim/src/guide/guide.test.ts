@@ -223,6 +223,21 @@ describe("instructions", () => {
     expect(quest(g).target!.x).toBeCloseTo(rat.x);
   });
 
+  it("clearing a region names its boss once the boss is all that is left", () => {
+    // A clear is done only when the region's boss is down too. A generated finale wrote "clear the tower"
+    // and then "defeat the boss"; with the guards gone the first stage showed no target at all.
+    const boss = (s: GameSpec) => {
+      s.regions[0]!.enemies = [{ enemy: "mill_rat", weight: 1 }];
+      s.regions[0]!.boss = "the_unread";
+    };
+    const both = setup({ objective: { type: "clear", ref: "lowmarsh" }, here: [sp("r1", "enemy", "mill_rat", 15, 1), sp("b", "boss", "the_unread", 14, 3)], mut: boss });
+    expect(quest(both).instruction).toBe("Defeat every enemy in Lowmarsh Village (1 left).");
+    expect(quest(both).target?.label).toBe("a Mill Rat");
+    const last = setup({ objective: { type: "clear", ref: "lowmarsh" }, here: [sp("b", "boss", "the_unread", 14, 3)], mut: boss });
+    expect(quest(last).instruction).toBe("Defeat the Unread in Lowmarsh Village.");
+    expect(quest(last).target?.label).toBe("the Unread");
+  });
+
   it("collect progress counts what is held, and the quest event carries the instruction", () => {
     const g = setup({ objective: { type: "collect", ref: "lost_page", n: 3 }, here: [sp("p1", "pickup", "lost_page", 6, 2), sp("p2", "pickup", "lost_page", 9, 2)] });
     expect(quest(g).instruction).toBe("Collect 3 Lost Pages (0 of 3). 2 are in Lowmarsh Village.");
