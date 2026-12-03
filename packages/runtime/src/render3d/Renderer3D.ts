@@ -39,6 +39,7 @@ import { OpenWorld3D } from "./open/OpenWorld3D";
 import { CameraRig } from "./open/rig";
 import { projectPoint } from "./project";
 import { ViewModel } from "./viewmodel";
+import { itemArt } from "../assets/placeholders";
 
 interface AreaScene {
   area: Area;
@@ -535,7 +536,7 @@ export class Renderer3D implements Renderer {
   /** First-person hands: built on first use, lit like the world, hidden in other modes. */
   private updateHands(state: SimState, events: readonly SimEvent[], mode: CameraMode, vx: number, vy: number, dt: number): void {
     if (mode !== "first" || !this.cur || !this.spec.open) return;
-    if (!this.vm) this.vm = new ViewModel(this.spec, this.cur.ctx.palette);
+    if (!this.vm) this.vm = new ViewModel(this.spec, this.cur.ctx.palette, (id) => this.handArt(id));
     const L = this.lighting;
     this.vm.setLight(L.hemi.color, L.hemi.groundColor, L.hemi.intensity, L.key.color, L.key.intensity);
     this.vm.resize(this.cam.cam.aspect, 60);
@@ -543,7 +544,17 @@ export class Renderer3D implements Renderer {
     // Steering: how fast the vehicle turns, from the heading change between frames.
     const steer = drive ? Math.max(-1, Math.min(1, ((drive.heading - this.vmSteer + Math.PI * 3) % (Math.PI * 2) - Math.PI) / Math.max(1e-3, dt) / 2.5)) : 0;
     if (drive) this.vmSteer = drive.heading;
-    this.vm.update(dt, state, events, Math.hypot(vx, vy), steer);
+    this.vm.update(dt, state, events, Math.hypot(vx, vy), steer, this.open?.cam.lift ?? 0);
+  }
+
+  /** An item's library picture for the hand (food being eaten); null until the real art is in. */
+  private handArt(id: string): { tex: THREE.Texture; uv: THREE.Vector4; w: number; h: number } | null {
+    const key = `item:${id}`;
+    if (!this.lib.has(key)) return null;
+    const v = this.lib.visual(key, `ph:${key}`, () => itemArt(id, 0xffffff));
+    if (v.placeholder) return null;
+    const f = this.tex.frames(v, key).idle?.[0];
+    return f ? { tex: f.tex, uv: f.uv, w: f.w, h: f.h } : null;
   }
 
   private render(): void {
