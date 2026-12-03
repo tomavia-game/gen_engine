@@ -15,7 +15,7 @@ export const ELEMENT_SHORTLIST = 6;
 export const ELEMENTS_PER_GAME = 2;
 
 export const ELEMENTS_INSTRUCTION = `# Signature behaviours from the library
-The behaviours below were written for this engine and proven by its playtest bots: each keeps its enemy beatable and warns before every attack. To give an enemy one, add a behaviors entry with id set to the behaviour's id exactly, enemy set to that enemy's id, and states left empty; the engine fills in the states. Use at most ${ELEMENTS_PER_GAME}, each on a different enemy whose archetype the behaviour lists, only where it makes a fight more memorable; most enemies keep their plain archetype. Do not also write your own states for that enemy.`;
+The behaviours below were written for this engine and proven by its playtest bots: each keeps its enemy beatable and warns before every attack, so they are safe to use. This replaces the advice to leave behaviors empty: give one or two enemies a behaviour from this list when one fits the enemy's concept, and leave behaviors empty only when none fits. To give an enemy one, add a behaviors entry with id set to the behaviour's id exactly, enemy set to that enemy's id, and states left empty ([]); the engine fills in the states. Use at most ${ELEMENTS_PER_GAME}, each on a different enemy whose archetype the behaviour lists (a later, tougher enemy is a good choice); the other enemies keep their plain archetype. Do not write your own states for that enemy.`;
 
 /** The query for a game: its view, its enemies' archetypes, genre and tags. */
 export function elementQuery(axes: Axes, brief: Partial<BriefOut>): ElementQuery {

@@ -10,6 +10,12 @@
  *     (scripts/elements.review.json), and writes the library
  *     (packages/design/src/elements/behaviors.gen.ts) and its ledger (behaviors.ledger.json).
  *
+ *   NODE_USE_ENV_PROXY=1 scripts/heavy.sh pnpm --filter @gen/pipeline exec tsx scripts/elements.ts pick --games DIR[,DIR...] [--fixtures] [--times N]
+ *     replays the pipeline's own encounters request (elements on) with Savant on stored games
+ *     (a `gen --out` folder: debug.json sections and intake.json axes) and on the regional
+ *     fixtures' briefs, compiles the answer with the stored sections, verifies the game with
+ *     playtests, and reports which elements Savant picked and whether the game verified.
+ *
  * Run by hand, never in tests or at request time. The model is the author; the engine and a
  * person decide what is kept. Spending is printed per call and in total.
  */
@@ -25,6 +31,16 @@ import { realClock } from "../src/util/clock";
 import { S, validate, type Infer } from "../src/schema/builder";
 import { slug } from "../src/util/text";
 import { proveElement, type ElementProof } from "../src/elements/proof";
+import { REGIONAL_FIXTURES } from "@gen/spec/fixtures";
+import { behaviorElementById } from "@gen/design";
+import type { Axes } from "../src/authoring/axes";
+import { encountersSchema, type BriefOut, type EncountersOut } from "../src/authoring/schemas";
+import { compile, type Authoring } from "../src/compile/compile";
+import { decompile } from "../src/compile/decompile";
+import { encountersElements } from "../src/elements/prompt";
+import { encountersSystem, encountersUser } from "../src/prompts/stages";
+import { idPlan } from "../src/stages/design";
+import { runVerify } from "../src/adapters/verify";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, "../../..");
@@ -332,8 +348,68 @@ export const BEHAVIOR_ELEMENTS: readonly BehaviorElement[] = ${JSON.stringify(re
   console.log(`wrote ${path.relative(repo, LIB)} (${reviewed.length} elements) and ${path.relative(repo, LEDGER)}`);
 }
 
+/* -------------------------------------------------------------------- pick */
+
+async function pick() {
+  const games = arg("games", "").split(",").filter(Boolean);
+  const times = Number(arg("times", "1"));
+  type Game = { name: string; axes: Axes; sections: Omit<Authoring, "seed" | "axes" | "encounters"> };
+  const list: Game[] = [];
+  for (const dir of games) {
+    const d = JSON.parse(await readFile(path.join(dir, "debug.json"), "utf8"));
+    const i = JSON.parse(await readFile(path.join(dir, "intake.json"), "utf8"));
+    list.push({ name: path.basename(dir), axes: i.state.axes, sections: { brief: d.sections.brief, skeleton: d.sections.skeleton, narrative: d.sections.narrative, tables: d.sections.tables } });
+  }
+  if (process.argv.includes("--fixtures")) {
+    for (const [name, spec] of Object.entries(REGIONAL_FIXTURES)) {
+      const d = decompile(spec);
+      list.push({ name, axes: d.axes, sections: { brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, tables: d.tables } });
+    }
+  }
+  const env = { ...process.env, MODEL_PRESET: "savant" } as Record<string, string | undefined>;
+  const meter = new CostMeter();
+  const models = createModels({ env, meter, clock: realClock, log: (l) => console.log(l) });
+  const rows: unknown[] = [];
+  for (const g of list) {
+    const brief = g.sections.brief as BriefOut;
+    const context = encountersElements(g.axes, brief);
+    const offered = [...context.matchAll(/^- ([a-z0-9_]+) \(/gm)].map((m) => m[1]!);
+    for (let k = 0; k < times; k++) {
+      const t0 = Date.now();
+      let enc: EncountersOut | null = null;
+      let note = "";
+      try {
+        // The pipeline's own encounters request (stages/fill.ts) with elements on.
+        enc = await models.json<EncountersOut>({
+          role: "mid", label: "encounters", system: encountersSystem(g.axes.view, false), ...(context ? { context } : {}), user: encountersUser(JSON.stringify(brief), idPlan(brief)),
+          schema: encountersSchema(false).json, schemaName: "encounters", effort: "low", maxTokens: 12000, timeoutMs: 240_000,
+        });
+      } catch (err) {
+        note = String((err as Error).message).slice(0, 160);
+      }
+      const written = (enc?.behaviors ?? []).map((b) => ({ id: b.id, enemy: b.enemy, states: (b.states ?? []).length }));
+      const { spec, repairs } = compile({ seed: 7, axes: g.axes, ...g.sections, encounters: enc, elements: true });
+      const used = spec.behaviors.map((b) => ({ id: b.id, on: spec.enemies.find((e) => e.behavior === b.id)?.id ?? "", library: !!behaviorElementById(b.id.replace(/_\d+$/, "")) }));
+      const v = await runVerify(spec);
+      const won = v.report.playtests.filter((p) => p.outcome === "won").length;
+      const kept = v.spec.behaviors.length;
+      const row = {
+        game: g.name, try: k + 1, s: Math.round((Date.now() - t0) / 1000), offered, written, used, kept,
+        dropped: repairs.filter((r) => /^behaviour /.test(r)), ok: v.report.ok, errors: v.report.issues.filter((x) => x.severity === "error" && !x.fixed).map((x) => `${x.code}: ${x.message}`.slice(0, 200)),
+        playtests: `${won}/${v.report.playtests.length} won`, outcomes: v.report.playtests.map((p) => p.outcome + (p.stuck ? ` (${p.stuck.objective}: ${p.stuck.note})` : "")), note,
+      };
+      rows.push({ ...row, encounters: enc });
+      console.log(JSON.stringify(row));
+    }
+  }
+  await mkdir(OUT, { recursive: true });
+  const file = path.join(OUT, `pick_${Date.now()}.json`);
+  await writeFile(file, JSON.stringify({ rows, usd: meter.usd }, null, 1));
+  console.log(`spent $${meter.usd.toFixed(4)}; wrote ${path.relative(repo, file)}`);
+}
+
 const mode = process.argv[2];
-(mode === "generate" ? generate() : mode === "write" ? write() : Promise.reject(new Error("usage: elements.ts generate|write ..."))).catch((err) => {
+(mode === "generate" ? generate() : mode === "write" ? write() : mode === "pick" ? pick() : Promise.reject(new Error("usage: elements.ts generate|write|pick ..."))).catch((err) => {
   console.error(err);
   process.exit(1);
 });
