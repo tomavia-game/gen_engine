@@ -35,6 +35,8 @@ export type Goal =
   | { kind: "place"; area: string; item: string; x: number; y: number; why: string }
   /** Feed a wild animal the food it is tamed with (walk up to it and press interact). */
   | { kind: "feed"; area: string; entity: number; x: number; y: number; why: string }
+  /** Fish: stand at x, y on the water's edge, face the water tile at wx, wy, cast, and reel in on the bite. */
+  | { kind: "fish"; area: string; x: number; y: number; wx: number; wy: number; why: string }
   /** Sleep in the bed object at this tile. */
   | { kind: "sleep"; area: string; x: number; y: number; why: string }
   /** A skill takes over this tick (gathering, crafting, building); it steps the sim itself. */

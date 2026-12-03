@@ -17,7 +17,7 @@
 import { BLOCKS, type GameSpec, type Recipe, type Block } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
-import { wildSource } from "./wild";
+import { fishSource, wildSource } from "./wild";
 
 type B = Block;
 
@@ -334,8 +334,8 @@ export class Survival {
     }
     this.commit = null;
     const src = this.nearestSource(item);
-    // No block drops it: an animal may (raw meat, hide).
-    if (!src) return wildSource(this.bot, item, why);
+    // No block drops it: an animal may (raw meat, hide), or a fish.
+    if (!src) return wildSource(this.bot, item, why) ?? fishSource(this.bot, item, why);
     if ("tool" in src) {
       if (!src.tool) return null;
       return this.need(src.tool, 1, `${why}: a ${src.tool} to mine ${item}`, depth + 1, seen);

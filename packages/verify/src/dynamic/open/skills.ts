@@ -18,7 +18,7 @@
 import { NO_INPUT, type Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
-import { tameGoal } from "./wild";
+import { fishable, tameGoal } from "./wild";
 import { exploreGoal } from "./explore";
 import { tailGoal } from "./tail";
 
@@ -82,7 +82,7 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
       return tameGoal(bot, o);
     case "collect": {
       if (!s || s.have(o.ref) >= Math.max(1, o.n)) return null;
-      const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref)) || (bot.spec.creatures ?? []).some((c) => c.kind !== "fish" && c.drops.some((d) => d.item === o.ref));
+      const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref)) || (bot.spec.creatures ?? []).some((c) => c.kind !== "fish" && c.drops.some((d) => d.item === o.ref)) || fishable(bot, o.ref);
       return made ? s.need(o.ref, Math.max(1, o.n), `have ${o.n} ${o.ref}`) : null;
     }
     // C1 side jobs: start the job when the sim offers it here; while it runs the guide points at each fare,

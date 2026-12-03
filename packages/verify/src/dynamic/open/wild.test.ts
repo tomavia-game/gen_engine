@@ -1,4 +1,4 @@
-/** The bot's V1 skills played for real: hunt for the food an animal is tamed with, then feed it until tame. */
+/** The bot's V1 skills played for real: hunt for the food an animal is tamed with, then feed it until tame; fish with a rod. */
 import { describe, expect, it } from "vitest";
 import { Quest, parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
@@ -19,13 +19,24 @@ const tameSpec = (food: boolean): GameSpec => {
   return s;
 };
 
-const play = (spec: GameSpec) => {
+const play = (spec: GameSpec, quest = "q_fox") => {
   // A side mission is off the winning path the plan holds (and offered only after the first story
-  // mission): start from the first story mission's start with the tame mission already taken.
+  // mission): start from the first story mission's start with the side mission already taken.
   const first = missionPlan(spec).missions[0]!;
-  const injection = { ...first.injection, quests: { ...first.injection.quests, q_fox: 0 } };
-  const m = { ...first, quest: "q_fox", kind: "side" as const, giver: "bramble", at: "", injection };
+  const injection = { ...first.injection, quests: { ...first.injection.quests, [quest]: 0 } };
+  const m = { ...first, quest, kind: "side" as const, giver: "bramble", at: "", injection };
   return playMission(spec, buildWorld(spec, 1), 1, m, { cap: 240 }).run;
+};
+
+const fishSpec = (rod: boolean): GameSpec => {
+  const s = parseSpec(OPEN_FIXTURES.open_sundered_vale);
+  s.quests.push(Quest.parse({
+    id: "q_trout", title: "Two Trout", desc: "Catch two trout in the vale.",
+    stages: [{ text: "Catch 2 Raw Trout", objective: { type: "collect", ref: "raw_trout", n: 2 } }],
+    mission: { kind: "side", giver: "bramble" },
+  }));
+  if (rod) s.player.items.push({ item: "fishing_rod", n: 1 });
+  return s;
 };
 
 describe("the bot tames", () => {
@@ -36,6 +47,18 @@ describe("the bot tames", () => {
 
   it("hunts a deer for the meat first when it holds none", () => {
     const run = play(tameSpec(false));
+    expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
+  }, 240_000);
+});
+
+describe("the bot fishes", () => {
+  it("walks to the water's edge, casts and reels in on the bite until it holds what the stage asks", () => {
+    const run = play(fishSpec(true), "q_trout");
+    expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
+  }, 180_000);
+
+  it("makes the rod first when it holds none", () => {
+    const run = play(fishSpec(false), "q_trout");
     expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
   }, 240_000);
 });

@@ -93,6 +93,9 @@ export class OpenBot {
   private dirty = true;
   private pressT = new Map<string, number>();
   private unreachableSince = -1;
+  /** The water's edge the bot is fishing from (wild.ts keeps it while it serves), and edges given up as out of reach. */
+  fishing: { item: string; area: string; x: number; y: number; wx: number; wy: number } | null = null;
+  readonly fishBad = new Set<number>();
   /** No "a seal may be in the way" guess before this tick (the last one was given up). */
   private sealRest = 0;
   /** The block the bot stands just out of reach of, and since when. */
@@ -250,6 +253,12 @@ export class OpenBot {
         break;
       case "pickup": case "race": case "craft": case "ability":
         this.progress();
+        break;
+      case "fish":
+        if (e.state === "catch") {
+          this.say(`caught ${e.item}`);
+          this.progress();
+        }
         break;
       case "block":
         if (e.state !== "hit") this.progress();
@@ -849,6 +858,46 @@ export class OpenBot {
           return null;
         }
         return this.travel(x, y, 1, g.why, true);
+      }
+      case "fish": {
+        // V1 fishing (wild.ts): at the water's edge, face the water, cast, wait, and press at once on the bite.
+        if (this.driving()) {
+          this.driver.getOut();
+          return null;
+        }
+        const line = st.open?.needs?.fishing;
+        if (line) {
+          const k = "fish:reel";
+          if (line.state === "bite" && st.tick - (this.pressT.get(k) ?? -999) > 12) {
+            this.pressT.set(k, st.tick);
+            this.progress();
+            this.step({ ...NO_INPUT, aimX: line.x - p.x, aimY: line.y - p.y, buttons: Button.Interact });
+          } else this.idle();
+          return null;
+        }
+        if (Math.hypot(p.x - g.x, p.y - g.y) > 0.45) {
+          const note = this.travel(g.x, g.y, 0.35, g.why, true);
+          // An edge the bot cannot walk to (a pond behind a fence): try the next nearest.
+          if (note && this.fishBad.size < 8) {
+            this.fishBad.add(Math.floor(g.y) * this.area().w + Math.floor(g.x));
+            this.fishing = null;
+            this.unreachableSince = -1;
+            this.dirty = true;
+            this.say(`cannot reach the water's edge at ${g.x},${g.y}; trying another`);
+            return null;
+          }
+          return note;
+        }
+        const ux = g.wx - p.x;
+        const uy = g.wy - p.y;
+        const ul = Math.hypot(ux, uy) || 1;
+        const k = "fish:cast";
+        if (st.open?.needs?.prompt?.act === "cast" && st.tick - (this.pressT.get(k) ?? -999) > 30) {
+          this.pressT.set(k, st.tick);
+          this.progress();
+          this.step({ ...NO_INPUT, aimX: ux, aimY: uy, buttons: Button.Interact });
+        } else this.step({ ...NO_INPUT, moveX: (ux / ul) * 0.25, moveY: (uy / ul) * 0.25, aimX: ux, aimY: uy });
+        return null;
       }
       case "sleep": {
         const d = Math.hypot(p.x - g.x, p.y - g.y);

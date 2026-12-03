@@ -9,10 +9,14 @@
  * - `wildSource`: an item no block drops (raw meat, hide): hunt the nearest wild animal
  *   that drops it, else go to where such animals live.
  *
- * Not played: growing a crop from seed (planting and waiting) and fishing; a food only
- * those give leaves the bot stuck with a note saying so.
+ * - `fishSource`: an item only a fish gives (raw fish): get a rod (held, or made like any
+ *   tool), walk to the nearest water's edge where such a fish lives, cast, and press again
+ *   when the float dips.
+ *
+ * Not played: growing a crop from seed (planting and waiting); a food only that gives
+ * leaves the bot stuck with a note saying so.
  */
-import { Flag, type Creature, type Objective } from "@gen/spec";
+import { Flag, Tile, districtAt, type Creature, type Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
 
@@ -60,6 +64,80 @@ export function wildSource(bot: OpenBot, item: string, why: string): Goal | null
   return roam(bot, list, `${why}: find an animal that drops ${item}`);
 }
 
+/** Can the bot fish for `item`: a fish gives it and the game has a rod to hold or make. */
+export function fishable(bot: OpenBot, item: string): boolean {
+  return creatures(bot).some((c) => c.kind === "fish" && c.drops.some((d) => d.item === item)) && bot.spec.items.some((i) => i.kind === "tool" && i.ref === "rod");
+}
+
+/** How far from the bot a water's edge is looked for, tiles. */
+const SHORE_REACH = 140;
+
+/**
+ * The nearest place to fish for one of these fish: a free tile beside a water tile whose district the fish
+ * lives in (the sim draws the catch from the fish named for the bobber's district, else from those named for
+ * none). Spots in `bad` (given up as out of reach) are passed over.
+ */
+function shore(bot: OpenBot, list: Creature[], bad: Set<number>): { x: number; y: number; wx: number; wy: number } | null {
+  const area = bot.area();
+  const all = creatures(bot).filter((c) => c.kind === "fish");
+  const want = new Set(list.map((c) => c.id));
+  const lives = new Map<string, boolean>();
+  const here = (wx: number, wy: number): boolean => {
+    const region = districtAt(area, wx + 0.5, wy + 0.5);
+    let ok = lives.get(region);
+    if (ok === undefined) {
+      const named = all.filter((c) => c.regions.length && c.regions.includes(region));
+      ok = (named.length ? named : all.filter((c) => !c.regions.length)).some((c) => want.has(c.id));
+      lives.set(region, ok);
+    }
+    return ok;
+  };
+  const me = bot.me();
+  const mx = Math.floor(me.x);
+  const my = Math.floor(me.y);
+  const tile = (x: number, y: number) => (x < 0 || y < 0 || x >= area.w || y >= area.h ? Tile.Solid : area.tiles[y * area.w + x]!);
+  let best: { x: number; y: number; wx: number; wy: number } | null = null;
+  let bd = Infinity;
+  for (let r = 1; r <= SHORE_REACH && r - 2 <= bd; r++) {
+    for (let i = -r; i <= r; i++) {
+      for (const [wx, wy] of [[mx + i, my - r], [mx + i, my + r], [mx - r, my + i], [mx + r, my + i]] as const) {
+        if (tile(wx, wy) !== Tile.Water || !here(wx, wy)) continue;
+        for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const sx = wx + ox;
+          const sy = wy + oy;
+          if (tile(sx, sy) !== Tile.Empty || bad.has(sy * area.w + sx) || bot.sim.solidAt(sx + 0.5, sy + 0.5)) continue;
+          const d = Math.hypot(sx + 0.5 - me.x, sy + 0.5 - me.y);
+          if (d < bd) (bd = d), (best = { x: sx + 0.5, y: sy + 0.5, wx: wx + 0.5, wy: wy + 0.5 });
+        }
+      }
+    }
+  }
+  return best;
+}
+
+/** Fish for `item`: a rod first, then the nearest water's edge where a fish that gives it lives. Null when no fish gives it. */
+export function fishSource(bot: OpenBot, item: string, why: string): Goal | null {
+  const list = creatures(bot).filter((c) => c.kind === "fish" && c.drops.some((d) => d.item === item));
+  if (!list.length || !bot.area().open) return null;
+  const rods = bot.spec.items.filter((i) => i.kind === "tool" && i.ref === "rod").sort((a, b) => (a.n || 1) - (b.n || 1));
+  if (!rods.length) return null;
+  const inv = bot.state.player.inventory;
+  if (!rods.some((r) => (inv[r.id] ?? 0) > 0)) {
+    const rod = rods[0]!;
+    const g = bot.survival?.need(rod.id, 1, `${why}: ${rod.name} to fish with`);
+    return g ?? { kind: "stuck", why, note: `no way to get ${rod.name} to fish for ${item}` };
+  }
+  // The spot already being fished stays the spot: the nearest one changes as the bot walks.
+  const k = bot.fishing;
+  if (k && k.item === item && k.area === bot.state.areaId && !bot.fishBad.has(Math.floor(k.y) * bot.area().w + Math.floor(k.x))) {
+    return { kind: "fish", area: k.area, x: k.x, y: k.y, wx: k.wx, wy: k.wy, why: `${why}: fish for ${item}` };
+  }
+  const spot = shore(bot, list, bot.fishBad);
+  if (!spot) return { kind: "stuck", why, note: `no water's edge in reach where ${list.map((c) => c.name).join(" or ")} can be caught` };
+  bot.fishing = { item, area: bot.state.areaId, ...spot };
+  return { kind: "fish", area: bot.state.areaId, ...spot, why: `${why}: fish for ${item}` };
+}
+
 /** Walk about the middle of a district the animals live in (they appear around the player there). */
 function roam(bot: OpenBot, list: Creature[], why: string): Goal | null {
   const h = homeOf(bot, list);
@@ -84,8 +162,8 @@ export function tameGoal(bot: OpenBot, o: Objective): Goal | null {
   if (!fed.length) {
     const c = list[0]!;
     const why = `tame ${c.name}: get ${c.food} to feed it`;
-    const g = s?.need(c.food, 1, why) ?? wildSource(bot, c.food, why);
-    return g ?? { kind: "stuck", why, note: `the bot cannot get ${c.food} (grown or fished food is not played)` };
+    const g = s?.need(c.food, 1, why) ?? wildSource(bot, c.food, why) ?? fishSource(bot, c.food, why);
+    return g ?? { kind: "stuck", why, note: `the bot cannot get ${c.food} (grown food is not played)` };
   }
   const st = bot.state;
   const e = nearestAnimal(bot, new Set(fed.map((c) => c.id)));
