@@ -72,6 +72,7 @@ export const TRADER: EventImpl = {
   text(g, ev) {
     return sentence(`A trader has stopped ${whereFrom(g, ev.x, ev.y)} selling ${itemName(g, ev.s.item ?? "")}, which no shop sells. Go and buy one before they move on`);
   },
-  doneText: () => "The trader moved on.",
+  timeout: (_g, ev) => (ev.n.bought ? "done" : "missed"),
+  doneText: () => "The trader moved on. You got what they had.",
   missedText: () => "The trader moved on.",
 };

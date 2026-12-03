@@ -22,6 +22,7 @@ import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
 import { planFor, type MissionPlan } from "./plan";
 import { isDistrict } from "./model";
+import { checkLife } from "./life";
 
 export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
@@ -39,6 +40,7 @@ export function checkOpen(ctx: Ctx): void {
   checkMissions(ctx);
   checkSurvival(ctx);
   checkWanted(ctx);
+  checkLife(ctx);
   for (const row of supplyEstimate(spec)) {
     if (!row.short) continue;
     const bi = (spec.blocks ?? []).findIndex((b) => b.id === row.blocks[0]);

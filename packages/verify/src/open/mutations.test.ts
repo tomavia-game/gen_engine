@@ -275,6 +275,23 @@ const cases: Case[] = [
     mutate: (s) => { s.items[9]!.desc = "Mix 200 ml of fuel oil with ammonium nitrate, then pack it tight."; },
     want: [{ code: "text.limit", path: "items[9].desc", message: /content limit 4.*No real-world harm instructions/ }],
   },
+  // L1 life (open/life.ts, life.test.ts has the rest).
+  {
+    name: "a companion with a missing weapon and a recruit of a stranger", fixture: S,
+    mutate: (s) => {
+      s.open!.life = { talk: true, rob: false, events: 0, eventKinds: [], companions: [{ npc: "rook_tamsin", role: "fighter", weapon: "rocket", after: "" }] };
+      s.rules.push({ id: "r_life", on: "start", if: [], do: [{ do: "recruit", ref: "dix_halloran", n: 0, at: "", text: "" }], once: true } as never);
+    },
+    want: [
+      { code: "open.life_ref", path: "open.life.companions[0].weapon", message: /rocket/ },
+      { code: "open.life_ref", path: /^rules\[\d+\]\.do\[0\]\.ref$/, message: /dix_halloran/ },
+    ],
+  },
+  {
+    name: "a street event the game cannot run", fixture: V,
+    mutate: (s) => { s.open!.life = { talk: true, rob: false, events: 3, eventKinds: ["trader"], companions: [] }; },
+    want: [{ code: "open.event_unfit", path: "open.life.eventKinds[0]", message: /cannot happen/ }],
+  },
 ];
 
 /* --------------------------------------------------------- solver mutations */

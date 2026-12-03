@@ -96,7 +96,7 @@ export function tickEvents(g: Game): void {
     const impl = EVENTS[ev.kind];
     const res = impl ? impl.tick(g, ev) : "missed";
     if (res !== "run") finishEvent(g, res);
-    else if (ev.t <= 0) finishEvent(g, "missed");
+    else if (ev.t <= 0) finishEvent(g, impl?.timeout?.(g, ev) ?? "missed");
     return;
   }
   const lf = g.spec.open?.life;

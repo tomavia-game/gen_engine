@@ -40,6 +40,8 @@ export interface EventImpl {
   missedText(g: Game, ev: EventRec): string;
   /** When it ends: what the participants do (default: bystanders walk on, hostiles leave out of sight). */
   end?(g: Game, ev: EventRec, how: "done" | "missed"): void;
+  /** How it ends when LIFE.eventSeconds run out (default missed). */
+  timeout?(g: Game, ev: EventRec): "done" | "missed";
 }
 
 /** A point for an event: LIFE.eventMin to eventMin + 18 tiles away, out of sight, walkable, not in a safe place. */
