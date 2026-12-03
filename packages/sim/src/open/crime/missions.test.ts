@@ -1,6 +1,7 @@
 /** Missions with the real crime system: escape, the wanted and spotted fail conditions, reputation rewards. */
 import { describe, expect, it } from "vitest";
-import { FACTION, STORY, WANTED } from "@gen/spec";
+import { FACTION, Flag, STORY, WANTED } from "@gen/spec";
+import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { run } from "../../testing";
 import { openGame, openSpec, quest } from "../core/test-helpers";
@@ -71,5 +72,22 @@ describe("missions and the wanted level", () => {
     expect(qstate(g, "m").state).toBe("done");
     expect(repOf(g, "brass_gulls")).toBe(FACTION.repTier[1]);
     expect(repOf(g, "nightjar")).toBe(-FACTION.repTier[0]!);
+  });
+
+  it("foes a stage spawns to be defeated come to fight, even from a faction that is neutral to the player", () => {
+    const g = game([mission("m", [{ text: "Defeat 2 Gull Deckhands at Pier Four", objective: { type: "defeat", ref: "gull_deckhand", n: 2 }, begin: [{ do: "spawn_enemy", ref: "gull_deckhand", n: 2, at: "pier_four" }] }])]);
+    onRoad(g, 120.5);
+    start(g, "m");
+    run(g, 2);
+    const spawned = (g.d.state.entities as Entity[]).filter((e) => e.kind === "enemy" && e.ref === "gull_deckhand" && e.ai.owMission === "m");
+    expect(spawned.length).toBe(2);
+    for (const e of spawned) {
+      expect(e.flags & Flag.Hostile).toBeTruthy();
+      expect(e.flags & Flag.Neutral).toBeFalsy();
+    }
+    // A member of the same faction the stage did not spawn stays neutral.
+    const other = put(g, "gull_deckhand", 126.5, ROAD_Y);
+    run(g, 1);
+    expect(other.flags & Flag.Neutral).toBeTruthy();
   });
 });
