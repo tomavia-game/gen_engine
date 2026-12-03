@@ -249,7 +249,11 @@ class LifeLayer implements OpenExtra {
       const s = Math.min(1.6, bubbleScale(Math.hypot(e.x - cam.x, h - cam.y, e.y - cam.z)) * 0.9);
       chev.scale.set(s, s, 1);
       chev.position.set(e.x, h, e.y);
-      chev.visible = fade > 0.5;
+      // In first person a companion right at the player's feet (just caught up, or teleported
+      // along) would put its marker in the player's face: shown once it is a step away.
+      const close = view.mode === "first" && Math.hypot(e.x - cam.x, e.y - cam.z) < 1.6;
+      chev.visible = fade > 0.5 && !close;
+      ring.visible = !close;
     }
     for (let i = n; i < this.rings.length; i++) {
       this.rings[i]!.visible = false;
