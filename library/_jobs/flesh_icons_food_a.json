@@ -1,0 +1,940 @@
+{
+ "job": "flesh_icons_food_a",
+ "group": "flesh_items",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "itm_raw_meat",
+   "kind": "item",
+   "name": "Raw Meat",
+   "tags": [
+    "raw",
+    "meat",
+    "item",
+    "icon",
+    "food",
+    "red",
+    "white",
+    "thick",
+    "steak",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A thick raw red steak of meat with a white bone, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_raw_meat.webp",
+   "w": 192,
+   "h": 173,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 173,
+      "px": 96,
+      "py": 87
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 10,
+   "hueShare": 0.919,
+   "colors": [
+    "#c63829",
+    "#fbd7b8",
+    "#771a16",
+    "#280803",
+    "#d85945"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "meat",
+    "raw"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_roast_leg",
+   "kind": "item",
+   "name": "Roast Leg",
+   "tags": [
+    "roast",
+    "leg",
+    "item",
+    "icon",
+    "food",
+    "meat",
+    "cooked",
+    "gold",
+    "brown",
+    "roasted",
+    "bone",
+    "golden",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A roasted leg of meat on the bone, golden brown, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_roast_leg.webp",
+   "w": 192,
+   "h": 172,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 172,
+      "px": 96,
+      "py": 86
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 25,
+   "hueShare": 0.915,
+   "colors": [
+    "#c75905",
+    "#973a06",
+    "#170601",
+    "#692607",
+    "#e47609"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "meat",
+    "cooked",
+    "roast"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_raw_fish",
+   "kind": "item",
+   "name": "Raw Fish",
+   "tags": [
+    "raw",
+    "fish",
+    "item",
+    "icon",
+    "food",
+    "silver",
+    "whole",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A whole raw silver fish, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_raw_fish.webp",
+   "w": 192,
+   "h": 126,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 126,
+      "px": 96,
+      "py": 63
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.385,
+   "colors": [
+    "#d7c8b7",
+    "#27150a",
+    "#a7a8a7",
+    "#685748",
+    "#a88b75"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "fish",
+    "raw"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_grilled_fish",
+   "kind": "item",
+   "name": "Grilled Fish",
+   "tags": [
+    "grilled",
+    "fish",
+    "item",
+    "icon",
+    "food",
+    "cooked",
+    "dark",
+    "whole",
+    "char",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A whole grilled fish with dark char stripes, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_grilled_fish.webp",
+   "w": 192,
+   "h": 137,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 137,
+      "px": 96,
+      "py": 69
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 27,
+   "hueShare": 0.908,
+   "colors": [
+    "#291408",
+    "#683917",
+    "#895527",
+    "#b66926",
+    "#b78658"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "fish",
+    "cooked"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_rye_loaf",
+   "kind": "item",
+   "name": "Rye Loaf",
+   "tags": [
+    "rye",
+    "loaf",
+    "item",
+    "icon",
+    "food",
+    "bread",
+    "baked",
+    "brown",
+    "round",
+    "crusty",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A round crusty brown loaf of bread with a scored top, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_rye_loaf.webp",
+   "w": 192,
+   "h": 150,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 150,
+      "px": 96,
+      "py": 75
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.973,
+   "colors": [
+    "#b96518",
+    "#964b15",
+    "#d98429",
+    "#371704",
+    "#e7b888"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "bread",
+    "baked"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_wheat_bundle",
+   "kind": "item",
+   "name": "Wheat Bundle",
+   "tags": [
+    "wheat",
+    "bundle",
+    "item",
+    "icon",
+    "food",
+    "grain",
+    "crop",
+    "gold",
+    "golden",
+    "stalks",
+    "tied",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A bundle of golden wheat stalks tied with string, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_wheat_bundle.webp",
+   "w": 166,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 166,
+      "h": 192,
+      "px": 83,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 33,
+   "hueShare": 0.993,
+   "colors": [
+    "#683707",
+    "#a76717",
+    "#c88628",
+    "#e8aa45",
+    "#381a03"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "grain",
+    "wheat",
+    "crop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_milk_pail",
+   "kind": "item",
+   "name": "Milk Pail",
+   "tags": [
+    "milk",
+    "pail",
+    "item",
+    "icon",
+    "food",
+    "drink",
+    "dairy",
+    "white",
+    "wooden",
+    "fresh",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A wooden pail full of fresh white milk, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_milk_pail.webp",
+   "w": 158,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 158,
+      "h": 192,
+      "px": 79,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 26,
+   "hueShare": 0.732,
+   "colors": [
+    "#774726",
+    "#a76938",
+    "#fbf2dc",
+    "#281408",
+    "#482915"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "milk",
+    "drink",
+    "dairy"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_eggs",
+   "kind": "item",
+   "name": "Eggs",
+   "tags": [
+    "eggs",
+    "item",
+    "icon",
+    "food",
+    "egg",
+    "brown",
+    "straw",
+    "nest",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "Three brown eggs in a small straw nest, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_eggs.webp",
+   "w": 192,
+   "h": 157,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 157,
+      "px": 96,
+      "py": 79
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 30,
+   "hueShare": 0.992,
+   "colors": [
+    "#f5a967",
+    "#784715",
+    "#b67829",
+    "#562a09",
+    "#d5973a"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "eggs",
+    "egg"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_red_berries",
+   "kind": "item",
+   "name": "Red Berries",
+   "tags": [
+    "red",
+    "berries",
+    "item",
+    "icon",
+    "food",
+    "fruit",
+    "handful",
+    "shiny",
+    "leaves",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A handful of shiny red berries with leaves, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_red_berries.webp",
+   "w": 192,
+   "h": 184,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 184,
+      "px": 96,
+      "py": 92
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 2,
+   "hueShare": 0.531,
+   "colors": [
+    "#778826",
+    "#a71716",
+    "#292703",
+    "#48570a",
+    "#470804"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "fruit",
+    "berries"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_vegetables",
+   "kind": "item",
+   "name": "Vegetables",
+   "tags": [
+    "vegetables",
+    "item",
+    "icon",
+    "food",
+    "carrot",
+    "crop",
+    "purple",
+    "bundle",
+    "carrots",
+    "leek",
+    "turnip",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A bundle of carrots, a leek and a purple turnip, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_vegetables.webp",
+   "w": 177,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 177,
+      "h": 192,
+      "px": 89,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.456,
+   "colors": [
+    "#f77708",
+    "#394707",
+    "#576816",
+    "#869727",
+    "#d85702"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "vegetables",
+    "carrot",
+    "crop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_potatoes",
+   "kind": "item",
+   "name": "Potatoes",
+   "tags": [
+    "potatoes",
+    "item",
+    "icon",
+    "food",
+    "vegetables",
+    "potato",
+    "crop",
+    "brown",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "Two brown potatoes, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_potatoes.webp",
+   "w": 192,
+   "h": 163,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 163,
+      "px": 96,
+      "py": 82
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 32,
+   "hueShare": 0.974,
+   "colors": [
+    "#c98836",
+    "#97581a",
+    "#e5a748",
+    "#371906",
+    "#683a14"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "vegetables",
+    "potato",
+    "crop"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_stew",
+   "kind": "item",
+   "name": "Stew",
+   "tags": [
+    "stew",
+    "item",
+    "icon",
+    "food",
+    "cooked",
+    "soup",
+    "wooden",
+    "bowl",
+    "hot",
+    "meat",
+    "vegetable",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A wooden bowl of hot meat and vegetable stew with steam, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_stew.webp",
+   "w": 182,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 182,
+      "h": 192,
+      "px": 91,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 23,
+   "hueShare": 0.913,
+   "colors": [
+    "#683519",
+    "#96552b",
+    "#371808",
+    "#b87547",
+    "#b7a697"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "stew",
+    "cooked",
+    "soup"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_canned_food",
+   "kind": "item",
+   "name": "Canned Food",
+   "tags": [
+    "canned",
+    "food",
+    "item",
+    "icon",
+    "tin",
+    "modern",
+    "can",
+    "plain",
+    "paper",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A tin can of food with a plain paper label, no lettering, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_canned_food.webp",
+   "w": 146,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 146,
+      "h": 192,
+      "px": 73,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 31,
+   "hueShare": 0.575,
+   "colors": [
+    "#e5b57a",
+    "#ba8556",
+    "#767679",
+    "#585659",
+    "#f6d29c"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "canned",
+    "tin",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_wrapped_sandwich",
+   "kind": "item",
+   "name": "Wrapped Sandwich",
+   "tags": [
+    "wrapped",
+    "sandwich",
+    "item",
+    "icon",
+    "food",
+    "street food",
+    "modern",
+    "white",
+    "half",
+    "paper",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A sandwich half wrapped in white paper, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_wrapped_sandwich.webp",
+   "w": 192,
+   "h": 170,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 170,
+      "px": 96,
+      "py": 85
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 28,
+   "hueShare": 0.603,
+   "colors": [
+    "#e9d7c8",
+    "#cab5a8",
+    "#e7b778",
+    "#b59a88",
+    "#462b17"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "sandwich",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_soda_cup",
+   "kind": "item",
+   "name": "Soda Cup",
+   "tags": [
+    "soda",
+    "cup",
+    "item",
+    "icon",
+    "food",
+    "drink",
+    "modern",
+    "paper",
+    "lid",
+    "straw",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A paper cup of soda with a lid and a straw, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_soda_cup.webp",
+   "w": 108,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 108,
+      "h": 192,
+      "px": 54,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 16,
+   "hueShare": 0.752,
+   "colors": [
+    "#992813",
+    "#c83a18",
+    "#d8c6b9",
+    "#e6b988",
+    "#e5542a"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "drink",
+    "soda",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  },
+  {
+   "id": "itm_water_bottle",
+   "kind": "item",
+   "name": "Water Bottle",
+   "tags": [
+    "water",
+    "bottle",
+    "item",
+    "icon",
+    "food",
+    "drink",
+    "modern",
+    "blue",
+    "clear",
+    "plastic",
+    "inventory",
+    "pickup"
+   ],
+   "desc": "A clear plastic bottle of water with a blue cap, an item icon for a food item.",
+   "biomes": [],
+   "file": "item/itm_water_bottle.webp",
+   "w": 74,
+   "h": 192,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 74,
+      "h": 192,
+      "px": 37,
+      "py": 96
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "none",
+   "hue": 206,
+   "hueShare": 0.724,
+   "colors": [
+    "#99b5c9",
+    "#789bb4",
+    "#c8d9e3",
+    "#091727",
+    "#577b96"
+   ],
+   "roles": [
+    "food",
+    "item",
+    "drink",
+    "water",
+    "modern"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-flare",
+    "sheet": "flesh_icons_food_a#0",
+    "batch": "flesh_items"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:23:31.794Z"
+}
