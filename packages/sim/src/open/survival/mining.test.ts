@@ -84,7 +84,8 @@ describe("mining", () => {
       }
     }
     // The fixture covers every block kind.
-    expect([...kinds].sort()).toEqual(Object.keys(BLOCK_KINDS).filter((k) => k !== "soil").sort());
+    // (crop is a docs/FLESHOUT.md kind the fixture does not have until its work package lands.)
+    expect([...kinds].sort()).toEqual(Object.keys(BLOCK_KINDS).filter((k) => k !== "soil" && k !== "crop").sort());
   });
 
   it("swings do not take down what the player built; build mode does", () => {

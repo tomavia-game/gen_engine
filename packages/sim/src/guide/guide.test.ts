@@ -4,7 +4,7 @@
  * and item source, engine-written hints, and determinism.
  */
 import { describe, expect, it } from "vitest";
-import { Button, OBJECTIVES, Quest, type GameSpec, type Objective, type SimEvent, type Spawn } from "@gen/spec";
+import { Button, OBJECTIVES, Quest, available, type GameSpec, type Objective, type SimEvent, type Spawn } from "@gen/spec";
 import { openSpec } from "../open/core/test-helpers";
 import { openTestWorld } from "../open/core/testworld";
 import { setMissionDeps } from "../open/missions/deps";
@@ -176,7 +176,9 @@ describe("instructions", () => {
   });
 
   it("covers every objective type in the vocabulary", () => {
-    for (const id of Object.keys(OBJECTIVES)) expect(cases[id], id).toBeDefined();
+    // Every enabled objective. The docs/FLESHOUT.md objectives are disabled until their work
+    // package implements them and adds a case here (or a test of its own instruction).
+    for (const id of available(OBJECTIVES)) expect(cases[id], id).toBeDefined();
   });
 
   for (const [type, make] of Object.entries(cases)) {
