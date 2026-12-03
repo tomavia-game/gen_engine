@@ -161,7 +161,60 @@ Owns: `packages/sim/src/open/story/`, `ui/open/flesh/StoryHud.tsx`, `render3d/op
 
 ## Wave 2 (after the packages are merged)
 
-- **P2 Authoring the new systems.** Map `OPEN_FEATURES` and the design-sheet axes to spec fields in the compiler; author creatures, jobs, properties, companions, bystander lines, barks and loot tables; enable `OPEN_FEATURES`; genre recipes, pattern cards and the skills in `skills/`; fake-model labels.
-- **Presentation pass.** Sounds for the nineteen events, map glyphs, 2D fallback, a headless play check of each camera.
-- **Reference games.** Add the new fields to `open_saltmarrow` and `open_sundered_vale`, update the golden hashes deliberately, run the acceptance test.
-- **Real-model runs** through the `pipeline-smoke` workflow, fixes, docs (`STATUS.md`, `OPENWORLD.md`, `PIPELINE.md`), merge to `main`, deploy.
+All nine wave 1 packages are merged. Still disabled in the vocabulary: the `rooftop` place kind, the street events `brawl`, `pursuit`, `street_race` and `rare_beast`, the job kinds `hunt` and `supply`, and every `OPEN_FEATURES` id (P2 enables those it authors). Five packages run in parallel; the rules for every work package above still hold.
+
+### P2 Authoring the new systems (pipeline compile and stages, design)
+
+Makes generated games use what wave 1 built. Owns `packages/pipeline/src/authoring/`, `compile/`, `stages/open.ts`, `stages/design.ts`, `stages/open-repair.ts`, `stages/story.ts`, new stage files, `prompts/stages.ts`, `prompts/story.ts`, `run.ts`, `plan.ts`, `testing/fake.ts`, `packages/design/src/`, and the `OPEN_FEATURES` table in `@gen/spec`.
+
+- The design sheet's features (`axes.features`), the family, the size and the 18+ confirmation decide in code, as tiers: `open.explore`, `open.life` (talk, rob, events, event kinds), `open.needs`, and the abilities the player starts with or is given (`climb`, `vault`, `sneak`). Per-family defaults when the creator chose nothing. `OPEN_FEATURES` ids are enabled as each gets its mapping.
+- Models write the content: creatures and the food chain, crops, fishing; side jobs, properties and armour; companions; bystander lines and nerve; the collectible, notes and loot; and missions that use the new objectives (`discover`, `tame`, `job`, `buy`, `tail`) only where the game has what they need.
+- Compile enforces every constraint listed under "Authoring notes" below, so what reaches verify is sound; the repair map routes the `wild.*`, `life.*`, `city.*`, `open.explore_*` and `open.story_*` codes to the section that can fix them.
+- The plan (`GamePlan.systems`) names the systems the game will have in the player's words.
+
+### Q2 Writing quality and proof (skills, text pass, repair ladder, verify text)
+
+Owns `skills/`, `packages/pipeline/src/prompts/skills.ts` (the skill texts and bundle; P2 adds one mapping line per new stage), `text/`, `stages/repair.ts`, `stages/open-ladder.ts`, `stages/review.ts`, and text coverage in `packages/verify/src/`.
+
+- Skills: `mission-chains` and `mission-design` for acts, turning points, nine or ten story missions, choices that endings read, calls, stealth and tails; `writing-directive-dialogue` for barks and bystander lines; `side-activities`, `sandbox-systems`, `survival-loop` and `traversal-vehicles` for side jobs, property, companions, street events, animals, food, crops and fishing; `openworld-layout` for interiors, rooftops and secrets; `openworld-onboarding` for the tutorial the engine now gives.
+- The consistency helpers from `@gen/verify` (`consistencyFindings`, `fixFor`, `applyFix`) run after the static check and again after the open-world ladder: `open.drop_tool`, `open.count_unmet` and `open.choice_unset` are fixed in code; `open.dialogue_promise` goes to the text repair with the reason, and the helper's rewrite is the fallback.
+- The open-world ladder: why a run stopped with budget left and "no further rung"; side missions and activities bot-played when time allows.
+- `plainTextIssues`, `text.limit` and the protected-name check cover barks, bystander lines, notes, call text, act intros and endings.
+
+### G2 Glue, HUD, input and sound (sim glue, runtime `ui/`, `input/`, `audio/`)
+
+- Every new objective and prompt has a `registerHow` line and every new activity a `registerTodoSource` entry (side jobs, property for sale, a street event in progress, secrets left in the district, an animal that can be tamed); `offerable` asks `actAllows` so the guide and the list skip missions of a later act.
+- One prompt stack: the nearby prompt (L1), the job and property prompts (C1), the explore prompt (X1) and the wild prompt (V1) never claim the same key at once, each has a pad button and a touch button, and hints can show the Sneak and Jump glyphs.
+- Sounds for the nineteen events; the ending's title on the end screen (an optional `title` on the `end` event); a busted banner; a street event's result line; doors, found secrets, job and property places on the map and minimap; the 2D fallback marks what it can.
+- A headless look at every HUD piece on a phone-sized and a desktop screen.
+
+### D2 3D presentation (runtime `render3d/`, asset slots)
+
+- The camera rig and the cutaway follow a player on a roof; climbing, jumping and zip lines read well in each camera.
+- First-person hands and held items with more shape; the interior ceiling and night lighting re-shot; frame cost of first person brought to the overhead camera's.
+- Every flesh layer (`render3d/open/flesh/`) checked in overhead, chase and first person: upright markers, fade at the view edge, nothing attached to a hidden player.
+- A `creature:<id>` art slot so the library can hold animals, with the code-drawn animal as the fallback.
+
+### R2 Reference games (fixtures, golden hashes, acceptance)
+
+`open_saltmarrow` and `open_sundered_vale` gain every system that fits them (acts, calls, endings, barks, bystander lines, companions, street events, side jobs, property, armour, interiors, rooftops, secrets and notes, stealth and a tail; needs, food, animals, taming, crops, fishing), with missions that use the new objectives. Golden hashes are updated deliberately, and the acceptance run plays both on seeds 1 to 5 with everything on.
+
+### Authoring notes (from the wave 1 reports)
+
+**Exploration (X1).** `open.explore = { interiors, roofs, secrets, collectible, loot }`, tiers 0 to 5. City: interiors 2 to 3, roofs 2 to 4, secrets 2 to 3 and a collectible. Survival and adventure: interiors 1 to 2, roofs 0 to 1, secrets 2 to 4. One item of kind `collectible`; `note` items whose `desc` is the text read and whose optional `ref` is a flag. Enforce: `roofs > 0` only when the player can get `climb`; loot holds no key or quest item; a `discover` of `"secret"` needs secrets or interiors above 0; a `discover` of a place kind needs that many landmarks of the kind, home excluded; an `entered_building` rule names a landmark with an interior; nothing the story needs goes inside a generated building.
+
+**Life (L1).** `open.life = { talk, rob, events, eventKinds, companions[] }`; `peds[].lines` (small talk about the place, never an instruction) and `peds[].nerve` (`flee`, `fight`, `call`); `npcs[].barks`. City: talk on; rob only when the creator confirmed 18 or older; events tier 2 or 3 from mugging, ambush, supply_drop, trader, stranded; one or two companions (a fighter with a melee weapon or a gunner with a pistol) available after a mid-chain story mission. Survival: no pedestrians, so only ambush and supply_drop (which needs ammo, a consumable or a material), events tier 1 or 2, optionally a medic. Enforce: drop any event kind `eventUnfit` (`@gen/sim`, `open/life/fit`) rejects; companion `npc`, `weapon` and `after` exist, no duplicates, at most 4; `recruit` and `has_companion` name a listed companion; `events > 0` exactly when kinds are listed.
+
+**Survival depth (V1).** `open.needs = { hunger, warmth }` (0 is off, 1 drains slowest); items of kind `food` (`n` = tier), `seed` (`ref` = a crop block) and a `tool` with `ref: "rod"`; blocks of kind `crop` (`solid: false`, `grow` tier, drops that include seeds back); `creatures[]` of kind prey, herd, pet, steed or fish with regions, abundance, hp, drops, `food`, `gives`, `vehicle`, `bite`, `night`; cooking is an ordinary recipe at a station. A worked chain: a deer (prey) drops raw venison (food 1), a campfire recipe makes roast venison (food 3); tall grass drops wheat seeds, the wheat crop gives wheat (food 2) and seeds; a goat (herd) is tamed with wheat and gives milk; a fox (pet) is tamed with raw venison; a wild pony (steed) is tamed with wheat and becomes a mount vehicle. Enforce: every id exists; a steed names a vehicle of kind `mount`; a seed names a crop and has a source other than its own crop; hunger above 0 needs an obtainable food; a rod needs fish with drops and fish need a rod; prey and fish have drops; tamable animals have a `food`; no animals in street districts. The bot cannot grow crops or fish: never make a required objective depend only on a crop or a fish.
+
+**City depth (C1).** `jobs[]` and `properties[]`, each at a district landmark of kind `job` or `property`; armour is an item of kind `armor` sold in a shop. Kinds: taxi (a car), courier (a van; `item` names the parcel), vigilante (the law faction, a gang enemy as target), bounty (a gang enemy), rampage (a gang with members); at most one job per district; none for survival yet. Tiers: job pay 2 early, 3 for bounty and vigilante; a first safehouse at price 1 or 2, later places 3 to 5; income 0 to 2; armour tier 2. A `buy` stage must be affordable from story money or a job open by then; offer property after the first or second story mission.
+
+**Story (M1).** `call` (ref = an NPC who is alive, text = one plain line) in rules, a stage's `then` or `begin` (safe on a retry), rewards or dialogue. Acts numbered from 1 without gaps; every story mission and the finale has an act; the finale is in the last act; no mission requires one of a later act; every act has a story mission. At most 4 endings, the last without conditions; `set_ending` names an existing ending. A tail follows an NPC placed in a district to a landmark in a district, has no timer, and for a car tail spawns the vehicle first in the stage's `begin`. Give the player `sneak` before any stage that fails when the player is seen.
+
+**Clarity (K1).** `registerHow(key, fn)` (`packages/sim/src/guide/how.ts`; key = an objective type, `gate:<kind>` or `step:<what>`; the first registration wins) and `registerTodoSource((g, here) => [...])` (`packages/sim/src/open/tutorial/`). The pipeline's mission comprehension check makes one small call per open-world job.
+
+**Design sheet (O1).** Camera, size, length and difficulty decide in code. Combat, progression, narrative, tone, the features (`axes.features`) and the note still reach only the prompts.
+
+## Wave 3
+
+Real-model runs through the `pipeline-smoke` workflow, fixes, a headless play of generated games, docs (`STATUS.md`, `OPENWORLD.md`, `PIPELINE.md`), merge to `main`, deploy.
