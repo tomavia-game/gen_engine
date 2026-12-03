@@ -4,7 +4,8 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { runPipelineDetailed, type RunDeps } from "./run";
 import { intake } from "./stages/intake";
 import { CostMeter } from "./providers/cost";
-import { FakeModels, VirtualClock, fakeHost, fakeIntake, type FakeOptions } from "./testing/fake";
+import { FakeModels, VirtualClock, fakeActs, fakeHost, fakeIntake, fakeStory, type FakeOptions } from "./testing/fake";
+import { NARRATIVE_GROUP } from "./stages/fill";
 import { decompile } from "./compile/decompile";
 
 async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}, deps: Pick<RunDeps, "stopAfter"> = {}) {
@@ -158,6 +159,37 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
       expect(story.rival).toBe(OPEN_FIXTURES[name]!.npcs.at(-1)!.id);
     });
   }
+
+  it("keeps the other acts when one act's missions call fails, and splits a large cast's conversations", async () => {
+    const fixture = OPEN_FIXTURES.open_saltmarrow!;
+    // Three more townsfolk than the fixture has, so the cast is over one call's share.
+    const people = () => {
+      const s = decompile(fixture).skeleton;
+      const extra = s.npcs!.find((n) => !n.shop?.length)!;
+      for (const name of ["Ada Brine", "Cole Ferris", "Mina Holt"]) s.npcs!.push({ ...extra, id: name.toLowerCase().replace(" ", "_"), name });
+      return s;
+    };
+    const bible = () => {
+      const s = fakeStory(fixture);
+      for (const name of ["Ada Brine", "Cole Ferris", "Mina Holt"]) s.cast.push({ ...s.cast[0]!, name, role: "Dock worker" });
+      return s;
+    };
+    const { output, models, debug } = await runWith(fixture, { fail: ["missions_act2"], answers: { skeleton_fighters: people, skeleton_people: people, skeleton_regions: people, skeleton_logic: people, story: bible } }, OPEN, { stopAfter: "static" });
+    const spec = output.bundle.spec;
+    expect(() => parseSpec(spec)).not.toThrow();
+    expect(debug.notes.join("\n")).toMatch(/missions of act 2 failed/);
+    const act2 = [...fakeActs(fixture)].filter(([, a]) => a === 2).map(([id]) => id);
+    expect(act2.length).toBeGreaterThan(0);
+    const ids = spec.quests.filter((q) => q.mission).map((q) => q.id);
+    for (const id of act2) expect(ids).not.toContain(id);
+    expect(spec.quests.find((q) => q.mission?.kind === "finale")).toBeDefined();
+    // Every story mission still requires the one before it (compile reconnects the chain across the gap).
+    const story = spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale");
+    for (let i = 1; i < story.length; i++) expect(story[i]!.mission!.requires.map((g) => g.ref)).toContain(story[i - 1]!.id);
+    // The cast grows with the bible's characters; more than six named people are written in two parallel calls.
+    expect(spec.npcs.length).toBeGreaterThan(NARRATIVE_GROUP);
+    expect(models.calls).toContain("narrative_cast");
+  });
 
   it("makes an open world by default for an open-world request", async () => {
     const { output, models } = await runWith(OPEN_FIXTURES.open_saltmarrow!, {}, { env: { PIPELINE_NO_IMAGES: "1" } }, { stopAfter: "static" });
