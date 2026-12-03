@@ -46,6 +46,37 @@ describe("mock API", () => {
     expect((pub.body.game as { published: boolean }).published).toBe(true);
   });
 
+  it("the design sheet and plan review: plan, refused change, revision, build", async () => {
+    const created = await call("POST", "/jobs", { prompt: "A lighthouse keeper on a stormy island" });
+    const job = created.body.job as Job;
+    const kinds = new Set(job.questions!.map((q) => q.kind));
+    expect([...kinds].sort()).toEqual(["many", "one", "text"]);
+    expect((await call("POST", `/jobs/${job.id}/start`, { answers: {}, notes: "please refuse this" })).status).toBe(422);
+
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const t0 = Date.now();
+    let j = (await call("POST", `/jobs/${job.id}/start`, { answers: {}, notes: "A pet crow.", review: true })).body.job as Job;
+    expect(j.status).toBe("running");
+    vi.setSystemTime(t0 + 10_000);
+    j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
+    expect(j.status).toBe("review");
+    expect(j.plan?.title).toBeTruthy();
+    expect(j.plan?.caveats).toEqual(["Your note: A pet crow."]);
+    expect((await call("POST", `/jobs/${job.id}/approve`, { editToken: "nope" })).status).toBe(403);
+    expect((await call("POST", `/jobs/${job.id}/approve`, { editToken: job.editToken, changes: "please refuse" })).status).toBe(422);
+    await call("POST", `/jobs/${job.id}/approve`, { editToken: job.editToken, changes: "More storms" });
+    vi.setSystemTime(t0 + 20_000);
+    j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
+    expect(j.status).toBe("review");
+    expect(j.planRound).toBe(1);
+    expect(j.plan?.pitch).toContain("More storms");
+    await call("POST", `/jobs/${job.id}/approve`, { editToken: job.editToken });
+    vi.setSystemTime(t0 + 23_000);
+    j = (await call("GET", `/jobs/${job.id}`)).body.job as Job;
+    expect(j.status).toBe("running");
+    expect(j.plan).toBeTruthy();
+  });
+
   it("refuses kindly at intake", async () => {
     const j = (await call("POST", "/jobs", { prompt: "please [refuse] this one" })).body.job as Job;
     expect(j.status).toBe("failed");

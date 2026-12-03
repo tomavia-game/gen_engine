@@ -5,19 +5,19 @@
  */
 import type { Job, Reveal, StageStatus } from "@gen/spec";
 
-/** The end-to-end target the product promises. */
-export const TARGET_MS = 180_000;
+/** The end-to-end target the product promises: about six minutes from start to a playable game. */
+export const TARGET_MS = 360_000;
 
-export type Screen = "questions" | "progress" | "done" | "failed";
+export type Screen = "questions" | "review" | "progress" | "done" | "failed";
 
 export function screenFor(job: Pick<Job, "status">): Screen {
   switch (job.status) {
     case "questions":
       return "questions";
+    case "review":
+      return "review";
     case "running":
     case "needs_shots":
-    // The plan review screen (docs/FLESHOUT.md, O1) replaces this once it is built.
-    case "review":
       return "progress";
     case "done":
       return "done";
@@ -40,7 +40,8 @@ export function isRefusal(job: Pick<Job, "status" | "stages" | "answers">): bool
 /** Polling cadence: about once a second, backing off while the network is failing, never past 10 s. */
 export function nextPollDelay(job: Pick<Job, "status"> | undefined, consecutiveErrors: number): number | null {
   if (job && isTerminal(job)) return null;
-  if (job?.status === "questions") return null;
+  // Waiting for the creator: nothing changes until they answer.
+  if (job?.status === "questions" || job?.status === "review") return null;
   if (consecutiveErrors <= 0) return 1_000;
   return Math.min(10_000, 1_000 * 2 ** Math.min(consecutiveErrors, 4));
 }
@@ -61,7 +62,7 @@ export function formatStageMs(ms: number | undefined): string {
 
 export interface TimingView {
   elapsedMs: number;
-  /** 0..1 of the three-minute target, clamped. */
+  /** 0..1 of the six-minute target, clamped. */
   targetFraction: number;
   overTarget: boolean;
   label: string;
@@ -116,6 +117,7 @@ export function stageRows(stages: readonly StageStatus[]): StageRow[] {
 /** One sentence for screen readers and the header when the active stage changes. */
 export function headline(job: Pick<Job, "status" | "stages" | "reveal">): string {
   if (job.status === "needs_shots") return "Taking test photographs of your game";
+  if (job.status === "review") return "The plan is ready for you";
   if (job.status === "done") return "Your game is ready";
   if (job.status === "failed") return "The build stopped";
   const running = job.stages.filter((s) => s.status === "running");

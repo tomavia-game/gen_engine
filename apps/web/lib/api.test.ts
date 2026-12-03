@@ -34,6 +34,26 @@ describe("api client", () => {
     expect(JSON.parse(String(init.body))).toEqual({ answers: { mood: "cozy" } });
   });
 
+  it("sends the note and the review flag with start, and answers a plan with the edit token", async () => {
+    const { c, f } = client(async () => respond(200, { job }));
+    await c.startJob("j", { mood: "cozy" }, false, { notes: "A pet crow.", review: true });
+    expect(JSON.parse(String(f.mock.calls[0][1].body))).toEqual({ answers: { mood: "cozy" }, notes: "A pet crow.", review: true });
+    await c.approveJob("j", "tok");
+    expect(f.mock.calls[1][0]).toBe("/api/jobs/j/approve");
+    expect(JSON.parse(String(f.mock.calls[1][1].body))).toEqual({ editToken: "tok" });
+    await c.approveJob("j", "tok", "More rain");
+    expect(JSON.parse(String(f.mock.calls[2][1].body))).toEqual({ editToken: "tok", changes: "More rain" });
+  });
+
+  it("a refused change comes back as a 422 ApiError with the server's reason, not retried", async () => {
+    const { c, f } = client(async () => respond(422, { error: "We can't add that to a game.", code: "refused" }));
+    const err = await c.approveJob("j", "tok", "bad").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(422);
+    expect((err as ApiError).message).toBe("We can't add that to a game.");
+    expect(f).toHaveBeenCalledTimes(1);
+  });
+
   it("retries idempotent reads on 5xx and network errors, then succeeds", async () => {
     let n = 0;
     const { c, f, sleeps } = client(async () => {

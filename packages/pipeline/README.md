@@ -6,7 +6,7 @@ Prompt to verified game bundle. Model stages write flat authoring sections; code
 
 `@gen/pipeline` (`src/index.ts`):
 
-- `runIntake(prompt, host)`: moderation plus the small model; safety verdict, mature themes, design axes, onboarding questions.
+- `runIntake(prompt, host)`: moderation plus the small model; safety verdict, mature themes, design axes, and the design sheet's questions (state `v: 3`). `applyAnswers(state, answers, notes)` / `designChoices` in `authoring/axes.ts` turn the answers into typed choices. Camera, size, length and difficulty are then applied in compile, and `prompts/preferences.ts` renders the binding preferences block.
 - `runPipeline(input, host)`: everything after the answers. `runPipelineDetailed` also returns timings, per-call cost, routing and the authoring sections.
 - `compile`, `decompile`: authoring sections to and from the canonical spec.
 - `renameProtected`: replaces names of existing games, characters and franchises in game text.

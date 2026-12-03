@@ -9,6 +9,15 @@ export interface StoredJob extends Omit<Job, "editToken"> {
   /** Opaque intake state handed back to runPipeline. */
   intake?: unknown;
   seed?: number;
+  /**
+   * What the worker does next for a running job (docs/FLESHOUT.md, O1): "plan" writes or
+   * revises the plan and stops in review; "build" (or absent) runs the pipeline.
+   */
+  phase?: "plan" | "build";
+  /** Opaque PlanOutput.state of the plan shown; passed back as PipelineInput.plan. */
+  planState?: unknown;
+  /** The creator's change requests, oldest first; the last one is applied by the next plan phase. */
+  planChanges?: string[];
 }
 
 /** A game as stored: the public GameRecord plus server-only fields. */

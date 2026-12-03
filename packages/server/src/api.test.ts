@@ -30,7 +30,7 @@ describe("full flow", () => {
     expect(started.status).toBe(200);
     const { job: j1 } = await body<{ job: Job }>(started);
     expect(j1.status).toBe("running");
-    expect(j1.answers).toEqual({ view: "top", length: "standard" });
+    expect(j1.answers).toEqual({ view: "top", camera: "chase", length: "standard", features: "interiors,bystanders", notes: "" });
     const token = j1.editToken!;
     expect(token).toMatch(/^[A-Za-z0-9_-]{20,}$/);
 

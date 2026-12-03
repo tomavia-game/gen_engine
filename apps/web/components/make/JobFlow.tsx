@@ -7,8 +7,10 @@ import type { Job } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getJobEntry, rememberGame, saveJobEntry, setActiveJob, type JobEntry } from "../../lib/creator";
 import { isRefusal, screenFor } from "../../lib/progress";
+import { carryAnswers, startRequest } from "../../lib/sheet";
 import { Failure } from "./Failure";
-import { Onboarding } from "./Onboarding";
+import { Onboarding, type StartChoice } from "./Onboarding";
+import { PlanReview } from "./PlanReview";
 import { Progress } from "./Progress";
 import { ShotTaker } from "./ShotTaker";
 import { useJob } from "./useJob";
@@ -23,6 +25,8 @@ export function JobFlow({ id }: { id: string }) {
   const [entry, setEntry] = useState<JobEntry | undefined>();
   const [starting, setStarting] = useState<"generate" | "surprise" | null>(null);
   const [startError, setStartError] = useState<string>();
+  const [answering, setAnswering] = useState<"build" | "change" | null>(null);
+  const [answerError, setAnswerError] = useState<string>();
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string>();
 
@@ -36,7 +40,7 @@ export function JobFlow({ id }: { id: string }) {
   const status = job?.status;
   const gameId = job?.gameId;
   useEffect(() => {
-    if (status === "running" || status === "needs_shots" || status === "questions") setActiveJob(id);
+    if (status === "running" || status === "needs_shots" || status === "questions" || status === "review") setActiveJob(id);
     if (status === "failed") setActiveJob(null);
     if (status === "done" && gameId) {
       const token = getJobEntry(id)?.editToken ?? job?.editToken;
@@ -48,17 +52,40 @@ export function JobFlow({ id }: { id: string }) {
     }
   }, [status, gameId, id, router, job?.editToken]);
 
-  async function start(answers: Record<string, string>, mode: "generate" | "surprise", mature: boolean) {
+  async function start({ answers, mode, mature, notes, review }: StartChoice) {
+    if (!job) return;
     setStarting(mode);
     setStartError(undefined);
     try {
-      const next = await api.startJob(id, answers, mature);
-      setEntry(saveJobEntry({ id, startedAt: Date.now(), answers }));
+      const body = startRequest(job, answers, { mature, notes, review });
+      const next = await api.startJob(id, body.answers, body.mature === true, { notes: body.notes, review: body.review });
+      setEntry(saveJobEntry({ id, startedAt: Date.now(), answers: body.answers, notes: body.notes }));
       setJob(next);
     } catch (err) {
       setStartError(err instanceof ApiError ? err.message : "We couldn't start the build. Please try again.");
     } finally {
       setStarting(null);
+    }
+  }
+
+  /** Answers the plan: build it (no changes) or revise it. A refused change keeps the plan and shows why. */
+  async function answerPlan(changes?: string) {
+    const token = getJobEntry(id)?.editToken ?? job?.editToken;
+    if (!token) {
+      setAnswerError("This browser doesn't hold the key to this build, so only the person who started it can answer the plan.");
+      return;
+    }
+    setAnswering(changes ? "change" : "build");
+    setAnswerError(undefined);
+    try {
+      const next = await api.approveJob(id, token, changes);
+      // The build's clock starts when the plan is approved.
+      if (!changes) setEntry(saveJobEntry({ id, startedAt: Date.now() }));
+      setJob(next);
+    } catch (err) {
+      setAnswerError(err instanceof ApiError ? err.message : "We couldn't send that. Please try again.");
+    } finally {
+      setAnswering(null);
     }
   }
 
@@ -70,10 +97,12 @@ export function JobFlow({ id }: { id: string }) {
       const fresh = await api.createJob(job.prompt);
       saveJobEntry({ id: fresh.id, prompt: job.prompt, editToken: fresh.editToken, createdAt: Date.now() });
       if (fresh.status === "questions") {
-        const answers = job.answers ?? entry?.answers ?? {};
-        // A retry of the same idea keeps the creator's earlier 18+ confirmation (the server checks the new job's themes).
-        await api.startJob(fresh.id, answers, job.mature?.confirmed === true);
-        saveJobEntry({ id: fresh.id, startedAt: Date.now(), answers });
+        const answers = carryAnswers(fresh.questions ?? [], job.answers ?? entry?.answers ?? {});
+        const notes = job.notes ?? entry?.notes;
+        // A retry of the same idea keeps the creator's earlier 18+ confirmation (the server checks the new job's themes)
+        // and their note, and builds straight away: they have seen the questions (and any plan) already.
+        await api.startJob(fresh.id, answers, job.mature?.confirmed === true, { notes });
+        saveJobEntry({ id: fresh.id, startedAt: Date.now(), answers, notes });
       }
       setActiveJob(fresh.id);
       router.replace(`/make/${encodeURIComponent(fresh.id)}`);
@@ -107,6 +136,9 @@ export function JobFlow({ id }: { id: string }) {
 
   const screen = screenFor(job);
   if (screen === "questions") return <Onboarding job={job} busy={starting} error={startError} onStart={start} />;
+  if (screen === "review" && job.plan) {
+    return <PlanReview job={job} busy={answering} error={answerError} onBuild={() => void answerPlan()} onChange={(c) => void answerPlan(c)} />;
+  }
   if (screen === "failed") {
     const refused = isRefusal(job);
     return (

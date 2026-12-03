@@ -8,7 +8,8 @@ import { EXAMPLES } from "../examples";
 import { Glyph } from "../Glyph";
 import styles from "./CreateForm.module.css";
 
-const MAX = 400;
+/** The server's MAX_PROMPT_CHARS default. */
+const MAX = 600;
 
 export function CreateForm() {
   const router = useRouter();
