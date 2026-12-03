@@ -3,6 +3,12 @@
  * what it was before elements existed: every prompt, schema and the compiled
  * spec. The hashes below were recorded on the commit before elements were
  * added to the pipeline (fake models, fixed seed, virtual clock).
+ *
+ * The run stops after the static stage on purpose. The playtests and the balance
+ * pass that follow keep to wall-clock budgets (packages/verify/src/dynamic), so
+ * the spec they leave differs between a fast machine and a loaded one, and a
+ * hash of it failed in CI while passing locally. Everything elements could touch
+ * (the requests, compile) has happened by the static stage.
  */
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
@@ -19,7 +25,7 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
   const models = new FakeModels(spec, clock, meter);
   const h = fakeHost({ env });
   const i = await intake("a test game", h.host, { models, meter, clock });
-  const r = await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7 }, h.host, { models, meter, clock });
+  const r = await runPipelineDetailed({ jobId: "j", gameId: "g", prompt: "a test game", answers: {}, intake: i.state, seed: 7 }, h.host, { models, meter, clock, stopAfter: "static" });
   const sha = (x: unknown) => createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 16);
   const requests = models.requests
     .map((q) => sha({ label: q.label, role: q.role, system: q.system, context: q.context, user: q.user, schema: q.schema, schemaName: q.schemaName, effort: q.effort, maxTokens: q.maxTokens }))
@@ -29,8 +35,8 @@ async function fingerprint(spec: GameSpec, env: Record<string, string>) {
 
 /** Recorded before elements reached the pipeline. */
 const BEFORE: Record<string, { requests: string; spec: string }> = {
-  side_emberwake: { requests: "e152433034c1f953", spec: "316f0acf64d58f3f" },
-  top_lanternfox: { requests: "560ba9843fbb74db", spec: "64009e083de4659e" },
+  side_emberwake: { requests: "e152433034c1f953", spec: "cf662c1613f3c8ed" },
+  top_lanternfox: { requests: "560ba9843fbb74db", spec: "f3a4d1a7557667b7" },
 };
 
 describe("elements switched off leave the pipeline unchanged", () => {
