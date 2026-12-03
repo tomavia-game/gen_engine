@@ -113,6 +113,7 @@ export const CODES = {
   "text.no_verb": { severity: "warn", desc: "A quest title or tracker line is not an instruction naming its target." },
   "text.region_intro": { severity: "warn", desc: "A region banner does not start with the region's name." },
   "text.wordy": { severity: "warn", desc: "Text read during play is over its soft length limit." },
+  "text.small_talk": { severity: "warn", desc: "A bark or bystander line gives an instruction; small talk is never where a step is told." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
 
   /* playtests (dynamic) */

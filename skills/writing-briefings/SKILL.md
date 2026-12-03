@@ -21,6 +21,7 @@ Before play the player must learn two things: what winning means, and what to do
 4. **Tagline:** a hook that still says what you do: "Climb a frozen mountain to relight the last Beacon." Not "Some fires never go out."
 5. **Synopsis:** two or three sentences: who you are, what you must do, how (the main things you do in play). Name the hero, the main place and the final threat.
 6. **No riddles, no questions as the only content, no "someone must".** Say who: you.
+7. **Act titles and intros (open worlds) are briefings too.** An act title is two to four plain words ("Small Change", "Hot Water"). The act intro is one sentence shown when the act begins: what changed and what the player is after now, with names. "The gulls burned Tilly's Garage. Find out who sold you out in Gull Docks." Not "Darkness gathers."
 
 ## Checklist
 
@@ -28,6 +29,7 @@ Before play the player must learn two things: what winning means, and what to do
 - [ ] Intro line 1 says the goal, line 2 says the first step with target and place?
 - [ ] At most one line of mood, and it comes last?
 - [ ] Tagline and synopsis tell the player what they do?
+- [ ] Each act intro says what changed and what the player is after now?
 
 ## Before and after
 

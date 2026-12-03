@@ -671,6 +671,11 @@ const cases: Case[] = [
     mutate: (s) => { s.text.goal = ""; },
     want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],
   },
+  {
+    name: "a bark that gives an instruction; a bark that says nothing", fixture: L,
+    mutate: (s) => { s.npcs[0]!.barks = [{ if: [], text: `Go to ${s.regions[1]!.name} before dark.` }, { if: [], text: "Hey, hey!" }]; },
+    want: [{ code: "text.small_talk", path: "npcs[0].barks[0].text" }, { code: "text.filler_line", path: "npcs[0].barks[1].text" }],
+  },
 
   /* ------------------------------------------------------------- checklist */
   {

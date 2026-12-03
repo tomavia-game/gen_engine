@@ -54,18 +54,12 @@ export interface ReviewResult {
 }
 
 /**
- * Every player-facing string of a spec: verify's collectText plus the story text the
- * fleshing-out round added (barks, act titles and intros, endings), so the review
- * reads those too.
+ * Every player-facing string of a spec: verify's collectText, which covers the text the
+ * fleshing-out round added too (barks, bystander lines, notes, calls, act titles and
+ * intros, endings, side job, property and animal names), so the review reads all of it.
  */
 export function reviewStrings(spec: GameSpec): TextString[] {
-  const out = collectText(spec);
-  const t = (path: string, text: string | undefined, max: number) => out.push({ path, text: text ?? "", required: false, max });
-  spec.npcs.forEach((n, i) => (n.barks ?? []).forEach((b, j) => t(`npcs[${i}].barks[${j}].text`, b.text, 100)));
-  const story = spec.open?.story;
-  story?.acts.forEach((a, i) => (t(`open.story.acts[${i}].title`, a.title, 40), t(`open.story.acts[${i}].intro`, a.intro, 160)));
-  story?.endings.forEach((e, i) => (t(`open.story.endings[${i}].title`, e.title, 50), t(`open.story.endings[${i}].text`, e.text, 240)));
-  return out;
+  return collectText(spec);
 }
 
 /** Text the reviewer reads: every non-empty player-facing string and look tag, one per line. */

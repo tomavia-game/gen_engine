@@ -19,11 +19,22 @@ The end screen answers "what did I just do?" and, on a loss, "what do I do diffe
 6. **Choice endings name the choice's result:** "You freed the Owl. The Grove is safe."
 7. **Under about 200 characters.**
 
+## Endings by choice (open worlds)
+
+An open world's story may have two to four endings. The game shows the one a `set_ending` action chose, else the first whose conditions hold; its title appears as a banner and its text replaces the win text.
+
+- **Each ending has a short title** (two to four words, a name for how it ended: "Harbour Boss", "The Quiet Road") and a text in the rules above.
+- **The text says what the player's choice did,** with the names: who they sided with, what became of the rival, how the place stands now. "You handed the gulls the ledger. The docks are theirs, and Vex answers to you."
+- **Endings that read a flag come first; the last ending has no condition,** so one always applies, and it still names the goal achieved.
+- **Every ending is a win.** Losing is the lose text, not an ending.
+- **No ending contradicts the finale:** if the finale defeats the rival, no ending has the rival ruling the city.
+
 ## Checklist
 
 - [ ] Win text names the achievement with the game's names?
 - [ ] Lose text says what happened and gives one tip or next step?
 - [ ] Feeling, if any, comes after the facts?
+- [ ] Each ending by choice names what the choice did; the last one has no condition?
 
 ## Before and after
 
@@ -35,3 +46,5 @@ The end screen answers "what did I just do?" and, on a loss, "what do I do diffe
   After: "The Bone Choir beat you. Break the Bells to stun it, then attack."
 - Before (boss defeat line): "So... it ends."
   After: "You win, little spark. The Ice Gate is open."
+- Before (ending by choice): title "Fate", text "And so the harbour slept."
+  After: title "Gull Captain", text "You gave the gulls the ledger. The docks are theirs now, and they answer to you."

@@ -53,10 +53,13 @@ export const OPEN_STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   comprehension: [],
   repair: ["mission-design"],
   brief_open: ["openworld-layout", "traversal-vehicles"],
-  sandbox: ["sandbox-systems", "traversal-vehicles"],
-  crafting: ["survival-loop"],
+  // Vehicles, factions, passers-by (their lines and nerve), guns, armour; side jobs and places to buy.
+  sandbox: ["sandbox-systems", "traversal-vehicles", "side-activities"],
+  // Blocks, tools and recipes, and with them food, crops, animals and fishing.
+  crafting: ["survival-loop", "traversal-vehicles"],
   missions: ["mission-design", "mission-chains", "openworld-onboarding", "side-activities", "survival-loop"],
-  story: ["mission-chains", "openworld-onboarding"],
+  // Acts, turning points, the rival, choices, endings, and the side content of each act.
+  story: ["mission-chains", "openworld-onboarding", "side-activities"],
 };
 
 /** The skills block for a stage, empty when it loads none. `open` adds the open-world design skills. */

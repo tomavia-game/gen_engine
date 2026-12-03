@@ -1,48 +1,54 @@
 ---
 name: mission-chains
-description: Use when planning the order of an open-world game's missions (in the brief and in the missions section): five or six story missions that each open a place, a weapon, a tool or a faction, a difficulty ramp across districts, quiet missions after hard ones, and a finale that uses what the player learned.
+description: Use when planning the story of an open-world game and the order of its missions (in the brief, the story bible and each act's missions): three acts with turning points, nine or ten story missions that each open a place, a weapon, a tool or a faction, a rival, choices that the endings read, calls between missions, a difficulty ramp across districts, quiet missions after hard ones, and a finale that uses what the player learned.
 ---
 
 # Mission chains
 
 ## Principle
 
-The story missions are the spine of an open world. Each one is offered by a giver once the previous one is done, sends the player somewhere new, and leaves the world bigger: a district opens, a gun or tool is earned, a gang becomes an ally. The chain climbs from the safe home district to the sealed ones and ends in a finale that asks for everything the player learned.
+The story missions are the spine of an open world, and the spine has a shape: three acts, each ending on a turning point that changes what the player wants. Each mission is offered once the previous one is done, sends the player somewhere new and leaves the world bigger: a district opens, a gun or tool is earned, a gang becomes an ally. A rival crosses the player at every turn, a choice or two decides how it ends, and the finale asks for everything the player learned.
 
 ## What it decides
 
-- The order of the five or six story missions and the finale.
-- What each story mission unlocks and where it takes the player.
-- Which givers offer which missions.
+- The three acts: title, one-line intro, turning point, and which story missions belong to each.
+- The order of the nine or ten story missions and the finale; what each unlocks and where it takes the player.
+- The rival, the choices and the endings that read them.
+- Which givers offer which missions, and who calls between them.
 - When side missions and activities appear.
 
 ## Hard rules
 
-1. **Five or six story missions, then one finale.** Each story mission requires the one before it (a `quest` gate on the previous mission). The finale requires the last story mission.
-2. **Every story mission opens something visible:** a sealed district (its reward sets the `flag` a district gate needs, or gives the tool tier a `tool` gate needs), a weapon or tool (`give_item`), a vehicle (`give_vehicle`), or a faction's goodwill (a reputation reward). Say it in the description.
-3. **Start next door, then go outward.** Mission one happens in the start district. Each later mission adds one district: home, a neighbour, a second neighbour, the first sealed district, the second sealed district, the finale region.
-4. **Teach one system per mission,** in this order where they exist: moving and taking a mission; driving or gathering; the wanted level or crafting; combat with the first gun or tool; the map and a far landmark; the finale.
-5. **Alternate loud and quiet.** After a chase or an escape, a walk, an escort, a delivery or building at home. Never three timed missions in a row.
-6. **Difficulty follows the districts:** a mission's targets sit in districts of rising difficulty; the finale is in the hardest region.
-7. **One or two givers carry the chain.** The first giver offers most story missions; a second giver (a gang boss, a ghost, a captain) may offer the late ones. Givers stand at named landmarks.
-8. **Side missions and activities wait for mission one.** They require the first story mission, so the opening stays focused. At most three activities and two side missions.
-9. **The finale uses the systems the player learned** and introduces none: reach the finale region through the last gate and defeat the boss, with the crafted key, the best gun or the fast car the chain gave.
+1. **Three acts, nine or ten story missions, then one finale.** Act one has three or four story missions, act two three or four, act three two or three and the finale. Acts are numbered from 1 without gaps; every story mission and the finale has its act; the finale is in the last act; every act has at least one story mission. Each story mission requires the one before it; no mission ever requires one from a later act.
+2. **Each act ends on a turning point** the player sees in a mission: the rival takes something, an ally betrays them, a door to a sealed district opens. The next act's intro says plainly what changed and what the player is after now.
+3. **Every story mission opens something visible:** a sealed district (its reward sets the `flag` a district gate needs, or gives the tool tier a `tool` gate needs), a weapon or tool (`give_item`), a vehicle (`give_vehicle`), a property, a companion, or a faction's goodwill. Say it in the description.
+4. **Start next door, then go outward. Each act opens one sealed district.** Act one stays in the start district and its neighbours; act two crosses the first seal; act three the second, and the finale is in the hardest region.
+5. **Teach one system per mission,** in this order where they exist: taking a mission and driving or gathering; the wanted level or crafting; the first gun or tool; the map and a far landmark; then one new system at a time (stealth, a tail, a purchase, a side job, taming). Never two new systems in one mission.
+6. **Alternate loud and quiet.** After a chase, a fight or an escape comes a talk, a delivery, a tail, building at home or a purchase. Never three timed missions in a row.
+7. **One rival.** The rival is a named character who stays alive until the finale. They appear in act one (a scene or a call), cross the player at each turning point, and are beaten or answered in the finale.
+8. **Choices the endings read.** At most two choices in the whole story, each a flag set by a dialogue choice of a named character, and a `choice` stage that waits for it. Later lines, barks and the endings react to the flag, so the choice is seen. Two or three endings (four at most): those that read a flag first, the last with no condition so one always applies. A `set_ending` action names an ending that exists.
+9. **Calls carry the story between missions.** A giver, an ally or the rival may call when a stage begins or a mission ends: one plain line of news, a warning or a taunt, from someone alive. A call is never the step itself; the engine writes the step. At most one call per mission.
+10. **Side content waits for mission one and belongs to an act:** one or two side missions or activities per act, each requiring a story mission of that act. Side jobs, properties, companions and animals are never required by a story mission unless a stage names them (`job`, `buy`, `tame`), and then they are open and affordable by that point.
+11. **The finale uses the systems the player learned** and introduces none: reach the finale region through the last gate and defeat the boss or the rival, with the key, the best gun or the fast car the chain gave.
 
 ## Checklist
 
-- [ ] Five or six story missions plus a finale, each requiring the previous one?
+- [ ] Three acts, each with a turning point and at least one story mission; the finale in the last?
+- [ ] Nine or ten story missions plus a finale, each requiring the previous one, none requiring a later act?
 - [ ] Every story mission's reward opens something, and the description says what?
-- [ ] Mission one is in the start district; each later one reaches a new district?
-- [ ] No more than one new system per mission?
+- [ ] Each act opens one sealed district; no mission brings two new systems?
 - [ ] A quiet mission follows each loud one?
-- [ ] Side content requires mission one?
-- [ ] The finale needs only what the chain gave?
+- [ ] A rival who appears in act one and lives until the finale?
+- [ ] Each choice is a dialogue choice that sets a flag, and an ending reads it; the last ending has no condition?
+- [ ] Calls are news, warnings or taunts, never the step?
 
 ## Examples
 
-- Before: six missions all in the start district, each paying only money.
-  After: 1 steal a van next to home (gives a pistol); 2 pick up cargo and escape (the dock gang's goodwill); 3 chase a runner across downtown; 4 escort a witness (sets the flag that opens the industrial district); 5 destroy relays in the industrial district (sets the flag that opens the tower); finale: reach the tower and defeat its boss.
-- Before (survival): the finale mission asks the player to find the boss before any tool tier.
-  After: 1 wood tools at home; 2 a shelter and a bed; 3 stone tools and a furnace; 4 break the stone-tier seal and make iron tools; 5 break the iron-tier seal and craft the key; finale: open the lair with the key and defeat the boss.
-- Before: an activity offered at the very start.
-  After: the race activity requires mission one.
+- Before: six missions all in the start district, each paying only money, no acts.
+  After: Act 1 "Small Change": steal a van next to home (gives a pistol); pick up cargo and lose the patrol; tail a courier to the docks (the rival's crew); turning point: the rival torches your garage. Act 2 "Hot Water": buy the Dock Loft as a new safehouse; chase a runner across downtown; choose whether to hand the ledger to the gulls or the captain; escort a witness (opens the industrial district). Act 3 "Top of the Tower": destroy the relays; sneak into the tower yard; finale: defeat the rival at the top of the tower.
+- Before (endings): one ending, "You won."
+  After: "Gull Captain" (if the flag sided_with_gulls is set): "You handed the gulls the ledger. The docks are theirs, and they answer to you." Then "Harbour Boss" (no condition): "You kept the ledger. Nobody runs the harbour but you."
+- Before (call): the rival calls "Go to Pier Nine and steal the van."
+  After: the rival calls "Nice van. Shame if something happened to your garage." The engine shows the step.
+- Before (survival): the finale asks for the boss before any tool tier.
+  After: Act 1: wood tools, a shelter and a bed, the first hunt and a campfire meal; Act 2: stone tools and a furnace, tame a pony, break the stone-tier seal; Act 3: iron tools, break the iron-tier seal and craft the key; finale: open the lair with the key and defeat the boss.

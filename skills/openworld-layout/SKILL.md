@@ -1,6 +1,6 @@
 ---
 name: openworld-layout
-description: Use when designing the map of an open-world game (the brief's regions, the open-world settings and the skeleton's regions): how many districts, their styles, biomes and danger, where home is, which district each act seals, how many named places each has, and the special regions for the finale.
+description: Use when designing the map of an open-world game (the brief's regions, the open-world settings and the skeleton's regions): how many districts, their styles, biomes and danger, where home is, which district each act seals, how many named places each has, the special regions for the finale, and what lies off the roads: interiors, rooftops, secrets, the collectible and notes.
 ---
 
 # Open-world layout
@@ -29,6 +29,15 @@ An open world is one seamless map made of districts. Players find their way by n
 8. **Traffic and pedestrians match the style:** busy downtown (traffic 4, peds 4), quiet suburbs (2, 2), none in the wilds. Survival worlds have no traffic.
 9. **One district holds each gang's turf at most two;** the home district is nobody's turf.
 
+## Off the roads: interiors, roofs, secrets and notes
+
+10. **Exploration is tiers by family.** City: interiors 2 to 3, roofs 2 to 4, secrets 2 to 3 and a collectible. Survival and adventure: interiors 1 to 2, roofs 0 to 1, secrets 2 to 4. The engine builds the rooms, ladders, zip lines and stashes; the game chooses how many.
+11. **Roofs need climbing.** Walkable roofs only when the player has `climb` from the start or from an early mission.
+12. **Nothing the story needs goes in a generated building or a stash.** Loot is money, ammo, food, heals or materials, never a key or a quest item. A mission target sits at a named landmark.
+13. **One collectible** (an item of kind `collectible`) hidden around the world and counted on screen: name it as a set ("Brass Gull Pins"), and give it a reward in a side mission or a rule if any.
+14. **Notes are short reads,** items of kind `note` whose description is the text: two or three plain sentences in a character's voice that add to the story or point at a place ("The crates come in at dawn, Pier Nine. Tell no one."). A note may set a flag, never hold the only copy of a step.
+15. **A `discover` stage needs what it asks for:** enough landmarks of the place kind it names (home excluded), or secrets or interiors for `secret`.
+
 ## Checklist
 
 - [ ] Four to six `top_open` districts, and the finale in a special region?
@@ -37,6 +46,8 @@ An open world is one seamless map made of districts. Players find their way by n
 - [ ] One sealed district per act, each with a gate a story mission or tool tier opens?
 - [ ] Two to four named landmarks per district, each with a point-of-interest kind?
 - [ ] Every name plain enough to read in "Go to <landmark> in <district>"?
+- [ ] Exploration tiers fit the family; roofs only with `climb`; nothing the story needs in loot or a generated room?
+- [ ] Notes are plain short reads; the collectible is named as a set?
 
 ## Examples
 
@@ -46,3 +57,5 @@ An open world is one seamless map made of districts. Players find their way by n
   After: "Mossdale" (`wilds`, home clearing), "Reedmarsh" (`wilds`, swamp side area), "Flintback Hills" (`highlands`, rock and coal), "The Undermine" (sealed by a pick tier 2 `tool` gate), "The Cinderwaste" (sealed by a pick tier 3 `tool` gate), and the boss arena behind a `key` gate.
 - Before: a landmark called "The Place Where It Happened".
   After: "Beacon Point" (`tower`): the player can be told "Drive to Beacon Point in Gull Docks".
+- Before (a note): "They know. The water remembers. It always remembers."
+  After: "Torn Note": "The crates come in at dawn at Pier Nine. Pay the guard, not the gulls."
