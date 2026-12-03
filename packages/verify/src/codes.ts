@@ -173,6 +173,10 @@ export const CODES = {
   "wild.food": { severity: "error", desc: "V1 survival depth: hunger is on with no obtainable food, or an animal a tame objective needs is tamed with food nothing gives." },
   "wild.unused": { severity: "warn", desc: "V1 survival depth: something that can never be used (an animal with no food to tame it, a crop without a seed, fish without a rod)." },
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
+  /* X1 exploration (src/open/explore.ts) */
+  "open.explore_ref": { severity: "error", desc: "open.explore, a note or an entered_building rule names an item or landmark that does not exist or is the wrong kind." },
+  "open.explore_climb": { severity: "warn", desc: "Roofs can be climbed but the player never gets the climb ability." },
+  "open.explore_discover": { severity: "error", desc: "A discover stage counts something the world never has enough of." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
 
   /*

@@ -81,6 +81,46 @@ Ordinary buildings with doors and generated interiors holding loot (`explore.int
 
 Owns: `packages/worldgen/src/open/` additions, `packages/sim/src/open/explore/`, `ui/open/flesh/ExploreHud.tsx`, `render3d/open/flesh/explore.ts`, tuning table `EXPLORE`.
 
+**What was built.**
+- *Generator* (`packages/worldgen/src/open/explore*.ts`, README "Exploration"): runs only when `spec.open.explore` is set, on its own RNG fork, after everything else, so the golden hashes stand. It builds:
+  - enterable ordinary buildings with template rooms (warehouse, shop, flat, cabin) and searchable containers;
+  - flat roofs made walkable, with a ladder, drainpipe or vines by district style, close neighbours to jump to, and downhill zip lines;
+  - stashes off the roads, the collectible and every note.
+- *Sim* (`packages/sim/src/open/explore/`, system order 15). The player has a level, 0 in the street and 1 on a roof (`EntityView.level`, `z`, `Flag.Raised`).
+  - *The jump button* (G on a keyboard; the sim's Jump bit, which top view did not use on foot) does one of these:
+    - climbs up or down (`climb`, `climbPerFloor`);
+    - rides a zip line;
+    - jumps to a roof within `roofGap` and `roofStep` (`climb` or `vault`);
+    - drops to the street. A drop hurts from above `safeDrop` storeys and never kills from full health.
+    - vaults a low wall, fence, pit or one-tile gap (`vault`, `vaultGap`, `vaultAir`, `vaultCooldown`).
+  - *Roofs*: on a roof the system moves the player itself, confined to roof tiles of the same height.
+  - *Interact*:
+    - searches a stash, which gives an item or money;
+    - reads a note, which shows its text and sets the flag in `ref`.
+  - *Collectibles* are taken by walking into them.
+  - *Events and triggers*:
+    - finding anything emits `secret` and `discovered` (ref `<id>|secret`);
+    - going through a door emits `building` and `entered_building`;
+    - places the core discovers fire `discovered` with `<poi>|<kind>`.
+  - *Hits and shots*:
+    - melee, contact and stomp hits never cross levels (`HIT_VETOES` in `combat/damage.ts`);
+    - shots between a roof and the street ignore the wall between (`SHOT_HOOKS` in `combat/projectiles.ts`).
+  - *Objective `discover`*: ref is a POI kind, `"secret"` or `""`. It counts what is found after the stage began.
+  - *Guide*:
+    - says "Search the hidden stash in …", "Pick up the …", "Read the …" or "Find a tower: one is in …";
+    - routes any spot on a roof: "Climb the ladder up to the roof in …", "Jump across to the next roof", "Ride the zip line to the next roof", "Climb down the drainpipe", "Drop down to the street".
+  - *View and saves*: `state.open.explore` holds the prompt, what it is about, counts and found ids. Found secrets, entered buildings, the level and a move in progress are saved.
+- *Verify*:
+  - `src/open/explore.ts` holds the static checks (`open.explore_ref`, `open.explore_climb`, `open.explore_discover`) and the solver's `discover` predicate;
+  - `src/dynamic/open/explore.ts` is the bot skill for discover stages and any step over roofs. It is tested on a generated city: four finds, and a find that is only on a roof.
+- *Player*:
+  - `ExploreHud` shows the prompt naming the action with its key (on touch the prompt is the button), the collectible counter and an "On the roof" badge;
+  - `render3d/open/flesh/explore.ts` draws ladders, drainpipes, vines, zip cables with posts, roof clutter, door frames on enterable buildings, and pulsing glints over secrets not yet found.
+- *Not built*:
+  - POI kind `rooftop` stays disabled, so `reach` and `talk` never target a roof, though the route guide handles spots on roofs;
+  - pursuers do not lose sight of a player on a roof any sooner than elsewhere (the roof tile is solid, so street line of sight is often blocked already);
+  - map markers for doors and found secrets.
+
 ### L1 Life (sim, presentation)
 
 Bystanders who answer when spoken to, react to weapons, crime and the player's reputation, and can be robbed (`open.life.talk`, `.rob`, `Ped.lines`, `Ped.nerve`); named characters who call out as the player passes (`Npc.barks`) and face them; companions who follow, fight, ride along, go down and get up (`open.life.companions`, actions `recruit` and `dismiss`, condition `has_companion`); street events (`WORLD_EVENTS`, action `world_event`); the `act` command and `OpenView.nearby`.

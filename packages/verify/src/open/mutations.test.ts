@@ -25,6 +25,22 @@ const region = (s: GameSpec, id: string) => s.regions.find((r) => r.id === id)!;
 const recipe = (s: GameSpec, id: string) => s.recipes!.find((r) => r.id === id)!;
 
 const cases: Case[] = [
+  /* ------------------------------------------------- X1 exploration (open/explore.ts) */
+  {
+    name: "exploration: a collectible that is not an item", fixture: S,
+    mutate: (s) => { s.open!.explore = { interiors: 1, roofs: 0, secrets: 1, collectible: "no_such_item", loot: [] }; },
+    want: [{ code: "open.explore_ref", path: "open.explore.collectible" }],
+  },
+  {
+    name: "exploration: roofs nobody can climb", fixture: S,
+    mutate: (s) => { s.open!.explore = { interiors: 0, roofs: 2, secrets: 1, collectible: "", loot: [] }; s.player.abilities = s.player.abilities.filter((a) => a !== "climb"); },
+    want: [{ code: "open.explore_climb", path: "open.explore.roofs", severity: "warn" }],
+  },
+  {
+    name: "exploration: a discover stage with nothing hidden", fixture: S,
+    mutate: (s) => { quest(s, "m1_wheels").stages[0]!.objective = { type: "discover", ref: "secret", n: 2, to: "" } as never; },
+    want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
+  },
   /* ------------------------------------------------------------ settings */
   {
     name: "districts without open settings", fixture: V,

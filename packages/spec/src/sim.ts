@@ -643,6 +643,13 @@ export interface ExploreView {
   /** Stashes found and their total. */
   stashes: number;
   stashTotal: number;
+  /**
+   * X1 additions. `prompt` may also be "jump" (across to the next roof). `what` names what the
+   * prompt acts on, engine-written ("the ladder", "the drainpipe", "the hidden stash"), "" for nothing.
+   * `foundIds` lists the secrets already found (the 3D layer hides their glint).
+   */
+  what?: string;
+  foundIds?: string[];
 }
 
 /**

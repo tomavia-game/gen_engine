@@ -178,8 +178,9 @@ describe("instructions", () => {
   it("covers every objective type in the vocabulary", () => {
     // Every enabled objective. The docs/FLESHOUT.md objectives are disabled until their work
     // package implements them and adds a case here (or a test of its own instruction).
-    // Open-world-only objectives tested with their own instruction: tame (open/wild/animals.test.ts).
-    const own = new Set(["tame"]);
+    // Open-world-only objectives tested with their own instruction: tame (open/wild/animals.test.ts),
+    // discover (open/explore/explore.test.ts).
+    const own = new Set(["tame", "discover"]);
     for (const id of available(OBJECTIVES)) if (!own.has(id)) expect(cases[id], id).toBeDefined();
   });
 

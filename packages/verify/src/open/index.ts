@@ -23,6 +23,7 @@ import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
 import { planFor, type MissionPlan } from "./plan";
 import { isDistrict } from "./model";
+import { checkExplore } from "./explore";
 
 export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
@@ -41,6 +42,7 @@ export function checkOpen(ctx: Ctx): void {
   checkSurvival(ctx);
   checkWild(ctx);
   checkWanted(ctx);
+  checkExplore(ctx);
   for (const row of supplyEstimate(spec)) {
     if (!row.short) continue;
     const bi = (spec.blocks ?? []).findIndex((b) => b.id === row.blocks[0]);
@@ -80,12 +82,12 @@ function checkWanted(ctx: Ctx): void {
 
 /** Open-world vocabulary ids in the shared tables (the engine runs them only in open worlds). */
 export const OPEN_IDS = {
-  objectives: new Set(["escape", "chase", "race", "escort", "steal", "destroy", "gather", "craft", "build", "drive", "tame"]),
+  objectives: new Set(["escape", "chase", "race", "escort", "steal", "destroy", "gather", "craft", "build", "drive", "tame", "discover"]),
   gates: new Set(["tool", "rep", "vehicle"]),
   items: new Set(["tool", "block", "material", "ammo", "vehicle", "blueprint"]),
   actions: new Set(["add_wanted", "clear_wanted", "add_rep", "give_money", "give_vehicle", "spawn_vehicle", "set_time", "unlock_recipe", "fail_quest", "mark", "unmark"]),
   conditions: new Set(["wanted", "in_vehicle", "hour", "night", "rep", "knows_recipe"]),
-  triggers: new Set(["vehicle_entered", "vehicle_wrecked", "wanted_changed", "crime", "time_of_day", "night_began", "day_began", "crafted", "block_mined", "block_placed", "mission_failed", "rep_reached", "tamed"]),
+  triggers: new Set(["vehicle_entered", "vehicle_wrecked", "wanted_changed", "crime", "time_of_day", "night_began", "day_began", "crafted", "block_mined", "block_placed", "mission_failed", "rep_reached", "tamed", "discovered", "entered_building"]),
 };
 
 /** Open-world data in a game without `open`: the engine runs none of it there. */
