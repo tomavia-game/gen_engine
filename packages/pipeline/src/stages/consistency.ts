@@ -7,7 +7,8 @@
  *   recipes used the tool as an ingredient: `splitToolMaterial`), a count asks for what the
  *   world holds, a choice is set by the talking character's first dialogue choice (or the
  *   stage becomes a talk). A stage that has the player hand money to a person, in a mission
- *   that gave none first, becomes a talk with that person (`moneyHandOvers`).
+ *   that gave none first, becomes a talk with that person (`moneyHandOvers`). A stage that asks to
+ *   use one single-use object several times becomes one stage for each of its twins (`activateTwins`).
  * - a mission stage whose target is not a person but whose text names a companion or a giver
  *   gets its text rebuilt from the objective (`strangerInStage`), also in code.
  * - `open.dialogue_promise` (a giver's line promising a step, place or item none of their
@@ -23,7 +24,7 @@
  * game that ships, keeping a code fix only when static verification finds nothing new.
  */
 import { inPlace, placeInSentence, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
-import { applyFix, consistencyFindings, fixFor, moneyHandOvers, splitToolMaterial, type ConsistencyFinding } from "@gen/verify";
+import { activateTwins, applyFix, consistencyFindings, fixFor, moneyHandOvers, splitToolMaterial, type ConsistencyFinding } from "@gen/verify";
 import type { Fix } from "./fixes";
 import { blocking } from "./fixes";
 import { applyTextFixes } from "../text/keys";
@@ -72,9 +73,11 @@ export function codeConsistency(spec: GameSpec): { spec: GameSpec; changes: stri
   const m = splitToolMaterial(spec);
   // A hand-over of money the mission never gave becomes a talk, before the stage text is checked against it.
   const h = moneyHandOvers(m.spec);
-  const a = fixAll(h.spec, (f) => CODE_FIXED.has(f.code));
+  // "Light the 4 torches" written as one torch used four times: one stage for each of the four.
+  const t = activateTwins(h.spec);
+  const a = fixAll(t.spec, (f) => CODE_FIXED.has(f.code));
   const b = strangerInStage(a.spec);
-  return { spec: b.spec, changes: [...m.changes, ...h.changes, ...a.changes, ...b.changes] };
+  return { spec: b.spec, changes: [...m.changes, ...h.changes, ...t.changes, ...a.changes, ...b.changes] };
 }
 
 /**
