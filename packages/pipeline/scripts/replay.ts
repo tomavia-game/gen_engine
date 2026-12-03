@@ -35,6 +35,8 @@ const ladderMode = args.includes("--ladder");
 const budget = Number(opt("budget") ?? 100_000);
 // --dump DIR: write each ladder's final spec (passed or failed) to DIR/<result name>.spec.json, for open-playtest.ts.
 const dumpDir = opt("dump");
+// --wide: print each ladder run's whole line (every failing mission), not its first 260 characters.
+const width = args.includes("--wide") ? 4000 : 260;
 let current = "";
 const files: string[] = [];
 for (const a of args.filter((x, i) => !x.startsWith("--") && !["--seeds", "--budget", "--dump"].includes(args[i - 1] ?? ""))) {
@@ -70,7 +72,7 @@ async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?:
     const L = r.ladder;
     dump(r.spec);
     console.log(`  ladder: ${L.path} in ${((Date.now() - t) / 1000).toFixed(1)} s, ${L.fullRuns} full runs, steps [${L.steps.join(" > ")}], regions ${r.spec.regions.length}/${L.authoredRegions}, ok ${r.report.ok}`);
-    for (const line of L.runs) console.log(`    ${line.slice(0, 260)}`);
+    for (const line of L.runs) console.log(`    ${line.slice(0, width)}`);
     for (const n of notes) console.log(`    note: ${n.slice(0, 300)}`);
     return { path: L.path, steps: L.steps, kept: r.spec.regions.length === L.authoredRegions, seconds: (Date.now() - t) / 1000 };
   } catch (err) {
@@ -78,7 +80,7 @@ async function ladder(spec: GameSpec, sections?: Record<string, unknown>, axes?:
     if (det?.spec) dump(det.spec);
     console.log(`  ladder: FAILED in ${((Date.now() - t) / 1000).toFixed(1)} s: ${(err as Error).message}`);
     for (const f of det?.ladder?.fixes ?? []) console.log(`    fix: ${f.slice(0, 200)}`);
-    for (const line of det?.ladder?.runs ?? []) console.log(`    ${line.slice(0, 260)}`);
+    for (const line of det?.ladder?.runs ?? []) console.log(`    ${line.slice(0, width)}`);
     return { path: "failed", steps: [], kept: false, seconds: (Date.now() - t) / 1000 };
   }
 }

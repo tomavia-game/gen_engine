@@ -211,6 +211,94 @@ export function fixDropTool(spec: GameSpec, f: Extract<ConsistencyFinding, { cod
   return { path: f.path, op: "remove", why: `Remove ${f.item} from the drops of ${f.block}; give tools and weapons through recipes, shops or mission rewards.` };
 }
 
+/** Block kinds found in the world (a tool they drop stands for what they are made of). */
+const NATURAL = new Set(["tree", "plant", "soil", "rock", "ore", "seal"]);
+
+/**
+ * A natural block that drops a tool which recipes also take as an ingredient: the tool's id is standing in
+ * for the raw material (a rock that "drops the Stone Pick", a furnace made of eight Stone Picks). Swapping
+ * the drop for some other ingredient would leave those recipes asking for tools, so the block gets a
+ * material of its own, named after it:
+ * - every block that dropped the tool drops the material;
+ * - every other recipe that took the tool as an ingredient takes the material, and a gather stage that
+ *   asked for the tool asks for the material;
+ * - the tool's own recipe takes two of it as well, when a lower tool can mine the block (a stone pick is
+ *   then made of stone, and the ladder climbs through it).
+ * Pure; returns the same spec when nothing matches.
+ */
+export function splitToolMaterial(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  if (!spec.open || !spec.blocks?.length) return { spec, changes: [] };
+  const kind = new Map(spec.items.map((i) => [i.id, i.kind] as const));
+  const asInput = (tool: string) => (spec.recipes ?? []).some((r) => r.item !== tool && r.inputs.some((i) => i.item === tool));
+  const tools = [...new Set(spec.blocks.filter((b) => NATURAL.has(b.kind) && !b.item).flatMap((b) => b.drops.map((d) => d.item)))]
+    .filter((id) => TOOLISH.has(kind.get(id) ?? "") && asInput(id));
+  if (!tools.length) return { spec, changes: [] };
+  const out = structuredClone(spec);
+  const changes: string[] = [];
+  for (const tool of tools) {
+    const from = out.blocks!.filter((b) => NATURAL.has(b.kind) && !b.item && b.drops.some((d) => d.item === tool));
+    // Named after the block a player mines for it: the rock before the seal made of it.
+    const primary = from.find((b) => b.kind !== "seal" && b.abundance > 0) ?? from[0]!;
+    let id = `${primary.id}_chunk`;
+    for (let n = 2; out.items.some((i) => i.id === id); n++) id = `${primary.id}_chunk_${n}`;
+    const def = out.items.find((i) => i.id === tool)!;
+    out.items.push({ id, name: primary.name, kind: "material", look: structuredClone(primary.look), desc: `Mined from ${primary.name}. Recipes use it.`, ref: "", n: 0 });
+    for (const b of from) {
+      const d = b.drops.find((x) => x.item === tool)!;
+      d.item = id;
+    }
+    for (const r of out.recipes ?? []) {
+      if (r.item === tool) continue;
+      for (const i of r.inputs) if (i.item === tool) i.item = id;
+    }
+    for (const q of out.quests) for (const st of q.stages) if (st.objective.type === "gather" && st.objective.ref === tool) st.objective.ref = id;
+    // The tool itself is made of the material when a lower tool of the block's kind can mine it.
+    const lower = primary.tier === 0 || out.items.some((i) => i.kind === "tool" && i.id !== tool && i.ref === primary.tool && i.n >= primary.tier && i.n < (def.n || 1));
+    const own = (out.recipes ?? []).filter((r) => r.item === tool);
+    if (lower) for (const r of own) if (!r.inputs.some((i) => i.item === id) && r.inputs.length < 4) r.inputs.push({ item: id, n: 2 });
+    changes.push(`${from.map((b) => b.id).join(", ")} dropped the ${def.kind} ${tool}, which recipes used as an ingredient: now ${from.length > 1 ? "they drop" : "it drops"} the material ${id} (${primary.name}), and those recipes take it`);
+  }
+  return { spec: out, changes };
+}
+
+/* ------------------------------------------------------- money hand-overs */
+
+/**
+ * A mission stage that has the player hand money to a person ("Bring 1 Creds to Sal"), when nothing in the
+ * mission gave that money first: a first mission asks it of a player who holds none, and later the player may
+ * have spent it, so the story would wait on a purse nobody promised. (Models write it when they mean a parcel
+ * and have no item for one.) The stage becomes a talk with that person, which is what the hand-over was for.
+ * A mission that gives the money in an earlier stage (carry the ransom) keeps its hand-over.
+ * Pure; returns the same spec when nothing matches.
+ */
+export function moneyHandOvers(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  const cur = spec.progression.currency;
+  if (!spec.open || !cur) return { spec, changes: [] };
+  const gives = (acts: readonly Action[] | undefined, n: number) =>
+    (acts ?? []).some((a) => a.do === "give_money" || (a.do === "give_item" && a.ref === cur && Math.max(1, a.n) >= n));
+  const hits: { q: number; st: number }[] = [];
+  spec.quests.forEach((q, qi) => {
+    if (!q.mission) return;
+    let given = false;
+    q.stages.forEach((st, si) => {
+      const o = st.objective;
+      if (o.type === "deliver" && o.ref === cur && !given && !gives(st.begin, o.n) && spec.npcs.some((n) => n.id === o.to)) hits.push({ q: qi, st: si });
+      given ||= gives(st.begin, 1) || gives(st.then, 1);
+    });
+  });
+  if (!hits.length) return { spec, changes: [] };
+  const out = structuredClone(spec);
+  const changes: string[] = [];
+  for (const h of hits) {
+    const q = out.quests[h.q]!;
+    const o = q.stages[h.st]!.objective;
+    const to = o.to;
+    Object.assign(o, { type: "talk", ref: to, to: "", n: 1 });
+    changes.push(`mission ${q.id} stage ${h.st + 1} asked the player to hand ${cur} to ${to} and gave none first: now a talk with ${to}`);
+  }
+  return { spec: out, changes };
+}
+
 /* ----------------------------------------------------------- count unmet */
 
 /** Sources that can give an item again and again, so any count is reachable. */

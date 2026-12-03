@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import type { GameSpec } from "@gen/spec";
-import { applyFix, consistencyFindings, findChoicesUnset, findCountsUnmet, findDialoguePromises, findDropTools, fixFor, type ConsistencyFinding } from "./consistency";
+import { applyFix, consistencyFindings, findChoicesUnset, findCountsUnmet, findDialoguePromises, findDropTools, fixFor, moneyHandOvers, splitToolMaterial, type ConsistencyFinding } from "./consistency";
 import { openFixture } from "./testkit";
 
 const S = () => openFixture("open_saltmarrow");
@@ -101,6 +101,48 @@ describe("blocks that drop tools", () => {
   });
 });
 
+describe("a tool standing in for a raw material", () => {
+  /** The vale as a model once wrote it: no stone item at all; the rock "drops" the Stone Pick and recipes are made of it. */
+  const confused = (): GameSpec => {
+    const s = V();
+    const swap = (id: string) => (id === "stone" ? "stone_pick" : id);
+    for (const b of s.blocks!) for (const d of b.drops) d.item = swap(d.item);
+    for (const r of s.recipes!) {
+      r.inputs = r.inputs.map((i) => ({ ...i, item: swap(i.item) }));
+      if (r.item === "stone_pick") r.inputs = [{ item: "plank", n: 2 }];
+    }
+    for (const q of s.quests) for (const st of q.stages) st.objective.ref = swap(st.objective.ref);
+    return s;
+  };
+
+  it("gets a material of its own: the rock drops it, the recipes take it, the gather stage asks for it", () => {
+    const s = confused();
+    const before = JSON.stringify(s);
+    const { spec: out, changes } = splitToolMaterial(s);
+    expect(JSON.stringify(s)).toBe(before); // pure
+    expect(changes.join(" ")).toMatch(/stone_rock dropped the tool stone_pick.*material stone_rock_chunk \(Rock\)/);
+    expect(out.items.find((i) => i.id === "stone_rock_chunk")).toMatchObject({ name: "Rock", kind: "material" });
+    expect(out.blocks!.find((b) => b.id === "stone_rock")!.drops).toEqual([{ item: "stone_rock_chunk", n: 1 }]);
+    expect(out.recipes!.find((r) => r.id === "r_furnace")!.inputs).toEqual([{ item: "stone_rock_chunk", n: 8 }]);
+    // The pick itself is made of the rock now: a wooden pick can mine it.
+    expect(out.recipes!.find((r) => r.id === "r_stone_pick")!.inputs).toEqual([{ item: "plank", n: 2 }, { item: "stone_rock_chunk", n: 2 }]);
+    expect(out.quests.flatMap((q) => q.stages).filter((st) => st.objective.type === "gather" && st.objective.ref === "stone_pick")).toEqual([]);
+    expect(out.quests.flatMap((q) => q.stages).some((st) => st.objective.type === "gather" && st.objective.ref === "stone_rock_chunk")).toBe(true);
+    expect(findDropTools(out)).toEqual([]);
+    expect(out.recipes!.some((r) => r.item !== "stone_pick" && r.inputs.some((i) => i.item === "stone_pick"))).toBe(false);
+  });
+
+  it("leaves a game alone when no recipe uses the dropped tool as an ingredient, and the reference games", () => {
+    const s = V();
+    s.blocks![0]!.drops.push({ item: "wood_axe", n: 1 });
+    expect(splitToolMaterial(s).spec).toBe(s);
+    const v = V();
+    expect(splitToolMaterial(v).spec).toBe(v);
+    const c = S();
+    expect(splitToolMaterial(c).spec).toBe(c);
+  });
+});
+
 describe("counts the world cannot supply", () => {
   it("counts one-off spawns, and lowers the ask to what exists", () => {
     const s = S();
@@ -149,5 +191,38 @@ describe("choices nobody is asked", () => {
     quest(s, "s_lanterns").stages[0]!.objective = { type: "choice", ref: "lit_the_way", to: "", n: 1 };
     s.rules.push({ id: "auto_light", on: "night_began", ref: "", once: true, n: 1, if: [], do: [{ do: "set_flag", ref: "lit_the_way", n: 0, at: "", text: "" }] } as GameSpec["rules"][number]);
     expect(findChoicesUnset(s)).toMatchObject([{ setBy: [expect.stringMatching(/^rules\[\d+\]\.do\[0\]$/)] }]);
+  });
+});
+
+describe("a hand-over of money the mission never gave", () => {
+  /** Saltmarrow with its first mission asking the player to bring one chit to Rook. */
+  const pay = (mut?: (s: GameSpec) => void): GameSpec => {
+    const s = S();
+    const q = s.quests.find((x) => x.mission?.kind === "story")!;
+    q.stages.unshift({ text: "Bring the parcel to Rook", objective: { type: "deliver", ref: s.progression.currency, to: "rook_tamsin", n: 1 }, then: [] } as never);
+    mut?.(s);
+    return s;
+  };
+
+  it("becomes a talk with the person it was for", () => {
+    const s = pay();
+    const before = JSON.stringify(s);
+    const { spec: out, changes } = moneyHandOvers(s);
+    expect(JSON.stringify(s)).toBe(before); // pure
+    const q = out.quests.find((x) => x.mission?.kind === "story")!;
+    expect(q.stages[0]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin", to: "", n: 1 });
+    expect(changes.join(" ")).toMatch(/stage 1 asked the player to hand chits to rook_tamsin and gave none first: now a talk with rook_tamsin/);
+  });
+
+  it("stays when the mission gave the money first, and the reference games are left alone", () => {
+    const given = pay((s) => {
+      const q = s.quests.find((x) => x.mission?.kind === "story")!;
+      q.stages[0]!.begin = [{ do: "give_money", ref: "", n: 1, at: "", text: "" }];
+    });
+    expect(moneyHandOvers(given).spec).toBe(given);
+    const c = S();
+    expect(moneyHandOvers(c).spec).toBe(c);
+    const v = V();
+    expect(moneyHandOvers(v).spec).toBe(v);
   });
 });

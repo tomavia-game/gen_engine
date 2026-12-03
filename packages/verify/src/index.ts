@@ -25,6 +25,6 @@ export { search, trace, type SearchResult, type Union } from "./solver/search";
 export type { ProgressNotes } from "./progress";
 export {
   checkOpen, checkOpenProgress, checkContentLimits, contentLimitHits, supplyEstimate, missionPlan, missionPlanFrom, planFor, storyMoney,
-  consistencyFindings, fixFor, applyFix,
+  consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers,
   type MissionPlan, type MissionStart, type SupplyRow, type LimitHit, type OpenNotes, type ConsistencyFinding, type SpecFix,
 } from "./open";

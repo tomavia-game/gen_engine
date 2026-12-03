@@ -33,7 +33,7 @@ export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
 export { ladderItems } from "./survival";
-export { consistencyFindings, fixFor, applyFix, type ConsistencyFinding, type SpecFix } from "./consistency";
+export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {
   plan: MissionPlan;
