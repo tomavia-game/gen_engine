@@ -250,6 +250,19 @@
   color: var(--brass-300);
 }
 
+/* Only in the creator's browser, for a game SubQ Savant wrote. */
+.modelTag {
+  flex: none;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(194, 185, 165, 0.45);
+  color: var(--text-muted);
+}
+
 .tools {
   display: flex;
   gap: 8px;

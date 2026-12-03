@@ -2,7 +2,9 @@
 
 import { useId, useState } from "react";
 import { PLAN_LIMITS, type Job } from "@gen/spec";
+import { jobModel } from "../../lib/models";
 import { counter, minutesLabel, roundsLabel, roundsLeft, viewLabel } from "../../lib/sheet";
+import { ModelTag } from "../ModelTag";
 import styles from "./planreview.module.css";
 
 /**
@@ -39,6 +41,7 @@ export function PlanReview({
         <span>{viewLabel(plan)}</span>
         <span aria-hidden="true">·</span>
         <span>{minutesLabel(plan.minutes)}</span>
+        <ModelTag model={jobModel(job)} tone="parchment" />
       </p>
       <p className={styles.pitch}>{plan.pitch}</p>
 

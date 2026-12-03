@@ -6,6 +6,8 @@
  * localStorage can be missing or throw (private mode, blocked storage), so
  * every access is guarded and the app keeps working without it.
  */
+import type { ModelChoice } from "@gen/spec";
+import { asModelChoice } from "./models";
 
 export interface JobEntry {
   id: string;
@@ -17,6 +19,8 @@ export interface JobEntry {
   /** The creator's note from the design sheet, kept for a retry. */
   notes?: string;
   gameId?: string;
+  /** Set only when the job runs on a model other than the default (from `job.model`), for the play page's tag. */
+  model?: ModelChoice;
   createdAt: number;
 }
 
@@ -24,6 +28,7 @@ const JOBS = "gen.jobs.v1";
 const GAMES = "gen.games.v1";
 const ACTIVE = "gen.activeJob.v1";
 const ACCESS = "gen.accessCode.v1";
+const MODEL = "gen.model.v1";
 const MAX_JOBS = 20;
 
 function read<T>(key: string, fallback: T): T {
@@ -82,6 +87,11 @@ export function rememberGame(gameId: string, editToken: string): void {
   write(GAMES, all);
 }
 
+/** The job this browser made a game with, if it remembers one. */
+export function getJobEntryForGame(gameId: string): JobEntry | undefined {
+  return Object.values(read<Record<string, JobEntry>>(JOBS, {})).find((e) => e.gameId === gameId);
+}
+
 export function getEditToken(gameId: string): string | undefined {
   return read<Record<string, string>>(GAMES, {})[gameId];
 }
@@ -99,4 +109,17 @@ export function getAccessCode(): string {
 export function saveAccessCode(code: string): void {
   if (code) write(ACCESS, code);
   else remove(ACCESS);
+}
+
+/**
+ * The model choice the creator last set on the home page. It is only a preference: the
+ * form applies it only while the server offers that choice (lib/models.ts, effectiveModel).
+ */
+export function getModelChoice(): ModelChoice {
+  return asModelChoice(read<unknown>(MODEL, "default"));
+}
+
+export function saveModelChoice(model: ModelChoice): void {
+  if (model === "default") remove(MODEL);
+  else write(MODEL, model);
 }

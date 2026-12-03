@@ -123,6 +123,51 @@ describe("api client", () => {
     expect(await down.c.needsAccessCode()).toBe(false);
   });
 
+  it("reads health once and shares it between the access code question and the model choices", async () => {
+    const { c, f } = client(async (url) => {
+      if (String(url).endsWith("/api/health")) return respond(200, { ok: true, accessCode: true, models: ["savant"] });
+      return respond(200, { job });
+    });
+    const [code, models, h] = await Promise.all([c.needsAccessCode(), c.offeredModels(), c.health()]);
+    expect(code).toBe(true);
+    expect(models).toEqual(["savant"]);
+    expect(h?.models).toEqual(["savant"]);
+    await c.createJob("a lighthouse", "", "savant");
+    expect(await c.offeredModels()).toEqual(["savant"]);
+    expect(f.mock.calls.filter(([u]) => String(u).endsWith("/api/health"))).toHaveLength(1);
+  });
+
+  it("sends model only for an offered non-default choice; a default job's body is unchanged", async () => {
+    const run = async (health: unknown, model?: "default" | "savant", code = "") => {
+      const bodies: unknown[] = [];
+      const { c, f } = client(async (url, init) => {
+        if (String(url).endsWith("/api/health")) return respond(200, health);
+        bodies.push(JSON.parse(String(init.body)));
+        return respond(200, { job });
+      });
+      await c.createJob("a lighthouse", code, model);
+      const healthReads = f.mock.calls.filter(([u]) => String(u).endsWith("/api/health")).length;
+      return { body: bodies[0], healthReads };
+    };
+    const offers = { ok: true, models: ["savant"] };
+    expect(await run(offers)).toEqual({ body: { prompt: "a lighthouse" }, healthReads: 0 });
+    expect(await run(offers, "default")).toEqual({ body: { prompt: "a lighthouse" }, healthReads: 0 });
+    expect((await run(offers, "savant")).body).toEqual({ prompt: "a lighthouse", model: "savant" });
+    expect((await run(offers, "savant", "friends")).body).toEqual({ prompt: "a lighthouse", accessCode: "friends", model: "savant" });
+    // Not offered (absent, empty, unknown entries, or health down): the choice is dropped and the job runs on the default.
+    expect((await run({ ok: true }, "savant")).body).toEqual({ prompt: "a lighthouse" });
+    expect((await run({ ok: true, models: [] }, "savant")).body).toEqual({ prompt: "a lighthouse" });
+    expect((await run({ ok: true, models: ["other"] }, "savant")).body).toEqual({ prompt: "a lighthouse" });
+  });
+
+  it("forgets a failed health read so a later call can try again", async () => {
+    let n = 0;
+    const { c, f } = client(async () => (++n <= 4 ? respond(500, {}) : respond(200, { ok: true, models: ["savant", "default", "savant"] })));
+    expect(await c.offeredModels()).toEqual([]);
+    expect(await c.offeredModels()).toEqual(["savant"]);
+    expect(f).toHaveBeenCalledTimes(5);
+  });
+
   it("uses a friendly message when the error body is not JSON", async () => {
     const { c } = client(async () => respond(404, "nope"));
     const err = (await c.getGame("missing").catch((e: unknown) => e)) as ApiError;

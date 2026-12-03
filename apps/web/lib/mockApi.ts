@@ -17,8 +17,13 @@
  * questions have kinds, groups and help; `notes` and change requests containing "refuse"
  * are refused with a 422; with `review: true` the plan appears after a few seconds and
  * POST /approve revises it (at most PLAN_LIMITS.rounds times) or starts the build.
+ *
+ * GET /health offers the model choices in MOCK_API_MODELS (comma-separated, default
+ * "savant"; set it empty to offer none). A job created with an offered `model` reports
+ * it as `job.model`; an unoffered one runs on the default, as the server does. With
+ * MOCK_API_ACCESS_CODE set, health asks for an access code and POST /jobs checks it.
  */
-import { PLAN_LIMITS, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type StageId, type StageStatus } from "@gen/spec";
+import { PLAN_LIMITS, type ApiHealth, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type ModelChoice, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type StageId, type StageStatus } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { titleCardSvg } from "./mockArt";
@@ -49,6 +54,8 @@ interface MockJob {
   planReadyAt?: number;
   planChanges?: string[];
   planRound?: number;
+  /** Set only when the job runs on an offered model other than the default. */
+  model?: ModelChoice;
 }
 
 interface MockGame {
@@ -91,6 +98,13 @@ const T = {
   publish: 1.5,
   reveals: { title: 2.6, cast: 5.5, regions: 7, card: 11, notes: [4, 8.5, 12, 15] },
 } as const;
+
+/** Read per request so tests can change them. */
+function mockModels(): ModelChoice[] {
+  const raw = process.env.MOCK_API_MODELS ?? "savant";
+  return raw.split(",").map((m) => m.trim()).filter((m): m is ModelChoice => m === "savant");
+}
+const mockAccessCode = () => process.env.MOCK_API_ACCESS_CODE ?? "";
 
 const WEIGHTS: Record<StageId, number> = { intake: 5, brief: 15, skeleton: 20, fill: 22, assets: 10, verify: 15, repair: 0, publish: 13 };
 
@@ -354,6 +368,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     editToken: m.editToken,
     createdAt: m.createdAt,
     updatedAt: now,
+    ...(m.model ? { model: m.model } : {}),
   };
   const intakeDone = stage("intake", "done", 1400);
   const pendingRest = (["brief", "skeleton", "fill", "assets", "verify", "repair", "publish"] as StageId[]).map((id) => stage(id, "pending"));
@@ -511,12 +526,22 @@ export async function handleMockApi(req: Request): Promise<Response> {
     return notFound("file");
   }
 
+  if (parts[0] === "health" && method === "GET") {
+    const models = mockModels();
+    const health: ApiHealth = { ok: true, storage: "memory", pipeline: "mock", ...(mockAccessCode() ? { accessCode: true } : {}), ...(models.length ? { models } : {}) };
+    return json(health);
+  }
+
   if (parts[0] === "jobs") {
     if (parts.length === 1 && method === "POST") {
-      const { prompt } = await body<{ prompt: string }>(req);
+      const { prompt, accessCode, model } = await body<{ prompt: string; accessCode: string; model: ModelChoice }>(req);
+      if (mockAccessCode() && accessCode !== mockAccessCode()) {
+        return json({ error: "Enter the access code to make a game.", code: "unauthorized" }, 401);
+      }
       if (typeof prompt !== "string" || prompt.trim().length < 3) return json({ error: "Tell us a little more about the game you want." }, 400);
       if (prompt.length > 600) return json({ error: "That's a lot of idea! Keep it to a couple of sentences." }, 400);
       const m = intake(prompt);
+      if (model && model !== "default" && mockModels().includes(model)) m.model = model;
       jobs.set(m.id, m);
       await delay(900 / SPEED);
       return json({ job: computeJob(m, Date.now(), games) });
