@@ -107,11 +107,24 @@ export class Post3 {
     (this.mat.uniforms.uTexel!.value as THREE.Vector2).set(1 / w, 1 / h).multiplyScalar(Math.max(1, h / 540));
   }
 
-  render(scene: THREE.Scene, cam: THREE.Camera): void {
+  /**
+   * Draw the scene, then (F1) an optional overlay scene over it with the depth buffer
+   * cleared (first-person hands), then the post pass.
+   */
+  render(scene: THREE.Scene, cam: THREE.Camera, overlay?: { scene: THREE.Scene; camera: THREE.Camera } | null): void {
     const u = this.mat.uniforms;
+    const over = () => {
+      if (!overlay) return;
+      const auto = this.r.autoClear;
+      this.r.autoClear = false;
+      this.r.clearDepth();
+      this.r.render(overlay.scene, overlay.camera);
+      this.r.autoClear = auto;
+    };
     if (this.enabled && this.rt) {
       this.r.setRenderTarget(this.rt);
       this.r.render(scene, cam);
+      over();
       this.r.setRenderTarget(null);
       u.uScene!.value = this.rt.texture;
       this.r.render(this.scene, this.cam);
@@ -119,6 +132,7 @@ export class Post3 {
     }
     // Low quality: straight to the canvas (three converts to sRGB), overlays only when needed.
     this.r.render(scene, cam);
+    over();
     if (u.uFade!.value > 0.003 || u.uFlashAmt!.value > 0.003) {
       if (!this.overlay) this.overlay = this.makeOverlay();
       const m = this.overlay.material as THREE.MeshBasicMaterial;

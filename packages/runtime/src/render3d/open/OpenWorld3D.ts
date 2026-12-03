@@ -11,14 +11,19 @@
  *   only their chunk when `state.open.edits.rev` moves;
  * - day and night from `state.open.clock` (sky, sun and moon, fog, windows,
  *   street lamps, headlights);
- * - vehicles (vehicles.ts), the orbit camera (orbitCam.ts), the build ghost
- *   and mining cracks (build.ts).
+ * - vehicles (vehicles.ts), the camera rig (rig.ts: the overhead orbit camera
+ *   of orbitCam.ts, chase and first person, F1), the build ghost and mining
+ *   cracks (build.ts);
+ * - for the chase and first-person cameras (docs/FLESHOUT.md F1): fog matched
+ *   to the draw radius, no cutaway, the player's own vehicle hidden in first
+ *   person, and the fade band that brings moving things in at the edge of
+ *   OPEN_FAIR.view (`fadeRing`).
  *
  * The renderer never changes simulation state; everything here reads
  * `SimState` and the built world.
  */
 import * as THREE from "three";
-import { Flag, type Area, type Block, type BuiltWorld, type Building, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
+import { CAMERA, Flag, OPEN_FAIR, type Area, type Block, type BuiltWorld, type Building, type CameraMode, type Decor, type EntityView, type GameSpec, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById, type Palette } from "@gen/design";
 import type { AssetLibrary } from "../../assets/library";
 import { hashStr } from "../../assets/hash";
@@ -31,7 +36,7 @@ import type { Fx3 } from "../fx";
 import type { Lighting } from "../lighting";
 import type { TexBridge } from "../textures";
 import { BuildFx } from "./build";
-import { buildChunk, CUBE_KINDS, FLOOR_H, facadeVariant, roadDecals, roofRise, type ChunkEnv, type Decal } from "./chunk";
+import { blockHeight, buildChunk, CUBE_KINDS, FLOOR_H, facadeVariant, roadDecals, roofRise, type ChunkEnv, type Decal } from "./chunk";
 import { Cutaway, focusSamples, occluders, type CutBox, type P3 } from "./cutaway";
 import { DynCards, Peds3 } from "./crowd";
 import { PoiFronts, planFronts } from "./poiFronts";
@@ -41,7 +46,8 @@ import { Gates3 } from "./gates";
 import { GlowBatch } from "./glows";
 import { OpenHeights } from "./heights";
 import { LayerSet, type LayerSpec } from "./layers";
-import { OrbitCam } from "./orbitCam";
+import { CameraRig } from "./rig";
+import { TC } from "./heights";
 import { OPEN_EXTRAS, type OpenExtra } from "./extras";
 import { OpenSky } from "./sky";
 import { ChunkStreamer } from "./streamer";
@@ -88,7 +94,14 @@ const BUILD_SLICE_MS = 3;
 
 export class OpenWorld3D {
   readonly group = new THREE.Group();
-  readonly cam = new OrbitCam();
+  readonly cam = new CameraRig();
+  /**
+   * F1: the fade band this frame (player position, inner and outer radius in tiles), or
+   * null with the overhead camera. Moving things fade in across it (principle 7).
+   */
+  fadeRing: { x: number; y: number; inner: number; outer: number } | null = null;
+  /** Building index per tile (-1 for none), for the chase camera's collision. */
+  private buildingAt: Int32Array;
   readonly heights: OpenHeights;
   readonly vehicles: Vehicles3;
   readonly glows: GlowBatch;
@@ -193,10 +206,16 @@ export class OpenWorld3D {
       ground: (x, y) => this.heights.at(x, y), stand: (x, y) => this.heights.stand(x, y), quality: o.quality,
     });
     this.build = new BuildFx(spec, (x, y) => this.heights.at(x, y));
-    this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true });
+    this.pedCards = new DynCards(o.shared, { lean: 0.4, castShadow: o.quality === "high", seeThru: true, fade: true });
     this.peds = new Peds3({ spec, lib: o.lib, tex: o.tex, blobs: o.blobs, ground: (x, y) => this.heights.at(x, y) }, this.pedCards);
     this.cam.ground = (x, y) => this.heights.stand(x, y);
     this.cam.pickYaw = (x, y) => this.bestYaw(x, y);
+    this.buildingAt = new Int32Array(area.w * area.h).fill(-1);
+    area.open!.buildings.forEach((b, bi) => {
+      for (let y = Math.max(0, b.rect.y); y < Math.min(area.h, b.rect.y + b.rect.h); y++)
+        for (let x = Math.max(0, b.rect.x); x < Math.min(area.w, b.rect.x + b.rect.w); x++) this.buildingAt[y * area.w + x] = bi;
+    });
+    this.cam.blocked = (x, h, z) => this.solidAt(x, h, z);
     this.fog = new THREE.Fog(0xc4d6e6, this.radius * 0.35, this.radius * 0.92);
     this.fronts = new PoiFronts(planFronts(area, (p) => area.open!.districts.find((d) => d.regionId === p.district)?.biome ?? area.biome), o.lib, o.tex, (x, y) => this.heights.at(x, y), area, o.shared);
     this.frontDecor = this.fronts.replaced;
@@ -211,7 +230,7 @@ export class OpenWorld3D {
       group: this.group,
       ground: (x: number, y: number) => this.ground(x, y),
       stand: (x: number, y: number) => this.stand(x, y),
-      view: () => ({ x: this.cam.fx, y: this.cam.fy, yaw: this.cam.yaw, camera: this.cam.cam }),
+      view: () => ({ x: this.cam.fx, y: this.cam.fy, yaw: this.cam.yaw, camera: this.cam.cam, pitch: this.cam.viewPitch, mode: this.cam.mode }),
     };
     for (const make of OPEN_EXTRAS) {
       const layer = make(ctx);
@@ -221,6 +240,32 @@ export class OpenWorld3D {
 
   get fogObj(): THREE.Fog {
     return this.fog;
+  }
+
+  /** F1: the camera mode (overhead, chase, first). */
+  setCameraMode(mode: CameraMode): void {
+    this.cam.setMode(mode);
+  }
+
+  /**
+   * Whether a point (three's axes: x, height, z = sim y) is inside something the chase
+   * camera must not look through: under the ground, inside a building's box, inside a
+   * solid block or a cliff.
+   */
+  solidAt(x: number, h: number, z: number): boolean {
+    const a = this.o.area;
+    if (x < 0 || z < 0 || x >= a.w || z >= a.h) return false;
+    if (h < this.heights.at(x, z) + 0.2) return true;
+    const i = Math.floor(z) * a.w + Math.floor(x);
+    const bi = this.buildingAt[i]!;
+    if (bi >= 0) return h < this.cutBox(bi).top;
+    const c = this.heights.cls[i];
+    if (c === TC.Block) {
+      const def = this.blockDefs[this.chunkEnv.blockAt(i)];
+      return !!def && h < this.heights.tile[i]! + blockHeight(def) + 0.1;
+    }
+    if (c === TC.Rock) return h < this.heights.tile[i]! + 1.6;
+    return false;
   }
 
   ground(x: number, y: number): number {
@@ -563,8 +608,15 @@ export class OpenWorld3D {
     L.preset = { ...L.preset, lantern: wild && l.night > 0.5 ? 5 : 0, lanternI: 0.6 * l.night, props: 0.9 + l.lamps * 0.6, night: l.night > 0.5 };
     L.fogColor.set(l.fog);
     this.fog.color.set(l.fog);
-    this.fog.near = this.cam.dist + this.radius * (0.18 + 0.12 * (1 - l.night));
-    this.fog.far = this.cam.dist + this.radius * (0.86 - 0.08 * l.night);
+    if (this.cam.mode === "overhead") {
+      this.fog.near = this.cam.dist + this.radius * (0.18 + 0.12 * (1 - l.night));
+      this.fog.far = this.cam.dist + this.radius * (0.86 - 0.08 * l.night);
+    } else {
+      // A horizon camera sees to the draw radius: the haze closes just inside it, so streamed
+      // chunks never show an edge, and starts far enough out that the street stays clear.
+      this.fog.near = this.cam.boomLength + this.radius * (0.3 + 0.1 * (1 - l.night));
+      this.fog.far = this.cam.boomLength + this.radius * (0.9 - 0.12 * l.night);
+    }
     this.wu.uNight.value = l.night;
     this.wu.uLit.value = l.lit;
     this.water.uSky.value.set(mix(l.skyHorizon, l.fog, 0.4));
@@ -628,14 +680,40 @@ export class OpenWorld3D {
       for (const i of this.chunks.keys()) this.streamer.markDirty(i);
     }
     this.glows.begin();
+    this.vehicles.hideOwn = this.cam.mode === "first";
     this.vehicles.sync(state.entities, state.tick, alpha, dt, this.cam.yaw, this.playerVehicle(state));
+    this.peds.horizonYaw = this.cam.mode === "overhead" ? null : this.cam.yaw;
     this.pedCards.begin();
     this.peds.sync(state.entities, state.tick, alpha, dt);
     this.pedCards.end();
     this.stats.crowdDraws = this.pedCards.draws + this.vehicles.cards.draws;
     const pv = this.vehicles.pose(this.playerVehicle(state));
     this.cam.drive = pv ? { heading: pv.dir, speed: pv.speed } : null;
+    this.updateFade(state, pv);
     for (const x of this.extras) x.prepare?.(state, events, alpha, dt);
+  }
+
+  /**
+   * F1 fade band (docs/FLESHOUT.md principle 7): with a horizon camera, moving things are
+   * whole inside OPEN_FAIR.view less CAMERA.fadeBand, dither out across the band and are
+   * not drawn beyond it, so nothing pops into a view that sees further than the overhead
+   * camera did. The sim's spawn rules do not change.
+   */
+  private updateFade(state: SimState, pv: { x: number; y: number } | null): void {
+    const shared = this.o.shared.uFade.value;
+    if (this.cam.mode === "overhead") {
+      this.fadeRing = null;
+      this.vehicles.fade = null;
+      shared.set(0, 0, 0, 0);
+      return;
+    }
+    const pe = state.entities.find((e) => e.id === state.player.entity);
+    const x = pv?.x ?? pe?.x ?? this.cam.fx, y = pv?.y ?? pe?.y ?? this.cam.fy;
+    const outer = pv ? OPEN_FAIR.view.drive : OPEN_FAIR.view.foot;
+    const inner = Math.max(1, outer - CAMERA.fadeBand);
+    this.fadeRing = { x, y, inner, outer };
+    this.vehicles.fade = { x, y, outer };
+    shared.set(x, y, inner, outer);
   }
 
   /** Per frame, after the camera moved: streaming, cutaway, lamps, build ghost, sky. `px, py` is the player (or the vehicle driven). */
@@ -710,6 +788,21 @@ export class OpenWorld3D {
 
   /** Cut down the buildings between the camera and the player (cutaway.ts). */
   private updateCutaway(dt: number, px: number, py: number): void {
+    // Chase and first person never look through a building (the chase boom stops short of
+    // walls), so nothing is cut; buildings already cut grow back.
+    if (this.cam.mode !== "overhead") {
+      this.cutaway.update(dt, []);
+      const cuts = this.cutaway.cuts(MAX_CUT);
+      for (let i = 0; i < MAX_CUT; i++) {
+        const c = cuts[i];
+        if (c) {
+          this.wu.uCut.value[i]!.set(c.rect[0], c.rect[1], c.rect[2], c.rect[3]);
+          this.wu.uCutH.value[i] = c.h;
+        } else this.wu.uCutH.value[i] = 1e4;
+      }
+      this.stats.cut = cuts.length;
+      return;
+    }
     const p = this.cam.cam.position;
     const cam: P3 = [p.x, p.y, p.z];
     const g = this.heights.stand(px, py);

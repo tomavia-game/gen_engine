@@ -25,6 +25,12 @@ export interface SharedUniforms {
   uTime: { value: number };
   /** Player position on screen in pixels (drawing buffer) and its view depth; radius in pixels. */
   uSeeThru: { value: THREE.Vector4 };
+  /**
+   * F1 fade band (docs/FLESHOUT.md principle 7): the player's ground position (x, sim y),
+   * and the distances where moving cards start to fade and are gone. w = 0 turns it off
+   * (the overhead camera). Only materials made with `fade: true` read it.
+   */
+  uFade: { value: THREE.Vector4 };
 }
 
 export function makeShared(): SharedUniforms {
@@ -34,8 +40,31 @@ export function makeShared(): SharedUniforms {
     uCamBack: { value: new THREE.Vector3(0, 0, 1) },
     uTime: { value: 0 },
     uSeeThru: { value: new THREE.Vector4(-1e4, -1e4, 0, 0) },
+    uFade: { value: new THREE.Vector4(0, 0, 0, 0) },
   };
 }
+
+/** Fade factor 0..1 of a card at a distance from the fade centre (the same ramp as the shader). */
+export function fadeAlpha(d: number, inner: number, outer: number): number {
+  if (outer <= 0) return 1;
+  if (d <= inner) return 1;
+  if (d >= outer) return 0;
+  const t = (d - inner) / Math.max(1e-6, outer - inner);
+  return 1 - t * t * (3 - 2 * t);
+}
+
+/** GLSL for the fade band: dithered, so alpha-tested and shadow-casting cards fade too. */
+const FADE_GLSL = /* glsl */ `
+uniform vec4 uFade;
+varying float vFadeD;
+void fadeBand() {
+  if (uFade.w <= 0.0) return;
+  float a = 1.0 - smoothstep(uFade.z, uFade.w, vFadeD);
+  // Interleaved gradient noise: a fine, stable dither in screen space.
+  float th = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  if (a < 0.999 && a <= th) discard;
+}
+`;
 
 /** GLSL for the see-through hole: call `seeThru(viewDepth)` in a fragment shader. */
 export const SEE_THRU_GLSL = /* glsl */ `
@@ -78,6 +107,8 @@ uniform vec2 uShearU;
 #endif
 varying float vViewDepth;
 varying vec2 vCardUv;
+varying float vFadeD;
+uniform vec4 uFade;
 vec3 bbWorld;
 `;
 
@@ -96,6 +127,7 @@ const BB_BEGIN = /* glsl */ `
   vec2 shear = uShearU;
 #endif
   vec3 origin = bm[3].xyz;
+  vFadeD = length(origin.xz - uFade.xy);
   float sw = length(bm[0].xyz);
   float sh = length(bm[1].xyz);
   vec3 up = normalize(mix(vec3(0.0, 1.0, 0.0), uCamUp, uLean));
@@ -144,6 +176,8 @@ export interface BillboardOptions {
   transparent?: boolean;
   /** Lit by scene lights (false: unlit, colour as painted). */
   lit?: boolean;
+  /** F1: fade out across the shared fade band (moving things: creatures, pedestrians, vehicles). */
+  fade?: boolean;
 }
 
 /** Per-material uniforms the entity code drives. */
@@ -179,14 +213,14 @@ export function makeBillboardMaterial(o: BillboardOptions): { mat: THREE.Materia
   const mat = lit
     ? new THREE.MeshLambertMaterial({ map: o.map, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : o.alphaTest ?? 0.42, depthWrite: !o.transparent, side: THREE.DoubleSide })
     : new THREE.MeshBasicMaterial({ map: o.map, transparent: !!o.transparent, alphaTest: o.transparent ? 0 : o.alphaTest ?? 0.42, depthWrite: !o.transparent, side: THREE.DoubleSide });
-  const key = `bb|${lit}|${!!o.instanced}|${!!o.seeThru}`;
+  const key = `bb|${lit}|${!!o.instanced}|${!!o.seeThru}|${!!o.fade}`;
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, o.shared, u);
     sh.vertexShader = patchVertex(sh.vertexShader);
     sh.fragmentShader =
-      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL : ""}\n` +
+      `uniform float uFlash;\nuniform vec3 uFlashColor;\nuniform float uEmissive;\nvarying float vViewDepth;\n${o.seeThru ? SEE_THRU_GLSL : ""}\n${o.fade ? FADE_GLSL : ""}\n` +
       sh.fragmentShader
-        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? "seeThru(vViewDepth);" : ""}`)
+        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>\n${o.seeThru ? "seeThru(vViewDepth);" : ""}${o.fade ? "fadeBand();" : ""}`)
         .replace(
           "#include <opaque_fragment>",
           // Hurt flash and self-light are applied after lighting so they read in the dark too.
@@ -198,7 +232,7 @@ export function makeBillboardMaterial(o: BillboardOptions): { mat: THREE.Materia
   depth.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, o.shared, u);
     sh.vertexShader = patchVertex(sh.vertexShader);
-    sh.fragmentShader = "varying float vViewDepth;\n" + sh.fragmentShader;
+    sh.fragmentShader = `varying float vViewDepth;\n${o.fade ? FADE_GLSL : ""}\n` + (o.fade ? sh.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nfadeBand();") : sh.fragmentShader);
   };
   depth.customProgramCacheKey = () => `${key}|depth`;
   return { mat, depth, u };

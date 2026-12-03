@@ -17,6 +17,7 @@ import type { AssetLibrary, Visual } from "../../assets/library";
 import { cardGeometry, makeBillboardMaterial, type SharedUniforms } from "../billboard";
 import type { BlobLayer } from "../blobs";
 import type { Frame3, TexBridge } from "../textures";
+import { viewFacing } from "../facing";
 
 /** One card of a dynamic batch. `z` is the foot height in world units. */
 export interface DynCard {
@@ -56,7 +57,7 @@ export class DynCards {
   /** Draws issued last frame (one per texture in use), for the perf readout. */
   draws = 0;
 
-  constructor(private shared: SharedUniforms, private opts: { lean: number; castShadow: boolean; seeThru?: boolean }) {}
+  constructor(private shared: SharedUniforms, private opts: { lean: number; castShadow: boolean; seeThru?: boolean; fade?: boolean }) {}
 
   begin(): void {
     for (const b of this.batches.values()) {
@@ -70,7 +71,7 @@ export class DynCards {
     if (b && b.cap >= need) return b;
     const cap = Math.max(8, b ? b.cap * 2 : 8, need);
     const old = b;
-    const { mat, depth } = old ? { mat: old.mat, depth: old.depth } : makeBillboardMaterial({ map: tex, shared: this.shared, lean: this.opts.lean, instanced: true, seeThru: this.opts.seeThru });
+    const { mat, depth } = old ? { mat: old.mat, depth: old.depth } : makeBillboardMaterial({ map: tex, shared: this.shared, lean: this.opts.lean, instanced: true, seeThru: this.opts.seeThru, fade: this.opts.fade });
     const geo = this.geo.clone();
     const aUv = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
     const aCard = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
@@ -178,6 +179,8 @@ export interface PedEnv {
 /** Pedestrians (`kind: "ped"`) as batched cards. */
 export class Peds3 {
   private peds = new Map<number, Ped>();
+  /** F1: a horizon camera's yaw (sprites mirror by the walk across the screen), or null for the overhead camera. */
+  horizonYaw: number | null = null;
 
   constructor(private env: PedEnv, private cards: DynCards) {}
 
@@ -230,7 +233,7 @@ export class Peds3 {
       const t = v.tint;
       const tr = ((t >> 16) & 255) / 255, tg = ((t >> 8) & 255) / 255, tb = (t & 255) / 255;
       this.cards.add(f.tex, {
-        x, y, z: z + bob, w: ww, h: dead ? hh * 0.9 : hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: v.facing === "right" && e.facing < 0,
+        x, y, z: z + bob, w: ww, h: dead ? hh * 0.9 : hh, uv: f.uv, ax: f.ax, ay: f.ay, flip: v.facing === "right" && (this.horizonYaw === null ? e.facing < 0 : viewFacing(e.dir, this.horizonYaw, e.facing).flip),
         r: tr * flash * fade, g: tg * flash * fade, b: tb * flash * fade,
       });
       const bw = Math.max(0.3, ww * 0.4);

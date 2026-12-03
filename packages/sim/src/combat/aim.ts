@@ -81,7 +81,7 @@ function lookAim(g: Game, look: number, range: number): number {
   const r = Math.max(4, range);
   const near = g.spatial.query(p.x - r, p.y - r, p.x + r, p.y + r, q);
   let best = look;
-  let bs = CAMERA.assist;
+  let bs: number = CAMERA.assist;
   for (const t of near) {
     if (!t.alive || t.team !== Team.Hostile || t.spawnT > 0 || (t.kind !== "enemy" && t.kind !== "boss")) continue;
     if (t.flags & 128 /* Hidden */) continue;

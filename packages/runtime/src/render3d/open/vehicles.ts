@@ -89,7 +89,7 @@ export class Vehicles3 {
 
   constructor(private env: VehicleEnv) {
     for (const v of env.spec.vehicles ?? []) this.defs.set(v.id, v);
-    this.cards = new DynCards(env.shared, { lean: 0.15, castShadow: env.quality === "high" });
+    this.cards = new DynCards(env.shared, { lean: 0.15, castShadow: env.quality === "high", fade: true });
     this.group.add(this.cards.group);
   }
 
@@ -212,6 +212,13 @@ export class Vehicles3 {
 
   /** Headlights on (0..1), set from day and night each frame. */
   lampsOn = 0;
+  /** F1: first person in a vehicle sits inside it, so the player's own vehicle is not drawn. */
+  hideOwn = false;
+  /**
+   * F1: the fade band of a horizon camera (cards dither through the shared uniform; the
+   * low-poly fallback models are hidden beyond it), or null for the overhead camera.
+   */
+  fade: { x: number; y: number; outer: number } | null = null;
 
   private draw(c: Car, e: EntityView, camYaw: number, dt: number, isPlayer: boolean): void {
     const env = this.env;
@@ -223,6 +230,12 @@ export class Vehicles3 {
     const siren = (e.flags & Flag.Siren) !== 0;
     const wreck = (e.flags & Flag.Wrecking) !== 0 || e.anim === "dead";
     const hurt = e.hurtT >= 0 && e.hurtT < 8 ? 1 - e.hurtT / 8 : 0;
+    const f0 = this.fade;
+    if ((isPlayer && this.hideOwn) || (f0 && Math.hypot(c.x - f0.x, c.y - f0.y) > f0.outer)) {
+      if (c.mesh) c.mesh.visible = false;
+      return;
+    }
+    if (c.mesh) c.mesh.visible = true;
     c.recheck -= dt;
     if (!c.art && c.recheck <= 0) {
       c.recheck = 0.5;
