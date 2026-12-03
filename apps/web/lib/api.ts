@@ -7,7 +7,7 @@
  * exponential backoff. Calls that are not safe to repeat (creating a job)
  * only retry when the server says it did not process the request.
  */
-import type { GameBundle, GameRecord, Job, Shot } from "@gen/spec";
+import type { ApproveJobRequest, GameBundle, GameRecord, Job, Shot } from "@gen/spec";
 import { getAccessCode } from "./creator";
 
 export class ApiError extends Error {
@@ -149,8 +149,23 @@ export function createApiClient(opts: ApiClientOptions = {}) {
       }
     },
     /** `mature: true` is the creator's 18+ confirmation; the server honours it only when intake found mature themes. */
-    async startJob(id: string, answers: Record<string, string>, mature = false): Promise<Job> {
-      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/start`), json("POST", mature ? { answers, mature: true } : { answers }), "unprocessed-only")).job;
+    async startJob(id: string, answers: Record<string, string>, mature = false, extra: { notes?: string; review?: boolean } = {}): Promise<Job> {
+      const body = {
+        answers,
+        ...(mature ? { mature: true } : {}),
+        ...(extra.notes ? { notes: extra.notes } : {}),
+        ...(extra.review ? { review: true } : {}),
+      };
+      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/start`), json("POST", body), "unprocessed-only")).job;
+    },
+    /**
+     * Answers the plan of a job waiting in review (needs the edit token from start). Without
+     * `changes` the plan is built; with them it is revised. A refused change is an ApiError
+     * with status 422 and the reason as its message.
+     */
+    async approveJob(id: string, editToken: string, changes?: string): Promise<Job> {
+      const body: ApproveJobRequest & { editToken: string } = { editToken, ...(changes ? { changes } : {}) };
+      return (await request<{ job: Job }>(path(`/jobs/${enc(id)}/approve`), json("POST", body), "unprocessed-only")).job;
     },
     async getJob(id: string, init?: { signal?: AbortSignal }): Promise<Job> {
       return (await request<{ job: Job }>(path(`/jobs/${enc(id)}`), { ...json("GET"), signal: init?.signal }, "idempotent")).job;

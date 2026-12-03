@@ -12,8 +12,13 @@
  * playtest fail, "[repair]" adds a repair round. Obvious words for mature themes
  * (guns, police, crime, drugs, gore, swearing) are reported as `job.mature`, and
  * starting with `mature: true` makes a game marked mature.
+ *
+ * The design sheet and plan review (docs/FLESHOUT.md, O1) as the server does them: the
+ * questions have kinds, groups and help; `notes` and change requests containing "refuse"
+ * are refused with a 422; with `review: true` the plan appears after a few seconds and
+ * POST /approve revises it (at most PLAN_LIMITS.rounds times) or starts the build.
  */
-import type { GameBundle, GameRecord, Job, MatureInfo, MatureTheme, OnboardingQuestion, Reveal, Shot, StageId, StageStatus } from "@gen/spec";
+import { PLAN_LIMITS, type GameBundle, type GamePlan, type GameRecord, type Job, type MatureInfo, type MatureTheme, type OnboardingQuestion, type Reveal, type Shot, type StageId, type StageStatus } from "@gen/spec";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { GameSpec } from "@gen/spec";
 import { titleCardSvg } from "./mockArt";
@@ -38,6 +43,12 @@ interface MockJob {
   repair: boolean;
   gameId?: string;
   mature?: MatureInfo;
+  notes?: string;
+  /** Plan review: when the current plan is (or was) ready, the revisions asked for and the count. */
+  review?: boolean;
+  planReadyAt?: number;
+  planChanges?: string[];
+  planRound?: number;
 }
 
 interface MockGame {
@@ -214,6 +225,9 @@ function questionsFor(view: "side" | "top"): OnboardingQuestion[] {
   return [
     {
       id: "mood",
+      kind: "one",
+      group: "Story",
+      help: "Sets the look, the music and the mood of the writing.",
       text: "What mood are we after?",
       options: [
         { id: "cozy", label: "Cozy", hint: "Warm, gentle, lots to find" },
@@ -223,9 +237,26 @@ function questionsFor(view: "side" | "top"): OnboardingQuestion[] {
       ],
       default: "adventurous",
     },
-    feel,
+    { ...feel, kind: "one", group: "Play", help: "Decides how it feels in your hands." },
+    {
+      id: "camera",
+      kind: "one",
+      group: "World",
+      help: "The camera the game starts in.",
+      text: "How should the camera follow you?",
+      options: [
+        { id: "overhead", label: "From above", hint: "A raised view of you and the streets around: the widest view." },
+        { id: "chase", label: "Behind your shoulder", hint: "Third person, just behind you; turn the view with the mouse or right stick." },
+        { id: "first", label: "Through your eyes", hint: "First person: look around with the mouse or right stick and aim where you look." },
+      ],
+      default: "chase",
+    },
     {
       id: "length",
+      kind: "one",
+      group: "Play",
+      help: "Sets the play time, and with it the number of places and quests.",
+      advanced: true,
       text: "How long is one sitting?",
       options: [
         { id: "short", label: "About 5 minutes" },
@@ -234,8 +265,48 @@ function questionsFor(view: "side" | "top"): OnboardingQuestion[] {
       ],
       default: "medium",
     },
+    {
+      id: "features",
+      kind: "many",
+      max: 3,
+      group: "Systems",
+      help: "Optional systems. Anything left unticked is left out.",
+      advanced: true,
+      text: "Which extra systems should the world have?",
+      options: [
+        { id: "interiors", label: "Buildings to search", hint: "Ordinary buildings can be entered and searched." },
+        { id: "bystanders", label: "People who talk back", hint: "People in the street answer and react." },
+        { id: "side_jobs", label: "Side jobs for cash", hint: "Repeatable paid work." },
+        { id: "animals", label: "Animals to hunt and tame", hint: "Wild animals, pets and steeds." },
+      ],
+      default: "interiors,bystanders",
+    },
+    { id: "notes", kind: "text", max: PLAN_LIMITS.notesChars, group: "Story", help: "A character, a place, a rule, a twist: we follow it where it fits the game.", text: "Anything else we should know?", options: [], default: "" },
   ];
 }
+
+/* ------------------------------------------------------------ plan review */
+
+const PLAN_SECONDS = 3;
+
+function planFor(m: MockJob): GamePlan {
+  const spec = FIXTURES[m.fixture];
+  const seedGame = SEED_GAMES.find((s) => s.art === m.art.split("-")[0] && s.title);
+  return {
+    title: seedGame?.title || spec.meta.title,
+    pitch: [spec.meta.synopsis, ...(m.planChanges ?? []).map((c) => `Changed as you asked: ${c}`)].join(" "),
+    loop: spec.brief.loop,
+    view: spec.meta.view,
+    places: spec.regions.map((r) => ({ name: r.name, about: `A ${r.biome.replace(/_/g, " ")} region.` })),
+    cast: spec.npcs.slice(0, 6).map((n) => ({ name: n.name, role: n.role, about: n.bible.personality })),
+    story: spec.quests.filter((q) => q.main).flatMap((q) => q.stages).slice(0, 6).map((st, i) => ({ title: `Part ${i + 1}`, about: st.text })),
+    systems: ["Fights and a boss at the end", "Things to find on the way"],
+    minutes: spec.meta.minutes,
+    ...(m.notes ? { caveats: [`Your note: ${m.notes.slice(0, 120)}`] } : {}),
+  };
+}
+
+const REFUSED_TEXT = /\brefuse\b/i;
 
 /* ------------------------------------------------------------- simulation */
 
@@ -290,8 +361,22 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
   if (m.refused) {
     return { ...base, status: "failed", error: m.refused, stages: [stage("intake", "failed", 900, "Declined"), ...pendingRest], pct: 0, reveal: {} };
   }
+  const extras = {
+    ...(m.mature ? { mature: m.mature } : {}),
+    ...(m.notes ? { notes: m.notes } : {}),
+    ...(m.review ? { review: true, planRound: m.planRound ?? 0 } : {}),
+    ...(m.review && m.planReadyAt !== undefined && now >= m.planReadyAt ? { plan: planFor(m) } : {}),
+  };
+  if (!m.startedAt && m.review && m.planReadyAt !== undefined) {
+    if (now < m.planReadyAt) {
+      const writing = [stage("brief", "running", undefined, m.planChanges?.length ? "Changing the plan" : "Writing the plan"), ...pendingRest.slice(1)];
+      return { ...base, status: "running", answers: m.answers, ...extras, stages: [intakeDone, ...writing], pct: WEIGHTS.intake + 3, reveal: {} };
+    }
+    const planned = [stage("brief", "done", PLAN_SECONDS * 1000, "Plan ready"), ...pendingRest.slice(1)];
+    return { ...base, status: "review", answers: m.answers, ...extras, stages: [intakeDone, ...planned], pct: WEIGHTS.intake + 5, reveal: { title: planFor(m).title } };
+  }
   if (!m.startedAt) {
-    return { ...base, status: "questions", questions: m.questions, ...(m.mature ? { mature: m.mature } : {}), stages: [intakeDone, ...pendingRest], pct: WEIGHTS.intake, reveal: {} };
+    return { ...base, status: "questions", questions: m.questions, ...extras, stages: [intakeDone, ...pendingRest], pct: WEIGHTS.intake, reveal: {} };
   }
 
   const t = ((now - m.startedAt) / 1000) * SPEED;
@@ -376,7 +461,7 @@ export function computeJob(m: MockJob, now: number, games: Map<string, MockGame>
     ...base,
     status,
     answers: m.answers,
-    ...(m.mature ? { mature: m.mature } : {}),
+    ...extras,
     stages,
     pct: Math.min(status === "done" ? 100 : 99, pct),
     reveal,
@@ -441,13 +526,36 @@ export async function handleMockApi(req: Request): Promise<Response> {
     if (parts.length === 2 && method === "GET") return json({ job: computeJob(m, now, games) });
     if (parts[2] === "start" && method === "POST") {
       if (m.refused) return json({ error: m.refused }, 409);
-      if (!m.startedAt) {
-        const { answers, mature } = await body<{ answers: Record<string, string>; mature: boolean }>(req);
-        m.answers = { ...Object.fromEntries(m.questions.map((q) => [q.id, q.default])), ...(answers ?? {}) };
-        m.startedAt = now;
+      if (!m.startedAt && m.planReadyAt === undefined) {
+        const { answers, mature, notes, review } = await body<{ answers: Record<string, string>; mature: boolean; notes: string; review: boolean }>(req);
+        const note = typeof notes === "string" ? notes.trim() : "";
+        if (note.length > PLAN_LIMITS.notesChars) return json({ error: `Please keep your note under ${PLAN_LIMITS.notesChars} characters.`, code: "bad_request" }, 400);
+        if (REFUSED_TEXT.test(note)) return json({ error: "We can't add that to a game. Try asking for something else.", code: "refused" }, 422);
+        m.answers = { ...Object.fromEntries(m.questions.map((q) => [q.id, q.kind === "text" ? "" : q.default])), ...(answers ?? {}) };
+        if (note) m.notes = note;
+        if (review === true) {
+          m.review = true;
+          m.planRound = 0;
+          m.planReadyAt = now + (PLAN_SECONDS * 1000) / SPEED;
+        } else m.startedAt = now;
         // As the server: the confirmation counts only when themes were found.
         if (m.mature && mature === true) m.mature = { ...m.mature, confirmed: true, confirmedAt: now };
       }
+      return json({ job: computeJob(m, now, games) });
+    }
+    if (parts[2] === "approve" && method === "POST") {
+      const { editToken, changes } = await body<{ editToken: string; changes: string }>(req);
+      if (editToken !== m.editToken) return json({ error: "That edit token does not match this job.", code: "forbidden" }, 403);
+      if (computeJob(m, now, games).status !== "review") return json({ error: "This job is not waiting for a plan review.", code: "conflict" }, 409);
+      const change = typeof changes === "string" ? changes.trim() : "";
+      if (change) {
+        if (change.length > PLAN_LIMITS.changesChars) return json({ error: `Please keep your change under ${PLAN_LIMITS.changesChars} characters.`, code: "bad_request" }, 400);
+        if ((m.planRound ?? 0) >= PLAN_LIMITS.rounds) return json({ error: `The plan has been changed ${PLAN_LIMITS.rounds} times already. Build it, or start a new game with a new idea.`, code: "conflict" }, 409);
+        if (REFUSED_TEXT.test(change)) return json({ error: "We can't add that to a game. Try asking for something else.", code: "refused" }, 422);
+        m.planChanges = [...(m.planChanges ?? []), change];
+        m.planRound = (m.planRound ?? 0) + 1;
+        m.planReadyAt = now + (PLAN_SECONDS * 1000) / SPEED;
+      } else m.startedAt = now;
       return json({ job: computeJob(m, now, games) });
     }
     if (parts[2] === "shots" && method === "POST") {

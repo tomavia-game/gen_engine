@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 
 const STEPS = [
   { n: "I", title: "Describe it", text: "A sentence or two: who you are, where you are, what you do." },
-  { n: "II", title: "Answer two questions", text: "Mood, feel and length, with sensible defaults if you'd rather be surprised." },
-  { n: "III", title: "Play and share", text: "About three minutes later it's playable here. Publish it and send the link." },
+  { n: "II", title: "Shape the design", text: "Pick the feel, the camera and the length, read the plan, change what you like. Or let us surprise you." },
+  { n: "III", title: "Play and share", text: "About six minutes later it's playable here. Publish it and send the link." },
 ];
 
 export default async function HomePage() {
@@ -24,7 +24,7 @@ export default async function HomePage() {
         <h1 className={styles.title}>
           Tell it a story.
           <br />
-          <em>Play it</em> in three minutes.
+          <em>Play it</em> in minutes.
         </h1>
         <p className={styles.lede}>
           Describe a game in a sentence or two. We write it, paint it, playtest it, and hand you the controller, right here in the browser.
