@@ -26,6 +26,7 @@ import { INF, type Model } from "./model";
 import { GIVING_OBJECTS } from "../supply";
 import { S } from "./state";
 import { repPoints, rewardMoney, type OpenModel } from "../open/model";
+import { discoverMet } from "../open/explore";
 
 export const CAP = 99;
 const MAX_DEPTH = 40;
@@ -560,6 +561,7 @@ export class Engine {
         if (o.ref) { const b = om.blocks.get(o.ref); return !!b?.item && s.count(b.item) > 0; }
         return [...om.blocks.values()].some((b) => (b.kind === "built" || b.kind === "light" || b.kind === "station") && !!b.item && s.count(b.item) > 0);
       }
+      case "discover": return discoverMet(this.m.spec, o, s.regions);
       default: return false;
     }
   }

@@ -14,12 +14,16 @@
 import type { Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
+import { exploreGoal } from "./explore";
 
 export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | null {
   const st = bot.state;
   const qv = st.quests.find((q) => q.id === quest);
   const left = qv ? Math.max(1, qv.goal - qv.progress) : Math.max(1, o.n);
   const s = bot.survival;
+  // X1: discover stages, and any step while up on a roof or on the way up to one (explore.ts).
+  const ex = exploreGoal(bot, o);
+  if (ex) return ex;
   // Blocks, stations and building exist only in the open world: from inside a building or a special region
   // (the stage began there), go back outside first.
   if (s && (o.type === "gather" || o.type === "craft" || o.type === "build" || (o.type === "collect" && s.have(o.ref) < Math.max(1, o.n)))) {
