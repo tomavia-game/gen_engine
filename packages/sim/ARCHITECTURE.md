@@ -206,8 +206,10 @@ Per kind (sedan-like tiers 3/3/3 unless noted; numbers from `VEHICLE`):
 
 **Getting in and out** (`player.ts`). Interact within `VEHICLE.enterRange` of a
 vehicle's collider edge, moving slower than `enterMaxSpeed`, when no NPC or object
-nearer is offered (`Flag.Interactable` is set on the vehicle as the prompt): a
-`VEHICLE.enterTime` lock, then driving. Vehicles the player does not own need the
+at least as near is offered: a `VEHICLE.enterTime` lock, then driving. The prompt
+marks only what the press goes to (`prompt` in `system.ts`): with a car and a person
+both in reach, `Flag.Interactable` is on the nearer one alone, so the prompt never
+promises a talk and opens a car door. Vehicles the player does not own need the
 `hotwire` ability; a crew is thrown out (`unloadCrew`) and listeners hear `theft`.
 Getting out picks the left door, the right, behind, ahead, then the nearest
 standable tile (`exitSpot`), so nobody is trapped; a boat far from shore refuses
@@ -234,7 +236,9 @@ and in sight, otherwise along a road route re-planned every second, and holds
 a "line" telegraph of at least `OPEN_FAIR.ramTell` (and honks) during which it does
 not speed up, then has `ramWindow` seconds to hit, then `ramCooldown`. Stuck drivers
 reverse after `stuckReverse` seconds and are reset to the nearest road node after
-`stuckReset` (off screen; twice that on screen).
+`stuckReset` (off screen; twice that on screen). On a route, only a new nearest
+approach to the next point counts as headway: a car that reverses off a kerb and
+drives back into it moves all the time and is still stuck.
 
 **Traffic and pedestrians** (`ambient.ts`, `peds.ts`). Every `AMBIENT.every` ticks,
 ambient entities beyond `AMBIENT.despawn` and off screen go; then up to
@@ -349,7 +353,13 @@ dialogue must end first, declined givers and the places the player stands at.
 - **Stages** (`stages.ts`): begin actions run when the player is in the area
   their landmarks belong to (else they wait, `pending`); every entity they create
   (except NPCs) is tagged `e.ai.owMission` / `owStage` and pinned. If the player
-  leaves that area and comes back the tagged spawns are recreated. The timer is
+  leaves that area and comes back the tagged spawns are recreated. A defeat stage
+  also takes over the enemies of its kind that an earlier stage of the mission
+  sent (`claimFoes`: marksmen posted on a roof in the stage that sends the player
+  up, defeated in the stage after): they become its foes (`owFoe`, hostile
+  whatever their faction thinks of the player), and when none is left as it
+  begins or as the player comes back to their area, that earlier spawn is made
+  again, as many as the stage still asks for. The timer is
   `missionTimer(road route, expected speed, tier)`: the road-graph route to the
   objective's target (a tour of the targets for destroy, the checkpoints for a
   race) at the top speed of the fastest vehicle the stage provides or the player
@@ -666,7 +676,10 @@ phase 1 when the fight starts.
   transition mode.
 - Quests re-evaluate on every signal and every tick, so a stage whose objective
   is already satisfied completes as soon as it becomes active. `collect`
-  counts what is held when evaluated; once a stage completes it never reverts.
+  counts what is held when evaluated, plus what was gained and used up on the
+  spot (armour that is worn, a heart, a blueprint: `GameData.gained`, written by
+  `giveItem` for items that never enter the inventory); once a stage completes
+  it never reverts.
 - Dialogue: first `starts` entry whose conditions hold; node `do` runs on
   entering a node; choices carry `enabled`. Jump, Attack or Interact also
   advance a node without choices. An NPC with a shop opens it after its dialogue.

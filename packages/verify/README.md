@@ -58,11 +58,11 @@ Solver assumptions are documented at the top of `open/model.ts`.
 
 | File | Holds |
 |---|---|
-| `open/bot.ts` | `OpenBot`: the body (the regional `Bot` for stepping, events, combat, dialogue and shop modes) driven by its own loop: offer, failed (one retry), menu, sleep modes; goals; progress and softlock detection; boss-fight forward-model dodges; seal breakthrough |
+| `open/bot.ts` | `OpenBot`: the body (the regional `Bot` for stepping, events, combat, dialogue and shop modes) driven by its own loop: offer, failed (one retry), menu, sleep modes; goals; progress and softlock detection; boss-fight forward-model dodges; seal breakthrough; a clear spot to talk from when a parked car is nearer than the person (`clearSpot`: the nearer of the two takes the Interact press); buying what the guide sends it to a shop for |
 | `open/director.ts` | `guideGoal` (follow `state.guide`: talk, board, smash, mine, hunt, go, leave) and `missionDirector` (take the offer, then the guide, the bot's own skills where the guide has no single place, shopping before a boss) |
 | `open/nav.ts`, `window.ts`, `roads.ts` | On foot: road-graph A* for the long way (district-aware ends, no doubling back), grid A* in a 96-tile window over the live collision, string-pulled steering, stuck recovery |
 | `open/drive.ts` | Boarding (owned, parked, then traffic with `hotwire`), steering along the car route, easing off for sharp turns, turning round instead of backing along a route, reversing when stuck, getting out near targets, escaping pursuit (away from the pursuers along roads, avoiding dead ends) |
-| `open/chase.ts` | Chases: a car before a bike, the roads to where the target will be, then inside gun range behind it firing from the vehicle, or ramming without a gun (never on a bike) |
+| `open/chase.ts` | Chases: a car before a bike, the roads to where the target will be, then, in a car, ramming and firing together; on a bike, inside gun range behind it firing from the saddle (a bike never rams) |
 | `open/balance.ts` | Auto-balance of open-world bosses from saved fights |
 | `open/survival.ts`, `skills.ts` | Gathering (nearest minable source with a reachable face), recipe trees, stations placed at home, building on a sparse grid around home (never walls itself in), seals |
 | `open/arms.ts` | Best wheel weapon that can fire; a shopping list (gun, rounds, heals) before boss stages |
@@ -76,7 +76,7 @@ Solver assumptions are documented at the top of `open/model.ts`.
 
 **City details (G5).** A walker's progress along a road route only moves forward (a route out to a junction and back down a parallel road no longer flips its aim between the two legs); road routes join the graph square onto a node's edge when that is cheaper (a car parked in the gap between two blocks reaches the street at the gap's end, not the junction behind a building); the driver pulls its look-ahead in while the corner cut crosses water, a wall or a fence; a parked car that takes the Interact press meant for a giver is driven off along its own axis (forward or back, whichever end points away, flipping when it does not move), the target car and no other; a box that does not lose health under the bot's swings or shots is approached from another side; before a boss, below 60% health, the bot rests at the nearest safehouse or bed (at most 90 s); in a sealed dungeon room with no foe in sight it walks up to a hidden one (an ambusher under water) so the room can be cleared.
 
-**Plan and real play** (`open/sources.ts`, `open.plan_unsourced`): every flag and gate key a mission start injects must have a source a player reaches by then (the sim sets flags only from switches, plates, altars, torches and campfires, while the solver credits any object carrying one), or the start is reported as an error.
+**Plan and real play** (`open/sources.ts`, `open.plan_unsourced`): every flag and gate key a mission start injects must have a source a player reaches by then (the sim sets flags only from switches, plates, altars, torches and campfires, while the solver credits any object carrying one), or the start is reported as an error. A key lying in a district's treasure chest (a `treasure` beat) is such a source, as worldgen puts the chest there.
 
 **Crafting.** A recipe's missing station is made and placed first, and its inputs and the recipe's are gathered in one trip (an anvil and the iron pick made at it share their ingots).
 
