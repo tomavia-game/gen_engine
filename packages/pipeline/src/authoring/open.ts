@@ -168,11 +168,14 @@ export const missionsSchema = (scope?: MissionsScope) =>
         ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the stage begins, or \"\""), text: S.str("What they say, under 120 chars: news, a warning or a taunt in their voice; never the step itself.") }) } : {}),
       }), scope ? "3-5 stages, one verb each, mixing objective types." : "2-4 stages, one verb each."),
       rewards: S.arr(S.obj({ do: S.en(openAvailable(ACTIONS)), ref: S.str(), n: S.int() }), "give_item the next gun or tool, set_flag that opens a district, unlock_recipe."),
+      ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the mission is done, or \"\""), text: S.str("What they say, under 120 chars: what the mission opened and who to see next.") }) } : {}),
     }), missionCount(scope)),
   });
 /** A mission as written; `act` is set in code from the call that wrote it (the per-act calls). */
 export type MissionOut = Infer<ReturnType<typeof missionsSchema>>["missions"][number] & {
   act?: number;
+  /** A call when the mission is done (present once the simulation plays calls). */
+  call?: { from: string; text: string };
   stages: (Infer<ReturnType<typeof missionsSchema>>["missions"][number]["stages"][number] & { call?: { from: string; text: string } })[];
 };
 export interface MissionsOut {

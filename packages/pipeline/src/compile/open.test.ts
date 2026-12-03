@@ -5,7 +5,7 @@ import { IdTable } from "./ids";
 import { recipeOutput } from "./open/tables";
 import { compile, type Authoring } from "./compile";
 import { settleRecipeInputs, settleStages } from "./open/missions";
-import { breakToolCycles } from "./open/closure";
+import { breakToolCycles, priceTier } from "./open/closure";
 import { decompile } from "./decompile";
 import { collectRefs, refExists } from "./refs";
 import { arbitrary, schemaSize } from "../schema/builder";
@@ -24,14 +24,43 @@ const fromFixture = (spec: GameSpec): Authoring => {
 const stagesOf = (q: GameSpec["quests"][number]) =>
   q.stages.map((s) => ({ objective: s.objective, begin: s.begin, timer: s.timer, fail: (s.fail ?? []).filter((f) => f.kind !== "time_out" || !s.timer), then: s.then }));
 
+/**
+ * What a round trip may legitimately change, because code owns it and re-derives it:
+ * - shop prices are authored as tiers, so a hand-set price between two tiers comes back at
+ *   the nearest tier's price (Saltmarrow's vest at 100 chits is the 60-chit tier);
+ * - a crop's harvest gives back one seed to plant again (compile/open/flesh/build.ts); the
+ *   authored sections carry no seed count, so a hand-set count comes back as one;
+ * - a side mission or activity written without an act takes the act of the mission it
+ *   requires (compile/open/story.ts, assignActs), which offers it exactly when before.
+ */
+const asAuthored = (spec: GameSpec): GameSpec => {
+  const s = clone(spec);
+  if (s.open?.story?.acts.length) {
+    for (const q of s.quests) {
+      const m = q.mission;
+      if (!m || m.kind === "story" || m.kind === "finale" || m.act) continue;
+      m.act = s.quests.find((x) => x.id === m.requires[0]?.ref)?.mission?.act ?? 1;
+    }
+  }
+  for (const n of s.npcs) for (const x of n.shop) x.price = ECONOMY.price[priceTier(x.price)]!;
+  for (const b of s.blocks ?? []) {
+    if (b.kind !== "crop") continue;
+    const seed = s.items.find((i) => i.kind === "seed" && i.ref === b.id);
+    for (const d of b.drops) if (d.item === seed?.id) d.n = 1;
+  }
+  return s;
+};
+
 describe("open-world round trip", () => {
-  for (const [name, spec] of Object.entries(OPEN_FIXTURES)) {
+  for (const [name, fixture] of Object.entries(OPEN_FIXTURES)) {
     it(`${name}: decompile -> compile keeps the open world`, () => {
-      const { spec: out, repairs } = compile(fromFixture(spec));
+      const spec = asAuthored(fixture);
+      const { spec: out, repairs } = compile(fromFixture(fixture));
       expect(out.open).toEqual(spec.open);
       expect(out.meta.render).toBe("3d");
       expect(out.lose.death).toBe("respawn");
-      for (const k of ["vehicles", "factions", "peds", "blocks", "recipes"] as const) expect(out[k], k).toEqual(spec[k]);
+      // The fleshed-out tables (docs/FLESHOUT.md) come back whole.
+      for (const k of ["vehicles", "factions", "peds", "blocks", "recipes", "creatures", "jobs", "properties"] as const) expect(out[k], k).toEqual(spec[k]);
       expect(out.regions.map((r) => [r.id, r.layout, r.district, r.landmarks, r.enemies])).toEqual(spec.regions.map((r) => [r.id, r.layout, r.district, r.landmarks, r.enemies]));
       expect(out.items.map((i) => [i.id, i.kind, i.ref, i.n])).toEqual(spec.items.map((i) => [i.id, i.kind, i.ref, i.n]));
       expect(out.weapons.map((w) => [w.id, w.kind, w.ammo, w.mag])).toEqual(spec.weapons.map((w) => [w.id, w.kind, w.ammo, w.mag]));
@@ -48,6 +77,9 @@ describe("open-world round trip", () => {
       expect(out.win).toEqual(spec.win);
       expect(out.rules).toEqual(spec.rules);
       expect(out.objects).toEqual(spec.objects);
+      // The characters' barks and what the player starts able to do (climb, vault, sneak) survive too.
+      expect(out.npcs.map((n) => [n.id, n.barks])).toEqual(spec.npcs.map((n) => [n.id, n.barks]));
+      expect([...out.player.abilities].sort()).toEqual([...spec.player.abilities].sort());
       // Well-formed input needs no structural repairs.
       expect(repairs.filter((r) => /dropped|unreachable|could never|open world:|tool gate|became the finale|cycle|filled/.test(r))).toEqual([]);
     });
@@ -386,8 +418,11 @@ describe("open-world compile fills what the design says code owns", () => {
     const m5 = a.open!.missions!.missions.find((m) => m.id === "m5_relays")!;
     m5.rewards = m5.rewards.filter((r) => r.ref !== "tower_open");
     let res = compile(a);
-    expect(res.spec.quests.find((q) => q.id === "m5_relays")!.rewards.some((r) => r.do === "set_flag" && r.ref === "tower_open")).toBe(true);
-    expect(res.repairs.some((r) => /nothing gave flag tower_open; mission m5_relays now does/.test(r))).toBe(true);
+    // The finale is the first mission that goes into the tower; the story mission it requires opens it.
+    const before = a.open!.missions!.missions.find((m) => m.kind === "finale")!.requires[0]!;
+    expect(before).toBe("m5b_ledger");
+    expect(res.spec.quests.find((q) => q.id === before)!.rewards.some((r) => r.do === "set_flag" && r.ref === "tower_open")).toBe(true);
+    expect(res.repairs.some((r) => new RegExp(`nothing gave flag tower_open; mission ${before} now does`).test(r))).toBe(true);
     // A gate in front of the first mission's own district: nothing can come before it, so it is removed.
     const b = city();
     const oq = b.skeleton!.regions!.find((r) => r.id === "old_quarter")!;

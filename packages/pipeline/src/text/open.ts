@@ -76,10 +76,49 @@ export function openStepPhrase(spec: Spec, o: Objective): string {
     }
     case "drive":
       return `Drive to ${to || "the destination"}`;
+    // The fleshed-out objectives (docs/FLESHOUT.md), in the words of the sim's guide (open/*/guide.ts).
+    case "tail": {
+      const npc = spec.npcs.find((x) => x.id === o.ref);
+      return `Follow ${npc ? personInSentence(npc.name) : "them"}${to ? ` to ${to}` : ""} without being seen`;
+    }
+    case "discover": {
+      const what = o.ref === "secret" ? ["hidden stash", "hidden stashes"] : o.ref ? [o.ref.replace(/_/g, " "), plural(o.ref.replace(/_/g, " "))] : ["new place", "new places"];
+      return `Find ${n > 1 ? `${n} ${what[1]}` : indefinite(what[0]!)}${o.ref === "secret" ? " in a building or on a roof" : " on the map"}`;
+    }
+    case "tame": {
+      const c = (spec.creatures ?? []).find((x) => x.id === o.ref);
+      const name = c?.name ?? "animal";
+      const region = c?.regions[0] ? spec.regions.find((r) => r.id === c.regions[0]) : undefined;
+      const food = c?.food ? spec.items.find((i) => i.id === c.food)?.name : "";
+      return `Tame ${n > 1 ? many(n, name) : indefinite(name)}${region ? ` ${inPlace(region.name)}` : ""}${food ? `: feed it ${food}` : ""}`;
+    }
+    case "job": {
+      const job = (spec.jobs ?? []).find((x) => x.id === o.ref);
+      if (!job) return "";
+      const unit = JOB_UNIT[job.kind] ?? ["job", "jobs"];
+      const where = job.at ? placeName(spec, job.at) : "";
+      const ride = !where && job.vehicle ? (spec.vehicles ?? []).find((v) => v.id === job.vehicle)?.name : "";
+      return `Finish ${n > 1 ? `${n} ${unit[1]}` : indefinite(unit[0])} for ${job.name}${where ? ` at ${where}` : ride ? ` in ${indefinite(ride)}` : ""}`;
+    }
+    case "buy": {
+      const prop = (spec.properties ?? []).find((x) => x.id === o.ref);
+      if (!prop) return "";
+      const l = landmark(spec, prop.at);
+      // The place is usually named after the property: "Buy the Quay Loft in the Old Quarter".
+      const where = !l ? "" : l.name.toLowerCase() === prop.name.toLowerCase() ? ` ${inPlace(l.region)}` : ` at ${placeName(spec, prop.at)}`;
+      return `Buy ${the(prop.name)}${where}`;
+    }
     default:
       return "";
   }
 }
+
+/** What one unit of a side job is called, by kind (one and many). */
+const JOB_UNIT: Record<string, [string, string]> = {
+  taxi: ["fare", "fares"], courier: ["delivery", "deliveries"], supply: ["delivery", "deliveries"],
+  vigilante: ["target", "targets"], bounty: ["target", "targets"], rampage: ["target", "targets"], hunt: ["hunt", "hunts"],
+};
+const indefinite = (name: string) => (/^(the|a|an)\s/i.test(name) ? name : `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`);
 
 /** The npc who offers a mission on the map, if any. */
 export function missionGiver(spec: Spec, q: Quest): Spec["npcs"][number] | undefined {

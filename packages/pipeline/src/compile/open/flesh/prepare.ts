@@ -198,7 +198,8 @@ export function registerFlesh(oc: OpenCtx, ctx: Ctx, rawItems: Rec[]): void {
     if (!name) return;
     const cur = findItem(rawItems, name);
     if (cur) {
-      if (["material", "consumable", "collectible", "quest", "heal", ""].includes(str(cur.kind)) && str(cur.kind) !== kind && !(kind === "material")) {
+      // A compiled game's items already have their kinds (berries that heal stay a heal, even fed to a goat).
+      if (!asCompiled(oc) && ["material", "consumable", "collectible", "quest", "heal", ""].includes(str(cur.kind)) && str(cur.kind) !== kind && !(kind === "material")) {
         Object.assign(cur, { kind, ...extra });
       }
       return;

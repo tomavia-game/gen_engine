@@ -237,14 +237,14 @@ export type GateOut = Infer<ReturnType<typeof gate>>;
 /* --------------------------------------------------------------- narrative */
 
 /** When a bark is said (compile turns it into the bark's conditions). */
-export const BARK_WHEN = ["always", "flag", "not_flag", "quest_done", "quest_active"] as const;
+export const BARK_WHEN = ["always", "flag", "not_flag", "quest_done", "quest_active", "quest_waiting", "act", "night", "day"] as const;
 
 const barksSchema = () =>
   S.arr(S.obj({
     npc: S.str("npc id who says it"),
     text: S.str("Under 100 chars, in their voice: a greeting, or a reaction to what the player did. Never an instruction or the next step."),
-    when: S.en(BARK_WHEN, "always: the everyday greeting; flag/not_flag: once a choice flag is set or while it is not; quest_done/quest_active: after or during a mission"),
-    ref: S.str("the flag or mission id for when, or \"\""),
+    when: S.en(BARK_WHEN, "always: the everyday greeting; flag/not_flag: once a choice flag is set or while it is not; quest_done/quest_active/quest_waiting: after, during or before a mission; act: from that story act on; night/day"),
+    ref: S.str("the flag or mission id for when, the act number for act, or \"\""),
   }), "Open worlds: 2-4 lines per named character, one with when always.");
 
 /**
