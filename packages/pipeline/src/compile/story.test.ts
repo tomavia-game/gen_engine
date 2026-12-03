@@ -8,6 +8,7 @@ import { missionsSchema } from "../authoring/open";
 import { storySchema, type StoryOut } from "../authoring/story";
 import { narrativeSchema } from "../authoring/schemas";
 import { schemaSize } from "../schema/builder";
+import { runVerify } from "../adapters/verify";
 
 const CITY = OPEN_FIXTURES.open_saltmarrow!;
 
@@ -135,6 +136,22 @@ describe("the story of an open world (P1)", () => {
       a.narrative!.dialogues![0]!.starts = [{ node: a.narrative!.dialogues![0]!.nodes[0]!.id, if: [{ test: "act", ref: "", op: "ge", n: 9 }] }, ...a.narrative!.dialogues![0]!.starts];
     }));
     expect(spec.dialogues[0]!.starts[0]!.if).toEqual([{ test: "act", ref: "", op: "ge", n: 5 }]);
+  });
+
+  it("gives a needed tree its axe, and breaks the cycle when the axe needs the tree's wood (a real run)", async () => {
+    const vale = structuredClone(OPEN_FIXTURES.open_sundered_vale!);
+    vale.items = vale.items.filter((i) => i.ref !== "axe");
+    vale.recipes = vale.recipes!.filter((r) => !/axe/.test(r.item));
+    for (const b of vale.blocks!) if (b.kind === "tree") b.tier = 1;
+    // The model also wrote a recipe for the log (from planks), as in the run that found this.
+    vale.recipes!.push({ id: "r_log", item: "oak_log", n: 1, inputs: [{ item: "plank", n: 2 }], station: "workbench", known: true });
+    const d = decompile(vale);
+    const { spec, repairs } = compile({ seed: 1, axes: d.axes, brief: d.brief, skeleton: d.skeleton, narrative: d.narrative, encounters: d.encounters, tables: d.tables, open: d.open });
+    const axe = spec.items.find((i) => i.kind === "tool" && i.ref === "axe")!;
+    expect(axe.n).toBe(1);
+    expect(repairs.some((r) => /needs a axe of tier 1; added the Wooden Axe/.test(r))).toBe(true);
+    const { report } = await runVerify(spec, { staticOnly: true });
+    expect(report.issues.filter((i) => i.severity === "error").map((i) => i.code)).toEqual([]);
   });
 
   it("raises the open-world caps: more quests, dialogues, people and conditional openings", () => {
