@@ -370,7 +370,10 @@ export function settleWild(spec: GameSpec, fix: Fix): void {
     }
   }
   if (open.needs && !open.needs.hunger && !open.needs.warmth) delete open.needs;
-  // A seed with no crop block is no seed.
+  // Crops are walked through, whoever wrote them; food tiers stay in range.
+  for (const b of spec.blocks ?? []) if (b.kind === "crop" && b.solid) b.solid = false;
+  for (const it of spec.items) if (it.kind === "food") it.n = Math.max(1, Math.min(5, it.n || 1));
+  // A seed with no crop block is no seed (the optional-content cut does not reach items, so it never gets to verify).
   for (const it of spec.items) if (it.kind === "seed" && !(spec.blocks ?? []).some((b) => b.id === it.ref && b.kind === "crop")) (it.kind = "material"), (it.ref = ""), fix(`item ${it.id}: a seed of no crop; a material now`);
   if (spec.creatures && !spec.creatures.length) delete spec.creatures;
 }

@@ -190,7 +190,7 @@ export function fakeStreets(spec: GameSpec): StreetsOut {
   const story = spec.quests.filter((q) => q.mission?.kind === "story");
   const npcs = spec.npcs.filter((n) => n.id !== spec.open?.story?.rival);
   return {
-    talk: (spec.peds ?? []).slice(0, 3).map((p) => ({ who: p.id, lines: [`Busy round here since the market moved.`, `Mind the traffic on the corner.`], nerve: "flee" as const })),
+    talk: (spec.peds ?? []).slice(0, 3).map((p) => ({ who: p.id, lines: [`Busy round here since the market moved.`, `Traffic has been slow since the bridge closed.`], nerve: "flee" as const })),
     jobs: [
       ...(car && districts[0] ? [{ name: "Night Fares", kind: "taxi", at: "Cab Rank", region: districts[0].id, vehicle: car, faction: "", target: "", item: "", pay: 2 }] : []),
       ...(gang && districts[1] ? [{ name: "Bounty Board", kind: "bounty", at: "Notice Board", region: districts[1].id, vehicle: "", faction: gang.id, target: gang.members[0]!, item: "", pay: 3 }] : []),

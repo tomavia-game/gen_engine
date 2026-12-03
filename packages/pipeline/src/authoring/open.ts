@@ -138,7 +138,7 @@ export interface MissionsScope {
 }
 
 const missionCount = (scope?: MissionsScope): string => {
-  if (!scope) return "5-6 story missions, a finale, 2-3 activities and at most 2 side missions.";
+  if (!scope) return "9-10 story missions over three acts, a finale, 2-3 activities and at most 2 side missions.";
   const finale = scope.act === scope.acts ? ", then the finale" : "";
   return `Act ${scope.act} of ${scope.acts} only: its 3-4 story missions in order (the ids planned for this act)${finale}, and its 1-2 side missions or activities.`;
 };

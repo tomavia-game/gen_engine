@@ -331,7 +331,9 @@ describe("settling on the assembled spec", () => {
     s.open!.needs = { hunger: 2, warmth: 1 };
     s.items.push({ id: "rod", name: "Rod", kind: "tool", look: { tags: "rod" }, desc: "", ref: "rod", n: 1 } as never);
     s.player.items.push({ item: "rod", n: 1 });
+    s.items.push({ id: "odd_seed", name: "Odd Seed", kind: "seed", look: { tags: "seed" }, desc: "", ref: "oak_tree", n: 0 } as never);
     settleWild(s, fix);
+    expect(s.items.find((i) => i.id === "odd_seed")!.kind).toBe("material");
     expect(s.open!.needs).toEqual({ hunger: 0, warmth: 1 });
     expect(s.items.some((i) => i.id === "rod")).toBe(false);
     expect(s.player.items.some((x) => x.item === "rod")).toBe(false);
