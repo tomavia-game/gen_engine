@@ -84,7 +84,7 @@ The design is in [OPENWORLD.md](OPENWORLD.md), "Generation". A game is an open w
 | `skeleton_*` (4) | mid | low | as before | 120 s | after the story |
 | `sandbox`, `crafting` | mid | low | 48, 42 | 110 s | after `brief_open` |
 | `missions_act1..3` | mid | low | 44, plus the `call` field once enabled | 120 s | after `brief_open` and the story, in parallel; `missions` (one call, 110 s) when the bible failed |
-| `narrative` (+ `narrative_cast`) | mid | low | 51 (45 for regional games) | 90 s | split in two parallel calls over six named characters |
+| `narrative` (+ `narrative_cast`) | mid | low | 51 (45 for regional games) | 90 s | split in two parallel halves of the cast over six named characters |
 | `rules`, `tables` | mid, small | low | | 100 s | |
 | text pass | small, mid | low | | 30 s, 60 s | needs 150 s left to rewrite |
 | `repair_*`, `repair_missions_act<N>` | mid | low | | 60 s | one act per call |

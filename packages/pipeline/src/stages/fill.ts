@@ -96,8 +96,8 @@ export const NARRATIVE_GROUP = 6;
 
 /**
  * Open worlds: deeper conversations and barks for a cast of up to sixteen, written from
- * the story bible. A large cast is split in two calls that run in parallel: the givers
- * and the rival (whose conversations carry the story) and everyone else. Each call's
+ * the story bible. A cast over NARRATIVE_GROUP is split in two halves written in parallel,
+ * the givers and the rival (whose conversations carry the story) first. Each call's
  * answer is kept only for its own characters. A failed call leaves its characters to
  * compile's one-line greeting; null only when every call failed.
  */
@@ -106,7 +106,10 @@ async function openNarrative(run: Run, brief: BriefOut, preview: GameSpec): Prom
   const rival = preview.open?.story?.rival ?? "";
   const first = preview.npcs.filter((n) => givers.has(n.id) || n.id === rival);
   const rest = preview.npcs.filter((n) => !first.includes(n));
-  const groups = preview.npcs.length <= NARRATIVE_GROUP ? [preview.npcs] : [first.length ? first : rest.slice(0, NARRATIVE_GROUP), first.length ? rest : rest.slice(NARRATIVE_GROUP)].filter((g) => g.length);
+  // Halves of the cast in story order (givers and the rival first): in a real run every named character can be a giver.
+  const ordered = [...first, ...rest];
+  const half = Math.ceil(ordered.length / 2);
+  const groups = ordered.length <= NARRATIVE_GROUP ? [ordered] : [ordered.slice(0, half), ordered.slice(half)];
   const briefing = characterBriefing(preview).split("\n");
   const story = storyForDialogue(run.story);
   const results = await Promise.all(groups.map((g, i) => {
