@@ -54,6 +54,9 @@ export const OPEN_KEY_INTENTS: Readonly<Record<string, OpenIntent>> = {
   Digit6: "select:5", Digit7: "select:6", Digit8: "select:7", Digit9: "select:8",
 };
 
+/** L1 life: the second and third act of the nearby prompt (the first is Interact); the HUD (ui/open/flesh/LifeHud.tsx) handles them. */
+export const LIFE_ACT_KEYS: readonly { code: string; label: string }[] = [{ code: "KeyT", label: "T" }, { code: "KeyY", label: "Y" }];
+
 /** Keys that turn the orbiting 3D camera: -1 to the left, 1 to the right. */
 export const OPEN_KEY_TURN: Readonly<Record<string, number>> = { KeyZ: -1, KeyX: 1 };
 
