@@ -1,0 +1,240 @@
+{
+ "at": "2026-12-03T08:44:29.661Z",
+ "runs": [
+  {
+   "prompt": "make GTA",
+   "ok": true,
+   "seconds": 215,
+   "usd": 2.0628,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35,
+    "brief_extras": 5.6,
+    "brief_open": 8,
+    "encounters": 8.3,
+    "story": 50.8,
+    "streets": 9.2,
+    "sandbox": 10,
+    "skeleton_fighters": 11.1,
+    "skeleton_logic": 11.7,
+    "skeleton_regions": 14.1,
+    "missions_act3": 15.3,
+    "missions_act2": 16.1,
+    "missions_act1": 17.8,
+    "missions": 17.8,
+    "open_parts": 17.8,
+    "skeleton_people": 19.4,
+    "skeleton": 19.4,
+    "rules": 5.4,
+    "tables": 14.3,
+    "narrative_cast": 17.2,
+    "asset_match": 19.4,
+    "narrative": 23.4,
+    "comprehension": 1.4,
+    "comprehension_missions": 10.8,
+    "text_repair": 5.9,
+    "verify_static": 3.2,
+    "verify_full": 55.4,
+    "content_review": 3.9
+   },
+   "headline": {
+    "title": "Neon Debt",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 9,
+    "quests": 13,
+    "dialogueNodes": 43,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Marco Kell in the Kell Tower and end the Kell Crew.",
+      "firstStep": "Start in Brick Row and talk to Mama Ruiz at the Ruiz Diner.",
+      "where": "Ruiz Diner",
+      "confusing": "The map marker says \"Mama Ruiz: Hot Wheels Next Door\" but Mama Ruiz tells you to steal the City Sedan and drive it to Ruiz Diner, and the quest log is empty, so it is unclear where the City Sedan is or whether you must steal it before talking to her."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "make minecraft",
+   "ok": true,
+   "seconds": 214.6,
+   "usd": 1.9676,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35.9,
+    "brief_extras": 5.3,
+    "encounters": 6.9,
+    "brief_open": 9.8,
+    "story": 57.2,
+    "skeleton_fighters": 10.1,
+    "wild": 11.7,
+    "skeleton_logic": 13.2,
+    "skeleton_regions": 13.8,
+    "missions_act3": 14.4,
+    "missions_act2": 14.6,
+    "missions_act1": 16,
+    "missions": 16,
+    "skeleton_people": 17.7,
+    "skeleton": 17.7,
+    "crafting": 19.4,
+    "open_parts": 19.4,
+    "rules": 4.5,
+    "tables": 8,
+    "asset_match": 9.9,
+    "narrative_cast": 15,
+    "narrative": 22.8,
+    "comprehension": 2.2,
+    "comprehension_missions": 14.7,
+    "text_repair": 5.5,
+    "verify_static": 0.7,
+    "verify_full": 51.8
+   },
+   "headline": {
+    "title": "Chunky Valley",
+    "view": "top",
+    "regions": 6,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 8,
+    "quests": 13,
+    "dialogueNodes": 37,
+    "rules": 5,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Moon Muncher in the Gloom Lair to bring the sun back.",
+      "firstStep": "Talk to Pip at Pip's Stump, then gather 4 Logs in Sprout Meadow for Log Day.",
+      "where": "Pip's Stump in Sprout Meadow",
+      "confusing": "Torches must be kept lit near home because nights get darker each time they fall, and the quest log is empty so it is unclear how Log Day gets tracked."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition",
+   "ok": true,
+   "seconds": 191.2,
+   "usd": 0.882,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 34.9,
+    "brief_extras": 5.6,
+    "encounters": 6.9,
+    "brief_open": 7.6,
+    "story": 52,
+    "skeleton_logic": 9.5,
+    "skeleton_fighters": 9.8,
+    "skeleton_regions": 11.5,
+    "wild": 11.9,
+    "missions_act1": 14.1,
+    "missions_act3": 14.9,
+    "skeleton_people": 16.6,
+    "skeleton": 16.6,
+    "missions_act2": 17.4,
+    "missions": 17.4,
+    "crafting": 20.9,
+    "open_parts": 20.9,
+    "tables": 4.7,
+    "rules": 5,
+    "asset_match": 9.4,
+    "narrative_cast": 12.4,
+    "narrative": 20.5,
+    "comprehension": 2.8,
+    "comprehension_missions": 18.3,
+    "text_repair": 3.8,
+    "verify_static": 0.8,
+    "verify_full": 31.5
+   },
+   "headline": {
+    "title": "Whiteout Isle",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 8,
+    "quests": 12,
+    "dialogueNodes": 36,
+    "rules": 5,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Frost Warden in Frost Hollow and end the Long Fog.",
+      "firstStep": "Talk to Old Hilde at Hilde's Lighthouse.",
+      "where": "Hilde's Lighthouse",
+      "confusing": "The title promises taming a sled dog and uncovering the lost expedition, but the stated goal only mentions defeating the Frost Warden and ending the Long Fog."
+     }
+    }
+   ]
+  }
+ ]
+}
