@@ -18,10 +18,12 @@ import { aimDir } from "./aim";
 /**
  * The hash this stream ends in. First recorded before `look` was read anywhere in the sim, which
  * proved the look code changes nothing when the key is absent; recorded again when the other
- * docs/FLESHOUT.md systems (tutorial, stealth, life and the rest) joined the open-world state.
+ * docs/FLESHOUT.md systems (tutorial, stealth, life and the rest) joined the open-world state, and
+ * for the city when the prompt began to show only what the Interact press goes to (a car and a person
+ * both in reach: one of them is flagged, not both).
  * A change here means the open-world simulation changed: record it again on purpose.
  */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 865323622, open_sundered_vale: 2945781852 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 1068367089, open_sundered_vale: 2945781852 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);

@@ -8,6 +8,7 @@ import {
 } from "./index";
 import { LAKE, ROAD_Y, cityVehicleSpec, hold, press, rideAt, vehicleGame } from "./testkit";
 import { joinTraffic } from "./ai";
+import { spawnNpc } from "../../spawn";
 
 function standBeside(g: ReturnType<typeof vehicleGame>, x: number, y: number) {
   g.player.x = x;
@@ -46,6 +47,26 @@ describe("getting in and out", () => {
     const x0 = g.player.x;
     hold(g, 0.6, -1, 0);
     expect(g.player.x).toBeLessThan(x0 - 1);
+  });
+
+  it("with a car and a person both in reach, the prompt marks only the one the press goes to: the nearer", () => {
+    const g = vehicleGame(cityVehicleSpec((s) => (s.player.abilities = s.player.abilities.filter((a) => a !== "hotwire"))));
+    const v = spawnVehicle(g, "sedan", 60, ROAD_Y + 1, { dir: 0, owned: true })!;
+    const npc = spawnNpc(g, g.spec.npcs[0]!.id, 60, ROAD_Y - 2.2)!;
+    const marked = (e: { flags: number }) => !!(e.flags & Flag.Interactable);
+    // Beside the person, the car's side a step further off: the person is offered, the car is not.
+    standBeside(g, 60, ROAD_Y - 1.5);
+    g.step(NO_INPUT);
+    expect([marked(npc), marked(v)]).toEqual([true, false]);
+    // Against the car door, the person a step behind: the car is offered, the person is not, and the press gets in.
+    standBeside(g, 60, ROAD_Y - 0.6);
+    g.step(NO_INPUT);
+    expect([marked(npc), marked(v)]).toEqual([false, true]);
+    g.step({ ...NO_INPUT, buttons: Button.Interact });
+    let ticks = 1;
+    while (!isDriving(g) && ticks < 120) g.step(NO_INPUT), ticks++;
+    expect(isDriving(g)).toBe(true);
+    expect(g.state.dialogue ?? null).toBeNull();
   });
 
   it("exits on the other side when one side is a wall, and never traps the player", () => {

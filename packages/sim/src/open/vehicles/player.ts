@@ -73,16 +73,14 @@ export function enterable(g: Game): Entity | null {
 }
 
 /**
- * Is Interact someone else's? A person the prompt is on always is: the press does what the prompt says, and
- * a giver standing beside a parked car can be talked to from any side (the car's edge is often the nearer of
- * the two). An object the prompt is on takes the press when it is at least as near as the vehicle.
+ * Is an NPC or object closer than the vehicle and offered for interaction already? Then Interact is theirs.
+ * The prompt follows the same rule (system.ts): it moves to the vehicle when the vehicle would take the press.
  */
-function otherInteractCloser(g: Game, v: Entity): boolean {
+export function otherInteractCloser(g: Game, v: Entity): boolean {
   const p = g.player;
   const dv = edgeDist(g, v);
   for (const e of g.d.state.entities as Entity[]) {
     if (e === v || !(e.flags & Flag.Interactable) || e.kind === "vehicle") continue;
-    if (e.kind === "npc") return true;
     const d = Math.sqrt((e.x - p.x) ** 2 + (e.y - p.y) ** 2) - Math.max(e.w, e.h) / 2;
     if (d <= dv) return true;
   }
