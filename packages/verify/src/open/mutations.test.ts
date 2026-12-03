@@ -9,6 +9,7 @@ import { CODES } from "../codes";
 import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
 import { openFixture, type OpenFixtureName } from "./testkit";
+import { missionPlan } from "./plan";
 import { storyCases } from "./story.cases";
 
 interface Case {
@@ -420,6 +421,21 @@ describe("open-world mutations", () => {
       c.after?.(out, issues);
     });
   }
+
+  it("a key lying in a district's treasure chest is a source for the plan", () => {
+    // Two locks and two passes: the chest's pass is held from the first mission on (one pass does not open two
+    // locks), so every mission start injects it. The chest is where a player gets it.
+    const spec = openFixture(S);
+    spec.items.push({ ...spec.items.find((i) => i.kind === "quest")!, id: "tower_pass", name: "Tower Pass", kind: "key" });
+    const gate = { kind: "key" as const, ref: "tower_pass", n: 1 };
+    for (const r of spec.regions) for (const c of r.connections) if (c.to === "nightjar_tower") c.gate = gate;
+    spec.objects.push({ ...spec.objects.find((o) => o.id === "relay_box_a")!, id: "tower_doors", name: "Tower Doors", type: "door", gate, flag: "", item: "" });
+    quest(spec, "m5_relays").rewards.push({ do: "give_item", ref: "tower_pass", n: 1, at: "", text: "" });
+    region(spec, "palm_heights").beats.push({ beat: "treasure", ref: "tower_pass" });
+    const { spec: out, issues } = staticCheck(spec);
+    expect(missionPlan(out).missions[0]!.items.tower_pass).toBe(1);
+    expect(issues.filter((i) => i.code === "open.plan_unsourced").map((i) => i.message)).toEqual([]);
+  });
 
   it("exercises every open-world code", () => {
     const wanted = new Set([...cases, ...storyCases].flatMap((c) => c.want.map((w) => w.code)));

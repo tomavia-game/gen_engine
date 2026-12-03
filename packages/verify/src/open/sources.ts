@@ -7,8 +7,9 @@
  * Sources of a flag: the actions of missions done before (rewards, stage begin and then
  * actions), the objects the sim lets set it (switches, plates, altars, torches, campfires),
  * dialogue, rule and behavior actions. Sources of a
- * key (an item a gate or door asks for): start items, shops, chests and pickups, recipes,
- * enemy and boss drops, block drops, and the hand-outs of missions done before.
+ * key (an item a gate or door asks for): start items, shops, chests and pickups, the treasure
+ * written on a region (the generators put a chest holding it there), recipes, enemy and boss
+ * drops, block drops, and the hand-outs of missions done before.
  */
 import type { Action, GameSpec } from "@gen/spec";
 import type { Ctx } from "../context";
@@ -33,6 +34,8 @@ export function checkPlanSources(ctx: Ctx, spec: GameSpec, plan: MissionPlan): v
   const itemFree = new Set<string>(spec.player.items.map((i) => i.item));
   for (const n of spec.npcs) for (const s of n.shop) itemFree.add(s.item);
   for (const o of spec.objects) if (o.item) itemFree.add(o.item);
+  // A treasure beat is a chest in its region (worldgen places it; the solver's model counts it the same way).
+  for (const r of spec.regions) for (const b of r.beats) if (b.beat === "treasure" && b.ref) itemFree.add(b.ref);
   for (const r of spec.recipes ?? []) itemFree.add(r.item);
   for (const e of [...spec.enemies, ...spec.bosses]) for (const d of (e as { drops?: { item: string }[] }).drops ?? []) itemFree.add(d.item);
   for (const b of spec.blocks ?? []) for (const d of b.drops) itemFree.add(d.item);
