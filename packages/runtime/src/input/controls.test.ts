@@ -114,6 +114,22 @@ describe("touch and help list", () => {
     expect(bits & Button.Sneak).toBeTruthy();
   });
 
+  it("keeps the foot extras clear of each other and of the classic slots, twin-stick or not", () => {
+    const s = state({ arsenal: { weapons: ["a", "b"] } } as never, [entity({})], ["sneak"]);
+    for (const spec of [explorer, { ...explorer, player: { ...explorer.player, aim: "twin_stick" } } as GameSpec]) {
+      const at = touchLayout(s, spec).buttons.map((b) => b.at);
+      expect(at).toHaveLength(3);
+      const twin = spec.player.aim === "twin_stick";
+      const classic: [number, number][] = twin
+        ? [[2.8, 12.6], [7.4, 11.6], [11.9, 10.4], [15.9, 8.4], [17.0, 3.6]]
+        : [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9], [17.2, 8.2]];
+      const all = [...at, ...classic];
+      for (let i = 0; i < at.length; i++) {
+        for (let j = 0; j < all.length; j++) if (i !== j) expect(Math.hypot(all[i]![0] - all[j]![0], all[i]![1] - all[j]![1])).toBeGreaterThan(3.9);
+      }
+    }
+  });
+
   it("lists jump, sneak and the prompt choices only when the game has them", () => {
     const s = state({}, [entity({})], ["sneak"]);
     const rows = (spec: GameSpec, bits: number) => openControlGroups(spec, s, "keyboard", "top", bits, false).find((g) => g.title === "On foot")!.rows.map((r) => r.action);

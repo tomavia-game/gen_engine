@@ -10,7 +10,7 @@
  */
 export const FLESH_CSS = `
 .gx-fl-col{position:absolute;left:var(--gx-el);top:calc(var(--gx-et) + 6.6em);bottom:calc(var(--gx-eb) + 18em);display:flex;flex-direction:column;align-items:flex-start;gap:.4em;width:min(14em,34cqw);pointer-events:none;overflow:hidden}
-.gx-ow[data-kind="touch"] .gx-fl-col{top:var(--gx-fl-coltop,calc(var(--gx-et) + 15.5em));bottom:calc(var(--gx-eb) + 12em);font-size:.86em}
+.gx-ow[data-kind="touch"] .gx-fl-col{top:var(--gx-fl-coltop,calc(var(--gx-et) + 15.5em));bottom:calc(var(--gx-eb) + 15em);font-size:.86em}
 @container (max-aspect-ratio: 3/4){.gx-fl-col{width:min(12em,40cqw)}}
 .gx-fl-col:empty{display:none}
 .gx-fl-top,.gx-fl-bottom{position:absolute;display:flex;flex-direction:column;align-items:center;gap:.5em;pointer-events:none}
@@ -23,10 +23,10 @@ export const FLESH_CSS = `
 .gx-ow[data-kind="touch"] .gx-fl-top{top:calc(var(--gx-et) + .4em);left:23cqw;right:31cqw;font-size:.9em}
 .gx-ow[data-kind="touch"] .gx-fl-bottom{bottom:calc(var(--gx-eb) + .6em);width:min(24em,44cqw);font-size:.92em}
 .gx-ow[data-kind="touch"] .gx-fl-bottom:has(.gx-stack) .gx-cl-lesson{display:none}
-/* Touch, portrait: the cards under the mission panel, right of the status column; the stack above the buttons. */
+/* Touch, portrait: the cards under the mission panel, right of the status column; the stack above the left stick, left of the buttons. */
 @container (max-aspect-ratio: 3/4){
   .gx-ow[data-kind="touch"] .gx-fl-top{left:calc(var(--gx-el) + 42cqw);right:var(--gx-er);top:var(--gx-fl-toptop,calc(var(--gx-et) + 15.5em))}
-  .gx-ow[data-kind="touch"] .gx-fl-bottom{bottom:calc(var(--gx-eb) + 16.8em);width:calc(100cqw - 2 * var(--gx-el))}
+  .gx-ow[data-kind="touch"] .gx-fl-bottom{bottom:calc(var(--gx-eb) + 16.8em);left:var(--gx-el);right:auto;margin:0;width:62cqw;align-items:flex-start}
 }
 .gx-fl-group{display:flex;flex-direction:column;gap:.3em;width:100%;box-sizing:border-box}
 .gx-fl-group.gx-chip{padding:.4em .6em;border-radius:.6em}
