@@ -43,6 +43,7 @@ export const OPEN_KEY_BUTTONS: Readonly<Record<string, number>> = {
   KeyV: Button.Next,
   // The horn rides on the Jump bit, which the top-view sim does not otherwise use.
   KeyG: Button.Jump,
+  ControlLeft: Button.Sneak,
 };
 
 export const OPEN_KEY_INTENTS: Readonly<Record<string, OpenIntent>> = {
@@ -87,6 +88,7 @@ export const OPEN_PAD_BUTTONS: ReadonlyArray<readonly [number, number]> = [
   [Pad.Left, Button.Reload],
   [Pad.Down, Button.Item],
   [Pad.RS, Button.Jump],
+  [Pad.LS, Button.Sneak],
 ];
 
 /** Pad buttons that ask for a UI intent on press (d-pad up and right, Back). */
