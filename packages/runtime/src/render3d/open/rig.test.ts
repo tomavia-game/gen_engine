@@ -97,7 +97,8 @@ describe("CameraRig", () => {
     const rig = new CameraRig();
     rig.setMode("first");
     const y0 = rig.yaw;
-    rig.lookBy(0.5, 10);
+    rig.lookBy(0.5, 0);
+    for (let i = 0; i < 6; i++) rig.lookBy(0, 0.5);
     expect(rig.yaw).toBeCloseTo(y0 + 0.5, 9);
     expect(rig.viewPitch).toBeCloseTo(pitchLimits("first")[1], 9);
     rig.setMode("overhead");

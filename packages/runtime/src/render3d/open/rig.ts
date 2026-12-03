@@ -32,6 +32,33 @@ export const lookHeading = (yaw: number): number => {
 };
 
 const DEG = Math.PI / 180;
+/**
+ * One look move larger than this (radians, yaw and pitch together) is a browser's pointer-lock
+ * glitch, not a hand: Chrome and Firefox can report the cursor's jump to or from the window's
+ * centre as one movement when the lock starts or ends. A real flick moves a few tenths of a
+ * radian per tick at most (CAMERA.look.mouse is radians per pixel; this is about 375 pixels).
+ */
+export const LOOK_SPIKE = 0.9;
+export const lookSpike = (dyaw: number, dpitch: number): boolean => Math.hypot(dyaw, dpitch) > LOOK_SPIKE;
+
+/** Seconds over which the vehicle recentre eases in after the player stops looking. */
+export const RECENTRE_EASE = 0.8;
+/** Fastest the vehicle camera swings back, radians per second. */
+export const RECENTRE_MAX = 2.2;
+
+/**
+ * How far the chase camera turns toward the vehicle's heading this frame: exponential with the
+ * speed (a parked car does not pull the view), capped so a half-turn swings round smoothly, and
+ * scaled by `ease` (0 to 1) as the recentre starts. Frame-rate independent. Pure, for tests.
+ */
+export function recentreStep(off: number, dt: number, speed: number, ease: number): number {
+  if (dt <= 0 || !off) return 0;
+  const k = Math.min(1, Math.abs(speed) / 3) * 2.4 * ease;
+  const step = off * (1 - Math.exp(-dt * k));
+  const cap = RECENTRE_MAX * ease * dt;
+  return Math.max(-cap, Math.min(cap, step));
+}
+
 /** Default tilt when a mode starts or a vehicle camera recentres, radians (negative looks down). */
 export const REST_PITCH: Record<"chase" | "first", number> = { chase: -0.2, first: -0.06 };
 /** Field of view of the overhead camera: R1's orbit camera, unchanged. */
@@ -183,6 +210,8 @@ export class CameraRig extends OrbitCam {
   /** Mouse look or a touch drag: turn and tilt by radians now. Overhead ignores the tilt. */
   lookBy(dyaw: number, dpitch: number): void {
     if (!dyaw && !dpitch) return;
+    // A browser can report one huge mouse move as pointer lock starts or ends: never a jump.
+    if (lookSpike(dyaw, dpitch)) return;
     if (this.mode === "overhead") return this.turn(dyaw);
     this.yaw += dyaw;
     this.tilt(dpitch);
@@ -264,11 +293,11 @@ export class CameraRig extends OrbitCam {
     }
     const d = this.drive;
     if (d && this.idle > CAMERA.recentre) {
-      // Swing back behind the vehicle once the player stops looking around.
+      // Swing back behind the vehicle once the player stops looking around: eased in, never a whip.
       const want = yawFor(d.speed < -0.5 ? d.heading + Math.PI : d.heading);
-      const k = Math.min(1, Math.abs(d.speed) / 3) * 2.4;
-      this.yaw += angleTo(this.yaw, want) * (1 - Math.exp(-dt * k));
-      this.lookPitch += (REST_PITCH[this.mode] - this.lookPitch) * (1 - Math.exp(-dt * 1.5));
+      const ease = Math.min(1, (this.idle - CAMERA.recentre) / RECENTRE_EASE);
+      this.yaw += recentreStep(angleTo(this.yaw, want), dt, d.speed, ease);
+      this.lookPitch += (REST_PITCH[this.mode] - this.lookPitch) * (1 - Math.exp(-dt * 1.5 * ease));
     }
     this.px = px;
     this.py = py;
