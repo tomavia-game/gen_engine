@@ -12,7 +12,7 @@ import { designSkillsBlock, skillsBlock } from "../skills";
 
 export const PROMPT_STAGES = [
   "brief", "skeleton", "narrative", "encounters", "tables", "text_repair", "comprehension", "repair",
-  "brief_open", "sandbox", "crafting", "missions", "story",
+  "brief_open", "sandbox", "crafting", "missions", "story", "streets", "wild",
 ] as const;
 export type PromptStage = (typeof PROMPT_STAGES)[number];
 
@@ -38,6 +38,9 @@ export const STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   missions: [PLAIN, "writing-objectives"],
   // The story bible: act intros, ending text, and the cast's voices that dialogue is written from.
   story: [PLAIN, "writing-briefings", "writing-endings", "writing-directive-dialogue"],
+  // Fleshed-out parts (docs/FLESHOUT.md): bystander lines, notes and item text; animal and food names.
+  streets: [PLAIN, "writing-directive-dialogue", "writing-item-and-ability-text"],
+  wild: [PLAIN, "writing-item-and-ability-text"],
 };
 
 /** Design skills an open-world game's stage loads (on top of STAGE_SKILLS). */
@@ -57,6 +60,8 @@ export const OPEN_STAGE_SKILLS: Record<PromptStage, readonly string[]> = {
   crafting: ["survival-loop"],
   missions: ["mission-design", "mission-chains", "openworld-onboarding", "side-activities", "survival-loop"],
   story: ["mission-chains", "openworld-onboarding"],
+  streets: ["sandbox-systems", "side-activities"],
+  wild: ["survival-loop", "traversal-vehicles"],
 };
 
 /** The skills block for a stage, empty when it loads none. `open` adds the open-world design skills. */
