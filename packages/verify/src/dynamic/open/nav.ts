@@ -113,6 +113,15 @@ export class OpenNav {
     return this.route;
   }
 
+  /**
+   * Tiles left along the road route the walker is following, or null off one. On a way round (a seal wall, a
+   * river, a large world) the straight distance to the goal grows for a long stretch; this still shrinks.
+   */
+  get routeLeft(): number | null {
+    const r = this.progress.route;
+    return r && r === this.route ? Math.max(0, r.length - this.progress.at) : null;
+  }
+
   /** Forget the plan (something changed: a door opened, a block was mined). */
   invalidate(): void {
     this.win = null;

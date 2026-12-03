@@ -7,11 +7,13 @@
 import { describe, expect, it } from "vitest";
 import { Tile, districtAt, parseSpec, type Area, type GameSpec, type Sim } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
+import { createSim } from "@gen/sim";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
 import { RoadMap } from "./roads";
 import { Window, windowPath } from "./window";
 import { OpenNav } from "./nav";
+import { OpenBot } from "./bot";
 import { finaleGates, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import { countWorld } from "../count";
 import { dropBalance, missionIssues, openPlaytests, playMission, startInjection, type MissionRun } from "./playtest";
@@ -61,6 +63,55 @@ describe("road routes by a district border", () => {
     // in across the border.
     expect(spots).toBeGreaterThan(20);
     expect(across).toBeLessThanOrEqual(spots / 10);
+  });
+});
+
+describe("a long way round", () => {
+  it("the tiles left along the road route shrink as the walker follows it", () => {
+    // The measure of headway where the straight distance does not help (a route that loops round a wall).
+    const spec = fixture("open_sundered_vale");
+    const world = buildWorld(spec, 1);
+    const a = world.areas.open!;
+    const sim = createSim({ spec, world, seed: 1, autostart: true });
+    const home = a.open!.pois.find((p) => p.kind === "home")!;
+    const far = a.open!.pois.filter((p) => p.district !== home.district).sort((p, q) => Math.hypot(q.x - home.x, q.y - home.y) - Math.hypot(p.x - home.x, p.y - home.y))[0]!;
+    const me = { x: home.door?.x ?? home.x, y: (home.door?.y ?? home.y) + 1 };
+    const host = { sim, tick: 0, me: () => me, hasAbility: () => false, canFight: () => false };
+    const nav = new OpenNav(host, a);
+    expect(nav.routeLeft).toBeNull();
+    const seen: number[] = [];
+    for (let t = 0; t < 900; t++) {
+      host.tick = t;
+      const r = nav.drive(far.x, far.y, 1);
+      if (r.kind !== "move") break;
+      me.x += r.input.moveX * 0.08;
+      me.y += r.input.moveY * 0.08;
+      if (t % 150 === 149 && nav.routeLeft !== null) seen.push(nav.routeLeft);
+    }
+    expect(seen.length).toBeGreaterThan(3);
+    for (let i = 1; i < seen.length; i++) expect(seen[i]!).toBeLessThan(seen[i - 1]!);
+    expect(seen[0]! - seen[seen.length - 1]!).toBeGreaterThan(20);
+  });
+
+  it("the walk to a mission played on from the last one's end is not the mission's time, for one more cap at most", () => {
+    const spec = fixture("open_sundered_vale");
+    const world = buildWorld(spec, 1);
+    const wait = (walkIn?: (sim: Sim) => boolean) => {
+      const sim = createSim({ spec, world, seed: 1, autostart: true });
+      sim.drainEvents();
+      const bot = new OpenBot(sim, spec, { seed: 1 });
+      const p = sim.state.entities.find((e) => e.kind === "player")!;
+      bot.director = () => ({ goal: { kind: "hold", area: sim.state.areaId, x: p.x, y: p.y, why: "wait" }, label: "wait" });
+      return bot.run(() => false, 5, walkIn ? () => walkIn(sim) : undefined);
+    };
+    expect(wait()).toMatchObject({ outcome: "timeout", seconds: 5 });
+    // Never taken: the run ends after one more cap.
+    expect(wait(() => true)).toMatchObject({ outcome: "timeout", seconds: 10 });
+    // Taken three seconds in: the cap starts there.
+    const start = createSim({ spec, world, seed: 1, autostart: true }).state.tick;
+    const late = wait((sim) => sim.state.tick < start + 180);
+    expect(late.outcome).toBe("timeout");
+    expect(Math.abs(late.seconds - 8)).toBeLessThan(0.2);
   });
 });
 

@@ -127,7 +127,9 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   bot.accept = (q) => q === start.quest && !((sim.state.open?.wanted?.level ?? 0) > 0 && quiet(spec, q));
   const cap = o.cap ?? missionCap(spec, start);
   const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
-  const res = place ? bot.run(done, cap) : {
+  // Played on from where the last mission ended: the walk to this one's start is not its time.
+  const notTaken = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "inactive";
+  const res = place ? bot.run(done, cap, from ? notTaken : undefined) : {
     outcome: "softlock" as const, seconds: 0, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [],
     stuck: { area: "", x: 0, y: 0, district: "", objective: `${start.quest}: take the mission`, note: `neither the giver ${start.giver || "-"} nor the place ${start.at || "-"} is in the built world` },
   };

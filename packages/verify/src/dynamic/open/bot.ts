@@ -88,7 +88,7 @@ export class OpenBot {
 
   private navs = new Map<string, OpenNav>();
   private progressT = 0;
-  private best = { key: "", d: Infinity, t: 0 };
+  private best = { key: "", d: Infinity, t: 0, left: Infinity };
   private decideT = -999;
   private dirty = true;
   private pressT = new Map<string, number>();
@@ -336,12 +336,15 @@ export class OpenBot {
 
   /**
    * Play until `done` holds, the game ends, the cap passes or the bot is stuck.
-   * `cap` is in simulated seconds from now.
+   * `cap` is in simulated seconds from now. While `walkIn` holds (the mission is not taken yet: the bot is on its
+   * way from where the last one ended) the cap does not run, for at most one more cap: in a large world that walk
+   * can take two minutes round a district wall, and it is not the mission's time.
    */
-  run(done: () => boolean, cap: number): OpenRunResult {
+  run(done: () => boolean, cap: number, walkIn?: () => boolean): OpenRunResult {
     const c0 = process.cpuUsage();
     const t0 = this.tick;
-    const end = t0 + cap * 60;
+    let end = t0 + cap * 60;
+    let onTheWay = !!walkIn;
     const deaths0 = this.state.stats.deaths;
     this.progressT = this.tick;
     let outcome: OpenRunResult["outcome"] = "timeout";
@@ -368,6 +371,10 @@ export class OpenBot {
           outcome = "lost";
           stuck = this.stuckInfo(`gave up on boss ${lostTo[0]}`);
           break;
+        }
+        if (onTheWay) {
+          if (walkIn!()) end = Math.min(t0 + 2 * cap * 60, this.tick + cap * 60);
+          else onTheWay = false;
         }
         if (this.tick >= end) {
           stuck = this.stuckInfo(`time cap of ${cap}s reached`);
@@ -539,7 +546,7 @@ export class OpenBot {
       if (k !== prev) {
         this.say(`goal ${this.goal.kind}: ${this.goal.why}${this.goal.kind === "stuck" ? ` (${this.goal.note})` : ""}`);
         if (this.opts.debug && st.guide) this.say(`  guide reason: ${st.guide.reason}; target ${JSON.stringify(st.guide.target)}`);
-        this.best = { key: "", d: Infinity, t: 0 };
+        this.best = { key: "", d: Infinity, t: 0, left: Infinity };
         this.unreachableSince = -1;
       }
     }
@@ -1091,11 +1098,22 @@ export class OpenBot {
   /** Watch distance to the goal for progress. */
   private track(d: number): void {
     const k = goalKey(this.goal);
-    if (this.best.key !== k) this.best = { key: k, d, t: this.tick };
+    if (this.best.key !== k) this.best = { key: k, d, t: this.tick, left: Infinity };
     else if (d < this.best.d - 1.5) {
       this.best.d = d;
       this.best.t = this.tick;
       this.progressT = this.tick;
+    }
+    // On foot along a road route that loops far round a wall (a large world: the way from home to the vault
+    // door ran 600 tiles for 100 as the crow flies), the straight distance does not shrink for over a minute.
+    // A new least of the tiles left along the route is headway too; pacing never makes one.
+    const left = this.driving() ? null : this.nav().routeLeft;
+    if (left !== null && left < this.best.left - 3) {
+      if (this.best.left !== Infinity) {
+        this.best.t = this.tick;
+        this.progressT = this.tick;
+      }
+      this.best.left = left;
     }
   }
 
