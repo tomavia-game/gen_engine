@@ -15,6 +15,8 @@ import { playtestsAvailable } from "../adapters/verify";
 import { characterBriefing, openingFacts } from "../text/briefing";
 import { budgetOf } from "../util/budget";
 import { storyForDialogue } from "../prompts/story";
+import { elementsOn } from "../elements/switch";
+import { encountersElements } from "../elements/prompt";
 
 export interface Fill {
   narrative: NarrativeOut | null;
@@ -47,10 +49,12 @@ export function startEarlyFill(run: Run, brief: BriefOut, plan: string): { encou
   const b = JSON.stringify(brief);
   const view = run.axes.view;
   const open = !!run.open;
+  // Gameplay elements (docs/ELEMENTS.md): a shortlist in the context part; nothing at all when off.
+  const elements = elementsOn(run.host.env) ? encountersElements(run.axes, brief) : "";
   return {
     encounters: optional(run, "encounters", () =>
       run.models.json<EncountersOut>({
-        role: "mid", label: "encounters", system: encountersSystem(view, open), user: encountersUser(b, plan),
+        role: "mid", label: "encounters", system: encountersSystem(view, open), ...(elements ? { context: elements } : {}), user: encountersUser(b, plan),
         schema: encountersSchema(open).json, schemaName: "encounters", effort: "low", maxTokens: 12000, timeoutMs: fillTimeout(run),
       }),
     ),

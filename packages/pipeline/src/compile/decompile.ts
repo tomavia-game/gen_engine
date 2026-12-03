@@ -81,7 +81,15 @@ export function decompile(spec: GameSpec): {
       enemies: open ? r.enemies.map((m) => ({ enemy: m.enemy, weight: m.weight, when: m.when ?? "any" })) : r.enemies,
       waveCount: r.waves?.count ?? 0, waveSeconds: r.waves?.seconds ?? 0,
     })),
-    behaviors: [],
+    // In full, on the enemy that uses each (a library element compiles to its states, so it round-trips as written-out states).
+    behaviors: spec.behaviors.map((b) => ({
+      id: b.id,
+      enemy: spec.enemies.find((e) => e.behavior === b.id)?.id ?? "",
+      states: b.states.map((s) => ({
+        id: s.id, enter: s.enter.map((x) => ({ ...x })), tick: s.tick.map((x) => ({ ...x })), every: s.every,
+        transitions: s.transitions.map((t) => ({ to: t.to, when: t.when, n: t.n, ref: t.ref })),
+      })),
+    })),
   };
   const tables: TablesOut = {
     goal: spec.text.goal, tagline: spec.meta.tagline, synopsis: spec.meta.synopsis, intro: spec.text.intro,
