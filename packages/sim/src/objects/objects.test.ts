@@ -191,6 +191,22 @@ describe("object types", () => {
     expect(g.d.used.forge_rest).toBe(1);
   });
 
+  it("walking up to a key door that already stands open for the key completes an activate stage that names it", () => {
+    const g = topWith([{ ...obj("d", "door", 9.5, 3.5, { gate: { kind: "key", ref: "cellar_key", n: 1 } }), ref: "cellar_door" }], activateQuest("cellar_door"));
+    // The key comes to hand far from the door: the door opens at once, and nobody has opened it yet.
+    giveItem(g, "cellar_key", 1);
+    run(g, 2);
+    expect(find(g, "door").obj!.open).toBe(true);
+    expect(g.d.used.cellar_door).toBeUndefined();
+    run(g, 120, { moveX: 1 });
+    expect(g.d.used.cellar_door).toBe(1);
+    expect(g.state.quests.find((q) => q.id === "use_it")!.state).toBe("done");
+    // The key was not taken (the door opened for it, as before), and standing there does not count again.
+    expect(g.state.player.inventory.cellar_key).toBe(1);
+    run(g, 30);
+    expect(g.d.used.cellar_door).toBe(1);
+  });
+
   it("breaking a breakable counts as a use", () => {
     const g = topWith([{ ...obj("x", "breakable", 6.5, 3.5), ref: "old_crate" }]);
     run(g, 3, { moveX: 1 });

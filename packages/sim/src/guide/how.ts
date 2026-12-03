@@ -66,7 +66,14 @@ const OBJECTIVES: Record<string, HowGuide> = {
   // By what the object is: some are used by walking onto them or by breaking them, not with a press.
   activate: ({ g, o }) => {
     const ref = o?.ref ?? "";
-    switch (g.spec.objects.find((x) => x.id === ref)?.type ?? ref) {
+    const obj = g.spec.objects.find((x) => x.id === ref);
+    switch (obj?.type ?? ref) {
+      case "door": {
+        // A gated door opens by itself for whoever meets its gate; only a plain door takes a press.
+        if (!obj?.gate) return "Stand next to it and press {interact}.";
+        const key = obj.gate.kind === "key" ? g.spec.items.find((i) => i.id === obj.gate!.ref)?.name : "";
+        return key ? `Walk up to it with the ${key}. It opens by itself.` : "Walk up to it. It opens by itself once you have what it needs.";
+      }
       case "checkpoint": return "Walk onto it. It lights up when it counts.";
       case "pressure_plate": return "Walk onto it and stand there.";
       case "breakable":

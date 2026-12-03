@@ -191,6 +191,13 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
         g.signal("interact", e.ref, 0);
       }
       setDoor(g, e, doorShouldOpen(g, e));
+      // A gated door opens as soon as its gate is met, wherever the player stands (a key made two districts
+      // away, a game loaded with the key held). Walking up to it is still the player opening it: the use
+      // counts once, or "Open the Lair Door" would never end for a door that already stands open.
+      if (o.open && o.gate && !o.unlocked && !o.sealed && !g.d.used[e.ref] && playerNear(g, e, 0.6)) {
+        countUse(g, e);
+        g.signal("interact", e.ref, 0);
+      }
       if (!o.open && !o.sealed && o.gate && playerNear(g, e, 0.5) && !o.told) {
         o.told = true;
         g.emit({ t: "hint", about: "locked", text: gateNeed(g, o.gate, o.name ? `${definiteName(o.name)}` : "This door") });

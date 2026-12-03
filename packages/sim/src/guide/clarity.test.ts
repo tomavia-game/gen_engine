@@ -158,6 +158,20 @@ describe("the how registry", () => {
     if (some) expect(how(some.id)).toMatch(/until it breaks/);
   });
 
+  it("says a gated door opens by itself, with the key's name, and a plain door takes a press", () => {
+    const spec = openSpec(CITY);
+    const key = spec.items.find((i) => i.kind === "key") ?? spec.items[0]!;
+    const base = { name: "Vault Door", look: { tags: "" }, region: spec.regions[0]!.id, at: "", item: "", flag: "", text: "", hidden: false };
+    spec.objects.push({ ...base, id: "vault_door", type: "door", gate: { kind: "key", ref: key.id, n: 1 } } as (typeof spec.objects)[number]);
+    spec.objects.push({ ...base, id: "flag_door", type: "door", gate: { kind: "flag", ref: "lever", n: 1 } } as (typeof spec.objects)[number]);
+    spec.objects.push({ ...base, id: "shed_door", type: "door" } as (typeof spec.objects)[number]);
+    const g = openGame(spec);
+    const how = (ref: string) => HOW_GUIDES.activate!({ g, o: { type: "activate", ref, to: "", n: 1 }, name: "", driving: false });
+    expect(how("vault_door")).toBe(`Walk up to it with the ${key.name}. It opens by itself.`);
+    expect(how("flag_door")).toMatch(/^Walk up to it\. It opens by itself/);
+    expect(how("shed_door")).toMatch(/press \{interact\}/);
+  });
+
   it("names the control with a token in every line that asks for a button press", () => {
     const g = openGame(openSpec(CITY));
     for (const [key, fn] of Object.entries(HOW_GUIDES)) {
