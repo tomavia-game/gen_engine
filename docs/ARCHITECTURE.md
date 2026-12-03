@@ -57,7 +57,7 @@ Open worlds (one seamless world, missions, vehicles, wanted level, crafting and 
 
 ### `@gen/design`: curated creative data
 
-Thirty palettes, fourteen genre recipes, nine onboarding axes (view, genre, combat, structure, progression, narrative, tone, length, difficulty), ninety pattern cards distilled from reference games, and a list of about 425 protected names (existing games, characters, franchises) with `findProtectedNames`. Cards are written in the engine's vocabulary and validated against it by tests. `docs/design/reference-games.md` explains where each card came from.
+Thirty palettes, fourteen genre recipes, nine onboarding axes (view, genre, combat, structure, progression, narrative, tone, length, difficulty), ninety pattern cards distilled from reference games, and a list of about 425 protected names (existing games, characters, franchises) with `findProtectedNames`. Cards are written in the engine's vocabulary and validated against it by tests. `docs/design/reference-games.md` explains where each card came from. It also holds the gameplay-element library (`src/elements/`): enemy behaviours written by SubQ Savant, proven by the engine's bots and reviewed, which the pipeline offers to the encounters stage and compiles by id when elements are on ([ELEMENTS.md](ELEMENTS.md)).
 
 ### `@gen/sim`: the simulation
 

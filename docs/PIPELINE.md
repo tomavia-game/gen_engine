@@ -223,3 +223,12 @@ Other scripts in `packages/pipeline/scripts/` (run with `pnpm --filter @gen/pipe
 6. Read a game's text as a first-time player: dump it with `scripts/text-dump.ts` and check that every conversation gives the player something to act on.
 7. Run a smoke batch with the same prompts before and after the change, and compare `smoke-results/` (time, cost, repair rounds, verify warnings, checklist score). Include at least one side-view and one top-view prompt, one with images, and one that should be refused.
 8. Read a generated game, not just the numbers: play the example bundle in the web app or the runtime harness.
+
+## Gameplay elements
+
+Elements are small pieces of gameplay written offline by SubQ Savant, proven by the engine and committed as data ([ELEMENTS.md](ELEMENTS.md)). One kind exists: behaviour elements, enemy behaviours no archetype covers (`BEHAVIOR_ELEMENTS` in `@gen/design`).
+
+- **Switch.** On with `PIPELINE_ELEMENTS=1`, or by default under `MODEL_PRESET=savant`; `PIPELINE_ELEMENTS=0` turns them off everywhere (`src/elements/switch.ts`). Off, every prompt, schema and compiled spec is byte-identical to the pipeline before elements (`src/elements/identity.test.ts`).
+- **Encounters.** When on, the encounters request gets a `context` part: one stable instruction and up to six elements that suit the game's view, enemy archetypes, genre and tags (`src/elements/prompt.ts`). The model uses one by writing a `behaviors` entry with the element's id, the enemy's id and empty `states`, at most two per game. The system prompt and the schema are unchanged.
+- **Compile.** With `Authoring.elements` set (by `build()` in `stages/repair.ts`), such an entry becomes the element's proven states on that enemy (`src/compile/elements.ts`): ids made unique per enemy, the minion placeholder filled from the game, and the entry dropped with a repair note when the id is unknown, the view or archetype was not proven, or no minion can be found.
+- **Generating more.** `scripts/elements.ts generate` (Savant, in batches, every candidate proven) and `scripts/elements.ts write` (dedupe, the reviewer's drops, the library and its ledger). Run by hand; never in tests or at request time.
