@@ -35,6 +35,7 @@ import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uni
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { pruneDangling } from "./prune";
+import { elementUse } from "./elements";
 import { animalGives, buildFlesh } from "./open/flesh/build";
 import { settleFlesh } from "./open/flesh/settle";
 import { regionOrder, solve } from "./solver";
@@ -54,6 +55,11 @@ export interface Authoring {
    * for open-world games; its presence is what makes compile() build `spec.open`.
    */
   open?: Partial<OpenSections> | null;
+  /**
+   * Gameplay elements are on (docs/ELEMENTS.md): a behaviours entry with empty states
+   * whose id names a library element compiles to that element's proven states.
+   */
+  elements?: boolean;
 }
 
 export interface CompileResult {
@@ -310,6 +316,16 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   rawBehaviors.forEach((b, i) => {
     const id = behaviorIds[i]!;
     const enemy = t.enemy.resolve(b.enemy);
+    if (a.elements && !list(b.states).length) {
+      // A library element by id: its proven states, on the named enemy.
+      const host = enemies.find((x) => x.id === enemy);
+      const use = elementUse(b.id, host, enemies, view);
+      if ("drop" in use) return fix(`behaviour ${id}: ${use.drop}; dropped`);
+      behaviors.push({ id, states: use.states });
+      host!.behavior = id;
+      if (id !== use.element) fix(`behaviour ${id}: library behaviour ${use.element} used again on ${host!.id}`);
+      return;
+    }
     const rawStates = list(b.states).slice(0, 8);
     const stateIds: string[] = [];
     for (const s of rawStates) {

@@ -17,6 +17,7 @@ import { refreshText } from "../text/stale";
 import { CODES, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
+import { elementsOn } from "../elements/switch";
 import { pruneDangling } from "../compile/prune";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
@@ -46,8 +47,9 @@ export interface Built {
  * whatever text still fails the plain-text checks (unless measuring, or
  * enforce is false), and rename protected names.
  */
-export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textMode">>, s: Sections, opts: { enforce?: boolean } = {}): Built {
-  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open });
+export function build(run: Pick<Run, "seed" | "axes"> & Partial<Pick<Run, "textMode" | "host">>, s: Sections, opts: { enforce?: boolean } = {}): Built {
+  const elements = !!run.host && elementsOn(run.host.env);
+  const { spec, repairs } = compile({ seed: run.seed, axes: run.axes, brief: s.brief, skeleton: s.skeleton, narrative: s.narrative, encounters: s.encounters, tables: s.tables, open: s.open, ...(elements ? { elements } : {}) });
   applyTextFixes(spec, s.textFixes);
   const textRewrites = (opts.enforce ?? run.textMode !== "measure") ? enforcePlainText(spec).rewrites : [];
   const r = renameProtected(parseSpec(spec));

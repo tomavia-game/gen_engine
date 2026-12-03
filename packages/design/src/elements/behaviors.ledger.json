@@ -1,0 +1,61 @@
+{
+  "command": "pnpm --filter @gen/pipeline exec tsx scripts/elements.ts write --runs r1,r2,r3",
+  "model": "subq:subq-savant-1.4",
+  "runs": [
+    {
+      "run": "r1",
+      "at": "2026-12-03T22:38:07.476Z",
+      "batches": 10,
+      "usd": 0.0644
+    },
+    {
+      "run": "r2",
+      "at": "2026-12-03T22:53:05.207Z",
+      "batches": 1,
+      "usd": 0.0037
+    },
+    {
+      "run": "r3",
+      "at": "2026-12-03T22:54:09.356Z",
+      "batches": 1,
+      "usd": 0.0058
+    }
+  ],
+  "asked": 48,
+  "returned": 37,
+  "malformed": 1,
+  "structurallyValid": 35,
+  "passedSim": 33,
+  "keptAfterDedupe": 33,
+  "duplicates": 0,
+  "keptAfterReview": 16,
+  "handEdited": 0,
+  "usd": 0.0739,
+  "structuralReasons": {
+    "a state says a line but is on a loop, so the line repeats; say only in a state entered once": 1
+  },
+  "simReasons": {
+    "the bot killed it on too few seeds": 2,
+    "never left its first state …": 1
+  },
+  "dropped": {
+    "playdead_lump": "Duplicates the ambusher archetype: hidden until near, lunges, hides again.",
+    "feint_marksman": "Same idea as three_beat_trickster (fake tell, then the real shot); the trickster reads more clearly.",
+    "creeping_suppressor": "Too close to reload_rush and backpedal_barrage: a shooter that changes distance and fires a close fan.",
+    "brood": "Fourth summoner that hides behind its helpers; ward and tithe cover it and read more simply.",
+    "keeper": "Same arc as brood_husk (helpers first, then it charges once they are gone).",
+    "whistle_sergeant": "One summoner too many; brood_husk, ward and tithe already cover calling helpers.",
+    "reckless_overdrive": "At low health it is a charger that charges more: little a charger does not already do.",
+    "metronome_bulwark": "Summary says it swings but it fires a shot; peeking_guard and overreach_warden cover timed shields.",
+    "heartbeat_lurker": "Close to the ambusher archetype on a timer; lantern_stalker covers hide-and-shoot better.",
+    "wick_eater": "Third element that reads light; dark_fuse is the clearer one, and the player cannot always shine light.",
+    "shade_duelist": "Reads light in a way the proof barely reached (its lunge state was rarely seen); dark_fuse kept instead.",
+    "light_drinker": "Healing in light and stalling in shadow is hard to read; the proof never saw its dark states.",
+    "dozing_sentry": "Good, but the library is full; guarding is covered by overreach_warden and peeking_guard.",
+    "answering_guard": "Same reaction as swing_feint and glare_riposte (it counters a swing with a shot).",
+    "double_dare": "Same reaction as swing_feint and glare_riposte, with a weaker tell of what to do.",
+    "overheating_turret": "Same shield-then-vent rhythm as peeking_guard, on one archetype only.",
+    "feint_and_riposte": "Third parry-on-attack element; swing_feint and glare_riposte cover reactions."
+  },
+  "edited": {}
+}
