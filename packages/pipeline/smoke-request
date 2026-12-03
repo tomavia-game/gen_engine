@@ -1,12 +1,15 @@
-# Fleshing-out run B (topic branch after the reference games merged: the bot sneaks, eats, hides from the
-# law, tails by car and walks out of buildings; requests that name a well-known sandbox become that kind
-# of open world; the ladder turns tail, job and buy stages into visits before it cuts a mission).
-# One prompt at a time. The first two are the shortest prompts a creator would type; the next two answer
-# the design sheet; the last is a regional game, to see that nothing outside open worlds moved.
+# Fleshing-out run C (after the fixes run B led to: a key in a treasure chest is a source for the plan; armour
+# and other things used up on the spot count for a stage that asks for them; a tool used as an ingredient gets
+# a material of its own; a hand-over of money nobody gave becomes a talk; foes an earlier stage posted fight
+# when the next stage asks for their defeat; the prompt marks only what the Interact press goes to; a car
+# rocking against a wall is reset).
+# One prompt at a time. The first four are run B's open worlds again; the last two take the path the web app
+# takes with "review the plan first", one with a change request and one without.
 @concurrency 1
-@out flesh-b
+@out flesh-c
 [mature] make GTA
 make minecraft
 [answers camera=first size=L] a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition
 [mature] [answers camera=chase features=interiors,rooftops,bystanders,street_events,companions,stealth,side_jobs,property] a neon city where you are a courier who climbs rooftops, takes side jobs, buys a hideout and brings down the corporation that owns the police
-a side-scrolling platformer about a fox who collects lanterns to light the forest and beats the owl king
+[review: make the rival a woman and give the player a horse to ride from the start] a frontier valley where you are a bounty hunter who rides between three towns, takes bounties, buys a ranch and brings in the gang that burned your home
+[mature] [review] a rainy harbour city where you are a smuggler with a fast boat who works for two rival crews and has to pick one before the port authority closes in
