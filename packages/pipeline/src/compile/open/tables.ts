@@ -48,6 +48,17 @@ export function openItemFields(kind: string, x: Rec, ctx: Ctx): { kind: Item["ki
     }
     case "material":
       return { kind, ref: "", n: 0 };
+    // Fleshed-out open worlds (docs/FLESHOUT.md): n is a tier; a seed names its crop block, a note the flag it sets.
+    case "food":
+      return { kind, ref: "", n: int(x.n, 1, 1, 5) };
+    case "armor":
+      return { kind, ref: "", n: int(x.n, 2, 1, 5) };
+    case "seed": {
+      const ref = t.block.resolve(x.ref, undefined, 0.8);
+      return ref ? { kind, ref, n: 0 } : { kind: "material", ref: "", n: 0 };
+    }
+    case "note":
+      return { kind, ref: str(x.ref).trim() ? slug(x.ref) : "", n: 0 };
     default:
       return null;
   }

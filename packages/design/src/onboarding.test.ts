@@ -181,6 +181,35 @@ describe("design sheet", () => {
     expect(camerasFor(["first", "overhead"])).toEqual(["overhead", "first"]);
   });
 
+  it("a regional guess that can still become an open world asks the open-world questions, marked as such", () => {
+    let seen = 0;
+    for (const genre of GENRES) {
+      const choice = choiceOf({ genre });
+      if (sheetFamily(choice)) continue;
+      const sheet = designSheet({ known: {}, choice, cameras: ALL_CAMERAS, features: ALL_FEATURES });
+      const offersOpen = sheet.some((q) => (q.id === "genre" && q.options.some((o) => ["city_sandbox", "survival_sandbox", "open_adventure"].includes(o.id))) || (q.id === "structure" && q.options.some((o) => o.id === "open_world")));
+      const open = sheet.filter((q) => q.id === "camera" || q.id === "size" || q.id === "features");
+      if (!offersOpen) {
+        expect(open, genre).toEqual([]);
+        continue;
+      }
+      seen++;
+      expect(open.map((q) => q.id).sort(), genre).toEqual(["camera", "features", "size"]);
+      for (const q of open) {
+        expect(q.help, genre).toMatch(/Only used if you pick an open world/);
+        expect(q.advanced, genre).toBe(true);
+      }
+      expect(open.find((q) => q.id === "features")!.options.map((o) => o.id), genre).toEqual(featuresFor("both", ALL_FEATURES));
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it("every system is offered to some family, and street events suit the wilds too", () => {
+    for (const f of ALL_FEATURES) expect((["city", "survival", "core", "both"] as const).some((fam) => featuresFor(fam, ALL_FEATURES).includes(f as never)), f).toBe(true);
+    expect(featuresFor("survival", ALL_FEATURES)).toContain("street_events");
+    expect(FEATURE_DEFAULTS.city.length).toBeGreaterThanOrEqual(8);
+  });
+
   it("a structure answer of open world makes a core open world", () => {
     expect(sheetFamily({ genre: "story_adventure", structure: "open_world" })).toBe("core");
     expect(sheetFamily({ genre: "city_sandbox" }, "survival_sandbox")).toBe("both");

@@ -150,6 +150,28 @@ describe("the design sheet from intake", () => {
     expect(r.axes.features).toBeUndefined();
   });
 
+  it("an open world picked after a regional guess gets its own family's camera and systems unless the creator chose them", () => {
+    const regional = out({
+      known: {},
+      guess: { genre: "twin_stick_shooter", structure: "stages", view: "top", difficulty: "standard", length: "standard", tone: "intense" },
+      secondaryGenre: "none",
+      questions: [],
+    });
+    const s = sheetState(regional, "a shooter");
+    const ids = s.questions.map((q) => q.id);
+    expect(s.questions.some((q) => (q.id === "genre" && q.options.some((o) => o.id === "survival_sandbox")) || (q.id === "structure" && q.options.some((o) => o.id === "open_world")))).toBe(true);
+    expect(ids).toEqual(expect.arrayContaining(["camera", "size", "features"]));
+    const pick: Record<string, string> = s.questions.some((q) => q.id === "genre" && q.options.some((o) => o.id === "survival_sandbox")) ? { genre: "survival_sandbox" } : { structure: "open_world" };
+    const untouched = designChoices(s, pick);
+    expect(untouched.axes.features).toBeUndefined();
+    expect(untouched.camera).toBeUndefined();
+    const ticked = designChoices(s, { ...pick, features: "secrets,companions", camera: "overhead" });
+    expect(ticked.axes.features).toEqual(["secrets", "companions"]);
+    expect(ticked.camera).toBe("overhead");
+    // Staying regional drops them all.
+    expect(designChoices(s, { features: "secrets" }).axes.features).toBeUndefined();
+  });
+
   it("v:2 states stored before the sheet still load and apply", () => {
     const v2 = {
       v: 2, axes: defaultAxes("top"), choice: { ...sheetState(city).choice }, summary: "",

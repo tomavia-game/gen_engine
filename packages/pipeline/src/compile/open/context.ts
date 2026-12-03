@@ -8,6 +8,8 @@ import { decidedSize, type Axes } from "../../authoring/axes";
 import { writesCrafting, writesSandbox, type OpenSections } from "../../authoring/open";
 import { openFamilyFor } from "@gen/design";
 import { IdTable } from "../ids";
+import { fleshPlan, type FleshPlan, type FleshSettings } from "../../authoring/flesh";
+import { prepareFlesh, registerFlesh, type FleshRaw } from "./flesh/prepare";
 import type { Ctx } from "../logic";
 import { arr, slug, str } from "../../util/text";
 
@@ -23,6 +25,15 @@ export interface OpenCtx {
   missions: Rec;
   /** The story bible (authoring/story.ts); {} when none was written. */
   story: Rec;
+  /** The fleshed-out systems (authoring/flesh.ts): the streets and wild sections ({} when not written). */
+  streets: Rec;
+  wild: Rec;
+  /** Settings of a compiled game carried through decompile; absent for a freshly written one. */
+  settings?: FleshSettings;
+  /** What the game has, decided in code from the design sheet (authoring/flesh.ts). */
+  plan: FleshPlan;
+  /** Raw content of the fleshed-out systems once prepared (compile/open/flesh/prepare.ts). */
+  flesh?: FleshRaw;
   /** Raw records of the open-world tables, in the order their ids were registered. */
   raw: { vehicles: Rec[]; factions: Rec[]; peds: Rec[]; blocks: Rec[]; recipes: Rec[] };
 }
@@ -40,6 +51,10 @@ export function openContext(open: Partial<OpenSections> | null | undefined, axes
     crafting: o(open.crafting),
     missions: o(open.missions),
     story: o(open.story),
+    streets: o(open.streets),
+    wild: o(open.wild),
+    ...(open.settings ? { settings: open.settings } : {}),
+    plan: fleshPlan(family, axes),
     raw: { vehicles: [], factions: [], peds: [], blocks: [], recipes: [] },
   };
 }
@@ -59,6 +74,8 @@ export function registerOpen(oc: OpenCtx, ctx: Ctx, rawItems: Rec[]): void {
   oc.raw.peds = list(oc.sandbox.peds).slice(0, 8);
   oc.raw.blocks = (list(oc.crafting.blocks).length ? list(oc.crafting.blocks) : writesCrafting(oc.family) ? list(bo.materials) : []).slice(0, 24);
   oc.raw.recipes = list(oc.crafting.recipes).slice(0, 30);
+  // Fleshed-out systems: crops, a campfire, cooking and rod recipes, mounts for steeds (compile/open/flesh/).
+  prepareFlesh(oc);
   oc.raw.vehicles.forEach((v, i) => t.vehicle.add(v.id, v.name, `vehicle_${i + 1}`));
   oc.raw.factions.forEach((f, i) => t.faction.add(f.id, f.name, `faction_${i + 1}`));
   oc.raw.peds.forEach((p, i) => t.ped.add(p.id, p.name, `ped_${i + 1}`));
@@ -94,6 +111,8 @@ export function registerOpen(oc: OpenCtx, ctx: Ctx, rawItems: Rec[]): void {
     const it = str(x.item);
     if (it && !has(it) && oc.raw.blocks.some((b) => slug(b.drop, "") === slug(it, ""))) add({ id: slug(it), name: titleish(it), kind: "material", lookTags: titleish(it).toLowerCase(), ref: "", n: 0 });
   }
+  // Fleshed-out systems: food, seeds, the rod, armour, notes, the collectible; animal, job and property ids.
+  registerFlesh(oc, ctx, rawItems);
 }
 
 /** "oak_log" -> "Oak Log"; names stay as written. */

@@ -42,10 +42,15 @@ export interface Axes {
   camera?: CameraMode;
   /** Open worlds: the world size the creator chose (compile writes it to spec.open.size). */
   size?: "S" | "M" | "L";
-  /** Open worlds: the optional systems ticked on the sheet (OPEN_FEATURES). Carried for the compiler; mapped to spec fields in wave 2. */
+  /** Open worlds: the optional systems ticked on the sheet (OPEN_FEATURES); absent means the family's defaults. Compile maps them to spec fields (authoring/flesh.ts). */
   features?: OpenFeature[];
   /** The creator's free-text note, already checked by the host. */
   notes?: string;
+  /**
+   * The creator confirmed they are 18 or older and the prompt has mature themes (prompts/mature.ts
+   * policyFor). Set by the run; compile lets bystanders be robbed only then (authoring/flesh.ts).
+   */
+  mature?: boolean;
   /**
    * Axes the creator answered on the sheet or the prompt settled. Compile lets these decide
    * the result in code (difficulty, minutes, camera, size) instead of the brief's reading.
@@ -312,24 +317,27 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   let size: DesignChoices["size"];
   let features: OpenFeature[] | undefined;
   let text = "";
+  /** Open-world answers the creator gave rather than left at the question's default. */
+  const given = new Set<string>();
   const decided = new Set<SheetId>(Object.keys(state.known ?? {}).filter((k) => state.known?.[k as AxisId]) as AxisId[]);
   for (const q of state.questions) {
     const target = state.questionAxis[q.id];
     if (!target) continue;
     const kind = q.kind ?? "one";
-    const given = answers[q.id];
+    const ans = answers[q.id];
+    if (typeof ans === "string" && (target === "camera" || target === "features") && ans !== q.default) given.add(target);
     if (kind === "text") {
-      text = typeof given === "string" ? given : "";
+      text = typeof ans === "string" ? ans : "";
       continue;
     }
     if (kind === "many") {
-      const ids = manyIds(q, typeof given === "string" ? given : q.default);
+      const ids = manyIds(q, typeof ans === "string" ? ans : q.default);
       if (target === "features") features = ids.filter((id): id is OpenFeature => Object.hasOwn(OPEN_FEATURES, id));
       picked.push({ question: q.text, kind, picked: ids.map((id) => q.options.find((o) => o.id === id)!).map((o) => ({ label: o.label, ...(o.hint ? { hint: o.hint } : {}) })) });
       decided.add(target);
       continue;
     }
-    const opt = q.options.find((x) => x.id === given) ?? q.options.find((x) => x.id === q.default);
+    const opt = q.options.find((x) => x.id === ans) ?? q.options.find((x) => x.id === q.default);
     if (!opt) continue;
     if (isAxis(target)) choice[target] = opt.id;
     else if (target === "camera" && Object.hasOwn(CAMERA_MODES, opt.id)) camera = opt.id as CameraMode;
@@ -347,7 +355,14 @@ export function designChoices(state: IntakeState, answers: Record<string, string
   const base = state.axes;
   const axes = axesFromChoice(choice, { toneWords: base.tone, secondaryGenre: base.secondaryGenre, tags: base.tags, references: base.references });
   // Camera, size and systems mean something only in an open world; a creator who switched to a regional genre drops them.
-  const open = !!sheetFamily(choice, base.secondaryGenre);
+  const family = sheetFamily(choice, base.secondaryGenre);
+  const open = !!family;
+  // The sheet's camera and systems defaults were the guessed family's: picking another family
+  // (or an open world after a regional guess) leaves untouched ones to the new family's defaults.
+  if (family !== sheetFamily(state.choice, base.secondaryGenre)) {
+    if (!given.has("camera")) camera = undefined;
+    if (!given.has("features")) features = undefined;
+  }
   const out: Axes = {
     ...axes,
     ...(open && camera ? { camera } : {}),
