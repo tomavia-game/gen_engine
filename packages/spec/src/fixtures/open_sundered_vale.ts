@@ -9,7 +9,15 @@ import type { GameSpec } from "../spec";
  * three stations (workbench, furnace, anvil), placing blocks to build a shelter at a
  * home base, a bed that skips the night, dangerous nights with night-only creatures,
  * a crafted key that opens the final boss's spire, and one side activity that unlocks
- * an optional recipe. No factions, no money, no vehicles.
+ * an optional recipe. No factions, no money.
+ *
+ * The fleshing-out systems (docs/FLESHOUT.md) that fit a survival game, all on: hunger
+ * and warmth, food and cooking at a campfire, animals of every kind (deer to hunt, goats
+ * to keep, a fox pup to tame, a wild pony that becomes a mount, trout to fish), wheat to
+ * plant and harvest, a fishing rod, a hidden collectible, notes and stashes, a story in
+ * three acts with a choice that picks one of three endings, a ghost who speaks through
+ * the rock (calls) and barks, ambushes and supply drops, and a medic companion. Story
+ * missions hunt, cook and tame; growing crops and fishing are never required.
  *
  * Uses vocabulary that starts disabled (top_open, gather, craft, build, tool gates...);
  * work packages enable ids as they ship. Not in FIXTURES until the systems play it.
@@ -20,7 +28,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     title: "The Sundered Vale",
     tagline: "Wood, then stone, then iron, then the sun.",
     synopsis:
-      "Odo Fennick wakes in a valley where the sun-forge has gone cold and something hungry walks at night. With an old scarecrow for a guide, Odo must build a home, work up from wooden tools to iron, and forge the Sunkey that opens the Ember Spire.",
+      "Odo Fennick wakes in a valley where the sun-forge has gone cold and something hungry walks at night. With an old scarecrow for a guide, Odo must build a home, keep fed and warm, work up from wooden tools to iron, and forge the Sunkey that opens the Ember Spire.",
     seed: 9113,
     view: "top",
     render: "3d",
@@ -35,7 +43,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     checklist: [
       { id: "c_regions", text: "Five districts and a boss arena", check: "min_regions", n: 6 },
       { id: "c_boss", text: "A final boss behind a crafted key", check: "has_boss" },
-      { id: "c_quests", text: "A main chain of six missions", check: "min_quests", n: 6 },
+      { id: "c_quests", text: "A main chain of seven missions", check: "min_quests", n: 7 },
     ],
   },
   look: {
@@ -96,6 +104,11 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
       dialogue: "bramble_talk",
       region: "greenhollow",
       at: "fennicks_clearing",
+      barks: [
+        { if: [{ test: "night", op: "is" }], text: "Stay near the torches, friend. The dark bites." },
+        { if: [{ test: "quest", ref: "q2b_hearth", op: "done" }], text: "Hungry? Roast meat at the campfire. Raw meat is a sad supper." },
+        { if: [], text: "Wood, then stone, then iron. I count it on my fingers." },
+      ],
     },
     {
       id: "ottoline",
@@ -106,6 +119,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
       dialogue: "ottoline_talk",
       region: "deepdelve",
       at: "miners_camp",
+      barks: [{ if: [], text: "Mind the crawlers, pebble. They bite at the ankles." }],
     },
   ],
   items: [
@@ -132,11 +146,23 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     { id: "anvil_item", name: "Anvil", kind: "block", look: { tags: "iron anvil" }, ref: "anvil" },
     { id: "bed_item", name: "Bed", kind: "block", look: { tags: "simple wooden bed with a quilt" }, ref: "bed" },
     { id: "torch_item", name: "Torch", kind: "block", look: { tags: "wooden torch" }, ref: "torch" },
+    { id: "raw_venison", name: "Raw Venison", kind: "food", look: { tags: "raw red meat" }, n: 1, desc: "Eat it raw in a pinch, or cook it at a campfire for a better meal. Fox pups love it." },
+    { id: "roast_venison", name: "Roast Venison", kind: "food", look: { tags: "roasted meat on the bone" }, n: 3, desc: "A filling meal. Eat it when you are hungry." },
+    { id: "wheat", name: "Wheat", kind: "food", look: { tags: "bundle of golden wheat" }, n: 2, desc: "Eat it, or feed it to a wild pony to tame it." },
+    { id: "wheat_seeds", name: "Wheat Seeds", kind: "seed", look: { tags: "small pouch of seeds" }, ref: "wheat_crop", desc: "Plant them on open ground near your clearing. Wheat grows while you are away." },
+    { id: "milk", name: "Goat Milk", kind: "food", look: { tags: "wooden pail of milk" }, n: 2, desc: "A tame goat gives a pail every day." },
+    { id: "fishing_rod", name: "Fishing Rod", kind: "tool", look: { tags: "bamboo fishing rod" }, ref: "rod", n: 1, desc: "Face water and press interact to cast. Press again when a fish bites." },
+    { id: "raw_trout", name: "Raw Trout", kind: "food", look: { tags: "silver trout" }, n: 1, desc: "Cook it at a campfire for a better meal." },
+    { id: "grilled_trout", name: "Grilled Trout", kind: "food", look: { tags: "grilled trout on a stick" }, n: 3, desc: "A filling meal. Eat it when you are hungry." },
+    { id: "campfire_item", name: "Campfire", kind: "block", look: { tags: "ring of stones with logs" }, ref: "campfire", desc: "Place it to cook food on it. It keeps you warm at night." },
+    { id: "sun_coin", name: "Sun Coin", kind: "collectible", look: { tags: "worn bronze coin with a sun on it" }, desc: "A coin from when the sun-forge burned. Find them all around the vale." },
+    { id: "miners_note", name: "Miner's Note", kind: "note", look: { tags: "folded paper note smudged with coal" }, ref: "read_miners_note", desc: "Iron runs deepest in the Deepdelve. Bring coal from the hills to smelt it. O." },
+    { id: "forge_note", name: "Forge Keeper's Note", kind: "note", look: { tags: "scorched page torn from a book" }, ref: "read_forge_note", desc: "The Hollow King took the sun into his empty chest. Only sunstone and iron open his spire." },
   ],
   blocks: [
     { id: "oak_tree", name: "Oak Tree", kind: "tree", look: { tags: "round leafy oak tree" }, tool: "axe", tier: 0, hardness: 2, drops: [{ item: "oak_log", n: 2 }], regions: ["greenhollow", "mirefen"], abundance: 4 },
     { id: "pine_tree", name: "Pine Tree", kind: "tree", look: { tags: "tall dark pine tree" }, tool: "axe", tier: 0, hardness: 3, drops: [{ item: "oak_log", n: 3 }], regions: ["stonebarrow"], abundance: 2 },
-    { id: "fiber_grass", name: "Tall Grass", kind: "plant", look: { tags: "clump of tall pale grass" }, tool: "hand", hardness: 1, drops: [{ item: "fiber", n: 1 }], regions: ["greenhollow", "mirefen"], abundance: 3, solid: false },
+    { id: "fiber_grass", name: "Tall Grass", kind: "plant", look: { tags: "clump of tall pale grass" }, tool: "hand", hardness: 1, drops: [{ item: "fiber", n: 1 }, { item: "wheat_seeds", n: 1 }], regions: ["greenhollow", "mirefen"], abundance: 3, solid: false },
     { id: "berry_bush", name: "Berry Bush", kind: "plant", look: { tags: "round bush with red berries" }, tool: "hand", hardness: 1, drops: [{ item: "berries", n: 2 }], regions: ["greenhollow", "mirefen"], abundance: 2 },
     { id: "stone_rock", name: "Rock", kind: "rock", look: { tags: "grey stone" }, tool: "pick", tier: 1, hardness: 2, drops: [{ item: "stone", n: 1 }], regions: ["stonebarrow", "greenhollow"], abundance: 3 },
     { id: "coal_rock", name: "Coal Seam", kind: "ore", look: { tags: "grey stone with black coal veins" }, tool: "pick", tier: 1, hardness: 3, drops: [{ item: "coal", n: 2 }], regions: ["stonebarrow"], abundance: 2 },
@@ -151,6 +177,8 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     { id: "anvil", name: "Anvil", kind: "station", look: { tags: "iron anvil on a stump" }, tool: "pick", tier: 1, hardness: 3, drops: [{ item: "anvil_item", n: 1 }], item: "anvil_item" },
     { id: "bed", name: "Bed", kind: "built", look: { tags: "wooden bed with a patchwork quilt" }, tool: "axe", hardness: 1, drops: [{ item: "bed_item", n: 1 }], item: "bed_item", solid: false, object: "bed" },
     { id: "torch", name: "Torch", kind: "light", look: { tags: "wooden torch with a warm flame" }, tool: "hand", hardness: 1, drops: [{ item: "torch_item", n: 1 }], item: "torch_item", solid: false, light: true },
+    { id: "campfire", name: "Campfire", kind: "station", look: { tags: "crackling campfire in a ring of stones" }, tool: "hand", hardness: 1, drops: [{ item: "campfire_item", n: 1 }], item: "campfire_item", solid: false, light: true },
+    { id: "wheat_crop", name: "Wheat", kind: "crop", look: { tags: "golden wheat stalks" }, tool: "hand", hardness: 1, solid: false, grow: 1, drops: [{ item: "wheat", n: 2 }, { item: "wheat_seeds", n: 2 }] },
   ],
   recipes: [
     { id: "r_planks", item: "plank", n: 4, inputs: [{ item: "oak_log", n: 1 }] },
@@ -169,6 +197,20 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     { id: "r_iron_pick", item: "iron_pick", inputs: [{ item: "iron_ingot", n: 2 }, { item: "plank", n: 2 }], station: "anvil" },
     { id: "r_sunkey", item: "sunkey", inputs: [{ item: "sunstone", n: 3 }, { item: "iron_ingot", n: 2 }], station: "anvil" },
     { id: "r_iron_sword", item: "sword_item", inputs: [{ item: "iron_ingot", n: 3 }, { item: "plank", n: 1 }], station: "anvil", known: false },
+    { id: "r_campfire", item: "campfire_item", inputs: [{ item: "oak_log", n: 2 }, { item: "fiber", n: 1 }] },
+    { id: "r_roast", item: "roast_venison", inputs: [{ item: "raw_venison", n: 1 }], station: "campfire" },
+    { id: "r_grill_trout", item: "grilled_trout", inputs: [{ item: "raw_trout", n: 1 }], station: "campfire" },
+    { id: "r_rod", item: "fishing_rod", inputs: [{ item: "plank", n: 2 }, { item: "fiber", n: 3 }], station: "workbench" },
+  ],
+  vehicles: [
+    { id: "pony", name: "Pony", kind: "mount", look: { tags: "shaggy brown pony with a blanket saddle" }, speed: 2, handling: 4, toughness: 2, seats: 1, traffic: 0 },
+  ],
+  creatures: [
+    { id: "red_deer", name: "Red Deer", kind: "prey", look: { tags: "red deer with small antlers" }, regions: ["greenhollow", "mirefen"], abundance: 3, hp: 1, drops: [{ item: "raw_venison", n: 2 }] },
+    { id: "ridge_goat", name: "Ridge Goat", kind: "herd", look: { tags: "shaggy white goat with curled horns" }, regions: ["greenhollow", "stonebarrow"], abundance: 2, hp: 2, food: "berries", gives: "milk" },
+    { id: "fox_pup", name: "Fox Pup", kind: "pet", look: { tags: "small orange fox pup with a white tail tip" }, regions: ["greenhollow"], abundance: 2, hp: 1, food: "raw_venison", bite: 2 },
+    { id: "wild_pony", name: "Wild Pony", kind: "steed", look: { tags: "shaggy wild pony with a long mane" }, regions: ["greenhollow"], abundance: 1, hp: 1, food: "wheat", vehicle: "pony" },
+    { id: "trout", name: "Trout", kind: "fish", look: { tags: "speckled trout" }, abundance: 3, drops: [{ item: "raw_trout", n: 1 }] },
   ],
   regions: [
     {
@@ -186,6 +228,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
       landmarks: [
         { id: "fennicks_clearing", name: "Fennick's Clearing", tags: "sunny clearing with a ring of stones and a scarecrow post", poi: "home" },
         { id: "old_well", name: "The Old Well", tags: "mossy stone well with a little roof", poi: "landmark" },
+        { id: "reed_pond", name: "Reed Pond", tags: "still pond ringed with reeds and a little jetty", poi: "fishing" },
       ],
       connections: [{ to: "stonebarrow" }, { to: "mirefen" }],
       intro: "Greenhollow",
@@ -295,7 +338,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
         { text: "Place the workbench at your clearing", objective: { type: "build", ref: "workbench" } },
         { text: "Make a wooden pick at the workbench", objective: { type: "craft", ref: "wood_pick" } },
       ],
-      mission: { kind: "story", giver: "bramble" },
+      mission: { kind: "story", giver: "bramble", act: 1 },
     },
     {
       id: "q2_shelter",
@@ -308,7 +351,21 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
         { text: "Place the bed inside your shelter", objective: { type: "build", ref: "bed" } },
       ],
       rewards: [{ do: "give_item", ref: "torch_item", n: 4 }],
-      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q1_first_light" }] },
+      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q1_first_light" }], act: 1 },
+    },
+    {
+      id: "q2b_hearth",
+      title: "Fire and Food",
+      desc: "Hunt red deer in Greenhollow for venison, build a campfire at Fennick's Clearing, roast a meal on it, and tame a fox pup with raw venison. A fed belly heals you; a fire keeps you warm at night.",
+      main: true,
+      stages: [
+        { text: "Hunt red deer for 2 raw venison", objective: { type: "collect", ref: "raw_venison", n: 2 } },
+        { text: "Build a campfire at your clearing", objective: { type: "build", ref: "campfire" } },
+        { text: "Cook venison at the campfire", objective: { type: "craft", ref: "roast_venison" } },
+        { text: "Feed raw venison to a fox pup to tame it", objective: { type: "tame", ref: "fox_pup" } },
+      ],
+      rewards: [{ do: "give_item", ref: "roast_venison", n: 2 }],
+      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q2_shelter" }], act: 1 },
     },
     {
       id: "q3_stone",
@@ -321,7 +378,8 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
         { text: "Make a furnace", objective: { type: "craft", ref: "furnace_item" } },
         { text: "Place the furnace at your clearing", objective: { type: "build", ref: "furnace" } },
       ],
-      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q2_shelter" }] },
+      rewards: [{ do: "call", ref: "ottoline", text: "Pebble! I heard your pick from down here. Break the Ironroot Seal in Stonebarrow Hills and come down to the Miners' Camp." }],
+      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q2b_hearth" }], act: 2 },
     },
     {
       id: "q4_iron",
@@ -330,14 +388,14 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
       main: true,
       stages: [
         { text: "Enter the Deepdelve", objective: { type: "reach", ref: "deepdelve" } },
-        { text: "Mine 8 iron ore", objective: { type: "gather", ref: "iron_ore", n: 8 } },
+        { text: "Mine 8 iron ore", objective: { type: "gather", ref: "iron_ore", n: 8 }, begin: [{ do: "call", ref: "ottoline", text: "Iron runs red in these walls, pebble. Mine eight and bring coal from the hills to smelt it." }] },
         { text: "Have 8 coal from Stonebarrow Hills", objective: { type: "collect", ref: "coal", n: 8 } },
         { text: "Smelt 8 iron ingots", objective: { type: "craft", ref: "iron_ingot", n: 8 } },
         { text: "Make an anvil and place it", objective: { type: "build", ref: "anvil" } },
         { text: "Forge an iron pick", objective: { type: "craft", ref: "iron_pick" } },
       ],
       rewards: [{ do: "give_item", ref: "sword_item", n: 1 }],
-      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q3_stone" }] },
+      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q3_stone" }], act: 2 },
     },
     {
       id: "q5_sunkey",
@@ -346,21 +404,22 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
       main: true,
       stages: [
         { text: "Enter the Ashfields", objective: { type: "reach", ref: "ashfields" } },
-        { text: "Mine 3 sunstones", objective: { type: "gather", ref: "sunstone", n: 3 } },
+        { text: "Mine 3 sunstones", objective: { type: "gather", ref: "sunstone", n: 3 }, begin: [{ do: "call", ref: "ottoline", text: "Sunstone glows orange in the Ashfields, pebble. Mine three with your iron pick and take them to your anvil." }] },
         { text: "Forge the Sunkey", objective: { type: "craft", ref: "sunkey" } },
       ],
-      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q4_iron" }] },
+      mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q4_iron" }], act: 3 },
     },
     {
       id: "q6_hollow_king",
       title: "Light the Sun",
-      desc: "Open the Spire Gate in the Ashfields with the Sunkey and defeat the Hollow King inside the Ember Spire. The sun comes back to the vale.",
+      desc: "Tell Bramble what you will do when the sun is back, then open the Spire Gate in the Ashfields with the Sunkey and defeat the Hollow King inside the Ember Spire.",
       main: true,
       stages: [
+        { text: "Tell Bramble your plan", objective: { type: "talk", ref: "bramble" } },
         { text: "Open the Ember Spire", objective: { type: "reach", ref: "ember_spire" } },
         { text: "Defeat the Hollow King", objective: { type: "defeat", ref: "hollow_king" } },
       ],
-      mission: { kind: "finale", giver: "bramble", requires: [{ kind: "quest", ref: "q5_sunkey" }] },
+      mission: { kind: "finale", giver: "bramble", requires: [{ kind: "quest", ref: "q5_sunkey" }], act: 3 },
     },
     {
       id: "s_lanterns",
@@ -370,12 +429,36 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
       rewards: [{ do: "unlock_recipe", ref: "r_iron_sword" }],
       mission: { kind: "side", giver: "bramble", requires: [{ kind: "quest", ref: "q2_shelter" }] },
     },
+    {
+      id: "s_goat",
+      title: "A Goat for the Clearing",
+      desc: "Feed berries to a ridge goat in Stonebarrow Hills until it follows you home. A tame goat gives a pail of milk every day.",
+      stages: [{ text: "Feed berries to a ridge goat to tame it", objective: { type: "tame", ref: "ridge_goat" } }],
+      rewards: [{ do: "give_item", ref: "fishing_rod", n: 1 }],
+      mission: { kind: "side", at: "barrow_cairn", requires: [{ kind: "quest", ref: "q2b_hearth" }] },
+    },
   ],
   dialogues: [
     {
       id: "bramble_talk",
-      starts: [{ node: "later", if: [{ test: "quest", ref: "q1_first_light", op: "done" }] }, { node: "first" }],
+      starts: [
+        { node: "plan", if: [{ test: "quest", ref: "q6_hollow_king", op: "active" }, { test: "flag", ref: "stay_vale", op: "not" }, { test: "flag", ref: "leave_vale", op: "not" }] },
+        { node: "later", if: [{ test: "quest", ref: "q1_first_light", op: "done" }] },
+        { node: "first" },
+      ],
       nodes: [
+        {
+          id: "plan",
+          who: "bramble",
+          text: "The Sunkey is warm in your hand. When the Hollow King falls, will you stay and tend the vale, or walk out past the hills?",
+          emote: "thinking",
+          choices: [
+            { text: "I will stay and keep the clearing.", next: "stay", do: [{ do: "set_flag", ref: "stay_vale" }] },
+            { text: "I will see what lies past the hills.", next: "leave", do: [{ do: "set_flag", ref: "leave_vale" }] },
+          ],
+        },
+        { id: "stay", who: "bramble", text: "Then I will keep your hat warm. Go to the Ember Spire in the Ashfields and open it with the Sunkey.", emote: "happy", next: "end" },
+        { id: "leave", who: "bramble", text: "Then go with the sun at your back. First, open the Ember Spire in the Ashfields with the Sunkey.", emote: "neutral", next: "end" },
         { id: "first", who: "bramble", text: "Oh! A living person. The sun-forge went cold, and now the nights bite. Let us start small: trees first.", emote: "happy", next: "end" },
         { id: "later", who: "bramble", text: "Wood, then stone, then iron. Each tool breaks the next seal. I counted it on my fingers. All three of them.", emote: "thinking", next: "end" },
       ],
@@ -392,6 +475,8 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     { id: "dusk_warning", on: "time_of_day", n: 19, if: [{ test: "quest", ref: "q2_shelter", op: "inactive" }], do: [{ do: "hint", text: "Night is coming. Stay near your clearing until you have a shelter." }] },
     { id: "night_hint", on: "night_began", n: 1, do: [{ do: "hint", text: "Night creatures avoid light. Torches and your clearing keep you safe; a bed skips the night." }] },
     { id: "spire_open", on: "enter_region", ref: "ember_spire", do: [{ do: "set_music", ref: "epic" }] },
+    { id: "act_two_call", on: "act_began", n: 2, do: [{ do: "call", ref: "ottoline", text: "Hello up there, pebble. I am the ghost of the last miner. Iron is down here when you are ready for it." }] },
+    { id: "first_cold", on: "night_began", n: 1, if: [{ test: "quest", ref: "q2b_hearth", op: "done" }], do: [{ do: "hint", text: "Cold nights drain your warmth. Stand by your campfire or a torch to warm up." }] },
   ],
   open: {
     family: "survival",
@@ -400,11 +485,33 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     clock: { dayLength: 2, startHour: 7, nights: 3, sleep: true },
     map: "explore",
     deathCost: 0,
+    needs: { hunger: 2, warmth: 1 },
+    explore: { interiors: 1, roofs: 0, secrets: 3, collectible: "sun_coin", loot: ["berries", "raw_venison", "coal", "torch_item"] },
+    life: {
+      talk: true,
+      rob: false,
+      events: 1,
+      eventKinds: ["ambush", "supply_drop"],
+      companions: [{ npc: "ottoline", role: "medic", after: "q4_iron" }],
+    },
+    story: {
+      acts: [
+        { title: "First Light", intro: "Odo has a clearing and empty hands. Build a home, and keep fed and warm." },
+        { title: "Stone and Iron", intro: "Better tools break the seals. Dig into the hills, then into the Deepdelve." },
+        { title: "The Hollow King", intro: "Forge the Sunkey, open the Ember Spire and bring the sun back." },
+      ],
+      endings: [
+        { id: "stay", title: "Keeper of the Vale", text: "The sun rises over the Sundered Vale. Odo stays, and Fennick's Clearing grows into a village.", if: [{ test: "flag", ref: "stay_vale" }] },
+        { id: "leave", title: "Past the Hills", text: "The sun rises over the Sundered Vale. Odo leaves it to Bramble and walks out past the hills to see what else needs light.", if: [{ test: "flag", ref: "leave_vale" }] },
+        { id: "sun", title: "The Sun Returns", text: "The sun rises over the Sundered Vale, and it does not set on Fennick's Clearing again.", if: [] },
+      ],
+      rival: "",
+    },
   },
   win: { kind: "boss", ref: "hollow_king", text: "The sun rises over the Sundered Vale, and it does not set on Fennick's Clearing again." },
   lose: { death: "respawn", text: "You wake in your bed. Your tools are where you left them." },
   text: {
-    goal: "Work up from wooden to stone to iron tools, forge the Sunkey and defeat the Hollow King in the Ember Spire.",
+    goal: "Work up from wooden to stone to iron tools, keep fed and warm, forge the Sunkey and defeat the Hollow King in the Ember Spire.",
     intro: [
       "The sun-forge of the Sundered Vale has gone cold. By night, hungry things walk.",
       "Odo Fennick has a clearing, a scarecrow and two empty hands. That will have to do.",
