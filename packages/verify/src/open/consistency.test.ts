@@ -3,8 +3,8 @@
  * case, and its fix helper, applied with `applyFix`, makes the finding go away.
  */
 import { describe, expect, it } from "vitest";
-import type { GameSpec } from "@gen/spec";
-import { applyFix, consistencyFindings, findChoicesUnset, findCountsUnmet, findDialoguePromises, findDropTools, fixFor, moneyHandOvers, splitToolMaterial, type ConsistencyFinding } from "./consistency";
+import { parseSpec, type GameSpec } from "@gen/spec";
+import { activateTwins, applyFix, consistencyFindings, findChoicesUnset, findCountsUnmet, findDialoguePromises, findDropTools, fixFor, moneyHandOvers, splitToolMaterial, type ConsistencyFinding } from "./consistency";
 import { openFixture } from "./testkit";
 
 const S = () => openFixture("open_saltmarrow");
@@ -224,5 +224,70 @@ describe("a hand-over of money the mission never gave", () => {
     expect(moneyHandOvers(c).spec).toBe(c);
     const v = V();
     expect(moneyHandOvers(v).spec).toBe(v);
+  });
+});
+
+describe("one object asked to be used several times", () => {
+  /**
+   * Saltmarrow with `count` objects of `type` at the relay yard (the first named relay_torch_a, then _b, _c...) and its
+   * first story mission opening with a stage that asks to use relay_torch_a `n` times.
+   */
+  const torches = (count: number, n: number, type: "torch" | "switch" = "torch"): GameSpec => {
+    const s = S();
+    for (let i = 0; i < count; i++) {
+      s.objects.push({ id: `relay_torch_${"abcd"[i]}`, type, name: "Yard Torch", region: "cinder_yards", at: "relay_yard" } as GameSpec["objects"][number]);
+    }
+    const q = s.quests.find((x) => x.mission?.kind === "story")!;
+    q.stages.unshift({
+      text: "Light the yard torches",
+      objective: { type: "activate", ref: "relay_torch_a", to: "", n },
+      timer: 3,
+      then: [{ do: "give_money", ref: "", n: 1, at: "", text: "" }],
+    } as never);
+    return s;
+  };
+  const story = (s: GameSpec) => s.quests.find((x) => x.mission?.kind === "story")!;
+
+  it("becomes one stage per twin, with the timer on the first and the then actions on the last", () => {
+    const s = torches(4, 4);
+    const before = JSON.stringify(s);
+    const rest = story(s).stages.slice(1);
+    const { spec: out, changes } = activateTwins(s);
+    expect(JSON.stringify(s)).toBe(before); // pure
+    const q = story(out);
+    expect(q.stages.slice(0, 4).map((st) => st.objective)).toEqual(
+      ["a", "b", "c", "d"].map((k) => ({ type: "activate", ref: `relay_torch_${k}`, to: "", n: 1 })),
+    );
+    expect(q.stages[0]!.timer).toBe(3);
+    expect(q.stages.slice(1, 4).map((st) => st.timer)).toEqual([undefined, undefined, undefined]);
+    expect(q.stages.slice(0, 3).map((st) => st.then)).toEqual([[], [], []]);
+    expect(q.stages[3]!.then).toMatchObject([{ do: "give_money" }]);
+    // The stages after it are untouched.
+    expect(q.stages.slice(4)).toEqual(rest);
+    expect(changes).toHaveLength(1);
+    expect(changes[0]).toContain(`mission ${q.id}`);
+    expect(changes[0]).toMatch(/now 4 stages/);
+    // Still a game the contract accepts.
+    expect(() => parseSpec(JSON.parse(JSON.stringify(out)))).not.toThrow();
+  });
+
+  it("asks for one use when the object has no twin", () => {
+    const { spec: out, changes } = activateTwins(torches(1, 3));
+    const q = story(out);
+    expect(q.stages[0]!.objective).toMatchObject({ type: "activate", ref: "relay_torch_a", n: 1 });
+    expect(q.stages[0]!.then).toMatchObject([{ do: "give_money" }]);
+    expect(q.stages.length).toBe(story(torches(1, 3)).stages.length);
+    expect(changes.join(" ")).toMatch(/it asks for one use/);
+    expect(() => parseSpec(JSON.parse(JSON.stringify(out)))).not.toThrow();
+  });
+
+  it("leaves a switch alone, since each throw counts, and the reference games too", () => {
+    const sw = torches(2, 2, "switch");
+    expect(activateTwins(sw)).toEqual({ spec: sw, changes: [] });
+    expect(activateTwins(sw).spec).toBe(sw);
+    const c = S();
+    expect(activateTwins(c).spec).toBe(c);
+    const v = V();
+    expect(activateTwins(v).spec).toBe(v);
   });
 });

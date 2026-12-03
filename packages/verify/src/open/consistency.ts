@@ -299,6 +299,53 @@ export function moneyHandOvers(spec: GameSpec): { spec: GameSpec; changes: strin
   return { spec: out, changes };
 }
 
+/* ------------------------------------------------ one object, several uses */
+
+/** Object types whose use counts again each time (a switch thrown again, a plate stepped on again). */
+const REUSABLE = new Set(["switch", "pressure_plate"]);
+
+/**
+ * A stage that asks to use one object several times ("Light the 4 Moon Torches": activate moon_torch_a, 4) when
+ * that object can be used once. The sim counts uses of the named object, so the stage would stop at 1 of 4 for
+ * ever. What was meant is the object and its twins (same type and name in the same region and place): the stage
+ * becomes one stage per twin, as many as were asked for, exist and fit in the quest; with no twin it asks for
+ * one use. The stage's begin actions, timer and fail conditions stay on the first of them, its `then` actions go
+ * to the last. Pure; returns the same spec when nothing matches.
+ */
+export function activateTwins(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  if (!spec.open) return { spec, changes: [] };
+  const byId = new Map(spec.objects.map((o) => [o.id, o] as const));
+  const hit = (q: Quest) => q.stages.some((st) => st.objective.type === "activate" && st.objective.n > 1 && byId.has(st.objective.ref) && !REUSABLE.has(byId.get(st.objective.ref)!.type));
+  if (!spec.quests.some(hit)) return { spec, changes: [] };
+  const out = structuredClone(spec);
+  const changes: string[] = [];
+  for (const q of out.quests) {
+    if (!hit(q)) continue;
+    const stages: Quest["stages"] = [];
+    q.stages.forEach((st, si) => {
+      const o = st.objective;
+      const first = o.type === "activate" && o.n > 1 ? byId.get(o.ref) : undefined;
+      if (!first || REUSABLE.has(first.type)) return void stages.push(st);
+      const twins = spec.objects.filter((x) => x.id !== first.id && x.type === first.type && x.name === first.name && x.region === first.region && x.at === first.at);
+      // Room in the quest: the stages before and after this one stay.
+      const room = Math.max(1, 8 - (q.stages.length - 1) - (stages.length - si));
+      const ids = [first.id, ...twins.map((x) => x.id)].slice(0, Math.min(o.n, room));
+      ids.forEach((id, k) => {
+        const part: Quest["stages"][number] = { text: st.text, objective: { ...o, ref: id, n: 1 }, then: k === ids.length - 1 ? st.then : [] };
+        if (k === 0 && st.begin) part.begin = st.begin;
+        if (k === 0 && st.timer !== undefined) part.timer = st.timer;
+        if (k === 0 && st.fail) part.fail = st.fail;
+        stages.push(part);
+      });
+      changes.push(ids.length > 1
+        ? `mission ${q.id} stage ${si + 1} asked to use ${first.id} ${o.n} times, and it can be used once: now ${ids.length} stages, one for each of ${ids.join(", ")}`
+        : `mission ${q.id} stage ${si + 1} asked to use ${first.id} ${o.n} times, and it can be used once: it asks for one use`);
+    });
+    q.stages = stages;
+  }
+  return { spec: out, changes };
+}
+
 /* ----------------------------------------------------------- count unmet */
 
 /** Sources that can give an item again and again, so any count is reachable. */

@@ -939,6 +939,10 @@ export class Engine {
     if (this.canDamage(s)) {
       for (const [id, b] of m.bossAt) {
         if (s.bosses.has(id) || !this.at(P, b.region, b.pos)) continue;
+        // Paced: a boss a mission sends the player to fight is fought in that mission, not on a walk past its
+        // door before the mission is taken. The plan would end at that win and leave the missions after it
+        // (the last of the story, the finale) without a start, so no playtest would ever prove them.
+        if (this.paced && !this.bossDue(s, id)) continue;
         out.push({ label: `defeat boss ${id}`, run: (x) => this.fightBoss(x, id) });
       }
     }
@@ -1003,6 +1007,29 @@ export class Engine {
       }
     }
     return [s];
+  }
+
+  /** Missions with a stage that asks for a boss's defeat, by boss (lazy). */
+  private bossMissions: Map<string, string[]> | null = null;
+
+  /** Is one of the missions that ask for this boss's defeat under way (or does none ask for it)? */
+  private bossDue(s: S, id: string): boolean {
+    if (!this.bossMissions) {
+      this.bossMissions = new Map();
+      for (const q of this.m.spec.quests) {
+        if (!q.mission) continue;
+        for (const st of q.stages) {
+          const o = st.objective;
+          if (o.type !== "defeat" || !this.m.ix.bosses.has(o.ref)) continue;
+          const list = this.bossMissions.get(o.ref) ?? [];
+          if (!list.includes(q.id)) list.push(q.id);
+          this.bossMissions.set(o.ref, list);
+        }
+      }
+    }
+    const qs = this.bossMissions.get(id);
+    if (!qs?.length) return true;
+    return qs.some((q) => { const k = s.quests.get(q); return k !== undefined && k < (this.m.ix.quests.get(q)?.stages.length ?? 0); });
   }
 
   fightBoss(s: S, id: string): S[] {

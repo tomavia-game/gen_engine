@@ -90,7 +90,8 @@ export type Source =
 
 export const INF = 1_000_000;
 const NON_DAMAGING = new Set(["none", "heal_pulse"]);
-const INTERACTABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "sign", "chest", "pickup", "breakable", "push_block", "door"]);
+// A portal is on the list for the stage that names it ("Use the Den Door Portal"); the way it opens is a connection of its own (below).
+const INTERACTABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "sign", "chest", "pickup", "breakable", "push_block", "door", "portal"]);
 
 export interface Model {
   spec: GameSpec;

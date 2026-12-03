@@ -229,8 +229,8 @@ export function missionPlanFrom(m: Model, result: SearchResult, paced = false): 
 }
 
 /** The plan from a model, given the ordinary search's result for the fallback. */
-export function planFor(m: Model, ordinary: SearchResult, maxStates?: number): MissionPlan {
-  const plan = missionPlanFrom(m, search(m, maxStates, { paced: true }), true);
+export function planFor(m: Model, ordinary: SearchResult, maxStates?: number, paced?: SearchResult): MissionPlan {
+  const plan = missionPlanFrom(m, paced ?? search(m, maxStates, { paced: true }), true);
   return plan.won ? plan : missionPlanFrom(m, ordinary);
 }
 

@@ -33,7 +33,7 @@ export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
 export { ladderItems } from "./survival";
-export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, type ConsistencyFinding, type SpecFix } from "./consistency";
+export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {
   plan: MissionPlan;
@@ -137,7 +137,7 @@ export function checkOpenProgress(ctx: Ctx): void {
   const ex = new Explainer(model, u);
   const severity = (qi: number) => (spec.quests[qi]!.main || spec.quests[qi]!.mission?.kind === "story" || spec.quests[qi]!.mission?.kind === "finale" ? "error" : "warn");
   for (const info of model.open!.missions.values()) {
-    if (u.quests.has(info.quest)) continue;
+    if (u.quests.has(info.quest) || notes.paced?.union.quests.has(info.quest)) continue;
     const q = spec.quests[info.index]!;
     const m = info.mission;
     if (!m.giver && !m.at) continue; // open.mission_place
@@ -156,7 +156,7 @@ export function checkOpenProgress(ctx: Ctx): void {
       `Mission ${q.id} becomes available but ${where} can never be reached${why ? `: ${formatWhy(why)}` : ""}${why?.cycle ? " (the way there needs this mission itself)" : ""}.`,
       `Give the mission to someone the player can reach once its requirements hold${m.giver ? ` (or move ${m.giver} to a district open by then)` : ""}.`, severity(info.index));
   }
-  const plan = planFor(model, result, ctx.options.maxStates);
+  const plan = planFor(model, result, ctx.options.maxStates, notes.paced);
   ctx.notes.set("open", { plan } satisfies OpenNotes);
   checkEconomy(ctx, model, plan);
   checkCityPlan(ctx, plan);

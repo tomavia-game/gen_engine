@@ -10,6 +10,8 @@ import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
 import { openFixture, type OpenFixtureName } from "./testkit";
 import { missionPlan } from "./plan";
+import { buildModel } from "../solver/model";
+import { search } from "../solver/search";
 import { storyCases } from "./story.cases";
 
 interface Case {
@@ -435,6 +437,32 @@ describe("open-world mutations", () => {
     const { spec: out, issues } = staticCheck(spec);
     expect(missionPlan(out).missions[0]!.items.tower_pass).toBe(1);
     expect(issues.filter((i) => i.code === "open.plan_unsourced").map((i) => i.message)).toEqual([]);
+  });
+
+  it("the survival plan keeps the finale when the boss's spire is open before the finale is taken", () => {
+    // Without the Sunkey door the Ember Spire opens with the Ashfields. The paced search used to win there by
+    // walking in on the boss during q4 or q5, so its plan could end before q6 and no playtest proved the finale.
+    const spec = openFixture(V);
+    for (const c of region(spec, "ashfields").connections) if (c.to === "ember_spire") delete c.gate;
+    const r = search(buildModel(spec), undefined, { paced: true });
+    // Every win of the paced search comes inside the finale: the boss is fought only once q6 is taken.
+    expect(r.winning.length).toBeGreaterThan(0);
+    expect(r.winning.filter((i) => !r.nodes[i]!.s.quests.has("q6_hollow_king"))).toEqual([]);
+    const plan = missionPlan(spec);
+    expect(plan.won && plan.paced).toBe(true);
+    expect(plan.missions.filter((m) => m.kind !== "side").map((m) => m.quest))
+      .toEqual(["q1_first_light", "q2_shelter", "q2b_hearth", "q3_stone", "q4_iron", "q5_sunkey", "q6_hollow_king"]);
+  });
+
+  it("a mission stage that asks to use a portal is completed by the search", () => {
+    // A portal in the Old Quarter that leads to Harbor Row, and the first mission opens by using it.
+    const spec = openFixture(S);
+    spec.objects.push({ id: "quay_portal", type: "portal", name: "Quay Stairs", region: "old_quarter", at: "courier_depot", text: "harbor_row", item: "", flag: "", hidden: false });
+    const q = quest(spec, "m1_wheels");
+    q.stages.unshift({ text: "Take the Quay Stairs", objective: { type: "activate", ref: "quay_portal", to: "", n: 1 }, then: [] } as never);
+    const r = search(buildModel(spec), undefined, { paced: true });
+    expect(r.union.quests.get("m1_wheels")).toBe(q.stages.length);
+    expect(r.winning.length).toBeGreaterThan(0);
   });
 
   it("exercises every open-world code", () => {

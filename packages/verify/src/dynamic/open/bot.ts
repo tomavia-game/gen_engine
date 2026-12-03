@@ -93,6 +93,12 @@ export class OpenBot {
   private dirty = true;
   private pressT = new Map<string, number>();
   private unreachableSince = -1;
+  /** No "a seal may be in the way" guess before this tick (the last one was given up). */
+  private sealRest = 0;
+  /** The block the bot stands just out of reach of, and since when. */
+  private nearMiss = { k: -1, t: 0 };
+  /** Where the bot last left a six-tile patch, and when (a bot still covering ground is not held up). */
+  private patch = { area: "", x: 0, y: 0, t: 0 };
   private stuckSince = -1;
   /** Last block hit (tile), for noticing swings that land nowhere. */
   private lastHit = { x: -1, y: -1, t: -1 };
@@ -485,10 +491,33 @@ export class OpenBot {
       const t0 = this.tick;
       let n = this.director(this);
       stepped = this.tick !== t0;
-      // A seal being broken through stays the goal until it is gone.
+      // A seal being broken through stays the goal until it is gone, or until the bot gives the block up
+      // (it could not get within reach, or no hit landed): beside a gap already cut through a thick wall,
+      // the cells left standing are not in the way.
       const o = this.override;
-      if (o && o.kind === "mine" && this.survival?.blockAt(o.x, o.y) && o.area === st.areaId) n = { goal: o, label: n.label };
-      else this.override = null;
+      if (o && o.kind === "mine" && this.survival?.blockAt(o.x, o.y) && o.area === st.areaId && !this.survival.gaveUp(o.x, o.y)) n = { goal: o, label: n.label };
+      else {
+        // Given up, not broken: leave the wall alone for a while, or the check below picks its next cell.
+        if (o && o.kind === "mine" && this.survival?.gaveUp(o.x, o.y)) this.sealRest = st.tick + 30 * 60;
+        this.override = null;
+        // A wall several blocks thick: the cell just broken (this override, or the one the guide named) was
+        // not the last. Carry on through it toward the goal while it still parts the ground, rather than
+        // walk off, find the way shut and come back for the next cell.
+        const pg = this.goal;
+        const guided = (g1: Goal): boolean => g1.kind === "mine" && /^guide: Break /.test(g1.why);
+        const was = o && o.kind === "mine" ? o : guided(pg) && pg.kind === "mine" ? pg : null;
+        const ng = n.goal;
+        if (was && this.survival && was.area === st.areaId && !this.survival.gaveUp(was.x, was.y) && "x" in ng && ng.area === st.areaId && !guided(ng)) {
+          this.nav().invalidate();
+          // (The guide may move on while its own cell still stands: the district map is coarse.)
+          const next = this.survival.sealNear(ng.x, ng.y, was, 2);
+          if (next && Math.hypot(next.x - ng.x, next.y - ng.y) <= Math.hypot(was.x - ng.x, was.y - ng.y)) {
+            this.override = { kind: "mine", area: st.areaId, x: next.x, y: next.y, why: `break the ${next.block} in the way` };
+            this.say(`the wall is thicker: ${next.block} at ${next.x},${next.y} next`);
+            n = { goal: this.override, label: n.label };
+          }
+        }
+      }
       // Starving with nothing to eat: hunt for food first (needs never kill, but a fight at a tenth of health does).
       const hunt = !this.driving() && n.goal.kind !== "chase" ? starvingFood(this.spec, st) : null;
       const hg = hunt ? wildSource(this, hunt, `starving: get ${hunt}`) : null;
@@ -528,7 +557,13 @@ export class OpenBot {
       }
     }
     // Long without progress toward a place: a seal several blocks thick may be in the way.
-    if (this.survival && !this.override && st.tick % 120 === 0 && st.tick - this.progressT > 12 * 60) {
+    // On a way round (the straight distance does not shrink while the bot still covers ground) that is not
+    // "no progress": only a bot that has stayed in one small patch is held up, or one whose way round has
+    // taken as long as travel() allows a detour.
+    const pw = this.me();
+    if (this.patch.area !== st.areaId || Math.hypot(pw.x - this.patch.x, pw.y - this.patch.y) > 6) this.patch = { area: st.areaId, x: pw.x, y: pw.y, t: st.tick };
+    const held = st.tick - this.patch.t > 8 * 60 || st.tick - this.progressT > 45 * 60;
+    if (this.survival && !this.override && held && st.tick >= this.sealRest && st.tick % 120 === 0 && st.tick - this.progressT > 12 * 60) {
       const g0 = this.goal;
       if ("x" in g0 && g0.area === st.areaId) {
         const p0 = this.me();
@@ -537,7 +572,7 @@ export class OpenBot {
           const seal = this.survival.sealNear(g0.x, g0.y) ?? (ls && ls.area === st.areaId ? this.survival.sealNear(g0.x, g0.y, ls) : null);
           if (seal) {
             this.override = { kind: "mine", area: st.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
-            this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
+            this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y} (no nearer for ${Math.round((st.tick - this.progressT) / 60)}s): mining it`);
             this.dirty = true;
           }
         }
@@ -878,6 +913,18 @@ export class OpenBot {
         const r = this.travel(g.x, g.y, 4, g.why, false);
         return r;
       }
+      // Standing just out of reach and getting no nearer (the only way to the block is a gap one tile wide
+      // that ends beside it): give the block up rather than pace in front of it.
+      const k = Math.floor(g.y) * 4096 + Math.floor(g.x);
+      if (this.nearMiss.k !== k || d > reach + 1.5) this.nearMiss = { k, t: this.tick };
+      else if (this.tick - this.nearMiss.t > 8 * 60) {
+        this.survival?.bad.set(Math.floor(g.y) * this.area().w + Math.floor(g.x), this.tick);
+        this.say(`cannot get within reach of the block at ${g.x},${g.y}; trying another`);
+        this.nearMiss = { k: -1, t: 0 };
+        this.dirty = true;
+        this.idle();
+        return null;
+      }
       return this.travel(g.x, g.y, reach - 0.3, g.why, true);
     }
     if (this.driving()) {
@@ -1113,7 +1160,7 @@ export class OpenBot {
       const seal = this.survival.sealNear(g.x, g.y) ?? (ls && ls.area === this.state.areaId ? this.survival.sealNear(g.x, g.y, ls) : null);
       if (seal && !(g.kind === "mine" && Math.floor(g.x) === Math.floor(seal.x) && Math.floor(g.y) === Math.floor(seal.y))) {
         this.override = { kind: "mine", area: this.state.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
-        this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
+        this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y} (${note}): mining it`);
         this.unreachableSince = -1;
         this.dirty = true;
         this.idle();

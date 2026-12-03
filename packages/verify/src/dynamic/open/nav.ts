@@ -210,6 +210,19 @@ export class OpenNav {
     };
   }
 
+  /**
+   * Is a point of the window open ground (walkable, whether or not the bot can get to it)? Null outside the
+   * window, where the planner does not know.
+   */
+  walkable(): (x: number, y: number) => boolean | null {
+    const p = this.host.me();
+    const win = this.window(p, this.host.tick);
+    return (x, y) => {
+      const c = win.cell(x, y);
+      return c < 0 ? null : win.at(c) !== Infinity;
+    };
+  }
+
   /** Is a point inside the current planning window (where reachable() knows the answer)? */
   inWindow(x: number, y: number): boolean {
     return !!this.win && this.win.inside(x, y);

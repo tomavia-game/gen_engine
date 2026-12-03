@@ -5,6 +5,7 @@ import { runStatic, staticCheck } from "../static";
 import { buildModel } from "../solver/model";
 import { search } from "../solver/search";
 import { describeIssues, errors } from "../testkit";
+import type { ProgressNotes } from "../progress";
 import { openFixture, type OpenFixtureName } from "./testkit";
 import { missionPlan, supplyEstimate, type OpenNotes } from "./index";
 
@@ -103,6 +104,21 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     const ctx = runStatic(OPEN_FIXTURES.open_saltmarrow!);
     const notes = ctx.notes.get("open") as OpenNotes;
     expect(notes.plan.missions.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("a truncated search in an open world is backed by the paced one before a stage is called unreachable", () => {
+    // At this budget the ordinary search goes wide and stops before the Hollow King falls (q6 at 2 of 3); the
+    // paced search goes deep along the missions and gets there, so the finale's last stage is no finding.
+    const ctx = runStatic(OPEN_FIXTURES.open_sundered_vale!, { maxStates: 200 });
+    expect(ctx.issues.map((i) => i.code)).toContain("progress.search_truncated");
+    const notes = ctx.notes.get("progress") as ProgressNotes;
+    expect(notes.result.complete).toBe(false);
+    expect(notes.result.union.quests.get("q6_hollow_king")).toBeLessThan(3);
+    expect(notes.paced?.union.quests.get("q6_hollow_king")).toBe(3);
+    expect(errors(ctx.issues), describeIssues(ctx.issues)).toEqual([]);
+    expect(ctx.issues.filter((i) => ["quest.stage_unreachable", "open.mission_locked", "open.giver_unreachable"].includes(i.code))).toEqual([]);
+    // The mission plan reuses that paced result.
+    expect((ctx.notes.get("open") as OpenNotes).plan).toMatchObject({ won: true, paced: true });
   });
 
   it("the survival supply estimate covers every gathered material three times over", () => {

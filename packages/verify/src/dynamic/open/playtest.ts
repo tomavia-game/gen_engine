@@ -155,6 +155,16 @@ export function replayFromBoss(spec: GameSpec, world: BuiltWorld, seed: number, 
   return { ...res, outcome: res.outcome === "won" && done() ? "done" : res.outcome };
 }
 
+/** Take these bosses' multipliers out of a report: they play with the spec's own numbers again. */
+export function dropBalance(out: Pick<OpenPlaytestReport, "balance" | "bosses">, refs: string[]): void {
+  for (const ref of refs) {
+    delete out.balance[`${ref}.hp`];
+    delete out.balance[`${ref}.damage`];
+    const row = out.bosses.find((x) => x.ref === ref);
+    if (row) Object.assign(row, { hp: 1, damage: 1, after: row.before, inWindow: false });
+  }
+}
+
 export interface OpenPlaytestOptions {
   seeds: number[];
   /** Wall-clock budget for all runs (ms); missions not reached in time are reported as static-only. */
@@ -276,6 +286,13 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
           const re = replayFromBoss(spec, world, seed, st, r.kind, out.balance, OPEN_CAPS[r.kind]);
           out.cpuMs += re.cpuMs;
           out.simSeconds += re.seconds;
+          // Balance never turns a mission the bot finished into one it loses. One fight is one sample, so a boss
+          // can be made harder on the strength of a lucky one; when the confirmation then fails, every boss of
+          // this mission goes back to the numbers the run was finished with, and that run stands.
+          if (r.outcome === "done" && re.outcome !== "done") {
+            dropBalance(out, (r.bossStarts ?? []).map((s) => s.ref));
+            continue;
+          }
           Object.assign(r, { ...re, quest: r.quest, kind: r.kind, order: r.order, seed: r.seed, chained: r.chained, bossStarts: r.bossStarts, balanced: true, seconds: Math.round((r.seconds + re.seconds) * 10) / 10, cpuMs: r.cpuMs + re.cpuMs });
         }
       }

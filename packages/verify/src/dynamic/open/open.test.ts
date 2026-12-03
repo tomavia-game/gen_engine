@@ -13,7 +13,7 @@ import { RoadMap } from "./roads";
 import { Window, windowPath } from "./window";
 import { finaleGates, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import { countWorld } from "../count";
-import { missionIssues, openPlaytests, playMission, startInjection, type MissionRun } from "./playtest";
+import { dropBalance, missionIssues, openPlaytests, playMission, startInjection, type MissionRun } from "./playtest";
 
 const fixture = (n: string): GameSpec => parseSpec(OPEN_FIXTURES[n]);
 
@@ -105,6 +105,19 @@ describe("plans and reports", () => {
     expect(i!.message).toMatch(/Cut the Wires.*Old Quarter.*Smash the three relay boxes.*no progress/);
     expect(missionIssues(spec, { ...run, kind: "activity" })[0]!.severity).toBe("warn");
     expect(missionIssues(spec, { ...run, outcome: "done" })).toEqual([]);
+  });
+
+  it("a boss whose balance failed its confirmation plays with the spec's numbers again", () => {
+    const before = { won: true, seconds: 46, hpLostPct: 101, bossLeftPct: 0 };
+    const after = { won: true, seconds: 56, hpLostPct: 39, bossLeftPct: 0 };
+    const out = {
+      balance: { "king.hp": 1.15, "king.damage": 1.62, "warden.hp": 0.8 } as Record<string, number>,
+      bosses: [{ ref: "king", hp: 1.15, damage: 1.62, before, after, inWindow: true }, { ref: "warden", hp: 0.8, damage: 1, before, after, inWindow: true }],
+    };
+    dropBalance(out, ["king"]);
+    expect(out.balance).toEqual({ "warden.hp": 0.8 });
+    expect(out.bosses[0]).toEqual({ ref: "king", hp: 1, damage: 1, before, after: before, inWindow: false });
+    expect(out.bosses[1]!.hp).toBe(0.8);
   });
 });
 
