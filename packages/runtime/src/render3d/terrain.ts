@@ -408,7 +408,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     const cg = new THREE.PlaneGeometry(W + 2, H + 2).rotateX(Math.PI / 2).translate(W / 2, wallH, H / 2);
     // Lit from below only by the hemisphere ground colour, so it glows a little on its own: a ceiling, not a void.
     const cc = col(mix(look.wall, shadowCol, 0.3));
-    const cm = new THREE.MeshLambertMaterial({ color: cc, emissive: cc.clone().multiplyScalar(0.3), side: THREE.FrontSide });
+    const cm = new THREE.MeshLambertMaterial({ color: cc, emissive: cc.clone().multiplyScalar(0.55), side: THREE.FrontSide });
     const ceil = new THREE.Mesh(cg, cm);
     ceil.receiveShadow = true;
     add(ceil, cg, cm);

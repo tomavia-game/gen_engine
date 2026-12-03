@@ -176,8 +176,9 @@ export class ViewModel {
    */
   private arm(side: number, grip: "grip" | "fist" | "open"): THREE.Group {
     const a = new THREE.Group();
-    a.add(this.part(rod(0.05, 0.42, 0.04, 0.043, 9), this.sleeve));
-    a.add(this.part(rod(0.048, 0.07, 0.02, 0.048, 9), this.cuff));
+    // A short, slim forearm: a long one reaches past the eye and fills the bottom of the view.
+    a.add(this.part(rod(0.04, 0.28, 0.04, 0.036, 9), this.sleeve));
+    a.add(this.part(rod(0.041, 0.07, 0.02, 0.041, 9), this.cuff));
     a.add(this.part(box(0.085, 0.032, 0.09, 0, 0, -0.035), this.skin));
     const curl = grip === "open" ? 0.15 : grip === "grip" ? 1.25 : 1.6;
     for (let i = 0; i < 4; i++) {
@@ -332,7 +333,8 @@ export class ViewModel {
           }
         }
         h.position.set(0.17, -0.25, -0.38);
-        h.rotation.set(-0.5, 0.15, -0.25);
+        // Tipped forward so a tool's head shows in the upper right, not off the top.
+        h.rotation.set(two ? -0.85 : -0.5, 0.15, two ? -0.45 : -0.25);
       }
     }
   }
@@ -342,7 +344,11 @@ export class ViewModel {
     // Lit like the world, but never black: the hands carry a little light of their own at night.
     this.hemi.color.copy(hemiSky).lerp(FILL, 0.35);
     this.hemi.groundColor.copy(hemiGround).lerp(FILL, 0.25);
-    this.hemi.intensity = Math.max(0.55, hemiI);
+    // A night sky colour is near black: keep the hands at least this bright (shots at 23:00).
+    const lum = (c: THREE.Color) => c.r * 0.3 + c.g * 0.59 + c.b * 0.11;
+    if (lum(this.hemi.color) < 0.45) this.hemi.color.lerp(FILL, 0.6);
+    if (lum(this.hemi.groundColor) < 0.3) this.hemi.groundColor.lerp(FILL, 0.4);
+    this.hemi.intensity = Math.max(0.75, hemiI);
     this.sun.color.copy(keyColor);
     this.sun.intensity = Math.max(0.3, keyI * 0.8);
   }

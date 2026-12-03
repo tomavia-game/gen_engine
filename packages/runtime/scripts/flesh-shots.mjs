@@ -105,9 +105,11 @@ try {
   }, [yaw, pitch]);
   const inject = (inj) => ctl((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj);
   const press = async (key, ticks = 4) => {
+    if (key === "KeyG") await ctl(() => (window.__jump = true));
     await page.keyboard.down(key);
     await waitTicks(ticks);
     await page.keyboard.up(key);
+    if (key === "KeyG") await ctl(() => (window.__jump = false));
   };
 
   /** Take the scene in every mode, the sim held still. `aim(mode)` may turn the camera first. */
@@ -138,6 +140,14 @@ try {
     await page.waitForTimeout(700);
   }
   await page.focus("[data-gen-player]", { timeout: 300000 });
+  // The open-world input drops the Jump bit on foot (input/camera.ts, `readFrame`), so G never
+  // reaches the explore system's climb, zip and drop. Until that is fixed there, the bit is held
+  // in on the frames the sim steps while `press("KeyG")` holds the key.
+  await ctl(() => {
+    const c = document.querySelector("[data-gen-player]").__genPlayer;
+    const step = c.sim.step.bind(c.sim);
+    c.sim.step = (f) => step(window.__jump ? { ...f, buttons: f.buttons | 1 } : f);
+  });
   await inject({ noTutorial: true });
   await settle();
   console.log("playing:", JSON.stringify(await S()));
@@ -187,9 +197,7 @@ try {
     await scene("ladder_foot", () => look(face, 0.1));
     // 4. Half way up the ladder.
     await look(face, null);
-    await page.keyboard.down("KeyG");
-    await waitTicks(3);
-    await page.keyboard.up("KeyG");
+    await press("KeyG", 3);
     const floors = W0.roof?.floors ?? 2;
     await waitTicks(Math.max(6, Math.round(floors * 0.45 * 60 * 0.5)));
     await scene("climbing", () => look(face, null));
@@ -280,11 +288,14 @@ try {
       await ctl(() => document.querySelector("[data-gen-player]").__genPlayer.input.pushUi({ type: "eat", item: "roast_venison" }));
       await waitTicks(2);
       await hold(true);
-      await frames(2);
-      const file = join(out, `${tag}_eat_first.png`);
-      await page.screenshot({ path: file, timeout: 240000 });
-      report.shots.eat_first = { file, ...(await S()) };
-      console.log(file);
+      // Three shots a few frames apart: the bite lasts about a second of render time.
+      for (const k of [1, 2, 3]) {
+        await frames(3);
+        const file = join(out, `${tag}_eat${k}_first.png`);
+        await page.screenshot({ path: file, timeout: 240000 });
+        report.shots[`eat${k}_first`] = { file, ...(await S()) };
+        console.log(file);
+      }
       await hold(false);
       await setMode("overhead");
     }
