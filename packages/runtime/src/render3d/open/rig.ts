@@ -110,6 +110,31 @@ export function firstPose(i: PoseIn): Pose {
 
 const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));
 
+/**
+ * D2: extra tilt while the player climbs or drops, radians (added to the look pitch for
+ * the drawn view only, never to `InputFrame.look`): first person looks up the ladder on
+ * the way up and down at the street on a drop; the chase camera tilts half as much. Zero
+ * on level ground, on a zip line (mostly sideways) and when the player looked around
+ * within the last second (`idle`).
+ *
+ * `rise` is the player's vertical speed in tiles per second, `run` the horizontal one.
+ */
+export function climbTilt(mode: "chase" | "first", rise: number, run: number, idle: number): number {
+  if (idle < 1 || Math.abs(rise) < 0.6 || Math.abs(rise) < run * 0.5) return 0;
+  const k = mode === "first" ? 1 : 0.5;
+  return (rise > 0 ? 0.5 : -0.45) * k;
+}
+
+/**
+ * D2: follow the player's height above the ground. First person follows it closely (the
+ * eye rides the ladder), the chase camera a little softer; a jump of more than two tiles
+ * at once (a teleport, a level change through a door) snaps.
+ */
+export function followLift(cur: number, want: number, dt: number, mode: "chase" | "first"): number {
+  if (dt <= 0 || Math.abs(want - cur) > 6) return want;
+  return cur + (want - cur) * (1 - Math.exp(-dt * (mode === "first" ? 25 : 9)));
+}
+
 export class CameraRig extends OrbitCam {
   mode: CameraMode = "overhead";
   /** Tilt in chase and first person, radians, positive up. */
@@ -130,6 +155,12 @@ export class CameraRig extends OrbitCam {
   private px = 0;
   private py = 0;
   private ph = 0;
+  /** Smoothed ground under the player and the smoothed lift above it (roof, ladder, jump). */
+  private pg = 0;
+  private liftS = 0;
+  private liftPrev = 0;
+  /** Extra tilt while climbing (climbTilt), smoothed. */
+  private tiltS = 0;
   private bob = 0;
   private walk = 0;
   private fovNow = OVERHEAD_FOV;
@@ -200,7 +231,10 @@ export class CameraRig extends OrbitCam {
     if (this.mode !== "overhead") {
       this.px = x;
       this.py = y;
-      this.ph = this.ground(x, y);
+      this.pg = this.ground(x, y);
+      this.liftS = this.liftPrev = this.lift;
+      this.tiltS = 0;
+      this.ph = this.pg + this.liftS;
       this.placeRig(0);
     }
   }
@@ -238,10 +272,19 @@ export class CameraRig extends OrbitCam {
     }
     this.px = px;
     this.py = py;
-    // Height follows the ground, smoothed so steps do not jolt the eye.
+    // Height follows the ground, smoothed so steps do not jolt the eye, plus the player's
+    // own height above it (D2: a roof, a ladder, a zip line), followed more closely.
     const gz = this.ground(px, py);
-    this.ph = Math.abs(gz - this.ph) > 3 ? gz : this.ph + (gz - this.ph) * (1 - Math.exp(-dt * 12));
+    this.pg = Math.abs(gz - this.pg) > 3 ? gz : this.pg + (gz - this.pg) * (1 - Math.exp(-dt * 12));
+    const lift = d ? 0 : this.lift;
+    const mode = this.mode as "chase" | "first";
+    this.liftS = followLift(this.liftS, lift, dt, mode);
+    this.ph = this.pg + this.liftS;
+    const rise = dt > 0 ? (lift - this.liftPrev) / dt : 0;
+    this.liftPrev = lift;
     const sp = d ? 0 : Math.hypot(vx, vy);
+    const tilt = climbTilt(mode, rise, sp, this.idle);
+    this.tiltS += (tilt - this.tiltS) * (1 - Math.exp(-dt * (tilt ? 3 : 2)));
     this.walk += dt * sp * 1.6;
     this.bob = this.mode === "first" && sp > 0.5 ? Math.sin(this.walk * Math.PI) * 0.035 : this.bob * Math.exp(-dt * 8);
     this.fx = px;
@@ -254,7 +297,9 @@ export class CameraRig extends OrbitCam {
   /** The pose for the current mode, collision and the lens applied (no blend). */
   private placeRig(dt: number): void {
     const mode = this.mode as "chase" | "first";
-    const input: PoseIn = { x: this.px, y: this.py, h: this.ph, yaw: this.yaw, pitch: this.lookPitch, driving: !!this.drive, speed: this.drive?.speed ?? 0 };
+    const [lo, hi] = pitchLimits(mode);
+    const pitch = Math.max(lo, Math.min(hi, this.lookPitch + this.tiltS));
+    const input: PoseIn = { x: this.px, y: this.py, h: this.ph, yaw: this.yaw, pitch, driving: !!this.drive, speed: this.drive?.speed ?? 0 };
     let pose: Pose;
     if (mode === "chase") {
       pose = chasePose(input);

@@ -65,6 +65,22 @@ export interface EntEnv {
   darkness: number;
   /** Open worlds: ground height under a point (entities stand on it). Absent means flat at 0. */
   ground?: (x: number, y: number) => number;
+  /**
+   * D2: the deck of a walkable roof over a point, or null. An entity on a roof (`level` above
+   * 0) stands on it however the terrain under the building slopes, and its shadow and the
+   * player's ring lie on the roof, not on the street below.
+   */
+  deck?: (x: number, y: number) => number | null;
+}
+
+/**
+ * D2: where an entity's feet are drawn and the surface under them. `gz` is the ground,
+ * `z` the sim's height above it, `deck` the walkable roof under the point (if any). On a
+ * roof the feet never sink below the deck, and the surface (shadow, ring) is the deck.
+ */
+export function standOn(gz: number, z: number, raised: boolean, deck: number | null): { foot: number; base: number } {
+  if (!raised || deck === null) return { foot: gz + z, base: gz };
+  return { foot: Math.max(gz + z, deck), base: deck };
 }
 
 /* ------------------------------------------------ overlay (bars, marker) */
@@ -216,6 +232,12 @@ export class Entities3 {
     return { x: g.px + (g.cx - g.px) * alpha, y: g.py + (g.cy - g.py) * alpha, z: g.pz + (g.cz - g.pz) * alpha };
   }
 
+  /** D2: the drawn height of an entity's feet this frame (world units), or null if it is not drawn. */
+  footZ(id: number): number | null {
+    const g = this.ents.get(id);
+    return g ? g.z : null;
+  }
+
   /** Card height of an entity (tiles), for effects at chest height. */
   height(id: number): number {
     return this.ents.get(id)?.hT ?? 1.2;
@@ -365,11 +387,16 @@ export class Entities3 {
     const env = this.env;
     const x = g.px + (g.cx - g.px) * alpha;
     const y = g.py + (g.cy - g.py) * alpha;
-    const gz = env.ground ? env.ground(x, y) : 0;
-    const z = Math.max(0, g.pz + (g.cz - g.pz) * alpha);
+    const ground = env.ground ? env.ground(x, y) : 0;
+    const z0 = Math.max(0, g.pz + (g.cz - g.pz) * alpha);
+    const raised = ((e.level ?? 0) > 0 || (e.flags & Flag.Raised) !== 0) && !!env.deck;
+    const st = standOn(ground, z0, raised, raised ? env.deck!(x, y) : null);
+    // From here `gz` is the surface the entity stands over and `z` its height above it.
+    const gz = st.base;
+    const z = st.foot - st.base;
     g.x = x;
     g.y = y;
-    g.z = z + gz;
+    g.z = st.foot;
     if (e.kind === "projectile") return this.drawProjectile(g, e, x, y, z + gz, dt);
     if (e.kind === "zone") return this.drawZone(g, e, x, y, gz);
 
@@ -482,7 +509,7 @@ export class Entities3 {
     // Blob shadow stays on the ground; it shrinks and fades as the body rises.
     const lift = Math.min(1, z / 3);
     const bw = Math.max(0.35, ww * 0.42) * (1 - lift * 0.4);
-    env.blobs.add(x, y, bw, bw * 0.55, (e.kind === "pickup" ? 0.45 : 0.75) * (1 - lift * 0.5));
+    env.blobs.add(x, y, bw, bw * 0.55, (e.kind === "pickup" ? 0.45 : 0.75) * (1 - lift * 0.5), raised ? gz : undefined);
 
     // Tints, flash, alpha.
     let tint = v.tint;

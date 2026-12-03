@@ -271,7 +271,7 @@ export class Renderer3D implements Renderer {
     this.weatherId = area.weather;
     this.telegraphs.setAccent(hex(ctx.palette.accent));
     (this.blobs.mat.uniforms.uColor!.value as THREE.Color).set(hex(ctx.palette.shadow)).multiplyScalar(0.3);
-    this.entities.setEnv({ ...this.entEnv(area), ground, darkness: 0 });
+    this.entities.setEnv({ ...this.entEnv(area), ground, darkness: 0, deck: (x, y) => open.deckAt(x, y) });
     this.particles.clear();
     this.fx.clear();
     this.numbers.clear();
@@ -446,10 +446,9 @@ export class Renderer3D implements Renderer {
       open.prepare(state, events, alpha, dt);
       this.entities.setDarkness(open.day.night * 0.8);
     }
-    const rig = this.rig;
-    const mode: CameraMode = rig?.mode ?? "overhead";
+    const mode: CameraMode = this.rig?.mode ?? "overhead";
     const horizon = mode !== "overhead";
-    this.entities.view = { mode, yaw: rig?.yaw ?? 0, fade: open?.fadeRing ?? null };
+    this.entities.view = { mode, yaw: this.rig?.yaw ?? 0, fade: open?.fadeRing ?? null };
     this.telegraphs.upright = horizon;
     this.shared.uTime.value = this.time;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(open ? open.filterEntities(state.entities, playerId) : state.entities, state.tick, alpha, animDt, playerId);
@@ -465,6 +464,12 @@ export class Renderer3D implements Renderer {
     const room = state.roomId ? area.rooms.find((r) => r.id === state.roomId) : undefined;
     const locked = !!room?.lock && !!state.camera.bounds;
     const bounds = locked ? state.camera.bounds! : { x: 0, y: 0, w: area.w, h: area.h };
+    // D2: the camera follows the player's level: a roof, a ladder, a zip line, a drop.
+    const rig = this.rig;
+    if (rig) {
+      const foot = drive ? null : this.entities.footZ(playerId);
+      rig.lift = foot === null ? 0 : Math.max(0, foot - (open ? open.ground(pp.x, pp.y) : 0));
+    }
     if (this.needSnap) {
       this.cam.snap(pp.x, pp.y, bounds, locked);
       this.needSnap = false;
@@ -489,16 +494,18 @@ export class Renderer3D implements Renderer {
     if (this.shared.uCamBack.value.lengthSq() < 0.5) this.shared.uCamBack.value.set(0, 0, 1);
     // See-through hole around the player for anything nearer the camera (none in first person: the player is the camera).
     if (pe && mode !== "first") {
-      this.tmpV.set(pp.x, pp.z + gz + 0.8, pp.y).project(c);
+      const fh = (drive ? null : this.entities.footZ(playerId)) ?? pp.z + gz;
+      this.tmpV.set(pp.x, fh + 0.8, pp.y).project(c);
       const bw = this.r.domElement.width, bh = this.r.domElement.height;
-      const depth = this.tmpV.clone().set(pp.x, pp.z + gz + 0.8, pp.y).applyMatrix4(c.matrixWorldInverse).z;
+      const depth = this.tmpV.clone().set(pp.x, fh + 0.8, pp.y).applyMatrix4(c.matrixWorldInverse).z;
       this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.17);
       this.post.mat.uniforms.uFocusY!.value = this.tmpV.y * 0.5 + 0.5;
     } else this.shared.uSeeThru.value.w = 0;
 
     // Lights: the player's lantern first, then props, terrain glow and flashes.
     const preset = this.lighting.preset;
-    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: pp.z + gz + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
+    const footH = (drive ? null : this.entities.footZ(playerId)) ?? pp.z + gz;
+    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: footH + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
     for (const l of this.cur.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h, r: l.r, color: l.color, i: preset.props, prio: 1, flicker: 1 });
     for (const l of this.fx.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h + (open ? open.ground(l.x, l.y) : 0), r: l.r, color: l.color, i: 2.5 * (1 - l.life / l.max), prio: 5 });
     this.lighting.end(this.cam.fx, this.cam.fy);

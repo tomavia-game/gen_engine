@@ -370,7 +370,8 @@ const FLAT_BIOMES = new Set(["downtown", "factory", "harbor", "lab", "city"]);
  */
 export function roofRise(b: Building): number {
   const biome = b.facade.split(":")[1] ?? "";
-  if (b.floors > 2 || FLAT_BIOMES.has(biome)) return 0;
+  // A roof the player can walk on is flat with a parapet (X1, D2), whatever the district.
+  if (b.floors > 2 || FLAT_BIOMES.has(biome) || b.walkRoof) return 0;
   return Math.min(b.rect.w, b.rect.h) * 0.42 + 0.3;
 }
 
@@ -437,7 +438,8 @@ function building(g: Geo, env: ChunkEnv, b: Building, span: (z: number) => void)
   const RR = 2.5;
   g.quad([ix0, rt, iz0, ix0 / RR, iz0 / RR], [ix0, rt, iz1, ix0 / RR, iz1 / RR], [ix1, rt, iz1, ix1 / RR, iz1 / RR], [ix1, rt, iz0, ix1 / RR, iz0 / RR], roof, K.Roof, seed);
   // Roof boxes (stair houses, plant rooms, tanks) break up the skyline of bigger buildings.
-  if (b.floors >= 3 && w * h >= 24) {
+  // A walkable roof keeps its deck clear: the exploration layer adds its own vents and tanks.
+  if (b.floors >= 3 && w * h >= 24 && !b.walkRoof) {
     const n = 1 + Math.floor(h01(x, y, 9) * 2);
     for (let k = 0; k < n; k++) {
       const bw = 1.2 + h01(x + k, y, 11) * 1.8, bd = 1.2 + h01(x, y + k, 13) * 1.6, bh = 0.8 + h01(x + k, y + k, 15) * 1.2;

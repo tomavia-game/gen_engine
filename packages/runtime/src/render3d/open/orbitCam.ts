@@ -46,6 +46,12 @@ export class OrbitCam extends Cam3 {
   ground: (x: number, y: number) => number = () => 0;
   /** Set each frame by the renderer: the vehicle the player drives, or null on foot. */
   drive: DriveInfo | null = null;
+  /**
+   * D2: how high the player stands above the ground under them, tiles: a walkable roof, a
+   * ladder half climbed, a zip line, a jump (set each frame by the renderer from the
+   * player's drawn height; 0 in a vehicle). The focus, the chase pivot and the eye follow it.
+   */
+  lift = 0;
   /** Chooses the heading when the camera snaps on foot (start, area changes); null keeps the current yaw. */
   pickYaw: ((x: number, y: number) => number | null) | null = null;
   private fz = 0;
@@ -93,7 +99,7 @@ export class OrbitCam extends Cam3 {
   override snap(x: number, y: number, _b: Bounds, _locked: boolean): void {
     this.fx = x;
     this.fy = y;
-    this.fz = this.ground(x, y);
+    this.fz = this.ground(x, y) + this.lift;
     this.aheadX = this.aheadY = 0;
     if (this.drive) this.yaw = yawFor(this.drive.heading);
     else {
@@ -141,8 +147,9 @@ export class OrbitCam extends Cam3 {
     const k = 1 - Math.exp(-dt * (d ? 8 : 7));
     this.fx += (px + this.aheadX - this.fx) * k;
     this.fy += (py + this.aheadY - this.fy) * k;
-    const gz = this.ground(px, py);
-    this.fz += (gz - this.fz) * (1 - Math.exp(-dt * 5));
+    const gz = this.ground(px, py) + this.lift;
+    // A drop from a roof or a climb moves the focus faster than a hill does.
+    this.fz += (gz - this.fz) * (1 - Math.exp(-dt * (Math.abs(gz - this.fz) > 1.5 ? 9 : 5)));
     this.trauma = Math.max(0, this.trauma - dt * 1.4);
     const speed = d ? Math.abs(d.speed) : 0;
     this.pitch = PITCH_FOOT + (PITCH_DRIVE - PITCH_FOOT) * this.driveMix;
