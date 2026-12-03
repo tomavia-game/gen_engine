@@ -22,8 +22,9 @@ import {
 import type { BriefOut } from "../authoring/schemas";
 import { briefOpenSystem, briefOpenUser, openPartSystem, openPartUser, openPlanText } from "../prompts/stages";
 import { slug, uniqueSlug } from "../util/text";
-import { idPlan } from "./design";
+import { idPlan, writeTimeout } from "./design";
 import { timed, type Run } from "./context";
+import { budgetOf } from "../util/budget";
 
 /**
  * Open worlds are generated when the engine can play them (the top_open layout
@@ -54,7 +55,7 @@ export async function stageBriefOpen(run: Run, brief: BriefOut): Promise<BriefOp
     return await timed(run, "brief_open", () =>
       run.models.json<BriefOpenOut>({
         role: "top", label: "brief_open", system: briefOpenSystem(), user: briefOpenUser(run.prompt, run.axes, run.open!, JSON.stringify(brief)),
-        schema: briefOpenSchema().json, schemaName: "brief_open", effort: "low", maxTokens: 8000, timeoutMs: run.deadline.callTimeout(50_000),
+        schema: briefOpenSchema().json, schemaName: "brief_open", effort: "low", maxTokens: 8000, timeoutMs: run.deadline.callTimeout(budgetOf(run).briefOpenMs),
       }),
     );
   } catch (err) {
@@ -86,7 +87,7 @@ async function openPart<T>(run: Run, part: "sandbox" | "crafting" | "missions", 
     return await timed(run, part, () =>
       run.models.json<T>({
         role: "mid", label: part, system: openPartSystem(part), user, schema: schema.json, schemaName: part,
-        effort: "low", maxTokens: 20000, timeoutMs: Math.min(run.deadline.callTimeout(90_000), Math.max(30_000, run.deadline.remaining() - 35_000)),
+        effort: "low", maxTokens: 20000, timeoutMs: writeTimeout(run, budgetOf(run).openPartMs),
       }),
     );
   } catch (err) {

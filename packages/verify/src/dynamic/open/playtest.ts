@@ -27,7 +27,8 @@ import { LADDER_CAP, ladderIssues, ladderTools, type LadderRun } from "./ladder"
 import type { OpenRunResult } from "./types";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
-export const OPEN_CAPS = { story: 240, side: 240, activity: 240, finale: 360, ladder: 1800 } as const;
+/** Story and side missions have three to five stages in generated games, so their caps allow a fifth stage's play. */
+export const OPEN_CAPS = { story: 300, side: 300, activity: 240, finale: 420, ladder: 1800 } as const;
 
 export interface MissionRun extends OpenRunResult {
   /** Continued from the previous mission's end state instead of the plan's injection. */

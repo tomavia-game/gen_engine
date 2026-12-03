@@ -15,6 +15,7 @@ import { briefExtrasUser, briefSystem, briefUser, designKnowledge, skeletonSyste
 import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
+import { budgetOf } from "../util/budget";
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
@@ -55,6 +56,15 @@ export async function stageBriefExtras(run: Run, brief: BriefOut): Promise<Pick<
   }
 }
 
+/**
+ * Timeout of a writing call that runs before verification: its cap, but never into the time
+ * kept for verification (35 s for a regional game, the open budget's reserve for an open world).
+ */
+export function writeTimeout(run: Run, capMs: number): number {
+  const reserve = run.open ? budgetOf(run).verifyReserveMs : 35_000;
+  return Math.min(run.deadline.callTimeout(capMs), Math.max(30_000, run.deadline.remaining() - reserve));
+}
+
 /** Ids for every named entity in the brief, one line per entity. */
 export function idPlan(brief: BriefOut): string {
   const lines: string[] = [];
@@ -82,7 +92,7 @@ async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart
       role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view, !!run.open), context: designContext(run),
       user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which, !!run.open),
       schema: pick(skeletonSchema(run.axes.view, !!run.open).json, [...keys]), schemaName: `skeleton_${which}`,
-      effort: "low", maxTokens: 24000, timeoutMs: Math.min(run.deadline.callTimeout(100_000), Math.max(30_000, run.deadline.remaining() - 35_000)),
+      effort: "low", maxTokens: 24000, timeoutMs: writeTimeout(run, budgetOf(run).skeletonPartMs),
     }),
   );
 }

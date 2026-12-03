@@ -14,6 +14,7 @@ import { briefOpenSchema, craftingSchema, missionsSchema, sandboxSchema, type Op
 import { briefOpenSystem, openPartSystem, repairUser } from "../prompts/stages";
 import { pick, type JsonSchema } from "../schema/builder";
 import { digest, timed, type Run, type Sections } from "./context";
+import { budgetOf } from "../util/budget";
 
 export type OpenStage = "briefOpen" | "sandbox" | "crafting" | "missions";
 export interface OpenTarget {
@@ -116,7 +117,7 @@ export function openRepair(run: Run, sections: Sections, spec: GameSpec, errors:
     async run(next: Sections) {
       const briefJson = JSON.stringify(sections.brief);
       const dg = digest(spec);
-      const timeout = run.deadline.callTimeout(45_000);
+      const timeout = run.deadline.callTimeout(budgetOf(run).repairMs);
       const merged: OpenSections = { ...open, ...(next.open ?? {}) };
       await Promise.all(
         [...byStage].map(async ([stage, g]) => {

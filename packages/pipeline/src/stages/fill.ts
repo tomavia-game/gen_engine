@@ -13,6 +13,7 @@ import { pick } from "../schema/builder";
 import { digest, timed, type Run } from "./context";
 import { playtestsAvailable } from "../adapters/verify";
 import { characterBriefing, openingFacts } from "../text/briefing";
+import { budgetOf } from "../util/budget";
 
 export interface Fill {
   narrative: NarrativeOut | null;
@@ -35,8 +36,10 @@ async function optional<T>(run: Run, label: string, fn: () => Promise<T>): Promi
  * about 20 s once playtests are registered in @gen/verify, 10 s for static checks only.
  */
 const fillTimeout = (run: Run) => {
-  const reserve = playtestsAvailable() ? 20_000 : 10_000;
-  return Math.min(run.deadline.callTimeout(70_000), Math.max(8_000, run.deadline.remaining() - reserve));
+  const b = budgetOf(run);
+  // Open worlds keep their verification reserve: every story mission is played before the game ships.
+  const reserve = run.open ? b.verifyReserveMs : playtestsAvailable() ? 20_000 : 10_000;
+  return Math.min(run.deadline.callTimeout(b.fillMs), Math.max(8_000, run.deadline.remaining() - reserve));
 };
 
 export function startEarlyFill(run: Run, brief: BriefOut, plan: string): { encounters: Promise<EncountersOut | null> } {
@@ -81,7 +84,7 @@ export async function stageNarrative(run: Run, brief: BriefOut, preview: GameSpe
   return optional(run, "narrative", () =>
     run.models.json<NarrativeOut>({
       role: "mid", label: "narrative", system: narrativeSystem(run.axes.view, !!run.open), user: narrativeUser(JSON.stringify(brief), digest(preview), characterBriefing(preview)),
-      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), NARRATIVE_CAP_MS),
+      schema: narrativeSchema().json, schemaName: "narrative", effort: "low", maxTokens: 20000, timeoutMs: Math.min(fillTimeout(run), run.open ? budgetOf(run).narrativeMs : NARRATIVE_CAP_MS),
     }),
   );
 }

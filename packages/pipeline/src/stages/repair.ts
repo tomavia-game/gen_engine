@@ -27,6 +27,7 @@ import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
 import { finaleHome, finaleStuckOnWay, openStep, openVerdict, openWayStep, stuckOnWorld, surePath } from "./open-ladder";
+import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -128,7 +129,7 @@ async function verifyStatic(run: Run, spec: GameSpec) {
 }
 
 /** Rough wall-clock cost of one full verification (static, playtests, injection, balance), with margin. */
-export const FULL_VERIFY_MS = 20_000;
+export const FULL_VERIFY_MS = REGIONAL_BUDGET.fullVerifyMs;
 
 async function verifyFull(run: Run, spec: GameSpec, log: Ladder, after: string, options: VerifyOptions = {}) {
   log.fullRuns++;
@@ -213,7 +214,7 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
       continue;
     }
     if (rounds >= 2) break;
-    const minMs = rounds === 0 ? FULL_VERIFY_MS + 35_000 : FULL_VERIFY_MS + 50_000;
+    const minMs = rounds === 0 ? budgetOf(run).fullVerifyMs + 35_000 : budgetOf(run).fullVerifyMs + 50_000;
     if (!run.deadline.has(minMs)) {
       run.notes.push(`static repair round ${rounds + 1} skipped: behind schedule`);
       break;
@@ -392,10 +393,11 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
  */
 async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyReport }, sections: Sections, rounds: number, degraded: string[], built: Built, ladder: Ladder, authored: GameSpec): Promise<RepairResult> {
   let v = first;
+  const grace = budgetOf(run).ladderGraceMs;
   const tried = new Map<string, number>();
   let seeds = 0;
-  for (let attempt = 0; attempt < 10 && !openVerdict(v.spec, v.report).pass; attempt++) {
-    if (run.deadline.elapsed() > run.deadline.totalMs + LADDER_GRACE_MS) break;
+  for (let attempt = 0; attempt < budgetOf(run).ladderAttempts && !openVerdict(v.spec, v.report).pass; attempt++) {
+    if (run.deadline.elapsed() > run.deadline.totalMs + grace) break;
     let next = v.spec;
     const changes: string[] = [];
     let step = "";
@@ -437,7 +439,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
   }
   // The sure path: every district, the home, the first mission and the finale, the way to the finale opened and
   // the unproven missions between them cut; played on this seed and one more. Only if it fails does the job fail.
-  if (!openVerdict(v.spec, v.report).pass && run.deadline.elapsed() <= run.deadline.totalMs + LADDER_GRACE_MS) {
+  if (!openVerdict(v.spec, v.report).pass && run.deadline.elapsed() <= run.deadline.totalMs + grace) {
     const sp = surePath(v.spec, v.report);
     if (sp.kind !== "none") {
       for (let k = 0; k < 2 && !openVerdict(v.spec, v.report).pass; k++) {
@@ -465,7 +467,7 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
   // The last rung: the finale comes home. Still unproven because the bot could not get somewhere: it is offered
   // where the chain began, its fight is entered from the start district, and a finale stuck on the way from where
   // the mission before ended is played from its planned start at home. Two seeds; only if it fails does the job.
-  if (!openVerdict(v.spec, v.report).pass && finaleStuckOnWay(v.spec, v.report) && run.deadline.elapsed() <= run.deadline.totalMs + LADDER_GRACE_MS) {
+  if (!openVerdict(v.spec, v.report).pass && finaleStuckOnWay(v.spec, v.report) && run.deadline.elapsed() <= run.deadline.totalMs + grace) {
     const fh = finaleHome(v.spec, v.report);
     for (let k = 0; k < 2 && !openVerdict(v.spec, v.report).pass; k++) {
       const s = k === 0 ? fh.spec : seedFix(++seeds).apply(fh.spec).spec;
@@ -538,7 +540,7 @@ export function settleCounts(spec: GameSpec, report: VerifyReport): { spec: Game
 }
 
 /** How far past the deadline the simplification ladder may run before giving up. */
-export const LADDER_GRACE_MS = 60_000;
+export const LADDER_GRACE_MS = REGIONAL_BUDGET.ladderGraceMs;
 
 /** Static degradation of a spec a repair step changed: up to three passes of `degrade` on its blocking static errors. */
 async function cleanStatic(run: Run, spec: GameSpec): Promise<{ spec: GameSpec; removed: string[] }> {
@@ -642,7 +644,7 @@ async function repairRound(run: Run, sections: Sections, spec: GameSpec, allErro
   const dg = digest(spec);
   const next: Sections = { ...sections };
   let replies = 0;
-  const timeout = run.deadline.callTimeout(45_000);
+  const timeout = run.deadline.callTimeout(budgetOf(run).repairMs);
   // One request per stage, and per skeleton part, so each schema stays small enough for strict decoding.
   const jobs: { stage: Stage; keys: string[]; issues: Issue[] }[] = [];
   for (const [stage, g] of byStage) {
