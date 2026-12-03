@@ -1,0 +1,264 @@
+{
+ "at": "2026-12-03T04:50:09.535Z",
+ "runs": [
+  {
+   "prompt": "make GTA",
+   "ok": false,
+   "seconds": 281.3,
+   "usd": 2.161,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "ranged",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Dex Marrow at the Halcyon Tower",
+      "firstStep": "Talk to Mama Orla at Orla's Diner in Tinmarket",
+      "where": "Orla's Diner",
+      "confusing": "The map marker says \"Mama Orla: Van Next Door\" and Mama Orla asks you to steal the Saints Van and bring it to Orla's Diner, but the quest log is empty, so it is unclear whether the van job has been started."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "make minecraft",
+   "ok": true,
+   "seconds": 217.9,
+   "usd": 1.9616,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35,
+    "brief_extras": 4.7,
+    "encounters": 7.8,
+    "brief_open": 7.9,
+    "story": 61.9,
+    "skeleton_logic": 8.3,
+    "skeleton_fighters": 8.9,
+    "skeleton_regions": 12.9,
+    "missions_act3": 13.1,
+    "wild": 14.3,
+    "missions_act2": 15.8,
+    "skeleton_people": 16.8,
+    "skeleton": 16.8,
+    "missions_act1": 17.2,
+    "missions": 17.2,
+    "crafting": 23.2,
+    "open_parts": 23.2,
+    "tables": 4.1,
+    "rules": 4.9,
+    "narrative_cast": 16.1,
+    "narrative": 27,
+    "comprehension": 1.7,
+    "asset_match": 29.1,
+    "comprehension_missions": 6.9,
+    "text_repair": 3.4,
+    "verify_static": 2,
+    "verify_full": 51.6
+   },
+   "headline": {
+    "title": "Sunblock Valley",
+    "view": "top",
+    "regions": 6,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 8,
+    "quests": 14,
+    "dialogueNodes": 47,
+    "rules": 5,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Gloom Golem in the Gloom Lair and bring the sun back to Clover Fields.",
+      "firstStep": "Talk to Pip at the Home Clearing.",
+      "where": "Home Clearing",
+      "confusing": "The quest log is empty, and the map marker says \"Pip: Logs and a Workbench\" while Pip says to gather 4 Logs, make a Workbench and a Wood Pick, but the screens never explain how to gather, craft, or reach the Gloom Lair."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition",
+   "ok": false,
+   "seconds": 339.6,
+   "usd": 0.976,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Pale Warden in the Ice Vault and free the island.",
+      "firstStep": "Talk to Old Maren at Maren's Hut, then gather 4 Hushpine Logs in Frostfall Cove for her Workbench.",
+      "where": "Frostfall Cove",
+      "confusing": "The title says to follow the Journal Pages to the Pale Warden and to build a cabin and tame a husky, but the screens never explain how to find Journal Pages, build the cabin, or tame the husky, and the Quest log is empty."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a neon city where you are a courier who climbs rooftops, takes side jobs, buys a hideout and brings down the corporation that owns the police",
+   "ok": false,
+   "seconds": 218.3,
+   "usd": 2.0255,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "retro_scifi",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Chief Dorn at the Halcyon Spire and expose the Halcyon bribes that run the police.",
+      "firstStep": "Start in Neon Row and talk to Juno at the Courier Hub.",
+      "where": "Courier Hub",
+      "confusing": "The quest log is empty, and the first conversation says to reach Sal's Gear in Neon Row for Creds and a Stun Puck, but it is not clear whether Sal's Gear is part of the Juno: First Drop mission or a separate step."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a side-scrolling platformer about a fox who collects lanterns to light the forest and beats the owl king",
+   "ok": true,
+   "seconds": 171.3,
+   "usd": 0.9572,
+   "axes": {
+    "genre": "action_platformer",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "action_platformer",
+     "combat": "mixed",
+     "structure": "stages",
+     "progression": "collection",
+     "narrative": "light",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 31.9,
+    "brief_extras": 5.3,
+    "encounters": 6.3,
+    "skeleton_fighters": 8.7,
+    "skeleton_people": 10,
+    "skeleton_regions": 10.9,
+    "skeleton_logic": 14.4,
+    "skeleton": 14.4,
+    "asset_match": 4.2,
+    "rules": 5.1,
+    "narrative": 7.6,
+    "tables": 9,
+    "comprehension": 1.4,
+    "verify_static": 1.3,
+    "repair_skeleton": 48.3,
+    "verify_full": 79.8
+   },
+   "headline": {
+    "title": "Lanternfox",
+    "view": "side",
+    "regions": 4,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 3,
+    "quests": 1,
+    "dialogueNodes": 8,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Grimfeather in the Owl Tower, then use the Great Lantern.",
+      "firstStep": "Start in Mossy Hollow and talk to Old Moss at the Moss Stump.",
+      "where": "Mossy Hollow",
+      "confusing": "The screens say to light the First Lantern Post and find 9 Forest Lanterns, but never say where the Forest Lanterns are or how to use the Lantern Posts, and the quest log does not mention the Forest Lanterns or the Owl Tower."
+     }
+    }
+   ]
+  }
+ ]
+}
