@@ -39,6 +39,13 @@ export interface TailData {
   /** Last distance band: -1 too close, 0 good, 1 falling behind. */
   band: number;
   dist: number;
+  /** Where the walking target stood last tick (a trip into an interior and back must not move it). */
+  lx?: number;
+  ly?: number;
+  /** Seconds the walking target has made no headway, and the sidestep under way (seconds left, side 1 or -1). */
+  stall?: number;
+  dodge?: number;
+  side?: number;
 }
 
 export interface StoryData {

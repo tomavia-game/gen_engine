@@ -149,7 +149,7 @@ export function tickTail(g: Game): void {
   rec.lastT = s.t;
   if (rec.done) return;
   const o = t.o;
-  const npc = tailNpc(g, o.ref, false);
+  const npc = walker(g, rec, o.ref);
   const v = rec.veh ? g.get(rec.veh) : undefined;
   const target = v && v.alive ? v : npc;
   if (!target || !target.alive) return;
@@ -196,6 +196,36 @@ export function tickTail(g: Game): void {
   else if (rec.lostT >= STORY.tail.lostSeconds) failStage(g, t.quest, `You lost ${name}.`);
 }
 
+/**
+ * The walking target, where the tail left it. Leaving the open area (an interior and back)
+ * drops its live entities, and the NPC comes back from its world spawn at its home: put it
+ * back where it was walking, pinned, so the tail goes on rather than lost at once.
+ */
+function walker(g: Game, rec: TailData, ref: string): Entity | undefined {
+  if (rec.veh) return tailNpc(g, ref, false);
+  const npc = tailNpc(g, ref, !!g.area.open);
+  if (!npc) return undefined;
+  if (rec.lx !== undefined && rec.ly !== undefined && Math.hypot(npc.x - rec.lx, npc.y - rec.ly) > 2) {
+    npc.x = rec.lx;
+    npc.y = rec.ly;
+    npc.vx = npc.vy = 0;
+    npc.mask = MASK.walker;
+    setFlag(npc, Flag.Hidden, false);
+  }
+  pin(npc, PIN);
+  const moved = rec.lx !== undefined && rec.ly !== undefined ? Math.hypot(npc.x - rec.lx, npc.y - rec.ly) : Infinity;
+  rec.stall = rec.go && moved < walkSpeed(g) * g.dt * 0.3 ? (rec.stall ?? 0) + g.dt : 0;
+  rec.lx = npc.x;
+  rec.ly = npc.y;
+  return npc;
+}
+
+const walkSpeed = (g: Game) => (g.moveSpeed || TOP.moveSpeed[2]!) * STORY.tailWalk;
+
+/** Seconds without headway before the target steps aside, and how long a sidestep lasts. */
+const STALL = 0.4;
+const DODGE = 0.8;
+
 /** Walk the road route toward the destination. */
 function walk(g: Game, npc: Entity, rec: TailData): void {
   while (rec.pi < rec.path.length) {
@@ -208,8 +238,27 @@ function walk(g: Game, npc: Entity, rec: TailData): void {
     npc.vx = npc.vy = 0;
     return;
   }
-  const speed = (g.moveSpeed || TOP.moveSpeed[2]!) * STORY.tailWalk;
+  const speed = walkSpeed(g);
   steer(npc, g, pt.x, pt.y, speed);
+  // Something the grid does not hold (a parked car) blocks the way: step aside, to one side and then the
+  // other on the next stall, as a person walks round a car rather than into it.
+  if (!rec.dodge && (rec.stall ?? 0) > STALL) {
+    rec.dodge = DODGE;
+    rec.side = rec.side === 1 ? -1 : 1;
+    rec.stall = 0;
+  }
+  if (rec.dodge) {
+    rec.dodge = Math.max(0, rec.dodge - g.dt);
+    const k = Math.hypot(npc.vx, npc.vy) || 1;
+    const fx = npc.vx / k;
+    const fy = npc.vy / k;
+    const side = rec.side ?? 1;
+    const sx = -fy * side + fx * 0.3;
+    const sy = fx * side + fy * 0.3;
+    const m = Math.hypot(sx, sy) || 1;
+    npc.vx = (sx / m) * speed;
+    npc.vy = (sy / m) * speed;
+  }
   moveBody(g.grid, null, npc, npc.vx * g.dt, npc.vy * g.dt);
   if (Math.abs(npc.vx) > 0.1) npc.facing = npc.vx > 0 ? 1 : -1;
   if (npc.vx || npc.vy) npc.dir = Math.atan2(npc.vy, npc.vx);

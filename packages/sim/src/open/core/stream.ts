@@ -77,10 +77,15 @@ export function syncGone(g: Game, c: CoreCache): void {
   c.goneLen = gone.length;
 }
 
-/** Rebuild the live map from the entity list (after a load or a save load). */
+/**
+ * Rebuild the live map from the entity list (after a load or a save load). Only world
+ * spawns of this area: entities other systems keep under their own uids (wild animals,
+ * tame animals, placed objects) are theirs to remove, as they were before the save.
+ */
 export function indexLive(g: Game, c: CoreCache): void {
   c.live.clear();
-  for (const e of g.d.state.entities as Entity[]) if (e.uid && !e.gone && e.kind !== "player") c.live.set(e.uid, e);
+  const spawns = new Set(g.area.spawns.map((s) => s.uid));
+  for (const e of g.d.state.entities as Entity[]) if (e.uid && spawns.has(e.uid) && !e.gone && e.kind !== "player") c.live.set(e.uid, e);
 }
 
 /** Instantiate one world spawn of the open area now (district-scaled enemies, registered kinds). */
