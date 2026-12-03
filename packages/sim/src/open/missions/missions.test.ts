@@ -5,7 +5,7 @@
  * level (S3) are faked through `setMissionDeps` and two stand-in actions.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { Button, ECONOMY, MISSION, STORY, type Action, type GameSpec, type SimEvent } from "@gen/spec";
+import { Button, ECONOMY, Flag, MISSION, STORY, type Action, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { ACTION_IMPLS } from "../../logic";
@@ -365,6 +365,43 @@ describe("mission-sent attackers", () => {
   });
 });
 
+describe("foes an earlier stage posted", () => {
+  const posted = () =>
+    game(CITY, [mission("m", [
+      { text: "x", objective: { type: "reach", ref: "glass_plaza" }, begin: [{ do: "spawn_enemy", ref: "watch_officer", n: 2, at: "glass_plaza" }] },
+      { text: "y", objective: { type: "defeat", ref: "watch_officer", n: 2 } },
+    ])]);
+  const foes = (g: Game) => live(g).filter((e) => e.kind === "enemy" && e.ref === "watch_officer" && e.ai.owMission === "m" && e.alive && !e.gone);
+
+  it("fight once the stage after asks the player to defeat them, whatever their faction thinks of the player", () => {
+    const g = posted();
+    const at = lm(g, "glass_plaza");
+    start(g, "m", { x: at.x + 30, y: at.y });
+    run(g, 10);
+    // The law's officers with no wanted level: posted, they keep the peace.
+    expect(foes(g).length).toBe(2);
+    expect(foes(g).some((e) => e.flags & Flag.Hostile)).toBe(false);
+    place(g, at.x, at.y);
+    run(g, 10);
+    expect(qstate(g, "m").stage).toBe(1);
+    expect(foes(g).length).toBe(2);
+    expect(foes(g).every((e) => e.flags & Flag.Hostile)).toBe(true);
+  });
+
+  it("are sent again when none is left as the defeat stage begins", () => {
+    const g = posted();
+    const at = lm(g, "glass_plaza");
+    start(g, "m", { x: at.x + 30, y: at.y });
+    run(g, 5);
+    for (const e of foes(g)) g.remove(e);
+    place(g, at.x, at.y);
+    run(g, 10);
+    expect(qstate(g, "m").stage).toBe(1);
+    expect(foes(g).length).toBe(2);
+    expect(foes(g).every((e) => e.flags & Flag.Hostile)).toBe(true);
+  });
+});
+
 describe("fail conditions already true when a stage begins", () => {
   it("wanted stars held at the start fail the stage only after they dropped below the limit", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "wanted", ref: "", n: 2 }] }])]);
@@ -596,6 +633,18 @@ describe("gather, craft, build", () => {
 });
 
 describe("drive", () => {
+  it("on foot, the guide points at a ride the player may take", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }])]);
+    driving = null;
+    start(g, "m");
+    run(g, 31);
+    const target = live(g).find((e) => e.id === g.state.guide?.target?.entity);
+    expect(target?.kind).toBe("vehicle");
+    expect(g.state.guide?.instruction ?? "").toMatch(/^Get (in|on) the /);
+    expect(g.state.guide?.reason).toBe("The drive to Palm Gazebo in Palm Heights needs a vehicle.");
+    // The stage's own line stays the stage.
+    expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.");
+  });
   it("needs a vehicle; getting out for too long fails it", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "left_vehicle" }] }])]);
     driving = { id: 999, ref: "scooter", kind: "bike" };

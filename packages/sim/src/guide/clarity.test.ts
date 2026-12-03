@@ -74,9 +74,12 @@ describe("how, progress and after", () => {
     g.inject({ quests: { job: 0 } });
     run(g, 1);
     const gd = guide(g);
-    expect(gd.instruction).toMatch(/^Drive to Palm Gazebo/);
+    // On foot the step is the ride itself (the player's scooter at home), and the reason names the drive.
+    expect(gd.instruction).toMatch(/^Get on the Scooter /);
+    expect(gd.reason).toMatch(/^The drive to Palm Gazebo .* needs a vehicle\.$/);
     expect(gd.how).toMatch(/\{interact\}/);
-    expect(gd.after).toEqual(["Talk to Rook at Rook's Garage in the Old Quarter."]);
+    // After the detour comes the stage itself.
+    expect(gd.after).toEqual(["Drive to Palm Gazebo in Palm Heights. Get in a vehicle first."]);
     g.inject({ quests: { job: 1 } });
     run(g, 1);
     expect(guide(g).after).toEqual(["That finishes Test Job."]);
