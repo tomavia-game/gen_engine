@@ -328,7 +328,7 @@ export const OBJECTIVES = v({
   /** X1 exploration. */
   discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, or empty for any place not yet on the map.", views: ["top"], enabled: false },
   /** V1 survival depth. */
-  tame: { desc: "Tame n of creature ref by feeding it the food it likes.", views: ["top"], enabled: false },
+  tame: { desc: "Tame n of creature ref by feeding it the food it likes.", views: ["top"] },
   /** C1 city depth. */
   job: { desc: "Finish n fares, deliveries or targets of side job ref.", views: ["top"], enabled: false },
   /** C1 city depth. */
@@ -373,7 +373,7 @@ export const TRIGGERS = v({
   /** X1 */ discovered: { desc: "The player finds a place for the first time. ref = landmark id, a point of interest kind, or 'secret' (empty = any).", views: ["top"], enabled: false },
   /** X1 */ entered_building: { desc: "The player goes inside a building. ref = landmark id (empty = any building).", views: ["top"], enabled: false },
   /** M1 */ act_began: { desc: "Story act n begins (1-based).", views: ["top"], enabled: false },
-  /** V1 */ tamed: { desc: "The player tames creature ref (empty = any).", views: ["top"], enabled: false },
+  /** V1 */ tamed: { desc: "The player tames creature ref (empty = any).", views: ["top"] },
   /** C1 */ job_done: { desc: "The player finishes a fare, delivery or target of side job ref (empty = any).", views: ["top"], enabled: false },
   /** C1 */ property_bought: { desc: "The player buys property ref (empty = any).", views: ["top"], enabled: false },
 });
@@ -488,8 +488,8 @@ export const ITEM_KINDS = v({
   /** S2 */ vehicle: { desc: "Ownership of vehicle ref: picking it up parks that vehicle, owned by the player, at the nearest road.", views: ["top"] },
   /** S4 */ blueprint: { desc: "Teaches recipe ref when picked up.", views: ["top"] },
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
-  /** V1 */ food: { desc: "Eaten from the quick slot or the inventory: fills hunger by tier n (1-5) and heals a little.", views: ["top"], enabled: false },
-  /** V1 */ seed: { desc: "Planted on open ground to grow crop block ref, harvested when grown.", views: ["top"], enabled: false },
+  /** V1 */ food: { desc: "Eaten from the quick slot or the inventory: fills hunger by tier n (1-5) and heals a little.", views: ["top"] },
+  /** V1 */ seed: { desc: "Planted on open ground to grow crop block ref, harvested when grown.", views: ["top"] },
   /** C1 */ armor: { desc: "Worn as soon as it is picked up or bought: absorbs damage of tier n (1-5) until it is used up.", views: ["top"], enabled: false },
   /** X1 */ note: { desc: "A note, tape or journal page found while exploring: reading it shows its desc; ref = a flag it sets (optional).", views: ["top"], enabled: false },
 });
@@ -624,7 +624,7 @@ export const POI_KINDS = v({
   /** X1 */ rooftop: { desc: "A place on a roof reached by climbing: a lookout, a stash, a pigeon loft.", views: ["top"], enabled: false },
   /** C1 */ property: { desc: "A place the player can buy: it becomes a safehouse and may pay income every day.", views: ["top"], enabled: false },
   /** C1 */ job: { desc: "Where a side job starts: a taxi rank, a courier depot, a bounty board.", views: ["top"], enabled: false },
-  /** V1 */ fishing: { desc: "A good fishing spot at the water's edge.", views: ["top"], enabled: false },
+  /** V1 */ fishing: { desc: "A good fishing spot at the water's edge.", views: ["top"] },
 });
 export type PoiKind = keyof typeof POI_KINDS;
 
@@ -657,7 +657,7 @@ export const BLOCK_KINDS = v({
   light: { desc: "A placeable light: torch, lamp, brazier. Keeps night creatures from spawning nearby.", views: ["top"] },
   seal: { desc: "Ancient or reinforced wall that guards a place; only a tool of the block's tier breaks it.", views: ["top"] },
   /** V1 survival depth (docs/FLESHOUT.md). */
-  crop: { desc: "A planted crop: grows in stages once its seed is planted; harvested by hand when grown for food and more seeds. Not solid.", views: ["top"], enabled: false },
+  crop: { desc: "A planted crop: grows in stages once its seed is planted; harvested by hand when grown for food and more seeds. Not solid.", views: ["top"] },
 });
 export type BlockKind = keyof typeof BLOCK_KINDS;
 
@@ -668,7 +668,7 @@ export const TOOL_KINDS = v({
   pick: { desc: "Mines rock, ore, seals, stone and metal built blocks.", views: ["top"] },
   shovel: { desc: "Digs soil quickly.", views: ["top"] },
   /** V1 survival depth (docs/FLESHOUT.md). */
-  rod: { desc: "A fishing rod: use it at the water's edge to catch fish.", views: ["top"], enabled: false },
+  rod: { desc: "A fishing rod: use it at the water's edge to catch fish.", views: ["top"] },
 });
 export type ToolKind = keyof typeof TOOL_KINDS;
 
@@ -738,11 +738,11 @@ export type JobKind = keyof typeof JOB_KINDS;
 
 /** V1 survival depth: animals. Hostile monsters stay enemies; these are the living world. */
 export const CREATURE_KINDS = v({
-  prey: { desc: "Shy game that runs from the player; drops meat and hide.", views: ["top"], enabled: false },
-  herd: { desc: "Calm grazing animals; tame ones stay near home and give something every day (milk, wool, eggs).", views: ["top"], enabled: false },
-  pet: { desc: "Can be tamed with the food it likes; then follows the player and fights beside them.", views: ["top"], enabled: false },
-  steed: { desc: "Can be tamed with the food it likes; then it is the player's mount (a vehicle of kind mount).", views: ["top"], enabled: false },
-  fish: { desc: "Lives in water and is caught with a rod at the water's edge.", views: ["top"], enabled: false },
+  prey: { desc: "Shy game that runs from the player; drops meat and hide.", views: ["top"] },
+  herd: { desc: "Calm grazing animals; tame ones stay near home and give something every day (milk, wool, eggs).", views: ["top"] },
+  pet: { desc: "Can be tamed with the food it likes; then follows the player and fights beside them.", views: ["top"] },
+  steed: { desc: "Can be tamed with the food it likes; then it is the player's mount (a vehicle of kind mount).", views: ["top"] },
+  fish: { desc: "Lives in water and is caught with a rod at the water's edge.", views: ["top"] },
 });
 export type CreatureKind = keyof typeof CREATURE_KINDS;
 

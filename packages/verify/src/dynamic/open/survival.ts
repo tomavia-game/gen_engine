@@ -17,6 +17,7 @@
 import { BLOCKS, type GameSpec, type Recipe, type Block } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
+import { wildSource } from "./wild";
 
 type B = Block;
 
@@ -100,7 +101,8 @@ export class Survival {
     // road distance below (the nearest in straight line is often across a district border).
     const far = new Map<number, { x: number; y: number; block: string; d: number }>();
     for (const b of this.blocks.values()) {
-      if (b.kind === "built" || b.kind === "station" || b.kind === "light" || b.kind === "seal") continue;
+      // Crops are planted, not found: one taken down unripe gives only its seed back.
+      if (b.kind === "built" || b.kind === "station" || b.kind === "light" || b.kind === "seal" || b.kind === "crop") continue;
       if (!b.drops?.some((d) => d.item === item)) continue;
       if (!this.canMine(b)) {
         needTool ||= this.toolFor(b);
@@ -276,7 +278,8 @@ export class Survival {
     }
     this.commit = null;
     const src = this.nearestSource(item);
-    if (!src) return null;
+    // No block drops it: an animal may (raw meat, hide).
+    if (!src) return wildSource(this.bot, item, why);
     if ("tool" in src) {
       if (!src.tool) return null;
       return this.need(src.tool, 1, `${why}: a ${src.tool} to mine ${item}`, depth + 1, seen);

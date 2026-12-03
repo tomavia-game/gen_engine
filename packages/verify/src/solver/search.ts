@@ -555,6 +555,9 @@ export class Engine {
       }
       case "gather": return this.minable(s, o.ref);
       case "craft": return (om.recipesFor.get(o.ref) ?? []).some((r) => this.craftable(s, r));
+      // V1: an animal that can be tamed, with its food in hand, mined (hunted, grown) or craftable.
+      case "tame": return (this.m.spec.creatures ?? []).some((c) => (c.kind === "pet" || c.kind === "herd" || c.kind === "steed") && !!c.food && (!o.ref || c.id === o.ref)
+        && (s.count(c.food) > 0 || this.minable(s, c.food) || (om.recipesFor.get(c.food) ?? []).some((r) => this.craftable(s, r))));
       case "build": {
         if (o.to && !this.landmarkReached(P, o.to)) return false;
         if (o.ref) { const b = om.blocks.get(o.ref); return !!b?.item && s.count(b.item) > 0; }
