@@ -162,6 +162,12 @@ export interface GameData {
   talked: string[];
   /** Items delivered: "item>to" to count. */
   delivered: Record<string, number>;
+  /**
+   * How many of each item the player has gained that its kind does not keep in the inventory (armour worn at
+   * once, a heart that heals, a blueprint learned). A collect objective counts these, or buying the vest a
+   * stage asks for would never finish it. Absent in saves from before it existed.
+   */
+  gained?: Record<string, number>;
   /** Waves cleared in the current region. */
   wavesCleared: number;
   /** Ignore exits until the player has stepped off the one they arrived on. */

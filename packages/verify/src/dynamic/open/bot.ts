@@ -206,6 +206,23 @@ export class OpenBot {
   redecide(): void {
     this.dirty = true;
   }
+  /**
+   * What the guide tells the player to buy at the shop that is open: the offer whose name the instruction
+   * gives between "Buy" and "from" (the longest, so "Rifle Rounds" is not taken for "Rifle").
+   */
+  guideBuy(): Purchase | undefined {
+    const st = this.real.state;
+    const shop = st.shop;
+    const asked = /^Buy (.+?) from /.exec(st.guide?.instruction ?? "")?.[1]?.toLowerCase();
+    if (!shop || !asked) return undefined;
+    let best: Purchase | undefined;
+    let len = 0;
+    for (const o of shop.items) {
+      const name = this.spec.items.find((i) => i.id === o.item)?.name.toLowerCase() ?? "";
+      if (name && name.length > len && asked.includes(name)) (best = { npc: shop.npc, item: o.item, price: o.price }), (len = name.length);
+    }
+    return best;
+  }
   recentlyFailed(key: string, seconds = 20): boolean {
     const t = this.failed.get(key);
     return t !== undefined && this.tick - t < seconds * 60;
@@ -416,9 +433,11 @@ export class OpenBot {
         return null;
       case "shop": {
         const shop = st.shop;
-        const next = this.shopping.find((p) => p.npc === shop?.npc);
+        // The trip's own list first; without one, what the guide sent the player here to buy (a stage that
+        // asks for something only a shop sells: "Buy a Kevlar Vest from Sal ...").
+        const next = this.shopping.find((p) => p.npc === shop?.npc) ?? this.guideBuy();
         const offer = next ? shop?.items.find((i) => i.item === next.item) : undefined;
-        if (next) this.shopping.splice(this.shopping.indexOf(next), 1);
+        if (next && this.shopping.includes(next)) this.shopping.splice(this.shopping.indexOf(next), 1);
         if (next && offer?.affordable) {
           this.say(`buy ${next.item} for ${offer.price}`);
           this.step({ ...NO_INPUT, ui: { type: "shop_buy", item: next.item } });

@@ -665,7 +665,8 @@ export class Planner {
         return this.useObject(o.to, 1, `Place ${what} on`);
       }
       case "collect": {
-        if (this.guiding || o.n === 1) return this.acquire(o.ref, o.n);
+        // Copies already gained and used up on the spot (armour worn, GameData.gained) count toward the stage.
+        if (this.guiding || o.n === 1) return this.acquire(o.ref, Math.max(1, o.n - (this.g.d.gained?.[o.ref] ?? 0)));
         return this.collectMany(o, progress);
       }
       case "defeat": {

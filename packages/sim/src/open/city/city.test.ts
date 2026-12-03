@@ -185,6 +185,20 @@ describe("armour", () => {
     expect(city(g).armor).toBe(0);
     expect(g.state.player.armor).toBe(0);
   });
+  it("counts for a stage that asks the player to get one, though it is worn and never held", () => {
+    const g = cityGame((s) => {
+      s.quests.push(quest({ id: "vest_up", title: "Vest Up", main: false, auto: true, stages: [{ text: "Buy a Kevlar Vest", objective: { type: "collect", ref: "vest", n: 1 } }, { text: "Talk to Rook", objective: { type: "talk", ref: "rook_tamsin", n: 1 } }] }));
+    });
+    const stage = () => g.state.quests.find((q) => q.id === "vest_up")!.stage;
+    expect(stage()).toBe(0);
+    giveMoney(g, 500);
+    openShop(g, "rook_tamsin");
+    ui(g, { type: "shop_buy", item: "vest" });
+    ui(g, { type: "close" });
+    run(g, 2);
+    expect(g.state.player.inventory.vest ?? 0).toBe(0);
+    expect(stage()).toBe(1);
+  });
 });
 
 describe("busted", () => {
