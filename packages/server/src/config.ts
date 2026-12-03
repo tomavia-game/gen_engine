@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import type { ModelChoice } from "@gen/spec";
 
 /**
  * Server configuration, read once from the environment.
@@ -42,7 +43,15 @@ export interface Config {
   cdnBase?: string;
   workerFunctionName?: string;
 
-  /** Passed through to the pipeline as PipelineHost.env. */
+  /**
+   * Model choices offered beside "default" (ApiHealth.models). "savant" is offered when the
+   * server holds a SubQ credential: SUBQ_API_KEY set and not blank. Where the proxy injects
+   * the real key the variable holds a placeholder, so a non-empty value is the whole test.
+   * The same rule holds under PIPELINE=fake, so the web flow can be walked without model calls.
+   */
+  models: ModelChoice[];
+
+  /** Passed through to the pipeline as PipelineHost.env (per job, through jobEnv in models.ts). */
   env: Record<string, string | undefined>;
 }
 
@@ -104,6 +113,7 @@ export function loadConfig(env: Env = process.env): Config {
     bucketName: env.BUCKET_NAME?.trim() || undefined,
     cdnBase: env.CDN_BASE?.trim().replace(/\/+$/, "") || undefined,
     workerFunctionName: env.WORKER_FUNCTION_NAME?.trim() || undefined,
+    models: env.SUBQ_API_KEY?.trim() ? ["savant"] : [],
     env,
   };
   if (storage === "aws") {

@@ -1,4 +1,4 @@
-import type { OnboardingQuestion, Shot } from "@gen/spec";
+import { MODEL_CHOICES, type ModelChoice, type OnboardingQuestion, type Shot } from "@gen/spec";
 import { badRequest } from "./errors";
 
 export const SHOT_LIMITS = {
@@ -110,6 +110,15 @@ export function parseMature(value: unknown): boolean {
   if (value === undefined || value === null) return false;
   if (typeof value !== "boolean") throw badRequest("mature must be true or false.");
   return value;
+}
+
+/** `model` on POST /api/jobs: absent, or one of MODEL_CHOICES. Whether the server offers it is decided in models.ts. */
+export function parseModel(value: unknown): ModelChoice | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string" || !(MODEL_CHOICES as readonly string[]).includes(value)) {
+    throw badRequest(`model must be one of: ${MODEL_CHOICES.join(", ")}.`);
+  }
+  return value as ModelChoice;
 }
 
 export function parseLimit(raw: string | null): number {
