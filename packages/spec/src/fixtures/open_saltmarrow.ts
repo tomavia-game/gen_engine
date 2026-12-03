@@ -7,9 +7,17 @@ import type { GameSpec } from "../spec";
  * traffic, pedestrians, vehicles of five kinds (stolen, owned, bought, raced, chased),
  * a wanted level answered by a law faction's ranks, two rival gangs with reputation,
  * an arsenal of guns with ammo and a melee fallback, money, an armory and a garage,
- * a main chain of six missions from givers on the map ending in a finale, and three
- * side activities (a race, timed deliveries, a turf fight). Mature: guns, crime,
- * police and violence written plainly, no gore.
+ * a main chain of ten missions in three acts from givers on the map ending in a finale,
+ * and three side activities (a race, timed deliveries, a turf fight).
+ *
+ * The fleshing-out systems (docs/FLESHOUT.md), all on: a story in three acts with calls
+ * between missions, a rival who taunts by phone and three endings chosen by one choice;
+ * barks, bystanders who talk, react and can be robbed, two companions and five kinds of
+ * street event; five side jobs (one per district), two properties and armour; enterable
+ * buildings, roofs, hidden stashes, a collectible and notes; climbing, vaulting and
+ * sneaking. Story missions use a side job, a purchase, a tail, a hidden stash to find and
+ * a stealth stage that fails when the Watch sees you. Mature: guns, crime, police and
+ * violence written plainly, no gore.
  *
  * Uses vocabulary that starts disabled (top_open, steal, escape, ...); work packages
  * enable ids as they ship. It is not in FIXTURES until the open-world systems play it.
@@ -20,7 +28,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
     title: "Saltmarrow After Dark",
     tagline: "One courier, one debt, one city that never sleeps.",
     synopsis:
-      "Juno Vale owes the Nightjar Syndicate more than she will ever earn delivering parcels. Her old friend Rook has a plan: six jobs across Saltmarrow that will pay the debt by taking the Syndicate apart, ending at the top of the Nightjar Tower.",
+      "Juno Vale owes the Nightjar Syndicate more than she will ever earn delivering parcels. Her old friend Rook has a plan: ten jobs across Saltmarrow that pay the debt by taking the Syndicate apart, ending at the top of the Nightjar Tower.",
     seed: 7307,
     view: "top",
     render: "3d",
@@ -35,7 +43,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
     fantasy: "A getaway courier who knows every street and is about to own them.",
     twist: "The two gangs are both useful and both dangerous: whom you help decides who shoots at you in the last two jobs.",
     checklist: [
-      { id: "c_missions", text: "A main chain of six missions ending in a finale", check: "min_quests", n: 6 },
+      { id: "c_missions", text: "A main chain of ten missions ending in a finale", check: "min_quests", n: 10 },
       { id: "c_boss", text: "A final boss at the top of the tower", check: "has_boss" },
       { id: "c_shop", text: "An armory that sells guns and ammo", check: "has_shop" },
       { id: "c_regions", text: "Five districts and a tower", check: "min_regions", n: 6 },
@@ -55,7 +63,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
     hp: 3,
     speed: 3,
     aim: "twin_stick",
-    abilities: ["sprint", "hotwire"],
+    abilities: ["sprint", "hotwire", "climb", "vault"],
     primary: "fists",
     special: "firebomb",
     items: [{ item: "chits", n: 40 }, { item: "firebombs", n: 2 }],
@@ -108,6 +116,11 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       shop: [{ item: "racer_title", price: 400 }, { item: "medkit", price: 20 }],
       region: "old_quarter",
       at: "rooks_garage",
+      barks: [
+        { if: [{ test: "quest", ref: "m1_wheels", op: "inactive" }], text: "Kid! Over here. I have work for you." },
+        { if: [{ test: "act", op: "ge", n: 3 }], text: "Almost there, kid. Then we both sleep." },
+        { if: [], text: "Keep your head down, kid." },
+      ],
     },
     {
       id: "dix_halloran",
@@ -116,9 +129,10 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       look: { tags: "wiry arms dealer in a leather vest behind a counter of guns" },
       bible: { personality: "Cheerful salesman with no questions asked.", voice: "Fast patter, every gun is 'a beauty'.", wants: "Repeat customers who stay alive." },
       dialogue: "dix_talk",
-      shop: [{ item: "pistol_item", price: 60 }, { item: "pistol_ammo", price: 20 }, { item: "shotgun_item", price: 150 }, { item: "shells", price: 20 }, { item: "smg_item", price: 400 }, { item: "smg_ammo", price: 20 }, { item: "bat_item", price: 20 }],
+      shop: [{ item: "pistol_item", price: 60 }, { item: "pistol_ammo", price: 20 }, { item: "shotgun_item", price: 150 }, { item: "shells", price: 20 }, { item: "smg_item", price: 400 }, { item: "smg_ammo", price: 20 }, { item: "bat_item", price: 20 }, { item: "vest", price: 100 }],
       region: "old_quarter",
       at: "dix_armory",
+      barks: [{ if: [], text: "Every gun a beauty, courier. Vests too!" }],
     },
     {
       id: "captain_marrow",
@@ -129,6 +143,11 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       faction: "brass_gulls",
       region: "harbor_row",
       at: "gull_hall",
+      dialogue: "marrow_talk",
+      barks: [
+        { if: [{ test: "quest", ref: "m4_witness", op: "done" }], text: "Good work with the girl, deckhand." },
+        { if: [], text: "Mind your step on my docks." },
+      ],
     },
     {
       id: "ines_larkspur",
@@ -138,6 +157,10 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       bible: { personality: "Brave once she decides to be.", voice: "Quick, worried, honest.", wants: "To tell Captain Marrow what she saw and live to see morning." },
       region: "palm_heights",
       at: "larkspur_house",
+      barks: [
+        { if: [{ test: "quest", ref: "m4_witness", op: "done" }], text: "Thanks for getting me out alive." },
+        { if: [], text: "I keep checking the windows." },
+      ],
     },
     {
       id: "benny_quill",
@@ -147,6 +170,18 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       bible: { personality: "Fussy about schedules, secretly loves a fast driver.", voice: "Reads times out loud, to the second.", wants: "Every parcel on time." },
       region: "old_quarter",
       at: "courier_depot",
+      barks: [{ if: [], text: "Three minutes forty. You are late again, Juno." }],
+    },
+    {
+      id: "vesper_kade",
+      name: "Vesper Kade",
+      role: "Madame Orrin's right hand and keeper of her money",
+      look: { tags: "sharp woman in a long purple coat with silver rings and a phone at her ear" },
+      bible: { personality: "Cold, patient, never raises her voice.", voice: "Polite threats. Calls Juno 'courier'.", wants: "Juno's debt paid in full, or Juno gone." },
+      faction: "nightjar",
+      region: "glass_mile",
+      at: "velvet_room",
+      barks: [{ if: [], text: "Run along, courier. The Mile is ours." }],
     },
   ],
   items: [
@@ -163,6 +198,11 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
     { id: "racer_title", name: "Street Racer Keys", kind: "vehicle", look: { tags: "car keys on a red racing key ring" }, ref: "street_racer", desc: "The Street Racer is yours. Rook parks it outside the garage." },
     { id: "gull_crate", name: "Gull Crate", kind: "quest", look: { tags: "wooden crate stamped with a brass gull" }, desc: "Do not ask what is inside." },
     { id: "ledger", name: "Syndicate Ledger", kind: "quest", look: { tags: "thick purple ledger book with a gold clasp" }, desc: "Every bribe the Nightjar ever paid." },
+    { id: "bribe_file", name: "Bribe File", kind: "quest", look: { tags: "brown folder stamped with the Harbor Watch seal" }, desc: "The Watch's own list of Syndicate bribes. Bring it to Rook." },
+    { id: "vest", name: "Kevlar Vest", kind: "armor", look: { tags: "black kevlar vest with velcro straps" }, n: 2, desc: "Wear it to take hits before your health does. Buy a new one when it is shot through." },
+    { id: "lucky_die", name: "Lucky Die", kind: "collectible", look: { tags: "small gold die with red pips" }, desc: "A gold die from the old casino. Find them all around the city." },
+    { id: "watch_memo", name: "Watch Memo", kind: "note", look: { tags: "crumpled typed memo on Harbor Watch paper" }, ref: "read_watch_memo", desc: "To all units: cars of Vesper Kade are not to be stopped. Orders from the top." },
+    { id: "orrin_letter", name: "Letter from Orrin", kind: "note", look: { tags: "purple envelope sealed with wax" }, ref: "read_orrin_letter", desc: "Vesper, the tower runs on the relays in the Cinder Yards. Keep the Gulls away from them. O." },
   ],
   objects: [
     { id: "relay_box_a", type: "breakable", name: "Relay Box", look: { tags: "grey electrical relay cabinet with warning stickers" }, region: "cinder_yards", at: "relay_yard" },
@@ -202,10 +242,10 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
     { id: "nightjar", name: "Nightjar Syndicate", kind: "gang", color: "#8a3ad8", members: ["nightjar_thug", "nightjar_shooter", "syndicate_driver", "tower_guard"], vehicles: ["runner_car"], turf: ["glass_mile", "cinder_yards"], attitude: "neutral", rivals: ["brass_gulls"] },
   ],
   peds: [
-    { id: "office_worker", look: { tags: "office worker in a grey suit carrying a coffee" } },
-    { id: "dockhand", look: { tags: "dockhand in overalls and a knit cap" }, regions: ["harbor_row", "cinder_yards"] },
-    { id: "tourist", look: { tags: "tourist in a floral shirt with a camera" }, regions: ["old_quarter", "glass_mile"] },
-    { id: "jogger", look: { tags: "jogger in a bright tracksuit and headphones" }, regions: ["palm_heights", "old_quarter"] },
+    { id: "office_worker", look: { tags: "office worker in a grey suit carrying a coffee" }, lines: ["Rents went up again.", "The trams are late.", "Do not park on the Glass Mile. They tow."], nerve: "call" },
+    { id: "dockhand", look: { tags: "dockhand in overalls and a knit cap" }, regions: ["harbor_row", "cinder_yards"], lines: ["Harbor Row smells of fish and diesel.", "The Gulls run the yard now.", "Pier Four is where the money moves."], nerve: "fight" },
+    { id: "tourist", look: { tags: "tourist in a floral shirt with a camera" }, regions: ["old_quarter", "glass_mile"], lines: ["Which way is the Glass Mile?", "Lovely view from the heights.", "Is that tower always lit purple?"], nerve: "flee" },
+    { id: "jogger", look: { tags: "jogger in a bright tracksuit and headphones" }, regions: ["palm_heights", "old_quarter"], lines: ["Mind the traffic on the quay.", "Nice evening for a run.", "Palm Heights is quiet. I like it."], nerve: "flee" },
   ],
   regions: [
     {
@@ -223,6 +263,8 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
         { id: "rooks_garage", name: "Rook's Garage", tags: "small auto repair garage with a roll-up door and a neon wrench sign", poi: "garage" },
         { id: "dix_armory", name: "Dix's Armory", tags: "pawn shop with barred windows and a target sign", poi: "armory", interior: true },
         { id: "courier_depot", name: "Courier Depot", tags: "parcel depot with stacked boxes and a loading dock", poi: "hangout" },
+        { id: "cab_rank", name: "Gull Cabs", tags: "taxi rank with a striped awning and a row of yellow cabs", poi: "job" },
+        { id: "quay_loft", name: "Quay Loft", tags: "narrow loft over a boat shed with a for sale sign", poi: "property" },
       ],
       connections: [{ to: "harbor_row" }, { to: "glass_mile" }, { to: "palm_heights" }],
       intro: "Old Quarter",
@@ -244,6 +286,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
         { id: "gull_hall", name: "Gull Hall", tags: "old fish warehouse with a brass gull over the door", poi: "hangout" },
         { id: "race_line", name: "Harbor Sprint Start", tags: "chequered start line painted across the harbor road", poi: "race_start" },
         { id: "lighthouse_point", name: "Lighthouse Point", tags: "red and white lighthouse at the end of the breakwater", poi: "tower" },
+        { id: "bounty_board", name: "Bounty Board", tags: "board of wanted posters by the fish market", poi: "job" },
       ],
       connections: [{ to: "old_quarter" }, { to: "cinder_yards", gate: { kind: "flag", ref: "bridge_down" } }],
       intro: "Harbor Row",
@@ -258,12 +301,14 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       difficulty: 4,
       palette: "neon_night",
       lighting: "night",
-      beats: [{ beat: "landmark", ref: "glass_plaza" }, { beat: "landmark", ref: "watch_station" }, { beat: "landmark", ref: "mile_clinic" }],
+      beats: [{ beat: "landmark", ref: "glass_plaza" }, { beat: "landmark", ref: "watch_station" }, { beat: "landmark", ref: "mile_clinic" }, { beat: "npc", ref: "vesper_kade" }],
       enemies: [{ enemy: "nightjar_thug", weight: 3 }, { enemy: "nightjar_shooter", weight: 1 }],
       landmarks: [
         { id: "glass_plaza", name: "Glass Plaza", tags: "wide plaza with a mirrored fountain under glass towers", poi: "landmark" },
         { id: "watch_station", name: "Watch Station", tags: "police station with blue lamps and parked cruisers", poi: "station" },
         { id: "mile_clinic", name: "Mile Clinic", tags: "white clinic with a red cross sign", poi: "clinic" },
+        { id: "velvet_room", name: "The Velvet Room", tags: "velvet-curtained lounge with a purple neon bird over the door", poi: "hangout" },
+        { id: "watch_post", name: "Watch Post", tags: "police notice board under a blue lamp", poi: "job" },
       ],
       connections: [{ to: "old_quarter" }, { to: "nightjar_tower", gate: { kind: "flag", ref: "tower_open" } }],
       intro: "The Glass Mile",
@@ -282,6 +327,8 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       landmarks: [
         { id: "larkspur_house", name: "Larkspur House", tags: "small blue house with a porch and a palm tree", poi: "landmark" },
         { id: "palm_gazebo", name: "Palm Gazebo", tags: "white gazebo in a little park with palm trees", poi: "landmark" },
+        { id: "parcel_lockers", name: "Parcel Lockers", tags: "wall of green parcel lockers beside a van bay", poi: "job" },
+        { id: "palm_bungalow", name: "Palm Bungalow", tags: "pink bungalow with a pool and a for sale sign", poi: "property" },
       ],
       connections: [{ to: "old_quarter" }],
       intro: "Palm Heights",
@@ -302,6 +349,7 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       landmarks: [
         { id: "cinder_gate", name: "Cinder Gate", tags: "rusty lifting bridge into a fenced industrial yard" },
         { id: "relay_yard", name: "Relay Yard", tags: "fenced yard of humming power relays and cables" },
+        { id: "scrap_lot", name: "Scrap Lot", tags: "lot of crushed cars where the Syndicate's crews hang out", poi: "job" },
       ],
       connections: [{ to: "harbor_row" }],
       intro: "Cinder Yards",
@@ -329,13 +377,18 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
     {
       id: "m1_wheels",
       title: "Wheels of Your Own",
-      desc: "Steal the courier van parked at Pier Four in Harbor Row and drive it back to Rook's Garage. Rook pays you, and you learn how to work the Harbor Watch.",
+      desc: "Steal the courier van parked at Pier Four in Harbor Row and drive it back to Rook's Garage. Rook pays you, gives you a pistol and teaches you to sneak past the Harbor Watch.",
       main: true,
       stages: [
         { text: "Steal the courier van", objective: { type: "steal", ref: "courier_van", to: "rooks_garage" }, begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "pier_four" }], fail: [{ kind: "vehicle_wrecked", ref: "courier_van" }] },
       ],
-      rewards: [{ do: "give_item", ref: "pistol_item", n: 1 }, { do: "give_item", ref: "pistol_ammo", n: 2 }],
-      mission: { kind: "story", giver: "rook_tamsin", reward: 1 },
+      rewards: [
+        { do: "give_item", ref: "pistol_item", n: 1 },
+        { do: "give_item", ref: "pistol_ammo", n: 2 },
+        { do: "grant_ability", ref: "sneak" },
+        { do: "call", ref: "rook_tamsin", text: "Nice driving, kid. Keep the pistol. Hold Sneak near the Watch and they will not hear you." },
+      ],
+      mission: { kind: "story", giver: "rook_tamsin", reward: 2, act: 1 },
     },
     {
       id: "m2_hot_cargo",
@@ -344,10 +397,22 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       main: true,
       stages: [
         { text: "Pick up the crate at Pier Four", objective: { type: "collect", ref: "gull_crate" }, begin: [{ do: "spawn_item", ref: "gull_crate", at: "pier_four" }] },
-        { text: "Lose the Harbor Watch", objective: { type: "escape", n: 1 }, begin: [{ do: "add_wanted", n: 2 }] },
+        { text: "Lose the Harbor Watch", objective: { type: "escape", n: 1 }, begin: [{ do: "add_wanted", n: 2 }, { do: "call", ref: "rook_tamsin", text: "The Watch saw the crate. Lose them before you come back to me." }] },
         { text: "Bring the crate to Rook", objective: { type: "deliver", ref: "gull_crate", to: "rook_tamsin" } },
       ],
-      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m1_wheels" }], reward: 2, rep: [{ faction: "brass_gulls", n: 1 }] },
+      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m1_wheels" }], reward: 3, rep: [{ faction: "brass_gulls", n: 1 }], act: 1 },
+    },
+    {
+      id: "m2b_loft",
+      title: "A Place of Your Own",
+      desc: "Drive one fare for Gull Cabs in the Old Quarter, then buy the Quay Loft next to it. The loft becomes your safehouse and pays rent every day.",
+      main: true,
+      stages: [
+        { text: "Drive a fare for Gull Cabs", objective: { type: "job", ref: "cab_fares", n: 1 } },
+        { text: "Buy the Quay Loft", objective: { type: "buy", ref: "quay_loft" } },
+      ],
+      rewards: [{ do: "call", ref: "benny_quill", text: "Juno, Rook says you have your own place now. After his next job, find me at the Courier Depot and ask me along." }],
+      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m2_hot_cargo" }], reward: 3, act: 1 },
     },
     {
       id: "m3_runner",
@@ -358,14 +423,43 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
         {
           text: "Wreck the Syndicate runner",
           objective: { type: "chase", ref: "runner_car", to: "lighthouse_point" },
-          begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "glass_plaza", text: "syndicate_driver" }],
+          begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "glass_plaza", text: "syndicate_driver" }, { do: "call", ref: "vesper_kade", text: "That ledger belongs to Madame Orrin, courier. Touch it and you are finished in this city." }],
           then: [{ do: "spawn_item", ref: "ledger" }],
           fail: [{ kind: "target_escapes", ref: "runner_car" }],
         },
         { text: "Grab the ledger", objective: { type: "collect", ref: "ledger" } },
         { text: "Bring the ledger to Rook", objective: { type: "deliver", ref: "ledger", to: "rook_tamsin" } },
       ],
-      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m2_hot_cargo" }], reward: 2, rep: [{ faction: "nightjar", n: -3 }] },
+      rewards: [{ do: "call", ref: "rook_tamsin", text: "The ledger names Vesper Kade. She keeps the Syndicate's money. Come by the garage." }],
+      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m2b_loft" }], reward: 2, rep: [{ faction: "nightjar", n: -3 }], act: 2 },
+    },
+    {
+      id: "m3b_bagman",
+      title: "Follow the Money",
+      desc: "Follow Vesper Kade from the Velvet Room on the Glass Mile to Palm Gazebo without being seen, then find one of the Syndicate's hidden cash stashes. Pays in cash.",
+      main: true,
+      stages: [
+        { text: "Follow Vesper Kade to Palm Gazebo", objective: { type: "tail", ref: "vesper_kade", to: "palm_gazebo" } },
+        { text: "Find a hidden Syndicate stash", objective: { type: "discover", ref: "secret", n: 1 }, begin: [{ do: "call", ref: "rook_tamsin", text: "She stashes cash all over town, kid. Roofs, back rooms, alleys. Find one." }] },
+      ],
+      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m3_runner" }], reward: 2, act: 2 },
+    },
+    {
+      id: "m3c_file",
+      title: "The Bribe File",
+      desc: "The Harbor Watch keeps a file of Syndicate bribes at the Watch Station on the Glass Mile. Take it without being seen and bring it to Rook. Pays well.",
+      main: true,
+      stages: [
+        { text: "Go to the Watch Station on the Glass Mile", objective: { type: "reach", ref: "watch_station" } },
+        {
+          text: "Take the bribe file without being seen",
+          objective: { type: "collect", ref: "bribe_file" },
+          begin: [{ do: "spawn_item", ref: "bribe_file", at: "watch_station" }, { do: "call", ref: "rook_tamsin", text: "The Watch walks that block. Hold Sneak and keep out of their sight." }],
+          fail: [{ kind: "spotted", ref: "harbor_watch" }],
+        },
+        { text: "Bring the bribe file to Rook", objective: { type: "deliver", ref: "bribe_file", to: "rook_tamsin" } },
+      ],
+      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m3b_bagman" }], reward: 3, act: 2 },
     },
     {
       id: "m4_witness",
@@ -376,8 +470,11 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
         { text: "Meet Ines at Larkspur House", objective: { type: "talk", ref: "ines_larkspur" } },
         { text: "Escort Ines to Gull Hall", objective: { type: "escort", ref: "ines_larkspur", to: "gull_hall" }, fail: [{ kind: "npc_dies", ref: "ines_larkspur" }], begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "palm_gazebo", text: "nightjar_shooter" }] },
       ],
-      rewards: [{ do: "set_flag", ref: "bridge_down" }],
-      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m3_runner" }], reward: 3, rep: [{ faction: "brass_gulls", n: 2 }] },
+      rewards: [
+        { do: "set_flag", ref: "bridge_down" },
+        { do: "call", ref: "captain_marrow", text: "Ines told us everything, deckhand. The Cinder Gate bridge is down. Come and see me at Gull Hall." },
+      ],
+      mission: { kind: "story", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m3c_file" }], reward: 3, rep: [{ faction: "brass_gulls", n: 2 }], act: 2 },
     },
     {
       id: "m5_relays",
@@ -385,11 +482,26 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       desc: "Cross the Cinder Gate bridge and smash the three relay boxes in the Relay Yard before the guards reset them, then shake off the Watch. That opens the Nightjar Tower.",
       main: true,
       stages: [
-        { text: "Smash the three relay boxes", objective: { type: "destroy", ref: "relay_box", n: 3 }, timer: 2 },
+        { text: "Smash the three relay boxes", objective: { type: "destroy", ref: "relay_box", n: 3 }, timer: 2, begin: [{ do: "call", ref: "vesper_kade", text: "Those relays keep the tower lit, courier. Break one and I will come for you myself." }] },
         { text: "Lose the Harbor Watch", objective: { type: "escape", n: 1 }, begin: [{ do: "add_wanted", n: 3 }] },
       ],
       rewards: [{ do: "set_flag", ref: "tower_open" }],
-      mission: { kind: "story", giver: "captain_marrow", requires: [{ kind: "quest", ref: "m4_witness" }], reward: 3, rep: [{ faction: "nightjar", n: -3 }, { faction: "brass_gulls", n: 1 }] },
+      mission: { kind: "story", giver: "captain_marrow", requires: [{ kind: "quest", ref: "m4_witness" }], reward: 3, rep: [{ faction: "nightjar", n: -3 }, { faction: "brass_gulls", n: 1 }], act: 3 },
+    },
+    {
+      id: "m5b_ledger",
+      title: "The Ledger's Price",
+      desc: "Captain Marrow wants Rook's copy of the ledger. Decide at Gull Hall who gets it, then defeat the three Nightjar Shooters Vesper sends to Pier Four.",
+      main: true,
+      stages: [
+        { text: "Tell Captain Marrow who gets the ledger", objective: { type: "talk", ref: "captain_marrow" } },
+        {
+          text: "Defeat 3 Nightjar Shooters at Pier Four",
+          objective: { type: "defeat", ref: "nightjar_shooter", n: 3 },
+          begin: [{ do: "spawn_enemy", ref: "nightjar_shooter", n: 3, at: "pier_four" }, { do: "call", ref: "vesper_kade", text: "You picked a side, courier. My shooters are on their way to Pier Four." }],
+        },
+      ],
+      mission: { kind: "story", giver: "captain_marrow", requires: [{ kind: "quest", ref: "m5_relays" }], reward: 3, act: 3 },
     },
     {
       id: "m6_finale",
@@ -397,10 +509,10 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       desc: "Go into the Nightjar Tower from the Glass Mile and defeat Madame Orrin in the penthouse. Your debt dies with her Syndicate.",
       main: true,
       stages: [
-        { text: "Enter the Nightjar Tower", objective: { type: "reach", ref: "nightjar_tower" } },
+        { text: "Enter the Nightjar Tower", objective: { type: "reach", ref: "nightjar_tower" }, begin: [{ do: "call", ref: "rook_tamsin", text: "The tower door is open, kid. Orrin is in the penthouse. Go and finish it." }] },
         { text: "Defeat Madame Orrin", objective: { type: "defeat", ref: "glass_queen" } },
       ],
-      mission: { kind: "finale", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m5_relays" }], reward: 5 },
+      mission: { kind: "finale", giver: "rook_tamsin", requires: [{ kind: "quest", ref: "m5b_ledger" }], reward: 5, act: 3 },
     },
     {
       id: "a_harbor_sprint",
@@ -436,13 +548,48 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
       id: "dix_talk",
       starts: [{ node: "hello" }],
       nodes: [
-        { id: "hello", who: "dix_halloran", text: "Welcome back, courier. A bat for the budget, pistols, shells, a machine pistol if you have the chits. Every one a beauty.", emote: "happy", next: "end" },
+        { id: "hello", who: "dix_halloran", text: "Welcome back, courier. A bat for the budget, pistols, shells, a machine pistol if you have the chits, and vests that stop a bullet. Every one a beauty.", emote: "happy", next: "end" },
+      ],
+    },
+    {
+      id: "marrow_talk",
+      starts: [
+        { node: "deal", if: [{ test: "quest", ref: "m5b_ledger", op: "active" }, { test: "flag", ref: "ledger_gulls", op: "not" }, { test: "flag", ref: "ledger_press", op: "not" }] },
+        { node: "hello" },
+      ],
+      nodes: [
+        { id: "hello", who: "captain_marrow", text: "The Syndicate squeezes my docks, deckhand. Help the Gulls and the Gulls help you.", emote: "neutral", next: "end" },
+        {
+          id: "deal",
+          who: "captain_marrow",
+          text: "Rook kept a copy of that ledger. Give it to the Gulls and the harbor is ours when Orrin falls. Or send it to the papers and nobody owns the harbor. Your choice, deckhand.",
+          emote: "thinking",
+          choices: [
+            { text: "Give the ledger to the Gulls.", next: "gulls", do: [{ do: "set_flag", ref: "ledger_gulls" }] },
+            { text: "Send the ledger to the papers.", next: "press", do: [{ do: "set_flag", ref: "ledger_press" }] },
+          ],
+        },
+        { id: "gulls", who: "captain_marrow", text: "Then the docks are yours as much as mine. Vesper will send Nightjar Shooters from The Glass Mile for it. Meet them at Pier Four.", emote: "happy", next: "end" },
+        { id: "press", who: "captain_marrow", text: "Honest to the end. I respect it. Vesper will send Nightjar Shooters from The Glass Mile for it. Meet them at Pier Four.", emote: "neutral", next: "end" },
       ],
     },
   ],
   rules: [
     { id: "drive_hint", on: "vehicle_entered", do: [{ do: "hint", text: "Steer with {move}. Hold {dash} to brake hard and drift. {interact} gets you out." }] },
     { id: "wanted_hint", on: "wanted_changed", n: 1, do: [{ do: "hint", text: "The Harbor Watch is after you. Break line of sight and leave the search circle until the stars fade." }] },
+    { id: "act_two_call", on: "act_began", n: 2, do: [{ do: "call", ref: "vesper_kade", text: "So you are the courier who owes us. Madame Orrin is patient. I am not." }] },
+    { id: "loft_hint", on: "property_bought", ref: "quay_loft", do: [{ do: "hint", text: "The Quay Loft is your safehouse now: you wake up there, and it heals you and saves the game each time you visit." }] },
+  ],
+  jobs: [
+    { id: "cab_fares", name: "Gull Cabs", kind: "taxi", vehicle: "hatchback", at: "cab_rank", pay: 2 },
+    { id: "bounties", name: "Gull Bounties", kind: "bounty", at: "bounty_board", faction: "brass_gulls", target: "nightjar_shooter", pay: 3 },
+    { id: "watch_duty", name: "Watch Duty", kind: "vigilante", at: "watch_post", faction: "harbor_watch", target: "nightjar_thug", pay: 3 },
+    { id: "parcels", name: "Parcel Run", kind: "courier", vehicle: "courier_van", at: "parcel_lockers", pay: 2 },
+    { id: "scrap_rampage", name: "Scrap Lot Rampage", kind: "rampage", at: "scrap_lot", faction: "nightjar", pay: 2 },
+  ],
+  properties: [
+    { id: "quay_loft", name: "Quay Loft", at: "quay_loft", price: 1, income: 1, safehouse: true, vehicle: "sedan" },
+    { id: "palm_bungalow", name: "Palm Bungalow", at: "palm_bungalow", price: 2, income: 2, safehouse: true, vehicle: "street_racer" },
   ],
   progression: { currency: "chits", xp: false, draft: [] },
   open: {
@@ -455,14 +602,38 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
     startVehicle: "scooter",
     deathCost: 1,
     map: "explore",
+    explore: { interiors: 3, roofs: 3, secrets: 3, collectible: "lucky_die", loot: ["medkit", "pistol_ammo", "shells", "chits"] },
+    life: {
+      talk: true,
+      rob: true,
+      events: 2,
+      eventKinds: ["mugging", "ambush", "trader", "supply_drop", "stranded"],
+      companions: [
+        { npc: "benny_quill", role: "gunner", weapon: "pistol", after: "m3_runner" },
+        { npc: "ines_larkspur", role: "fighter", weapon: "bat", after: "m4_witness" },
+      ],
+    },
+    story: {
+      acts: [
+        { title: "Small Jobs", intro: "Juno owes the Nightjar Syndicate. Rook's small jobs in the Old Quarter are the first way out." },
+        { title: "Who Keeps the Money", intro: "The Syndicate knows your name now. Find out who keeps its money and what the Watch knows." },
+        { title: "The Tower", intro: "Cut the tower's power, pick a side, and end Madame Orrin's hold on the city." },
+      ],
+      endings: [
+        { id: "gulls", title: "Queen of the Docks", text: "You gave the ledger to Captain Marrow. The Brass Gulls run the harbor now, and they keep a seat at their table for you.", if: [{ test: "flag", ref: "ledger_gulls" }] },
+        { id: "press", title: "Front Page", text: "You sent the ledger to the papers. Half the Glass Mile is in court, and nobody owns Saltmarrow tonight. Not even you.", if: [{ test: "flag", ref: "ledger_press" }] },
+        { id: "free", title: "Free and Clear", text: "The Syndicate is finished and Juno's debt with it. Saltmarrow is still loud, still bright, and finally hers.", if: [] },
+      ],
+      rival: "vesper_kade",
+    },
   },
   win: { kind: "quest", ref: "m6_finale", text: "The Syndicate is finished and Juno's debt with it. Saltmarrow is still loud, still bright, and finally hers." },
   lose: { death: "respawn", text: "You wake up at the clinic, a little lighter in the wallet." },
   text: {
-    goal: "Run Rook's six jobs across Saltmarrow, break the Nightjar Syndicate and defeat Madame Orrin at the top of the Nightjar Tower.",
+    goal: "Run Rook's jobs across Saltmarrow, break the Nightjar Syndicate and defeat Madame Orrin at the top of the Nightjar Tower.",
     intro: [
       "Saltmarrow never sleeps, and neither does what Juno Vale owes the Nightjar Syndicate.",
-      "Rook says six jobs will settle it. Start at his garage in the Old Quarter.",
+      "Rook says ten jobs will settle it. Start at his garage in the Old Quarter.",
     ],
     hints: [
       { about: "move", text: "Walk with {move}. Hold {dash} to sprint." },
