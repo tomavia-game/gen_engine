@@ -100,7 +100,8 @@ describe("plans and reports", () => {
     const [i] = missionIssues(spec, run);
     expect(i!.code).toBe("playtest.open_mission_stuck");
     expect(i!.severity).toBe("error");
-    expect(i!.path).toBe("quests[4].stages[0]");
+    expect(i!.path).toBe(`quests[${spec.quests.findIndex((q) => q.id === "m5_relays")}].stages[0]`);
+    expect(spec.quests.findIndex((q) => q.id === "m5_relays")).toBeGreaterThan(0);
     expect(i!.message).toMatch(/Cut the Wires.*Old Quarter.*Smash the three relay boxes.*no progress/);
     expect(missionIssues(spec, { ...run, kind: "activity" })[0]!.severity).toBe("warn");
     expect(missionIssues(spec, { ...run, outcome: "done" })).toEqual([]);

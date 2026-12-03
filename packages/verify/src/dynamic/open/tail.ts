@@ -3,10 +3,12 @@
  * (state.open.stealth: near, far and the target entity), as a person reading the tail
  * gauge would.
  *
- * - Too close (inside near plus a margin): stand still and let the target walk on.
- * - Otherwise: go toward where the target is, stopping at the middle of the band; on
- *   foot when the target walks, at the wheel when it drives (the body gets into a
- *   vehicle first).
+ * - On foot, too close (inside near plus a margin): stand still and let the target walk
+ *   on, or walk away when it comes this way. Otherwise walk toward it, stopping a third
+ *   of the way into the band.
+ * - At the wheel (the target drives; the body gets into a vehicle first): close in to a
+ *   little over the near edge and coast there, so the car keeps pace rather than
+ *   stopping and starting at the middle of the band; back away only when inside near.
  * - Before the target shows (another area, the stage's begin waiting), the guide leads
  *   to where it stands.
  *
@@ -37,7 +39,22 @@ export function tailGoal(bot: OpenBot, o: Objective): Goal | null {
     bot.progress();
   }
   const why = `tail ${o.ref} (${d.toFixed(1)} tiles, keep ${near.toFixed(0)} to ${far.toFixed(0)})`;
-  if (d < near + (drive ? 3 : 1.5)) return { kind: "hold", area: st.areaId, x: me.x, y: me.y, why: `${why}: drop back` };
-  const r = drive ? (near + far) / 2 : near + (far - near) * 0.35;
-  return { kind: "go", area: st.areaId, x: e.x, y: e.y, r, why, feet: !drive, drive: drive || undefined };
+  const coming = (e.vx ?? 0) * (me.x - e.x) + (e.vy ?? 0) * (me.y - e.y) > 0;
+  // At the wheel: close in to a little over the near edge and brake inside that. A car coming this way (its
+  // route leads back past the player) is let by: it only notices a car behind it, and backing a car away
+  // takes longer than letting it pass.
+  if (drive) {
+    // Brake in time: the faster the bot closes in, the further out it starts holding back.
+    const mine = st.open?.vehicle ? st.entities.find((x) => x.id === st.open!.vehicle!.entity) : undefined;
+    const closing = mine ? Math.max(0, Math.hypot(mine.vx, mine.vy) - Math.hypot(e.vx ?? 0, e.vy ?? 0)) : 0;
+    return { kind: "go", area: st.areaId, x: e.x, y: e.y, r: Math.min(far - 4, near + 5 + closing * 0.8), why, drive: true, brake: true };
+  }
+  if (d < near + 1.5) {
+    // Too close on foot. Walking away from the target opens the gap whether it walks off or comes this way
+    // (its route can lead straight past the player); standing still only works when it walks away.
+    if (!coming && d >= near) return { kind: "hold", area: st.areaId, x: me.x, y: me.y, why: `${why}: drop back` };
+    const k = Math.max(0.001, d);
+    return { kind: "go", area: st.areaId, x: me.x + ((me.x - e.x) / k) * 6, y: me.y + ((me.y - e.y) / k) * 6, r: 1, why: `${why}: back away`, feet: true };
+  }
+  return { kind: "go", area: st.areaId, x: e.x, y: e.y, r: near + (far - near) * 0.35, why, feet: true };
 }

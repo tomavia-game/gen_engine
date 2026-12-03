@@ -111,6 +111,9 @@ export function missionDirector(quest: string): Director {
       const g = guideGoal(bot);
       const o = missionOrigin(bot, quest);
       if (!o) return { goal: { kind: "stuck", why: `take ${title}`, note: `Mission ${quest} has no giver or place in the built world.` }, label };
+      // A mission about not being seen (a tail, a stage the Watch must not see) or keeping someone alive starts
+      // clean: a person loses the law first rather than drag the pursuit into it.
+      if ((st.open?.wanted?.level ?? 0) > 0 && quiet(bot.spec, quest)) return { goal: { kind: "escape", why: `lose the wanted level before ${title}` }, label };
       // The guide's own pointer is preferred when it leads to this giver.
       if (g && g.kind === "talk" && o.npc && g.npc === o.npc) return { goal: g, label };
       if (g && g.kind === "go" && g.exit && o.area !== st.areaId) return { goal: g, label };
@@ -167,6 +170,13 @@ export function missionDirector(quest: string): Director {
       if (onExit || t.label.startsWith("the way to ")) return { goal: { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 0, why: `quest target: ${qv.instruction}`, exit: true }, label };
       return { goal: { kind: "go", area: st.areaId, x: t.x, y: t.y, r: 1.5, why: `quest target: ${qv.instruction}` }, label };
     }
+    // Inside a building or a special region with nothing here to point at (the last stage ended inside, a
+    // found stash in a back room): this stage's place is outside, so go back out rather than wait in there.
+    const inside = st.areaId.startsWith("int_") && !(so && ((so.o.ref && st.areaId.endsWith(so.o.ref)) || (so.o.to && st.areaId.endsWith(so.o.to))));
+    if (inside && !(so?.o.ref && st.entities.some((e) => e.ref === so.o.ref && e.hp > 0))) {
+      const out = bot.wayOut();
+      if (out) return { goal: { kind: "go", area: st.areaId, x: out.x, y: out.y, r: 0, why: `back outside: ${qv?.instruction || "nothing to do in here"}`, exit: true }, label };
+    }
     // Foes to defeat and the guide silent (none in sight): go where they live, the nearest of their spawn points
     // on the map (or a live one already streamed in).
     if (so && so.o.type === "defeat" && so.o.ref && !bot.spec.bosses.some((b) => b.id === so.o.ref)) {
@@ -185,6 +195,12 @@ export function missionDirector(quest: string): Director {
     const me = bot.me();
     return { goal: { kind: "hold", area: st.areaId, x: me.x, y: me.y, why: qv?.instruction || "nothing to point at" }, label };
   };
+}
+
+/** Does a mission have a stage where a pursuit spoils it: a tail, an escort, or a fail on being seen? */
+export function quiet(spec: GameSpec, quest: string): boolean {
+  const q = spec.quests.find((x) => x.id === quest);
+  return !!q?.stages.some((s) => s.objective.type === "tail" || s.objective.type === "escort" || (s.fail ?? []).some((f) => f.kind === "spotted"));
 }
 
 /** The nearest safehouse or bed of the world (by straight distance in the bot's area, else the first found). */
