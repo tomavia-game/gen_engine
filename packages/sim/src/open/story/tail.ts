@@ -207,7 +207,11 @@ export function tickTail(g: Game): void {
   }
   // Too close fills their notice; too far for too long loses them. A driving target notices a car on its
   // tail (in its mirrors), not one it meets coming the other way: its route can lead back past the player.
-  const ahead = !!v && v.alive && Math.cos(v.dir) * (p.x - v.x) + Math.sin(v.dir) * (p.y - v.y) > 0;
+  // "Ahead" is the way the car moves: backing out of a dead end, its mirrors face the way it reverses.
+  const sp = v ? Math.hypot(v.vx, v.vy) : 0;
+  const hx = v ? (sp > 0.5 ? v.vx / sp : Math.cos(v.dir)) : 0;
+  const hy = v ? (sp > 0.5 ? v.vy / sp : Math.sin(v.dir)) : 0;
+  const ahead = !!v && v.alive && hx * (p.x - v.x) + hy * (p.y - v.y) > 0;
   if (rec.go && dist < band.near && !ahead) rec.notice = Math.min(1, rec.notice + g.dt / STORY.noticeFill);
   else rec.notice = Math.max(0, rec.notice - g.dt / STORY.noticeDrain);
   if (rec.go && dist > band.far) rec.lostT += g.dt;

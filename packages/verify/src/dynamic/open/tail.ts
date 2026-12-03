@@ -47,6 +47,12 @@ export function tailGoal(bot: OpenBot, o: Objective): Goal | null {
     // Brake in time: the faster the bot closes in, the further out it starts holding back.
     const mine = st.open?.vehicle ? st.entities.find((x) => x.id === st.open!.vehicle!.entity) : undefined;
     const closing = mine ? Math.max(0, Math.hypot(mine.vx, mine.vy) - Math.hypot(e.vx ?? 0, e.vy ?? 0)) : 0;
+    // The car close by and backing into the bot, or manoeuvring at a near standstill (out of a dead end,
+    // turning at the place): drive off a little way rather than sit where it will see or shove the bot.
+    if (d < near + 2 && (coming || Math.hypot(e.vx ?? 0, e.vy ?? 0) < 1.5)) {
+      const k = Math.max(0.001, d);
+      return { kind: "go", area: st.areaId, x: me.x + ((me.x - e.x) / k) * 12, y: me.y + ((me.y - e.y) / k) * 12, r: 2, why: `${why}: back off`, drive: true };
+    }
     return { kind: "go", area: st.areaId, x: e.x, y: e.y, r: Math.min(far - 4, near + 5 + closing * 0.8), why, drive: true, brake: true };
   }
   if (d < near + 1.5) {
