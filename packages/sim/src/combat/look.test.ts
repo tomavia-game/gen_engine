@@ -15,8 +15,13 @@ import { inputs, openGame, openSpec } from "../open/core/test-helpers";
 import { spawnEnemy, spawnNpc } from "../spawn";
 import { aimDir } from "./aim";
 
-/** Recorded before `look` was read anywhere in the sim (see the module comment). */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 2488858915, open_sundered_vale: 1280299295 };
+/**
+ * The hash this stream ends in. First recorded before `look` was read anywhere in the sim, which
+ * proved the look code changes nothing when the key is absent; recorded again when the other
+ * docs/FLESHOUT.md systems (tutorial, stealth, life and the rest) joined the open-world state.
+ * A change here means the open-world simulation changed: record it again on purpose.
+ */
+const GOLDEN: Record<string, number> = { open_saltmarrow: 3370345559, open_sundered_vale: 3205752520 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);
