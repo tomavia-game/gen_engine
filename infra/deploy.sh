@@ -9,7 +9,13 @@
 #                DAILY_SPEND_CAP_USD, MAX_PROMPT_CHARS, MODEL_SMALL, MODEL_MID,
 #                MODEL_TOP, MODEL_IMAGE, MODEL_IMAGE_FAST, MAX_IMAGES_PER_GAME,
 #                MAX_USD_PER_GAME, PIPELINE_MODE, TRUST_FORWARDED_FOR, OPEN_WORLDS
+#                SUBQ_API_KEY: the SubQ key that switches the "savant" model choice on
+#                SUBQ_OFF=1:   clear the stored SubQ key (switches Savant off)
 # Parameters left unset keep their current stack value (or the template default).
+# For the SubQ key that means: SUBQ_API_KEY set -> Savant on with that key; unset or empty
+# -> the stack keeps whatever key it had (off on a first deploy); SUBQ_OFF=1 with no key ->
+# the key is cleared and Savant is off. The deploy workflow sets SUBQ_OFF=1 whenever the
+# repository secret is absent, so in CI Savant is on exactly when the secret exists.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -116,6 +122,20 @@ add_param MaxUsdPerGame MAX_USD_PER_GAME
 add_param PipelineMode PIPELINE_MODE
 add_param TrustForwardedFor TRUST_FORWARDED_FOR
 add_param OpenWorlds OPEN_WORLDS
+
+# SubQ Savant is optional. The key itself is never printed, only whether one was given.
+# An empty SubqApiKey makes the stack leave SUBQ_API_KEY off both functions (stack.yaml).
+if [[ -n "${SUBQ_API_KEY:-}" ]]; then
+  PARAMS+=("SubqApiKey=$SUBQ_API_KEY")
+  SUBQ_STATE="on: SUBQ_API_KEY given, the API offers the savant model choice"
+elif [[ "${SUBQ_OFF:-}" == "1" ]]; then
+  PARAMS+=("SubqApiKey=")
+  SUBQ_STATE="off: no SUBQ_API_KEY and SUBQ_OFF=1, any stored SubQ key is cleared"
+else
+  SUBQ_STATE="unchanged: no SUBQ_API_KEY, the stack keeps its current SubQ key (none on a first deploy)"
+fi
+echo "SubQ Savant: $SUBQ_STATE"
+if [[ -n "${GITHUB_ACTIONS:-}" ]]; then echo "::notice title=SubQ Savant::$SUBQ_STATE"; fi
 
 echo "Deploying stack $STACK_NAME in $AWS_REGION"
 STEP="cloudformation deploy"

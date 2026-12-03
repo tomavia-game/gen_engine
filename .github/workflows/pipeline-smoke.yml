@@ -49,6 +49,18 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Check optional secrets
+        env:
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+        run: |
+          if [ -n "$SUBQ_API_KEY" ]; then
+            echo "::notice title=SubQ key::present; @env MODEL_PRESET=savant runs prompts on SubQ Savant"
+          elif grep -q '^@env MODEL_PRESET=savant' packages/pipeline/smoke-request 2>/dev/null; then
+            echo "::warning title=SubQ key::absent, but the request file asks for MODEL_PRESET=savant; add the SUBQ_API_KEY secret"
+          else
+            echo "::notice title=SubQ key::absent (only needed for @env MODEL_PRESET=savant)"
+          fi
+
       - name: Probe strict schemas
         working-directory: packages/pipeline
         env:
@@ -65,6 +77,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Optional: "@env MODEL_PRESET=savant" in the request file runs the prompts after it on SubQ Savant.
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
         # Results are written even when prompts fail; the script exits non-zero only on a crash.
         # A line "@concurrency N" in the request file sets how many prompts run at once (default 2). Use 1 for
         # open worlds: their playtests hold the process for tens of seconds, which stalls the other job's model calls.

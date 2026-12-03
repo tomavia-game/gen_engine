@@ -47,6 +47,17 @@ jobs:
             exit 1
           fi
 
+      - name: Check optional secrets
+        env:
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+        run: |
+          # SUBQ_API_KEY is optional: with it the site offers the SubQ Savant model choice.
+          if [ -n "$SUBQ_API_KEY" ]; then
+            echo "::notice title=SubQ key::present; this deploy switches the savant model choice on"
+          else
+            echo "::notice title=SubQ key::absent; this deploy switches the savant model choice off (add the SUBQ_API_KEY secret to offer it)"
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: pnpm/action-setup@v4
@@ -72,6 +83,10 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          # Optional. Savant follows the secret: present turns it on, absent clears the stored key
+          # (SUBQ_OFF=1), so deleting the secret and deploying switches Savant off.
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+          SUBQ_OFF: ${{ secrets.SUBQ_API_KEY == '' && '1' || '' }}
           SKIP_BUILD: "1"
           # Optional overrides from repository variables (Settings > Variables); empty keeps the stack value.
           ALLOWED_ORIGIN: ${{ vars.ALLOWED_ORIGIN }}
@@ -93,6 +108,20 @@ jobs:
       - name: Show outputs
         run: |
           jq -r 'to_entries[] | "::notice title=\(.key)::\(.value)"' infra/outputs.json
+
+      # Reports what the live API offers. Never fails the deploy: a cold start or a slow
+      # first request is not a failed deploy.
+      - name: Live health
+        run: |
+          api=$(jq -r '.apiUrl // empty' infra/outputs.json | sed 's#/*$##')
+          if [ -z "$api" ]; then echo "::warning title=Live health::no apiUrl in infra/outputs.json"; exit 0; fi
+          code=$(curl -s -m 30 -o health.json -w '%{http_code}' "$api/api/health" || true)
+          if [ "$code" != "200" ]; then
+            echo "::warning title=Live health::GET /api/health returned HTTP ${code:-none}"
+            exit 0
+          fi
+          echo "::notice title=Live health::$(jq -c '{ok, storage, pipeline, accessCode, models}' health.json)"
+          echo "::notice title=Live model choices::default $(jq -r '(.models // []) | join(" ")' health.json)"
 
       - name: Commit infra/outputs.json
         run: |

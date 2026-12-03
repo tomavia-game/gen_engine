@@ -7,7 +7,10 @@ import { createDeps, type ServerDeps } from "./deps";
 import { createApiHandler, type ApiHandler } from "./handler";
 
 /** A handler on a fresh temp data dir with the fake pipeline. For tests and the dev server. */
-export function makeTestServer(env: Record<string, string> = {}): { handler: ApiHandler; deps: ServerDeps; dataDir: string } {
+export function makeTestServer(
+  env: Record<string, string> = {},
+  overrides: Pick<Partial<ServerDeps>, "pipeline"> = {},
+): { handler: ApiHandler; deps: ServerDeps; dataDir: string } {
   const dataDir = env.DATA_DIR ?? mkdtempSync(join(tmpdir(), "gen-server-"));
   const config = loadConfig({
     STORAGE: "local",
@@ -21,7 +24,7 @@ export function makeTestServer(env: Record<string, string> = {}): { handler: Api
     TRUST_FORWARDED_FOR: "true",
     ...env,
   });
-  const deps = createDeps({ config });
+  const deps = createDeps({ config, ...overrides });
   return { handler: createApiHandler(deps), deps, dataDir };
 }
 

@@ -15,6 +15,15 @@ Parameters:
     NoEcho: true
     Default: ""
     Description: OpenAI API key for moderation, images and fallback text models.
+  SubqApiKey:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: >-
+      Optional SubQ API key. When non-empty both functions get SUBQ_API_KEY, the API
+      offers the "savant" model choice (GET /api/health lists it) and a job made with
+      it runs every text stage on SubQ Savant. Empty: the variable is not set and only
+      the default models are offered.
   ModelSmall:
     Type: String
     Default: anthropic:claude-haiku-5-5
@@ -89,6 +98,11 @@ Parameters:
     Type: Number
     Default: 14
     AllowedValues: [1, 3, 5, 7, 14, 30, 60, 90, 180, 365]
+
+Conditions:
+  # The server offers Savant whenever SUBQ_API_KEY is non-empty, so an empty key must
+  # leave the variable out altogether rather than set it to "".
+  HasSubqApiKey: !Not [!Equals [!Ref SubqApiKey, ""]]
 
 Resources:
   # ---------------------------------------------------------------- storage
@@ -424,6 +438,7 @@ Resources:
           CDN_BASE: !Sub "https://${Distribution.DomainName}"
           ANTHROPIC_API_KEY: !Ref AnthropicApiKey
           OPENAI_API_KEY: !Ref OpenAIApiKey
+          SUBQ_API_KEY: !If [HasSubqApiKey, !Ref SubqApiKey, !Ref AWS::NoValue]
           MODEL_SMALL: !Ref ModelSmall
           MODEL_MID: !Ref ModelMid
           MODEL_TOP: !Ref ModelTop
@@ -469,6 +484,7 @@ Resources:
           WORKER_FUNCTION_NAME: !Ref WorkerFunction
           ANTHROPIC_API_KEY: !Ref AnthropicApiKey
           OPENAI_API_KEY: !Ref OpenAIApiKey
+          SUBQ_API_KEY: !If [HasSubqApiKey, !Ref SubqApiKey, !Ref AWS::NoValue]
           MODEL_SMALL: !Ref ModelSmall
           MODEL_MID: !Ref ModelMid
           MODEL_TOP: !Ref ModelTop

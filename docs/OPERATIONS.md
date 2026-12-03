@@ -20,17 +20,25 @@ Everything is in `us-east-2`. The AWS account is under an organization policy th
 | Workflow | Runs on | Does |
 |---|---|---|
 | `ci.yml` | every push and pull request | `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm test`, then bundles the Lambdas without `sharp` |
-| `deploy-aws.yml` | push to `main` touching `packages/`, `infra/` (except `outputs.json` and `README.md`), `library/` or the workflow; manual dispatch; called by `deploy-request.yml` | builds the Lambda bundles on Linux x64, runs `infra/deploy.sh`, prints the outputs as annotations, commits `infra/outputs.json` back with `[skip ci]` |
+| `deploy-aws.yml` | push to `main` touching `packages/`, `infra/` (except `outputs.json` and `README.md`), `library/` or the workflow; manual dispatch; called by `deploy-request.yml` | builds the Lambda bundles on Linux x64, runs `infra/deploy.sh`, prints the outputs, whether the optional SubQ key is present and the live `/api/health` (with its model choices) as annotations, commits `infra/outputs.json` back with `[skip ci]` |
 | `deploy-request.yml` | push to `v1` that changes `infra/deploy-request` | calls `deploy-aws.yml` for the current `v1` commit (history: `v1` is no longer deployed; on `main` a change to `infra/deploy-request` starts `deploy-aws.yml` directly, because the file is under `infra/`) |
 | `pipeline-smoke.yml` | push to one of the branches listed in the workflow (`openworld`, `reliability`, `fixing_text-pipeline`, `v1-pipeline`) that changes `packages/pipeline/smoke-request`; manual dispatch | runs the real pipeline with Claude for each prompt and commits results back to the branch (see [PIPELINE.md](PIPELINE.md)). To run it from a new topic branch, add the branch to the workflow's list on that branch |
 | `ops-request.yml` | push to `v1` or `main` that changes `infra/ops-request.json` | deletes the games listed in that file from the table and the bucket |
-| `verify-secrets.yml` | push to `v1` or `main` that changes the workflow; manual dispatch | checks the four secrets exist and work, and which regions allow the stack's services, without printing them |
+| `verify-secrets.yml` | push to `v1` or `main` that changes the workflow; manual dispatch | checks the four secrets exist and work, the optional SubQ key when it is set, and which regions allow the stack's services, without printing them |
 
 `main` is the deployed branch. `v1` is the branch the first version was built on and is kept as history.
 
 ## Secrets and variables
 
-Repository secrets (Settings, Secrets and variables, Actions): `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (the deploy user, policy in `infra/deploy-policy.json`), `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. The model keys are passed to the stack as `NoEcho` parameters and end up as Lambda environment variables, encrypted at rest but readable by anyone with `lambda:GetFunctionConfiguration`.
+Repository secrets (Settings, Secrets and variables, Actions): `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (the deploy user, policy in `infra/deploy-policy.json`), `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and optionally `SUBQ_API_KEY` (see "SubQ Savant" below). The model keys are passed to the stack as `NoEcho` parameters and end up as Lambda environment variables, encrypted at rest but readable by anyone with `lambda:GetFunctionConfiguration`.
+
+### SubQ Savant (optional)
+
+`SUBQ_API_KEY` is the key for SubQ Savant, a small low-cost model on an OpenAI-compatible API (`api.subq.ai`). With it the site offers a model switch: `GET /api/health` lists `"models": ["savant"]`, the create form shows the switch, and a game made with it (`POST /api/jobs` with `"model": "savant"`, stored as `job.model`) runs every text stage of intake, the note and change checks, the plan and the build on Savant (`MODEL_PRESET=savant` for that job only). Images and moderation still use OpenAI, so `OPENAI_API_KEY` is needed either way. Savant jobs count against the per-IP limit and the daily spend cap like any other.
+
+- **Switch on:** add the repository secret `SUBQ_API_KEY` and deploy (a dated line in `infra/deploy-request`). **Switch off:** delete the secret and deploy; the workflow then clears the stored key (`SUBQ_OFF=1`). A deploy without the secret never fails.
+- **Check:** the deploy run's annotations say whether the key was present ("SubQ key", "SubQ Savant") and what the live API offers ("Live model choices"). By hand: `curl -s "$(jq -r .apiUrl infra/outputs.json)api/health" | jq .models` prints `["savant"]` when it is on and `null` when it is off. `verify-secrets.yml` lists SubQ's models with the key, reported as absent, or as an error when the key is rejected.
+- **Smoke runs:** `pipeline-smoke.yml` passes the secret through, so `@env MODEL_PRESET=savant` in `packages/pipeline/smoke-request` runs the prompts after it on Savant.
 
 Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (used for absolute share-image URLs). The API and CDN URLs come from `infra/outputs.json` at build time.
 
@@ -81,7 +89,8 @@ The script deploys a `git archive` export of `HEAD` without `library/` and `docs
 ```bash
 curl -s https://gen-engine-ten.vercel.app/api/health          # through Vercel's rewrite
 curl -s "$(jq -r .apiUrl infra/outputs.json)api/health"       # the API Lambda directly
-# both should print {"ok":true,"storage":"aws","pipeline":"real"}
+# both should print {"ok":true,"storage":"aws","pipeline":"real"}, plus "accessCode":true when a code is set
+# and "models":["savant"] when the SubQ key is deployed
 curl -s "https://gen-engine-ten.vercel.app/api/games?limit=10" | jq '.games[] | {id, title}'
 curl -sI "$(jq -r .cdnBase infra/outputs.json)/lib/manifest.json" | head -1
 ```
