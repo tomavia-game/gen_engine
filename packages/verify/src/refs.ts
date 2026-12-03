@@ -120,7 +120,7 @@ export const objectiveKinds = (type: string): { ref: RefKind | null; to: RefKind
     case "escape": return { ref: "faction", to: null, refOptional: true };
     case "chase": return { ref: "enemy_or_vehicle", to: "landmark", toOptional: true };
     case "race": return { ref: "landmark", to: "landmark" };
-    case "escort": return { ref: "npc", to: "landmark" };
+    case "escort": case "tail": return { ref: "npc", to: "landmark" };
     case "steal": return { ref: "vehicle_or_kind", to: "landmark" };
     case "destroy": return { ref: "destroy_target", to: null };
     case "gather": return { ref: "item", to: null };

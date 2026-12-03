@@ -543,7 +543,7 @@ export class Engine {
       }
       case "race": return this.vehicleIds(s).size > 0 && this.landmarkReached(P, o.ref) && this.landmarkReached(P, o.to);
       case "drive": return (o.ref ? this.vehicleMatches(s, o.ref) : this.vehicleIds(s).size > 0) && this.landmarkReached(P, o.to);
-      case "escort": {
+      case "escort": case "tail": {
         const n = this.m.npcs.find((x) => x.value.id === o.ref);
         return !!n && this.at(P, n.region, n.pos) && this.landmarkReached(P, o.to);
       }

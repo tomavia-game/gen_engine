@@ -9,6 +9,7 @@ import { CODES } from "../codes";
 import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
 import { openFixture, type OpenFixtureName } from "./testkit";
+import { storyCases } from "./story.cases";
 
 interface Case {
   name: string;
@@ -323,7 +324,7 @@ const solverCases: Case[] = [
 
 describe("open-world mutations", () => {
 
-  for (const c of [...cases, ...solverCases]) {
+  for (const c of [...cases, ...solverCases, ...storyCases]) {
     it(c.name, () => {
       const spec = c.fixture === "top_lanternfox" ? fixture(c.fixture) : openFixture(c.fixture);
       c.mutate(spec);
@@ -343,7 +344,7 @@ describe("open-world mutations", () => {
   }
 
   it("exercises every open-world code", () => {
-    const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
+    const wanted = new Set([...cases, ...storyCases].flatMap((c) => c.want.map((w) => w.code)));
     const missing = Object.keys(CODES).filter((k) => (k.startsWith("open.") || k === "text.limit") && !wanted.has(k));
     expect(missing).toEqual([]);
   });
