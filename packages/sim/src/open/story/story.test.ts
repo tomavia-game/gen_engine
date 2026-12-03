@@ -21,6 +21,7 @@ import { callSeconds } from "./calls";
 import { story } from "./data";
 import { lookDir, watcherSees } from "./stealth";
 import { spawnVehicle } from "../vehicles/api";
+import { rideAt } from "../vehicles/testkit";
 
 const CITY = "open_saltmarrow";
 const ROAD_Y = 33.5;
@@ -502,6 +503,48 @@ describe("tail", () => {
     shadow(60 * 8);
     expect(g.state.open!.failed).toBeFalsy();
     expect(Math.hypot(ines.x - from.x, ines.y - from.y)).toBeGreaterThan(12);
+  });
+
+  it("a car tail: the car pulls out along its route, notices a car behind it but not one ahead, and a retry puts the player's car back", () => {
+    const g = game(bare((s) => {
+      s.quests = [quest({
+        id: "t", title: "Shadow Ines", desc: "Follow Ines's van to the pier.", main: true, mission: { kind: "story", giver: "rook_tamsin", reward: 1 },
+        stages: [{ text: "Follow Ines's van", objective: { type: "tail", ref: "ines_larkspur", to: "pier_four" }, begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "larkspur_house" }] }],
+      })];
+    }));
+    const npc = g.world.areas[g.area.id]!.spawns.find((x) => x.kind === "npc" && x.ref === "ines_larkspur")!;
+    const mine = rideAt(g, "hatchback", npc.x + 10, npc.y, 0);
+    g.inject({ quests: { t: 0 }, godMode: true });
+    run(g, 1);
+    const start = { x: mine.x, y: mine.y };
+    const van = live(g).find((e) => e.kind === "vehicle" && e.ref === "courier_van")!;
+    expect(van).toBeTruthy();
+    // Within the start distance it sets off, nose first along its route.
+    run(g, 1);
+    const c = van.ai.c as { m: string; pts: { x: number; y: number }[] };
+    expect(c.m).toBe("route");
+    const lead = c.pts.find((q) => Math.hypot(q.x - van.x, q.y - van.y) > 2)!;
+    expect(Math.cos(Math.atan2(lead.y - van.y, lead.x - van.x) - van.dir)).toBeGreaterThan(0.5);
+    // Close in front of it (meeting it head on): no notice.
+    const keep = (k: number, ticks: number) => {
+      for (let i = 0; i < ticks && g.state.mode === "playing"; i++) {
+        mine.x = van.x + Math.cos(van.dir) * k;
+        mine.y = van.y + Math.sin(van.dir) * k;
+        mine.vx = van.vx;
+        mine.vy = van.vy;
+        run(g, 1);
+      }
+    };
+    keep(5, 30);
+    expect(story(g).tail!.notice).toBe(0);
+    // As close behind it: the notice fills, then it spots the player.
+    keep(-5, Math.ceil(STORY.noticeFill * 60) + 30);
+    expect(g.state.open!.failed?.why).toBe("Ines Larkspur spotted you.");
+    g.step(input({ ui: { type: "retry" } }));
+    run(g, 2);
+    expect(g.state.mode).toBe("playing");
+    expect(Math.hypot(mine.x - start.x, mine.y - start.y)).toBeLessThan(1.5);
+    expect(Math.hypot(g.player.x - mine.x, g.player.y - mine.y)).toBeLessThan(0.5);
   });
 
   it("survives a save and load mid-tail and replays to the same state", () => {

@@ -24,6 +24,38 @@ describe("AI drivers (pursuit, routes, flight) for S3 and S5", () => {
     expect(Math.hypot(v.vx, v.vy)).toBeLessThan(0.5);
   });
 
+  it("a slow share still reaches the destination (corners never stall it below the steering dead zone)", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    const v = spawnVehicle(g, "sedan", 66, ROAD_Y + 1, { dir: 0, crew: ["enemy:syndicate_driver"] })!;
+    driveTo(g, v, 194, 194, 0.25);
+    for (let i = 0; i < 60 * 120 && !arrived(v); i++) {
+      g.player.x = v.x + 4;
+      g.player.y = v.y + 4;
+      g.step(NO_INPUT);
+    }
+    expect(arrived(v)).toBe(true);
+  });
+
+  it("a destination far from any car road is reached by the nearest road and then the last stretch", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    const v = spawnVehicle(g, "sedan", 66, ROAD_Y + 1, { dir: 0, crew: ["enemy:syndicate_driver"] })!;
+    const net = roadNet(g)!;
+    // A point further from every street and avenue than the plain routing searches (24 tiles).
+    let target: { x: number; y: number } | null = null;
+    for (let y = 2; y < 254 && !target; y += 2) for (let x = 2; x < 254 && !target; x += 2) {
+      const ep = nearestEdge(net, x, y, 90, ["street", "avenue"]);
+      if (ep && ep.d > 26) target = { x, y };
+    }
+    expect(target).toBeTruthy();
+    if (!target) return;
+    driveTo(g, v, target.x, target.y);
+    const c = v.ai.c as { m: string; pts?: { x: number; y: number }[] };
+    expect(c.m).toBe("route");
+    expect(c.pts!.length).toBeGreaterThan(1);
+    const last = c.pts![c.pts!.length - 1]!;
+    expect(Math.hypot(last.x - target.x, last.y - target.y)).toBeLessThan(0.01);
+  });
+
   it("a pursuer closes on the player's car and keeps on its tail", () => {
     const g = vehicleGame(cityVehicleSpec());
     const mine = rideAt(g, "hatchback", 130, ROAD_Y + 1, 0);

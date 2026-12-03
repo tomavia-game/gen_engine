@@ -12,7 +12,8 @@
  * - The target waits where it stands until the player comes within STORY.tailStart
  *   (tailStartDrive when it drives), so a tail starts in sight, wherever the stage was
  *   taken and on every retry.
- * - Closer than STORY.tail.near (nearDrive when it drives; sneaking shrinks it by
+ * - Closer than STORY.tail.near (nearDrive when it drives, and then only from behind
+ *   its car, not when meeting it head on; sneaking shrinks the walking distance by
  *   STORY.sneakSight) fills the target's notice over STORY.noticeFill; full fails the
  *   stage as spotted. Further than `far` (farDrive) for STORY.tail.lostSeconds fails it
  *   as lost. The target arriving completes the stage.
@@ -118,6 +119,23 @@ function beginTail(g: Game, quest: string, stage: number, st: QuestStage, old: T
   return rec;
 }
 
+/**
+ * The car stood where the stage spawned it, facing any way: point it along the route it was just
+ * ordered, as a driver pulls out. Set off backwards, it swings its nose into the first corner's wall.
+ */
+function pullOut(v: Entity): void {
+  const pts = (v.ai.c as { pts?: { x: number; y: number }[] } | undefined)?.pts ?? [];
+  const lead = pts.find((p) => Math.hypot(p.x - v.x, p.y - v.y) > 2);
+  if (lead && Math.hypot(v.vx, v.vy) < 0.1) v.dir = Math.atan2(lead.y - v.y, lead.x - v.x);
+}
+
+/** The car is on the last leg of its route order: past the road point nearest the place, on the way across. */
+function offRoad(v: Entity): boolean {
+  const c = v.ai.c as { m?: string; pts?: unknown[]; pi?: number } | undefined;
+  const n = c?.m === "route" ? (c.pts?.length ?? 0) : 0;
+  return n >= 2 && (c!.pi ?? 0) >= n - 1;
+}
+
 /** Share of its top speed the target's vehicle drives at. */
 function driveShare(g: Game, ref: string): number {
   const own = vehicleSpeed(g.spec, ref);
@@ -158,10 +176,14 @@ export function tickTail(g: Game): void {
   const band = tailBand(g, rec);
   const dest = destination(g, o);
   const deps = missionDeps();
-  if (!rec.go && dist <= band.start) rec.go = 1;
+  const start = !rec.go && dist <= band.start;
+  if (start) rec.go = 1;
   if (v && v.alive) {
     if (!rec.go) deps.hold(g, v);
-    else if (dest && dest.area === g.area.id) deps.driveTo(g, v, dest.x, dest.y, driveShare(g, v.ref));
+    else if (dest && dest.area === g.area.id) {
+      deps.driveTo(g, v, dest.x, dest.y, driveShare(g, v.ref));
+      if (start) pullOut(v);
+    }
     if (npc) {
       npc.x = v.x;
       npc.y = v.y;
@@ -169,9 +191,10 @@ export function tickTail(g: Game): void {
     }
   } else if (npc && rec.go) walk(g, npc, rec);
   else if (npc) npc.vx = npc.vy = 0;
-  // Arrived: the target is at the destination.
+  // Arrived: the target is at the destination, or its car has left the road where the road comes nearest
+  // it (the place itself can lie off the road, beyond what a car reaches).
   const r = v ? MISSION.arriveRadius * 2 : MISSION.arriveRadius + 1;
-  if (dest && dest.area === g.area.id && Math.hypot(target.x - dest.x, target.y - dest.y) <= r) {
+  if (dest && dest.area === g.area.id && (Math.hypot(target.x - dest.x, target.y - dest.y) <= r || (v && rec.go && offRoad(v)))) {
     rec.done = 1;
     rec.band = 0;
     if (v) deps.hold(g, v);
@@ -182,8 +205,10 @@ export function tickTail(g: Game): void {
     g.d.guideDirty = true;
     return;
   }
-  // Too close fills their notice; too far for too long loses them.
-  if (rec.go && dist < band.near) rec.notice = Math.min(1, rec.notice + g.dt / STORY.noticeFill);
+  // Too close fills their notice; too far for too long loses them. A driving target notices a car on its
+  // tail (in its mirrors), not one it meets coming the other way: its route can lead back past the player.
+  const ahead = !!v && v.alive && Math.cos(v.dir) * (p.x - v.x) + Math.sin(v.dir) * (p.y - v.y) > 0;
+  if (rec.go && dist < band.near && !ahead) rec.notice = Math.min(1, rec.notice + g.dt / STORY.noticeFill);
   else rec.notice = Math.max(0, rec.notice - g.dt / STORY.noticeDrain);
   if (rec.go && dist > band.far) rec.lostT += g.dt;
   else rec.lostT = 0;
