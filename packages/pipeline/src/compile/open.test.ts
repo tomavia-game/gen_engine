@@ -441,7 +441,9 @@ describe("open-world text", () => {
     const look = firstLook(spec);
     expect(look.quest).toBeNull();
     expect(look.marker).toContain("Wheels of Your Own");
-    expect(renderFirstLook(look)).toContain("Guide line");
+    // K1: the engine's guide line is not handed to the tester; the marker reads as the map labels it.
+    expect(renderFirstLook(look)).not.toContain("Guide line");
+    expect(look.marker).toContain('"Rook: Wheels of Your Own"');
   });
 
   it("describes every new objective with its target and place", () => {

@@ -21,6 +21,7 @@ import { TEXT_REPAIR_SYSTEM } from "../prompts/stages";
 import { build } from "../stages/repair";
 import { timed, type Run, type Sections } from "../stages/context";
 import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, type ComprehensionAnswer, type Judgement } from "./comprehension";
+import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
 import { getText, keyForPath } from "./keys";
 import { goalTemplate, stepPhrase } from "./templates";
 
@@ -168,18 +169,31 @@ export async function textPass(run: Run, initial: Sections): Promise<TextPassRes
   const res: TextPassResult = { sections, issuesBefore: before.map(describe), issuesAfter: [], comprehension: [], rewritten: 0, fallback: false };
   const first = await comprehend(run, raw);
   if (first) res.comprehension.push(record("first", first));
+  // K1: open worlds also ask about each story mission (one call); failures join the same repair.
+  const missions = await comprehendMissions(run, raw);
+  const missionsBad = missionsFailed(missions?.judged ?? null);
+  run.notes.push(missionNote("first", missions?.judged ?? null));
 
   if (!measure) {
-    if ((before.length || (first && !first.pass)) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
+    if ((before.length || (first && !first.pass) || missionsBad) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
       try {
-        const fixes = await textRepair(run, raw, candidates(raw, before, first));
+        const fixes = await textRepair(run, raw, withMissionCandidates(raw, candidates(raw, before, first), missions?.looks ?? [], missions?.judged ?? null));
         res.rewritten = Object.keys(fixes).length;
         sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...fixes } };
       } catch (err) {
         run.log(`[text_repair] failed: ${String((err as Error).message).slice(0, 200)}`);
       }
-    } else if (before.length || (first && !first.pass)) res.skipped = "text repair skipped: behind schedule";
+    } else if (before.length || (first && !first.pass) || missionsBad) res.skipped = "text repair skipped: behind schedule";
     let final = build(run, sections).spec;
+    if (missionsBad && run.deadline.has(MIN_MS_FOR_REPAIR - 20_000)) {
+      const again = await comprehendMissions(run, final);
+      run.notes.push(missionNote("after_repair", again?.judged ?? null));
+      const fixes = missionFallbackFixes(final, again?.judged ?? null);
+      if (Object.keys(fixes).length) {
+        sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...fixes } };
+        final = build(run, sections).spec;
+      }
+    }
     if (first && !first.pass && run.deadline.has(MIN_MS_FOR_REPAIR - 20_000)) {
       const again = await comprehend(run, final);
       if (again) res.comprehension.push(record("after_repair", again));

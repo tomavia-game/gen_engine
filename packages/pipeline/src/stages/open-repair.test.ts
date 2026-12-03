@@ -9,7 +9,8 @@ describe("open-world repair mapping", () => {
   it("maps every open-world issue code V1 defines that a section can fix", () => {
     const codes = Object.keys(CODES).filter((c) => c.startsWith("open."));
     // Warnings that need no section change, and seal issues (connections live in the skeleton's regions part).
-    const elsewhere = new Set(["open.district_not_open", "open.special_unanchored", "open.seal_kind", "open.seal_leak", "open.seal_multiple"]);
+    // open.dialogue_promise sits on dialogue paths, which the regular mapping sends to the narrative.
+    const elsewhere = new Set(["open.district_not_open", "open.special_unanchored", "open.seal_kind", "open.seal_leak", "open.seal_multiple", "open.dialogue_promise"]);
     for (const c of codes) {
       if (elsewhere.has(c)) continue;
       expect(CODE_TARGETS.some(([re]) => re.test(c)), c).toBe(true);
