@@ -430,8 +430,8 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
   for (const [qi, si] of [...new Map(stages.map((x) => [x.join(), x])).values()].sort(desc)) {
     const q = s.quests[qi];
     if (!q?.mission || !q.stages[si] || q.stages.length < 2) continue;
-    // The finale's last stage is its point (the boss): never dropped here.
-    if (q.mission.kind === "finale" && si === q.stages.length - 1) continue;
+    // The finale's last fight is its point (the boss): never dropped here. A last talk or walk can go.
+    if (q.mission.kind === "finale" && si === q.stages.length - 1 && q.stages[si]!.objective.type === "defeat") continue;
     const o = q.stages[si]!.objective;
     q.stages.splice(si, 1);
     changes.push(`mission ${q.id} stage ${si + 1} (${o.type} ${o.ref}) dropped: it could not be played as written`);
