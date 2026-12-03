@@ -65,6 +65,8 @@ describe("side jobs and property: static checks", () => {
     const without = check((s) => {
       buyFirst(s);
       s.jobs = [];
+      // The loft mission's own job stage goes with the jobs, or the story would not finish.
+      for (const q of s.quests) q.stages = q.stages.filter((st) => st.objective.type !== "job");
       for (const r of s.regions) for (const l of r.landmarks) if (l.poi === "job") l.poi = "landmark";
     }).find((i) => i.code === "city.buy_unaffordable");
     expect(without?.severity).toBe("error");

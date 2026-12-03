@@ -491,14 +491,20 @@ export const openSaltmarrow: z.input<typeof GameSpec> = {
     {
       id: "m5b_ledger",
       title: "The Ledger's Price",
-      desc: "Captain Marrow wants Rook's copy of the ledger. Decide at Gull Hall who gets it, then defeat the three Nightjar Shooters Vesper sends to Pier Four.",
+      desc: "Captain Marrow wants Rook's copy of the ledger. Decide at Gull Hall who gets it, follow Vesper Kade's car to Pier Four, then defeat the three Nightjar Shooters waiting there.",
       main: true,
       stages: [
         { text: "Tell Captain Marrow who gets the ledger", objective: { type: "talk", ref: "captain_marrow" } },
         {
+          // A tail by car: Vesper drives the Syndicate Runner from the Velvet Room to the pier.
+          text: "Follow Vesper Kade's car to Pier Four",
+          objective: { type: "tail", ref: "vesper_kade", to: "pier_four" },
+          begin: [{ do: "spawn_vehicle", ref: "runner_car", n: 1, at: "velvet_room" }, { do: "call", ref: "captain_marrow", text: "Vesper Kade just left the Velvet Room in her black coupe. Follow her car, and stay out of her mirrors." }],
+        },
+        {
           text: "Defeat 3 Nightjar Shooters at Pier Four",
           objective: { type: "defeat", ref: "nightjar_shooter", n: 3 },
-          begin: [{ do: "spawn_enemy", ref: "nightjar_shooter", n: 3, at: "pier_four" }, { do: "call", ref: "vesper_kade", text: "You picked a side, courier. My shooters are on their way to Pier Four." }],
+          begin: [{ do: "spawn_enemy", ref: "nightjar_shooter", n: 3, at: "pier_four" }, { do: "call", ref: "vesper_kade", text: "You picked a side, courier. My shooters are waiting at Pier Four." }],
         },
       ],
       mission: { kind: "story", giver: "captain_marrow", requires: [{ kind: "quest", ref: "m5_relays" }], reward: 3, act: 3 },

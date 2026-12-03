@@ -486,7 +486,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
     map: "explore",
     deathCost: 0,
     needs: { hunger: 2, warmth: 1 },
-    explore: { interiors: 1, roofs: 0, secrets: 3, collectible: "sun_coin", loot: ["berries", "raw_venison", "coal", "torch_item"] },
+    explore: { interiors: 1, roofs: 0, secrets: 3, collectible: "sun_coin", loot: ["berries", "raw_venison", "fiber", "torch_item"] },
     life: {
       talk: true,
       rob: false,
