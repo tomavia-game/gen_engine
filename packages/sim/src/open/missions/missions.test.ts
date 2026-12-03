@@ -365,6 +365,24 @@ describe("mission-sent attackers", () => {
   });
 });
 
+describe("a mission is no source for what its own stage needs", () => {
+  it("money a stage asks for is never said to come from the mission that asks, or from one that waits on it", () => {
+    const g = game(CITY, [
+      mission("job", [{ text: "x", objective: { type: "deliver", ref: "chits", to: "rook_tamsin", n: 1 } }]),
+      mission("job2", [{ text: "x", objective: { type: "talk", ref: "rook_tamsin" } }], { requires: [{ kind: "quest", ref: "job", n: 1 }] }),
+    ]);
+    start(g, "job");
+    delete g.d.state.player.inventory.chits;
+    g.d.guideDirty = true;
+    run(g, 2);
+    const guide = g.state.guide!;
+    expect(`${guide.instruction} ${guide.reason}`).not.toMatch(/Test Job pays|Test Job opens|finish Test Job/);
+    // A real way to the money: the gangs of the harbour carry it.
+    expect(guide.instruction).toMatch(/some of them drop Chits/);
+    expect(guide.reason).toBe("Rook is waiting for 1 Chits.");
+  });
+});
+
 describe("foes an earlier stage posted", () => {
   const posted = () =>
     game(CITY, [mission("m", [

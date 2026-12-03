@@ -714,7 +714,10 @@ and no spec id ever reaches a sentence.
   them), quests, boss and enemy drops, and rules (by trigger). Abilities from
   ability items and grant actions; flags from switches, plates (with a push
   block), torches, dialogue, quests and rules. Depth is capped at 6 and a
-  visiting set stops cycles. The innermost reason wins. When a shut way cannot
+  visiting set stops cycles. The quest whose stage is being planned is never a
+  source for what that stage needs, and neither is a mission that waits on it
+  (`Planner.within`): money a mission asks for is not said to come from that
+  mission's pay. The innermost reason wins. When a shut way cannot
   be opened the step is dropped and the next source is tried; with nothing at
   all the guide falls back to the stage's own instruction.
 - **Refresh** (`guide/index.ts`): `refreshGuide` runs at the end of every step.

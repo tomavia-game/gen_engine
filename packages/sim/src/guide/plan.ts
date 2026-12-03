@@ -60,6 +60,8 @@ const USE_VERB: Record<string, string> = {
 export class Planner {
   private depth = 0;
   private visiting = new Set<string>();
+  /** Quests whose current stage is being planned (see `within`). */
+  private planning = new Set<string>();
 
   constructor(readonly c: Ctx, readonly guiding: boolean) {}
 
@@ -569,8 +571,30 @@ export class Planner {
   questDone(qid: string): Plan | null {
     const q = this.g.d.quests.find((x) => x.id === qid);
     if (!q || q.state === "done") return null;
-    if (q.state === "active") return this.stage(qid, q);
-    return this.startQuest(qid);
+    if (q.state !== "active") return this.startQuest(qid);
+    // Its stage is being planned already: finishing it is no way to what that stage needs.
+    if (this.planning.has(qid)) return null;
+    return this.within(qid, () => this.stage(qid, q));
+  }
+
+  /**
+   * Plan with a quest marked as the one being worked on. While its stage is planned the quest is no source
+   * for what that stage needs: "First Drop pays Creds" is no way to the coin First Drop asks the player to
+   * hand over, and neither is a later mission that opens once First Drop is done.
+   */
+  /** Is this quest's current stage what is being planned right now? */
+  isPlanning(qid: string): boolean {
+    return this.planning.has(qid);
+  }
+
+  within<T>(qid: string, fn: () => T): T {
+    if (this.planning.has(qid)) return fn();
+    this.planning.add(qid);
+    try {
+      return fn();
+    } finally {
+      this.planning.delete(qid);
+    }
   }
 
   startQuest(qid: string): Plan | null {

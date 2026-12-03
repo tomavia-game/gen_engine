@@ -393,6 +393,8 @@ function startMission(p: Planner, quest: string): Plan | null {
   }
   const active = missions(g).active;
   if (active && active !== quest) {
+    // One mission at a time: wanted for what the running mission's own stage needs, this one cannot be taken.
+    if (p.isPlanning(active)) return null;
     const other = p.questDone(active);
     if (other) return other;
   }

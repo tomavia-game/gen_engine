@@ -179,7 +179,7 @@ function computeGuide(c: Ctx): GuideView | null {
   try {
     if (front) plan = p.questDone(front);
     if (!plan && finale && front !== finale) plan = new Planner(c, true).questDone(finale);
-    if (!plan && goal) plan = p.objective(goal.o, goal.q);
+    if (!plan && goal) plan = goal.q ? p.within(goal.q.id, () => p.objective(goal.o, goal.q)) : p.objective(goal.o, goal.q);
     else if (!plan && g.spec.win.kind === "quest" && g.spec.win.ref) plan = p.questDone(g.spec.win.ref);
   } catch (err) {
     g.warnOnce("guide:plan", `guide failed: ${(err as Error).message}`);
