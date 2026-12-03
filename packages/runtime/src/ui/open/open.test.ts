@@ -203,7 +203,8 @@ describe("crafting model", () => {
 
   it("groups by station: by hand, then stations in reach, then the rest; ready first", () => {
     const g = recipeGroups(vale, inv, views);
-    expect(g.map((x) => x.title)).toEqual(["By hand", "At a Workbench", "At a Furnace", "At an Anvil"]);
+    // The campfire (cooking) joined the Vale in R2.
+    expect(g.map((x) => x.title)).toEqual(["By hand", "At a Workbench", "At a Furnace", "At an Anvil", "At a Campfire"]);
     expect(g[1]!.near).toBe(true);
     expect(g[2]!.near).toBe(false);
     const wb = g[1]!.rows;

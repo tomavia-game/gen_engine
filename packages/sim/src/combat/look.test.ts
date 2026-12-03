@@ -21,7 +21,7 @@ import { aimDir } from "./aim";
  * docs/FLESHOUT.md systems (tutorial, stealth, life and the rest) joined the open-world state.
  * A change here means the open-world simulation changed: record it again on purpose.
  */
-const GOLDEN: Record<string, number> = { open_saltmarrow: 929617793, open_sundered_vale: 2189773935 };
+const GOLDEN: Record<string, number> = { open_saltmarrow: 865323622, open_sundered_vale: 2945781852 };
 
 function replay(id: string, frame: (t: number) => InputFrame, ticks = 900): Game {
   const g = openGame(openSpec(id, true), {}, 3);

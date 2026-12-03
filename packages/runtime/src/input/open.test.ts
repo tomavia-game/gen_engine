@@ -244,10 +244,12 @@ describe("open-world buttons", () => {
   });
 
   it("drops the jump bit on foot and keeps it as the horn in a vehicle", () => {
+    // Without exploration (the reference city has it since R2, and there Jump climbs on foot too).
+    const flat = { ...city, open: { ...city.open!, explore: undefined } } as typeof city;
     const c = core();
     c.keyDown("KeyG");
-    expect(frame(c, city, state()).buttons & Button.Jump).toBe(0);
-    expect(frame(c, city, inCar(0)).buttons & Button.Jump).toBeTruthy();
+    expect(frame(c, flat, state()).buttons & Button.Jump).toBe(0);
+    expect(frame(c, flat, inCar(0)).buttons & Button.Jump).toBeTruthy();
   });
 });
 

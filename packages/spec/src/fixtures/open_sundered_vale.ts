@@ -378,7 +378,7 @@ export const openSunderedVale: z.input<typeof GameSpec> = {
         { text: "Make a furnace", objective: { type: "craft", ref: "furnace_item" } },
         { text: "Place the furnace at your clearing", objective: { type: "build", ref: "furnace" } },
       ],
-      rewards: [{ do: "call", ref: "ottoline", text: "Pebble! I heard your pick from down here. Break the Ironroot Seal in Stonebarrow Hills and come down to the Miners' Camp." }],
+      rewards: [{ do: "call", ref: "ottoline", text: "I heard your pick. Break the Ironroot Seal in Stonebarrow Hills and come down to the Miners' Camp." }],
       mission: { kind: "story", giver: "bramble", requires: [{ kind: "quest", ref: "q2b_hearth" }], act: 2 },
     },
     {

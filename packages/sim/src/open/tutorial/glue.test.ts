@@ -12,7 +12,7 @@ import { HOW_GUIDES } from "../../guide/registry";
 import { spawnNpc } from "../../spawn";
 import { run } from "../../testing";
 import { cityGame, door, teleport } from "../city/test-helpers";
-import { openGame, openSpec, place, quest } from "../core/test-helpers";
+import { openGame, openSpec, place, plain, quest } from "../core/test-helpers";
 import { crime } from "../crime/data";
 import { exploreGame } from "../explore/testkit";
 import { lifeGame, lifeSpec } from "../life/testkit";
@@ -110,7 +110,7 @@ describe("acts in the offer flow", () => {
     const m3 = g.spec.quests.find((q) => q.id === "m3_runner")!;
     expect(offerable(g, m3)).toBe(false);
     expect(todoIds(g)).not.toContain("mission:m3_runner");
-    g.inject({ quests: { m1_wheels: -1, m2_hot_cargo: -1 } });
+    g.inject({ quests: { m1_wheels: -1, m2_hot_cargo: -1, m2b_loft: -1 } });
     run(g, 40);
     expect(offerable(g, m3)).toBe(true);
     expect(todoIds(g)).toContain("mission:m3_runner");
@@ -173,7 +173,8 @@ describe("free-roam sources", () => {
   });
 
   it("games without the systems list none of it", () => {
-    const g = openGame(openSpec("open_saltmarrow"));
+    // The reference city has every system since R2: take it back to one without them.
+    const g = openGame(openSpec("open_saltmarrow", false, plain));
     place(g, g.player.x, g.player.y);
     run(g, 40);
     expect(buildTodo(g).filter((t) => /^(job|property|tame|need|event|companion|secret):/.test(t.id))).toEqual([]);
