@@ -42,6 +42,18 @@ describe("the bot tails and sneaks", () => {
     expect(run.outcome, `${JSON.stringify(run.stuck)}\n${run.log.slice(-25).join("\n")}`).toBe("done");
   }, 120_000);
 
+  // The fixture's own car tail (m5b): a far start, through traffic, to the harbour (reached on seed 5 only
+  // by a path off the car roads). The bot keeps its distance behind the car and brakes rather than overtaking.
+  for (const seed of [2, 5]) {
+    it(`follows Vesper Kade's car from the Velvet Room to Pier Four, seed ${seed}`, () => {
+      const spec = parseSpec(structuredClone(OPEN_FIXTURES.open_saltmarrow!));
+      const m = missionPlan(spec).missions.find((x) => x.quest === "m5b_ledger")!;
+      const { run } = playMission(spec, buildWorld(spec, seed), seed, m);
+      expect(run.outcome, `${JSON.stringify(run.stuck)}\n${run.log.slice(-25).join("\n")}`).toBe("done");
+      expect(run.log.some((l) => l.includes("advanced") && l.includes("Nightjar Shooters"))).toBe(true);
+    }, 180_000);
+  }
+
   it("passes a stage that fails when the Syndicate sees the player", () => {
     const spec = city([
       { text: "Meet Ines at Larkspur House", objective: { type: "talk", ref: "ines_larkspur" } },

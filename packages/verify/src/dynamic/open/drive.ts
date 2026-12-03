@@ -8,9 +8,10 @@
  * - When the vehicle stops making headway for a second, reverse for one second;
  *   after three reverses without progress, get out and walk.
  * - Get out near targets that need feet (the body asks).
- * - Escaping: drive (or run) along roads away from the search centre and the
- *   pursuers until outside the search circle and out of sight; a garage that
- *   clears the wanted level is used when it is nearer and affordable.
+ * - Escaping: a garage that clears the wanted level when it is near and affordable;
+ *   else a building door within HIDE tiles, to wait inside (the law waits outside and
+ *   the stars drop); else drive (or run) along roads away from the search centre and
+ *   the pursuers until outside the search circle and out of sight.
  *
  * The sim's driving model is direction steering: the stick is a world direction and
  * its magnitude the throttle; pointing far behind reverses (packages/sim, vehicles).
@@ -22,6 +23,8 @@ import { along, project, RoadMap, type Route } from "./roads";
 const SHARP = (50 * Math.PI) / 180;
 /** Walking distance a bot will go to fetch a vehicle. */
 const FETCH = 14;
+/** Tiles to a building's door the bot will go to hide from the law. */
+const HIDE = 45;
 /** Get out and walk the last stretch inside this distance (targets are often off the road). */
 export const DISMOUNT = 14;
 
@@ -57,6 +60,8 @@ export class Driver {
   private escapeSince = -1;
   private garageGoal: { x: number; y: number } | null = null;
   private garages: { x: number; y: number }[] | null = null;
+  private hideGoal = "";
+  private hideFailed = new Map<string, number>();
   private roadCache: { area: string; map: RoadMap } | null = null;
 
   constructor(readonly bot: OpenBot) {}
@@ -161,6 +166,22 @@ export class Driver {
     const [dx, dy] = uTurn(v.dir, x - v.x, y - v.y);
     const n = Math.hypot(dx, dy) || 1;
     return { ...NO_INPUT, moveX: (dx / n) * mag, moveY: (dy / n) * mag };
+  }
+
+  /**
+   * The body let the vehicle coast on purpose this tick (inside the distance it keeps, a tail
+   * holding back): slowing down is not lost headway, so the next check measures from here.
+   */
+  coast(): void {
+    const v = this.vehicleView();
+    if (v) this.lastPos = { x: v.x, y: v.y, t: this.bot.tick, sp: Math.hypot(v.vx, v.vy) };
+  }
+
+  /** Slow the vehicle down: the handbrake while it rolls (a mount gallops on that button instead, so it coasts). */
+  brakeInput(): InputFrame {
+    const v = this.vehicleView();
+    const mount = this.bot.spec.vehicles?.find((d) => d.id === v?.ref)?.kind === "mount";
+    return v && !mount && Math.hypot(v.vx, v.vy) > 1 ? { ...NO_INPUT, buttons: Button.Dash } : { ...NO_INPUT };
   }
 
   /** Headway check once a second: reverse when stuck; after three reverses, get out (unless staying). */
@@ -394,6 +415,21 @@ export class Driver {
         }
       }
     }
+    // Inside a building the law waits outside and the stars drop as if out of the circle: wait there.
+    if (!bot.area().open) {
+      bot.idle();
+      return;
+    }
+    // A building near enough to slip into: hide there rather than outrun a pursuit that keeps closing in
+    // from every side (pursuers come from all round the player, so a long chase at three or four stars
+    // is often seen again before the circle is left).
+    const hide = this.hideout();
+    if (hide) {
+      if (this.hideGoal !== hide.id) bot.say(`hide in ${hide.to} (door at ${hide.x.toFixed(0)},${hide.y.toFixed(0)})`);
+      this.hideGoal = hide.id;
+      if (bot.travel(hide.x, hide.y, 0, `hide in ${hide.to}`, false) !== null) this.hideFailed.set(hide.id, t);
+      return;
+    }
     const radius = w.search?.r ?? WANTED.searchRadius[Math.min(5, w.level)] ?? 40;
     const cx = w.search?.x ?? p.x;
     const cy = w.search?.y ?? p.y;
@@ -421,6 +457,31 @@ export class Driver {
       this.escapeGoal = null;
       bot.idle();
     }
+  }
+
+  /**
+   * The nearest open door into a building (an interior with no gate) within HIDE tiles, not
+   * one that failed lately and not a police station, else null. Mission interiors and generated
+   * ones alike: any roof the law waits outside of.
+   */
+  private hideout(): { id: string; to: string; x: number; y: number } | null {
+    const bot = this.bot;
+    const area = bot.area();
+    const p = bot.me();
+    let best: { id: string; to: string; x: number; y: number } | null = null;
+    let bd = HIDE;
+    // Not a police station: the law is inside it and arrests a player on foot at low stars.
+    const lawInside = new Set((area.open?.pois ?? []).filter((q) => q.kind === "station" && q.interior).map((q) => q.interior!));
+    for (const ex of area.exits) {
+      if (ex.gate || !ex.toArea.startsWith("int_") || lawInside.has(ex.toArea)) continue;
+      const failed = this.hideFailed.get(ex.id);
+      if (failed !== undefined && bot.tick - failed < 30 * 60) continue;
+      const x = ex.rect.x + ex.rect.w / 2;
+      const y = ex.rect.y + ex.rect.h / 2;
+      const d = Math.hypot(x - p.x, y - p.y);
+      if (d < bd) (bd = d), (best = { id: ex.id, to: ex.toArea, x, y });
+    }
+    return best;
   }
 
   /** The nearest garage object in this area when the money held pays for a visit, else null. */

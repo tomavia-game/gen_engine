@@ -3,7 +3,7 @@ import { NO_INPUT, type GameSpec, type InputFrame, type SimEvent } from "@gen/sp
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { spawnEnemy } from "../../spawn";
-import { openSpec } from "../core/test-helpers";
+import { openSpec, plain } from "../core/test-helpers";
 import { crime } from "../crime/data";
 import { classify } from "../crime/factions";
 import { spawnPed } from "../vehicles/peds";
@@ -16,6 +16,7 @@ type Life = NonNullable<NonNullable<GameSpec["open"]>["life"]>;
 /** The city fixture (no rules, quests or intro) with a life block and bystander lines. */
 export function lifeSpec(life: Partial<Life> = {}, mut?: (s: GameSpec) => void): GameSpec {
   return openSpec("open_saltmarrow", true, (s) => {
+    plain(s);
     s.open!.life = { talk: true, rob: false, events: 0, eventKinds: [], companions: [], ...life };
     for (const r of s.regions) r.enemies = [];
     const ow = s.peds!.find((p) => p.id === "office_worker")!;

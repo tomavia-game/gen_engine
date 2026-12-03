@@ -1,8 +1,8 @@
 /**
  * X1 exploration in the generator: enterable buildings, roofs with ways up, zip lines and
- * hidden things. Built only when spec.open.explore is set (the golden hashes in
- * open.test.ts pin the worlds without it), deterministically, and everything placed can
- * be reached.
+ * hidden things. Built only when spec.open.explore is set (both reference games set it;
+ * the golden hashes in open.test.ts pin their worlds), deterministically, and everything
+ * placed can be reached.
  */
 import { describe, expect, it } from "vitest";
 import { Tile, type Area, type GameSpec } from "@gen/spec";
@@ -67,7 +67,9 @@ describe.each(Object.entries(OPEN_FIXTURES) as [string, GameSpec][])("%s with ex
   });
 
   it("leaves the world without exploration untouched", () => {
-    const plain = buildWorld(base, 1);
+    const bare = structuredClone(base) as GameSpec;
+    delete bare.open!.explore;
+    const plain = buildWorld(bare, 1);
     expect(plain.areas.open!.open!.climbs).toBeUndefined();
     expect(plain.areas.open!.open!.secrets).toBeUndefined();
     expect(Object.keys(plain.areas).some((k) => k.startsWith("int_b"))).toBe(false);

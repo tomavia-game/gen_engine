@@ -118,9 +118,13 @@ export function provoke(g: Game, e: Entity): void {
 export function classify(g: Game, e: Entity): void {
   const fac = factionOf(g, e);
   if (!fac) return;
-  // The law forgives with the wanted level; anyone else remembers being hit.
+  // The law forgives with the wanted level; anyone else remembers being hit. Foes a mission stage spawned
+  // (spawn_enemy: the brawlers sent to the bar) come to fight whatever their faction thinks of the player:
+  // neutral, they would stand about with no outline while the stage asks the player to defeat them.
   const law = g.spec.open?.wanted.faction;
-  const hostile = (fac !== law && !!e.ai.owProv) || factionHostile(g, fac);
+  // The law's own members included: a defeat stage that sends corrupt officers asks the player to fight them.
+  // Others a stage spawns (guards a stealth stage posts, a chase car's crew) keep their faction's attitude.
+  const hostile = !!e.ai.owFoe || (fac !== law && !!e.ai.owProv) || factionHostile(g, fac);
   if (hostile === !e.ai.owNeu) return;
   e.ai.owNeu = !hostile;
   e.team = hostile ? Team.Hostile : Team.Neutral;

@@ -3,13 +3,19 @@ import type { GameSpec } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { spawnEnemy } from "../../spawn";
-import { openGame, openSpec, place } from "../core/test-helpers";
+import { openGame, openSpec, place, plain } from "../core/test-helpers";
 import { crime } from "./data";
 import { classify } from "./factions";
 
-/** The city fixture without rules, quests or intro, on the hand-built test world, no enemy camps. */
+/**
+ * The city fixture without rules, quests or intro and without the fleshing-out systems (no arrests, barks or
+ * bystander nerve to disturb the crime tests), on the hand-built test world, no enemy camps.
+ */
 export function city(mut?: (s: GameSpec) => void, seed = 1): Game {
-  const g = openGame(openSpec("open_saltmarrow", true, mut), { camps: 0 }, seed);
+  const g = openGame(openSpec("open_saltmarrow", true, (s) => {
+    plain(s);
+    mut?.(s);
+  }), { camps: 0 }, seed);
   noSpawns(g);
   return g;
 }

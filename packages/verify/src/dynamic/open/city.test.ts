@@ -40,4 +40,22 @@ describe("side jobs and property played by the bot", () => {
       expect(run.outcome, JSON.stringify(run.stuck)).toBe("done");
     }, 180_000);
   }
+
+  it("loses four stars by hiding in a building, not in the police station", () => {
+    // Only this side mission at its place (the others would be offered there too).
+    const s = structuredClone(OPEN_FIXTURES.open_saltmarrow!);
+    cityAdditions(s);
+    s.quests.push({
+      id: "c_heat", title: "Heat", desc: "Lose the Harbor Watch.", main: false, auto: false,
+      stages: [{ text: "Lose the Harbor Watch", objective: { type: "escape", n: 1 }, begin: [{ do: "add_wanted", n: 4 }] }],
+      mission: { kind: "side", giver: "", at: "cab_rank", reward: 1 },
+    } as never);
+    const spec2 = parseSpec(s);
+    const first = missionPlan(spec2).missions[0]!;
+    const m = { ...first, quest: "c_heat", kind: "side" as const, giver: "", at: "cab_rank", district: "old_quarter" };
+    const { run } = playMission(spec2, buildWorld(spec2, 1), 1, m);
+    expect(run.outcome, JSON.stringify(run.stuck) + run.log.slice(-30).join("\n")).toBe("done");
+    expect(run.log.some((l) => l.includes("hide in int_"))).toBe(true);
+    expect(run.log.some((l) => /hide in int_watch_station/.test(l))).toBe(false);
+  }, 180_000);
 });

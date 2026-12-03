@@ -132,8 +132,10 @@ describe("choices nobody is asked", () => {
     const s = V();
     quest(s, "s_lanterns").stages[0]!.objective = { type: "choice", ref: "lit_the_way", to: "", n: 1 };
     expect(findChoicesUnset(s)).toMatchObject([{ quest: "s_lanterns", flag: "lit_the_way", setBy: [] }]);
-    // Bramble has no choices: the stage becomes a talk with Bramble.
-    const talk = repair(s, "open.choice_unset");
+    // Without choices in Bramble's dialogue the stage becomes a talk with Bramble.
+    const bare = structuredClone(s);
+    for (const n of bare.dialogues[0]!.nodes) n.choices = [];
+    const talk = repair(bare, "open.choice_unset");
     expect(quest(talk, "s_lanterns").stages[0]!.objective).toMatchObject({ type: "talk", ref: "bramble" });
 
     s.dialogues[0]!.nodes[0]!.choices = [{ text: "I will light the way.", next: "end", if: [], do: [] }];

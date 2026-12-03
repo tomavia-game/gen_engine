@@ -11,7 +11,7 @@ import { Button, Flag, STORY, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import { Game } from "../../game";
 import { input, run, stateHash } from "../../testing";
-import { live, openGame, openSpec, place, quest, rule } from "../core/test-helpers";
+import { live, openGame, openSpec, place, plain, quest, rule } from "../core/test-helpers";
 import { crime } from "../crime/data";
 import { put } from "../crime/test-helpers";
 import { failStage } from "../missions/stages";
@@ -20,14 +20,18 @@ import { currentAct } from "./acts";
 import { callSeconds } from "./calls";
 import { story } from "./data";
 import { lookDir, watcherSees } from "./stealth";
+import { spawnVehicle } from "../vehicles/api";
+import { rideAt } from "../vehicles/testkit";
 
 const CITY = "open_saltmarrow";
 const ROAD_Y = 33.5;
 
-/** The city fixture with acts and endings: missions 1-2 act 1, 3-4 act 2, 5 and the finale act 3. */
+/** The city fixture with its acts replaced by test ones and endings: missions 1-2b act 1, 3-4 act 2, 5, 5b and the finale act 3. */
 function storySpec(mut?: (s: GameSpec) => void): GameSpec {
   return openSpec(CITY, false, (s) => {
-    const acts: Record<string, number> = { m1_wheels: 1, m2_hot_cargo: 1, m3_runner: 2, m4_witness: 2, m5_relays: 3, m6_finale: 3, a_turf: 2 };
+    const acts: Record<string, number> = {
+      m1_wheels: 1, m2_hot_cargo: 1, m2b_loft: 1, m3_runner: 2, m3b_bagman: 2, m3c_file: 2, m4_witness: 2, m5_relays: 3, m5b_ledger: 3, m6_finale: 3, a_turf: 2,
+    };
     for (const q of s.quests) if (q.mission && acts[q.id]) q.mission.act = acts[q.id];
     s.open!.story = {
       acts: [
@@ -156,7 +160,7 @@ describe("acts", () => {
     expect(g.state.open!.act!.banner).toBeGreaterThan(0);
     run(g, STORY.actBanner * 60 + 10);
     expect(g.state.open!.act!.banner).toBe(0);
-    g.inject({ quests: { m1_wheels: -1, m2_hot_cargo: -1 } });
+    g.inject({ quests: { m1_wheels: -1, m2_hot_cargo: -1, m2b_loft: -1 } });
     const next = run(g, 2);
     expect(ev(next, "act").map((a) => a.n)).toEqual([2]);
     expect(g.state.flags.act_two).toBe(true);
@@ -192,13 +196,13 @@ describe("acts", () => {
     expect(g.state.open!.offer?.quest).toBe("m1_wheels");
     g.step(input({ ui: { type: "decline" } }));
     // Act 1 done: now it may be offered.
-    g.inject({ quests: { m1_wheels: -1, m2_hot_cargo: -1 } });
+    g.inject({ quests: { m1_wheels: -1, m2_hot_cargo: -1, m2b_loft: -1 } });
     run(g, 2);
     expect(g.state.open!.markers.some((m) => m.id === "mission:m3_runner")).toBe(true);
   });
 
   it("a game without acts shows nothing", () => {
-    const g = game(openSpec(CITY));
+    const g = game(openSpec(CITY, false, plain));
     const out = run(g, 5);
     expect(ev(out, "act")).toEqual([]);
     expect(g.state.open!.act).toBeUndefined();
@@ -241,7 +245,10 @@ describe("endings", () => {
   });
 
   it("a game without endings wins as before", () => {
-    const g = game(openSpec(CITY, false, (s) => (s.win = { kind: "flag", ref: "won_now", n: 0, text: "You won." })));
+    const g = game(openSpec(CITY, false, (s) => {
+      plain(s);
+      s.win = { kind: "flag", ref: "won_now", n: 0, text: "You won." };
+    }));
     run(g, 2);
     g.inject({ flags: { won_now: true } });
     const out = run(g, 2);
@@ -448,6 +455,98 @@ describe("tail", () => {
     expect(g.state.open!.failed?.why).toBe("You lost Ines Larkspur.");
   });
 
+  it("a trip into an interior and back leaves the target where it was walking", () => {
+    const g = game(tailSpec("pier_four"));
+    const ines = startTail(g);
+    follow(g, ines, 10, 60 * 4);
+    expect(g.d.quests[0]!.state).toBe("active");
+    const at = { x: ines.x, y: ines.y };
+    const me = { x: g.player.x, y: g.player.y };
+    const inside = Object.keys(g.world.areas).find((id) => id !== g.area.id && !g.world.areas[id]!.open)!;
+    expect(inside).toBeTruthy();
+    g.inject({ area: inside });
+    run(g, 30);
+    expect(g.area.id).toBe(inside);
+    g.inject({ area: "open", pos: me });
+    run(g, 2);
+    const back = live(g).find((e) => e.kind === "npc" && e.ref === "ines_larkspur")!;
+    expect(Math.hypot(back.x - at.x, back.y - at.y)).toBeLessThan(1);
+    expect(back.ai.owPin).toBeTruthy();
+    follow(g, back, 10, 60 * 3);
+    expect(g.state.open!.failed).toBeFalsy();
+    expect(g.d.quests[0]!.state).toBe("active");
+    expect(Math.hypot(back.x - at.x, back.y - at.y)).toBeGreaterThan(3);
+  });
+
+  it("the target steps round a parked car in its way rather than walk into it for good", () => {
+    const g = game(tailSpec("pier_four"));
+    const ines = startTail(g);
+    // Stay put until the target is 10 tiles off, then walk its trail 10 tiles behind.
+    const trail: { x: number; y: number }[] = [];
+    const shadow = (ticks: number) => {
+      for (let i = 0; i < ticks && g.d.quests[0]!.state === "active" && !g.state.open!.failed; i++) {
+        trail.push({ x: ines.x, y: ines.y });
+        while (trail.length > 1 && Math.hypot(trail[1]!.x - ines.x, trail[1]!.y - ines.y) >= 10) trail.shift();
+        if (Math.hypot(trail[0]!.x - ines.x, trail[0]!.y - ines.y) >= 10) place(g, trail[0]!.x, trail[0]!.y);
+        run(g, 1);
+      }
+    };
+    shadow(60 * 4);
+    // A van three tiles ahead, just across the line the target walks (as a car the player left on the kerb).
+    const k = Math.hypot(ines.vx, ines.vy);
+    expect(k).toBeGreaterThan(0);
+    const fx = ines.vx / k;
+    const fy = ines.vy / k;
+    const van = spawnVehicle(g, "courier_van", ines.x + fx * 3 - fy * 1.05, ines.y + fy * 3 + fx * 1.05)!;
+    expect(Math.hypot(van.x - ines.x, van.y - ines.y)).toBeLessThan(4.5);
+    const from = { x: ines.x, y: ines.y };
+    shadow(60 * 8);
+    expect(g.state.open!.failed).toBeFalsy();
+    expect(Math.hypot(ines.x - from.x, ines.y - from.y)).toBeGreaterThan(12);
+  });
+
+  it("a car tail: the car pulls out along its route, notices a car behind it but not one ahead, and a retry puts the player's car back", () => {
+    const g = game(bare((s) => {
+      s.quests = [quest({
+        id: "t", title: "Shadow Ines", desc: "Follow Ines's van to the pier.", main: true, mission: { kind: "story", giver: "rook_tamsin", reward: 1 },
+        stages: [{ text: "Follow Ines's van", objective: { type: "tail", ref: "ines_larkspur", to: "pier_four" }, begin: [{ do: "spawn_vehicle", ref: "courier_van", n: 1, at: "larkspur_house" }] }],
+      })];
+    }));
+    const npc = g.world.areas[g.area.id]!.spawns.find((x) => x.kind === "npc" && x.ref === "ines_larkspur")!;
+    const mine = rideAt(g, "hatchback", npc.x + 10, npc.y, 0);
+    g.inject({ quests: { t: 0 }, godMode: true });
+    run(g, 1);
+    const start = { x: mine.x, y: mine.y };
+    const van = live(g).find((e) => e.kind === "vehicle" && e.ref === "courier_van")!;
+    expect(van).toBeTruthy();
+    // Within the start distance it sets off, nose first along its route.
+    run(g, 1);
+    const c = van.ai.c as { m: string; pts: { x: number; y: number }[] };
+    expect(c.m).toBe("route");
+    const lead = c.pts.find((q) => Math.hypot(q.x - van.x, q.y - van.y) > 2)!;
+    expect(Math.cos(Math.atan2(lead.y - van.y, lead.x - van.x) - van.dir)).toBeGreaterThan(0.5);
+    // Close in front of it (meeting it head on): no notice.
+    const keep = (k: number, ticks: number) => {
+      for (let i = 0; i < ticks && g.state.mode === "playing"; i++) {
+        mine.x = van.x + Math.cos(van.dir) * k;
+        mine.y = van.y + Math.sin(van.dir) * k;
+        mine.vx = van.vx;
+        mine.vy = van.vy;
+        run(g, 1);
+      }
+    };
+    keep(5, 30);
+    expect(story(g).tail!.notice).toBe(0);
+    // As close behind it: the notice fills, then it spots the player.
+    keep(-5, Math.ceil(STORY.noticeFill * 60) + 30);
+    expect(g.state.open!.failed?.why).toBe("Ines Larkspur spotted you.");
+    g.step(input({ ui: { type: "retry" } }));
+    run(g, 2);
+    expect(g.state.mode).toBe("playing");
+    expect(Math.hypot(mine.x - start.x, mine.y - start.y)).toBeLessThan(1.5);
+    expect(Math.hypot(g.player.x - mine.x, g.player.y - mine.y)).toBeLessThan(0.5);
+  });
+
   it("survives a save and load mid-tail and replays to the same state", () => {
     const g = game(tailSpec());
     const ines = startTail(g);
@@ -481,7 +580,7 @@ describe("replay and games without the story", () => {
   });
 
   it("a game without open.story, calls or sneak gets no story fields, events or data", () => {
-    const g = game(openSpec(CITY));
+    const g = game(openSpec(CITY, false, plain));
     const out = run(g, 600, { moveX: 1, buttons: Button.Sneak });
     expect(out.some((e) => e.t === "act" || e.t === "call" || e.t === "stealth")).toBe(false);
     const o = g.state.open!;
@@ -490,8 +589,8 @@ describe("replay and games without the story", () => {
     expect(o.stealth).toBeUndefined();
     expect(g.player.flags & Flag.Sneaking).toBe(0);
     // The sneak button without the ability changes nothing.
-    const a = game(openSpec(CITY));
-    const b = game(openSpec(CITY));
+    const a = game(openSpec(CITY, false, plain));
+    const b = game(openSpec(CITY, false, plain));
     run(a, 300, { moveX: 1 });
     run(b, 300, { moveX: 1, buttons: Button.Sneak });
     expect(a.player.x).toBe(b.player.x);

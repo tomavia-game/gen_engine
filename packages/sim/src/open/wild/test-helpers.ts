@@ -6,7 +6,7 @@ import { Block, Creature, Item, Recipe, Tile, Vehicle, type GameSpec } from "@ge
 import type { Entity } from "../../entity";
 import { Game } from "../../game";
 import { run } from "../../testing";
-import { place } from "../core/test-helpers";
+import { place, plain } from "../core/test-helpers";
 import { valeSpec, valeWorld } from "../survival/test-helpers";
 import { creatureDef } from "./data";
 import { makeCreature } from "./creatures";
@@ -25,6 +25,7 @@ export function wildVale(mut?: (s: GameSpec) => void): GameSpec {
  */
 export function addWild(s: GameSpec): void {
   {
+    plain(s);
     s.open!.needs = { hunger: 3, warmth: 2 };
     s.items.push(
       Item.parse({ id: "raw_venison", name: "Raw Venison", kind: "food", look: { tags: "raw red meat" }, n: 1 }),

@@ -2,15 +2,18 @@
 import { Button, Tile, type BuiltWorld, type GameSpec, type SimEvent } from "@gen/spec";
 import { Game } from "../../game";
 import { run } from "../../testing";
-import { openSpec, place } from "../core/test-helpers";
+import { openSpec, place, plain } from "../core/test-helpers";
 import { openTestWorld } from "../core/testworld";
 import { withBlocks, type LayerOptions } from "./testlayer";
 
 export const VALE = "open_sundered_vale";
 
-/** The survival fixture without its quests, rules and intro (missions are S5's). */
+/** The survival fixture without its quests, rules and intro (missions are S5's) and without the fleshing-out systems (wild/ adds its own copy). */
 export function valeSpec(mut?: (s: GameSpec) => void): GameSpec {
-  return openSpec(VALE, true, mut);
+  return openSpec(VALE, true, (s) => {
+    plain(s);
+    mut?.(s);
+  });
 }
 
 export function valeWorld(spec: GameSpec, seed = 1, layer: LayerOptions = {}): BuiltWorld {

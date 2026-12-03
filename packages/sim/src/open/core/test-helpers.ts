@@ -20,6 +20,58 @@ export function openSpec(id: string, bare = false, mut?: (s: GameSpec) => void):
   return s;
 }
 
+/** Item kinds only the fleshing-out systems use. */
+const FLESH_ITEMS = new Set(["armor", "food", "seed", "collectible", "note"]);
+
+/**
+ * Take a copy of a reference game back to one made before the fleshing-out systems
+ * (docs/FLESHOUT.md): no exploration, life, needs or story blocks, no side jobs, property,
+ * armour, animals, crops, fishing rods or campfires (nor the places for jobs, property and
+ * fishing), no barks or bystander lines, and no
+ * climb, vault or sneak. For tests of the systems that predate them (which arrests, needs
+ * or barks would disturb) and for tests that add their own copy of that content.
+ */
+export function plain(s: GameSpec): void {
+  const o = s.open;
+  if (o) {
+    delete o.explore;
+    delete o.life;
+    delete o.needs;
+    delete o.story;
+  }
+  s.jobs = [];
+  s.properties = [];
+  s.creatures = [];
+  // Their places: job boards, properties for sale, fishing spots.
+  const places = new Set(["job", "property", "fishing"]);
+  for (const r of s.regions) r.landmarks = r.landmarks.filter((l) => !places.has(l.poi ?? ""));
+  const extra = new Set(s.items.filter((i) => FLESH_ITEMS.has(i.kind) || (i.kind === "tool" && i.ref === "rod")).map((i) => i.id));
+  // Crops, and stations that only cook (every recipe made at them is food).
+  const food = new Set(s.items.filter((i) => i.kind === "food").map((i) => i.id));
+  const cooks = (id: string) => {
+    const at = (s.recipes ?? []).filter((r) => r.station === id);
+    return at.length > 0 && at.every((r) => food.has(r.item));
+  };
+  const blocks = new Set((s.blocks ?? []).filter((b) => b.kind === "crop" || (b.kind === "station" && cooks(b.id))).map((b) => b.id));
+  for (const i of s.items) if (i.kind === "block" && blocks.has(i.ref)) extra.add(i.id);
+  s.items = s.items.filter((i) => !extra.has(i.id));
+  if (s.blocks) {
+    s.blocks = s.blocks.filter((b) => !blocks.has(b.id));
+    for (const b of s.blocks) if (b.drops) b.drops = b.drops.filter((d) => !extra.has(d.item));
+  }
+  if (s.recipes) s.recipes = s.recipes.filter((r) => !extra.has(r.item) && !r.inputs.some((i) => extra.has(i.item)) && !blocks.has(r.station ?? ""));
+  if (s.vehicles) s.vehicles = s.vehicles.filter((v) => v.kind !== "mount");
+  for (const n of s.npcs) {
+    n.shop = n.shop.filter((x) => !extra.has(x.item));
+    delete n.barks;
+  }
+  for (const p of s.peds ?? []) {
+    delete p.lines;
+    delete p.nerve;
+  }
+  s.player.abilities = s.player.abilities.filter((a) => a !== "climb" && a !== "vault" && a !== "sneak");
+}
+
 export function openGame(spec: GameSpec, opts: TestWorldOptions = {}, seed = 1, world?: BuiltWorld): Game {
   return new Game({ spec, world: world ?? openTestWorld(spec, seed, opts), seed, autostart: true });
 }

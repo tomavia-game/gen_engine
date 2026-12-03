@@ -10,7 +10,6 @@ import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
 import { openFixture, type OpenFixtureName } from "./testkit";
 import { storyCases } from "./story.cases";
-import { cityAdditions } from "@gen/sim/open/city/test-helpers";
 
 interface Case {
   name: string;
@@ -40,7 +39,7 @@ const cases: Case[] = [
   },
   {
     name: "exploration: a discover stage with nothing hidden", fixture: S,
-    mutate: (s) => { quest(s, "m1_wheels").stages[0]!.objective = { type: "discover", ref: "secret", n: 2, to: "" } as never; },
+    mutate: (s) => { delete s.open!.explore; quest(s, "m1_wheels").stages[0]!.objective = { type: "discover", ref: "secret", n: 2, to: "" } as never; },
     want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
   },
   /* ------------------------------------------------------------ settings */
@@ -125,7 +124,7 @@ const cases: Case[] = [
   {
     name: "a mission with no giver or place", fixture: S,
     mutate: (s) => { quest(s, "a_harbor_sprint").mission!.at = ""; },
-    want: [{ code: "open.mission_place", severity: "warn", path: "quests[6].mission.giver" }],
+    want: [{ code: "open.mission_place", severity: "warn", path: "quests[10].mission.giver" }],
   },
   {
     name: "missions that require each other", fixture: S,
@@ -135,12 +134,12 @@ const cases: Case[] = [
   {
     name: "two finales", fixture: S,
     mutate: (s) => { quest(s, "m5_relays").mission!.kind = "finale"; },
-    want: [{ code: "open.finale", path: /^quests\[[45]\]\.mission\.kind$/ }],
+    want: [{ code: "open.finale", path: /^quests\[[79]\]\.mission\.kind$/ }],
   },
   {
     name: "a mission waiting on a flag nothing sets", fixture: S,
     mutate: (s) => { quest(s, "m4_witness").mission!.requires.push({ kind: "flag", ref: "gulls_trust", n: 1 }); },
-    want: [{ code: "open.mission_locked", path: "quests[3].mission.requires", message: /gulls_trust/ }],
+    want: [{ code: "open.mission_locked", path: "quests[6].mission.requires", message: /gulls_trust/ }],
   },
   {
     name: "a giver who waits behind the door their own mission opens", fixture: S,
@@ -150,13 +149,13 @@ const cases: Case[] = [
       marrow.at = "queen_office";
     },
     want: [
-      { code: "open.giver_unreachable", path: "quests[4].mission.giver", message: /captain_marrow.*nightjar_tower.*tower_open/ },
+      { code: "open.giver_unreachable", path: "quests[7].mission.giver", message: /captain_marrow.*nightjar_tower.*tower_open/ },
     ],
   },
   {
     name: "a chase whose target never spawns", fixture: S,
     mutate: (s) => { quest(s, "m3_runner").stages[0]!.begin = []; },
-    want: [{ code: "open.stage_invalid", path: "quests[2].stages[0].begin", message: /spawn_vehicle/ }],
+    want: [{ code: "open.stage_invalid", path: "quests[3].stages[0].begin", message: /spawn_vehicle/ }],
   },
   {
     name: "gathering something no block drops", fixture: V,
@@ -171,12 +170,12 @@ const cases: Case[] = [
   {
     name: "time_out with no timer", fixture: S,
     mutate: (s) => { quest(s, "a_courier_rounds").stages[0]!.timer = 0; },
-    want: [{ code: "open.fail_invalid", path: "quests[7].stages[0].fail[0].kind", message: /no timer/ }],
+    want: [{ code: "open.fail_invalid", path: "quests[11].stages[0].fail[0].kind", message: /no timer/ }],
   },
   {
     name: "npc_dies on someone who is not the escort", fixture: S,
     mutate: (s) => { quest(s, "m4_witness").stages[1]!.fail = [{ kind: "npc_dies", ref: "benny_quill", n: 0 }]; },
-    want: [{ code: "open.fail_invalid", path: "quests[3].stages[1].fail[0].ref", message: /ines_larkspur/ }],
+    want: [{ code: "open.fail_invalid", path: "quests[6].stages[1].fail[0].ref", message: /ines_larkspur/ }],
   },
 
   /* ------------------------------------------------------------- survival */
@@ -237,7 +236,7 @@ const cases: Case[] = [
       quest(s, "m2_hot_cargo").stages[0]!.begin = [];
       s.npcs.find((n) => n.id === "dix_halloran")!.shop.push({ item: "gull_crate", price: 500 });
     },
-    want: [{ code: "open.unaffordable", path: "npcs[1].shop[7].price", message: /pays 90/ }],
+    want: [{ code: "open.unaffordable", path: "npcs[1].shop[8].price", message: /pays 160/ }],
   },
   {
     name: "the law sends nobody at one star", fixture: S,
@@ -272,7 +271,7 @@ const cases: Case[] = [
   {
     name: "a choice nobody is asked", fixture: S,
     mutate: (s) => { quest(s, "a_turf").stages[0]!.objective = { type: "choice", ref: "sided_with_gulls", to: "", n: 1 }; },
-    want: [{ code: "open.choice_unset", path: "quests[8].stages[0].objective.ref", message: /nothing sets that flag/ }],
+    want: [{ code: "open.choice_unset", path: "quests[12].stages[0].objective.ref", message: /nothing sets that flag/ }],
   },
 
   /* ------------------------------------------------------------ references */
@@ -300,7 +299,7 @@ const cases: Case[] = [
     want: [
       { code: "ref.missing", path: "recipes[11].inputs[0].item" },
       { code: "ref.missing", path: "regions[2].connections[1].gate.ref", message: /tool kind/ },
-      { code: "ref.missing", fixed: true, path: "quests[6].rewards[0].ref" },
+      { code: "ref.missing", fixed: true, path: "quests[7].rewards[0].ref" },
     ],
   },
 
@@ -335,20 +334,21 @@ const cases: Case[] = [
   /* ------------------------------------------- C1 side jobs and property (open/city.ts) */
   {
     name: "a taxi job without a vehicle", fixture: S,
-    mutate: (s) => { cityAdditions(s); s.jobs![0]!.vehicle = ""; },
+    mutate: (s) => { s.jobs![0]!.vehicle = ""; },
     want: [{ code: "city.job_invalid", path: "jobs[0].vehicle", message: /names no vehicle/ }],
   },
   {
     name: "a property at a landmark that does not exist", fixture: S,
-    mutate: (s) => { cityAdditions(s); s.properties![0]!.at = "nowhere"; },
+    mutate: (s) => { s.properties![0]!.at = "nowhere"; },
     want: [{ code: "city.property_invalid", path: "properties[0].at", message: /not a landmark/ }],
   },
   {
     name: "a story mission must buy a place nobody can pay for", fixture: S,
     mutate: (s) => {
-      cityAdditions(s);
+      // No side jobs at all, so the job stage of the loft mission goes too.
       s.jobs = [];
-      s.properties![0]!.price = 5;
+      for (const q of s.quests) q.stages = q.stages.filter((st) => st.objective.type !== "job");
+      s.properties!.find((p) => p.id === "quay_loft")!.price = 5;
       const st = quest(s, "m1_wheels").stages[0]!;
       quest(s, "m1_wheels").stages.unshift({ ...st, text: "Buy the Quay Loft", objective: { ...st.objective, type: "buy", ref: "quay_loft", n: 1, to: "" }, begin: [], fail: [], timer: 0 });
     },

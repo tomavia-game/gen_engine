@@ -13,6 +13,10 @@
  *   without a valid ref pick from upgrade, heal, consumable, collectible,
  *   currency; side-view stages lay coin trails of the first currency item (or
  *   collectible).
+ * - open-world exploration (`open.explore`, X1): the collectible is hidden in every
+ *   district when secrets are on; each note is hidden once when secrets or enterable
+ *   buildings are; loot items fill searched stashes and rooms. Placement depends on the
+ *   seed, so these count as scatter over the districts.
  * Copies from play: start items; boss drops (once, guaranteed only at chance 1);
  * enemy drops (repeat for as long as enemies spawn); shops (repeat, bounded by
  * money); give_item / spawn_item actions (once per firing: quest stages and
@@ -47,6 +51,23 @@ export function scatterRegions(spec: GameSpec): Map<string, Set<string>> {
     if (r.beats.some((b) => b.beat === "secret" || b.beat === "maze") || r.layout === "top_dungeon" || r.layout === "side_hub") addKind(secretKind, r.id);
     if (r.beats.some((b) => (b.beat === "treasure" && !ids.has(b.ref)) || b.beat === "choice")) addKind(treasureKind, r.id);
     if (trail) addItem(trail.id, r.id);
+  }
+  for (const [id, regions] of exploreScatter(spec)) for (const r of regions) addItem(id, r);
+  return out;
+}
+
+/** Items open-world exploration hides in the generated world (worldgen open/explore.ts), with the districts they may be in. */
+export function exploreScatter(spec: GameSpec): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  const ex = spec.open?.explore;
+  if (!ex) return out;
+  const districts = spec.regions.filter((r) => r.layout === "top_open").map((r) => r.id);
+  const ids = new Set(spec.items.map((i) => i.id));
+  const hides = ex.secrets > 0 || ex.interiors > 0;
+  if (ex.secrets > 0 && ids.has(ex.collectible)) out.set(ex.collectible, districts);
+  if (hides) {
+    for (const it of spec.items) if (it.kind === "note" && it.id !== ex.collectible) out.set(it.id, districts);
+    for (const id of ex.loot) if (ids.has(id)) out.set(id, districts);
   }
   return out;
 }

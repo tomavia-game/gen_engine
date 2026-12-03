@@ -11,8 +11,12 @@ import { describe, expect, it } from "vitest";
 import { openSpec } from "../core/test-helpers";
 import { ID, missionTable, printTable } from "./table";
 
-/** Objectives that may have no single place: escape always, craft when it needs no station. */
-const NO_TARGET_OK = new Set(["escape", "craft"]);
+/**
+ * Objectives that may have no single place: escape always, craft when it needs no station,
+ * and discover here only: the hand-built world holds no hidden stashes (the world generator
+ * places them; verify's acceptance run plays the stage on generated worlds).
+ */
+const NO_TARGET_OK = new Set(["escape", "craft", "discover"]);
 
 describe("both reference games: every stage is described, located and its fails stated", () => {
   for (const id of ["open_saltmarrow", "open_sundered_vale"]) {

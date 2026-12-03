@@ -26,11 +26,13 @@ export function openEnemies(spec: GameSpec): Set<string> {
   return out;
 }
 
-/** Whether an item comes from a natural block or a recipe (both renewable for counting). */
+/** Whether an item comes from a natural block, a planted crop, a recipe or an animal (all renewable for counting). */
 export function openRenewable(spec: GameSpec, item: string): number {
   if (!spec.open) return 0;
   let n = 0;
-  for (const b of spec.blocks ?? []) if (b.abundance > 0 && b.drops.some((d) => d.item === item)) n++;
+  for (const b of spec.blocks ?? []) if ((b.abundance > 0 || b.kind === "crop") && b.drops.some((d) => d.item === item)) n++;
   for (const r of spec.recipes ?? []) if (r.item === item) n++;
+  // V1 animals: what is hunted or caught, and what a tame herd animal gives every day.
+  for (const c of spec.creatures ?? []) if (c.drops.some((d) => d.item === item) || (c.kind === "herd" && c.food && c.gives === item)) n++;
   return n;
 }

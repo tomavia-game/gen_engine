@@ -12,7 +12,7 @@ import { ACTION_IMPLS, COND_IMPLS } from "../../logic";
 import { openShop } from "../../logic/shop";
 import { input, run } from "../../testing";
 import { core, hostileSpawnOk } from "../core";
-import { inputs, live, openGame, openSpec, place, quest } from "../core/test-helpers";
+import { inputs, live, openGame, openSpec, place, plain, quest } from "../core/test-helpers";
 import { giveMoney, money, setStars, stars } from "../crime";
 import { put } from "../crime/test-helpers";
 import { city } from "./data";
@@ -238,7 +238,7 @@ describe("busted", () => {
 
 describe("an open world without jobs, property or armour", () => {
   it("never creates city data, views or arrests", () => {
-    const g = openGame(openSpec("open_saltmarrow"), { camps: 2 }, 2);
+    const g = openGame(openSpec("open_saltmarrow", false, plain), { camps: 2 }, 2);
     const next = inputs(5);
     const ev: SimEvent[] = [];
     for (let t = 0; t < 1500; t++) {

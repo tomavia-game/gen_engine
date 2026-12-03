@@ -89,6 +89,8 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
     if (e.id < first || e.gone || e.kind === "player" || e.kind === "npc") continue;
     e.ai.owMission = s.quest;
     e.ai.owStage = s.stage;
+    // Sent for the player to defeat: they fight whatever their faction thinks of the player (factions.ts).
+    if (o.type === "defeat" && e.kind === "enemy" && e.ref === o.ref) e.ai.owFoe = true;
     markWatched(g, e, o, s.quest, s.stage);
     pin(e, PIN);
     live++;
@@ -215,6 +217,16 @@ export function retryStage(g: Game): void {
       p.x = start.x;
       p.y = start.y;
       p.vx = p.vy = 0;
+      // At the wheel the player rides where the vehicle is: move the vehicle back too, or the player is
+      // put straight back where the stage failed (a tail target then sets off beside them at once).
+      const pv = missionDeps().vehicle(g);
+      const v = pv ? g.get(pv.id) : undefined;
+      if (v) {
+        v.x = start.x;
+        v.y = start.y;
+        v.vx = v.vy = 0;
+        v.ai.spd = 0;
+      }
     } else requestTransition(g, start.area, "", { x: start.x, y: start.y });
   }
   const st = qd.stages[q.stage]!;

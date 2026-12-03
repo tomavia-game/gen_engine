@@ -8,7 +8,8 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { missionPlan } from "../../open/plan";
-import { playMission } from "./playtest";
+import { createSim } from "@gen/sim";
+import { playMission, startInjection } from "./playtest";
 
 function exploringCity(n: number, ref = "secret"): GameSpec {
   const raw = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
@@ -42,5 +43,20 @@ describe("exploration bot skill", () => {
     const { run, sim } = playMission(spec, world, 1, m);
     expect(run.outcome, JSON.stringify(run.stuck) + "\n" + run.log.slice(-30).join("\n")).toBe("done");
     expect(sim.state.stats.secretsFound).toBe(1);
+  }, 180_000);
+
+  it("walks out of a building it finds itself in when the stage's foes are outside", () => {
+    const raw = structuredClone(OPEN_FIXTURES.open_saltmarrow!) as GameSpec;
+    const m1 = raw.quests.find((q) => q.id === "m1_wheels")!;
+    m1.stages = [{ ...m1.stages[0]!, text: "Defeat a Nightjar Thug", objective: { type: "defeat", ref: "nightjar_thug", n: 1 } as never, begin: [], fail: [] }];
+    const spec = parseSpec(raw);
+    const world = buildWorld(spec, 1);
+    const inside = Object.keys(world.areas).find((id) => /^int_b\d+$/.test(id))!;
+    const m = missionPlan(spec).missions.find((x) => x.quest === "m1_wheels")!;
+    const sim = createSim({ spec, world, seed: 1, autostart: true });
+    sim.inject({ ...startInjection(spec, m), area: inside, pos: world.areas[inside]!.anchors["from:open"]!, quests: { m1_wheels: 0 } });
+    const { run } = playMission(spec, world, 1, m, {}, sim);
+    expect(run.outcome, JSON.stringify(run.stuck) + "\n" + run.log.slice(-30).join("\n")).toBe("done");
+    expect(run.log.some((l) => l.includes(`area ${inside} -> open`))).toBe(true);
   }, 180_000);
 });

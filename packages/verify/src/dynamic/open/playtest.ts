@@ -22,7 +22,7 @@ import { issue } from "../shared";
 import { OpenBot, type BossStart, type OpenBotOptions } from "./bot";
 import { balanceOpenBosses, OPEN_TARGETS } from "./balance";
 import type { BossBalance } from "../balance";
-import { missionDirector } from "./director";
+import { missionDirector, quiet } from "./director";
 import { LADDER_CAP, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import type { OpenRunResult } from "./types";
 
@@ -122,7 +122,9 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   const bot = new OpenBot(sim, spec, { seed, ...o });
   bot.quest = start.quest;
   bot.director = missionDirector(start.quest);
-  bot.accept = (q) => q === start.quest;
+  // A quiet mission (a tail, a stage the law must not see) offered with the law on the bot's heels is turned down
+  // until the wanted level is gone, as the director's escape goal intends: the offer comes back.
+  bot.accept = (q) => q === start.quest && !((sim.state.open?.wanted?.level ?? 0) > 0 && quiet(spec, q));
   const cap = o.cap ?? missionCap(spec, start);
   const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
   const res = place ? bot.run(done, cap) : {

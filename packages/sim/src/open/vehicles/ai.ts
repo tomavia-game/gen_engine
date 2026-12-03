@@ -32,7 +32,7 @@ import { boxBlocked, steer, integrate, NO_DRIVE, type DriveInput } from "./drive
 import { forwardSpeed, statsOf } from "./entity";
 import { horn } from "./events";
 import {
-  edgeDir, lanePoint, laneOffset, nearestEdge, nearestNode, otherEnd, roadNet, routePoints, type NetEdge, type RoadNet,
+  edgeDir, lanePoint, laneOffset, nearestEdge, nearestNode, otherEnd, roadNet, routePoints, type EdgeKind, type NetEdge, type RoadNet,
 } from "./roads";
 import { onImpact } from "./collide";
 
@@ -46,6 +46,13 @@ export type Orders =
   | { m: "flee"; from: number; pts: Pt[]; pi: number; replan: number };
 
 export const orders = (v: Entity): Orders => v.ai.c as Orders;
+
+/**
+ * The least throttle an AI driver asks for while it still wants to move: above the steering
+ * dead zone (drive.ts), so a slow route (a tail target at a low share of top speed) slowing
+ * for a corner still creeps round it, and the stuck watch still sees a driver that wants to go.
+ */
+const CRAWL = 0.2;
 
 /* ------------------------------------------------------------ public orders */
 
@@ -70,12 +77,38 @@ export function pursue(v: Entity, target: number, ram: boolean): void {
   v.ai.c = { m: "pursue", tgt: target, ram, pts: [], pi: 0, replan: 0, rs: "chase", rt: 0 };
 }
 
+/** How far from a place a route order looks for a road to end on, when none is near it. */
+const FAR_ROAD = 96;
+
+const LAND: readonly EdgeKind[] = ["street", "avenue", "path"];
+
+/**
+ * A route order's points: along the roads to (x, y). Without such a route it tries, in turn:
+ * the roads nearest the vehicle and the place even when they are far (a car spawned in a
+ * yard, a pier at the end of a long quay: join the nearest road, leave it where it comes
+ * nearest the place); then, for a land vehicle, footpaths as well (a district its roads
+ * reach only by a path). Only then straight across the city.
+ */
+function routeTo(net: RoadNet, v: Entity, x: number, y: number, kinds: readonly EdgeKind[]): Pt[] {
+  const direct = routePoints(net, v.x, v.y, x, y, kinds);
+  if (direct.length > 1) return direct;
+  const sets = kinds.includes("water") ? [kinds] : [kinds, LAND];
+  for (const ks of sets) {
+    const a = nearestEdge(net, v.x, v.y, FAR_ROAD, ks);
+    const b = nearestEdge(net, x, y, FAR_ROAD, ks);
+    if (!a || !b) continue;
+    const via = routePoints(net, a.x, a.y, b.x, b.y, ks);
+    if (via.length > 1) return [...via.slice(0, -1), { x, y }];
+  }
+  return direct;
+}
+
 /** Drive to (x, y) along roads at `share` of top speed and stop there. */
 export function driveTo(g: Game, v: Entity, x: number, y: number, share = 1): void {
   const net = roadNet(g);
   const st = statsOf(g, v);
-  const pts = net ? routePoints(net, v.x, v.y, x, y, st.impl.roads) : [{ x, y }];
-  v.ai.c = { m: "route", tx: x, ty: y, share: clamp(share, 0.1, 1), pts, pi: 0, done: false };
+  const pts = net ? routeTo(net, v, x, y, st.impl.roads) : [{ x, y }];
+  v.ai.c = { m: "route", tx: x, ty: y, share: clamp(share, CRAWL, 1), pts, pi: 0, done: false };
 }
 
 export function flee(v: Entity, from: number): void {
@@ -166,14 +199,14 @@ function followInput(g: Game, v: Entity, pts: Pt[], f: Follow, share: number, st
   const dx = p.x - v.x;
   const dy = p.y - v.y;
   const d = Math.sqrt(dx * dx + dy * dy);
-  let mag = share;
+  let mag = Math.max(CRAWL, share);
   // Bends: slow toward the corner speed when the next leg turns sharply.
   const q = pts[f.pi + 1];
   if (q) {
     const a1 = Math.atan2(dy, dx);
     const a2 = Math.atan2(q.y - p.y, q.x - p.x);
     const bend = Math.abs(angDiff(a2, a1));
-    if (bend > 0.6 && d < 4 + spd * 0.6) mag = Math.min(mag, Math.max(0.3, 1 - bend / 2.4) * share);
+    if (bend > 0.6 && d < 4 + spd * 0.6) mag = Math.min(mag, Math.max(CRAWL, Math.max(0.3, 1 - bend / 2.4) * share));
   } else if (stop) mag = Math.min(mag, Math.max(0.15, d / 8));
   void st;
   return { x: dx, y: dy, mag, brake: false };
@@ -458,10 +491,20 @@ function fleeInput(g: Game, v: Entity, c: Extract<Orders, { m: "flee" }>): Drive
 
 /** Reverse out of a wedge, then reset to a road node if that did not help. */
 function unstick(g: Game, v: Entity, inp: DriveInput): DriveInput {
-  const want = inp.mag > 0.25;
+  const want = inp.mag >= CRAWL;
   v.ai.pt = (v.ai.pt ?? 0) + g.dt;
   if (v.ai.pt >= 0.5) {
-    const moved = Math.sqrt((v.x - (v.ai.sx ?? v.x)) ** 2 + (v.y - (v.ai.sy ?? v.y)) ** 2);
+    let moved = Math.sqrt((v.x - (v.ai.sx ?? v.x)) ** 2 + (v.y - (v.ai.sy ?? v.y)) ** 2);
+    // On a route, headway is getting nearer the next point: a car rocking back and forth against
+    // a wall at a corner it cut moves, but gets nowhere, and must count as stuck to be reset.
+    const c = orders(v);
+    if (c.m === "route") {
+      const p = c.pts[c.pi];
+      const d = p ? Math.sqrt((p.x - v.x) ** 2 + (p.y - v.y) ** 2) : 0;
+      if (v.ai.rpi === c.pi && v.ai.rd !== undefined) moved = Math.min(moved, v.ai.rd - d);
+      v.ai.rd = d;
+      v.ai.rpi = c.pi;
+    }
     if (want && moved < 0.4 && !(v.ai.blockT > 0)) v.ai.stk = (v.ai.stk ?? 0) + v.ai.pt;
     else v.ai.stk = 0;
     v.ai.sx = v.x;
@@ -504,7 +547,7 @@ export function resetToRoad(g: Game, v: Entity): boolean {
     else if (c.m === "pursue" || c.m === "flee") c.replan = 0;
     else if (c.m === "route") {
       const r = roadNet(g)!;
-      c.pts = routePoints(r, v.x, v.y, c.tx, c.ty, st.impl.roads);
+      c.pts = routeTo(r, v, c.tx, c.ty, st.impl.roads);
       c.pi = 0;
     }
     return true;

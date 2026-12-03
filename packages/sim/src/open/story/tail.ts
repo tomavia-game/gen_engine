@@ -12,7 +12,8 @@
  * - The target waits where it stands until the player comes within STORY.tailStart
  *   (tailStartDrive when it drives), so a tail starts in sight, wherever the stage was
  *   taken and on every retry.
- * - Closer than STORY.tail.near (nearDrive when it drives; sneaking shrinks it by
+ * - Closer than STORY.tail.near (nearDrive when it drives, and then only from behind
+ *   its car, not when meeting it head on; sneaking shrinks the walking distance by
  *   STORY.sneakSight) fills the target's notice over STORY.noticeFill; full fails the
  *   stage as spotted. Further than `far` (farDrive) for STORY.tail.lostSeconds fails it
  *   as lost. The target arriving completes the stage.
@@ -118,6 +119,23 @@ function beginTail(g: Game, quest: string, stage: number, st: QuestStage, old: T
   return rec;
 }
 
+/**
+ * The car stood where the stage spawned it, facing any way: point it along the route it was just
+ * ordered, as a driver pulls out. Set off backwards, it swings its nose into the first corner's wall.
+ */
+function pullOut(v: Entity): void {
+  const pts = (v.ai.c as { pts?: { x: number; y: number }[] } | undefined)?.pts ?? [];
+  const lead = pts.find((p) => Math.hypot(p.x - v.x, p.y - v.y) > 2);
+  if (lead && Math.hypot(v.vx, v.vy) < 0.1) v.dir = Math.atan2(lead.y - v.y, lead.x - v.x);
+}
+
+/** The car is on the last leg of its route order: past the road point nearest the place, on the way across. */
+function offRoad(v: Entity): boolean {
+  const c = v.ai.c as { m?: string; pts?: unknown[]; pi?: number } | undefined;
+  const n = c?.m === "route" ? (c.pts?.length ?? 0) : 0;
+  return n >= 2 && (c!.pi ?? 0) >= n - 1;
+}
+
 /** Share of its top speed the target's vehicle drives at. */
 function driveShare(g: Game, ref: string): number {
   const own = vehicleSpeed(g.spec, ref);
@@ -149,7 +167,7 @@ export function tickTail(g: Game): void {
   rec.lastT = s.t;
   if (rec.done) return;
   const o = t.o;
-  const npc = tailNpc(g, o.ref, false);
+  const npc = walker(g, rec, o.ref);
   const v = rec.veh ? g.get(rec.veh) : undefined;
   const target = v && v.alive ? v : npc;
   if (!target || !target.alive) return;
@@ -158,10 +176,14 @@ export function tickTail(g: Game): void {
   const band = tailBand(g, rec);
   const dest = destination(g, o);
   const deps = missionDeps();
-  if (!rec.go && dist <= band.start) rec.go = 1;
+  const start = !rec.go && dist <= band.start;
+  if (start) rec.go = 1;
   if (v && v.alive) {
     if (!rec.go) deps.hold(g, v);
-    else if (dest && dest.area === g.area.id) deps.driveTo(g, v, dest.x, dest.y, driveShare(g, v.ref));
+    else if (dest && dest.area === g.area.id) {
+      deps.driveTo(g, v, dest.x, dest.y, driveShare(g, v.ref));
+      if (start) pullOut(v);
+    }
     if (npc) {
       npc.x = v.x;
       npc.y = v.y;
@@ -169,9 +191,10 @@ export function tickTail(g: Game): void {
     }
   } else if (npc && rec.go) walk(g, npc, rec);
   else if (npc) npc.vx = npc.vy = 0;
-  // Arrived: the target is at the destination.
+  // Arrived: the target is at the destination, or its car has left the road where the road comes nearest
+  // it (the place itself can lie off the road, beyond what a car reaches).
   const r = v ? MISSION.arriveRadius * 2 : MISSION.arriveRadius + 1;
-  if (dest && dest.area === g.area.id && Math.hypot(target.x - dest.x, target.y - dest.y) <= r) {
+  if (dest && dest.area === g.area.id && (Math.hypot(target.x - dest.x, target.y - dest.y) <= r || (v && rec.go && offRoad(v)))) {
     rec.done = 1;
     rec.band = 0;
     if (v) deps.hold(g, v);
@@ -182,8 +205,14 @@ export function tickTail(g: Game): void {
     g.d.guideDirty = true;
     return;
   }
-  // Too close fills their notice; too far for too long loses them.
-  if (rec.go && dist < band.near) rec.notice = Math.min(1, rec.notice + g.dt / STORY.noticeFill);
+  // Too close fills their notice; too far for too long loses them. A driving target notices a car on its
+  // tail (in its mirrors), not one it meets coming the other way: its route can lead back past the player.
+  // "Ahead" is the way the car moves: backing out of a dead end, its mirrors face the way it reverses.
+  const sp = v ? Math.hypot(v.vx, v.vy) : 0;
+  const hx = v ? (sp > 0.5 ? v.vx / sp : Math.cos(v.dir)) : 0;
+  const hy = v ? (sp > 0.5 ? v.vy / sp : Math.sin(v.dir)) : 0;
+  const ahead = !!v && v.alive && hx * (p.x - v.x) + hy * (p.y - v.y) > 0;
+  if (rec.go && dist < band.near && !ahead) rec.notice = Math.min(1, rec.notice + g.dt / STORY.noticeFill);
   else rec.notice = Math.max(0, rec.notice - g.dt / STORY.noticeDrain);
   if (rec.go && dist > band.far) rec.lostT += g.dt;
   else rec.lostT = 0;
@@ -195,6 +224,36 @@ export function tickTail(g: Game): void {
   if (rec.notice >= 1) failStage(g, t.quest, `${capitalize(name)} spotted you.`);
   else if (rec.lostT >= STORY.tail.lostSeconds) failStage(g, t.quest, `You lost ${name}.`);
 }
+
+/**
+ * The walking target, where the tail left it. Leaving the open area (an interior and back)
+ * drops its live entities, and the NPC comes back from its world spawn at its home: put it
+ * back where it was walking, pinned, so the tail goes on rather than lost at once.
+ */
+function walker(g: Game, rec: TailData, ref: string): Entity | undefined {
+  if (rec.veh) return tailNpc(g, ref, false);
+  const npc = tailNpc(g, ref, !!g.area.open);
+  if (!npc) return undefined;
+  if (rec.lx !== undefined && rec.ly !== undefined && Math.hypot(npc.x - rec.lx, npc.y - rec.ly) > 2) {
+    npc.x = rec.lx;
+    npc.y = rec.ly;
+    npc.vx = npc.vy = 0;
+    npc.mask = MASK.walker;
+    setFlag(npc, Flag.Hidden, false);
+  }
+  pin(npc, PIN);
+  const moved = rec.lx !== undefined && rec.ly !== undefined ? Math.hypot(npc.x - rec.lx, npc.y - rec.ly) : Infinity;
+  rec.stall = rec.go && moved < walkSpeed(g) * g.dt * 0.3 ? (rec.stall ?? 0) + g.dt : 0;
+  rec.lx = npc.x;
+  rec.ly = npc.y;
+  return npc;
+}
+
+const walkSpeed = (g: Game) => (g.moveSpeed || TOP.moveSpeed[2]!) * STORY.tailWalk;
+
+/** Seconds without headway before the target steps aside, and how long a sidestep lasts. */
+const STALL = 0.4;
+const DODGE = 0.8;
 
 /** Walk the road route toward the destination. */
 function walk(g: Game, npc: Entity, rec: TailData): void {
@@ -208,8 +267,27 @@ function walk(g: Game, npc: Entity, rec: TailData): void {
     npc.vx = npc.vy = 0;
     return;
   }
-  const speed = (g.moveSpeed || TOP.moveSpeed[2]!) * STORY.tailWalk;
+  const speed = walkSpeed(g);
   steer(npc, g, pt.x, pt.y, speed);
+  // Something the grid does not hold (a parked car) blocks the way: step aside, to one side and then the
+  // other on the next stall, as a person walks round a car rather than into it.
+  if (!rec.dodge && (rec.stall ?? 0) > STALL) {
+    rec.dodge = DODGE;
+    rec.side = rec.side === 1 ? -1 : 1;
+    rec.stall = 0;
+  }
+  if (rec.dodge) {
+    rec.dodge = Math.max(0, rec.dodge - g.dt);
+    const k = Math.hypot(npc.vx, npc.vy) || 1;
+    const fx = npc.vx / k;
+    const fy = npc.vy / k;
+    const side = rec.side ?? 1;
+    const sx = -fy * side + fx * 0.3;
+    const sy = fx * side + fy * 0.3;
+    const m = Math.hypot(sx, sy) || 1;
+    npc.vx = (sx / m) * speed;
+    npc.vy = (sy / m) * speed;
+  }
   moveBody(g.grid, null, npc, npc.vx * g.dt, npc.vy * g.dt);
   if (Math.abs(npc.vx) > 0.1) npc.facing = npc.vx > 0 ? 1 : -1;
   if (npc.vx || npc.vy) npc.dir = Math.atan2(npc.vy, npc.vx);
