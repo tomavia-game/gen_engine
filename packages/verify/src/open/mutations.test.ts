@@ -252,6 +252,28 @@ const cases: Case[] = [
     ],
   },
 
+  /* ------------------------------------------------- consistency (K1 clarity) */
+  {
+    name: "the giver promises a step no mission has", fixture: V,
+    mutate: (s) => { s.dialogues[0]!.nodes[0]!.text = "Oh! A living person. First you must steal a cart from the mire folk."; },
+    want: [{ code: "open.dialogue_promise", path: "dialogues[0].nodes[0].text", message: /promises a "steal" step.*Drop the step/ }],
+  },
+  {
+    name: "a bush drops a finished pick", fixture: V,
+    mutate: (s) => { s.blocks![3]!.drops.push({ item: "stone_pick", n: 1 }); },
+    want: [{ code: "open.drop_tool", path: "blocks[3].drops[1]", message: /berry_bush drops stone_pick, a tool.*instead of the tool stone_pick/ }],
+  },
+  {
+    name: "three crates where the world spawns one", fixture: S,
+    mutate: (s) => { quest(s, "m2_hot_cargo").stages[0]!.objective.n = 3; },
+    want: [{ code: "open.count_unmet", path: "quests[1].stages[0].objective.n", message: /only ever holds 1.*Lower the count to 1/ }],
+  },
+  {
+    name: "a choice nobody is asked", fixture: S,
+    mutate: (s) => { quest(s, "a_turf").stages[0]!.objective = { type: "choice", ref: "sided_with_gulls", to: "", n: 1 }; },
+    want: [{ code: "open.choice_unset", path: "quests[8].stages[0].objective.ref", message: /nothing sets that flag/ }],
+  },
+
   /* ------------------------------------------------------------ references */
   {
     name: "dangling references in the open tables", fixture: S,

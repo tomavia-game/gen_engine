@@ -19,6 +19,7 @@ import { checkMissions } from "./missions";
 import { checkStory } from "./story";
 import { checkSurvival } from "./survival";
 import { checkWild } from "./wild";
+import { checkConsistency } from "./consistency";
 import { supplyEstimate } from "./supply";
 import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
@@ -31,6 +32,7 @@ export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
 export { ladderItems } from "./survival";
+export { consistencyFindings, fixFor, applyFix, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {
   plan: MissionPlan;
@@ -47,6 +49,7 @@ export function checkOpen(ctx: Ctx): void {
   checkWanted(ctx);
   checkExplore(ctx);
   checkLife(ctx);
+  checkConsistency(ctx);
   for (const row of supplyEstimate(spec)) {
     if (!row.short) continue;
     const bi = (spec.blocks ?? []).findIndex((b) => b.id === row.blocks[0]);

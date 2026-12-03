@@ -33,9 +33,18 @@ export function interactTarget(state: SimState, spec: GameSpec): InteractLabel |
   if (!e) return null;
   if (e.kind === "npc") {
     const npc = spec.npcs.find((n) => n.id === e.ref);
-    const shop = !!npc && !npc.dialogue && npc.shop.length > 0;
+    // A shopkeeper with a job on offer opens the job first (the guide says "Talk to"), so the prompt says so too.
+    const job = !!state.open?.markers.some((m) => m.entity === e.id && m.id.startsWith("mission:"));
+    const shop = !!npc && !npc.dialogue && npc.shop.length > 0 && !job;
     const name = npc?.name ?? humanize(e.ref);
     return shop ? { verb: "Shop", name, phrase: `Shop with ${name}` } : { verb: "Talk", name, phrase: `Talk to ${name}` };
+  }
+  if (e.kind === "vehicle") {
+    // Open worlds: the guide says "Get in the Courier Van"; the prompt uses the same verb.
+    const v = spec.vehicles?.find((x) => x.id === e.ref);
+    const name = v?.name ?? humanize(e.ref);
+    const verb = v?.kind === "mount" ? "Get on" : "Get in";
+    return { verb, name, phrase: `${verb} ${/^the /i.test(name) ? name : `the ${name}`}` };
   }
   if (e.kind === "pickup") {
     const item = spec.items.find((i) => i.id === e.ref);

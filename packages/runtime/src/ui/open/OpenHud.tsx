@@ -24,6 +24,7 @@ import { ItemIcon } from "../play/Status";
 import { WeaponIcon, useMenuActions } from "./common";
 import { touchLayout } from "../../input/touch";
 import { FleshHud } from "./flesh";
+import { StepExtras } from "./flesh/ClarityHud";
 
 const uiAttr = { [UI_ATTR]: "" };
 
@@ -172,7 +173,7 @@ function Cluster(): ReactElement {
 
 function MissionCard({ q }: { q: QuestView }): ReactElement {
   const { spec, state } = useHud();
-  const step = nextStep(state);
+  const step = nextStep(state, q);
   const timer = timerText(q);
   const low = q.timeLeft !== undefined && q.timeLeft >= 0 && q.timeLeft < TIMER_LOW;
   const race = raceText(spec, q);
@@ -187,6 +188,7 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
       </div>
       <div className="gx-ow-mtitle gx-display">{q.title}</div>
       <div className="gx-quest-text gx-ow-instr">{questLine(q)}</div>
+      {!step?.detour ? <StepExtras guide={state.guide} count={!race && !showBar} /> : null}
       {race ? (
         <div className="gx-quest-prog" aria-label={race}>
           <div className="gx-bar"><div className="gx-bar-fill" style={{ width: `${Math.min(100, (q.progress / Math.max(1, q.goal)) * 100)}%` }} /></div>
@@ -214,6 +216,7 @@ function MissionCard({ q }: { q: QuestView }): ReactElement {
           <span className="gx-next-k"><Icon name="crit" />Next</span>
           <span className="gx-next-text">{step.instruction}</span>
           {step.reason ? <span className="gx-next-why">{step.reason}</span> : null}
+          <StepExtras guide={state.guide ? { ...state.guide, after: [] } : null} />
         </div>
       ) : null}
     </div>
@@ -245,6 +248,7 @@ function MissionPanel(): ReactElement | null {
         <div className="gx-quest-title"><Icon name="flag" /><span>Next</span></div>
         <div className="gx-quest-text gx-ow-instr">{step?.instruction || "Find a job: mission markers are on the map."}</div>
         {step?.reason ? <div className="gx-next-why">{step.reason}</div> : null}
+        <StepExtras guide={state.guide} />
         {hasMarkers ? (
           <div className="gx-ow-tipline">Coloured markers on the map are jobs. To see them all, {openKeyWord("map", kind, view)}.</div>
         ) : null}

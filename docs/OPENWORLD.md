@@ -73,8 +73,15 @@ The text-and-wayfinding work on the `fixing_text` branch already makes the engin
 - **The waypoint is a world point and a route.** `ObjectiveTarget` stays a point in the current area; the HUD draws the road route to it on the minimap and an on-screen marker. Inside an interior, the target is the door out ("Leave the building").
 - **Mission markers are always on the map** with an icon per kind (story, side, activity, finale) and the giver's name; the offer card states what, where and the reward before the player accepts.
 - **Results are explicit.** "Mission passed" with the reward; "Mission failed: Ines was killed" with Retry (from the stage start) and Abandon.
+- **How, how many and what next** (K1). `GuideView.how` says how to do the step with the control drawn for the device ("Walk up to Rook and press {interact}", "Hit it with {attack} until it breaks"); `GuideView.progress` is the live count ("1 of 3"); `GuideView.after` is the next line (the next stage, "That finishes Lights Out.", or in free roam the offered mission's first step). Every how line comes from `HOW_GUIDES` (`sim/src/guide/how.ts`), keyed by objective type, `gate:<kind>` or `step:<what>`, with an entry for every objective and gate kind; its verb is the verb the interact prompt shows (a giver reads "Talk to", a vehicle "Get in the <name>").
+- **Long chains never lose the thread.** The guide starts from the tracked mission, else from the first unfinished mission of the story chain, so a chain of any length guides to its next mission rather than falling back to the win text.
+- **Free roam.** `OpenView.todo` lists what there is to do now, nearest first (missions on offer by kind, shops selling something useful and affordable); `UiCommand` `track` chooses which offered mission the guide points at. Other systems add entries with `registerTodoSource` (`sim/src/open/tutorial/todo.ts`).
+- **The first minutes teach the controls.** The tutorial system (`sim/src/open/tutorial/`, order 60) shows one lesson at a time in `OpenView.tutorial` (move, look, interact with the guide's person, the map, then driving and the wanted level, or gathering, crafting and building), each ended by doing it or after `LESSON_MAX` seconds so it never stalls, with a `lesson` event; `Injection.noTutorial` skips it. It also writes the plain reasons: who took you down and what it cost after a respawn, why night is dangerous and what keeps you safe, how to lose the law and when you have.
+- **Offers do not hide the next step.** A giver's dialogue plays once per opening, then the offer card opens directly; a declined giver offers again on the next visit; a giver asked during another mission says when they will have work.
 
 Every new objective type has an instruction template and a target rule (in [Missions](#missions)), so the composer can describe and locate all of them.
+
+**Checks that keep the text honest** (K1). `packages/verify/src/open/consistency.ts` reports a giver's dialogue that promises a step, destination or quest item their missions do not have (`open.dialogue_promise`), a block that drops a tool or weapon (`open.drop_tool`), a collect, deliver or gather count the world cannot supply (`open.count_unmet`) and a choice objective whose flag no dialogue choice sets (`open.choice_unset`); each has a pure fix helper (`fixFor`, `applyFix`). The comprehension check in the text pass does not hand the tester the guide line: it asks about the opening from the title, intro, marker label and first conversation, and about every story mission (at most eight, in one call) from its marker, offer card and the giver's words at that point.
 
 ## The world
 
@@ -455,6 +462,7 @@ One `<OpenHud>` mounted from `PlayHud.tsx` when `state.open` exists, reading the
 - **Clock and money**: time and day with a sun or moon, the dusk warning pulse; money with a rising +n.
 - **Vehicle gauge**: speed and health while driving.
 - **Saves**: a small "Saved" toast; Continue and New Game on the title screen.
+- **Clarity** (K1, `ui/open/flesh/ClarityHud.tsx`, `render3d/open/flesh/clarity.ts`): the mission panel shows the step's How line, an "n of m" count when it has no bar of its own and a "Then" line; a lesson card low in the middle ("Tip 2/6") that never takes input; the free-roam list with Track buttons in the "What now?" panel and on the map screen. In the 3D world: a light beacon with a pulsing ring and a pin over the guide's target (following a moving target), chevrons on the ground along the road route that crawl toward it, and badges over mission givers near the player, coloured by mission kind.
 
 ## Art
 

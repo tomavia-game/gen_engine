@@ -66,6 +66,9 @@ export const CODE_TARGETS: [RegExp, OpenTarget[]][] = [
   // Fleshing out (docs/FLESHOUT.md): acts, calls and tails are written with the missions, and a discover stage
   // is a mission stage. Endings and the exploration settings are settled in compile, not by a section.
   [/^open\.(story_act|story_act_order|story_ref|story_tail|explore_discover)$/, [{ stage: "missions", key: "missions" }]],
+  // K1 consistency (verify/src/open/consistency.ts). open.dialogue_promise is the narrative's (dialogue paths).
+  [/^open\.(count_unmet|choice_unset)$/, [{ stage: "missions", key: "missions" }]],
+  [/^open\.drop_tool$/, [{ stage: "crafting", key: "blocks" }]],
   [/^open\.wanted_ranks$/, [{ stage: "sandbox", key: "factions" }, { stage: "briefOpen", key: "law" }, { stage: "briefOpen", key: "maxStars" }]],
   // Missions are the open world's quests.
   [/^(quest|win)\./, [{ stage: "missions", key: "missions" }]],

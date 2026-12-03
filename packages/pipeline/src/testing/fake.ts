@@ -7,7 +7,7 @@ import type { AssetManifest, GameSpec, PipelineHost, ProgressUpdate, Shot } from
 import { decompile } from "../compile/decompile";
 import { decompileStory } from "../compile/open/decompile";
 import type { StoryOut } from "../authoring/story";
-import { truthOf } from "../text/comprehension";
+import { missionLooks, missionTruth, truthOf } from "../text/comprehension";
 import { CostMeter } from "../providers/cost";
 import type { ImageRequest, ImageResult, JsonRequest, Models, Moderation, VisionRequest } from "../providers/types";
 import type { Clock } from "../util/clock";
@@ -100,6 +100,13 @@ export class FakeModels implements Models {
         const t = truthOf(this.spec);
         return { goal: `Win: ${t.goalNames.join(", ")}`, firstStep: t.firstStep, where: t.firstPlace || t.startRegion, confusing: "" };
       })(),
+      // Open worlds: a tester who understood every story mission's offer (K1).
+      comprehension_missions: {
+        missions: missionLooks(this.spec).map((l) => {
+          const t = missionTruth(this.spec, this.spec.quests.find((q) => q.id === l.quest)!);
+          return { key: l.key, firstStep: t.step, where: t.place || t.district, confusing: "" };
+        }),
+      },
       text_repair: { lines: [] },
       content_review: { violations: [] },
       // Open worlds (docs/OPENWORLD.md).

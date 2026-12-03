@@ -179,6 +179,11 @@ export const CODES = {
   "open.explore_discover": { severity: "error", desc: "A discover stage counts something the world never has enough of." },
   "life.ref": { severity: "error", desc: "A companion, or a recruit, dismiss, has_companion or world_event, names an NPC, weapon, quest or street event the game does not have (open/life.ts)." },
   "life.event_unfit": { severity: "error", desc: "A street event kind the game cannot run (no pedestrians, no hostiles, no currency...), or events switched on without kinds (warn) (open/life.ts)." },
+  /* K1 clarity (open/consistency.ts): what the player is told or given disagrees with what the game can do. */
+  "open.dialogue_promise": { severity: "warn", desc: "A mission giver's dialogue names a step, place or item that none of their missions has." },
+  "open.drop_tool": { severity: "error", desc: "A natural block drops a tool or weapon, which skips the crafting ladder and its tool gates." },
+  "open.count_unmet": { severity: "error", desc: "A collect, deliver or gather count is more than the world can ever supply." },
+  "open.choice_unset": { severity: "error", desc: "A choice objective's flag is set by no dialogue choice, so the player is never asked." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
   /* Story (M1, docs/FLESHOUT.md; open/story.ts) */
   "open.story_act": { severity: "error", desc: "A mission's act is outside open.story.acts, an act has no story mission, or the finale or a story mission sits outside the act order." },

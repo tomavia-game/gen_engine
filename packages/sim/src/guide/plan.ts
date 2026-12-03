@@ -19,7 +19,7 @@ import { gateOpen, type GateSpec } from "../logic/gates";
 import type { Act, Placement } from "./knowledge";
 import { abilityNoun, bossName, flagOpens, enemyCount, enemyName, itemCount, itemOne, itemPlural, landmarkName, npcName, questName } from "./names";
 import { districtSpot, doorPhrase, type Ctx } from "./places";
-import { GATE_GUIDES, ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS, ROUTE_GUIDES } from "./registry";
+import { GATE_GUIDES, HOW_GUIDES, ITEM_SOURCES, OBJECTIVE_GUIDES, QUEST_STARTERS, ROUTE_GUIDES, type HowCtx } from "./registry";
 import { capitalize, compass, definite, indefinite, inPlace, plural, progressOf, sentence } from "./words";
 
 export interface Spot {
@@ -34,9 +34,19 @@ export interface Plan {
   text: string;
   reason: string;
   spot: Spot | null;
+  /** Open worlds: how to do this step (control tokens), when the step knows it. */
+  how?: string;
+  /** Open worlds: a live count for this step (2 of 5), when it has one. */
+  progress?: { n: number; of: number };
 }
 
-const MAX_DEPTH = 6;
+/**
+ * How many requirements deep the planner works back. Long story chains do not count
+ * against it: the guide starts from the first unfinished mission of the chain (see
+ * `chainFront` in guide/index.ts), so this only bounds nested needs (a key behind a door
+ * behind a gate). The visiting set already stops cycles; this caps the cost.
+ */
+const MAX_DEPTH = 8;
 
 /** "1 is" / "4 are", to say how many of something lie in a place. */
 const thereAre = (n: number) => `${n} ${n === 1 ? "is" : "are"}`;
@@ -61,6 +71,20 @@ export class Planner {
   }
 
   /* --------------------------------------------------------------- helpers */
+
+  /** The `how` line for a step from the registry (open worlds only; "" elsewhere). */
+  howFor(key: string, name = "", extra: Partial<HowCtx> = {}): string {
+    const g = this.g;
+    if (!g.spec.open) return "";
+    const fn = HOW_GUIDES[key];
+    return fn ? fn({ g, name, driving: !!g.d.state.open?.vehicle, ...extra }) : "";
+  }
+
+  /** Attach a `how` line to a plan before it goes through `go` (a blocker found there has its own). */
+  withHow(plan: Plan, key: string, name = "", extra: Partial<HowCtx> = {}): Plan {
+    if (this.g.spec.open && plan.how === undefined) plan.how = this.howFor(key, name, extra);
+    return plan;
+  }
 
   spot(p: Placement, label: string): Spot {
     const q = this.c.pos(p);
@@ -213,6 +237,12 @@ export class Planner {
 
   /** What opens a gate. `what` names the shut thing: "the way to the Frozen Stair", "the Summit Gate". */
   need(gate: GateSpec, what: string): Plan | null {
+    const plan = this.needInner(gate, what);
+    if (plan && this.g.spec.open && !plan.how) plan.how = this.howFor(`gate:${gate.kind}`, what, { gate });
+    return plan;
+  }
+
+  private needInner(gate: GateSpec, what: string): Plan | null {
     const k = this.k;
     const What = capitalize(what);
     switch (gate.kind) {
@@ -247,7 +277,7 @@ export class Planner {
     const p = this.c.nearest(this.alive(npc, "npc"));
     if (!p) return null;
     const name = npcName(this.k, npc);
-    return this.go({ text: sentence(`Talk to ${name} ${this.npcWhere(p)}${purpose ? ` ${purpose}` : ""}`), reason: "", spot: this.spot(p, name) });
+    return this.go(this.withHow({ text: sentence(`Talk to ${name} ${this.npcWhere(p)}${purpose ? ` ${purpose}` : ""}`), reason: "", spot: this.spot(p, name) }, "step:talk", name));
   }
 
   fight(boss: string, purpose = ""): Plan | null {
@@ -255,7 +285,7 @@ export class Planner {
     const p = this.c.nearest(this.alive(boss, "boss"));
     if (!p) return null;
     const name = bossName(this.k, boss);
-    return this.go({ text: sentence(`Defeat ${name} ${this.c.where(p.area, this.c.pos(p))}${purpose}`), reason: "", spot: this.spot(p, name) });
+    return this.go(this.withHow({ text: sentence(`Defeat ${name} ${this.c.where(p.area, this.c.pos(p))}${purpose}`), reason: "", spot: this.spot(p, name) }, "step:fight", name));
   }
 
   /** Defeat n enemies of these kinds (any hostile when `refs` is empty), the nearest first. */
@@ -291,7 +321,7 @@ export class Planner {
     if (!refs.length) text = `Defeat the enemies ${where === c.where(c.area, { x: c.px, y: c.py }) ? "here" : where}`;
     else if (refs.length > 1) text = `Defeat every enemy ${region ? inPlace(this.k.regionName(region)) : where}`;
     else text = `Defeat ${enemyCount(this.k, ref, Math.max(1, n))} ${where}`;
-    return this.go({ text: sentence(text + purpose), reason: "", spot });
+    return this.go(this.withHow({ text: sentence(text + purpose), reason: "", spot }, "step:fight", label));
   }
 
   /** Use the nearest usable object with this id or type. */
@@ -316,7 +346,8 @@ export class Planner {
     }
     const verb = verbText || USE_VERB[p.type] || "Use";
     const what = n > 1 && !this.k.objects.has(ref) ? `${n} ${plural(name)}` : label;
-    return this.go({ text: sentence(`${verb} ${what} ${this.c.where(p.area, this.c.pos(p))}`), reason: "", spot: this.spot(p, label) });
+    const key = p.type === "breakable" || p.type === "pylon" ? "step:break" : "step:use";
+    return this.go(this.withHow({ text: sentence(`${verb} ${what} ${this.c.where(p.area, this.c.pos(p))}`), reason: "", spot: this.spot(p, label) }, key, label));
   }
 
   reachRegion(region: string): Plan | null {
@@ -325,7 +356,7 @@ export class Planner {
     if (district) {
       if (c.region === region && c.area === district.area) return null;
       const name = placeInSentence(this.k.regionName(region));
-      return this.go({ text: sentence(`Reach ${name}`), reason: "", spot: { ...district, label: name } });
+      return this.go(this.withHow({ text: sentence(`Reach ${name}`), reason: "", spot: { ...district, label: name } }, "step:reach", name));
     }
     const areas = this.k.regionAreas.get(region) ?? [];
     if (!areas.length) return null;
@@ -354,7 +385,7 @@ export class Planner {
     const name = landmarkName(this.k, id);
     if (a.open) {
       // Points of interest carry their names on the map: the district is enough to say where.
-      return this.go({ text: sentence(`Reach ${name} ${this.c.where(lm.area, lm)}`), reason: "", spot: { area: lm.area, x: lm.x, y: lm.y, label: name } });
+      return this.go(this.withHow({ text: sentence(`Reach ${name} ${this.c.where(lm.area, lm)}`), reason: "", spot: { area: lm.area, x: lm.x, y: lm.y, label: name } }, "step:reach", name));
     }
     const region = this.k.regionName(a.regionId);
     const nx = (lm.x - a.w / 2) / (a.w / 2);
@@ -405,7 +436,9 @@ export class Planner {
       const there = c.where(area, at);
       const text = need === 1 ? `Pick up ${one} ${there}` : sameRegion >= need ? `Collect ${need} more ${itemPlural(k, item)} ${there}` : `Collect ${need} more ${itemPlural(k, item)}. ${thereAre(sameRegion)} ${there}`;
       const spot: Spot = loose ? { area, x: loose.x, y: loose.y, entity: loose.id, label: one } : this.spot(p!, one);
-      return this.go({ text: sentence(text), reason: "", spot });
+      const plan: Plan = { text: sentence(text), reason: "", spot };
+      if (n > 1) plan.progress = { n: Math.min(n, c.inv(item)), of: n };
+      return this.go(this.withHow(plan, "step:pickup", one));
     }
     if (p) {
       const e = c.entity(p);
@@ -418,7 +451,8 @@ export class Planner {
         }
       }
       const verb = p.type === "breakable" ? "Break" : "Open";
-      return this.go({ text: sentence(`${verb} ${definite(name)} ${c.where(p.area, c.pos(p))} to get ${one}`), reason: "", spot: this.spot(p, definite(name)) });
+      const plan: Plan = { text: sentence(`${verb} ${definite(name)} ${c.where(p.area, c.pos(p))} to get ${one}`), reason: "", spot: this.spot(p, definite(name)) };
+      return this.go(this.withHow(plan, p.type === "breakable" ? "step:break" : "step:open", definite(name)));
     }
     const acts = k.itemActs.get(item) ?? [];
     for (const act of acts) {
@@ -441,7 +475,7 @@ export class Planner {
       }
       const name = npcName(k, shop.npc);
       const price = cur && shop.price > 0 ? ` for ${itemCount(k, cur, shop.price)}` : "";
-      return this.go({ text: sentence(`Buy ${one} from ${name} ${this.npcWhere(sp)}${price}`), reason: "", spot: this.spot(sp, name) });
+      return this.go(this.withHow({ text: sentence(`Buy ${one} from ${name} ${this.npcWhere(sp)}${price}`), reason: "", spot: this.spot(sp, name) }, "step:buy", name));
     }
     for (const source of ITEM_SOURCES) {
       const plan = source(this, item, n);
@@ -509,7 +543,7 @@ export class Planner {
         const block = (this.g.world.areas[p.area]?.spawns ?? []).some((s) => k.typeOf(s) === "push_block");
         text = block ? `Push the block onto ${name} ${this.c.where(p.area, this.c.pos(p))}` : `Stand on ${name} ${this.c.where(p.area, this.c.pos(p))}`;
       } else text = `${USE_VERB[p.type] ?? "Use"} ${name} ${this.c.where(p.area, this.c.pos(p))}`;
-      return this.go({ text: sentence(text), reason: "", spot: this.spot(p, name) });
+      return this.go(this.withHow({ text: sentence(text), reason: "", spot: this.spot(p, name) }, "step:use", name));
     }
     const acts = k.flagActs.get(flag) ?? [];
     for (const act of acts) {
