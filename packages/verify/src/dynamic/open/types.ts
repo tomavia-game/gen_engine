@@ -32,6 +32,8 @@ export type Goal =
   | { kind: "craft"; recipe: string; n: number; why: string; station?: { x: number; y: number } }
   /** Place a block item on this tile (build mode). */
   | { kind: "place"; area: string; item: string; x: number; y: number; why: string }
+  /** Feed a wild animal the food it is tamed with (walk up to it and press interact). */
+  | { kind: "feed"; area: string; entity: number; x: number; y: number; why: string }
   /** Sleep in the bed object at this tile. */
   | { kind: "sleep"; area: string; x: number; y: number; why: string }
   /** A skill takes over this tick (gathering, crafting, building); it steps the sim itself. */
@@ -42,7 +44,7 @@ export const goalKey = (g: Goal): string => {
   switch (g.kind) {
     case "talk": return `talk:${g.area}:${g.npc}`;
     case "use": return `use:${g.area}:${g.ref}`;
-    case "smash": case "board": case "chase": return `${g.kind}:${g.entity}`;
+    case "smash": case "board": case "chase": case "feed": return `${g.kind}:${g.entity}`;
     case "hunt": return `hunt:${g.area}:${g.refs.join(",")}`;
     case "boss": return `boss:${g.ref}`;
     case "escape": return "escape";

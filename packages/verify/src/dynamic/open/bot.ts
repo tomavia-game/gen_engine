@@ -735,6 +735,26 @@ export class OpenBot {
         return this.doMine(g);
       case "place":
         return this.doPlace(g);
+      case "feed": {
+        // V1 taming (wild.ts): the animal grazes about, so follow the live entity; feed when the sim offers it.
+        const e = this.state.entities.find((x) => x.id === g.entity);
+        const x = e?.x ?? g.x;
+        const y = e?.y ?? g.y;
+        if (this.driving()) {
+          this.driver.getOut();
+          return null;
+        }
+        if (Math.hypot(p.x - x, p.y - y) < 1.6 && st.open?.needs?.prompt?.act === "feed") {
+          const k = goalKey(g);
+          if (st.tick - (this.pressT.get(k) ?? -999) > 20) {
+            this.pressT.set(k, st.tick);
+            this.progress();
+            this.step({ ...NO_INPUT, aimX: x - p.x, aimY: y - p.y, buttons: Button.Interact });
+          } else this.idle();
+          return null;
+        }
+        return this.travel(x, y, 1, g.why, true);
+      }
       case "sleep": {
         const d = Math.hypot(p.x - g.x, p.y - g.y);
         if (d < 1.6) {

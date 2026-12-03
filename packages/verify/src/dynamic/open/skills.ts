@@ -10,10 +10,12 @@
  * - build: get the block items, then place them on the sparse grid around home (or the
  *   stage's `to` landmark).
  * - collect of something mined or crafted: make it.
+ * - tame: get the food, find the animal, feed it (wild.ts).
  */
 import type { Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
+import { tameGoal } from "./wild";
 
 export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | null {
   const st = bot.state;
@@ -66,9 +68,11 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
       const to = o.to ? bot.body.know.anchor(o.to)[0] : undefined;
       return s.placeGoal(b.item, `place ${ref} (${left} more)`, to && to.area === st.areaId ? to : undefined);
     }
+    case "tame":
+      return tameGoal(bot, o);
     case "collect": {
       if (!s || s.have(o.ref) >= Math.max(1, o.n)) return null;
-      const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref));
+      const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref)) || (bot.spec.creatures ?? []).some((c) => c.kind !== "fish" && c.drops.some((d) => d.item === o.ref));
       return made ? s.need(o.ref, Math.max(1, o.n), `have ${o.n} ${o.ref}`) : null;
     }
     default:
