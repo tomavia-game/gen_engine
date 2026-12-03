@@ -17,6 +17,7 @@ import { HEROES, NPCS, type CharacterDef } from "./characters";
 import { BOSSES, ENEMIES, THEME_BIOMES } from "./enemies";
 import { EFFECTS, ITEMS, PROJECTILES, WEAPONS_HORIZONTAL, WEAPONS_VERTICAL } from "./items";
 import { FAMILIES, OBJECTS, type Family } from "./objects";
+import { fleshJobs } from "./jobs_flesh";
 import { openWorldJobs } from "./jobs_ow";
 import { colorsIn, makeTags, slug, splitEntry, title, uniqueIds, words } from "./tags";
 
@@ -351,6 +352,8 @@ export function allJobs(): Job[] {
     ...objectJobs(),
     // Open world last, so older ids never change (docs/OPENWORLD-ASSETS.md).
     ...openWorldJobs(uid),
+    // Fleshing-out art (docs/FLESHOUT.md, A2) after that, for the same reason.
+    ...fleshJobs(uid),
   ];
   return [...jobs.filter((j) => j.slice), ...jobs.filter((j) => !j.slice)];
 }
