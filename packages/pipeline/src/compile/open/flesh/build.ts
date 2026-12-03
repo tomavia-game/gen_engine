@@ -146,9 +146,14 @@ export function buildFlesh(oc: OpenCtx, ctx: Ctx, w: FleshWorld, fix: (m: string
       const id = item(x.name, ["armor"]);
       if (!id) continue;
       const sellers = w.npcs.filter((n) => n.shop.length);
-      const seller = w.npcs.find((n) => n.id === ctx.t.npc.resolve(x.seller, sellers.map((s) => s.id))) ?? sellers[0];
-      if (!seller || w.npcs.some((n) => n.shop.some((s) => s.item === id))) continue;
-      if (seller.shop.length >= SHOP_MAX_OPEN) continue;
+      if (w.npcs.some((n) => n.shop.some((s) => s.item === id))) continue;
+      // The shop named, else the first with room: armour nobody sells could never be worn.
+      const named = w.npcs.find((n) => n.id === ctx.t.npc.resolve(x.seller, sellers.map((s) => s.id))) ?? sellers[0];
+      const seller = named && named.shop.length < SHOP_MAX_OPEN ? named : sellers.find((n) => n.shop.length < SHOP_MAX_OPEN);
+      if (!seller) {
+        fix(`armour ${id}: every shop is full; nobody sells it`);
+        continue;
+      }
       seller.shop.push({ item: id, price: ECONOMY.price[3]! });
       fix(`npc ${seller.id}: sells the armour ${id}`);
     }

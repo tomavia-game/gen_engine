@@ -45,11 +45,23 @@ describe("code fixes", () => {
   });
 
   it("a choice nobody is asked becomes a talk, or is set by a dialogue choice", () => {
+    const sets = (sp: GameSpec, flag: string) =>
+      sp.dialogues.some((d) => d.nodes.some((n) => n.who === "bramble" && n.choices.some((c) => c.do.some((a) => a.do === "set_flag" && a.ref === flag))));
+    // Bramble puts a choice to the player in the reference game (stay or leave): one of its options sets the flag.
     const s = vale();
     quest(s, "s_lanterns").stages[0]!.objective = { type: "choice", ref: "lit_the_way", to: "", n: 1 };
+    expect(sets(s, "lit_the_way")).toBe(false);
     const r = codeConsistency(s);
-    expect(quest(r.spec, "s_lanterns").stages[0]!.objective).toMatchObject({ type: "talk", ref: "bramble" });
+    expect(quest(r.spec, "s_lanterns").stages[0]!.objective).toMatchObject({ type: "choice", ref: "lit_the_way" });
+    expect(sets(r.spec, "lit_the_way")).toBe(true);
     expect(codes(r.spec)).not.toContain("open.choice_unset");
+    // Without any choice in Bramble's conversations, the stage becomes a talk with Bramble.
+    const t = vale();
+    for (const d of t.dialogues) for (const n of d.nodes) if (n.who === "bramble") n.choices = [];
+    quest(t, "s_lanterns").stages[0]!.objective = { type: "choice", ref: "lit_the_way", to: "", n: 1 };
+    const u = codeConsistency(t);
+    expect(quest(u.spec, "s_lanterns").stages[0]!.objective).toMatchObject({ type: "talk", ref: "bramble" });
+    expect(codes(u.spec)).not.toContain("open.choice_unset");
   });
 
   it("fixes several problems at once and leaves dialogue promises to the text repair", () => {

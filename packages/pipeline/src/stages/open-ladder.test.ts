@@ -40,13 +40,17 @@ describe("open-world ladder steps", () => {
     expect(b.kind).toBe("simplify");
     s = b.spec;
     expect(s.quests.find((q) => q.id === "m3_runner")!.stages[0]!.objective).toMatchObject({ type: "drive", to: "lighthouse_point" });
-    // Still failing after two more tries: the mission is cut and m4 requires what m3 required.
+    // Still failing after two more tries: the mission is cut and the one after it requires what it required.
+    const reqs = (sp: GameSpec, id: string) => sp.quests.find((q) => q.id === id)!.mission!.requires.map((r) => r.ref);
+    const before = reqs(s, "m3_runner");
+    const next = s.quests.find((q) => q.mission?.kind === "story" && reqs(s, q.id).includes("m3_runner"))!.id;
+    expect([before, next]).toEqual([["m2b_loft"], "m3b_bagman"]);
     tried.set("m3_runner", 3);
     const c = openStep(s, rep(), tried);
     expect(c.kind).toBe("cut_story");
     s = c.spec;
     expect(s.quests.some((q) => q.id === "m3_runner")).toBe(false);
-    expect(s.quests.find((q) => q.id === "m4_witness")!.mission!.requires.map((r) => r.ref)).toEqual(["m2_hot_cargo"]);
+    expect(reqs(s, next)).toEqual(before);
     // Districts are never cut.
     expect(s.regions.length).toBe(city().regions.length);
   });
