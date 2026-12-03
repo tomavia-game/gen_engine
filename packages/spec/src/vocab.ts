@@ -49,7 +49,7 @@ export const ABILITIES = v({
   /** X1 exploration. */
   climb: { desc: "Climb ladders, drainpipes and vines to rooftops and ledges, ride zip lines, and drop back down.", views: ["top"], enabled: false },
   /** M1 missions: stealth. */
-  sneak: { desc: "Hold the sneak button to move quietly: guards, the law and animals notice the player only from close by.", views: ["top"], enabled: false },
+  sneak: { desc: "Hold the sneak button to move quietly: guards, the law and animals notice the player only from close by.", views: ["top"] },
 });
 export type AbilityId = keyof typeof ABILITIES;
 
@@ -324,7 +324,7 @@ export const OBJECTIVES = v({
   drive: { desc: "Arrive at landmark to while driving or riding a vehicle of kind ref (empty = any vehicle).", views: ["top"] },
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package enables it.
   /** M1 missions. */
-  tail: { desc: "Follow NPC ref (on foot, or in the vehicle this stage's begin actions give them) to landmark to without being noticed and without losing them: stay behind, not too close and not too far.", views: ["top"], enabled: false },
+  tail: { desc: "Follow NPC ref (on foot, or in the vehicle this stage's begin actions give them) to landmark to without being noticed and without losing them: stay behind, not too close and not too far.", views: ["top"] },
   /** X1 exploration. */
   discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, or empty for any place not yet on the map.", views: ["top"], enabled: false },
   /** V1 survival depth. */
@@ -372,7 +372,7 @@ export const TRIGGERS = v({
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package fires it.
   /** X1 */ discovered: { desc: "The player finds a place for the first time. ref = landmark id, a point of interest kind, or 'secret' (empty = any).", views: ["top"], enabled: false },
   /** X1 */ entered_building: { desc: "The player goes inside a building. ref = landmark id (empty = any building).", views: ["top"], enabled: false },
-  /** M1 */ act_began: { desc: "Story act n begins (1-based).", views: ["top"], enabled: false },
+  /** M1 */ act_began: { desc: "Story act n begins (1-based).", views: ["top"] },
   /** V1 */ tamed: { desc: "The player tames creature ref (empty = any).", views: ["top"], enabled: false },
   /** C1 */ job_done: { desc: "The player finishes a fare, delivery or target of side job ref (empty = any).", views: ["top"], enabled: false },
   /** C1 */ property_bought: { desc: "The player buys property ref (empty = any).", views: ["top"], enabled: false },
@@ -395,7 +395,7 @@ export const CONDITIONS = v({
   /** S3 */ rep: { desc: "Reputation with faction ref (-100..100) compared to n with op.", views: ["top"] },
   /** S4 */ knows_recipe: { desc: "The player knows recipe ref.", views: ["top"] },
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
-  /** M1 */ act: { desc: "The story act (1-based) compared to n with op.", views: ["top"], enabled: false },
+  /** M1 */ act: { desc: "The story act (1-based) compared to n with op.", views: ["top"] },
   /** L1 */ has_companion: { desc: "NPC ref is following the player (empty = anyone is).", views: ["top"], enabled: false },
   /** C1 */ owns: { desc: "The player owns property ref.", views: ["top"], enabled: false },
 });
@@ -445,8 +445,8 @@ export const ACTIONS = v({
   /** S1 */ mark: { desc: "Put a map marker on at (landmark or object id) labelled text, until unmark.", views: ["top"] },
   /** S1 */ unmark: { desc: "Remove the map marker on at.", views: ["top"] },
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
-  /** M1 */ call: { desc: "A phone or radio call from NPC ref: their name and text show for a few seconds without stopping play. For mission chatter, warnings, taunts and what to do next.", views: ["top"], enabled: false },
-  /** M1 */ set_ending: { desc: "Choose the ending shown when the game is won. ref = ending id.", views: ["top"], enabled: false },
+  /** M1 */ call: { desc: "A phone or radio call from NPC ref: their name and text show for a few seconds without stopping play. For mission chatter, warnings, taunts and what to do next.", views: ["top"] },
+  /** M1 */ set_ending: { desc: "Choose the ending shown when the game is won. ref = ending id.", views: ["top"] },
   /** L1 */ recruit: { desc: "NPC ref joins the player as a companion and follows them until dismissed.", views: ["top"], enabled: false },
   /** L1 */ dismiss: { desc: "Companion ref goes back to their post (empty = every companion).", views: ["top"], enabled: false },
   /** L1 */ world_event: { desc: "Start street event ref near the player now.", views: ["top"], enabled: false },

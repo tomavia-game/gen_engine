@@ -534,7 +534,15 @@ export interface OpenView {
   /** K1 clarity: what there is to do right now besides the tracked step, nearest first (the free-roam list). */
   todo?: TodoView[];
   /** M1 story: the act the story is in, or null when the game has no acts. */
-  act?: { n: number; of: number; title: string } | null;
+  act?: {
+    n: number;
+    of: number;
+    title: string;
+    /** The act's intro sentence (model-written, shown as written on the act banner). */
+    intro?: string;
+    /** Seconds the act banner has left on screen; 0 or absent when it is not showing. */
+    banner?: number;
+  } | null;
   /** M1 story: the phone or radio call on screen, or null. */
   call?: CallView | null;
   /** M1 stealth: null unless a stage with a spotted fail or a tail objective is active, or the player is sneaking. */
@@ -600,6 +608,25 @@ export interface StealthView {
   notice: number;
   /** Tail objectives: -1 too close, 0 good, 1 falling behind. Absent otherwise. */
   tail?: number;
+  /** Tail objectives: the target's entity (the NPC, or the vehicle it drives), the distance to it and the band to keep (tiles), and 0..1 of the lost timer. */
+  target?: number;
+  dist?: number;
+  near?: number;
+  far?: number;
+  lost?: number;
+  /** Watchers near the player whose sight matters now, for sight cones: where they look (radians), how far they see in a cone of how many degrees, and their notice 0..1. */
+  watchers?: WatcherView[];
+}
+
+/** M1: one watcher's sight, for the sight cone the renderer draws. */
+export interface WatcherView {
+  entity: number;
+  x: number;
+  y: number;
+  dir: number;
+  range: number;
+  cone: number;
+  notice: number;
 }
 
 /** L1 */

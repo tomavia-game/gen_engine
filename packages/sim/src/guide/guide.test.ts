@@ -173,6 +173,7 @@ describe("instructions", () => {
     craft: () => ({ g: open("open_sundered_vale", { type: "craft", ref: "stone_pick" }), text: "Make a Stone Pick at a Workbench. You need 3 more Stone.", label: "Fennick's Clearing" }),
     build: () => ({ g: open("open_sundered_vale", { type: "build", ref: "plank_wall", n: 10 }), text: "Place 10 Plank Walls at Fennick's Clearing.", label: "Fennick's Clearing" }),
     drive: () => ({ g: open("open_saltmarrow", { type: "drive", to: "palm_gazebo" }), text: "Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.", label: "Palm Gazebo" }),
+    tail: () => ({ g: open("open_saltmarrow", { type: "tail", ref: "ines_larkspur", to: "palm_gazebo" }, {}, "larkspur_house", 10), text: "Follow Ines Larkspur to Palm Gazebo in Palm Heights without being seen.", label: "Ines Larkspur" }),
   });
 
   it("covers every objective type in the vocabulary", () => {
