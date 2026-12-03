@@ -1,10 +1,8 @@
-# Fleshing-out run E, the last check before the merge to main (after the fixes run D led to: a stage that asks
-# for several of a tool whose material was split off asks for the material; a checkpoint's touch counts as its
-# use and the how line says how each kind of object is used; the bot walks onto touch objects, keeps off a
-# doorway beside the person it talks to, stands on one ladder rung per tool tier and fishes).
-# One prompt at a time: the two prompts the round was asked to get close to, and the frozen island that fishes.
+# Fleshing-out run F, the measurement on the code that goes to main (after the fixes run E led to: walking up to
+# a gated door that already stands open counts as opening it; a station's same-named material is the item that
+# places it; a road route ends on the goal district's own roads; headway along a road route counts as progress).
+# One prompt at a time: the two prompts the round was asked to get close to.
 @concurrency 1
-@out flesh-e
+@out flesh-f
 [mature] make GTA
 make minecraft
-[answers camera=first size=L] a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition
