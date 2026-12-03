@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { api, ApiError } from "../../lib/api";
-import { getAccessCode, saveAccessCode, saveJobEntry, setActiveJob } from "../../lib/creator";
+import type { ModelChoice } from "@gen/spec";
+import { getAccessCode, getModelChoice, saveAccessCode, saveJobEntry, saveModelChoice, setActiveJob } from "../../lib/creator";
+import { effectiveModel, jobModel, offeredModels, SAVANT_COPY } from "../../lib/models";
 import { EXAMPLES } from "../examples";
 import { Glyph } from "../Glyph";
 import styles from "./CreateForm.module.css";
@@ -20,16 +22,27 @@ export function CreateForm() {
   // The site may ask for an access code before it makes a game (GET /api/health says so; a 401 says so too).
   const [needsCode, setNeedsCode] = useState(false);
   const [code, setCode] = useState("");
+  // Model choices the server offers beside the default (GET /api/health), and the creator's
+  // remembered choice, which counts only while it is offered.
+  const [offered, setOffered] = useState<ModelChoice[]>([]);
+  const [remembered, setRemembered] = useState<ModelChoice>("default");
+  const model = effectiveModel(remembered, offered);
   const ref = useRef<HTMLTextAreaElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const hintId = useId();
   const errId = useId();
+  const savantId = useId();
+  const savantHelpId = useId();
 
   useEffect(() => {
     let live = true;
     setCode(getAccessCode());
-    void api.needsAccessCode().then((yes) => {
-      if (live && yes) setNeedsCode(true);
+    setRemembered(getModelChoice());
+    // One health read answers both: whether to ask for a code and which models to offer.
+    void api.health().then((h) => {
+      if (!live) return;
+      if (h?.accessCode === true) setNeedsCode(true);
+      setOffered(offeredModels(h));
     });
     return () => {
       live = false;
@@ -63,9 +76,10 @@ export function CreateForm() {
     setBusy(true);
     setError(null);
     try {
-      const job = await api.createJob(trimmed, sent);
+      const job = await api.createJob(trimmed, sent, model);
       saveAccessCode(sent);
-      saveJobEntry({ id: job.id, prompt: trimmed, editToken: job.editToken, createdAt: Date.now() });
+      const ran = jobModel(job);
+      saveJobEntry({ id: job.id, prompt: trimmed, editToken: job.editToken, createdAt: Date.now(), model: ran === "default" ? undefined : ran });
       if (job.status !== "failed") setActiveJob(job.id);
       router.push(`/make/${encodeURIComponent(job.id)}`);
     } catch (err) {
@@ -81,6 +95,12 @@ export function CreateForm() {
       setError(err instanceof ApiError ? err.message : "Something went wrong. Please try again.");
       setBusy(false);
     }
+  }
+
+  function setSavant(on: boolean) {
+    const next: ModelChoice = on ? "savant" : "default";
+    setRemembered(next);
+    saveModelChoice(next);
   }
 
   function pickExample(text: string) {
@@ -155,6 +175,30 @@ export function CreateForm() {
                 if (error) setError(null);
               }}
             />
+          </div>
+        ) : null}
+        {offered.includes("savant") ? (
+          <div className={styles.model}>
+            <button
+              type="button"
+              id={savantId}
+              role="switch"
+              aria-checked={model === "savant"}
+              aria-describedby={savantHelpId}
+              className={styles.switch}
+              disabled={busy}
+              onClick={() => setSavant(model !== "savant")}
+            >
+              <span className={styles.thumb} aria-hidden="true" />
+            </button>
+            <div className={styles.modelText}>
+              <label htmlFor={savantId} className={styles.modelLabel}>
+                {SAVANT_COPY.label}
+              </label>
+              <p id={savantHelpId} className={styles.modelHelp}>
+                {SAVANT_COPY.help}
+              </p>
+            </div>
           </div>
         ) : null}
         <div className={styles.bar}>

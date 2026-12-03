@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { GameBundle, GameRecord } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
-import { getEditToken } from "../../lib/creator";
+import { getEditToken, getJobEntryForGame } from "../../lib/creator";
 import { contentNotice, needsContentNotice } from "../../lib/mature";
+import { SAVANT_COPY } from "../../lib/models";
 import { Emblem } from "../Emblem";
 import { Glyph } from "../Glyph";
 import { Player } from "../player/Player";
@@ -19,6 +20,8 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   const [game, setGame] = useState(initial);
   const [access, setAccess] = useState<Access>(initial.published ? "ok" : "checking");
   const [editToken, setEditToken] = useState<string>();
+  // The creator's own browser remembers which model wrote this game (lib/creator.ts); others are not told.
+  const [savant, setSavant] = useState(false);
   const [bundle, setBundle] = useState<GameBundle>();
   const [loadError, setLoadError] = useState<string>();
   const [attempt, setAttempt] = useState(0);
@@ -43,6 +46,7 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
   useEffect(() => {
     const token = getEditToken(game.id);
     setEditToken(token);
+    setSavant(Boolean(token) && getJobEntryForGame(game.id)?.model === "savant");
     if (!game.published) setAccess(token ? "ok" : "private");
   }, [game.id, game.published]);
 
@@ -183,6 +187,12 @@ export function PlayClient({ initial }: { initial: GameRecord }) {
           <span className={styles.barName}>{game.title}</span>
           {!game.published ? <span className={styles.privateTag}>Private</span> : null}
           {game.mature ? <span className={styles.matureTag}>Mature</span> : null}
+          {savant ? (
+            <span className={styles.modelTag} title={SAVANT_COPY.tag} data-testid="model-tag">
+              <span className="visually-hidden">Written with </span>
+              {SAVANT_COPY.short}
+            </span>
+          ) : null}
         </div>
         <div className={styles.tools}>
           {isCreator && !game.published ? (

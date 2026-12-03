@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { Job } from "@gen/spec";
 import { api, ApiError } from "../../lib/api";
 import { getJobEntry, rememberGame, saveJobEntry, setActiveJob, type JobEntry } from "../../lib/creator";
+import { jobModel } from "../../lib/models";
 import { isRefusal, screenFor } from "../../lib/progress";
 import { carryAnswers, startRequest } from "../../lib/sheet";
 import { Failure } from "./Failure";
@@ -36,6 +37,12 @@ export function JobFlow({ id }: { id: string }) {
   useEffect(() => {
     if (job?.editToken && !getJobEntry(id)?.editToken) setEntry(saveJobEntry({ id, prompt: job.prompt, editToken: job.editToken }));
   }, [id, job?.editToken, job?.prompt]);
+
+  // Remember a non-default model with the job, so the creator's play page can name it too.
+  const model = jobModel(job);
+  useEffect(() => {
+    if (model !== "default" && getJobEntry(id)?.model !== model) setEntry(saveJobEntry({ id, model }));
+  }, [id, model]);
 
   const status = job?.status;
   const gameId = job?.gameId;
@@ -94,8 +101,10 @@ export function JobFlow({ id }: { id: string }) {
     setRetrying(true);
     setRetryError(undefined);
     try {
-      const fresh = await api.createJob(job.prompt);
-      saveJobEntry({ id: fresh.id, prompt: job.prompt, editToken: fresh.editToken, createdAt: Date.now() });
+      // A retry runs on the same model as the job it replaces (if the server still offers it).
+      const fresh = await api.createJob(job.prompt, undefined, model);
+      const ran = jobModel(fresh);
+      saveJobEntry({ id: fresh.id, prompt: job.prompt, editToken: fresh.editToken, createdAt: Date.now(), model: ran === "default" ? undefined : ran });
       if (fresh.status === "questions") {
         const answers = carryAnswers(fresh.questions ?? [], job.answers ?? entry?.answers ?? {});
         const notes = job.notes ?? entry?.notes;
