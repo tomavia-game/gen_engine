@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { Button, OBJECTIVES, Quest, available, type GameSpec, type Objective, type SimEvent, type Spawn } from "@gen/spec";
 import { openSpec } from "../open/core/test-helpers";
 import { openTestWorld } from "../open/core/testworld";
+import { cityAdditions } from "../open/city/test-helpers";
 import { setMissionDeps } from "../open/missions/deps";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Entity } from "../entity";
@@ -173,6 +174,21 @@ describe("instructions", () => {
     craft: () => ({ g: open("open_sundered_vale", { type: "craft", ref: "stone_pick" }), text: "Make a Stone Pick at a Workbench. You need 3 more Stone.", label: "Fennick's Clearing" }),
     build: () => ({ g: open("open_sundered_vale", { type: "build", ref: "plank_wall", n: 10 }), text: "Place 10 Plank Walls at Fennick's Clearing.", label: "Fennick's Clearing" }),
     drive: () => ({ g: open("open_saltmarrow", { type: "drive", to: "palm_gazebo" }), text: "Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.", label: "Palm Gazebo" }),
+  });
+
+  // C1 city depth (packages/sim/src/open/city): a side job and a property on the city fixture.
+  const city = (objective: Partial<Objective> & { type: Objective["type"] }) => {
+    const spec = openSpec("open_saltmarrow", true, (s) => {
+      cityAdditions(s);
+      s.quests = [Quest.parse({ id: "main", title: "The Job", main: true, auto: true, stages: [{ text: "Model text", objective }] })];
+    });
+    const g = new Game({ spec, world: openTestWorld(spec, 1), seed: 1, autostart: true });
+    run(g, 1);
+    return g;
+  };
+  Object.assign(cases, {
+    job: () => ({ g: city({ type: "job", ref: "cab_fares", n: 3 }), text: "Go to Gull Cabs in the Old Quarter to start Cab Fares (0 of 3).", label: "Gull Cabs" }),
+    buy: () => ({ g: city({ type: "buy", ref: "quay_loft" }), text: "Earn 360 more chits with Cab Fares at Gull Cabs in the Old Quarter.", label: "Gull Cabs" }),
   });
 
   it("covers every objective type in the vocabulary", () => {

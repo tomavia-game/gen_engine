@@ -92,6 +92,16 @@ function push(g: Game, t: Entity, k: number, dx: number, dy: number): void {
   }
 }
 
+/**
+ * Open worlds (C1): a hook that may lower the damage a hit deals the player, down to 0
+ * (worn armour soaks it; an arrest replaces a fall). Only consulted when spec.open is set.
+ */
+export type PlayerHurtHook = (g: Game, dmg: number, o: HitOpts) => number;
+let playerHurtHook: PlayerHurtHook | null = null;
+export function setPlayerHurtHook(h: PlayerHurtHook | null): void {
+  playerHurtHook = h;
+}
+
 /** Damage the player. Respects dash, i-frames, god mode and shield_block. */
 export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
   const e = g.player;
@@ -107,7 +117,8 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
     }
   }
   const armor = Math.min(0.75, pct(g.mods, "armor"));
-  const dmg = Math.max(1, Math.round(amount * (1 - armor)));
+  let dmg = Math.max(1, Math.round(amount * (1 - armor)));
+  if (playerHurtHook && g.spec.open) dmg = playerHurtHook(g, dmg, o);
   e.hp -= dmg;
   e.hurtT = 0;
   g.d.state.player.hp = Math.max(0, e.hp);

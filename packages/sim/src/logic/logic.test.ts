@@ -10,7 +10,7 @@ import { ACTION_IMPLS, COND_IMPLS, runActions } from "./index";
 import { grantXp } from "./progression";
 
 /** The 11 open-world actions (docs/OPENWORLD.md, "Contracts"): implemented by the open-world systems, not the core. */
-const OPEN_ACTION_IDS = new Set(["add_wanted", "clear_wanted", "add_rep", "give_money", "give_vehicle", "spawn_vehicle", "set_time", "unlock_recipe", "fail_quest", "mark", "unmark"]);
+const OPEN_ACTION_IDS = new Set(["add_wanted", "clear_wanted", "add_rep", "give_money", "give_vehicle", "spawn_vehicle", "set_time", "unlock_recipe", "fail_quest", "mark", "unmark", "give_property"]);
 import { giveItem } from "./items";
 import { FIXTURES } from "@gen/spec/fixtures";
 

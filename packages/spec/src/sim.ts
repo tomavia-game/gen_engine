@@ -664,6 +664,10 @@ export interface JobView {
   earned: number;
   /** Seconds left for the current step, -1 when untimed. */
   timeLeft: number;
+  /** "offer": the player can start this job here (the prompt); "running": it is in progress. Absent = running. */
+  state?: "offer" | "running";
+  /** What the next fare, delivery or target pays, in currency units. */
+  pay?: number;
 }
 
 /** C1 */
@@ -677,6 +681,12 @@ export interface PropertyView {
   income: number;
   x: number;
   y: number;
+  /** The player stands at its door: the buy prompt (not owned) or the visit (owned). */
+  here?: boolean;
+  /** Income waiting to be collected there, in currency units. */
+  bank?: number;
+  /** Owning it makes it a safehouse. */
+  safehouse?: boolean;
 }
 
 /**
