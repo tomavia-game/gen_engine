@@ -161,7 +161,7 @@ Owns: `packages/sim/src/open/story/`, `ui/open/flesh/StoryHud.tsx`, `render3d/op
 
 ## Wave 2 (after the packages are merged)
 
-All nine wave 1 packages are merged. Still disabled in the vocabulary: the `rooftop` place kind, the street events `brawl`, `pursuit`, `street_race` and `rare_beast`, the job kinds `hunt` and `supply`, and every `OPEN_FEATURES` id (P2 enables those it authors). Five packages run in parallel; the rules for every work package above still hold.
+All nine wave 1 packages are merged. Still disabled in the vocabulary: the `rooftop` place kind, the street events `brawl`, `pursuit`, `street_race` and `rare_beast`, the job kinds `hunt` and `supply`, and every `OPEN_FEATURES` id (P2 enables those it authors). Six packages run in parallel; the rules for every work package above still hold, with each package's owned files listed below.
 
 ### P2 Authoring the new systems (pipeline compile and stages, design)
 
@@ -193,7 +193,11 @@ Owns `skills/`, `packages/pipeline/src/prompts/skills.ts` (the skill texts and b
 - The camera rig and the cutaway follow a player on a roof; climbing, jumping and zip lines read well in each camera.
 - First-person hands and held items with more shape; the interior ceiling and night lighting re-shot; frame cost of first person brought to the overhead camera's.
 - Every flesh layer (`render3d/open/flesh/`) checked in overhead, chase and first person: upright markers, fade at the view edge, nothing attached to a hidden player.
-- A `creature:<id>` art slot so the library can hold animals, with the code-drawn animal as the fallback.
+- Animals draw their library art when the `creature:<id>` slot (`slot.creature`) resolves, with the code-drawn animal as the fallback.
+
+### A2 Library art (assets, library, asset resolution)
+
+Owns `packages/assets/`, `library/` and `packages/pipeline/src/assets/`. Taxonomy rows and generation jobs for the new item kinds (food, seeds, armour, notes, the collectible) and for animals; the art itself, generated within a small spend cap recorded in `library/ledger.jsonl`; resolution of `creature:<id>` and of the new item kinds in the asset stage, so a generated game's roast meat, seed bag, armour vest and deer have pictures. The assets vocabulary coverage test passes without an exemption.
 
 ### R2 Reference games (fixtures, golden hashes, acceptance)
 
