@@ -76,6 +76,15 @@ describe("wild static checks", () => {
     expect(codes(issues).some((i) => i.code === "wild.food" && i.path === "open.needs.hunger"), describeIssues(issues)).toBe(true);
   });
 
+  it("a rod with no fish, fish with no rod and a tamable animal with no food are warned about", () => {
+    const noFish = staticCheck(wild((s) => (s.creatures = s.creatures!.filter((c) => c.kind !== "fish"))));
+    expect(codes(noFish.issues).some((i) => i.code === "wild.unused" && /no fish/.test(i.message))).toBe(true);
+    const noRod = staticCheck(wild((s) => (s.items = s.items.filter((i) => i.id !== "fishing_rod"))));
+    expect(codes(noRod.issues).some((i) => i.code === "wild.unused" && /no fishing rod/.test(i.message))).toBe(true);
+    const noFood = staticCheck(wild((s) => (creature(s, "fox").food = "")));
+    expect(codes(noFood.issues).some((i) => i.code === "wild.unused" && i.path === "creatures[2].food")).toBe(true);
+  });
+
   it("a cooking recipe whose input only an animal gives is not flagged as unsourced", () => {
     const { issues } = staticCheck(wild((s) => {
       s.recipes!.push(Recipe.parse({ id: "r_hide_bag", item: "plank", inputs: [{ item: "hide", n: 2 }] }));
