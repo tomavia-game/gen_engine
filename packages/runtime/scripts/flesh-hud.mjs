@@ -80,10 +80,15 @@ async function run(game, sizeName) {
   };
   const overlaps = () => ctl((sel) => {
     const els = [];
+    // Faded out itself or through an ancestor (the status column steps aside for the act banner).
+    const faded = (e) => {
+      for (let n = e; n && n.nodeType === 1; n = n.parentElement) if (Number(getComputedStyle(n).opacity) < 0.05) return true;
+      return false;
+    };
     for (const s of sel) for (const e of document.querySelectorAll(s)) {
       const r = e.getBoundingClientRect();
       const cs = getComputedStyle(e);
-      if (r.width < 2 || r.height < 2 || cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) < 0.05 || e.closest("[hidden]")) continue;
+      if (r.width < 2 || r.height < 2 || cs.visibility === "hidden" || cs.display === "none" || faded(e) || e.closest("[hidden]")) continue;
       els.push({ s: s + (e.getAttribute("aria-label") ? `[${e.getAttribute("aria-label")}]` : ""), r, e });
     }
     const hits = [];
