@@ -665,6 +665,15 @@ export class OpenBot {
           if (other) {
             const key = goalKey(g);
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
+            // First a place beside the target from which the press reaches it (nearer than every vehicle's
+            // edge and every other person): a giver against a wall with a scooter parked in front of her.
+            const clear = g.kind === "board" ? null : this.clearSpot(e, key);
+            if (clear) {
+              const nr = this.nav().drive(clear.x, clear.y, 0.15);
+              if (nr.kind === "move") this.step(nr.input);
+              else this.walkTo(clear.x, clear.y);
+              return null;
+            }
             // A parked vehicle in the way for long (the target stands in a nook beside it): move it, as a person
             // would: get in, drive it off a few tiles, get out.
             if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing) && ((other.flags & Flag.Owned) !== 0 || st.player.abilities.includes("hotwire")) && !this.unmovable.has(other.id)) {
@@ -1140,6 +1149,58 @@ export class OpenBot {
     return ex ? { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 } : null;
   }
 
+  /** Spots tried for a goal's target from which the press still went elsewhere, and the one being tried. */
+  private clearBad: { key: string; spots: Set<string>; at: string; since: number } = { key: "", spots: new Set(), at: "", since: 0 };
+
+  /**
+   * A place to stand beside a person or object from which Interact goes to it, by the sim's own rule
+   * (objects/index.ts and vehicles/player.ts): it is nearer than any other person or usable object, and
+   * nearer than the edge of any vehicle. The nearest such place that is not in a wall or a vehicle; a place
+   * stood on for a second without getting the prompt is not offered again for this goal. Null when none.
+   */
+  private clearSpot(t: EntityView, key: string): { x: number; y: number } | null {
+    const p = this.me();
+    const tick = this.state.tick;
+    const bad = this.clearBad;
+    if (bad.key !== key) this.clearBad = { key, spots: new Set(), at: "", since: tick };
+    const half = Math.max(t.w, t.h) / 2;
+    const rivals = this.state.entities.filter((v) => v.id !== t.id && v.id !== p.id && Math.hypot(v.x - t.x, v.y - t.y) < 6
+      && (v.kind === "vehicle" ? v.hp > 0 : v.kind === "npc" || (v.kind === "object" && (v.flags & Flag.Interactable) !== 0)));
+    const name = (q: { x: number; y: number }) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`;
+    let best: { x: number; y: number } | null = null;
+    let bd = Infinity;
+    for (const r of [0.9, 1.25]) {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const q = { x: t.x + Math.cos(a) * r, y: t.y + Math.sin(a) * r };
+        if (this.sim.solidAt(q.x, q.y) || this.clearBad.spots.has(name(q))) continue;
+        let ok = true;
+        for (const v of rivals) {
+          if (v.kind === "vehicle") {
+            const edge = Math.hypot(Math.max(0, Math.abs(q.x - v.x) - v.w / 2), Math.max(0, Math.abs(q.y - v.y) - v.h / 2));
+            // Not inside its body, and the target nearer than its edge.
+            if (edge < 0.35 || r - half > edge - 0.08) ok = false;
+          } else if (Math.hypot(q.x - v.x, q.y - v.y) < r + 0.08) ok = false;
+          if (!ok) break;
+        }
+        if (!ok) continue;
+        const d = Math.hypot(q.x - p.x, q.y - p.y);
+        if (d < bd) (bd = d), (best = q);
+      }
+    }
+    if (!best) return null;
+    // Standing on it and the press still belongs to something else: this spot is no good.
+    const at = name(best);
+    if (bd < 0.3) {
+      if (this.clearBad.at !== at) (this.clearBad.at = at), (this.clearBad.since = tick);
+      else if (tick - this.clearBad.since > 60) {
+        this.clearBad.spots.add(at);
+        return this.clearSpot(t, key);
+      }
+    } else if (this.clearBad.at !== at) (this.clearBad.at = at), (this.clearBad.since = tick);
+    return best;
+  }
+
   /**
    * Something else Interact would pick instead of this target: a vehicle whose edge, or
    * another person or object, at least as near the player as the target.
@@ -1151,8 +1212,7 @@ export class OpenBot {
       if (v.id === t.id) continue;
       let dv: number;
       if (v.kind === "vehicle") {
-        // A person with the prompt takes the press whatever is parked beside them (vehicles/player.ts).
-        if (v.hp <= 0 || t.kind === "npc") continue;
+        if (v.hp <= 0) continue;
         dv = Math.hypot(Math.max(0, Math.abs(p.x - v.x) - v.w / 2), Math.max(0, Math.abs(p.y - v.y) - v.h / 2));
       } else if (v.flags & Flag.Interactable) dv = Math.hypot(v.x - p.x, v.y - p.y) - Math.max(v.w, v.h) / 2;
       else continue;
@@ -1162,15 +1222,15 @@ export class OpenBot {
   }
 
   /**
-   * A person offered for interaction (at any distance), or an object offered at least as near as this
-   * vehicle's edge: the sim gives Interact to them first, so getting in from here would only talk to them.
+   * A person or object offered for interaction at least as near as this vehicle's edge: the
+   * sim gives Interact to them first, so getting in from here would only talk to them.
    */
   private closerPerson(v: EntityView): EntityView | null {
     const p = this.me();
     const dv = Math.hypot(Math.max(0, Math.abs(p.x - v.x) - v.w / 2), Math.max(0, Math.abs(p.y - v.y) - v.h / 2));
     for (const e of this.state.entities) {
       if (e.id === v.id || e.kind === "vehicle" || !(e.flags & Flag.Interactable)) continue;
-      if (e.kind === "npc" || Math.hypot(e.x - p.x, e.y - p.y) - Math.max(e.w, e.h) / 2 <= dv + 0.05) return e;
+      if (Math.hypot(e.x - p.x, e.y - p.y) - Math.max(e.w, e.h) / 2 <= dv + 0.05) return e;
     }
     return null;
   }

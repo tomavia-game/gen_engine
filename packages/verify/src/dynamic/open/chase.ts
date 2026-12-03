@@ -6,9 +6,9 @@
  *   within MISSION.chaseStart, so the bot boards on the way there).
  * - Far from the target: follow the roads to where it will be (its position plus its
  *   velocity times a short lead).
- * - Close: with a gun in hand, keep a little inside its range behind the target and
- *   fire (a drive-by: while driving the primary button fires the current gun); without
- *   one, steer straight at it and ram (never on a bike, which throws its rider).
+ * - Close: steer straight at it and ram, firing as well with a gun in hand (a drive-by:
+ *   while driving the primary button fires the current gun). On a bike, which throws its
+ *   rider in a crash, keep a little inside the gun's range behind the target and fire.
  * - A car is preferred over a bike when fetching a ride.
  * - On foot and close (the vehicle was lost): shoot it, or hit it with the melee weapon.
  *
@@ -78,11 +78,11 @@ export class Chaser {
       if (!f) return null;
       input = f;
     }
-    else if (range > 0 || bike) {
-      // A gun in hand (or a bike, which throws its rider in a crash): keep in range behind it and shoot.
+    else if (bike) {
+      // A bike throws its rider in a crash: keep in range behind the target and shoot.
       const gap = range > 0 ? range * 0.6 : 5;
       input = bot.driver.ramInput(tx, ty, d < gap ? 0.55 : 1);
-    } else input = bot.driver.ramInput(tx, ty);
+    } else input = bot.driver.ramInput(tx, ty); // A car rams, and fires as well when there is a gun in hand.
     if (range > 0 && d < range) {
       input.aimX = e.x - p.x;
       input.aimY = e.y - p.y;
