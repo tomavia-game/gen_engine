@@ -6,7 +6,8 @@
  *   a tamable animal whose food can be had, `job` a side job, `buy` a place to buy the story can
  *   pay for, `tail` someone on the streets and a district landmark (and only with stealth), and a
  *   `discover` count is what the world holds;
- * - the bot cannot grow crops or fish, so a story mission never needs only a crop or a fish;
+ * - the bot cannot grow crops and fishes only where it can walk to a shore, so a story mission
+ *   never needs only a crop or a fish;
  * - the player can sneak before any stage that fails when they are seen, and can climb when roofs
  *   can be climbed;
  * - street event kinds the engine would reject are dropped (events stay on only with kinds);
@@ -28,8 +29,8 @@ const main = (q: Quest) => q.mission?.kind === "story" || q.mission?.kind === "f
 /* ----------------------------------------------------------------------- sources */
 
 /**
- * Items the player can come to hold. `bot`: only what the bot can get, so crops and fish
- * do not count (the bot neither grows nor fishes).
+ * Items the player can come to hold. `bot`: only what the bot is sure to get, so crops and fish
+ * do not count (the bot does not grow, and a shore it can walk to is not promised).
  */
 export function obtainable(spec: GameSpec, bot = false): Set<string> {
   const out = new Set<string>();

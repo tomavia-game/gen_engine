@@ -267,7 +267,7 @@ Each system lists its data in the spec, its rules in the sim, what it shows (sta
 
 - **Rules.** Optional and off unless the spec uses them (`packages/sim/src/open/wild/`). `open.needs` sets hunger and warmth tiers: they drain over time (warmth only at night or in a cold biome, and refills by a lit light block), warn when low and starve health down to a floor, never to death. Items of kind `food` are eaten (the `eat` command, the quick slot) for their tier; cooking is a recipe at a station. `spec.creatures` lists animals: `prey` (hunted for drops, flees), `herd`, `pet` and `steed` (tamed by feeding their `food`; a herd animal gives its `gives` item each day, a pet follows and fights, a steed becomes its mount `vehicle`), and `fish` (caught with a tool of kind `rod` facing water; a POI of kind `fishing` bites sooner). An item of kind `seed` plants its `ref` crop block, which grows by `Block.grow` from the game clock and is harvested with interact. Objective `tame`, trigger `tamed`.
 - **State.** `state.open.needs` (needs, the interact prompt with its engine-written label, the fishing line, nearby crops); events `need`, `eat`, `tame`, `fish`, `grown`. Numbers are in `NEEDS` and `CREATURES` in `tuning.ts`.
-- **Checks and bot.** Static codes `wild.ref`, `wild.food`, `wild.unused`; the solver sees animals, fish and grown crops as item sources; the bot hunts and tames, but does not yet grow crops or fish.
+- **Checks and bot.** Static codes `wild.ref`, `wild.food`, `wild.unused`; the solver sees animals, fish and grown crops as item sources; the bot hunts, tames and fishes (it makes a rod, walks to a shore in a district the fish lives in, casts and reels in on the bite), but does not grow crops.
 
 ### Missions (S5)
 

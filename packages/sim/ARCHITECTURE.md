@@ -693,9 +693,12 @@ phase 1 when the fight starts.
   it never reverts. `activate` counts uses by object id and by type
   (`g.d.used`). Every object the player can use counts: a switch, plate or
   torch as before, and also a chest opened, a sign read, a door unlocked with
-  its key, a portal taken, a checkpoint or campfire rested at, and a breakable
-  broken (`countUse` in `objects/index.ts`, called before the handler so its
-  own `interact` signal already sees the count).
+  its key, a portal taken, a campfire rested at, a checkpoint touched (it has
+  no use handler: the touch is its use) and a breakable broken (`countUse` in
+  `objects/index.ts`, called before the handler so its own `interact` signal
+  already sees the count). The how line of an `activate` step follows the
+  object's type: a press beside most, "Walk onto it" for a checkpoint or a
+  plate, blows for a breakable or a pylon.
 - Dialogue: first `starts` entry whose conditions hold; node `do` runs on
   entering a node; choices carry `enabled`. Jump, Attack or Interact also
   advance a node without choices. An NPC with a shop opens it after its dialogue.
