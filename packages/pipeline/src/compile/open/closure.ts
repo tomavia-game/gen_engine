@@ -151,6 +151,19 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
   };
   const placer = (b: Block) => {
     if (b.item && has(b.item)) return b.item;
+    // A same-named item written as a material is the item that places the block (a recipe "Furnace" making a
+    // material "Furnace" beside the station "Furnace"). Adding a second item left the game with two things called
+    // Furnace: the one the mission has the player craft could not be put down.
+    const same = s.items.find((i) => i.kind === "block" && i.ref === b.id)
+      ?? s.items.find((i) => (i.id === b.id || i.id === `${b.id}_item` || i.name.toLowerCase() === b.name.toLowerCase()) && (i.kind === "material" || i.kind === "quest" || i.kind === "collectible"));
+    if (same) {
+      if (same.kind !== "block") fix(`block ${b.id}: item ${same.id} places it`);
+      same.kind = "block";
+      same.ref = b.id;
+      b.item = same.id;
+      if (!b.drops.length) b.drops = [{ item: same.id, n: 1 }];
+      return same.id;
+    }
     const id = addItem(`${b.id}_item`, b.name, "block", b.id, b.look.tags);
     b.item = id;
     if (!b.drops.length) b.drops = [{ item: id, n: 1 }];

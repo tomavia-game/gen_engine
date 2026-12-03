@@ -225,6 +225,31 @@ describe("open-world compile fills what the design says code owns", () => {
     expect(r.inputs[0]!.item).toBe("plank");
   });
 
+  it("a station's same-named material is the item that places it: no second item of that name", () => {
+    // From a real run: the model's recipe made a material "Furnace"; compile added a second "Furnace" to place the
+    // station, and the one the mission had the player craft could not be put down.
+    const a = survival();
+    const f = a.skeleton!.items!.find((i) => i.id === "furnace_item")!;
+    f.kind = "material";
+    f.ref = "";
+    const { spec, repairs } = compile(a);
+    const furnaces = spec.items.filter((i) => i.name === f.name);
+    expect(furnaces).toHaveLength(1);
+    expect(furnaces[0]).toMatchObject({ id: "furnace_item", kind: "block", ref: "furnace" });
+    expect(spec.blocks!.find((b) => b.id === "furnace")!.item).toBe("furnace_item");
+    expect(spec.recipes!.filter((r) => r.item === "furnace_item")).toHaveLength(1);
+    expect(repairs.some((r) => /block furnace: item furnace_item places it/.test(r)), repairs.join("\n")).toBe(true);
+    // The same when no item was written at all and the station's own drop names it: the drop is the placing
+    // item, not a material that takes its id.
+    const b = survival();
+    b.skeleton!.items = b.skeleton!.items!.filter((i) => i.id !== "furnace_item");
+    Object.assign(b.open!.crafting!.blocks.find((x) => x.id === "furnace")!, { drop: "furnace_item", placeable: true });
+    const again = compile(b).spec;
+    const placers = again.items.filter((i) => i.id.startsWith("furnace_item") || i.name === "Furnace");
+    expect(placers.map((i) => [i.id, i.kind, i.ref])).toEqual([["furnace_item", "block", "furnace"]]);
+    expect(again.recipes!.filter((r) => r.item.startsWith("furnace_item"))).toHaveLength(1);
+  });
+
   it("fills law ranks from members by toughness", () => {
     const a = city();
     a.open!.sandbox!.factions.find((f) => f.kind === "law")!.ranks = [];
