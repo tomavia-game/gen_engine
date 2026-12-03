@@ -113,6 +113,7 @@ export const CODES = {
   "text.no_verb": { severity: "warn", desc: "A quest title or tracker line is not an instruction naming its target." },
   "text.region_intro": { severity: "warn", desc: "A region banner does not start with the region's name." },
   "text.wordy": { severity: "warn", desc: "Text read during play is over its soft length limit." },
+  "text.small_talk": { severity: "warn", desc: "A bark or bystander line gives an instruction; small talk is never where a step is told." },
   "text.stale_name": { severity: "error", desc: "Text names a region, boss, NPC, item or landmark the game no longer has (repair removed or renamed it)." },
 
   /* playtests (dynamic) */
@@ -169,8 +170,34 @@ export const CODES = {
   "open.supply_short": { severity: "warn", desc: "Estimated natural supply of an item (abundance x free tiles x density) is below three times what recipes and objectives need." },
   "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
   "open.plan_unsourced": { severity: "error", desc: "A mission start the plan injects holds a flag or gate key that nothing a player does before it provides." },
+  "wild.ref": { severity: "error", desc: "V1 survival depth: a creature, seed, crop or tame objective names something that does not exist or does not fit (a steed without a mount, a seed of a non-crop block)." },
+  "wild.food": { severity: "error", desc: "V1 survival depth: hunger is on with no obtainable food, or an animal a tame objective needs is tamed with food nothing gives." },
+  "wild.unused": { severity: "warn", desc: "V1 survival depth: something that can never be used (an animal with no food to tame it, a crop without a seed, fish without a rod)." },
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
+  /* X1 exploration (src/open/explore.ts) */
+  "open.explore_ref": { severity: "error", desc: "open.explore, a note or an entered_building rule names an item or landmark that does not exist or is the wrong kind." },
+  "open.explore_climb": { severity: "warn", desc: "Roofs can be climbed but the player never gets the climb ability." },
+  "open.explore_discover": { severity: "error", desc: "A discover stage counts something the world never has enough of." },
+  "life.ref": { severity: "error", desc: "A companion, or a recruit, dismiss, has_companion or world_event, names an NPC, weapon, quest or street event the game does not have (open/life.ts)." },
+  "life.event_unfit": { severity: "error", desc: "A street event kind the game cannot run (no pedestrians, no hostiles, no currency...), or events switched on without kinds (warn) (open/life.ts)." },
+  /* K1 clarity (open/consistency.ts): what the player is told or given disagrees with what the game can do. */
+  "open.dialogue_promise": { severity: "warn", desc: "A mission giver's dialogue names a step, place or item that none of their missions has." },
+  "open.drop_tool": { severity: "error", desc: "A natural block drops a tool or weapon, which skips the crafting ladder and its tool gates." },
+  "open.count_unmet": { severity: "error", desc: "A collect, deliver or gather count is more than the world can ever supply." },
+  "open.choice_unset": { severity: "error", desc: "A choice objective's flag is set by no dialogue choice, so the player is never asked." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
+  /* Story (M1, docs/FLESHOUT.md; open/story.ts) */
+  "open.story_act": { severity: "error", desc: "A mission's act is outside open.story.acts, an act has no story mission, or the finale or a story mission sits outside the act order." },
+  "open.story_act_order": { severity: "error", desc: "A mission requires a mission of a later act, so neither is ever offered." },
+  "open.story_ending": { severity: "error", desc: "Endings with the same id, a last ending with conditions, or set_ending naming no ending." },
+  "open.story_ref": { severity: "error", desc: "A call or the rival names someone who is not an NPC of the game." },
+  "open.story_tail": { severity: "error", desc: "A tail objective follows no NPC on the streets, or leads to no landmark a road reaches." },
+  "open.story_no_sneak": { severity: "warn", desc: "A stage fails when the player is seen, but the player can never sneak." },
+
+  /* C1 city depth (src/open/city.ts): side jobs and property. */
+  "city.job_invalid": { severity: "error", desc: "A side job that cannot run: an unknown kind, vehicle, place, target or faction, a taxi without a vehicle, a vigilante not working for the law, a vehicle nobody can get." },
+  "city.property_invalid": { severity: "error", desc: "A property whose place is not a district landmark of poi kind property, or whose vehicle does not exist." },
+  "city.buy_unaffordable": { severity: "error", desc: "A mission asks the player to buy a property the story money before it cannot pay for (a warning or note when side jobs can earn the rest)." },
 
   /*
    * Open-world playtests (V2, src/dynamic/open/). Per-mission runs from the solver's

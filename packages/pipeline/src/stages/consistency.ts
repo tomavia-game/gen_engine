@@ -1,0 +1,248 @@
+/**
+ * The consistency pass (docs/FLESHOUT.md, Q2): K1's open-world consistency helpers from
+ * `@gen/verify` (`consistencyFindings`, `fixFor`, `applyFix`) run in the pipeline.
+ *
+ * - `open.drop_tool`, `open.count_unmet` and `open.choice_unset` are fixed in code, before
+ *   any model repair: a block gives a material instead of a tool (a material of its own when
+ *   recipes used the tool as an ingredient: `splitToolMaterial`), a count asks for what the
+ *   world holds, a choice is set by the talking character's first dialogue choice (or the
+ *   stage becomes a talk). A stage that has the player hand money to a person, in a mission
+ *   that gave none first, becomes a talk with that person (`moneyHandOvers`). A stage that asks to
+ *   use one single-use object several times becomes one stage for each of its twins (`activateTwins`).
+ * - a mission stage whose target is not a person but whose text names a companion or a giver
+ *   gets its text rebuilt from the objective (`strangerInStage`), also in code.
+ * - `open.dialogue_promise` (a giver's line promising a step, place or item none of their
+ *   missions has; the open-world ladder leaves these behind when it cuts or simplifies a
+ *   mission) goes to the text repair with the line and the reason. The helper's own rewrite
+ *   (the line without the sentences carrying the promise) is the fallback when the model
+ *   does not fix it, or when there is no time to ask.
+ *
+ * Where it runs: the text pass adds the promises to its rewrite call (text/pass.ts); the
+ * static phase of `verifyAndRepair` applies `consistencyFix` (code fixes plus the fallback
+ * rewrite) and re-applies it after every rebuild; the open-world ladder's clean step applies
+ * the code fixes; and after the ladder `settleConsistency` runs everything once more on the
+ * game that ships, keeping a code fix only when static verification finds nothing new.
+ */
+import { inPlace, placeInSentence, type GameSpec, type Issue, type VerifyReport } from "@gen/spec";
+import { activateTwins, applyFix, consistencyFindings, fixFor, moneyHandOvers, splitToolMaterial, type ConsistencyFinding } from "@gen/verify";
+import type { Fix } from "./fixes";
+import { blocking } from "./fixes";
+import { applyTextFixes } from "../text/keys";
+import { stepPhrase } from "../text/templates";
+import { clip } from "../util/text";
+
+/** Codes fixed in code, without a model. */
+export const CODE_FIXED: ReadonlySet<ConsistencyFinding["code"]> = new Set(["open.drop_tool", "open.count_unmet", "open.choice_unset"]);
+
+type Promise_ = Extract<ConsistencyFinding, { code: "open.dialogue_promise" }>;
+
+/** The dialogue promises of a spec (open worlds only; empty otherwise). */
+export function promiseFindings(spec: GameSpec): Promise_[] {
+  return consistencyFindings(spec).filter((f): f is Promise_ => f.code === "open.dialogue_promise");
+}
+
+/**
+ * Applies `pick`ed findings' fixes one at a time, finding again after each (a removed drop
+ * shifts the indices of the rest). A fix that changes nothing, or that is proposed again
+ * after it was applied, is not tried twice, so the loop always ends.
+ */
+function fixAll(spec: GameSpec, pick: (f: ConsistencyFinding) => boolean): { spec: GameSpec; changes: string[] } {
+  let s = spec;
+  const changes: string[] = [];
+  const tried = new Set<string>();
+  for (let round = 0; round < 64; round++) {
+    const f = consistencyFindings(s).find((x) => pick(x) && !tried.has(keyOf(s, x)));
+    if (!f) break;
+    tried.add(keyOf(s, f));
+    const fix = fixFor(s, f);
+    const next = applyFix(s, fix);
+    if (JSON.stringify(next) === JSON.stringify(s)) continue;
+    s = next;
+    changes.push(`${f.code} at ${f.path}: ${fix.why}`);
+  }
+  return { spec: s, changes };
+}
+
+const keyOf = (spec: GameSpec, f: ConsistencyFinding) => `${f.code}|${f.path}|${JSON.stringify(fixFor(spec, f).value ?? null)}`;
+
+/** The code fixes: drop_tool, count_unmet, choice_unset, and stage text that names the wrong person. */
+export function codeConsistency(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  if (!spec.open) return { spec, changes: [] };
+  // First the tool that stands in for a raw material (a rock "dropping" the Stone Pick recipes are made of):
+  // it gets a material of its own, or the drop fix below would hand those recipes some other ingredient.
+  const m = splitToolMaterial(spec);
+  // A hand-over of money the mission never gave becomes a talk, before the stage text is checked against it.
+  const h = moneyHandOvers(m.spec);
+  // "Light the 4 torches" written as one torch used four times: one stage for each of the four.
+  const t = activateTwins(h.spec);
+  const a = fixAll(t.spec, (f) => CODE_FIXED.has(f.code));
+  const b = strangerInStage(a.spec);
+  return { spec: b.spec, changes: [...m.changes, ...h.changes, ...t.changes, ...a.changes, ...b.changes] };
+}
+
+/**
+ * The objective's line, at the place the stage itself puts its foes when it begins ("Defeat 3
+ * Nightjar Shooters at Pier Four in Harbor Row", not where that kind of foe usually lives).
+ */
+function stageLine(spec: GameSpec, st: GameSpec["quests"][number]["stages"][number]): string {
+  const o = st.objective;
+  const at = o.type === "defeat" ? (st.begin ?? []).find((a) => a.do === "spawn_enemy" && a.ref === o.ref && a.at)?.at : undefined;
+  const r = at ? spec.regions.find((x) => x.landmarks.some((l) => l.id === at)) : undefined;
+  const lm = r?.landmarks.find((l) => l.id === at);
+  const foe = spec.enemies.find((e) => e.id === o.ref)?.name;
+  if (!lm || !r || !foe) return stepPhrase(spec, o);
+  const n = Math.max(1, o.n || 1);
+  const many = /s$/i.test(foe) ? foe : `${foe}s`;
+  return `Defeat ${n > 1 ? `${n} ${many}` : `the ${foe}`} at ${placeInSentence(lm.name)} ${inPlace(r.name)}`;
+}
+
+/** Objectives whose target is a person (or that hand something to one): naming people is their job. */
+const PERSON_OBJECTIVES = new Set(["talk", "escort", "tail", "deliver", "choice"]);
+
+/**
+ * A mission stage whose target is not a person, but whose text names a companion or a mission
+ * giver ("Defeat Gus Varga" on a stage that asks for three Dock Brawlers, where Gus is the
+ * player's companion): a player would look for the wrong person, or turn on a friend. The text
+ * is rebuilt from the objective (the same template the text pass falls back to). Names of
+ * places, items, enemies, bosses, vehicles and objects are taken out of the text first, so
+ * "Drive to Rook's Garage" does not count as naming Rook.
+ */
+export function strangerInStage(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  const watched = new Set<string>([...(spec.open?.life?.companions ?? []).map((c) => c.npc), ...spec.quests.map((q) => q.mission?.giver ?? "").filter(Boolean)]);
+  const people = spec.npcs.filter((n) => watched.has(n.id) && n.name.trim().length > 1);
+  if (!people.length) return { spec, changes: [] };
+  const things = [
+    ...spec.regions.flatMap((r) => [r.name, ...r.landmarks.map((l) => l.name)]),
+    ...spec.items.map((i) => i.name), ...spec.enemies.map((e) => e.name), ...spec.bosses.map((b) => b.name),
+    ...(spec.vehicles ?? []).map((v) => v.name), ...spec.objects.map((o) => o.name),
+  ].filter((x) => x && x.trim().length > 1).sort((x, y) => y.length - x.length);
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const strip = (text: string) => things.reduce((t, name) => t.replace(new RegExp(`\\b${esc(name)}(?:'s)?\\b`, "gi"), " "), text);
+  let out: GameSpec | undefined;
+  const changes: string[] = [];
+  spec.quests.forEach((q, qi) => {
+    if (!q.mission) return;
+    q.stages.forEach((st, si) => {
+      const o = st.objective;
+      if (PERSON_OBJECTIVES.has(o.type) || !st.text) return;
+      const bare = strip(st.text);
+      const who = people.find((n) => n.id !== o.ref && n.id !== o.to && new RegExp(`\\b${esc(n.name)}\\b`, "i").test(bare));
+      if (!who) return;
+      const line = clip(stageLine(spec, st), 80);
+      if (!line || line === st.text) return;
+      out ??= structuredClone(spec);
+      out.quests[qi]!.stages[si]!.text = line;
+      changes.push(`quests[${qi}].stages[${si}].text: named ${who.name}, who is not what the ${o.type} stage asks for; now "${line}"`);
+    });
+  });
+  return { spec: out ?? spec, changes };
+}
+
+/** The fallback for dialogue promises: each line loses the sentences that carry a promise (the helper's rewrite). */
+export function promiseFallback(spec: GameSpec): { spec: GameSpec; changes: string[] } {
+  if (!spec.open) return { spec, changes: [] };
+  return fixAll(spec, (f) => f.code === "open.dialogue_promise");
+}
+
+/** Code fixes and the promise fallback, as a static-phase fix the repair stage re-applies after every rebuild. */
+export const consistencyFix: Fix = {
+  name: "consistency",
+  apply(spec) {
+    const a = codeConsistency(spec);
+    const b = promiseFallback(a.spec);
+    return { spec: b.spec, changes: [...a.changes, ...b.changes] };
+  },
+};
+
+/** A line the text repair should rewrite, and why. */
+export interface PromiseLine {
+  path: string;
+  text: string;
+  problem: string;
+}
+
+/**
+ * The text repair's view of the promises: one entry per line, with the reason in words a
+ * writer can act on (what the line promises, what the giver's missions really ask).
+ */
+export function promiseLines(spec: GameSpec): PromiseLine[] {
+  const byPath = new Map<string, PromiseLine>();
+  for (const f of promiseFindings(spec)) {
+    const npc = spec.npcs.find((n) => n.id === f.npc)?.name ?? f.npc;
+    const what = f.kind === "step" ? `a "${f.word}" step` : f.kind === "place" ? `a trip to ${f.word}` : `the item ${f.word}`;
+    const asks = f.quests.map((id) => spec.quests.find((q) => q.id === id)).filter((q): q is GameSpec["quests"][number] => !!q)
+      .map((q) => `"${q.title}": ${q.stages.map((s) => s.text).join("; ")}`).join(" | ");
+    const problem = `${npc} promises ${what}, but none of their missions has it, so the player would look for something that never comes. Their missions ask only: ${asks || "nothing"}. Rewrite the line so it asks only for what these missions do, in ${npc}'s voice.`;
+    const cur = byPath.get(f.path);
+    if (cur) cur.problem = `${cur.problem} Also: ${problem}`;
+    else byPath.set(f.path, { path: f.path, text: f.text, problem });
+  }
+  return [...byPath.values()];
+}
+
+/** Marks report issues of the given codes as fixed (the pass changed the spec they were about). */
+export function markFixed(report: VerifyReport, codes: ReadonlySet<string>): void {
+  for (const i of report.issues) if (codes.has(i.code) && !i.fixed) i.fixed = true;
+}
+
+/** Blocking codes a spec has now that it did not have before (by code and path): what a late fix broke. */
+export function newBlocking(before: VerifyReport, after: VerifyReport): Issue[] {
+  const had = new Set(blocking(before).map((i) => `${i.code}|${i.path}`));
+  return blocking(after).filter((i) => !i.code.startsWith("playtest.") && !had.has(`${i.code}|${i.path}`));
+}
+
+export interface SettleDeps {
+  /** Static verification of a changed spec (the repair stage's `verifyStatic`). */
+  verifyStatic(spec: GameSpec): Promise<{ spec: GameSpec; report: VerifyReport }>;
+  /** The text repair call: rewrites keyed by stable key (text/pass.ts `textRepair`); absent or failing means the fallback. */
+  rewrite?(spec: GameSpec, lines: PromiseLine[]): Promise<Record<string, string>>;
+  /** Whether there is time for the rewrite call. */
+  canRewrite?(): boolean;
+  log?(line: string): void;
+}
+
+/**
+ * The pass on the game that ships, after the open-world ladder. Code fixes are kept only when
+ * static verification of the result finds no blocking error the played game did not have
+ * (the ladder proved that game; a late fix must not break it). Dialogue promises go to the
+ * text repair when there is time, and whatever is left gets the helper's rewrite. Only
+ * dialogue text changes on that path, so the playtests still stand.
+ */
+export async function settleConsistency(v: { spec: GameSpec; report: VerifyReport }, deps: SettleDeps): Promise<{ spec: GameSpec; report: VerifyReport; changes: string[] }> {
+  if (!v.spec.open) return { ...v, changes: [] };
+  let spec = v.spec;
+  const report: VerifyReport = { ...v.report, issues: v.report.issues.map((i) => ({ ...i })) };
+  const changes: string[] = [];
+  const code = codeConsistency(spec);
+  if (code.changes.length) {
+    const st = await deps.verifyStatic(code.spec);
+    const broke = newBlocking(v.report, st.report);
+    if (!broke.length) {
+      spec = st.spec;
+      changes.push(...code.changes);
+      const still = new Set(st.report.issues.filter((i) => CODE_FIXED.has(i.code as ConsistencyFinding["code"])).map((i) => `${i.code}|${i.path}`));
+      for (const i of report.issues) if (CODE_FIXED.has(i.code as ConsistencyFinding["code"]) && !still.has(`${i.code}|${i.path}`)) i.fixed = true;
+    } else deps.log?.(`[consistency] code fixes after the ladder kept out: they would add ${broke.map((i) => i.code).join(", ")}`);
+  }
+  const lines = promiseLines(spec);
+  if (lines.length) {
+    let next = structuredClone(spec);
+    if (deps.rewrite && (deps.canRewrite?.() ?? true)) {
+      try {
+        const fixes = await deps.rewrite(next, lines);
+        const n = applyTextFixes(next, fixes);
+        const left = new Set(promiseLines(next).map((l) => l.path));
+        const fixedByModel = lines.filter((l) => !left.has(l.path)).length;
+        if (n) changes.push(`dialogue promises: ${fixedByModel} of ${lines.length} lines rewritten by the text repair`);
+      } catch (err) {
+        deps.log?.(`[consistency] text repair failed: ${String((err as Error).message).slice(0, 160)}`);
+        next = structuredClone(spec);
+      }
+    }
+    const fb = promiseFallback(next);
+    if (fb.changes.length) changes.push(...fb.changes.map((c) => `fallback: ${c}`));
+    spec = fb.spec;
+    if (!promiseFindings(spec).length) markFixed(report, new Set(["open.dialogue_promise"]));
+  }
+  return { spec, report, changes };
+}

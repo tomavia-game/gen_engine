@@ -36,10 +36,17 @@ export interface HitOpts {
 
 const center = (g: Game, e: Entity) => (g.side ? e.y - e.h / 2 : e.y);
 
+/**
+ * Systems that rule a hit out before it lands, for any target (the player included). Open
+ * worlds (X1): a player up on a roof and a foe in the street cannot reach each other in melee.
+ */
+export const HIT_VETOES: ((g: Game, target: Entity, o: HitOpts) => boolean)[] = [];
+
 /** Damage a non-player entity. Returns true when damage was applied. */
 export function damage(g: Game, t: Entity, amount: number, o: HitOpts): boolean {
   if (!t.alive || t.gone || t.spawnT > 0) return false;
   if (t.kind === "player") return hurtPlayer(g, amount, o);
+  for (let i = 0; i < HIT_VETOES.length; i++) if (HIT_VETOES[i]!(g, t, o)) return false;
   if (t.invulnT > 0 || hasFlag(t, Flag.Invulnerable) || hasFlag(t, Flag.Hidden) || t.boss?.invuln) return false;
   const arcane = o.element === "arcane";
   if (!arcane && (hasFlag(t, Flag.Shielded) || frontBlocked(g, t, o))) {
@@ -92,12 +99,23 @@ function push(g: Game, t: Entity, k: number, dx: number, dy: number): void {
   }
 }
 
+/**
+ * Open worlds (C1): a hook that may lower the damage a hit deals the player, down to 0
+ * (worn armour soaks it; an arrest replaces a fall). Only consulted when spec.open is set.
+ */
+export type PlayerHurtHook = (g: Game, dmg: number, o: HitOpts) => number;
+let playerHurtHook: PlayerHurtHook | null = null;
+export function setPlayerHurtHook(h: PlayerHurtHook | null): void {
+  playerHurtHook = h;
+}
+
 /** Damage the player. Respects dash, i-frames, god mode and shield_block. */
 export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
   const e = g.player;
   const P = g.d.pl;
   if (!e.alive || g.d.state.mode !== "playing") return false;
   if (P.godMode) return false;
+  for (let i = 0; i < HIT_VETOES.length; i++) if (HIT_VETOES[i]!(g, e, o)) return false;
   if (o.kind !== "status") {
     if (P.dashT > 0 || e.invulnT > 0 || P.pound === 2) return false;
     if (P.blockT >= 0 && o.kind !== "hazard" && playerFacesHit(g, o)) {
@@ -107,7 +125,8 @@ export function hurtPlayer(g: Game, amount: number, o: HitOpts): boolean {
     }
   }
   const armor = Math.min(0.75, pct(g.mods, "armor"));
-  const dmg = Math.max(1, Math.round(amount * (1 - armor)));
+  let dmg = Math.max(1, Math.round(amount * (1 - armor)));
+  if (playerHurtHook && g.spec.open) dmg = playerHurtHook(g, dmg, o);
   e.hp -= dmg;
   e.hurtT = 0;
   g.d.state.player.hp = Math.max(0, e.hp);

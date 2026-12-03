@@ -4,8 +4,10 @@ import { parseSpec, type GameSpec } from "@gen/spec";
 import { runPipelineDetailed, type RunDeps } from "./run";
 import { intake } from "./stages/intake";
 import { CostMeter } from "./providers/cost";
-import { FakeModels, VirtualClock, fakeHost, fakeIntake, type FakeOptions } from "./testing/fake";
+import { FakeModels, VirtualClock, fakeActs, fakeHost, fakeIntake, fakeStory, type FakeOptions } from "./testing/fake";
+import { NARRATIVE_GROUP } from "./stages/fill";
 import { decompile } from "./compile/decompile";
+import { staticCheck } from "@gen/verify";
 
 async function runWith(spec: GameSpec, opts: FakeOptions, hostOpts: Parameters<typeof fakeHost>[0] = {}, deps: Pick<RunDeps, "stopAfter"> = {}) {
   const clock = new VirtualClock();
@@ -132,18 +134,95 @@ describe("runPipeline for open worlds (docs/OPENWORLD.md)", () => {
       expect(spec.meta.render).toBe("3d");
       expect(spec.quests.filter((q) => q.mission).length).toBe(OPEN_FIXTURES[name]!.quests.length);
       expect(models.calls).toContain("brief_open");
-      expect(models.calls).toContain("missions");
+      expect(models.calls).toContain("story");
+      // One missions call per act of the story bible, none for the whole game.
+      for (const act of [1, 2, 3]) expect(models.calls).toContain(`missions_act${act}`);
+      expect(models.calls).not.toContain("missions");
       for (const p of parts) expect(models.calls).toContain(p);
       expect(models.calls).not.toContain(family === "city" ? "crafting" : "sandbox");
       // The logic part writes no quests in an open world.
       expect(debug.sections.skeleton.quests ?? []).toEqual([]);
       expect(debug.sections.open?.missions?.missions.length).toBe(OPEN_FIXTURES[name]!.quests.length);
-      // The settings run after the brief, in parallel with the skeleton; the open parts follow them.
+      // The settings and the bible run after the brief; the skeleton waits for the bible's cast; the acts follow both.
       const order = models.calls;
       expect(order.indexOf("brief_open")).toBeGreaterThan(order.indexOf("brief"));
-      expect(order.indexOf("missions")).toBeGreaterThan(order.indexOf("brief_open"));
+      expect(order.indexOf("story")).toBeGreaterThan(order.indexOf("brief"));
+      expect(order.indexOf("skeleton_people")).toBeGreaterThan(order.indexOf("story"));
+      for (const act of [1, 2, 3]) expect(order.indexOf(`missions_act${act}`)).toBeGreaterThan(Math.max(order.indexOf("brief_open"), order.indexOf("story")));
+      // The story compiles: three acts, every mission in one, in order along the chain, and an ending that always applies.
+      const story = spec.open!.story!;
+      // The fake bible hands back the reference game's own story: its act titles, its rival.
+      const fixture = OPEN_FIXTURES[name]!;
+      expect(story.acts.map((a) => a.title)).toEqual(fixture.open!.story!.acts.map((a) => a.title));
+      expect(spec.quests.filter((q) => q.mission).every((q) => q.mission!.act! >= 1 && q.mission!.act! <= 3)).toBe(true);
+      const chain = spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale").map((q) => q.mission!.act!);
+      expect([...chain].sort()).toEqual(chain);
+      expect(spec.quests.find((q) => q.mission?.kind === "finale")!.mission!.act).toBe(3);
+      expect(story.endings.at(-1)!.if).toEqual([]);
+      expect(story.rival).toBe(fixture.open!.story!.rival);
+      expect(story.endings.map((e) => e.id)).toEqual(fixture.open!.story!.endings.map((e) => e.id));
+      // The fleshed-out systems (docs/FLESHOUT.md): the family's defaults decide the parts and what compile builds.
+      expect(models.calls).toContain(family === "city" ? "streets" : "wild");
+      expect(models.calls).not.toContain(family === "city" ? "wild" : "streets");
+      const actPrompt = models.requests.find((r) => r.label === "missions_act1")!.user;
+      expect(actPrompt).toMatch(/New objectives you may use/);
+      // Every system the reference game has survives the fake run.
+      expect(spec.open!.explore).toBeTruthy();
+      expect((spec.jobs ?? []).map((j) => j.id)).toEqual((fixture.jobs ?? []).map((j) => j.id));
+      expect((spec.properties ?? []).map((p) => p.id)).toEqual((fixture.properties ?? []).map((p) => p.id));
+      expect((spec.creatures ?? []).map((c) => c.id)).toEqual((fixture.creatures ?? []).map((c) => c.id));
+      // Companions are on the sheet's defaults for a city, not for survival (FEATURE_DEFAULTS), so the Vale's goes.
+      expect(spec.open!.life?.companions.map((c) => c.npc) ?? []).toEqual(family === "city" ? fixture.open!.life!.companions.map((c) => c.npc) : []);
+      expect(!!spec.open!.needs).toBe(!!fixture.open!.needs);
+      if (family === "city") {
+        expect(spec.jobs?.length).toBeGreaterThan(0);
+        expect(spec.properties?.length).toBeGreaterThan(0);
+        expect(spec.open!.life?.talk).toBe(true);
+        expect(spec.player.abilities).toEqual(expect.arrayContaining(["climb", "sneak"]));
+        expect(actPrompt).not.toMatch(/- tame:/);
+      } else {
+        expect(spec.creatures?.map((c) => c.kind).sort()).toEqual(["fish", "herd", "pet", "prey", "steed"]);
+        expect(spec.open!.needs?.hunger).toBeGreaterThan(0);
+        expect(spec.blocks!.some((b) => b.kind === "crop")).toBe(true);
+        expect(actPrompt).toMatch(/- tame:/);
+      }
+      const flesh = /^(wild\.|life\.|city\.|open\.explore_|open\.story_)/;
+      expect(staticCheck(spec).issues.filter((i) => i.severity === "error" && flesh.test(i.code))).toEqual([]);
+      // And the whole static check passes.
+      expect(staticCheck(spec).issues.filter((i) => i.severity === "error").map((i) => `${i.code} ${i.path}`)).toEqual([]);
     });
   }
+
+  it("keeps the other acts when one act's missions call fails, and splits a large cast's conversations", async () => {
+    const fixture = OPEN_FIXTURES.open_saltmarrow!;
+    // Three more townsfolk than the fixture has, so the cast is over one call's share.
+    const people = () => {
+      const s = decompile(fixture).skeleton;
+      const extra = s.npcs!.find((n) => !n.shop?.length)!;
+      for (const name of ["Ada Brine", "Cole Ferris", "Mina Holt"]) s.npcs!.push({ ...extra, id: name.toLowerCase().replace(" ", "_"), name });
+      return s;
+    };
+    const bible = () => {
+      const s = fakeStory(fixture);
+      for (const name of ["Ada Brine", "Cole Ferris", "Mina Holt"]) s.cast.push({ ...s.cast[0]!, name, role: "Dock worker" });
+      return s;
+    };
+    const { output, models, debug } = await runWith(fixture, { fail: ["missions_act2"], answers: { skeleton_fighters: people, skeleton_people: people, skeleton_regions: people, skeleton_logic: people, story: bible } }, OPEN, { stopAfter: "static" });
+    const spec = output.bundle.spec;
+    expect(() => parseSpec(spec)).not.toThrow();
+    expect(debug.notes.join("\n")).toMatch(/missions of act 2 failed/);
+    const act2 = [...fakeActs(fixture)].filter(([, a]) => a === 2).map(([id]) => id);
+    expect(act2.length).toBeGreaterThan(0);
+    const ids = spec.quests.filter((q) => q.mission).map((q) => q.id);
+    for (const id of act2) expect(ids).not.toContain(id);
+    expect(spec.quests.find((q) => q.mission?.kind === "finale")).toBeDefined();
+    // Every story mission still requires the one before it (compile reconnects the chain across the gap).
+    const story = spec.quests.filter((q) => q.mission?.kind === "story" || q.mission?.kind === "finale");
+    for (let i = 1; i < story.length; i++) expect(story[i]!.mission!.requires.map((g) => g.ref)).toContain(story[i - 1]!.id);
+    // The cast grows with the bible's characters; more than six named people are written in two parallel calls.
+    expect(spec.npcs.length).toBeGreaterThan(NARRATIVE_GROUP);
+    expect(models.calls).toContain("narrative_cast");
+  });
 
   it("makes an open world by default for an open-world request", async () => {
     const { output, models } = await runWith(OPEN_FIXTURES.open_saltmarrow!, {}, { env: { PIPELINE_NO_IMAGES: "1" } }, { stopAfter: "static" });

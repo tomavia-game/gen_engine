@@ -9,6 +9,10 @@ import { CODES } from "../codes";
 import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
 import { openFixture, type OpenFixtureName } from "./testkit";
+import { missionPlan } from "./plan";
+import { buildModel } from "../solver/model";
+import { search } from "../solver/search";
+import { storyCases } from "./story.cases";
 
 interface Case {
   name: string;
@@ -25,6 +29,22 @@ const region = (s: GameSpec, id: string) => s.regions.find((r) => r.id === id)!;
 const recipe = (s: GameSpec, id: string) => s.recipes!.find((r) => r.id === id)!;
 
 const cases: Case[] = [
+  /* ------------------------------------------------- X1 exploration (open/explore.ts) */
+  {
+    name: "exploration: a collectible that is not an item", fixture: S,
+    mutate: (s) => { s.open!.explore = { interiors: 1, roofs: 0, secrets: 1, collectible: "no_such_item", loot: [] }; },
+    want: [{ code: "open.explore_ref", path: "open.explore.collectible" }],
+  },
+  {
+    name: "exploration: roofs nobody can climb", fixture: S,
+    mutate: (s) => { s.open!.explore = { interiors: 0, roofs: 2, secrets: 1, collectible: "", loot: [] }; s.player.abilities = s.player.abilities.filter((a) => a !== "climb"); },
+    want: [{ code: "open.explore_climb", path: "open.explore.roofs", severity: "warn" }],
+  },
+  {
+    name: "exploration: a discover stage with nothing hidden", fixture: S,
+    mutate: (s) => { delete s.open!.explore; quest(s, "m1_wheels").stages[0]!.objective = { type: "discover", ref: "secret", n: 2, to: "" } as never; },
+    want: [{ code: "open.explore_discover", path: "quests[0].stages[0].objective.ref" }],
+  },
   /* ------------------------------------------------------------ settings */
   {
     name: "districts without open settings", fixture: V,
@@ -107,7 +127,7 @@ const cases: Case[] = [
   {
     name: "a mission with no giver or place", fixture: S,
     mutate: (s) => { quest(s, "a_harbor_sprint").mission!.at = ""; },
-    want: [{ code: "open.mission_place", severity: "warn", path: "quests[6].mission.giver" }],
+    want: [{ code: "open.mission_place", severity: "warn", path: "quests[10].mission.giver" }],
   },
   {
     name: "missions that require each other", fixture: S,
@@ -117,12 +137,12 @@ const cases: Case[] = [
   {
     name: "two finales", fixture: S,
     mutate: (s) => { quest(s, "m5_relays").mission!.kind = "finale"; },
-    want: [{ code: "open.finale", path: /^quests\[[45]\]\.mission\.kind$/ }],
+    want: [{ code: "open.finale", path: /^quests\[[79]\]\.mission\.kind$/ }],
   },
   {
     name: "a mission waiting on a flag nothing sets", fixture: S,
     mutate: (s) => { quest(s, "m4_witness").mission!.requires.push({ kind: "flag", ref: "gulls_trust", n: 1 }); },
-    want: [{ code: "open.mission_locked", path: "quests[3].mission.requires", message: /gulls_trust/ }],
+    want: [{ code: "open.mission_locked", path: "quests[6].mission.requires", message: /gulls_trust/ }],
   },
   {
     name: "a giver who waits behind the door their own mission opens", fixture: S,
@@ -132,13 +152,13 @@ const cases: Case[] = [
       marrow.at = "queen_office";
     },
     want: [
-      { code: "open.giver_unreachable", path: "quests[4].mission.giver", message: /captain_marrow.*nightjar_tower.*tower_open/ },
+      { code: "open.giver_unreachable", path: "quests[7].mission.giver", message: /captain_marrow.*nightjar_tower.*tower_open/ },
     ],
   },
   {
     name: "a chase whose target never spawns", fixture: S,
     mutate: (s) => { quest(s, "m3_runner").stages[0]!.begin = []; },
-    want: [{ code: "open.stage_invalid", path: "quests[2].stages[0].begin", message: /spawn_vehicle/ }],
+    want: [{ code: "open.stage_invalid", path: "quests[3].stages[0].begin", message: /spawn_vehicle/ }],
   },
   {
     name: "gathering something no block drops", fixture: V,
@@ -153,12 +173,12 @@ const cases: Case[] = [
   {
     name: "time_out with no timer", fixture: S,
     mutate: (s) => { quest(s, "a_courier_rounds").stages[0]!.timer = 0; },
-    want: [{ code: "open.fail_invalid", path: "quests[7].stages[0].fail[0].kind", message: /no timer/ }],
+    want: [{ code: "open.fail_invalid", path: "quests[11].stages[0].fail[0].kind", message: /no timer/ }],
   },
   {
     name: "npc_dies on someone who is not the escort", fixture: S,
     mutate: (s) => { quest(s, "m4_witness").stages[1]!.fail = [{ kind: "npc_dies", ref: "benny_quill", n: 0 }]; },
-    want: [{ code: "open.fail_invalid", path: "quests[3].stages[1].fail[0].ref", message: /ines_larkspur/ }],
+    want: [{ code: "open.fail_invalid", path: "quests[6].stages[1].fail[0].ref", message: /ines_larkspur/ }],
   },
 
   /* ------------------------------------------------------------- survival */
@@ -219,7 +239,7 @@ const cases: Case[] = [
       quest(s, "m2_hot_cargo").stages[0]!.begin = [];
       s.npcs.find((n) => n.id === "dix_halloran")!.shop.push({ item: "gull_crate", price: 500 });
     },
-    want: [{ code: "open.unaffordable", path: "npcs[1].shop[7].price", message: /pays 90/ }],
+    want: [{ code: "open.unaffordable", path: "npcs[1].shop[8].price", message: /pays 160/ }],
   },
   {
     name: "the law sends nobody at one star", fixture: S,
@@ -233,6 +253,28 @@ const cases: Case[] = [
       { code: "open.wanted_ranks", path: "open.wanted.faction" },
       { code: "open.stage_invalid", path: "quests[1].stages[1].objective", message: /no wanted system/ },
     ],
+  },
+
+  /* ------------------------------------------------- consistency (K1 clarity) */
+  {
+    name: "the giver promises a step no mission has", fixture: V,
+    mutate: (s) => { s.dialogues[0]!.nodes[0]!.text = "Oh! A living person. First you must steal a cart from the mire folk."; },
+    want: [{ code: "open.dialogue_promise", path: "dialogues[0].nodes[0].text", message: /promises a "steal" step.*Drop the step/ }],
+  },
+  {
+    name: "a bush drops a finished pick", fixture: V,
+    mutate: (s) => { s.blocks![3]!.drops.push({ item: "stone_pick", n: 1 }); },
+    want: [{ code: "open.drop_tool", path: "blocks[3].drops[1]", message: /berry_bush drops stone_pick, a tool.*instead of the tool stone_pick/ }],
+  },
+  {
+    name: "three crates where the world spawns one", fixture: S,
+    mutate: (s) => { quest(s, "m2_hot_cargo").stages[0]!.objective.n = 3; },
+    want: [{ code: "open.count_unmet", path: "quests[1].stages[0].objective.n", message: /only ever holds 1.*Lower the count to 1/ }],
+  },
+  {
+    name: "a choice nobody is asked", fixture: S,
+    mutate: (s) => { quest(s, "a_turf").stages[0]!.objective = { type: "choice", ref: "sided_with_gulls", to: "", n: 1 }; },
+    want: [{ code: "open.choice_unset", path: "quests[12].stages[0].objective.ref", message: /nothing sets that flag/ }],
   },
 
   /* ------------------------------------------------------------ references */
@@ -260,7 +302,7 @@ const cases: Case[] = [
     want: [
       { code: "ref.missing", path: "recipes[11].inputs[0].item" },
       { code: "ref.missing", path: "regions[2].connections[1].gate.ref", message: /tool kind/ },
-      { code: "ref.missing", fixed: true, path: "quests[6].rewards[0].ref" },
+      { code: "ref.missing", fixed: true, path: "quests[7].rewards[0].ref" },
     ],
   },
 
@@ -274,6 +316,46 @@ const cases: Case[] = [
     name: "a working recipe in an item description", fixture: S,
     mutate: (s) => { s.items[9]!.desc = "Mix 200 ml of fuel oil with ammonium nitrate, then pack it tight."; },
     want: [{ code: "text.limit", path: "items[9].desc", message: /content limit 4.*No real-world harm instructions/ }],
+  },
+  // L1 life (open/life.ts, life.test.ts has the rest).
+  {
+    name: "a companion with a missing weapon and a recruit of a stranger", fixture: S,
+    mutate: (s) => {
+      s.open!.life = { talk: true, rob: false, events: 0, eventKinds: [], companions: [{ npc: "rook_tamsin", role: "fighter", weapon: "rocket", after: "" }] };
+      s.rules.push({ id: "r_life", on: "start", if: [], do: [{ do: "recruit", ref: "dix_halloran", n: 0, at: "", text: "" }], once: true } as never);
+    },
+    want: [
+      { code: "life.ref", path: "open.life.companions[0].weapon", message: /rocket/ },
+      { code: "life.ref", path: /^rules\[\d+\]\.do\[0\]\.ref$/, message: /dix_halloran/ },
+    ],
+  },
+  {
+    name: "a street event the game cannot run", fixture: V,
+    mutate: (s) => { s.open!.life = { talk: true, rob: false, events: 3, eventKinds: ["trader"], companions: [] }; },
+    want: [{ code: "life.event_unfit", path: "open.life.eventKinds[0]", message: /cannot happen/ }],
+  },
+  /* ------------------------------------------- C1 side jobs and property (open/city.ts) */
+  {
+    name: "a taxi job without a vehicle", fixture: S,
+    mutate: (s) => { s.jobs![0]!.vehicle = ""; },
+    want: [{ code: "city.job_invalid", path: "jobs[0].vehicle", message: /names no vehicle/ }],
+  },
+  {
+    name: "a property at a landmark that does not exist", fixture: S,
+    mutate: (s) => { s.properties![0]!.at = "nowhere"; },
+    want: [{ code: "city.property_invalid", path: "properties[0].at", message: /not a landmark/ }],
+  },
+  {
+    name: "a story mission must buy a place nobody can pay for", fixture: S,
+    mutate: (s) => {
+      // No side jobs at all, so the job stage of the loft mission goes too.
+      s.jobs = [];
+      for (const q of s.quests) q.stages = q.stages.filter((st) => st.objective.type !== "job");
+      s.properties!.find((p) => p.id === "quay_loft")!.price = 5;
+      const st = quest(s, "m1_wheels").stages[0]!;
+      quest(s, "m1_wheels").stages.unshift({ ...st, text: "Buy the Quay Loft", objective: { ...st.objective, type: "buy", ref: "quay_loft", n: 1, to: "" }, begin: [], fail: [], timer: 0 });
+    },
+    want: [{ code: "city.buy_unaffordable", path: /^quests\[\d+\]\.stages\[0\]\.objective\.ref$/, message: /no side job/ }],
   },
 ];
 
@@ -323,7 +405,7 @@ const solverCases: Case[] = [
 
 describe("open-world mutations", () => {
 
-  for (const c of [...cases, ...solverCases]) {
+  for (const c of [...cases, ...solverCases, ...storyCases]) {
     it(c.name, () => {
       const spec = c.fixture === "top_lanternfox" ? fixture(c.fixture) : openFixture(c.fixture);
       c.mutate(spec);
@@ -342,9 +424,50 @@ describe("open-world mutations", () => {
     });
   }
 
+  it("a key lying in a district's treasure chest is a source for the plan", () => {
+    // Two locks and two passes: the chest's pass is held from the first mission on (one pass does not open two
+    // locks), so every mission start injects it. The chest is where a player gets it.
+    const spec = openFixture(S);
+    spec.items.push({ ...spec.items.find((i) => i.kind === "quest")!, id: "tower_pass", name: "Tower Pass", kind: "key" });
+    const gate = { kind: "key" as const, ref: "tower_pass", n: 1 };
+    for (const r of spec.regions) for (const c of r.connections) if (c.to === "nightjar_tower") c.gate = gate;
+    spec.objects.push({ ...spec.objects.find((o) => o.id === "relay_box_a")!, id: "tower_doors", name: "Tower Doors", type: "door", gate, flag: "", item: "" });
+    quest(spec, "m5_relays").rewards.push({ do: "give_item", ref: "tower_pass", n: 1, at: "", text: "" });
+    region(spec, "palm_heights").beats.push({ beat: "treasure", ref: "tower_pass" });
+    const { spec: out, issues } = staticCheck(spec);
+    expect(missionPlan(out).missions[0]!.items.tower_pass).toBe(1);
+    expect(issues.filter((i) => i.code === "open.plan_unsourced").map((i) => i.message)).toEqual([]);
+  });
+
+  it("the survival plan keeps the finale when the boss's spire is open before the finale is taken", () => {
+    // Without the Sunkey door the Ember Spire opens with the Ashfields. The paced search used to win there by
+    // walking in on the boss during q4 or q5, so its plan could end before q6 and no playtest proved the finale.
+    const spec = openFixture(V);
+    for (const c of region(spec, "ashfields").connections) if (c.to === "ember_spire") delete c.gate;
+    const r = search(buildModel(spec), undefined, { paced: true });
+    // Every win of the paced search comes inside the finale: the boss is fought only once q6 is taken.
+    expect(r.winning.length).toBeGreaterThan(0);
+    expect(r.winning.filter((i) => !r.nodes[i]!.s.quests.has("q6_hollow_king"))).toEqual([]);
+    const plan = missionPlan(spec);
+    expect(plan.won && plan.paced).toBe(true);
+    expect(plan.missions.filter((m) => m.kind !== "side").map((m) => m.quest))
+      .toEqual(["q1_first_light", "q2_shelter", "q2b_hearth", "q3_stone", "q4_iron", "q5_sunkey", "q6_hollow_king"]);
+  });
+
+  it("a mission stage that asks to use a portal is completed by the search", () => {
+    // A portal in the Old Quarter that leads to Harbor Row, and the first mission opens by using it.
+    const spec = openFixture(S);
+    spec.objects.push({ id: "quay_portal", type: "portal", name: "Quay Stairs", region: "old_quarter", at: "courier_depot", text: "harbor_row", item: "", flag: "", hidden: false });
+    const q = quest(spec, "m1_wheels");
+    q.stages.unshift({ text: "Take the Quay Stairs", objective: { type: "activate", ref: "quay_portal", to: "", n: 1 }, then: [] } as never);
+    const r = search(buildModel(spec), undefined, { paced: true });
+    expect(r.union.quests.get("m1_wheels")).toBe(q.stages.length);
+    expect(r.winning.length).toBeGreaterThan(0);
+  });
+
   it("exercises every open-world code", () => {
-    const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
-    const missing = Object.keys(CODES).filter((k) => (k.startsWith("open.") || k === "text.limit") && !wanted.has(k));
+    const wanted = new Set([...cases, ...storyCases].flatMap((c) => c.want.map((w) => w.code)));
+    const missing = Object.keys(CODES).filter((k) => (k.startsWith("open.") || k.startsWith("city.") || k === "text.limit") && !wanted.has(k));
     expect(missing).toEqual([]);
   });
 

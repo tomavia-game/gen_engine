@@ -40,7 +40,7 @@ A first-time player must always see the goal, the next step and which way to go.
 
 - **Tracker** (`ui/play/Widgets.tsx`): each active quest's `instruction` (stage title only as a fallback), main quest first, with a progress bar for counts. When the guide differs from the main stage, a highlighted **Next** line shows it with its reason.
 - **Waypoint** (`ui/play/Waypoint.tsx`, geometry in `ui/waypoint.ts`): follows the guide's target, else the main quest's, through `HudProps.project`. A bobbing marker over an on-screen target; an edge arrow with label and rough distance for an off-screen one, slid clear of HUD widgets; faded near the player. Skipped without `project`. The shell (`player/controller.ts`) projects through whichever renderer is active.
-- **Goal**: `spec.text.goal` (falling back to the synopsis) on the title screen, on the briefing card shown when play starts ("Your goal" and "First"), in the pause menu and in **What now?** (`ui/screens/Help.tsx`: H or Tab, the left stick click on a pad, the ? button), which pauses the game and lists the goal, next step, every objective and the controls for the device.
+- **Goal**: `spec.text.goal` (falling back to the synopsis) on the title screen, on the briefing card shown when play starts ("Your goal" and "First"), in the pause menu and in **What now?** (`ui/screens/Help.tsx`: H or Tab, the left stick click on a pad (Back held in open worlds), the ? button), which pauses the game and lists the goal, next step, every objective and the controls for the device.
 - **Cards** (`ui/notices.ts`): banners, objective changes and the briefing share one lane, so they queue rather than stack; the lane is held while a dialogue, shop or level-up panel is open.
 - **Tokens** (`ui/tokens.ts`, `ui/TokenText.tsx`): `{jump}`, `{interact}` and the other control tokens become the key, pad button or touch button for the device in use, and change with it. Unknown tokens show as plain words.
 
@@ -85,15 +85,20 @@ The shell calls `readFrame` (`src/input/camera.ts`) once per sim tick instead of
 | Aim | Mouse (world point under it) | Right stick (twin-stick games) | Right stick (twin-stick games) |
 | Fire / attack | LMB, J | X, RT | Attack button |
 | Secondary, mine | RMB, K | LT | Secondary button; Mine in build layout |
-| Special (thrown) | L, Q, middle mouse | Y | Special button |
+| Special (thrown) | L, middle mouse | Y (unless Y is a prompt choice) | Special button |
 | Sprint, dodge | Shift, Space | B | Dash button |
-| Talk, use, get in and out | E | A | Context button; Get out while driving |
+| Talk, use, get in and out | E | A | Context button; the prompt's first line; Get out while driving |
+| Second choice at a prompt | T | X while the prompt shows one on foot (else Attack) | Tap the line |
+| Third choice at a prompt | U | Y while the prompt shows one on foot (else Special) | Tap the line |
+| Jump, climb, zip line, drop, vault (games with exploration) | G; Space while the prompt offers it | B while the prompt offers it | Jump button; the prompt's line |
+| Sneak, on and off (with the `sneak` ability) | Q | Left stick click | Sneak button |
+| Change the camera (3D) | Y | Right stick click on foot | View (top row) |
 | Quick item | F | D-pad down | Item button |
 | Reload | R | D-pad left | Reload button |
 | Next / previous weapon (or block in build mode) | Wheel down / up, V | RB / LB | Swap (foot), Next / Prev (build) |
 | Weapon wheel | Hold V | Hold RB | |
 | Pick weapon or block | 1 to 9 | | |
-| Map | M | Back (View) | Map (top row) |
+| Map | M | Back (View), tapped | Map (top row) |
 | Crafting, or bag without recipes | C | D-pad up | Craft / Bag (top row) |
 | Bag | I | | |
 | Build mode on and off | B | D-pad right | Build / Done |
@@ -105,9 +110,11 @@ The shell calls `readFrame` (`src/input/camera.ts`) once per sim tick instead of
 | Horn | G | Right stick click | Horn button |
 | Turn the 3D camera | Z, X | Right stick (when it does not aim) | |
 | Pause | Esc, P | Start | Pause |
-| What now? | H (Tab stays with the HUD) | Left stick click | ? |
+| What now? | H (Tab stays with the HUD) | Back held (left stick click in regional games) | ? |
 
-The horn rides on the `Jump` bit, which the top-view sim does not otherwise use; on foot `readFrame` clears it. Touch layouts are data (`src/input/touch.ts`: foot, drive and build, with slot positions, bits, drive controls and intents); the HUD draws them through `GameInput.touch` (`tap`, `drive`, `intent` are new). The controls list for "What now?" is `openControlGroups` (`src/input/reference.ts`), grouped On foot, Driving, Building, Menus, current situation first; glyphs and hint tokens for the new actions come from `controlLabel(action, kind, view, input.profile)`.
+The horn rides on the `Jump` bit. On foot `readFrame` keeps Jump only in games with exploration (`spec.open.explore`), where it climbs, jumps across roofs, rides zip lines, drops and vaults; elsewhere it clears it.
+
+**One prompt stack (G2).** Every system's "what you can do here" (the core's interact target, the explore prompt, the wild prompt, the nearby acts, the city's buy, start and stop) is one ordered list, `promptStack` (`src/input/prompts.ts`), which the input layer and the HUD (`ui/open/flesh/PromptStack.tsx`) both read, so each control has at most one owner and the screen shows which: Interact goes to the first claim in the order the sim serves a press, Jump to the explore prompt, and the next two lines to the second and third choices (T and U; X and Y on a pad, which keep Attack and Special when no choice is shown and while driving). Further lines are buttons only. `readFrame` hands the stack's context (`jump`, `padOptions`) to the input core with `setPromptContext` every tick. Touch layouts are data (`src/input/touch.ts`: foot, drive and build, with slot positions, bits, drive controls and intents); the HUD draws them through `GameInput.touch` (`tap`, `drive`, `intent` are new). The controls list for "What now?" is `openControlGroups` (`src/input/reference.ts`), grouped On foot, Driving, Building, Menus, current situation first; glyphs and hint tokens for the new actions come from `controlLabel(action, kind, view, input.profile)`.
 
 ### Audio
 
@@ -144,6 +151,7 @@ scripts/heavy.sh --browser node packages/runtime/scripts/open2d-shots.mjs --out 
 | `glows.ts` | One instanced additive batch for lamp halos, headlights and ground light pools |
 | `orbitCam.ts` | Orbit camera: pitch 50 on foot, 40 driving, trails the vehicle heading, pulls back with speed, stays 2.5 tiles above the ground behind it; `Renderer.view().yaw` reports it; `turnCamera(rate)` takes the held input (-1..1, 2.2 rad/s), `turnCameraBy(rad)` a drag |
 | `build.ts` | Ghost block at `BuildView` (green or red), crack shells on mined blocks that shake on each hit, a progress ring above the block (never hidden by it) and chips from each hit |
+| `rig.ts` | F1 `CameraRig` (extends the orbit camera): `overhead` is the orbit camera unchanged; `chase` stands behind the right shoulder on foot and high behind the vehicle driving, its boom sampled every quarter tile against buildings, blocks, rocks and the ground (`blocked`) and stopped `CAMERA.wallGap` short; `first` sits at `CAMERA.eye` on foot or in the seat. Mouse, stick and drag look (`lookBy`, `setLookRate`), pitch limits from `CAMERA.pitch`, a vehicle camera that swings back behind the heading `CAMERA.recentre` seconds after the last look, a walk bob in first person, and a `CAMERA.blend` blend on a change of mode or getting in or out |
 
 Art (docs/ASSETS.md, "Open-world art"): directional sheets are scaled by their shared frame scale with `tiles` as the vehicle's length; wrecks draw from `vehicle:_wreck_car|heavy|bike`; square facade art (one storey per tile) is repeated every two tiles of wall and lights its windows on its glass mask; `marking` strips tile along the centre lines; stations are cubes until their prop loads, then cards; street lights take the lamp from a light slot's pool (signs, clocks and vending machines stand in for one light in seven). `OpenWorld3D.artReady` resolves when that art has loaded.
 
@@ -151,7 +159,18 @@ On-screen extent of the orbit camera (`scripts/view-extent.ts`, ground at the fo
 
 **Renderer choice and fallback** (`player/controller.ts`, `player/deps.ts`): open worlds draw in 3D unless WebGL2 is missing or the device reports under 2 GB (`chooseRenderer`), the host forces one (`GamePlayerProps.renderer`), or the player chose 2D in the pause menu (Graphics: 3D or 2D, remembered on the device as `gx.renderer`; `HudProps.graphics`). An automatic 3D choice is watched for its first 120 frames after ten of warm-up (`SlowFrameWatch`, frame-to-frame time): over 30 ms on average the shell switches to the 2D open-world renderer and shows one line, "3D was running slowly here, so the game switched to 2D", with Back to 3D. A switch keeps the sim, input, audio and HUD; only the canvas and renderer change, and the new renderer opens on the area the sim is in. A 3D renderer that fails to start plays in 2D the same way. The shell also follows an area change that came without its event (a loaded save, an injection).
 
-**Camera control in the shell**: Z and X (or the right stick when it does not aim) turn the camera at 2.2 rad/s; a right-button drag turns it by 0.0065 rad per pixel (the right button waits 110 ms or 6 px of sideways movement to tell a drag from Secondary, and a click still counts once). Movement and stick aim are rotated by `view().yaw`; the minimap turns by the same yaw. On touch the camera turns only by recentring behind the walk.
+**Cameras (F1)**: a 3D open world plays in one of `CAMERA_MODES`: `overhead` (below), `chase` or `first`. It starts in `spec.meta.camera` (absent means overhead) unless the player chose one on this device (`gx.camera`, `player/camera.ts`); the pause menu has a Camera row beside Graphics (touch too) and Y cycles the modes. In chase and first person:
+
+- **Look**: a click on the game captures the mouse (pointer lock; that click never attacks), Esc frees it, a menu or dialogue frees it and closing it takes it back; the right stick and Z and X look at `CAMERA.look` rates; on touch a drag on the right of the screen looks (the twin-stick right stick turns the view and fires). The right button is plain Secondary. Pitch belongs to the renderer only.
+- **Input** (`input/camera.ts`): `InputFrame.look` is the camera heading (`lookHeading(yaw)`), movement is rotated by the yaw, stick and mouse aim are zeroed (the sim aims along `look` with a small assist cone), and `cursor` is the cell under the crosshair held between one tile and `BLOCKS.reach` along the look, so mining and building target what the player looks at. With the overhead camera nothing changes and `look` stays absent.
+- **Drawing**: fog matched to the draw radius and the sky filling the view; entities, pedestrians and vehicles fade over `CAMERA.fadeBand` inside `OPEN_FAIR.view` with a dither (and their shadows with them); no cutaway and no tilt-shift; cards stay upright and pick a front, back or side frame from their heading against the camera (`facing.ts`), else a mirrored flip; telegraphs keep their ground decal and add an upright warning sign; the player is hidden in first person (the shadow stays), the own vehicle too. `worldToScreen` puts a point behind the camera far below the screen on its side (`project.ts`), so edge markers point the right way.
+- **First person** (`viewmodel.ts`): low-poly hands (forearm, cuff, palm, four fingers and a thumb, curled round a grip or into a fist) and the held thing drawn in an overlay pass after the world with its own depth, so they never clip a wall. `heldKind` picks fists, a pistol, a long gun (rifle, shotgun, carbine and the like, by name), a bow, a sling stone, a bomb, a blade or a club, a pick, axe or shovel (the tool for the block last hit, else the best carried), the rod while a line is out, or the wheel; long guns, bows and big tools take both hands (`twoHanded`). Motion: a walk bob and sway with the speed, a melee or mining swing (also when the sprite starts an attack without an event), a kick and muzzle flash for shots, a dip when the held thing changes, hand over hand on a ladder and both hands up on a zip line (`actPose`, from the `climb` event and the player's height), a push on a vault, a food item raised to the mouth on `eat` (its library picture through `Renderer3D.handArt`), and the wheel turning with the steering. The hands are lit like the world with a floor so they read at night; a crosshair with a hit marker and a "Click to look around" line (`ui/camera/Crosshair.tsx`).
+- **Roofs and climbing (D2)**: the rig follows the player's height above the ground (`rig.lift`, from the drawn entity's feet: a roof, a ladder, a zip line, a jump; 0 while driving) through `followLift` (close in first person, softer in chase, a snap on a teleport) and tilts the drawn view up a ladder and down a drop (`climbTilt`) unless the player just looked around. The cutaway, the lantern, the see-through hole and the overhead focus use the feet's height; a raised entity stands on the roof deck (`standOn`, `OpenWorld3D.deckAt`) with its shadow on the deck; a walkable roof is solid to the chase boom only below its deck and is never cut away from under the player.
+- **Look feel (D2)**: one look move over `LOOK_SPIKE` radians (a browser's jump of the cursor as pointer lock starts or ends) is dropped; held look rates are per second and mouse moves are per pixel, so look is the same at any frame rate (`feel.test.ts`); the vehicle recentre eases in over `RECENTRE_EASE` seconds and turns at most `RECENTRE_MAX` radians a second (`recentreStep`).
+- **Far plane**: chase and first person draw to just past the fog (`horizonFar`), the sky dome scaled inside it; markers far off are brought in along the line of sight (`flesh/view3.ts` `withinFar`).
+- **Interiors**: walls at `ROOM_H` and a ceiling (`terrain.ts`, `TerrainOptions.room`), with a rig of their own whose chase boom stops short of walls and the ceiling; the yaw carries between the street and the room.
+
+**Camera control in the shell** (overhead): Z and X (or the right stick when it does not aim) turn the camera at 2.2 rad/s; a right-button drag turns it by 0.0065 rad per pixel (the right button waits 110 ms or 6 px of sideways movement to tell a drag from Secondary, and a click still counts once). Movement and stick aim are rotated by `view().yaw`; the minimap turns by the same yaw. On touch the camera turns only by recentring behind the walk.
 
 Dev harness and checks for open worlds:
 
@@ -162,6 +181,10 @@ scripts/heavy.sh --browser node packages/runtime/scripts/open-shell.mjs --game o
 npx tsx packages/runtime/scripts/view-extent.ts                                                     # ground the camera shows per aspect
 npx tsx packages/runtime/scripts/open-preview.ts /tmp/open-preview                                  # top-down PPM of the worlds
 ```
+
+`--camera overhead|chase|first` sets the camera as the player's remembered choice (the shot names get the mode; survival adds a "mine" shot at the nearest block). `--flesh` on `build-open3d.ts` also writes `<game>_flesh.json` (every fleshing-out system on, `dev/flesh.ts`), and on `shots-open3d.mjs` shoots it (`flesh=1` and `camera=` in the harness query).
+
+`scripts/flesh-shots.mjs` (D2) shoots the flesh variant on the real player page in all three cameras, the sim held still for each scene (`--game`, `--out`, `--modes overhead,chase,first`, `--only <scene,...>`, `--fakeart`, `--seed`, `--size`): the city start, a companion and a street event, the foot of a ladder, half way up, on the roof, riding a zip line and its end, a drop, the property and side-job signs, night, an interior from below and looking up, and an interior at night; the vale start, animals and night with a torch. It writes `<tag>_<scene>_<mode>.png` and `<tag>_report.json` with the renderer counters. `player.html?fakeart=1` maps each creature without art to a stand-in library sprite so the art path can be seen before real animal art resolves.
 
 Harness query (`dev/harnessOpen.html`): `game=open_saltmarrow|open_sundered_vale`, `hour=`, `sweep=<hours per second>`, `drive=1`, `chase=1`, `build=1`, `yaw=<degrees>`, `quality=low`, `perf=<frames>`, `sim=1` (real sim instead of `dev/openState.ts`), `crowd=<n>` (n extra pedestrians and cars in the state the renderer draws, never the sim's, to measure the renderer at the sim's entity cap), `at=<x,y>` and `veh=<id>` (with `sim=1`: put the player there, in a vehicle). `OPEN_SEED=<n> npx tsx scripts/build-open3d.ts` writes another seed's world as `<game>_s<n>`.
 

@@ -1,5 +1,5 @@
 /**
- * Intake state: the design axes for a prompt and the onboarding questions.
+ * Intake state: the design axes for a prompt and the design sheet (docs/FLESHOUT.md, O1).
  *
  * Axes and their option ids come from @gen/design's ONBOARDING_AXES, and
  * which questions to ask comes from its pickOnboardingQuestions guidance; the
@@ -8,12 +8,13 @@
  * the job and passed back to runPipeline, where the answers are applied.
  */
 import {
-  GENRES, ONBOARDING_AXES, axisById, impliedBy, isGenreId, isOpenGenre, pickOnboardingQuestions, recipeFor,
-  type AxisId, type GenreId, type Implies, type OnboardingAxis,
+  GENRES, ONBOARDING_AXES, axisById, designSheet, impliedBy, isGenreId, isOpenGenre, namedSandbox, pickOnboardingQuestions, recipeFor, sheetFamily,
+  type AxisId, type GenreId, type Implies, type OnboardingAxis, type SheetId, type SheetQuestion,
 } from "@gen/design";
-import type { OnboardingQuestion, View } from "@gen/spec";
+import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, type CameraMode, type OnboardingQuestion, type OpenFeature, type View } from "@gen/spec";
 import type { IntakeOut } from "./intake";
 import { clip, slug, str } from "../util/text";
+import { preferenceLines } from "../prompts/preferences";
 
 /** Chosen option id per onboarding axis ("tone" is the mood option; the free-text tone is `tone`). */
 export type AxisChoice = Record<AxisId, string>;
@@ -36,17 +37,44 @@ export interface Axes {
   references: { name: string; feel: string }[];
   /** What the chosen options imply for the spec (weapons, aim, minutes, palettes, card tags...). */
   implies: Implies;
+  // The design sheet (docs/FLESHOUT.md, O1). Set by applyAnswers; absent on axes built without a sheet.
+  /** Open worlds: the camera the creator chose (compile writes it to spec.meta.camera). */
+  camera?: CameraMode;
+  /** Open worlds: the world size the creator chose (compile writes it to spec.open.size). */
+  size?: "S" | "M" | "L";
+  /** Open worlds: the optional systems ticked on the sheet (OPEN_FEATURES); absent means the family's defaults. Compile maps them to spec fields (authoring/flesh.ts). */
+  features?: OpenFeature[];
+  /** The creator's free-text note, already checked by the host. */
+  notes?: string;
+  /**
+   * The creator confirmed they are 18 or older and the prompt has mature themes (prompts/mature.ts
+   * policyFor). Set by the run; compile lets bystanders be robbed only then (authoring/flesh.ts).
+   */
+  mature?: boolean;
+  /**
+   * Axes the creator answered on the sheet or the prompt settled. Compile lets these decide
+   * the result in code (difficulty, minutes, camera, size) instead of the brief's reading.
+   */
+  decided?: SheetId[];
 }
 
+/**
+ * Opaque intake state stored on the job. v:3 (the design sheet) asks every question that
+ * applies, of kinds one, many and text, and `questionAxis` may name the sheet-only
+ * questions (camera, size, features, notes). v:2 states (three single-choice questions)
+ * stored before the sheet still load and apply the same way.
+ */
 export interface IntakeState {
-  v: 2;
+  v: 2 | 3;
   axes: Axes;
   /** Axis values intake read from the prompt and its best guesses; answers override guesses. */
   choice: AxisChoice;
   summary: string;
   questions: OnboardingQuestion[];
-  /** Question id -> axis it sets. */
-  questionAxis: Record<string, AxisId>;
+  /** Question id -> axis (or sheet question) it sets. */
+  questionAxis: Record<string, SheetId>;
+  /** v:3: axes the prompt settles. */
+  known?: Partial<AxisChoice>;
 }
 
 export const AXIS_IDS = ONBOARDING_AXES.map((a) => a.id);
@@ -82,9 +110,10 @@ const SURVIVAL_WORDS = /\b(surviv\w+|craft\w*|mining|mine (ore|rock|stone|iron)|
  * reading is better and is used whenever it arrives.
  */
 export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
-  if (!OPEN_WORLD_WORDS.test(prompt)) return read;
+  const named = namedSandbox(prompt);
+  if (!OPEN_WORLD_WORDS.test(prompt) && !named) return read;
   const city = CITY_WORDS.test(prompt);
-  const genre = city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure";
+  const genre = named ?? (city ? "city_sandbox" : SURVIVAL_WORDS.test(prompt) ? "survival_sandbox" : "open_adventure");
   const set: Partial<AxisChoice> = {};
   for (const [axis, value] of [["structure", "open_world"], ["genre", genre], ["view", "top"]] as const) {
     if (optionIds(axis).includes(value)) set[axis] = value;
@@ -102,9 +131,13 @@ export function choiceFromPrompt(prompt: string, read: { known: Partial<AxisChoi
  * adventure.
  */
 export function openOnlyWhenAsked(prompt: string, o: Partial<IntakeOut>, read: { known: Partial<AxisChoice>; choice: AxisChoice }): { known: Partial<AxisChoice>; choice: AxisChoice } {
+  // "make <a well-known sandbox>" asks for that kind of open world, whatever the model made of it.
+  if (namedSandbox(prompt)) return choiceFromPrompt(prompt, read);
   const { known, choice } = read;
   const guessedOpen = isOpenGenre(choice.genre) || choice.structure === "open_world";
-  const asked = OPEN_WORLD_WORDS.test(prompt) || known.structure === "open_world" || isOpenGenre(known.genre ?? "");
+  // The request names an existing game and the model reads it as an open world: that is asking for one.
+  const byReference = guessedOpen && (o.references ?? []).some((r) => str(r?.name));
+  const asked = OPEN_WORLD_WORDS.test(prompt) || known.structure === "open_world" || isOpenGenre(known.genre ?? "") || byReference;
   if (!guessedOpen || asked) return read;
   const next = { ...choice };
   if (isOpenGenre(next.genre)) {
@@ -181,6 +214,45 @@ export function questionsFromIntake(o: Partial<IntakeOut>, known: Partial<AxisCh
   return { questions, questionAxis };
 }
 
+/** Injected lists for tests; by default what @gen/spec enables. */
+export interface SheetOptions {
+  cameras?: readonly string[];
+  features?: readonly string[];
+}
+
+/**
+ * The design sheet (docs/FLESHOUT.md, O1): every question that applies to this game, in
+ * the sheet's order. The questions intake is least sure about keep the model's tailored
+ * wording (questionsFromIntake) and are shown up front with the open world's camera; the
+ * rest use design's wording, with every option, under "More options". Defaults are
+ * intake's reading of the prompt, so accepting them all is the game intake read.
+ */
+export function sheetFromIntake(o: Partial<IntakeOut>, known: Partial<AxisChoice>, choice: AxisChoice, opts: SheetOptions = {}): { questions: OnboardingQuestion[]; questionAxis: Record<string, SheetId> } {
+  const tailored = questionsFromIntake(o, known, choice);
+  const upFront = Object.values(tailored.questionAxis);
+  const sheet = designSheet({ known, choice, secondaryGenre: str(o.secondaryGenre), upFront, cameras: opts.cameras, features: opts.features });
+  const questions: OnboardingQuestion[] = [];
+  const questionAxis: Record<string, SheetId> = {};
+  for (const s of sheet) {
+    const mine = !s.advanced ? tailored.questions.find((q) => tailored.questionAxis[q.id] === s.id) : undefined;
+    questions.push(toQuestion(s, mine));
+    questionAxis[s.id] = s.id;
+  }
+  return { questions, questionAxis };
+}
+
+function toQuestion(s: SheetQuestion, tailored: OnboardingQuestion | undefined): OnboardingQuestion {
+  const base = tailored ?? { id: s.id, text: s.text, options: s.options, default: s.default };
+  return {
+    ...base,
+    kind: s.kind,
+    ...(s.max !== undefined ? { max: s.max } : {}),
+    group: s.group,
+    help: s.help,
+    ...(s.advanced ? { advanced: true } : {}),
+  };
+}
+
 function build(axis: OnboardingAxis, written: IntakeOut["questions"][number] | undefined, guess: string): OnboardingQuestion | null {
   const valid = new Set(axis.options.map((x) => x.id));
   const mine = (written?.options ?? []).filter((x) => valid.has(slug(x.option, "")));
@@ -206,24 +278,160 @@ function build(axis: OnboardingAxis, written: IntakeOut["questions"][number] | u
   return { id: axis.id, text, options, default: def };
 }
 
-/** Apply answers (question id -> option id; missing answers keep the default). */
-export function applyAnswers(state: IntakeState, answers: Record<string, string>): { axes: Axes; preferences: string[] } {
+/** One answered question, for the prompts (prompts/preferences.ts). */
+export interface PickedAnswer {
+  question: string;
+  kind: "one" | "many";
+  /** Labels of the chosen options with their hints; empty for a "many" question with nothing ticked. */
+  picked: { label: string; hint?: string }[];
+}
+
+/**
+ * Everything the creator decided on the design sheet, typed: the axes (with camera, size,
+ * features and notes on them, so they travel through `run.axes` to every stage and to
+ * compile), and the answers in the creator's words for the prompts.
+ */
+export interface DesignChoices {
+  axes: Axes;
+  camera?: CameraMode;
+  size?: "S" | "M" | "L";
+  features: OpenFeature[];
+  notes: string;
+  answers: PickedAnswer[];
+}
+
+const SIZES = ["S", "M", "L"] as const;
+const isAxis = (id: string): id is AxisId => (AXIS_IDS as string[]).includes(id);
+
+/** The ids of a "many" answer ("a,b"), kept only when they are options, de-duplicated, at most `max`. */
+export function manyIds(q: Pick<OnboardingQuestion, "options" | "max">, answer: string): string[] {
+  const valid = new Set(q.options.map((o) => o.id));
+  const ids = [...new Set(answer.split(",").map((s) => s.trim()).filter((s) => valid.has(s)))];
+  return ids.slice(0, q.max ?? ids.length);
+}
+
+/**
+ * The one pure function from (intake state, answers, notes) to the design choices. Missing
+ * or invalid answers keep the question's default; `notes` (the creator's checked note, sent
+ * as StartJobRequest.notes) wins over a text answer. Works on v:2 and v:3 states.
+ */
+export function designChoices(state: IntakeState, answers: Record<string, string>, notes?: string): DesignChoices {
   const choice = { ...state.choice };
-  const preferences: string[] = [];
+  const picked: PickedAnswer[] = [];
+  let camera: CameraMode | undefined;
+  let size: DesignChoices["size"];
+  let features: OpenFeature[] | undefined;
+  let text = "";
+  /** Open-world answers the creator gave rather than left at the question's default. */
+  const given = new Set<string>();
+  const decided = new Set<SheetId>(Object.keys(state.known ?? {}).filter((k) => state.known?.[k as AxisId]) as AxisId[]);
   for (const q of state.questions) {
-    const opt = q.options.find((x) => x.id === answers[q.id]) ?? q.options.find((x) => x.id === q.default);
-    const axis = state.questionAxis[q.id];
-    if (!opt || !axis) continue;
-    choice[axis] = opt.id;
-    preferences.push(`${q.text} -> ${opt.label}${opt.hint ? ` (${opt.hint})` : ""}`);
+    const target = state.questionAxis[q.id];
+    if (!target) continue;
+    const kind = q.kind ?? "one";
+    const ans = answers[q.id];
+    if (typeof ans === "string" && (target === "camera" || target === "features") && ans !== q.default) given.add(target);
+    if (kind === "text") {
+      text = typeof ans === "string" ? ans : "";
+      continue;
+    }
+    if (kind === "many") {
+      const ids = manyIds(q, typeof ans === "string" ? ans : q.default);
+      if (target === "features") features = ids.filter((id): id is OpenFeature => Object.hasOwn(OPEN_FEATURES, id));
+      picked.push({ question: q.text, kind, picked: ids.map((id) => q.options.find((o) => o.id === id)!).map((o) => ({ label: o.label, ...(o.hint ? { hint: o.hint } : {}) })) });
+      decided.add(target);
+      continue;
+    }
+    const opt = q.options.find((x) => x.id === ans) ?? q.options.find((x) => x.id === q.default);
+    if (!opt) continue;
+    if (isAxis(target)) choice[target] = opt.id;
+    else if (target === "camera" && Object.hasOwn(CAMERA_MODES, opt.id)) camera = opt.id as CameraMode;
+    else if (target === "size" && (SIZES as readonly string[]).includes(opt.id)) size = opt.id as DesignChoices["size"];
+    else continue;
+    decided.add(target);
+    picked.push({ question: q.text, kind: "one", picked: [{ label: opt.label, ...(opt.hint ? { hint: opt.hint } : {}) }] });
   }
+  // An open world's sheet has no layout question: picking a regional genre there means a regional game.
+  const asksStructure = Object.values(state.questionAxis).includes("structure");
+  if (!asksStructure && choice.structure === "open_world" && !isOpenGenre(choice.genre) && isOpenGenre(state.choice.genre)) {
+    choice.structure = axisById("structure").fallback;
+  }
+  const note = clip((notes ?? text).replace(/\s+/g, " ").trim(), PLAN_LIMITS.notesChars);
   const base = state.axes;
-  const next = axesFromChoice(choice, { toneWords: base.tone, secondaryGenre: base.secondaryGenre, tags: base.tags, references: base.references });
-  return { axes: next, preferences };
+  const axes = axesFromChoice(choice, { toneWords: base.tone, secondaryGenre: base.secondaryGenre, tags: base.tags, references: base.references });
+  // Camera, size and systems mean something only in an open world; a creator who switched to a regional genre drops them.
+  const family = sheetFamily(choice, base.secondaryGenre);
+  const open = !!family;
+  // The sheet's camera and systems defaults were the guessed family's: picking another family
+  // (or an open world after a regional guess) leaves untouched ones to the new family's defaults.
+  if (family !== sheetFamily(state.choice, base.secondaryGenre)) {
+    if (!given.has("camera")) camera = undefined;
+    if (!given.has("features")) features = undefined;
+  }
+  const out: Axes = {
+    ...axes,
+    ...(open && camera ? { camera } : {}),
+    ...(open && size ? { size } : {}),
+    ...(open && features ? { features } : {}),
+    ...(note ? { notes: note } : {}),
+    decided: [...decided],
+  };
+  return {
+    axes: out,
+    ...(out.camera ? { camera: out.camera } : {}),
+    ...(out.size ? { size: out.size } : {}),
+    features: out.features ?? [],
+    notes: note,
+    answers: picked,
+  };
+}
+
+/**
+ * Apply answers (question id -> option id, or ids joined with commas, or text; missing
+ * answers keep the default). `preferences` are the lines prompts/preferences.ts renders
+ * into the brief prompts, the creator's note last.
+ */
+export function applyAnswers(state: IntakeState, answers: Record<string, string>, notes?: string): { axes: Axes; preferences: string[]; choices: DesignChoices } {
+  const choices = designChoices(state, answers, notes);
+  return { axes: choices.axes, preferences: preferenceLines(choices), choices };
 }
 
 export function isIntakeState(x: unknown): x is IntakeState {
-  return !!x && typeof x === "object" && (x as IntakeState).v === 2 && !!(x as IntakeState).axes && !!(x as IntakeState).choice;
+  const v = (x as IntakeState | null)?.v;
+  return !!x && typeof x === "object" && (v === 2 || v === 3) && !!(x as IntakeState).axes && !!(x as IntakeState).choice;
+}
+
+/* ------------------------------------------------- decided in code (compile) */
+
+type Difficulty = Axes["difficulty"];
+const DIFFICULTIES: readonly string[] = ["relaxed", "standard", "tough"];
+const isDecided = (axes: Axes, id: SheetId) => !!axes.decided?.includes(id);
+
+/** Play time of an open world per length answer; a regional game uses the length option's own range. */
+export const OPEN_LENGTH_MINUTES: Readonly<Record<string, [number, number]>> = { quick: [20, 30], standard: [30, 45], long: [45, 60] };
+
+/** meta.difficulty: the creator's (or the prompt's) answer when there is one, else the brief's, else the axes'. */
+export function decidedDifficulty(axes: Axes, written: unknown): Difficulty {
+  if (isDecided(axes, "difficulty")) return axes.difficulty;
+  return (DIFFICULTIES.includes(str(written)) ? written : axes.difficulty) as Difficulty;
+}
+
+/** meta.minutes: the brief's figure held inside the range of the length the creator chose. */
+export function decidedMinutes(axes: Axes, written: number, open: boolean): number {
+  if (!isDecided(axes, "length")) return written;
+  const range = open ? OPEN_LENGTH_MINUTES[axes.length] : axisById("length").options.find((o) => o.id === axes.length)?.implies.minutes;
+  if (!range) return written;
+  return Math.min(range[1], Math.max(range[0], written || range[1]));
+}
+
+/** spec.meta.camera for an open world whose creator chose one; nothing otherwise (absent means overhead). */
+export function decidedCamera(axes: Axes, open: boolean): { camera?: CameraMode } {
+  return open && axes.camera && Object.hasOwn(CAMERA_MODES, axes.camera) ? { camera: axes.camera } : {};
+}
+
+/** The brief_open section with spec.open.size set to the creator's answer, when there is one. */
+export function decidedSize<T extends Record<string, unknown>>(axes: Axes, briefOpen: T): T {
+  return axes.size && (SIZES as readonly string[]).includes(axes.size) ? { ...briefOpen, size: axes.size } : briefOpen;
 }
 
 /** Axes for a game without intake (tests, decompiled fixtures). */

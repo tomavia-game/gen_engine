@@ -5,7 +5,7 @@
  * level (S3) are faked through `setMissionDeps` and two stand-in actions.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { Button, ECONOMY, MISSION, type Action, type GameSpec, type SimEvent } from "@gen/spec";
+import { Button, ECONOMY, Flag, MISSION, STORY, type Action, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { ACTION_IMPLS } from "../../logic";
@@ -21,6 +21,7 @@ import { landmarkPoint } from "./places";
 import { sharedName } from "./describe";
 import { offerFirst } from "./offers";
 import { spawnVehicle } from "../vehicles";
+import { setStealthProbe } from "../story/stealth";
 
 /* ------------------------------------------------------------- fakes */
 
@@ -28,6 +29,7 @@ let driving: { id: number; ref: string; kind: string } | null = null;
 let wanted = 0;
 let seen = false;
 let restore: (() => void) | null = null;
+let restoreProbe: (() => void) | null = null;
 const saved: Record<string, ((g: Game, a: Action) => void) | undefined> = {};
 
 beforeEach(() => {
@@ -35,6 +37,8 @@ beforeEach(() => {
   wanted = 0;
   seen = false;
   restore = setMissionDeps({ vehicle: () => driving, wanted: () => wanted, seenBy: () => seen });
+  // The spotted fail waits for the story system's notice meter (M1); it reads the same fake.
+  restoreProbe = setStealthProbe(() => seen);
   for (const k of ["add_wanted"]) saved[k] = ACTION_IMPLS[k];
   // Stand-in for S3: a wanted level. Vehicles are the vehicle system's own; which one the
   // player is in is faked so tests need not drive.
@@ -43,6 +47,7 @@ beforeEach(() => {
 
 afterEach(() => {
   restore?.();
+  restoreProbe?.();
   for (const k in saved) {
     if (saved[k]) ACTION_IMPLS[k] = saved[k]!;
     else delete ACTION_IMPLS[k];
@@ -133,6 +138,41 @@ describe("offers", () => {
     run(g, 1, { ui: { type: "close" } });
     run(g, 5);
     expect(g.state.mode).toBe("playing");
+  });
+
+  it("a mission at a place opens for a player already standing there once the mission before it ends there", () => {
+    const g = game(CITY, [
+      mission("a", [{ text: "x", objective: { type: "reach", ref: "race_line" } }]),
+      mission("b", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }], { giver: "", at: "race_line", requires: [{ kind: "quest", ref: "a" }] }),
+    ]);
+    const at = lm(g, "race_line");
+    // Standing at B's place while B is held back must not use up B's card for this visit.
+    place(g, at.x, at.y);
+    run(g, 5);
+    expect(g.state.mode).toBe("playing");
+    start(g, "a");
+    run(g, 10);
+    expect(qstate(g, "a").state).toBe("done");
+    expect(g.player.x).toBeCloseTo(at.x, 0);
+    expect(g.state.mode).toBe("offer");
+    expect(g.state.open!.offer).toMatchObject({ quest: "b" });
+  });
+
+  it("a declined mission at a place is not offered again until the player walks off and comes back", () => {
+    const g = game(CITY, [mission("spot", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }], { giver: "", at: "race_line", kind: "activity" })]);
+    const at = lm(g, "race_line");
+    place(g, at.x, at.y);
+    run(g, 1);
+    expect(g.state.mode).toBe("offer");
+    run(g, 1, { ui: { type: "decline" } });
+    run(g, 60);
+    expect(g.state.mode).toBe("playing");
+    // Far enough to clear both the decline (12 tiles from the place) and the latch (twice the arrive radius).
+    place(g, at.x + 20, at.y);
+    run(g, 2);
+    place(g, at.x, at.y);
+    run(g, 2);
+    expect(g.state.mode).toBe("offer");
   });
 
   it("one giver with several missions shows one marker that says so", () => {
@@ -244,7 +284,10 @@ describe("escape", () => {
     expect(qstate(g, "m").stage).toBe(1);
     expect(view(g, "m").fails).toEqual(["Do not let the Nightjar Syndicate see you"]);
     seen = true;
+    // Not at first sight: the notice meter fills over STORY.noticeFill seconds.
     run(g, 1);
+    expect(g.state.mode).toBe("playing");
+    run(g, Math.ceil(STORY.noticeFill * 60) + 5);
     expect(g.state.open!.failed?.why).toBe("The Nightjar Syndicate saw you.");
   });
 });
@@ -257,7 +300,7 @@ describe("chase", () => {
     const plaza = lm(g, "glass_plaza");
     start(g, "m", { x: plaza.x + 6, y: plaza.y });
     const e = live(g).find((x) => x.ref === "syndicate_driver" && x.ai.owMission === "m")!;
-    expect(view(g, "m").instruction).toBe("Catch the Syndicate Driver before they reach Lighthouse Point in Harbor Row.");
+    expect(view(g, "m").instruction).toBe("Take down the Syndicate Driver before they reach Lighthouse Point in Harbor Row.");
     expect(view(g, "m").target?.entity).toBe(e.id);
     e.alive = false;
     e.hp = 0;
@@ -357,6 +400,61 @@ describe("mission-sent attackers", () => {
   });
 });
 
+describe("a mission is no source for what its own stage needs", () => {
+  it("money a stage asks for is never said to come from the mission that asks, or from one that waits on it", () => {
+    const g = game(CITY, [
+      mission("job", [{ text: "x", objective: { type: "deliver", ref: "chits", to: "rook_tamsin", n: 1 } }]),
+      mission("job2", [{ text: "x", objective: { type: "talk", ref: "rook_tamsin" } }], { requires: [{ kind: "quest", ref: "job", n: 1 }] }),
+    ]);
+    start(g, "job");
+    delete g.d.state.player.inventory.chits;
+    g.d.guideDirty = true;
+    run(g, 2);
+    const guide = g.state.guide!;
+    expect(`${guide.instruction} ${guide.reason}`).not.toMatch(/Test Job pays|Test Job opens|finish Test Job/);
+    // A real way to the money: the gangs of the harbour carry it.
+    expect(guide.instruction).toMatch(/some of them drop Chits/);
+    expect(guide.reason).toBe("Rook is waiting for 1 Chits.");
+  });
+});
+
+describe("foes an earlier stage posted", () => {
+  const posted = () =>
+    game(CITY, [mission("m", [
+      { text: "x", objective: { type: "reach", ref: "glass_plaza" }, begin: [{ do: "spawn_enemy", ref: "watch_officer", n: 2, at: "glass_plaza" }] },
+      { text: "y", objective: { type: "defeat", ref: "watch_officer", n: 2 } },
+    ])]);
+  const foes = (g: Game) => live(g).filter((e) => e.kind === "enemy" && e.ref === "watch_officer" && e.ai.owMission === "m" && e.alive && !e.gone);
+
+  it("fight once the stage after asks the player to defeat them, whatever their faction thinks of the player", () => {
+    const g = posted();
+    const at = lm(g, "glass_plaza");
+    start(g, "m", { x: at.x + 30, y: at.y });
+    run(g, 10);
+    // The law's officers with no wanted level: posted, they keep the peace.
+    expect(foes(g).length).toBe(2);
+    expect(foes(g).some((e) => e.flags & Flag.Hostile)).toBe(false);
+    place(g, at.x, at.y);
+    run(g, 10);
+    expect(qstate(g, "m").stage).toBe(1);
+    expect(foes(g).length).toBe(2);
+    expect(foes(g).every((e) => e.flags & Flag.Hostile)).toBe(true);
+  });
+
+  it("are sent again when none is left as the defeat stage begins", () => {
+    const g = posted();
+    const at = lm(g, "glass_plaza");
+    start(g, "m", { x: at.x + 30, y: at.y });
+    run(g, 5);
+    for (const e of foes(g)) g.remove(e);
+    place(g, at.x, at.y);
+    run(g, 10);
+    expect(qstate(g, "m").stage).toBe(1);
+    expect(foes(g).length).toBe(2);
+    expect(foes(g).every((e) => e.flags & Flag.Hostile)).toBe(true);
+  });
+});
+
 describe("fail conditions already true when a stage begins", () => {
   it("wanted stars held at the start fail the stage only after they dropped below the limit", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "wanted", ref: "", n: 2 }] }])]);
@@ -375,12 +473,14 @@ describe("fail conditions already true when a stage begins", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "spotted", ref: "nightjar" }] }])]);
     seen = true;
     start(g, "m");
-    run(g, 10);
+    // The chance is the notice meter's fill time (M1): out of sight before it fills, nothing happens.
+    run(g, Math.floor(STORY.noticeFill * 60) - 10);
     expect(g.state.open!.failed).toBeFalsy();
     seen = false;
-    run(g, 1);
+    run(g, Math.ceil(STORY.noticeDrain * 60) + 5);
+    expect(g.state.open!.failed).toBeFalsy();
     seen = true;
-    run(g, 1);
+    run(g, Math.ceil(STORY.noticeFill * 60) + 5);
     expect(g.state.open!.failed?.why).toBe("The Nightjar Syndicate saw you.");
   });
 });
@@ -586,6 +686,18 @@ describe("gather, craft, build", () => {
 });
 
 describe("drive", () => {
+  it("on foot, the guide points at a ride the player may take", () => {
+    const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }])]);
+    driving = null;
+    start(g, "m");
+    run(g, 31);
+    const target = live(g).find((e) => e.id === g.state.guide?.target?.entity);
+    expect(target?.kind).toBe("vehicle");
+    expect(g.state.guide?.instruction ?? "").toMatch(/^Get (in|on) the /);
+    expect(g.state.guide?.reason).toBe("The drive to Palm Gazebo in Palm Heights needs a vehicle.");
+    // The stage's own line stays the stage.
+    expect(view(g, "m").instruction).toBe("Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.");
+  });
   it("needs a vehicle; getting out for too long fails it", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "left_vehicle" }] }])]);
     driving = { id: 999, ref: "scooter", kind: "bike" };

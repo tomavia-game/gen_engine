@@ -15,6 +15,16 @@ import { briefExtrasUser, briefSystem, briefUser, designKnowledge, skeletonSyste
 import { pick } from "../schema/builder";
 import { slug, uniqueSlug } from "../util/text";
 import { timed, type Run } from "./context";
+import { budgetOf } from "../util/budget";
+import { notesBlock } from "../prompts/story";
+
+/** A user message with the creator's notes (PipelineInput.notes) after it, as binding wishes. */
+export function withNotes(user: string, notes: string | undefined): string {
+  // The design sheet's preferences block may already quote the note; add only the lines it lacks.
+  const fresh = (notes ?? "").split("\n").map((l) => l.trim()).filter((l) => l && !user.includes(l)).join("\n");
+  const block = notesBlock(fresh || undefined);
+  return block ? `${user}\n\n${block}` : user;
+}
 
 export function designContext(run: Run): string {
   const genres = [run.axes.genre, run.axes.secondaryGenre].filter(Boolean);
@@ -28,7 +38,7 @@ export async function stageBrief(run: Run, role: "top" | "mid" = "top"): Promise
   const core = await timed(run, "brief", () =>
     run.models.json<BriefOut>({
       role, label: role === "top" ? "brief" : "brief_mid", system: briefSystem(run.axes.view, !!run.open), context: designContext(run),
-      user: briefUser(run.prompt, run.axes, run.preferences), schema: pick(full, coreKeys), schemaName: "brief",
+      user: withNotes(briefUser(run.prompt, run.axes, run.preferences), run.creatorNotes), schema: pick(full, coreKeys), schemaName: "brief",
       // The top model's brief usually takes 20 to 40 s; past 65 s the faster mid model takes over (see run.ts).
       effort: "medium", maxTokens: 16000, timeoutMs: run.deadline.callTimeout(role === "top" ? 65_000 : 50_000), noRetry: role === "top",
     }),
@@ -42,7 +52,7 @@ export async function stageBriefExtras(run: Run, brief: BriefOut): Promise<Pick<
     const out = await timed(run, "brief_extras", () =>
       run.models.json<Pick<BriefOut, "checklist" | "designNotes" | "titleCard">>({
         role: "top", label: "brief_extras", system: briefSystem(run.axes.view, !!run.open), context: designContext(run),
-        user: briefExtrasUser(run.prompt, run.axes, run.preferences, JSON.stringify(brief)),
+        user: withNotes(briefExtrasUser(run.prompt, run.axes, run.preferences, JSON.stringify(brief)), run.creatorNotes),
         schema: pick(briefSchema(run.axes.view, !!run.open).json, [...BRIEF_EXTRA_KEYS]), schemaName: "brief_extras",
         effort: "low", maxTokens: 8000, timeoutMs: run.deadline.callTimeout(60_000),
       }),
@@ -53,6 +63,15 @@ export async function stageBriefExtras(run: Run, brief: BriefOut): Promise<Pick<
     run.notes.push("brief extras failed; no checklist or design notes");
     return { checklist: [], designNotes: [], titleCard: "" };
   }
+}
+
+/**
+ * Timeout of a writing call that runs before verification: its cap, but never into the time
+ * kept for verification (35 s for a regional game, the open budget's reserve for an open world).
+ */
+export function writeTimeout(run: Run, capMs: number): number {
+  const reserve = run.open ? budgetOf(run).verifyReserveMs : 35_000;
+  return Math.min(run.deadline.callTimeout(capMs), Math.max(30_000, run.deadline.remaining() - reserve));
 }
 
 /** Ids for every named entity in the brief, one line per entity. */
@@ -82,7 +101,7 @@ async function part(run: Run, brief: BriefOut, plan: string, which: SkeletonPart
       role: "mid", label: `skeleton_${which}`, system: skeletonSystem(run.axes.view, !!run.open), context: designContext(run),
       user: skeletonUser(run.prompt, run.axes, JSON.stringify(brief), plan, which, !!run.open),
       schema: pick(skeletonSchema(run.axes.view, !!run.open).json, [...keys]), schemaName: `skeleton_${which}`,
-      effort: "low", maxTokens: 24000, timeoutMs: Math.min(run.deadline.callTimeout(100_000), Math.max(30_000, run.deadline.remaining() - 35_000)),
+      effort: "low", maxTokens: 24000, timeoutMs: writeTimeout(run, budgetOf(run).skeletonPartMs),
     }),
   );
 }

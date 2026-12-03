@@ -9,6 +9,7 @@
  */
 import { arp, bells, env, fm, hz, noise, tone } from "./layers";
 import { OPEN_RECIPES, OPEN_SOUND_NAMES } from "./openSounds";
+import { FLESH_RECIPES, FLESH_SOUND_NAMES } from "./fleshSounds";
 
 export type Wave = "main" | "soft" | OscillatorType;
 
@@ -90,6 +91,7 @@ export const SOUND_NAMES = [
   "area", "respawn", "win", "lose", "heartbeat",
   "ui_move", "ui_select", "ui_back", "pause", "blip",
   ...OPEN_SOUND_NAMES,
+  ...FLESH_SOUND_NAMES,
 ] as const;
 export type SoundName = (typeof SOUND_NAMES)[number];
 
@@ -112,6 +114,7 @@ type Recipe = (p: SoundParams) => SoundDef;
 
 const RECIPES: Record<SoundName, Recipe> = {
   ...OPEN_RECIPES,
+  ...FLESH_RECIPES,
   hit: (p) => {
     const s = 0.7 + 0.3 * (p.strength ?? 0.5);
     return { layers: [

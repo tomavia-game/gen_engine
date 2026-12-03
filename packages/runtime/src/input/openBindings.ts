@@ -18,7 +18,7 @@ export type BindingProfile = "classic" | "open";
  * UI commands (`menu`, `build`, `select_weapon`), resolved against the game state by
  * `input/camera.ts`. "select:<n>" picks wheel slot or hotbar slot n (0-based).
  */
-export type OpenIntent = "map" | "craft" | "inventory" | "build" | `select:${number}`;
+export type OpenIntent = "map" | "craft" | "inventory" | "build" | "view" | `select:${number}` | "option:1" | "option:2" | "sneak";
 
 /**
  * Driving controls that are not buttons of the sim either: the input layer turns
@@ -29,20 +29,26 @@ export type DriveControl = "accelerate" | "brake";
 /** Open-world actions that have a binding, for glyphs, hints and the controls list. */
 export type OpenAction =
   | "reload" | "next" | "prev" | "wheel" | "map" | "craft" | "inventory" | "build"
-  | "accelerate" | "brake" | "steer" | "handbrake" | "horn" | "exit" | "camera" | "select" | "place" | "mine" | "target";
+  | "accelerate" | "brake" | "steer" | "handbrake" | "horn" | "exit" | "camera" | "select" | "place" | "mine" | "target" | "view"
+  // G2: the prompt stack's second and third choices (input/prompts.ts) and sneaking.
+  | "option" | "option2" | "sneak";
 
 /* ---------------------------------------------------------------- keyboard */
 
 /** Keyboard buttons in the open profile: the classic table plus the open-world keys. */
 export const OPEN_KEY_BUTTONS: Readonly<Record<string, number>> = {
   ...KEY_BUTTONS,
-  // Top view never uses Jump, so Space is free: handbrake in a vehicle, dodge or sprint on foot.
+  // Space is Dash (sprint or dodge on foot, handbrake in a vehicle); while the prompt offers a
+  // climb, jump, zip line, drop or vault it is Jump instead (core.ts, `setPromptContext`).
   Space: Button.Dash,
   KeyR: Button.Reload,
   // Next weapon; held, the HUD shows the weapon wheel (Tab belongs to the "What now?" panel).
   KeyV: Button.Next,
-  // The horn rides on the Jump bit, which the top-view sim does not otherwise use.
+  // Jump on foot (climb, jump across, vault, zip line, drop); the horn in a vehicle.
   KeyG: Button.Jump,
+  // G2: Q toggles sneaking (OPEN_KEY_INTENTS), so it is no held button here; Special keeps L
+  // and the middle button. Ctrl is not used: Ctrl+W, held while walking, closes the tab.
+  KeyQ: 0,
 };
 
 export const OPEN_KEY_INTENTS: Readonly<Record<string, OpenIntent>> = {
@@ -50,9 +56,21 @@ export const OPEN_KEY_INTENTS: Readonly<Record<string, OpenIntent>> = {
   KeyC: "craft",
   KeyI: "inventory",
   KeyB: "build",
+  // F1: cycle the camera (overhead, chase, first person).
+  KeyY: "view",
+  // G2: the prompt's second and third choices, and sneak on or off.
+  KeyT: "option:1",
+  KeyU: "option:2",
+  KeyQ: "sneak",
   Digit1: "select:0", Digit2: "select:1", Digit3: "select:2", Digit4: "select:3", Digit5: "select:4",
   Digit6: "select:5", Digit7: "select:6", Digit8: "select:7", Digit9: "select:8",
 };
+
+/**
+ * G2: Back on a pad. A tap (released before this many milliseconds) opens the map; held
+ * this long it opens "What now?" (the HUD polls it; ui/index.tsx).
+ */
+export const BACK_HOLD_MS = 450;
 
 /** Keys that turn the orbiting 3D camera: -1 to the left, 1 to the right. */
 export const OPEN_KEY_TURN: Readonly<Record<string, number>> = { KeyZ: -1, KeyX: 1 };
@@ -74,6 +92,15 @@ export const WHEEL_TUNING = {
  * Pad buttons in the open profile. RT and LT carry Attack and Secondary on foot; in a
  * vehicle they are the accelerator and the brake instead (`PadState.drive`), so they
  * never fire a gun by accident while driving.
+ *
+ * G2 layout, decided in core.ts from the prompt stack (input/prompts.ts) each tick:
+ * - B is Dash (sprint or dodge, the handbrake driving) and Jump while the prompt offers a
+ *   climb, jump across, zip line, drop or vault.
+ * - X is Attack and the prompt's second choice while it shows one on foot; Y is Special
+ *   and the third choice while it shows one.
+ * - The left stick click turns sneaking on and off; the right stick click cycles the
+ *   camera on foot and sounds the horn in a vehicle.
+ * - Back opens the map on a tap and "What now?" when held (BACK_HOLD_MS).
  */
 export const OPEN_PAD_BUTTONS: ReadonlyArray<readonly [number, number]> = [
   [Pad.A, Button.Interact],
@@ -86,12 +113,10 @@ export const OPEN_PAD_BUTTONS: ReadonlyArray<readonly [number, number]> = [
   [Pad.LB, Button.Prev],
   [Pad.Left, Button.Reload],
   [Pad.Down, Button.Item],
-  [Pad.RS, Button.Jump],
 ];
 
-/** Pad buttons that ask for a UI intent on press (d-pad up and right, Back). */
+/** Pad buttons that ask for a UI intent on press (d-pad up and right; Back on release, core.ts). */
 export const OPEN_PAD_INTENTS: ReadonlyArray<readonly [number, OpenIntent]> = [
-  [Pad.Back, "map"],
   [Pad.Up, "craft"],
   [Pad.Right, "build"],
 ];
@@ -103,8 +128,21 @@ export const TRIGGERS: ReadonlySet<number> = new Set([Pad.LT, Pad.RT]);
 
 type Kind = "keyboard" | "gamepad" | "touch";
 
+/**
+ * F1: whether the camera is a chase or first-person one, so "camera" names mouse look
+ * (the player shell sets it when the mode changes; labels only).
+ */
+let lookLabels = false;
+export function setLookLabels(on: boolean): void {
+  lookLabels = on;
+}
+
 /** Labels for an open-world action on a device. Touch labels are the on-screen button names. */
 export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
+  if (action === "view") return kind === "keyboard" ? ["Y"] : kind === "gamepad" ? ["RS"] : ["View"];
+  if (action === "sneak") return kind === "keyboard" ? ["Q"] : kind === "gamepad" ? ["LS"] : ["Sneak"];
+  if (action === "option") return kind === "keyboard" ? ["T"] : kind === "gamepad" ? ["X"] : ["Tap"];
+  if (action === "option2") return kind === "keyboard" ? ["U"] : kind === "gamepad" ? ["Y"] : ["Tap"];
   if (kind === "keyboard") {
     switch (action) {
       case "reload": return ["R"];
@@ -121,7 +159,7 @@ export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
       case "handbrake": return ["Space"];
       case "horn": return ["G"];
       case "exit": return ["E"];
-      case "camera": return ["Z X"];
+      case "camera": return lookLabels ? ["Mouse", "Z X"] : ["Z X"];
       case "select": return ["1-9"];
       case "place": return ["LMB", "J"];
       case "mine": return ["RMB", "K"];
@@ -178,10 +216,11 @@ export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
 export const OPEN_CONTROL_TOKENS: readonly OpenAction[] = [
   "reload", "next", "prev", "wheel", "map", "craft", "inventory", "build",
   "accelerate", "brake", "steer", "handbrake", "horn", "exit", "camera", "place", "mine",
+  "sneak", "option", "option2", "view",
 ];
 
 export function isOpenAction(s: string): s is OpenAction {
-  return (OPEN_CONTROL_TOKENS as readonly string[]).includes(s) || s === "select" || s === "target";
+  return (OPEN_CONTROL_TOKENS as readonly string[]).includes(s) || s === "select" || s === "target" || s === "view";
 }
 
 const CLASSIC_ACTIONS = new Set(["jump", "attack", "secondary", "special", "dash", "interact", "item", "pause", "confirm", "back", "move", "aim"]);

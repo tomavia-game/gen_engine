@@ -4,9 +4,10 @@
  * and item source, engine-written hints, and determinism.
  */
 import { describe, expect, it } from "vitest";
-import { Button, OBJECTIVES, Quest, type GameSpec, type Objective, type SimEvent, type Spawn } from "@gen/spec";
+import { Button, OBJECTIVES, Quest, available, type GameSpec, type Objective, type SimEvent, type Spawn } from "@gen/spec";
 import { openSpec } from "../open/core/test-helpers";
 import { openTestWorld } from "../open/core/testworld";
+import { cityAdditions } from "../open/city/test-helpers";
 import { setMissionDeps } from "../open/missions/deps";
 import { FIXTURES } from "@gen/spec/fixtures";
 import type { Entity } from "../entity";
@@ -160,7 +161,7 @@ describe("instructions", () => {
     escape: () => ({ g: open("open_saltmarrow", { type: "escape", n: 1 }), text: "Lose the Harbor Watch: get out of sight and leave the search circle." }),
     chase: () => ({
       g: open("open_saltmarrow", { type: "chase", ref: "syndicate_driver", to: "lighthouse_point" }, { begin: [{ do: "spawn_enemy", ref: "syndicate_driver", n: 1, at: "glass_plaza" }] }, "glass_plaza"),
-      text: "Catch the Syndicate Driver before they reach Lighthouse Point in Harbor Row.", label: "the Syndicate Driver",
+      text: "Take down the Syndicate Driver before they reach Lighthouse Point in Harbor Row.", label: "the Syndicate Driver",
     }),
     race: () => ({ g: open("open_saltmarrow", { type: "race", ref: "race_line", to: "lighthouse_point", n: 3 }, {}, "race_line", 12), text: "Race to checkpoint 1 of 3.", label: "checkpoint 1" }),
     escort: () => ({ g: open("open_saltmarrow", { type: "escort", ref: "ines_larkspur", to: "gull_hall" }, {}, "larkspur_house"), text: "Take Ines Larkspur to Gull Hall in Harbor Row.", label: "Gull Hall" }),
@@ -173,10 +174,31 @@ describe("instructions", () => {
     craft: () => ({ g: open("open_sundered_vale", { type: "craft", ref: "stone_pick" }), text: "Make a Stone Pick at a Workbench. You need 3 more Stone.", label: "Fennick's Clearing" }),
     build: () => ({ g: open("open_sundered_vale", { type: "build", ref: "plank_wall", n: 10 }), text: "Place 10 Plank Walls at Fennick's Clearing.", label: "Fennick's Clearing" }),
     drive: () => ({ g: open("open_saltmarrow", { type: "drive", to: "palm_gazebo" }), text: "Drive to Palm Gazebo in Palm Heights. Get in a vehicle first.", label: "Palm Gazebo" }),
+    tail: () => ({ g: open("open_saltmarrow", { type: "tail", ref: "ines_larkspur", to: "palm_gazebo" }, {}, "larkspur_house", 10), text: "Follow Ines Larkspur to Palm Gazebo in Palm Heights without being seen.", label: "Ines Larkspur" }),
+  });
+
+  // C1 city depth (packages/sim/src/open/city): a side job and a property on the city fixture.
+  const city = (objective: Partial<Objective> & { type: Objective["type"] }) => {
+    const spec = openSpec("open_saltmarrow", true, (s) => {
+      cityAdditions(s);
+      s.quests = [Quest.parse({ id: "main", title: "The Job", main: true, auto: true, stages: [{ text: "Model text", objective }] })];
+    });
+    const g = new Game({ spec, world: openTestWorld(spec, 1), seed: 1, autostart: true });
+    run(g, 1);
+    return g;
+  };
+  Object.assign(cases, {
+    job: () => ({ g: city({ type: "job", ref: "cab_fares", n: 3 }), text: "Go to Gull Cabs in the Old Quarter to start Cab Fares (0 of 3).", label: "Gull Cabs" }),
+    buy: () => ({ g: city({ type: "buy", ref: "quay_loft" }), text: "Earn 360 more chits with Cab Fares at Gull Cabs in the Old Quarter.", label: "Gull Cabs" }),
   });
 
   it("covers every objective type in the vocabulary", () => {
-    for (const id of Object.keys(OBJECTIVES)) expect(cases[id], id).toBeDefined();
+    // Every enabled objective. The docs/FLESHOUT.md objectives are disabled until their work
+    // package implements them and adds a case here (or a test of its own instruction).
+    // Open-world-only objectives tested with their own instruction: tame (open/wild/animals.test.ts),
+    // discover (open/explore/explore.test.ts).
+    const own = new Set(["tame", "discover"]);
+    for (const id of available(OBJECTIVES)) if (!own.has(id)) expect(cases[id], id).toBeDefined();
   });
 
   for (const [type, make] of Object.entries(cases)) {
@@ -199,6 +221,21 @@ describe("instructions", () => {
     rat.x -= 1;
     run(g, 1);
     expect(quest(g).target!.x).toBeCloseTo(rat.x);
+  });
+
+  it("clearing a region names its boss once the boss is all that is left", () => {
+    // A clear is done only when the region's boss is down too. A generated finale wrote "clear the tower"
+    // and then "defeat the boss"; with the guards gone the first stage showed no target at all.
+    const boss = (s: GameSpec) => {
+      s.regions[0]!.enemies = [{ enemy: "mill_rat", weight: 1 }];
+      s.regions[0]!.boss = "the_unread";
+    };
+    const both = setup({ objective: { type: "clear", ref: "lowmarsh" }, here: [sp("r1", "enemy", "mill_rat", 15, 1), sp("b", "boss", "the_unread", 14, 3)], mut: boss });
+    expect(quest(both).instruction).toBe("Defeat every enemy in Lowmarsh Village (1 left).");
+    expect(quest(both).target?.label).toBe("a Mill Rat");
+    const last = setup({ objective: { type: "clear", ref: "lowmarsh" }, here: [sp("b", "boss", "the_unread", 14, 3)], mut: boss });
+    expect(quest(last).instruction).toBe("Defeat the Unread in Lowmarsh Village.");
+    expect(quest(last).target?.label).toBe("the Unread");
   });
 
   it("collect progress counts what is held, and the quest event carries the instruction", () => {
@@ -294,6 +331,28 @@ describe("guide", () => {
     has.d.regionsSeen.push("deepdelve");
     has.inject({});
     expect(guide(has).instruction).toBe("Reach the Deepdelve.");
+  });
+
+  it("far from home, a station in the bag is put down where the player stands; near home, at home", () => {
+    const spec = openSpec("open_sundered_vale", true, (s) => {
+      s.quests = [Quest.parse({ id: "main", title: "Down", main: true, auto: true, stages: [{ text: "Model text", objective: { type: "reach", ref: "deepdelve" } }] })];
+    });
+    const g = new Game({ spec, world: openTestWorld(spec, 1), seed: 1, autostart: true });
+    g.inject({ items: { stone: 3, plank: 2, workbench_item: 1 } });
+    const home = g.world.areas.open!.anchors[spec.open!.home]!;
+    expect(g.state.areaId).toBe("open");
+    // Near home: unchanged, with home as the target.
+    g.player.x = home.x + 2;
+    g.player.y = home.y;
+    g.inject({});
+    expect(guide(g)).toMatchObject({ instruction: "Place the Workbench at Fennick's Clearing." });
+    expect(guide(g).target).toMatchObject({ area: "open", label: "Fennick's Clearing" });
+    // Farther than BLOCKS.stationWalk (40): no walk back, and no spot to walk to.
+    g.player.x = home.x + 45;
+    g.player.y = home.y;
+    g.inject({});
+    expect(guide(g)).toMatchObject({ instruction: "Place the Workbench here.", reason: "Making a Stone Pick needs a Workbench." });
+    expect(guide(g).target ?? null).toBeNull();
   });
 
   it("a seal three blocks thick stays the way until a channel through it is mined", () => {

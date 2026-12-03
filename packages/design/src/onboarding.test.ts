@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { GENRES } from "./genre_ids";
 import { findProtectedNames } from "./names";
-import { ONBOARDING_AXES, QUESTION_GUIDANCE, impliedBy, pickOnboardingQuestions } from "./onboarding";
+import { CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, available } from "@gen/spec";
+import {
+  CAMERA_OPTIONS, FEATURE_DEFAULTS, FEATURE_OPTIONS, ONBOARDING_AXES, QUESTION_GUIDANCE, SHEET_GROUPS, SHEET_PLACE, SIZE_OPTIONS,
+  camerasFor, defaultCamera, designSheet, featuresFor, impliedBy, pickOnboardingQuestions, sheetFamily, type AxisId,
+} from "./onboarding";
 import { PALETTE_IDS } from "./palettes";
 import { PATTERN_TAGS } from "./patterns";
 import { inTable } from "./vocab_check";
@@ -79,5 +83,136 @@ describe("onboarding axes", () => {
     expect(im.uiTheme).toEqual(["spooky"]);
     expect(im.tags).toContain("dungeon");
     expect(im.tags).toContain("lighting");
+  });
+});
+
+const choiceOf = (over: Partial<Record<AxisId, string>>): Record<AxisId, string> =>
+  ({ ...Object.fromEntries(ONBOARDING_AXES.map((a) => [a.id, a.fallback])), ...over }) as Record<AxisId, string>;
+const ALL_CAMERAS = Object.keys(CAMERA_MODES);
+const ALL_FEATURES = Object.keys(OPEN_FEATURES);
+
+describe("design sheet", () => {
+  it("places every question in a known group with a one-line help and plain labels", () => {
+    for (const id of Object.keys(SHEET_PLACE) as (keyof typeof SHEET_PLACE)[]) {
+      expect(SHEET_GROUPS, id).toContain(SHEET_PLACE[id].group);
+      expect(SHEET_PLACE[id].help.length, id).toBeLessThan(110);
+      expect(SHEET_PLACE[id].help).not.toMatch(/\d/);
+    }
+    for (const a of ONBOARDING_AXES) expect(SHEET_PLACE[a.id]).toBeTruthy();
+    const text = [
+      ...Object.values(CAMERA_OPTIONS).flatMap((c) => [c.label, c.desc]),
+      ...Object.values(FEATURE_OPTIONS).map((f) => f.label),
+      ...SIZE_OPTIONS.flatMap((s) => [s.label, s.desc]),
+      ...Object.values(SHEET_PLACE).map((p) => p.help),
+    ].join(" ");
+    expect(findProtectedNames(text)).toEqual([]);
+    // Every camera mode and system in the vocabulary has a card.
+    expect(Object.keys(CAMERA_OPTIONS).sort()).toEqual([...ALL_CAMERAS].sort());
+    expect(Object.keys(FEATURE_OPTIONS).sort()).toEqual([...ALL_FEATURES].sort());
+  });
+
+  it("a regional game: the axes that apply, three up front, a note, no open-world questions", () => {
+    const known = { genre: "top_down_adventure" } as const;
+    const sheet = designSheet({ known, choice: choiceOf({ genre: "top_down_adventure", view: "top" }) });
+    const ids = sheet.map((q) => q.id);
+    expect(ids).not.toContain("camera");
+    expect(ids).not.toContain("size");
+    expect(ids).not.toContain("features");
+    // The adventure recipe fixes the view and its rule settles the structure.
+    expect(ids).not.toContain("view");
+    expect(ids).not.toContain("structure");
+    expect(ids).toContain("genre");
+    expect(sheet.filter((q) => !q.advanced && q.kind === "one").map((q) => q.id).sort()).toEqual(
+      pickOnboardingQuestions(known, 3).map((a) => a.id).sort(),
+    );
+    const notes = sheet.find((q) => q.id === "notes")!;
+    expect(notes).toMatchObject({ kind: "text", max: PLAN_LIMITS.notesChars, advanced: false, default: "", options: [] });
+    // Sections come in sheet order and every default is an option.
+    const groups = sheet.map((q) => SHEET_GROUPS.indexOf(q.group));
+    expect(groups).toEqual([...groups].sort((a, b) => a - b));
+    for (const q of sheet.filter((x) => x.kind === "one")) expect(q.options.map((o) => o.id), q.id).toContain(q.default);
+    expect(sheet.find((q) => q.id === "genre")!.default).toBe("top_down_adventure");
+  });
+
+  it("an open city: camera up front, size and systems under More options, genres limited to open worlds", () => {
+    const sheet = designSheet({
+      known: { genre: "city_sandbox", structure: "open_world" },
+      choice: choiceOf({ genre: "city_sandbox", structure: "open_world", view: "top" }),
+      cameras: ALL_CAMERAS,
+      features: ALL_FEATURES,
+    });
+    const by = new Map(sheet.map((q) => [q.id, q]));
+    expect(by.has("view")).toBe(false);
+    expect(by.has("structure")).toBe(false);
+    expect(by.get("genre")!.options.map((o) => o.id).sort()).toEqual(["city_sandbox", "open_adventure", "survival_sandbox"]);
+    const camera = by.get("camera")!;
+    expect(camera).toMatchObject({ kind: "one", group: "World", advanced: false, default: "chase" });
+    expect(camera.options.map((o) => o.id)).toEqual(["overhead", "chase", "first"]);
+    for (const o of camera.options) expect(o.hint).toBeTruthy();
+    expect(by.get("size")).toMatchObject({ default: "M", advanced: true });
+    const features = by.get("features")!;
+    expect(features).toMatchObject({ kind: "many", group: "Systems", advanced: true });
+    expect(features.options.map((o) => o.id)).toContain("property");
+    expect(features.options.map((o) => o.id)).not.toContain("farming");
+    expect(features.max).toBe(features.options.length);
+    expect(features.default.split(",")).toEqual(FEATURE_DEFAULTS.city);
+  });
+
+  it("a survival world starts in first person and ticks its own systems", () => {
+    const choice = choiceOf({ genre: "survival_sandbox", structure: "open_world", view: "top" });
+    const sheet = designSheet({ known: {}, choice, cameras: ALL_CAMERAS, features: ["farming", "property", "fishing"] });
+    expect(sheet.find((q) => q.id === "camera")!.default).toBe("first");
+    const f = sheet.find((q) => q.id === "features")!;
+    expect(f.options.map((o) => o.id)).toEqual(["farming", "fishing"]);
+    expect(f.default).toBe("farming,fishing");
+    expect(featuresFor("both", ["farming", "property"])).toEqual(["property", "farming"]);
+  });
+
+  it("what @gen/spec has not built is not offered: one camera means no camera question, no systems means no systems question", () => {
+    const choice = choiceOf({ genre: "city_sandbox", structure: "open_world" });
+    const today = designSheet({ known: {}, choice });
+    expect(today.some((q) => q.id === "camera")).toBe(available(CAMERA_MODES).length >= 2);
+    expect(today.some((q) => q.id === "features")).toBe(available(OPEN_FEATURES).length > 0);
+    const bare = designSheet({ known: {}, choice, cameras: ["overhead"], features: [] }).map((q) => q.id);
+    expect(bare).not.toContain("camera");
+    expect(bare).not.toContain("features");
+    expect(bare).toContain("size");
+    expect(defaultCamera("survival", ["overhead", "chase"])).toBe("overhead");
+    expect(camerasFor(["first", "overhead"])).toEqual(["overhead", "first"]);
+  });
+
+  it("a regional guess that can still become an open world asks the open-world questions, marked as such", () => {
+    let seen = 0;
+    for (const genre of GENRES) {
+      const choice = choiceOf({ genre });
+      if (sheetFamily(choice)) continue;
+      const sheet = designSheet({ known: {}, choice, cameras: ALL_CAMERAS, features: ALL_FEATURES });
+      const offersOpen = sheet.some((q) => (q.id === "genre" && q.options.some((o) => ["city_sandbox", "survival_sandbox", "open_adventure"].includes(o.id))) || (q.id === "structure" && q.options.some((o) => o.id === "open_world")));
+      const open = sheet.filter((q) => q.id === "camera" || q.id === "size" || q.id === "features");
+      if (!offersOpen) {
+        expect(open, genre).toEqual([]);
+        continue;
+      }
+      seen++;
+      expect(open.map((q) => q.id).sort(), genre).toEqual(["camera", "features", "size"]);
+      for (const q of open) {
+        expect(q.help, genre).toMatch(/Only used if you pick an open world/);
+        expect(q.advanced, genre).toBe(true);
+      }
+      expect(open.find((q) => q.id === "features")!.options.map((o) => o.id), genre).toEqual(featuresFor("both", ALL_FEATURES));
+    }
+    expect(seen).toBeGreaterThan(0);
+  });
+
+  it("every system is offered to some family, and street events suit the wilds too", () => {
+    for (const f of ALL_FEATURES) expect((["city", "survival", "core", "both"] as const).some((fam) => featuresFor(fam, ALL_FEATURES).includes(f as never)), f).toBe(true);
+    expect(featuresFor("survival", ALL_FEATURES)).toContain("street_events");
+    expect(FEATURE_DEFAULTS.city.length).toBeGreaterThanOrEqual(8);
+  });
+
+  it("a structure answer of open world makes a core open world", () => {
+    expect(sheetFamily({ genre: "story_adventure", structure: "open_world" })).toBe("core");
+    expect(sheetFamily({ genre: "city_sandbox" }, "survival_sandbox")).toBe("both");
+    expect(sheetFamily({ genre: "action_platformer", structure: "stages" })).toBe("");
   });
 });

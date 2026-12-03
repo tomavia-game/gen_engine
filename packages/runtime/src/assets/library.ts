@@ -44,7 +44,7 @@ export interface Visual {
 export { chooseSlot, type SlotChoice };
 
 /** Kinds drawn as sprites at a known size, which can be resampled to what the screen needs. */
-const SHRINK_KINDS = new Set(["prop", "item", "character", "enemy", "boss", "weapon", "projectile", "effect", "portrait", "backdrop"]);
+const SHRINK_KINDS = new Set(["prop", "item", "character", "enemy", "boss", "weapon", "projectile", "effect", "portrait", "backdrop", "creature"]);
 const PX_PER_TILE = 112;
 
 /**

@@ -10,7 +10,9 @@
 // Options: --size 1280x720, --renderer 3d|auto|2d (default 3d: no slow-frame fallback), --quality low|high,
 //   --only start,walk,...  (step names), --minute <ticks of walking> (default 3600),
 //   --beats (play the first ten minutes beat by beat instead: open-beats.mjs; then night, barriers, interior),
-//   --touch (a phone: touch emulated, the HUD in its touch layout; use with --size 390x844 or 844x390).
+//   --touch (a phone: touch emulated, the HUD in its touch layout; use with --size 390x844 or 844x390),
+//   --camera overhead|chase|first (F1: the camera mode, set as the player's remembered choice; the
+//   shot names get the mode; survival games add a "mine" shot facing a block).
 // Headless software WebGL runs far below real time: every wait is on sim ticks or renderer counters.
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
@@ -42,6 +44,7 @@ const bundleFile = join(root, `dev/dist/open3d/${game}.json`);
 const city = game === "open_saltmarrow" || (existsSync(bundleFile) && JSON.parse(readFileSync(bundleFile, "utf8")).spec?.open?.family === "city");
 const beats = process.argv.includes("--beats");
 const touch = process.argv.includes("--touch");
+const camera = arg("camera", "");
 
 await mkdir(out, { recursive: true });
 if (!existsSync(join(root, `dev/dist/open3d/${game}.json`))) execFileSync("npx", ["tsx", "scripts/build-open3d.ts"], { cwd: root, stdio: "inherit" });
@@ -49,7 +52,8 @@ await import("./build-dev.mjs");
 const server = await serve(port);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const report = { game, seed, size: `${W}x${H}`, renderer, quality: quality || "auto", shots: {}, checks: {}, beats: {} };
-const tag = `${game.replace("open_", "")}_s${seed}${touch ? `_${W > H ? "land" : "port"}` : ""}`;
+const tag = `${game.replace("open_", "")}_s${seed}${touch ? `_${W > H ? "land" : "port"}` : ""}${camera ? `_${camera}` : ""}`;
+report.camera = camera || "default";
 
 try {
   const page = await browser.newPage({ viewport: { width: W, height: H }, ...(touch ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) });
@@ -67,6 +71,8 @@ try {
     Node.prototype.appendChild = function (n) { if (n.tagName === "CANVAS") window.__ins.push("app " + new Error().stack.split("\n").slice(2, 5).join(" | ")); return ac.call(this, n); };
     Element.prototype.remove = function () { if (this.tagName === "CANVAS") window.__ins.push("rm " + new Error().stack.split("\n").slice(2, 4).join(" | ")); return rm.call(this); };
   });
+  // The camera choice is the remembered one a player makes in the pause menu (player/camera.ts).
+  if (camera) await page.addInitScript((m) => { try { localStorage.setItem("gx.camera", m); } catch {} }, camera);
   const q = `bundle=../open3d/${game}&seed=${seed}&renderer=${renderer}${quality ? `&quality=${quality}` : ""}`;
   await page.goto(`http://localhost:${port}/player.html?${q}`);
 
@@ -80,7 +86,7 @@ try {
     const o = r?.open;
     return {
       mode: s?.mode, tick: s?.tick ?? 0, area: s?.areaId, x: pe?.x, y: pe?.y, hour: s?.open?.clock.hour,
-      yaw: c.view().yaw, kind: c.kind, driving: !!s?.open?.vehicle, ents: s?.entities.length ?? 0,
+      yaw: c.view().yaw, pitch: c.view().pitch ?? 0, cam: c.view().mode ?? "overhead", kind: c.kind, driving: !!s?.open?.vehicle, ents: s?.entities.length ?? 0,
       pending: o ? o.pending(o.cam.fx, o.cam.fy) : 0, info: r?.info, cut: o?.stats.cut ?? 0, menu: s?.open?.menu ?? "",
       guide: s?.guide ? { text: s.guide.instruction, t: s.guide.target } : null, dlg: !!s?.dialogue,
     };
@@ -123,7 +129,7 @@ try {
     const file = join(out, `${tag}_${name}.png`);
     await page.screenshot({ path: file, timeout: 240000 });
     report.shots[name] = { file, ...s };
-    console.log(file, JSON.stringify({ tick: s.tick, pos: [s.x?.toFixed(1), s.y?.toFixed(1)], yaw: +s.yaw.toFixed(2), hour: s.hour?.toFixed(1), kind: s.kind, calls: s.info?.calls, tris: s.info?.triangles, texMB: s.info?.texMB, ents: s.ents, cut: s.cut }));
+    console.log(file, JSON.stringify({ tick: s.tick, cam: s.cam, pos: [s.x?.toFixed(1), s.y?.toFixed(1)], yaw: +s.yaw.toFixed(2), hour: s.hour?.toFixed(1), kind: s.kind, calls: s.info?.calls, tris: s.info?.triangles, texMB: s.info?.texMB, ents: s.ents, cut: s.cut }));
   };
   const inject = (inj) => ctl((i) => document.querySelector("[data-gen-player]").__genPlayer.sim.inject(i), inj);
   const down = (k) => page.keyboard.down(k);
@@ -346,6 +352,33 @@ try {
     await inject({ hour: city ? 10 : 9 });
   }
 
+  if (!city && !beats && camera) {
+    // Survival: face the nearest block and mine it (first person shows the tool swing).
+    const blk = await ctl(() => {
+      const c = document.querySelector("[data-gen-player]").__genPlayer;
+      const s = c.state, pe = s.entities.find((e) => e.id === s.player.entity);
+      const a = c.builtWorld.areas[s.areaId];
+      const bl = a.open?.block;
+      if (!bl || !pe) return null;
+      let best = null, bd = Infinity;
+      for (let y = Math.max(1, Math.floor(pe.y) - 14); y < Math.min(a.h - 1, pe.y + 14); y++) {
+        for (let x = Math.max(1, Math.floor(pe.x) - 14); x < Math.min(a.w - 1, pe.x + 14); x++) {
+          if (!bl[y * a.w + x]) continue;
+          const d = Math.hypot(x + 0.5 - pe.x, y + 0.5 - pe.y);
+          if (d > 2.5 && d < bd) (bd = d), (best = { x: x + 0.5, y: y + 0.5 });
+        }
+      }
+      return best;
+    });
+    if (blk) {
+      await steer(400, blk);
+      await down("KeyK");
+      await waitTicks(40);
+      await shot("mine");
+      await up("KeyK");
+    }
+  }
+
   if (city) {
     // Driving: a car of the game's own, owned, then accelerate and steer along the street.
     const veh = await ctl(() => document.querySelector("[data-gen-player]").__genPlayer.spec.vehicles?.find((v) => v.kind === "car")?.id);
@@ -374,13 +407,15 @@ try {
       const a = w.areas.open;
       const ex = a.exits.find((e) => e.toArea.startsWith("int_"));
       const poi = ex && a.open.pois.find((p) => p.interior === ex.toArea);
-      return ex && poi ? { door: poi.door, exit: { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 } } : null;
+      return ex && poi ? { door: poi.door, to: ex.toArea, exit: { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 } } : null;
     });
     if (door) {
       await up("KeyW");
       await inject({ pos: door.door });
       await waitTicks(30);
       await steer(600, door.exit, "open");
+      // A parked vehicle or a passer-by can block the door: then go in by injection, as a test would.
+      if ((await S()).area === "open") await inject({ area: door.to });
       await waitTicks(90);
       await shot("interior");
     }

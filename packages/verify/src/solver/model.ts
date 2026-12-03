@@ -90,7 +90,8 @@ export type Source =
 
 export const INF = 1_000_000;
 const NON_DAMAGING = new Set(["none", "heal_pulse"]);
-const INTERACTABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "sign", "chest", "pickup", "breakable", "push_block", "door"]);
+// A portal is on the list for the stage that names it ("Use the Den Door Portal"); the way it opens is a connection of its own (below).
+const INTERACTABLE = new Set(["switch", "pressure_plate", "torch", "altar", "pylon", "checkpoint", "campfire", "sign", "chest", "pickup", "breakable", "push_block", "door", "portal"]);
 
 export interface Model {
   spec: GameSpec;
@@ -311,6 +312,12 @@ export function buildModel(spec: GameSpec): Model {
     }
     spec.recipes?.forEach((r, ri) => addItem(r.item, { type: "recipe", recipe: r.id, path: `recipes[${ri}]` }));
     for (const mine of open.mines) for (const d of mine.drops) addItem(d.item, { type: "block", block: mine.block, path: `blocks[${mine.index}]` });
+    // What a side job hands the player to carry (a courier's parcel), in the districts it runs in, as often as
+    // the job is taken. (Exploration finds are scatter, supply.ts; animals' drops and a herd's produce are mines, wild.ts.)
+    const districts = spec.regions.filter(isDistrict).map((r) => r.id);
+    for (const j of spec.jobs ?? []) {
+      if (j.item && ix.items.has(j.item)) addItem(j.item, { type: "scatter", regions: j.regions?.length ? j.regions : districts });
+    }
   }
 
   const damagingWeapons = new Set(spec.weapons.filter((w) => !NON_DAMAGING.has(w.kind)).map((w) => w.id));

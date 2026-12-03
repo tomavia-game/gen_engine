@@ -31,6 +31,9 @@ export function relevantButtons(
     if (spec.open.arsenal) bits |= Button.Next | Button.Prev | Button.Reload;
     if ((spec.vehicles?.length ?? 0) > 0) bits |= Button.Dash;
     if ((spec.blocks?.length ?? 0) > 0) bits |= Button.Attack | Button.Secondary;
+    // G2: climbing and roof jumps (X1) use Jump on foot; sneaking (the `sneak` ability) is a toggle.
+    if (spec.open.explore) bits |= Button.Jump;
+    if (player.abilities.includes("sneak")) bits |= Button.Sneak;
   }
   return bits;
 }

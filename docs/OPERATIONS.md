@@ -8,7 +8,7 @@ How gen_engine is deployed, configured, watched and rolled back. The non-secret 
 |---|---|---|
 | Web app (Next.js) | Vercel project `gen-engine`, root directory `apps/web`, production alias `gen-engine-ten.vercel.app` | `apps/web`, `scripts/deploy-vercel.sh` |
 | API | AWS Lambda with a public function URL (1 GB, 30 s), Node 22, x86_64 | `infra/stack.yaml` `ApiFunction` |
-| Worker | AWS Lambda invoked asynchronously per job (3008 MB, 600 s, no retries) | `WorkerFunction` |
+| Worker | AWS Lambda invoked asynchronously per job (3008 MB, 900 s, no retries) | `WorkerFunction` |
 | Database | DynamoDB, one on-demand table, TTL attribute `ttl`, index `gsi1` for published games | `Table` |
 | Files | S3 bucket (private) behind CloudFront with origin access control | `Bucket`, `Distribution` |
 | Logs | CloudWatch log groups `/gen-engine/<stack>/api` and `/gen-engine/<stack>/worker`, 14-day retention | `LogRetentionDays` |
@@ -39,9 +39,9 @@ Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (us
 | Limit | Stack parameter | Default | Enforced by |
 |---|---|---|---|
 | Games one client IP may start per UTC day | `MaxJobsPerIpPerDay` | 8 | API, per-IP counter (429 when exceeded) |
-| Global model spend per UTC day | `DailySpendCapUsd` | $20 | API refuses new jobs and starts with 503 once reached; running jobs finish |
+| Global model spend per UTC day | `DailySpendCapUsd` | $50 | API refuses new jobs and starts with 503 once reached; running jobs finish |
 | Images per game (title card included) | `MaxImagesPerGame` | 6 | pipeline |
-| Spend per game before new images stop | `MaxUsdPerGame` | $1 | pipeline (images only; text stages still run) |
+| Spend per game before new images stop | `MaxUsdPerGame` | $4 | pipeline (images only; text stages still run) |
 | Prompt length | `MaxPromptChars` | 600 | API |
 | Access code to create jobs | `CreateAccessCode` | set by the deploy workflow | API: `POST /api/jobs` answers 401 without it (body `accessCode` or header `x-access-code`; letter case and surrounding spaces are ignored). `GET /api/health` reports `accessCode: true`, and the create form then shows an "Access code" field and remembers the code in the browser |
 | CORS origin for the function URL | `AllowedOrigin` | `*` | the function URL's CORS configuration (the handler's own CORS is left off on AWS to avoid duplicate headers) |

@@ -1,0 +1,530 @@
+{
+ "job": "flesh_crops",
+ "group": "flesh_blocks",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "prop_carrot_crop",
+   "kind": "prop",
+   "name": "Carrot Crop",
+   "tags": [
+    "carrot",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "vegetables",
+    "orange",
+    "row",
+    "leafy",
+    "tops"
+   ],
+   "desc": "A row of leafy carrot tops with orange carrot shoulders peeking out of the soil; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_carrot_crop.webp",
+   "w": 453,
+   "h": 266,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 453,
+      "h": 266,
+      "px": 227,
+      "py": 266
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 64,
+   "hueShare": 0.67,
+   "colors": [
+    "#778717",
+    "#576817",
+    "#a7a818",
+    "#89542b",
+    "#483907"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "carrot",
+    "vegetables"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  },
+  {
+   "id": "prop_potato_crop",
+   "kind": "prop",
+   "name": "Potato Crop",
+   "tags": [
+    "potato",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "vegetables",
+    "green",
+    "white",
+    "bushy"
+   ],
+   "desc": "A bushy green potato plant with small white flowers; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_potato_crop.webp",
+   "w": 451,
+   "h": 319,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 451,
+      "h": 319,
+      "px": 226,
+      "py": 319
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.666,
+   "colors": [
+    "#475817",
+    "#879926",
+    "#677818",
+    "#774a28",
+    "#372a07"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "potato",
+    "vegetables"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  },
+  {
+   "id": "prop_corn_crop",
+   "kind": "prop",
+   "name": "Corn Crop",
+   "tags": [
+    "corn",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "tall",
+    "yellow",
+    "green",
+    "stalks"
+   ],
+   "desc": "A few tall green corn stalks with yellow cobs; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_corn_crop.webp",
+   "w": 438,
+   "h": 330,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 438,
+      "h": 330,
+      "px": 219,
+      "py": 330
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.639,
+   "colors": [
+    "#475918",
+    "#677817",
+    "#88951a",
+    "#774928",
+    "#a86708"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "corn",
+    "tall"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  },
+  {
+   "id": "prop_pumpkin_crop",
+   "kind": "prop",
+   "name": "Pumpkin Crop",
+   "tags": [
+    "pumpkin",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "vegetables",
+    "orange",
+    "green",
+    "leafy"
+   ],
+   "desc": "A big orange pumpkin on a leafy green vine; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_pumpkin_crop.webp",
+   "w": 463,
+   "h": 303,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 463,
+      "h": 303,
+      "px": 232,
+      "py": 303
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 30,
+   "hueShare": 0.617,
+   "colors": [
+    "#c85505",
+    "#879726",
+    "#f6870b",
+    "#687819",
+    "#483707"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "pumpkin",
+    "vegetables"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  },
+  {
+   "id": "prop_cabbage_crop",
+   "kind": "prop",
+   "name": "Cabbage Crop",
+   "tags": [
+    "cabbage",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "vegetables",
+    "green",
+    "round",
+    "cabbages",
+    "broad"
+   ],
+   "desc": "Two round green cabbages with broad leaves; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_cabbage_crop.webp",
+   "w": 487,
+   "h": 264,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 487,
+      "h": 264,
+      "px": 244,
+      "py": 264
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 85,
+   "hueShare": 0.645,
+   "colors": [
+    "#466837",
+    "#678948",
+    "#283717",
+    "#87a557",
+    "#583923"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "cabbage",
+    "vegetables"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  },
+  {
+   "id": "prop_tomato_crop",
+   "kind": "prop",
+   "name": "Tomato Crop",
+   "tags": [
+    "tomato",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "vegetables",
+    "fruit",
+    "red",
+    "tied",
+    "stick"
+   ],
+   "desc": "A tomato plant tied to a stick with red tomatoes; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_tomato_crop.webp",
+   "w": 407,
+   "h": 325,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 407,
+      "h": 325,
+      "px": 204,
+      "py": 325
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.493,
+   "colors": [
+    "#677818",
+    "#475918",
+    "#774927",
+    "#a7280a",
+    "#87951a"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "tomato",
+    "vegetables",
+    "fruit"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  },
+  {
+   "id": "prop_berry_crop",
+   "kind": "prop",
+   "name": "Berry Crop",
+   "tags": [
+    "berry",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "berries",
+    "fruit",
+    "purple",
+    "leafy",
+    "bush",
+    "heavy"
+   ],
+   "desc": "A small leafy bush heavy with purple berries; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_berry_crop.webp",
+   "w": 452,
+   "h": 307,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 452,
+      "h": 307,
+      "px": 226,
+      "py": 307
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 67,
+   "hueShare": 0.502,
+   "colors": [
+    "#493757",
+    "#597627",
+    "#879825",
+    "#384719",
+    "#774927"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "berries",
+    "fruit"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  },
+  {
+   "id": "prop_seedlings",
+   "kind": "prop",
+   "name": "Seedlings",
+   "tags": [
+    "seedlings",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "sprout",
+    "seedling",
+    "young",
+    "green",
+    "dark",
+    "sprouting",
+    "mound"
+   ],
+   "desc": "A few small green seedlings sprouting from a mound of dark soil; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_seedlings.webp",
+   "w": 419,
+   "h": 190,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 419,
+      "h": 190,
+      "px": 210,
+      "py": 190
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 27,
+   "hueShare": 0.573,
+   "colors": [
+    "#784828",
+    "#a6ab24",
+    "#778817",
+    "#9b6337",
+    "#483905"
+   ],
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "sprout",
+    "seedling",
+    "young"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  },
+  {
+   "id": "prop_glow_crop",
+   "kind": "prop",
+   "name": "Glow Crop",
+   "tags": [
+    "glow",
+    "crop",
+    "plant",
+    "block",
+    "farming",
+    "alien",
+    "glowing",
+    "scifi",
+    "teal",
+    "strange",
+    "curling"
+   ],
+   "desc": "A strange alien crop of curling teal stalks with glowing pods; a grown crop block.",
+   "biomes": [],
+   "file": "prop/prop_glow_crop.webp",
+   "w": 421,
+   "h": 313,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 421,
+      "h": 313,
+      "px": 211,
+      "py": 313
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "front",
+   "hue": 174,
+   "hueShare": 0.333,
+   "colors": [
+    "#2a6865",
+    "#383628",
+    "#885635",
+    "#468976",
+    "#284748"
+   ],
+   "light": {
+    "r": 1.5,
+    "color": "#80ffe0"
+   },
+   "roles": [
+    "block",
+    "plant",
+    "crop",
+    "alien",
+    "glowing",
+    "scifi"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_crops#0",
+    "batch": "flesh_blocks"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:24:00.218Z"
+}

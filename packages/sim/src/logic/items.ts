@@ -105,6 +105,11 @@ export function giveItem(g: Game, id: string, n = 1, at?: { x: number; y: number
   if (keep) {
     const inv = g.d.state.player.inventory;
     inv[id] = (inv[id] ?? 0) + amount;
+  } else if (!(id in g.d.state.player.inventory)) {
+    // Used up on the spot (worn, eaten, learned): remembered so a collect objective can count it. Ammo keeps
+    // its rounds in the inventory itself and is counted there.
+    const got = (g.d.gained ??= {});
+    got[id] = (got[id] ?? 0) + amount;
   }
   g.d.state.stats.itemsCollected += n;
   if (!quiet) {

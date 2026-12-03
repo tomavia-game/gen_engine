@@ -5,8 +5,17 @@
  * requirements hold and no other mission is active. Its giver shows a marker; talking
  * to the giver (after their dialogue, if they have one) or walking onto its place (a
  * mission with `at` and no giver) opens the card (mode "offer", state.open.offer) with
- * what, where and the reward. Accept starts it; decline closes the card, and the giver
- * then behaves as usual (shop, dialogue) until the player walks away.
+ * what, where and the reward. Accept starts it; decline closes the card.
+ *
+ * Clarity rules (K1, docs/FLESHOUT.md):
+ * - A giver's dialogue plays before the card only when the player has not heard that
+ *   opening of it yet; a repeat visit goes straight to the card, so nothing stale or
+ *   repeated stands between the player and the job.
+ * - After a decline, the giver's shop opens once as usual (a shopkeeper who offers a job is
+ *   still a shopkeeper); the next visit offers the job again. A giver with no shop offers it
+ *   again at once. Walking away also clears the decline.
+ * - While another mission runs, a giver with work says so ("Rook has work for you once
+ *   Hot Cargo is done.") instead of saying nothing.
  */
 import { MISSION, placeInSentence, type MapMarker, type MissionOfferView, type Quest } from "@gen/spec";
 import type { QuestData } from "../../data";
@@ -16,7 +25,10 @@ import { knowledge, stageInstruction } from "../../guide";
 import { abilityNoun, itemCount, landmarkName, npcName } from "../../guide/names";
 import { capitalize, definite } from "../../guide/words";
 import { GATE_IMPLS, gateOpen, type GateSpec } from "../../logic/gates";
+import { conditionsHold } from "../../logic";
+import { owData } from "../systems";
 import { startQuest } from "../../logic/quests";
+import { actAllows } from "../story/acts";
 import { missions, questDef } from "./data";
 import { landmarkPoint } from "./places";
 import { missionPay } from "./stages";
@@ -39,6 +51,8 @@ export function offerable(g: Game, qd: Quest): boolean {
   if (!q) return false;
   if (q.state === "active") return false;
   if (q.state === "done" && !ms.repeat) return false;
+  // M1 acts: a mission of a later act waits, whatever its requirements say (story/acts.ts).
+  if (!actAllows(g, qd)) return false;
   return ms.requires.every((r) => requirementMet(g, r));
 }
 
@@ -101,16 +115,51 @@ function resetQuest(q: QuestData): void {
   q.base = 0;
 }
 
-/** The player talked to someone: a giver with a mission opens the card (after their dialogue). */
+/** Offer-flow memory beside the mission data: the dialogue openings already heard before an offer. */
+function heardData(g: Game): { heard: string[] } {
+  return owData(g, "offers", () => ({ heard: [] as string[] }));
+}
+
+/** The opening of a dialogue that would play now, as "dialogue:node". */
+function openingKey(g: Game, dialogue: string): string {
+  const dlg = g.spec.dialogues.find((d) => d.id === dialogue);
+  if (!dlg || !dlg.starts.length) return "";
+  const start = dlg.starts.find((st) => conditionsHold(g, st.if)) ?? dlg.starts[dlg.starts.length - 1]!;
+  return `${dialogue}:${start.node}`;
+}
+
+/** The player talked to someone: a giver with a mission opens the card (after their dialogue, the first time it is heard). */
 export function onInteract(g: Game, npc: string): void {
-  if (!g.spec.npcs.some((n) => n.id === npc)) return;
+  const def = g.spec.npcs.find((n) => n.id === npc);
+  if (!def) return;
   const m = missions(g);
-  if (m.active || m.declined.includes(npc) || g.d.state.mode !== "playing") return;
+  if (g.d.state.mode !== "playing") return;
+  if (m.active) {
+    waitingWord(g, npc, m.active);
+    return;
+  }
+  if (m.declined.includes(npc)) {
+    // One visit as usual after a decline when there is a shop to visit; then the job again.
+    m.declined.splice(m.declined.indexOf(npc), 1);
+    if (def.shop.length && !def.dialogue) return;
+  }
   const list = offersAt(g, npc);
   if (!list.length) return;
-  const def = g.spec.npcs.find((n) => n.id === npc)!;
-  if (def.dialogue && g.spec.dialogues.some((d) => d.id === def.dialogue)) m.waiting = { npc, dialogue: def.dialogue };
-  else openOffer(g, list[0]!.id);
+  const key = def.dialogue ? openingKey(g, def.dialogue) : "";
+  const h = heardData(g);
+  if (key && !h.heard.includes(key)) {
+    h.heard.push(key);
+    m.waiting = { npc, dialogue: def.dialogue };
+  } else openOffer(g, list[0]!.id);
+}
+
+/** A giver with work while another mission runs says so. */
+function waitingWord(g: Game, npc: string, active: string): void {
+  const own = g.spec.quests.filter((qd) => qd.mission && qd.id !== active && qd.mission.giver === npc && offerable(g, qd));
+  if (!own.length) return;
+  const k = knowledge(g);
+  const title = questDef(g, active)?.title ?? "your current job";
+  g.emit({ t: "toast", text: `${npcName(k, npc)} has work for you once ${title} is done.` });
 }
 
 /** A dialogue closed: the giver it belonged to now offers their mission. */
@@ -141,17 +190,20 @@ export function tickOffers(g: Game): void {
     const pt = landmarkPoint(g, ms.at);
     if (!pt || pt.area !== g.area.id) continue;
     const d = Math.hypot(pt.x - p.x, pt.y - p.y);
-    const at = m.near.indexOf(ms.at);
+    // The latch (no second card until the player has walked off and come back) belongs to the mission that
+    // was offered, not to the place: a mission that opens while the player stands at its place, because the
+    // one before it ended there, is offered at once. (The latch used to be the place's and was set on any
+    // visit, so a finale at the door the last mission ended at was never offered to a player standing there.)
+    const key = `${ms.at}:${qd.id}`;
+    const at = m.near.indexOf(key);
     if (d > MISSION.arriveRadius * 2) {
       if (at >= 0) m.near.splice(at, 1);
       continue;
     }
-    if (d > MISSION.arriveRadius || at >= 0 || m.declined.includes(ms.at)) continue;
-    m.near.push(ms.at);
-    if (available(g, qd)) {
-      openOffer(g, qd.id);
-      return;
-    }
+    if (d > MISSION.arriveRadius || at >= 0 || m.declined.includes(ms.at) || !available(g, qd)) continue;
+    m.near.push(key);
+    openOffer(g, qd.id);
+    return;
   }
 }
 

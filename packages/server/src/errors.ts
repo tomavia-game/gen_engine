@@ -13,6 +13,8 @@ export type ErrorCode =
   | "conflict"
   | "rate_limited"
   | "budget_exhausted"
+  /** A creator's note or change request was refused for the content limits; the job did not move. */
+  | "refused"
   | "internal";
 
 export interface ApiErrorBody {
@@ -33,3 +35,4 @@ export class HttpError extends Error {
 export const badRequest = (msg: string) => new HttpError(400, "bad_request", msg);
 export const notFound = (msg = "Not found.") => new HttpError(404, "not_found", msg);
 export const conflict = (msg: string) => new HttpError(409, "conflict", msg);
+export const refused = (msg: string) => new HttpError(422, "refused", msg);

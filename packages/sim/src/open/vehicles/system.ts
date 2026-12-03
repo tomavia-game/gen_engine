@@ -22,7 +22,7 @@ import { migrateVehicles, vdata } from "./data";
 import { reindexDyn, streamDyn, trackDyn, findDyn, liveDyn } from "./dyn";
 import { forwardSpeed, speedOf, statsOf } from "./entity";
 import { panicAround, updatePed } from "./peds";
-import { canTake, enterable, enterVehicle, exitVehicle, playerVehicle, playerVehicleTick, ride } from "./player";
+import { canTake, enterable, enterVehicle, exitVehicle, otherInteractCloser, playerVehicle, playerVehicleTick, ride } from "./player";
 
 interface Scratch {
   /** Index into g.events where this step began. */
@@ -191,13 +191,22 @@ function panicFromEvents(g: Game, from: number): void {
   }
 }
 
-/** The get-in prompt: Flag.Interactable on the vehicle Interact would enter, when nothing else is offered. */
+/**
+ * The get-in prompt: Flag.Interactable on the vehicle Interact would enter. The prompt always shows on what
+ * the press will do: a person or object offered already keeps it while it is at least as near as the
+ * vehicle's edge (player.ts gives it the press then), and hands it to the vehicle when the vehicle is nearer.
+ */
 function prompt(g: Game, list: Entity[]): void {
   for (const v of list) v.flags &= ~Flag.Interactable;
   const d = vdata(g);
   if (d.drive || d.lock > 0 || !g.player.alive || g.d.state.mode !== "playing") return;
-  for (const e of g.d.state.entities as Entity[]) if (e.flags & Flag.Interactable && e.kind !== "vehicle") return;
   const v = enterable(g);
+  let offered = false;
+  for (const e of g.d.state.entities as Entity[]) if (e.flags & Flag.Interactable && e.kind !== "vehicle") offered = true;
+  if (offered) {
+    if (!v || otherInteractCloser(g, v)) return;
+    for (const e of g.d.state.entities as Entity[]) if (e.kind !== "vehicle") e.flags &= ~Flag.Interactable;
+  }
   if (!v) return;
   v.flags |= Flag.Interactable;
   if (canTake(g, v)) g.hint("vehicle", "Press {interact} to get in.");

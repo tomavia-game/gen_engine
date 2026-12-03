@@ -14,6 +14,8 @@ export interface JobEntry {
   /** Client clock when the pipeline was started, for the elapsed timer. */
   startedAt?: number;
   answers?: Record<string, string>;
+  /** The creator's note from the design sheet, kept for a retry. */
+  notes?: string;
   gameId?: string;
   createdAt: number;
 }

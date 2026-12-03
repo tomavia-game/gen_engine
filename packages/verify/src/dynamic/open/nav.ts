@@ -64,18 +64,62 @@ export class OpenNav {
   private doorsBut(x: number, y: number): Set<number> {
     const out = new Set<number>();
     const w = this.area.w;
+    this.doorRects = [];
+    // Someone standing beside a door is not the door: only a goal on the doorway itself keeps it open then.
+    const pad = this.beside ? 0 : 1.5;
     for (const ex of this.area.exits) {
       const r = ex.rect;
-      if (x >= r.x - 1.5 && x <= r.x + r.w + 1.5 && y >= r.y - 1.5 && y <= r.y + r.h + 1.5) continue;
+      if (x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad) continue;
       for (let cy = Math.floor(r.y); cy < Math.ceil(r.y + r.h); cy++) for (let cx = Math.floor(r.x); cx < Math.ceil(r.x + r.w); cx++) out.add(cy * w + cx);
+      this.doorRects.push(r);
     }
     return out;
   }
   private doors = new Set<number>();
+  /** The rectangles of the doorways in `doors` (the sim takes the player in when their centre is inside one). */
+  private doorRects: { x: number; y: number; w: number; h: number }[] = [];
+
+  /**
+   * The path goes round a doorway cell by cell, but the walker cuts corners between waypoints and can clip
+   * the doorway's edge on the way. A step that would carry it onto one is bent along one axis instead.
+   */
+  private offDoors(p: { x: number; y: number }, wp: { x: number; y: number }, input: InputFrame): InputFrame {
+    if (!this.doorRects.length) return input;
+    const dx = wp.x - p.x;
+    const dy = wp.y - p.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 1e-6) return input;
+    const on = (x: number, y: number) => this.doorRects.some((r) => x >= r.x - 0.2 && x <= r.x + r.w + 0.2 && y >= r.y - 0.2 && y <= r.y + r.h + 0.2);
+    const hits = (ux: number, uy: number) => on(p.x + ux * 0.3, p.y + uy * 0.3) || on(p.x + ux * 0.6, p.y + uy * 0.6);
+    if (on(p.x, p.y) || !hits(dx / d, dy / d)) return input;
+    // The larger part of the move first; whichever axis stays off the doorway.
+    const sx = Math.sign(dx);
+    const sy = Math.sign(dy);
+    const tries: [number, number][] = Math.abs(dx) >= Math.abs(dy) ? [[sx, 0], [0, sy]] : [[0, sy], [sx, 0]];
+    for (const [ux, uy] of tries) {
+      if ((ux || uy) && !hits(ux, uy)) return { ...input, moveX: ux, moveY: uy };
+    }
+    return input;
+  }
+  /**
+   * The goal is a person or a thing to stand beside, not a place to walk onto (set by the bot around such a
+   * walk): a doorway next to them is kept out of the path like any other. A giver posted at the door of the
+   * boss's den had the bot stepping in and out of the den on its way to talk to him.
+   */
+  beside = false;
 
   /** The current road route (for driving and reports). */
   get currentRoute(): Route | null {
     return this.route;
+  }
+
+  /**
+   * Tiles left along the road route the walker is following, or null off one. On a way round (a seal wall, a
+   * river, a large world) the straight distance to the goal grows for a long stretch; this still shrinks.
+   */
+  get routeLeft(): number | null {
+    const r = this.progress.route;
+    return r && r === this.route ? Math.max(0, r.length - this.progress.at) : null;
   }
 
   /** Forget the plan (something changed: a door opened, a block was mined). */
@@ -210,6 +254,19 @@ export class OpenNav {
     };
   }
 
+  /**
+   * Is a point of the window open ground (walkable, whether or not the bot can get to it)? Null outside the
+   * window, where the planner does not know.
+   */
+  walkable(): (x: number, y: number) => boolean | null {
+    const p = this.host.me();
+    const win = this.window(p, this.host.tick);
+    return (x, y) => {
+      const c = win.cell(x, y);
+      return c < 0 ? null : win.at(c) !== Infinity;
+    };
+  }
+
   /** Is a point inside the current planning window (where reachable() knows the answer)? */
   inWindow(x: number, y: number): boolean {
     return !!this.win && this.win.inside(x, y);
@@ -267,7 +324,7 @@ export class OpenNav {
     this.idx = k;
     const last = this.idx >= this.path.length - 1;
     const wp = last && this.complete ? { x, y } : this.path[k] ?? { x, y };
-    const input = toward(p, wp.x, wp.y);
+    const input = this.offDoors(p, wp, toward(p, wp.x, wp.y));
     // Running is free in these games (sprint is held on Dash only where the player has it).
     if (this.stuckN > 1) {
       input.aimX = wp.x - p.x;

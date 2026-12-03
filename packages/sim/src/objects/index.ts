@@ -187,9 +187,17 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       if (!o.open && o.gate?.kind === "key" && !o.unlocked && !o.sealed && gateOpen(g, o.gate, e) && playerNear(g, e, 0.6)) {
         gateConsume(g, o.gate);
         persist(g, e, "unlocked", true);
+        countUse(g, e);
         g.signal("interact", e.ref, 0);
       }
       setDoor(g, e, doorShouldOpen(g, e));
+      // A gated door opens as soon as its gate is met, wherever the player stands (a key made two districts
+      // away, a game loaded with the key held). Walking up to it is still the player opening it: the use
+      // counts once, or "Open the Lair Door" would never end for a door that already stands open.
+      if (o.open && o.gate && !o.unlocked && !o.sealed && !g.d.used[e.ref] && playerNear(g, e, 0.6)) {
+        countUse(g, e);
+        g.signal("interact", e.ref, 0);
+      }
       if (!o.open && !o.sealed && o.gate && playerNear(g, e, 0.5) && !o.told) {
         o.told = true;
         g.emit({ t: "hint", about: "locked", text: gateNeed(g, o.gate, o.name ? `${definiteName(o.name)}` : "This door") });
@@ -319,11 +327,19 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
     update(g, e) {
       if (!playerTouches(g, e, -0.6)) return;
       const cp = g.d.checkpoint;
-      if (cp.area === g.area.id && cp.x === e.x && cp.y === e.y) return;
+      if (cp.area === g.area.id && cp.x === e.x && cp.y === e.y) {
+        // The one the player already rests at (the start, or a save from before touches counted): touching
+        // it counts once, so a stage that names it does not wait for a trip to another and back.
+        if (!g.d.used[e.ref]) countUse(g, e);
+        return;
+      }
       setCheckpoint(g, e.x, e.y, true);
       for (const x of g.d.state.entities as Entity[]) if (x.variant === "checkpoint" && x !== e) setAnim(x, "off");
       setAnim(e, "on");
       evt(g, e, "on");
+      // A checkpoint is used by touching it: that is its count toward an `activate` stage.
+      countUse(g, e);
+      g.signal("interact", e.ref, 0);
     },
   },
   sign: {
@@ -674,6 +690,14 @@ function altarReady(g: Game, e: Entity): boolean {
   return gateOpen(g, o.gate, e) && (!o.item || (g.d.state.player.inventory[o.item] ?? 0) > 0);
 }
 
+/**
+ * Object types whose use handler does not count itself (a switch, a plate, an altar and a torch count when
+ * they turn on; a checkpoint when it is touched; a breakable and a pylon when they break). Every object a
+ * stage may name counts toward an `activate` objective: "Use the Den Door Portal" or "Open the Shore Chest"
+ * would otherwise never end.
+ */
+const COUNTS_ON_USE = new Set(["chest", "door", "sign", "portal", "campfire"]);
+
 /** Count a use toward `activate` objectives, by object id and by type. */
 function countUse(g: Game, e: Entity): void {
   g.d.used[e.ref] = (g.d.used[e.ref] ?? 0) + 1;
@@ -806,6 +830,7 @@ export function objectBroken(g: Game, e: Entity, _killer: number): void {
     return;
   }
   OBJECT_IMPLS[e.variant]?.onBreak?.(g, e);
+  countUse(g, e);
   persist(g, e, "broken", true);
   if (e.uid) memory(g, g.area.id).gone.push(e.uid);
   evt(g, e, "break");
@@ -951,6 +976,7 @@ export function interactPass(g: Game): void {
   const P = g.d.pl;
   let best: Entity | null = null;
   let bd = Infinity;
+  const look = g.input.look !== undefined && Number.isFinite(g.input.look) && !g.side ? g.input.look : undefined;
   const list = g.d.state.entities as Entity[];
   for (let i = 0; i < list.length; i++) {
     const e = list[i]!;
@@ -966,7 +992,9 @@ export function interactPass(g: Game): void {
       ok = !!impl?.use && (impl.canUse?.(g, e) ?? true);
     }
     if (!ok) continue;
-    const d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
+    let d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2;
+    // F1: with a chase or first-person camera, what is in front wins over what is nearer beside or behind.
+    if (look !== undefined) d *= 1 + 2 * (1 - (d > 1e-6 ? ((e.x - p.x) * Math.cos(look) + (e.y - p.y) * Math.sin(look)) / Math.sqrt(d) : 1));
     if (d < bd) {
       bd = d;
       best = e;
@@ -981,7 +1009,11 @@ export function interactPass(g: Game): void {
   if (P.interactBuf > 0 && P.dashT <= 0) {
     P.interactBuf = 0;
     if (best.kind === "npc") interactNpc(g, best);
-    else OBJECT_IMPLS[best.variant]!.use!(g, best);
+    else {
+      // Counted first, so the handler's own "interact" signal already sees it.
+      if (COUNTS_ON_USE.has(best.variant)) countUse(g, best);
+      OBJECT_IMPLS[best.variant]!.use!(g, best);
+    }
   }
 }
 

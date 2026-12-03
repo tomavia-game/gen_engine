@@ -43,6 +43,10 @@ const P = {
   monument: "M12 3l3 5H9zM10 8h4v11h-4zM7 21h10",
   dot: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
   lock: "M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9.5h-13zM12 14.5v3",
+  door: "M6 21V4h12v17M4 21h16M14.5 12.5v.5",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  person: "M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20.5c0-4 3.1-6.5 7-6.5s7 2.5 7 6.5",
+  coin: "M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM14.5 9.5c-.5-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.6 2.5 2 2.5.9 2.5 2-1 2-2.5 2c-1.2 0-2.1-.5-2.6-1.5M12 6.5V8M12 16v1.5",
 } as const;
 
 const NEUTRAL = "#64748b";
@@ -76,6 +80,16 @@ export const MARKER_STYLES: Record<string, MarkerStyle> = {
   lair: { color: "#7f1d1d", path: P.skull, name: "Boss lair", group: "danger", z: 6 },
   locked: { color: "#b45309", path: P.lock, name: "Locked crossing (opens later)", group: "place", z: 5 },
   landmark: { color: NEUTRAL, path: P.monument, name: "Landmark", group: "place", z: 2 },
+  // docs/FLESHOUT.md place kinds, on existing glyphs until the presentation pass draws their own.
+  rooftop: { color: NEUTRAL, path: P.tower, name: "Rooftop (climb up)", group: "place", z: 3 },
+  property: { color: "#0d9488", path: P.coin, name: "Property for sale", group: "place", z: 4 },
+  owned: { color: "#16a34a", path: P.house, name: "Your property", group: "place", z: 4 },
+  job: { color: "#ea580c", path: P.wrench, name: "Side job (pays per run)", group: "place", z: 4 },
+  fishing: { color: NEUTRAL, path: P.anchor, name: "Fishing spot", group: "place", z: 3 },
+  // G2: drawn by the HUD from the world and the state (fleshMarkers.ts).
+  door: { color: "#78716c", path: P.door, name: "Door (walk in)", group: "place", z: 1 },
+  secret_found: { color: "#a78bfa", path: P.check, name: "Secret found", group: "place", z: 1 },
+  companion: { color: "#10b981", path: P.person, name: "Companion", group: "you", z: 6 },
   custom: { color: NEUTRAL, path: P.dot, name: "Point of interest", group: "place", z: 2 },
 };
 

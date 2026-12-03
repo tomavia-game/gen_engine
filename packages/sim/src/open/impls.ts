@@ -21,3 +21,13 @@ export const BLOCK_KIND_IMPLS: Record<string, unknown> = {};
 export const TOOL_KIND_IMPLS: Record<string, unknown> = {};
 /** S5 missions: per MISSION_FAILS id. */
 export const MISSION_FAIL_IMPLS: Record<string, unknown> = {};
+
+// docs/FLESHOUT.md: the tables added when open worlds were fleshed out.
+/** L1 life: per WORLD_EVENTS id, the module that runs the street event. */
+export const WORLD_EVENT_IMPLS: Record<string, unknown> = {};
+/** L1 life: per COMPANION_ROLES id. */
+export const COMPANION_ROLE_IMPLS: Record<string, unknown> = {};
+/** C1 city depth: per JOB_KINDS id. */
+export const JOB_KIND_IMPLS: Record<string, unknown> = {};
+/** V1 survival depth: per CREATURE_KINDS id. */
+export const CREATURE_KIND_IMPLS: Record<string, unknown> = {};

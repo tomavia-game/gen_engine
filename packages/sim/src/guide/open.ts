@@ -15,9 +15,10 @@
  * Blocks are read from the world's block layer and the edits in state.open (contract
  * data), never from another system's internals.
  */
-import { districtAt, placeInSentence, type Block, type GameSpec, type Recipe } from "@gen/spec";
+import { BLOCKS, districtAt, placeInSentence, type Block, type GameSpec, type Recipe } from "@gen/spec";
 import type { Game } from "../game";
 import { GATE_IMPLS, gateOpen, type GateSpec } from "../logic/gates";
+import { registerHows } from "./how";
 import { itemCount, itemName, itemOne, landmarkName } from "./names";
 import type { Plan, Planner, Spot } from "./plan";
 import { ITEM_SOURCES, GATE_GUIDES, ROUTE_GUIDES } from "./registry";
@@ -290,7 +291,9 @@ function mineSource(p: Planner, item: string, n: number): Plan | null {
   const where = p.c.where(spot.area, spot);
   const many = need > (b.drops.find((d) => d.item === item)?.n ?? 1);
   const what = many ? plural(b.name) : indefinite(b.name);
-  return p.go({ text: sentence(`${mineVerb(b)} ${what} ${where} to get ${need > 1 ? itemCount(k, item, need) : itemOne(k, item)}`), reason: "", spot });
+  const plan: Plan = { text: sentence(`${mineVerb(b)} ${what} ${where} to get ${need > 1 ? itemCount(k, item, need) : itemOne(k, item)}`), reason: "", spot };
+  if (n > 1) plan.progress = { n: Math.min(n, p.c.inv(item)), of: n };
+  return p.go(p.withHow(plan, "step:mine", definite(b.name)));
 }
 
 /** Craft the item: inputs first, then a station, then make it. */
@@ -323,8 +326,12 @@ export function craftPlan(p: Planner, r: Recipe, crafts: number, text?: string):
     const placer = def?.item ?? "";
     const name = def?.name ?? r.station;
     if (placer && p.c.inv(placer) > 0) {
+      // Stations belong at home, but not at the price of a long walk back from the far end of the map with
+      // the station in the bag: out there it goes down where the player stands.
       const home = homeSpot(p);
-      return { text: sentence(`Place ${definite(name)}${home ? ` ${home.at}` : ""}`), reason: `Making ${out} needs ${indefinite(name)}.`, spot: home?.spot ?? null };
+      const far = !!home && home.spot.area === g.area.id && Math.hypot(home.spot.x - p.c.px, home.spot.y - p.c.py) > BLOCKS.stationWalk;
+      const where = !home ? "" : far ? " here" : ` ${home.at}`;
+      return p.withHow({ text: sentence(`Place ${definite(name)}${where}`), reason: `Making ${out} needs ${indefinite(name)}.`, spot: far ? null : (home?.spot ?? null) }, "step:station", definite(name));
     }
     if (placer) {
       const plan = p.sub(`item:${placer}`, () => `Making ${out} needs ${indefinite(name)}.`, () => p.acquire(placer, 1));
@@ -334,7 +341,7 @@ export function craftPlan(p: Planner, r: Recipe, crafts: number, text?: string):
   const stationName = blockDef(g.spec, r.station)?.name ?? r.station;
   const at = r.station ? ` at ${station ? `your ${stationName}` : indefinite(stationName)}` : "";
   const what = crafts * r.n > 1 ? itemCount(k, r.item, crafts * r.n) : out;
-  const plan: Plan = { text: text ?? sentence(`Make ${what}${at}`), reason: "", spot: station };
+  const plan: Plan = p.withHow({ text: text ?? sentence(`Make ${what}${at}`), reason: "", spot: station }, "step:craft", out);
   return station ? p.go(plan) : plan;
 }
 
@@ -458,7 +465,7 @@ function vehicleGate(p: Planner, gate: GateSpec, what: string): Plan | null {
     const v = kinds.find((x) => x.id === e.ref)!;
     if (d < bd) (bd = d), (best = { area: g.area.id, x: e.x, y: e.y, entity: e.id, label: definite(v.name) });
   }
-  if (best) return p.sub(`gate:vehicle:${gate.ref}`, reason, () => p.go({ text: sentence(`Get in ${best!.label} ${p.c.where(best!.area, best!)}`), reason: "", spot: best }));
+  if (best) return p.sub(`gate:vehicle:${gate.ref}`, reason, () => p.go(p.withHow({ text: sentence(`Get in ${best!.label} ${p.c.where(best!.area, best!)}`), reason: "", spot: best }, "step:enter_vehicle", best!.label)));
   for (const it of g.spec.items) {
     if (it.kind !== "vehicle" || !kinds.some((v) => v.id === it.ref)) continue;
     const plan = p.sub(`gate:vehicle:${gate.ref}`, reason, () => p.acquire(it.id, 1));
@@ -572,6 +579,7 @@ let registered = false;
 
 /** Register the open-world guide (idempotent). */
 export function registerOpenGuide(): void {
+  registerHows();
   if (registered) return;
   registered = true;
   ROUTE_GUIDES.push(districtRoute);

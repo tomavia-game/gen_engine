@@ -5,7 +5,8 @@
  * member is hostile is decided by its faction kind (FACTION_KIND_IMPLS): the law only
  * while the player is wanted, gangs and guilds by reputation, raiders always, the crew
  * never. A member the player hits is provoked and stays hostile, and so are the members
- * of its faction nearby. Members that are not hostile are drawn Flag.Neutral, leave the
+ * of its faction nearby. Members posted in a special region (a tower, a dungeon) fight unless
+ * their faction is friendly (`stronghold`). Members that are not hostile are drawn Flag.Neutral, leave the
  * Hostile team (no contact damage, no aim assist) and wander near their post through the
  * kernel's gate instead of running their archetype.
  */
@@ -70,6 +71,22 @@ export function factionHostile(g: Game, id: string): boolean {
   return impl.hostile(repOf(g, id), crime(g).stars);
 }
 
+/**
+ * A special region (the boss's tower, a dungeon, an arena: an area of its own, not a district and not a
+ * building of one) is the stronghold of whoever is posted there: they fight, whatever their faction makes
+ * of the player outside. A tower of the law's officers would otherwise stand idle until the player hurt
+ * one, and go idle again each time the wanted level ran out, while a stage asks the player to clear them.
+ * A faction friendly to the player keeps the peace, and the crew never fights.
+ */
+export function stronghold(g: Game, id: string): boolean {
+  const a = g.area;
+  if (!a || a.open) return false;
+  const f = faction(g, id);
+  if (!f || f.kind === "crew") return false;
+  if ((g.spec.regions.find((r) => r.id === a.regionId)?.layout ?? "top_open") === "top_open") return false;
+  return f.kind === "law" || attitudeOf(repOf(g, id)) !== "friendly";
+}
+
 /** Change reputation by points; emits `rep` and keeps -100..100. */
 export function changeRep(g: Game, id: string, points: number): void {
   const f = faction(g, id);
@@ -118,9 +135,13 @@ export function provoke(g: Game, e: Entity): void {
 export function classify(g: Game, e: Entity): void {
   const fac = factionOf(g, e);
   if (!fac) return;
-  // The law forgives with the wanted level; anyone else remembers being hit.
+  // The law forgives with the wanted level; anyone else remembers being hit. Foes a mission stage spawned
+  // (spawn_enemy: the brawlers sent to the bar) come to fight whatever their faction thinks of the player:
+  // neutral, they would stand about with no outline while the stage asks the player to defeat them.
   const law = g.spec.open?.wanted.faction;
-  const hostile = (fac !== law && !!e.ai.owProv) || factionHostile(g, fac);
+  // The law's own members included: a defeat stage that sends corrupt officers asks the player to fight them.
+  // Others a stage spawns (guards a stealth stage posts, a chase car's crew) keep their faction's attitude.
+  const hostile = !!e.ai.owFoe || (fac !== law && !!e.ai.owProv) || factionHostile(g, fac) || stronghold(g, fac);
   if (hostile === !e.ai.owNeu) return;
   e.ai.owNeu = !hostile;
   e.team = hostile ? Team.Hostile : Team.Neutral;

@@ -671,6 +671,11 @@ const cases: Case[] = [
     mutate: (s) => { s.text.goal = ""; },
     want: [{ code: "text.goal_missing", path: "text.goal" }, { code: "text.quest_giver_vague", path: "dialogues[0]" }],
   },
+  {
+    name: "a bark that gives an instruction; a bark that says nothing", fixture: L,
+    mutate: (s) => { s.npcs[0]!.barks = [{ if: [], text: `Go to ${s.regions[1]!.name} before dark.` }, { if: [], text: "Hey, hey!" }]; },
+    want: [{ code: "text.small_talk", path: "npcs[0].barks[0].text" }, { code: "text.filler_line", path: "npcs[0].barks[1].text" }],
+  },
 
   /* ------------------------------------------------------------- checklist */
   {
@@ -711,8 +716,10 @@ describe("mutation suite", () => {
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
-      // Open-world codes and the content limits are exercised by open/mutations.test.ts on the open fixtures.
-      ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k === "text.limit")]);
+      // Open-world codes (L1's life.* and C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
+      ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
+      // V1 survival-depth codes are exercised by open/wild.test.ts.
+      ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));
     // Dynamic codes (playtest, inject, balance) are exercised by dynamic/*.test.ts.
     const missing = Object.keys(CODES).filter((k) => !wanted.has(k) && !exempt.has(k) && !/^(playtest|inject|balance)\./.test(k));

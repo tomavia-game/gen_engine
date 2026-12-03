@@ -21,6 +21,7 @@ import { firstGiverPoint, placeStart } from "./start";
 import { OpenGen, S, ring, type Site } from "./gen";
 import { buildGraph, mainComponent } from "./graph";
 import { buildPoiInterior } from "./interior";
+import { addExplore } from "./explore";
 import { buildLots, buildPiers } from "./lots";
 import { placeSites, specialDoors, wireSites, type SpecialDoor } from "./pois";
 import { linkPockets, reachFrom } from "./reach";
@@ -101,6 +102,8 @@ export function buildOpenWorld(spec: GameSpec, seed: number, plan: WorldPlan): O
   relaxElevation(g);
   materials(g);
   const open = assemble(g, roads);
+  // X1 exploration: only when the spec asks for it, on its own RNG stream, after everything else.
+  if (spec.open?.explore) interiors.push(...addExplore(g, open, lots, sx, sy).interiors);
   return { open, interiors, doors, blocks: g.blockIds, supply: supplyOf(g) };
 }
 

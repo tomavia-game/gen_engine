@@ -1,0 +1,166 @@
+{
+ "at": "2026-12-03T09:40:42.306Z",
+ "runs": [
+  {
+   "prompt": "make GTA",
+   "ok": true,
+   "seconds": 259.2,
+   "usd": 2.4816,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 43.5,
+    "brief_extras": 6,
+    "encounters": 7.7,
+    "brief_open": 7.9,
+    "story": 72.4,
+    "streets": 9.6,
+    "skeleton_logic": 10,
+    "sandbox": 10.1,
+    "skeleton_fighters": 10.7,
+    "skeleton_regions": 13.6,
+    "missions_act2": 15.1,
+    "missions_act3": 18.1,
+    "missions_act1": 18.3,
+    "missions": 18.3,
+    "open_parts": 18.3,
+    "skeleton_people": 19.3,
+    "skeleton": 19.3,
+    "tables": 4.7,
+    "rules": 6.8,
+    "asset_match": 18.2,
+    "narrative_cast": 19.3,
+    "narrative": 25.8,
+    "comprehension": 1.9,
+    "comprehension_missions": 19.8,
+    "text_repair": 5.2,
+    "verify_static": 4.4,
+    "repair_skeleton": 29.5,
+    "repair_missions_act2": 17.2,
+    "repair_missions_act3": 22.7,
+    "verify_full": 33.7,
+    "content_review": 4.1
+   },
+   "headline": {
+    "title": "Kill the Lights",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 9,
+    "quests": 14,
+    "dialogueNodes": 47,
+    "rules": 2,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Silas Crane in the Crane Tower.",
+      "firstStep": "Start in Old Market and talk to Mama Ines at the Lucky Noodle.",
+      "where": "Old Market (Lucky Noodle)",
+      "confusing": "Mama Ines says to steal the Crane Sedan and drive it to Lucky Noodle, but also says to eat first, and the quest log is empty, so it is unclear whether eating is a required step."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "make minecraft",
+   "ok": true,
+   "seconds": 257.9,
+   "usd": 2.0216,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 35.9,
+    "brief_extras": 5.4,
+    "encounters": 7.8,
+    "brief_open": 8.2,
+    "story": 62.3,
+    "skeleton_fighters": 9.3,
+    "skeleton_logic": 10.2,
+    "wild": 11.6,
+    "missions_act2": 12.3,
+    "skeleton_regions": 13.4,
+    "missions_act3": 15.6,
+    "missions_act1": 17.4,
+    "missions": 17.4,
+    "skeleton_people": 19.3,
+    "skeleton": 19.3,
+    "crafting": 21,
+    "open_parts": 21,
+    "rules": 4.6,
+    "tables": 5.5,
+    "narrative_cast": 12.9,
+    "narrative": 20.9,
+    "comprehension": 1.1,
+    "asset_match": 25.8,
+    "comprehension_missions": 15.2,
+    "text_repair": 6.2,
+    "verify_static": 19.3,
+    "repair_missions_act3": 13.8,
+    "verify_full": 57.4
+   },
+   "headline": {
+    "title": "Brickwild",
+    "view": "top",
+    "regions": 6,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 9,
+    "quests": 14,
+    "dialogueNodes": 34,
+    "rules": 5,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Gloom King in the Gloom Pit.",
+      "firstStep": "Start in Sunny Patch and talk to Mossy at Mossy's Stump.",
+      "where": "Sunny Patch",
+      "confusing": "Mossy says to gather 4 Logs and craft a Workbench and Wooden Pick, but the screens never say how to gather logs, craft items, or where the Gloom Pit is, and the quest log is empty."
+     }
+    }
+   ]
+  }
+ ]
+}

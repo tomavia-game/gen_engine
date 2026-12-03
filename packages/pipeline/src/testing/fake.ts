@@ -5,7 +5,10 @@
  */
 import type { AssetManifest, GameSpec, PipelineHost, ProgressUpdate, Shot } from "@gen/spec";
 import { decompile } from "../compile/decompile";
-import { truthOf } from "../text/comprehension";
+import { decompileStory } from "../compile/open/decompile";
+import type { StoryOut } from "../authoring/story";
+import type { StreetsOut, WildOut } from "../authoring/flesh";
+import { missionLooks, missionTruth, truthOf } from "../text/comprehension";
 import { CostMeter } from "../providers/cost";
 import type { ImageRequest, ImageResult, JsonRequest, Models, Moderation, VisionRequest } from "../providers/types";
 import type { Clock } from "../util/clock";
@@ -56,6 +59,8 @@ export interface FakeOptions {
 
 export class FakeModels implements Models {
   readonly calls: string[] = [];
+  /** Every JSON request, in call order (tests read prompts from it). */
+  readonly requests: JsonRequest[] = [];
   readonly images: string[] = [];
   constructor(private spec: GameSpec, private clock: VirtualClock, private meter: CostMeter, private opts: FakeOptions = {}) {}
 
@@ -66,6 +71,7 @@ export class FakeModels implements Models {
 
   async json<T>(req: JsonRequest): Promise<T> {
     this.calls.push(req.label);
+    this.requests.push(req);
     await this.delay(req.label);
     this.meter.record({ label: req.label, model: "openai:gpt-6-luna", kind: "text", usage: { tokensIn: 1000, tokensOut: 500, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: 1000, ok: true }, req.role);
     if (this.opts.fail?.includes(req.label)) throw new Error(`fake failure: ${req.label}`);
@@ -95,6 +101,13 @@ export class FakeModels implements Models {
         const t = truthOf(this.spec);
         return { goal: `Win: ${t.goalNames.join(", ")}`, firstStep: t.firstStep, where: t.firstPlace || t.startRegion, confusing: "" };
       })(),
+      // Open worlds: a tester who understood every story mission's offer (K1).
+      comprehension_missions: {
+        missions: missionLooks(this.spec).map((l) => {
+          const t = missionTruth(this.spec, this.spec.quests.find((q) => q.id === l.quest)!);
+          return { key: l.key, firstStep: t.step, where: t.place || t.district, confusing: "" };
+        }),
+      },
       text_repair: { lines: [] },
       content_review: { violations: [] },
       // Open worlds (docs/OPENWORLD.md).
@@ -104,12 +117,27 @@ export class FakeModels implements Models {
             sandbox: d.open.sandbox ?? { vehicles: [], factions: [], peds: [], guns: [] },
             crafting: d.open.crafting ?? { blocks: [], recipes: [], tools: [], materials: [] },
             missions: d.open.missions,
+            // The fleshed-out parts (docs/FLESHOUT.md): a compiled game's own, else ones made from its tables.
+            streets: d.open.streets ?? fakeStreets(this.spec),
+            wild: d.open.wild ?? fakeWild(this.spec),
+            repair_streets: d.open.streets ?? fakeStreets(this.spec),
+            repair_wild: d.open.wild ?? fakeWild(this.spec),
             repair_briefOpen: d.open.briefOpen,
             repair_sandbox: d.open.sandbox,
             repair_crafting: d.open.crafting,
             repair_missions: d.open.missions,
+            // The story bible and the missions of each act (stages/story.ts).
+            story: fakeStory(this.spec),
+            ...Object.fromEntries([1, 2, 3].flatMap((act) => {
+              const acts = fakeActs(this.spec);
+              const missions = { missions: (d.open!.missions?.missions ?? []).filter((m) => (acts.get(m.id) ?? 1) === act) };
+              return [[`missions_act${act}`, missions], [`repair_missions_act${act}`, missions]];
+            })),
+            narrative_cast: d.narrative,
           }
         : {}),
+      plan_revise: d.brief,
+      plan_revise_mid: d.brief,
     };
     if (!(req.label in byLabel)) throw new Error(`fake: no answer for ${req.label}`);
     return JSON.parse(JSON.stringify(byLabel[req.label])) as T;
@@ -150,6 +178,109 @@ export function fakeHost(opts: { env?: Record<string, string>; shots?: Shot[] | 
     requestShots: async () => opts.shots ?? null,
   };
   return { host, progress, stored };
+}
+
+/**
+ * A streets section for a fixture: its pedestrians' small talk, a side job in each of two
+ * districts, a place to buy, armour from its first shopkeeper, a companion, notes and a collectible.
+ */
+export function fakeStreets(spec: GameSpec): StreetsOut {
+  const districts = spec.regions.filter((r) => r.district && !r.district.safe);
+  const car = (spec.vehicles ?? []).find((v) => v.kind === "car" && !v.siren)?.id ?? "";
+  const law = spec.open?.wanted.faction ?? "";
+  const gang = (spec.factions ?? []).find((f) => f.id !== law && f.kind !== "crew" && f.members.length);
+  const story = spec.quests.filter((q) => q.mission?.kind === "story");
+  const npcs = spec.npcs.filter((n) => n.id !== spec.open?.story?.rival);
+  return {
+    talk: (spec.peds ?? []).slice(0, 3).map((p) => ({ who: p.id, lines: [`Busy round here since the market moved.`, `Traffic has been slow since the bridge closed.`], nerve: "flee" as const })),
+    jobs: [
+      ...(car && districts[0] ? [{ name: "Night Fares", kind: "taxi", at: "Cab Rank", region: districts[0].id, vehicle: car, faction: "", target: "", item: "", pay: 2 }] : []),
+      ...(gang && districts[1] ? [{ name: "Bounty Board", kind: "bounty", at: "Notice Board", region: districts[1].id, vehicle: "", faction: gang.id, target: gang.members[0]!, item: "", pay: 3 }] : []),
+    ],
+    properties: districts[0] ? [{ name: "Corner Flat", at: "Corner Flat", region: districts[0].id, price: 1, income: 1, vehicle: "" }] : [],
+    armor: [{ name: "Padded Vest", lookTags: "grey padded vest", tier: 2, seller: spec.npcs.find((n) => n.shop.length)?.id ?? "" }],
+    companions: npcs[1] ? [{ npc: npcs[1].id, role: "fighter", weapon: "", after: story[1]?.id ?? "" }] : [],
+    notes: [
+      { name: "Torn Letter", text: `Meet me at ${spec.regions[0]?.name ?? "the square"} after dark.`, flag: "" },
+      { name: "Old Ledger Page", text: "Someone owes the harbour a lot of money.", flag: "" },
+    ],
+    collectible: { name: "Lucky Token", lookTags: "small brass token" },
+  };
+}
+
+/** A wild section for a fixture: prey, a herd animal, a pet, a steed and a fish, their foods, a crop and the rod. */
+export function fakeWild(spec: GameSpec): WildOut {
+  const plant = (spec.blocks ?? []).find((b) => b.kind === "plant" && b.abundance > 0)?.id ?? "";
+  const wild = spec.regions.find((r) => r.district && !["downtown", "residential", "industrial", "harbor", "oldtown"].includes(r.district.style))?.id ?? "";
+  const animal = (name: string, kind: string, extra: Partial<NonNullable<WildOut["creatures"]>[number]> = {}) =>
+    ({ name, kind, lookTags: name.toLowerCase(), region: wild, abundance: 2, hp: 1, drops: [], food: "", gives: "", night: false, ...extra });
+  return {
+    creatures: [
+      animal("Red Deer", "prey", { drops: [{ item: "Raw Venison", n: 2 }], abundance: 3 }),
+      animal("Hill Goat", "herd", { food: "Wheat", gives: "Goat Milk", hp: 2 }),
+      animal("Grey Hound", "pet", { food: "Raw Venison", hp: 2 }),
+      animal("Brown Pony", "steed", { food: "Wheat", hp: 2 }),
+      animal("Pike", "fish", { drops: [{ item: "Raw Pike", n: 1 }] }),
+    ],
+    foods: [
+      { name: "Raw Venison", tier: 1, lookTags: "raw red meat", cookedFrom: "" },
+      { name: "Roast Venison", tier: 3, lookTags: "roast meat on the bone", cookedFrom: "Raw Venison" },
+      { name: "Raw Pike", tier: 1, lookTags: "a green fish", cookedFrom: "" },
+    ],
+    crops: [{ name: "Wheat", lookTags: "golden wheat", grow: 2, gives: "Wheat", seed: "Wheat Seeds", wild: plant }],
+    rod: { name: "Fishing Rod", lookTags: "bent willow rod" },
+    companions: spec.npcs[1] ? [{ npc: spec.npcs[1].id, role: "medic", weapon: "", after: "" }] : [],
+    notes: [
+      { name: "Miner's Journal", text: "The iron seam runs under the cairn.", flag: "" },
+      { name: "Burnt Page", text: "The last gate opens to the brightest stone.", flag: "" },
+    ],
+    collectible: { name: "Moon Shell", lookTags: "pale spiral shell" },
+  };
+}
+
+/**
+ * The act of each mission of a fixture for the fake story: the story missions split into
+ * three runs in order (the finale in the last), side content in the act of what it requires.
+ * A spec that already has acts keeps them.
+ */
+export function fakeActs(spec: GameSpec): Map<string, number> {
+  const out = new Map<string, number>();
+  const missions = spec.quests.filter((q) => q.mission);
+  const story = missions.filter((q) => q.mission!.kind === "story");
+  story.forEach((q, i) => out.set(q.id, q.mission!.act ?? 1 + Math.floor((i * 3) / Math.max(1, story.length))));
+  for (const q of missions) if (q.mission!.kind === "finale") out.set(q.id, q.mission!.act ?? 3);
+  for (const q of missions) if (!out.has(q.id)) out.set(q.id, q.mission!.act ?? out.get(q.mission!.requires[0]?.ref ?? "") ?? 1);
+  return out;
+}
+
+/** A story bible for a fixture: its people as the cast, the last one the rival, its missions in three acts, two endings. */
+export function fakeStory(spec: GameSpec): StoryOut {
+  if (spec.open?.story) return decompileStory(spec);
+  const acts = fakeActs(spec);
+  const missions = spec.quests.filter((q) => q.mission);
+  const region = (id: string) => spec.regions.find((r) => r.id === id)?.name ?? id;
+  const npc = (id: string) => spec.npcs.find((n) => n.id === id)?.name ?? "";
+  const rival = spec.npcs[spec.npcs.length - 1];
+  const finale = missions.find((q) => q.mission!.kind === "finale");
+  return {
+    premise: `${spec.brief.fantasy} ${spec.text.goal}`.trim(),
+    player: { name: spec.player.name, want: spec.text.goal, flaw: "Trusts too easily." },
+    rival: { name: rival?.name ?? "", want: rival?.bible.wants ?? "", method: "Works through others." },
+    cast: spec.npcs.map((n) => ({ name: n.name, role: n.role, wants: n.bible.wants, relation: "Knows the player.", voice: n.bible.voice, region: region(n.region) })),
+    acts: [1, 2, 3].map((a) => ({
+      title: `Act ${a}`,
+      intro: a === 1 ? "You start out at home." : a === 2 ? "The city opens up." : "Time to end it.",
+      turn: "Things change.",
+      missions: missions.filter((q) => q.mission!.kind === "story" && acts.get(q.id) === a).map((q) => ({ title: q.title, giver: npc(q.mission!.giver), beat: q.desc })),
+      side: missions.filter((q) => (q.mission!.kind === "side" || q.mission!.kind === "activity") && acts.get(q.id) === a).map((q) => q.title),
+    })),
+    finale: { title: finale?.title ?? "The Finale", beat: finale?.desc ?? "" },
+    choices: [],
+    endings: [
+      { id: "the_quiet_ending", title: "The Quiet Ending", text: "You walked away, and the streets forgot your name.", flag: "chose_walk_away", set: true },
+      { id: "the_end", title: "The End", text: spec.win.text || "You won.", flag: "", set: true },
+    ],
+  };
 }
 
 /** An intake answer in the current schema: view and genre known, the rest guessed. */

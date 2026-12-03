@@ -1,8 +1,9 @@
-import type { GameRecord, Job } from "@gen/spec";
+import { PLAN_LIMITS, type GameRecord, type Job, type MatureTheme } from "@gen/spec";
 import type { ApiContext, ServerDeps } from "./deps";
-import { HttpError, badRequest, conflict, notFound } from "./errors";
+import { HttpError, badRequest, conflict, notFound, refused } from "./errors";
 import { assertAccessCode, assertBudget, recordSpend, takeIpSlot } from "./guards";
 import { LIMITS, clientIp, corsHeaders, errorResponse, json, readJson } from "./http";
+import { addCost } from "./jobs/host";
 import { FAILED_MESSAGE } from "./jobs/run";
 import { initialStages } from "./jobs/stages";
 import { mimeForKey, versionKeys } from "./keys";
@@ -10,16 +11,16 @@ import { LocalStorage } from "./storage/local";
 import { IMMUTABLE, type StoredGame, type StoredJob } from "./storage/types";
 import { ID_RE, hashToken, newEditToken, newId, tokenMatches } from "./util";
 import { confirmMature, matureFromIntake } from "./mature";
-import { parseAnswers, parseLimit, parseMature, parsePrompt, parseShots } from "./validate";
+import { parseAnswers, parseFlag, parseLimit, parseMature, parsePrompt, parseShots, parseText } from "./validate";
 
-/** A running job that has not been updated for this long is treated as dead (worker timeout is 10 min). */
-const STALE_JOB_MS = 12 * 60_000;
+/** A running job that has not been updated for this long is treated as dead (worker timeout is 15 min). */
+const STALE_JOB_MS = 17 * 60_000;
 
 export type ApiHandler = (request: Request, ctx?: ApiContext) => Promise<Response>;
 
 /** Public view of a stored job. The edit token is included only when the caller proved they hold it. */
 function publicJob(job: StoredJob, editToken?: string): Job {
-  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, ...rest } = job;
+  const { editTokenHash: _h, ip: _ip, intake: _i, seed: _s, phase: _p, planState: _ps, planChanges: _pc, ...rest } = job;
   return editToken ? { ...rest, editToken } : rest;
 }
 
@@ -70,14 +71,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     await takeIpSlot(storage, config, ip);
 
     const t0 = Date.now();
-    const intake = await pipeline.runIntake(prompt, {
-      env: config.env,
-      cdnBase: storage.libraryBase(),
-      loadLibrary: () => storage.loadLibrary(),
-      putAsset: () => Promise.reject(new Error("putAsset is not available during intake")),
-      progress: async () => {},
-      requestShots: async () => null,
-    });
+    const intake = await pipeline.runIntake(prompt, intakeHost());
     await recordSpend(storage, intake.cost.usd);
     const now = Date.now();
     const job: StoredJob = {
@@ -101,30 +95,8 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
     return json(201, { job: publicJob(job) });
   }
 
-  async function startJob(id: string, request: Request, ctx: ApiContext | undefined): Promise<Response> {
-    const body = await readJson(request, LIMITS.json);
-    const job = await loadJob(id);
-    if (job.status !== "questions") throw conflict("This job has already started.");
-    const answers = parseAnswers(body.answers, job.questions ?? []);
-    const wantsMature = parseMature(body.mature);
-    await assertBudget(storage, config);
-
-    const editToken = newEditToken();
-    const now = Date.now();
-    const next: StoredJob = {
-      ...job,
-      status: "running",
-      answers,
-      // The 18+ confirmation counts only when intake found mature themes for this job.
-      ...(job.mature ? { mature: confirmMature(job.mature, wantsMature, now) } : {}),
-      gameId: newId(),
-      seed: Math.floor(Math.random() * 2 ** 31),
-      editTokenHash: hashToken(editToken),
-      pct: Math.max(job.pct, 5),
-      updatedAt: now,
-    };
-    // Conditional write: only one caller can move the job out of "questions" and receive the token.
-    if (!(await storage.putJob(next, { ifStatus: "questions" }))) throw conflict("This job has already started.");
+  /** Starts the worker for a job just written as running; a launch failure fails the job. */
+  async function launchOrFail(next: StoredJob, ctx: ApiContext | undefined, editToken?: string): Promise<Response> {
     try {
       await launcher.launch(next.id, ctx);
     } catch (err) {
@@ -134,6 +106,103 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       return json(200, { job: publicJob(failed, editToken) });
     }
     return json(200, { job: publicJob(next, editToken) });
+  }
+
+  /**
+   * Checks a creator's free text with the pipeline (content limits, mature themes). A refusal
+   * is a 422 with the reason and changes nothing; the check's cost is charged either way.
+   */
+  async function checkText(text: string): Promise<{ themes: MatureTheme[]; usd: number }> {
+    const r = await pipeline.checkNotes(text, intakeHost());
+    await recordSpend(storage, r.cost.usd);
+    if (!r.ok) throw refused(r.refusal || "We can't add that to a game. Try asking for something else.");
+    return { themes: r.mature ?? [], usd: r.cost.usd };
+  }
+
+  async function startJob(id: string, request: Request, ctx: ApiContext | undefined): Promise<Response> {
+    const body = await readJson(request, LIMITS.json);
+    const job = await loadJob(id);
+    if (job.status !== "questions") throw conflict("This job has already started.");
+    const questions = job.questions ?? [];
+    const answers = parseAnswers(body.answers, questions);
+    const wantsMature = parseMature(body.mature);
+    const review = parseFlag(body.review, "review");
+    // The note arrives as `notes` or as the answer to the sheet's text question; it is stored once, as job.notes.
+    const textQ = questions.filter((q) => q.kind === "text").map((q) => q.id);
+    const notes = parseText(body.notes, PLAN_LIMITS.notesChars, "your note") || textQ.map((q) => answers[q]).find(Boolean) || "";
+    for (const q of textQ) answers[q] = "";
+    await assertBudget(storage, config);
+    const checked = notes ? await checkText(notes) : { themes: [], usd: 0 };
+
+    const editToken = newEditToken();
+    const now = Date.now();
+    // Themes the note brings join intake's; the 18+ confirmation counts only when there are themes.
+    const themes = matureFromIntake([...(job.mature?.themes ?? []), ...checked.themes]).mature;
+    const next: StoredJob = {
+      ...job,
+      status: "running",
+      phase: review ? "plan" : "build",
+      answers,
+      ...(notes ? { notes } : {}),
+      ...(review ? { review: true } : {}),
+      ...(themes ? { mature: confirmMature(themes, wantsMature, now) } : {}),
+      ...(checked.usd ? { cost: addCost(job.cost, { usd: checked.usd, tokensIn: 0, tokensOut: 0, images: 0 }) } : {}),
+      gameId: newId(),
+      seed: Math.floor(Math.random() * 2 ** 31),
+      editTokenHash: hashToken(editToken),
+      pct: Math.max(job.pct, 5),
+      updatedAt: now,
+    };
+    // Conditional write: only one caller can move the job out of "questions" and receive the token.
+    if (!(await storage.putJob(next, { ifStatus: "questions" }))) throw conflict("This job has already started.");
+    return launchOrFail(next, ctx, editToken);
+  }
+
+  /**
+   * POST /api/jobs/:id/approve (docs/FLESHOUT.md, O1). Only the creator (edit token) may
+   * answer a plan. Without `changes` the plan is built; with them (checked like the note)
+   * the plan is revised and the job comes back to review, at most PLAN_LIMITS.rounds times.
+   */
+  async function approveJob(id: string, request: Request, url: URL, ctx: ApiContext | undefined): Promise<Response> {
+    const body = await readJson(request, LIMITS.json);
+    const job = await loadJob(id);
+    const token = presentedToken(request, url, body);
+    if (!token) throw new HttpError(401, "unauthorized", "Answering the plan needs the edit token.");
+    if (!tokenMatches(token, job.editTokenHash)) throw new HttpError(403, "forbidden", "That edit token does not match this job.");
+    if (job.status !== "review") throw conflict("This job is not waiting for a plan review.");
+    const changes = parseText(body.changes, PLAN_LIMITS.changesChars, "your change");
+    if (changes && (job.planRound ?? 0) >= PLAN_LIMITS.rounds) {
+      throw conflict(`The plan has been changed ${PLAN_LIMITS.rounds} times already. Build it, or start a new game with a new idea.`);
+    }
+    await assertBudget(storage, config);
+    const checked = changes ? await checkText(changes) : { themes: [], usd: 0 };
+    const themes = matureFromIntake([...(job.mature?.themes ?? []), ...checked.themes]).mature;
+    const now = Date.now();
+    const next: StoredJob = {
+      ...job,
+      status: "running",
+      phase: changes ? "plan" : "build",
+      ...(changes ? { planChanges: [...(job.planChanges ?? []), changes] } : {}),
+      // New themes from a change stay unconfirmed unless the creator had already confirmed 18+.
+      ...(themes ? { mature: confirmMature(themes, !!job.mature?.confirmed, job.mature?.confirmedAt ?? now) } : {}),
+      ...(checked.usd ? { cost: addCost(job.cost, { usd: checked.usd, tokensIn: 0, tokensOut: 0, images: 0 }) } : {}),
+      updatedAt: now,
+    };
+    delete next.planNote;
+    if (!(await storage.putJob(next, { ifStatus: "review" }))) throw conflict("This plan has already been answered.");
+    return launchOrFail(next, ctx);
+  }
+
+  /** The host for calls made inside an API request (intake, note checks): no assets, no progress. */
+  function intakeHost() {
+    return {
+      env: config.env,
+      cdnBase: storage.libraryBase(),
+      loadLibrary: () => storage.loadLibrary(),
+      putAsset: () => Promise.reject(new Error("putAsset is not available during intake")),
+      progress: async () => {},
+      requestShots: async () => null,
+    };
   }
 
   async function getJob(id: string, request: Request, url: URL): Promise<Response> {
@@ -236,6 +305,7 @@ export function createApiHandler(deps: ServerDeps): ApiHandler {
       "jobs/:id/start": ["POST", () => startJob(id, request, ctx)],
       "jobs/:id/answers": ["POST", () => startJob(id, request, ctx)],
       "jobs/:id/shots": ["POST", () => postShots(id, request)],
+      "jobs/:id/approve": ["POST", () => approveJob(id, request, url, ctx)],
       "games/": ["GET", () => listGames(url)],
       "games/:id": ["GET", () => getGame(id)],
       "games/:id/publish": ["POST", () => publishGame(id, request, url)],

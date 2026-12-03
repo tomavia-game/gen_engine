@@ -116,14 +116,20 @@ export class RoadMap {
   route(ax: number, ay: number, bx: number, by: number, mover: Mover = "foot"): Route | null {
     const direct = Math.hypot(bx - ax, by - ay);
     // Nodes on the far side of a district border (a wall, a river) are near but useless: keep the same district when possible.
-    const sameDistrict = (x: number, y: number, list: number[]) => {
+    const sameDistrict = (x: number, y: number) => {
+      const list = this.nearest(x, y, 10, mover);
       if (!this.area.open) return list.slice(0, 4);
       const d = districtAt(this.area, x, y);
-      const same = list.filter((i) => districtAt(this.area, this.nodes[i]!.x, this.nodes[i]!.y) === d);
+      const inDistrict = (l: number[]) => l.filter((i) => districtAt(this.area, this.nodes[i]!.x, this.nodes[i]!.y) === d);
+      let same = inDistrict(list);
+      // A point under a border wall can have its ten nearest nodes all on the far side (a furnace put down in the
+      // meadow below the caves: the route back ran from a cave road straight through the wall). Look further for
+      // the district's own roads before settling for the far side.
+      if (!same.length) same = inDistrict(this.nearest(x, y, 80, mover));
       return (same.length ? same : list).slice(0, 4);
     };
-    const starts = sameDistrict(ax, ay, this.nearest(ax, ay, 10, mover));
-    const goals = sameDistrict(bx, by, this.nearest(bx, by, 10, mover));
+    const starts = sameDistrict(ax, ay);
+    const goals = sameDistrict(bx, by);
     if (!starts.length || !goals.length) return null;
     const offRoad = mover === "foot" ? 1.3 : 2.5;
     const goalCost = new Map<number, number>();

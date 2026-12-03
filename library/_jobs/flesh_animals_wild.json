@@ -1,0 +1,396 @@
+{
+ "job": "flesh_animals_wild",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_red_deer",
+   "kind": "creature",
+   "name": "Red Deer",
+   "tags": [
+    "red",
+    "deer",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "antlers",
+    "stag"
+   ],
+   "desc": "Animal (prey): a red deer stag with antlers, side view facing right.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "farm",
+    "village",
+    "mountain"
+   ],
+   "file": "creature/crt_red_deer.webp",
+   "w": 357,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 357,
+      "h": 384,
+      "px": 179,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.6,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.998,
+   "colors": [
+    "#b85725",
+    "#874a25",
+    "#d99657",
+    "#49230d",
+    "#c87638"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "deer",
+    "antlers"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_wild#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_wild_boar",
+   "kind": "creature",
+   "name": "Wild Boar",
+   "tags": [
+    "wild",
+    "boar",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "pig",
+    "tusks",
+    "brown",
+    "dark",
+    "bristly"
+   ],
+   "desc": "Animal (prey): a bristly dark brown wild boar with small tusks, side view facing right.",
+   "biomes": [
+    "forest",
+    "autumn_woods",
+    "jungle",
+    "swamp"
+   ],
+   "file": "creature/crt_wild_boar.webp",
+   "w": 384,
+   "h": 249,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 249,
+      "px": 192,
+      "py": 249
+     }
+    ]
+   },
+   "tiles": 0.9,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.972,
+   "colors": [
+    "#583a28",
+    "#85593b",
+    "#392518",
+    "#a7744b",
+    "#ca9565"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "boar",
+    "pig",
+    "tusks"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_wild#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_brown_rabbit",
+   "kind": "creature",
+   "name": "Brown Rabbit",
+   "tags": [
+    "brown",
+    "rabbit",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "hare",
+    "small",
+    "long",
+    "ears"
+   ],
+   "desc": "Animal (prey, pet): a brown rabbit with long ears, side view facing right.",
+   "biomes": [
+    "meadow",
+    "forest",
+    "farm",
+    "autumn_woods"
+   ],
+   "file": "creature/crt_brown_rabbit.webp",
+   "w": 366,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 366,
+      "h": 384,
+      "px": 183,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.997,
+   "colors": [
+    "#a86936",
+    "#c68649",
+    "#593419",
+    "#e7b888",
+    "#844d26"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "rabbit",
+    "hare",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_wild#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_red_fox",
+   "kind": "creature",
+   "name": "Red Fox",
+   "tags": [
+    "red",
+    "fox",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "canine",
+    "white",
+    "tipped",
+    "bushy"
+   ],
+   "desc": "Animal (pet, prey): a red fox with a white-tipped bushy tail, side view facing right.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "autumn_woods",
+    "snow",
+    "farm"
+   ],
+   "file": "creature/crt_red_fox.webp",
+   "w": 384,
+   "h": 310,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 310,
+      "px": 192,
+      "py": 310
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 24,
+   "hueShare": 0.991,
+   "colors": [
+    "#d76926",
+    "#663b23",
+    "#f8d9b7",
+    "#361b0c",
+    "#974923"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "fox",
+    "canine"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_wild#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_wolf_pup",
+   "kind": "creature",
+   "name": "Wolf Pup",
+   "tags": [
+    "wolf",
+    "pup",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "canine",
+    "young",
+    "grey"
+   ],
+   "desc": "Animal (pet, prey): a young grey wolf pup, side view facing right.",
+   "biomes": [
+    "forest",
+    "snow",
+    "mountain"
+   ],
+   "file": "creature/crt_wolf_pup.webp",
+   "w": 384,
+   "h": 360,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 360,
+      "px": 192,
+      "py": 360
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.998,
+   "colors": [
+    "#a7856a",
+    "#886a57",
+    "#caa685",
+    "#ebc8a5",
+    "#654a38"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "wolf",
+    "canine",
+    "young"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_wild#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_mountain_goat",
+   "kind": "creature",
+   "name": "Mountain Goat",
+   "tags": [
+    "mountain",
+    "goat",
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "horns",
+    "white",
+    "shaggy",
+    "curved"
+   ],
+   "desc": "Animal (herd, prey): a shaggy white mountain goat with curved horns, side view facing right.",
+   "biomes": [
+    "mountain",
+    "snow"
+   ],
+   "file": "creature/crt_mountain_goat.webp",
+   "w": 384,
+   "h": 340,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 340,
+      "px": 192,
+      "py": 340
+     }
+    ]
+   },
+   "tiles": 1,
+   "facing": "right",
+   "hue": 31,
+   "hueShare": 0.951,
+   "colors": [
+    "#f5d9b7",
+    "#d9b996",
+    "#b89977",
+    "#76553a",
+    "#967759"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "prey",
+    "mammal",
+    "goat",
+    "horns"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_wild#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:23:14.808Z"
+}

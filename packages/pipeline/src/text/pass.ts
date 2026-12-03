@@ -21,8 +21,11 @@ import { TEXT_REPAIR_SYSTEM } from "../prompts/stages";
 import { build } from "../stages/repair";
 import { timed, type Run, type Sections } from "../stages/context";
 import { COMPREHENSION_SYSTEM, comprehensionProblems, comprehensionSchema, firstLook, judge, renderFirstLook, truthOf, type ComprehensionAnswer, type Judgement } from "./comprehension";
+import { comprehendMissions, missionFallbackFixes, missionNote, missionsFailed, withMissionCandidates } from "./comprehension";
 import { getText, keyForPath } from "./keys";
 import { goalTemplate, stepPhrase } from "./templates";
+import { budgetOf } from "../util/budget";
+import { promiseFallback, promiseLines } from "../stages/consistency";
 
 export interface ComprehensionRecord {
   label: "first" | "after_repair" | "after_fallback";
@@ -43,14 +46,13 @@ export interface TextPassResult {
   skipped?: string;
 }
 
-const MIN_MS_FOR_REPAIR = 85_000;
 
 export async function comprehend(run: Run, spec: GameSpec): Promise<Judgement | null> {
   try {
     const answer = await timed(run, "comprehension", () =>
       run.models.json<ComprehensionAnswer>({
         role: "small", label: "comprehension", system: COMPREHENSION_SYSTEM, user: renderFirstLook(firstLook(spec)),
-        schema: comprehensionSchema().json, schemaName: "comprehension", effort: "low", maxTokens: 2000, timeoutMs: run.deadline.callTimeout(20_000),
+        schema: comprehensionSchema().json, schemaName: "comprehension", effort: "low", maxTokens: 2000, timeoutMs: run.deadline.callTimeout(budgetOf(run).comprehensionMs),
       }),
     );
     return judge(answer, truthOf(spec));
@@ -78,7 +80,7 @@ export function textFacts(spec: GameSpec): string {
   return lines.join("\n");
 }
 
-interface Candidate {
+export interface Candidate {
   path: string;
   text: string;
   problems: string[];
@@ -120,8 +122,37 @@ const textRepairSchema = () =>
     }), "One entry per line you rewrite. Leave out lines that are already fine."),
   });
 
+/**
+ * Q2: dialogue promises (open.dialogue_promise, @gen/verify's consistency checks) join the
+ * rewrite: a giver's line promising a step, place or item none of their missions has, with
+ * the reason. Lines already listed get the reason added.
+ */
+export function withPromiseCandidates(spec: GameSpec, cands: Candidate[]): Candidate[] {
+  const out = cands.map((c) => ({ ...c, problems: [...c.problems] }));
+  for (const p of promiseLines(spec)) {
+    const c = out.find((x) => x.path === p.path);
+    if (c) c.problems.push(p.problem);
+    else out.push({ path: p.path, text: p.text, problems: [p.problem] });
+  }
+  return out;
+}
+
+/**
+ * Rewrites stored by stable key for the dialogue promises still in a spec: the helper's own
+ * rewrite of each line (its promise sentences dropped). The fallback after the model's try.
+ */
+export function promiseFallbackFixes(spec: GameSpec): Record<string, string> {
+  const fixed = promiseFallback(spec).spec;
+  const out: Record<string, string> = {};
+  spec.dialogues.forEach((d, di) => d.nodes.forEach((n, ni) => {
+    const t = fixed.dialogues[di]?.nodes[ni]?.text;
+    if (t !== undefined && t !== n.text) out[keyForPath(spec, `dialogues[${di}].nodes[${ni}].text`)] = t;
+  }));
+  return out;
+}
+
 /** One mid-model call that rewrites failing strings. Returns rewrites keyed by stable key. */
-async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {
+export async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise<Record<string, string>> {
   if (!cands.length) return {};
   const steps = spec.dialogues.flatMap((d) => stepsGivenBy(spec, d.id).map((st) => `- ${spec.npcs.find((n) => n.dialogue === d.id)?.name ?? d.id} gives: ${stepPhrase(spec, spec.quests.find((q) => q.id === st.quest)!.stages[st.stage]!.objective)}`));
   const user = [
@@ -134,7 +165,7 @@ async function textRepair(run: Run, spec: GameSpec, cands: Candidate[]): Promise
   const out = await timed(run, "text_repair", () =>
     run.models.json<Out>({
       role: "mid", label: "text_repair", system: TEXT_REPAIR_SYSTEM, user, schema: textRepairSchema().json, schemaName: "text_repair",
-      effort: "low", maxTokens: 12000, timeoutMs: run.deadline.callTimeout(40_000),
+      effort: "low", maxTokens: 12000, timeoutMs: run.deadline.callTimeout(budgetOf(run).textRepairMs),
     }),
   );
   const allowed = new Set(cands.map((c) => c.path));
@@ -162,24 +193,48 @@ function comprehensionFallback(spec: GameSpec, sections: Sections): Sections {
 
 export async function textPass(run: Run, initial: Sections): Promise<TextPassResult> {
   const measure = run.textMode === "measure";
+  // Repair, a second look and a template fallback, each only with enough time left for verification after it.
+  const MIN_MS_FOR_REPAIR = budgetOf(run).textRepairMinMs;
   let sections = initial;
   const raw = build(run, sections, { enforce: false }).spec;
   const before = plainTextIssues(raw);
   const res: TextPassResult = { sections, issuesBefore: before.map(describe), issuesAfter: [], comprehension: [], rewritten: 0, fallback: false };
   const first = await comprehend(run, raw);
   if (first) res.comprehension.push(record("first", first));
+  // K1: open worlds also ask about each story mission (one call); failures join the same repair.
+  const missions = await comprehendMissions(run, raw);
+  const missionsBad = missionsFailed(missions?.judged ?? null);
+  run.notes.push(missionNote("first", missions?.judged ?? null));
+  const promises = promiseLines(raw).length;
+  if (promises) run.notes.push(`consistency: ${promises} giver lines promise what their missions do not have`);
 
   if (!measure) {
-    if ((before.length || (first && !first.pass)) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
+    if ((before.length || (first && !first.pass) || missionsBad || promises) && run.deadline.has(MIN_MS_FOR_REPAIR)) {
       try {
-        const fixes = await textRepair(run, raw, candidates(raw, before, first));
+        const fixes = await textRepair(run, raw, withPromiseCandidates(raw, withMissionCandidates(raw, candidates(raw, before, first), missions?.looks ?? [], missions?.judged ?? null)));
         res.rewritten = Object.keys(fixes).length;
         sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...fixes } };
       } catch (err) {
         run.log(`[text_repair] failed: ${String((err as Error).message).slice(0, 200)}`);
       }
-    } else if (before.length || (first && !first.pass)) res.skipped = "text repair skipped: behind schedule";
+    } else if (before.length || (first && !first.pass) || missionsBad || promises) res.skipped = "text repair skipped: behind schedule";
     let final = build(run, sections).spec;
+    // Promises the model did not fix (or had no time for): the helper's rewrite, stored like any other.
+    const left = promiseFallbackFixes(final);
+    if (Object.keys(left).length) {
+      sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...left } };
+      final = build(run, sections).spec;
+      run.notes.push(`consistency: ${Object.keys(left).length} giver lines rewritten by code (their promise dropped)`);
+    }
+    if (missionsBad && run.deadline.has(MIN_MS_FOR_REPAIR - 20_000)) {
+      const again = await comprehendMissions(run, final);
+      run.notes.push(missionNote("after_repair", again?.judged ?? null));
+      const fixes = missionFallbackFixes(final, again?.judged ?? null);
+      if (Object.keys(fixes).length) {
+        sections = { ...sections, textFixes: { ...(sections.textFixes ?? {}), ...fixes } };
+        final = build(run, sections).spec;
+      }
+    }
     if (first && !first.pass && run.deadline.has(MIN_MS_FOR_REPAIR - 20_000)) {
       const again = await comprehend(run, final);
       if (again) res.comprehension.push(record("after_repair", again));

@@ -5,7 +5,7 @@
  * The pipeline exports `runIntake: RunIntake` and `runPipeline: RunPipeline`.
  * The host supplies storage, progress reporting and configuration.
  */
-import type { GameBundle, JobCost, OnboardingQuestion, Reveal, Shot, StageId, StageStatus } from "./api";
+import type { GameBundle, GamePlan, JobCost, OnboardingQuestion, Reveal, Shot, StageId, StageStatus } from "./api";
 import type { AssetManifest } from "./assets";
 import type { VerifyReport } from "./verify";
 
@@ -70,6 +70,26 @@ export interface PipelineInput {
    * fixed limits still apply (docs/OPENWORLD.md).
    */
   mature?: boolean;
+  /** The creator's free-text note from the design sheet (docs/FLESHOUT.md, O1). Already checked by the host's intake call. */
+  notes?: string;
+  /**
+   * The reviewed plan: `state` is PlanOutput.state from the last runPlan call. When
+   * present runPipeline builds that plan instead of writing a new brief.
+   */
+  plan?: { state: unknown };
+  /** runPlan only: what the creator asked to change in the plan shown before, oldest first. */
+  planChanges?: string[];
+}
+
+/** What runPlan returns: the plan to show, and the state to pass back in PipelineInput.plan. */
+export interface PlanOutput {
+  /** False when a change request was refused (content limits); `refusal` says why and the earlier plan stands. */
+  ok: boolean;
+  refusal?: string;
+  plan: GamePlan;
+  /** Opaque: the brief and whatever else the build needs, stored on the job. */
+  state: unknown;
+  cost: JobCost;
 }
 
 export interface PipelineOutput {
@@ -82,3 +102,14 @@ export interface PipelineOutput {
 
 export type RunIntake = (prompt: string, host: PipelineHost) => Promise<IntakeOutput>;
 export type RunPipeline = (input: PipelineInput, host: PipelineHost) => Promise<PipelineOutput>;
+/**
+ * Write (or revise) the plan of a game without building it. The host calls it for jobs
+ * started with review, stores `state` and shows `plan`; on approval it calls runPipeline
+ * with `plan: { state }`. With input.plan and input.planChanges set, it revises that plan.
+ */
+export type RunPlan = (input: PipelineInput, host: PipelineHost) => Promise<PlanOutput>;
+/**
+ * Check a creator's free text (design-sheet notes, plan change requests) the way intake
+ * checks a prompt: the content limits, and mature themes it adds. Never rewrites it.
+ */
+export type CheckNotes = (text: string, host: PipelineHost) => Promise<{ ok: boolean; refusal?: string; mature?: import("./vocab").MatureTheme[]; cost: JobCost }>;

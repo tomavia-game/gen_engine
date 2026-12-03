@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OPEN, districtAt } from "@gen/spec";
+import { CREATURES, OPEN, districtAt } from "@gen/spec";
 import { FIXTURES, OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { Game } from "../../game";
 import { memory } from "../../area";
@@ -50,11 +50,11 @@ describe("streaming", () => {
           if (g.state.tick % 60 === 0) samples.push(n);
           // (The first pass after the jump to the start of the path has not run yet on tick 1.)
           if (g.area.open && g.state.mode === "playing" && g.state.tick > OPEN.streamEvery) {
-            // Between passes the player moves up to one pass of travel.
+            // Between passes the player moves up to one pass of travel (wild animals have their own, slower pass).
             const p = g.player;
-            const slack = speed * OPEN.streamEvery;
             for (const e of live(g)) {
               if (!e.uid || isPinned(e)) continue;
+              const slack = speed * (e.kind === "creature" ? CREATURES.every : OPEN.streamEvery);
               expect(Math.hypot(e.x - p.x, e.y - p.y), e.uid).toBeLessThanOrEqual(D + slack + 1);
             }
           }

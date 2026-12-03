@@ -7,7 +7,7 @@
  * interfaces. None of them may reach into another's internals.
  */
 import type {
-  Area, BuiltWorld, GameSpec, InputFrame, ResolvedAssets, SimEvent, SimState, UiCommand,
+  Area, BuiltWorld, CameraMode, GameSpec, InputFrame, ResolvedAssets, SimEvent, SimState, UiCommand,
 } from "@gen/spec";
 
 export interface RendererInit {
@@ -42,7 +42,18 @@ export interface Renderer {
    * the screen is north (-y). The input layer rotates movement and aim by it so controls
    * are camera-relative. Absent means 0 (the 2D renderer and the fixed diorama camera).
    */
-  view?(): { yaw: number };
+  view?(): { yaw: number; pitch?: number; mode?: CameraMode };
+  /**
+   * F1 (docs/FLESHOUT.md): the camera mode of a 3D open world: "overhead" (the orbit
+   * camera), "chase" or "first". `view().mode` reports it; in chase and first person
+   * `view().pitch` is the tilt (radians, positive up) and the input layer fills
+   * `InputFrame.look` from the yaw. Absent on renderers with one camera (2D).
+   */
+  setCamera?(mode: CameraMode): void;
+  /** F1: mouse look or a touch drag, radians now (positive yaw turns right, positive pitch looks up). */
+  lookBy?(yaw: number, pitch: number): void;
+  /** F1: held look rates in radians per second (right stick, Z and X), set every sim tick. */
+  lookRate?(yaw: number, pitch: number): void;
   /**
    * Open world (R2 input, docs/OPENWORLD.md): the player's camera-turn input this tick,
    * -1 (turn left) to 1 (turn right), from Z and X, or the right stick when it does not
@@ -120,8 +131,8 @@ export interface HudProps {
   project?(worldX: number, worldY: number): { x: number; y: number; visible: boolean };
   /** Open world (U1, docs/OPENWORLD.md): the built world, for drawing the minimap and the map screen. */
   world?: BuiltWorld;
-  /** Open world: the renderer's camera heading, so the minimap can turn with it. */
-  view?(): { yaw: number };
+  /** Open world: the renderer's camera heading, so the minimap can turn with it (F1: and the mode). */
+  view?(): { yaw: number; pitch?: number; mode?: CameraMode };
   /** Open world (U1): the browser save of this game, for Continue on the title screen. Absent without saves. */
   saves?: SaveAccess;
   /**
@@ -129,6 +140,18 @@ export interface HudProps {
    * the pause menu. Absent when the game has only one renderer.
    */
   graphics?: GraphicsChoice;
+  /** F1: the camera of a 3D open world and how to change it, for the pause menu. Absent without a choice. */
+  camera?: CameraChoice;
+}
+
+/** F1: the camera choice of a 3D open world (`player/camera.ts`). */
+export interface CameraChoice {
+  /** The mode in use. */
+  current(): CameraMode;
+  /** The modes offered, in the order the cycle key steps through them. */
+  modes(): CameraMode[];
+  /** Change the mode now; remembered on this device. */
+  set(mode: CameraMode): void;
 }
 
 /** The 3D or 2D choice of an open-world game (`player/controller.ts`). */

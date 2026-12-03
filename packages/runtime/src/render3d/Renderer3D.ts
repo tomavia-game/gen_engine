@@ -11,7 +11,7 @@
  * batch, two particle batches, and one card per live entity.
  */
 import * as THREE from "three";
-import { Tile, type Area, type BuiltWorld, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
+import { Tile, type Area, type BuiltWorld, type CameraMode, type GameSpec, type ResolvedAssets, type SimEvent, type SimState } from "@gen/spec";
 import { paletteById } from "@gen/design";
 import type { Renderer, RendererInit } from "../contracts";
 import { AssetLibrary } from "../assets/library";
@@ -32,10 +32,14 @@ import { Particles } from "./particles";
 import { Post3 } from "./post";
 import { Sky3 } from "./sky";
 import { Telegraphs3 } from "./telegraphs";
-import { buildTerrain, type TerrainBuild } from "./terrain";
+import { ROOM_H, buildTerrain, type TerrainBuild } from "./terrain";
 import { TexBridge, blobCanvas, markerCanvas, particleAtlas } from "./textures";
 import { Weather3 } from "./weather";
 import { OpenWorld3D } from "./open/OpenWorld3D";
+import { CameraRig } from "./open/rig";
+import { projectPoint } from "./project";
+import { ViewModel } from "./viewmodel";
+import { itemArt } from "../assets/placeholders";
 
 interface AreaScene {
   area: Area;
@@ -93,6 +97,17 @@ export class Renderer3D implements Renderer {
   private tmpV = new THREE.Vector3();
   private ray = new THREE.Raycaster();
   private ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  /**
+   * F1 (docs/FLESHOUT.md): the camera mode the player chose for open worlds. Applied to the
+   * open world's rig, and to an open world's interiors, which then get room-height walls,
+   * a ceiling and a rig of their own. Games without `spec.open` keep the diorama camera.
+   */
+  private cameraMode: CameraMode = "overhead";
+  /** The rig drawing an interior in chase or first person (null in the open world or overhead). */
+  private roomRig: CameraRig | null = null;
+  /** First-person hands, built when first needed. */
+  private vm: ViewModel | null = null;
+  private vmSteer = 0;
   /** Measured each frame: draw calls and triangles from the last render (harness reads this). */
   info = { calls: 0, triangles: 0, textures: 0, geometries: 0, texMB: 0 };
 
@@ -199,7 +214,8 @@ export class Renderer3D implements Renderer {
     const glows = new CardCollector();
     const staticBlobs = new BlobLayer(this.blobTex, Math.max(16, area.decor.length + 8), new THREE.Color(hex(ctx.palette.shadow)).multiplyScalar(0.3), 0.015);
     staticBlobs.begin();
-    const terrain = buildTerrain(ctx, cards);
+    const room = this.roomMode();
+    const terrain = buildTerrain(ctx, cards, { room });
     const lights = [...terrain.lights, ...buildDecor(ctx, cards, glows, staticBlobs, this.glowTex)];
     staticBlobs.end();
     const batches: THREE.Object3D[] = [
@@ -218,6 +234,7 @@ export class Renderer3D implements Renderer {
     this.telegraphs.setAccent(hex(ctx.palette.accent));
     (this.blobs.mat.uniforms.uColor!.value as THREE.Color).set(hex(ctx.palette.shadow)).multiplyScalar(0.3);
     this.entities.setEnv(this.entEnv(area));
+    if (room) this.useRoomRig(terrain);
     this.particles.clear();
     this.fx.clear();
     this.numbers.clear();
@@ -255,7 +272,7 @@ export class Renderer3D implements Renderer {
     this.weatherId = area.weather;
     this.telegraphs.setAccent(hex(ctx.palette.accent));
     (this.blobs.mat.uniforms.uColor!.value as THREE.Color).set(hex(ctx.palette.shadow)).multiplyScalar(0.3);
-    this.entities.setEnv({ ...this.entEnv(area), ground, darkness: 0 });
+    this.entities.setEnv({ ...this.entEnv(area), ground, darkness: 0, deck: (x, y) => open.deckAt(x, y) });
     this.particles.clear();
     this.fx.clear();
     this.numbers.clear();
@@ -266,7 +283,60 @@ export class Renderer3D implements Renderer {
     u.uVignette!.value = 0.22;
     const st = area.anchors.start ?? { x: area.w / 2, y: area.h / 2 };
     open.flush(st.x, st.y);
+    // The yaw carries over from an interior (walking out keeps the view).
+    if (this.lastYaw !== null) (open.cam.yaw = this.lastYaw), (open.cam.carried = true);
+    open.setCameraMode(this.cameraMode);
     this.needSnap = true;
+  }
+
+  /** The yaw of the rig the last area used, carried into the next one. */
+  private lastYaw: number | null = null;
+
+  /** An open world's interior seen from a chase or first-person camera (F1). */
+  private roomMode(): boolean {
+    return !!this.spec.open && this.cameraMode !== "overhead";
+  }
+
+  /**
+   * A rig for an interior: the floor at 0, walls from the terrain, the ceiling at ROOM_H.
+   * The chase boom stops short of both; the yaw carries over from the street.
+   */
+  private useRoomRig(terrain: TerrainBuild): void {
+    const rig = new CameraRig();
+    rig.ground = () => 0;
+    rig.blocked = (x, h, z) => h < terrain.heightAt(x, z) + 0.05 || h > ROOM_H - 0.2;
+    if (this.lastYaw !== null) (rig.yaw = this.lastYaw), (rig.carried = true);
+    rig.setMode(this.cameraMode);
+    rig.resize(this.cssW, this.cssH);
+    this.roomRig = rig;
+    this.cam = rig;
+  }
+
+  /** The rig in use (open world or interior), or null for the fixed diorama camera. */
+  private get rig(): CameraRig | null {
+    return this.open ? this.open.cam : this.roomRig;
+  }
+
+  /** F1: switch the camera mode (contracts.ts `Renderer.setCamera`). Interiors rebuild for their walls. */
+  setCamera(mode: CameraMode): void {
+    if (mode === this.cameraMode) return;
+    const wasRoom = this.roomMode();
+    this.cameraMode = mode;
+    if (this.open) this.open.setCameraMode(mode);
+    else if (this.cur && this.spec.open && wasRoom !== this.roomMode()) {
+      this.lastYaw = this.rig?.yaw ?? this.lastYaw;
+      this.build(this.cur.area);
+    } else this.roomRig?.setMode(mode);
+  }
+
+  /** F1: mouse look or a touch drag, radians now (overhead turns only). */
+  lookBy(yaw: number, pitch: number): void {
+    this.rig?.lookBy(yaw, pitch);
+  }
+
+  /** F1: held look rates, radians per second (stick, keys). */
+  lookRate(yaw: number, pitch: number): void {
+    this.rig?.setLookRate(yaw, pitch);
   }
 
   private applyAtmosphere(ctx: Ctx3): void {
@@ -284,6 +354,12 @@ export class Renderer3D implements Renderer {
 
   private teardownArea(): void {
     if (!this.cur) return;
+    if (this.rig) this.lastYaw = this.rig.yaw;
+    if (this.roomRig) {
+      this.roomRig = null;
+      this.cam = new Cam3();
+      this.cam.resize(this.cssW, this.cssH);
+    }
     this.entities.clear();
     const c = this.cur;
     c.terrain?.dispose();
@@ -371,6 +447,10 @@ export class Renderer3D implements Renderer {
       open.prepare(state, events, alpha, dt);
       this.entities.setDarkness(open.day.night * 0.8);
     }
+    const mode: CameraMode = this.rig?.mode ?? "overhead";
+    const horizon = mode !== "overhead";
+    this.entities.view = { mode, yaw: this.rig?.yaw ?? 0, fade: open?.fadeRing ?? null };
+    this.telegraphs.upright = horizon;
     this.shared.uTime.value = this.time;
     if (state.areaId === area.id || !state.areaId) this.entities.sync(open ? open.filterEntities(state.entities, playerId) : state.entities, state.tick, alpha, animDt, playerId);
 
@@ -385,6 +465,12 @@ export class Renderer3D implements Renderer {
     const room = state.roomId ? area.rooms.find((r) => r.id === state.roomId) : undefined;
     const locked = !!room?.lock && !!state.camera.bounds;
     const bounds = locked ? state.camera.bounds! : { x: 0, y: 0, w: area.w, h: area.h };
+    // D2: the camera follows the player's level: a roof, a ladder, a zip line, a drop.
+    const rig = this.rig;
+    if (rig) {
+      const foot = drive ? null : this.entities.footZ(playerId);
+      rig.lift = foot === null ? 0 : Math.max(0, foot - (open ? open.ground(pp.x, pp.y) : 0));
+    }
     if (this.needSnap) {
       this.cam.snap(pp.x, pp.y, bounds, locked);
       this.needSnap = false;
@@ -400,20 +486,27 @@ export class Renderer3D implements Renderer {
     // Card orientation: the camera's horizontal right, its up, and the direction back toward it.
     const e = c.matrixWorld.elements;
     this.shared.uCamRight.value.set(e[0]!, 0, e[2]!).normalize();
-    this.shared.uCamUp.value.set(e[4]!, e[5]!, e[6]!).normalize();
+    // A horizon camera keeps every card upright (F1): leaning them toward a level camera
+    // would tip them over when the player looks up or down.
+    if (horizon) this.shared.uCamUp.value.set(0, 1, 0);
+    else this.shared.uCamUp.value.set(e[4]!, e[5]!, e[6]!).normalize();
     this.shared.uCamBack.value.set(e[8]!, 0, e[10]!).normalize();
-    // See-through hole around the player for anything nearer the camera.
-    if (pe) {
-      this.tmpV.set(pp.x, pp.z + gz + 0.8, pp.y).project(c);
+    if (this.shared.uCamRight.value.lengthSq() < 0.5) this.shared.uCamRight.value.set(1, 0, 0);
+    if (this.shared.uCamBack.value.lengthSq() < 0.5) this.shared.uCamBack.value.set(0, 0, 1);
+    // See-through hole around the player for anything nearer the camera (none in first person: the player is the camera).
+    if (pe && mode !== "first") {
+      const fh = (drive ? null : this.entities.footZ(playerId)) ?? pp.z + gz;
+      this.tmpV.set(pp.x, fh + 0.8, pp.y).project(c);
       const bw = this.r.domElement.width, bh = this.r.domElement.height;
-      const depth = this.tmpV.clone().set(pp.x, pp.z + gz + 0.8, pp.y).applyMatrix4(c.matrixWorldInverse).z;
+      const depth = this.tmpV.clone().set(pp.x, fh + 0.8, pp.y).applyMatrix4(c.matrixWorldInverse).z;
       this.shared.uSeeThru.value.set((this.tmpV.x * 0.5 + 0.5) * bw, (this.tmpV.y * 0.5 + 0.5) * bh, -depth, bh * 0.17);
       this.post.mat.uniforms.uFocusY!.value = this.tmpV.y * 0.5 + 0.5;
     } else this.shared.uSeeThru.value.w = 0;
 
     // Lights: the player's lantern first, then props, terrain glow and flashes.
     const preset = this.lighting.preset;
-    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: pp.z + gz + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
+    const footH = (drive ? null : this.entities.footZ(playerId)) ?? pp.z + gz;
+    if (pe && preset.lantern > 0) this.lighting.add({ x: pp.x, y: pp.y + 0.35, h: footH + 2.6, r: preset.lantern, color: 0xffd9a8, i: preset.lanternI, prio: 10, flicker: 0.4 });
     for (const l of this.cur.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h, r: l.r, color: l.color, i: preset.props, prio: 1, flicker: 1 });
     for (const l of this.fx.lights) this.lighting.add({ x: l.x, y: l.y, h: l.h + (open ? open.ground(l.x, l.y) : 0), r: l.r, color: l.color, i: 2.5 * (1 - l.life / l.max), prio: 5 });
     this.lighting.end(this.cam.fx, this.cam.fy);
@@ -434,13 +527,41 @@ export class Renderer3D implements Renderer {
     u.uFade!.value = this.fadeAmt;
     u.uFlashAmt!.value = this.fadeAmt < 0.5 ? this.fx.flashAmt : 0;
     (u.uFlash!.value as THREE.Color).set(this.fx.flashColor);
+    // Tilt-shift is a miniature's look: wrong at eye level.
+    u.uBlur!.value = horizon ? 0 : 3.2;
+    this.updateHands(state, events, mode, pe?.vx ?? 0, pe?.vy ?? 0, dt);
     this.render();
+  }
+
+  /** First-person hands: built on first use, lit like the world, hidden in other modes. */
+  private updateHands(state: SimState, events: readonly SimEvent[], mode: CameraMode, vx: number, vy: number, dt: number): void {
+    if (mode !== "first" || !this.cur || !this.spec.open) return;
+    if (!this.vm) this.vm = new ViewModel(this.spec, this.cur.ctx.palette, (id) => this.handArt(id));
+    const L = this.lighting;
+    this.vm.setLight(L.hemi.color, L.hemi.groundColor, L.hemi.intensity, L.key.color, L.key.intensity);
+    this.vm.resize(this.cam.cam.aspect, 60);
+    const drive = this.open?.cam.drive;
+    // Steering: how fast the vehicle turns, from the heading change between frames.
+    const steer = drive ? Math.max(-1, Math.min(1, ((drive.heading - this.vmSteer + Math.PI * 3) % (Math.PI * 2) - Math.PI) / Math.max(1e-3, dt) / 2.5)) : 0;
+    if (drive) this.vmSteer = drive.heading;
+    this.vm.update(dt, state, events, Math.hypot(vx, vy), steer, this.open?.cam.lift ?? 0);
+  }
+
+  /** An item's library picture for the hand (food being eaten); null until the real art is in. */
+  private handArt(id: string): { tex: THREE.Texture; uv: THREE.Vector4; w: number; h: number } | null {
+    const key = `item:${id}`;
+    if (!this.lib.has(key)) return null;
+    const v = this.lib.visual(key, `ph:${key}`, () => itemArt(id, 0xffffff));
+    if (v.placeholder) return null;
+    const f = this.tex.frames(v, key).idle?.[0];
+    return f ? { tex: f.tex, uv: f.uv, w: f.w, h: f.h } : null;
   }
 
   private render(): void {
     this.r.info.autoReset = false;
     this.r.info.reset();
-    this.post.render(this.scene, this.cam.cam);
+    const hands = this.rig?.mode === "first" && this.vm && this.spec.open ? { scene: this.vm.scene, camera: this.vm.camera } : null;
+    this.post.render(this.scene, this.cam.cam, hands);
     const i = this.r.info;
     this.info = {
       calls: i.render.calls, triangles: i.render.triangles, textures: i.memory.textures, geometries: i.memory.geometries,
@@ -469,8 +590,9 @@ export class Renderer3D implements Renderer {
   }
 
   worldToScreen(wx: number, wy: number): { x: number; y: number } {
-    const v = new THREE.Vector3(wx, this.open ? this.open.stand(wx, wy) : 0, wy).project(this.cam.cam);
-    return { x: (v.x * 0.5 + 0.5) * this.cssW, y: (-v.y * 0.5 + 0.5) * this.cssH };
+    // A point behind a chase or first-person camera lands off the bottom edge on its side (project.ts).
+    const p = projectPoint(this.tmpV.set(wx, this.open ? this.open.stand(wx, wy) : 0, wy), this.cam.cam, this.cssW, this.cssH);
+    return { x: p.x, y: p.y };
   }
 
   async capture(maxWidth = 1280): Promise<Blob> {
@@ -487,19 +609,24 @@ export class Renderer3D implements Renderer {
     return new Promise((resolve, reject) => out.toBlob((b) => (b ? resolve(b) : reject(new Error("capture failed"))), "image/png"));
   }
 
-  /** Open world: the orbit camera's heading (docs/OPENWORLD.md); 0 for the fixed diorama camera. */
-  view(): { yaw: number } {
-    return { yaw: this.open ? this.open.cam.yaw : 0 };
+  /**
+   * Open world: the camera's heading (docs/OPENWORLD.md); 0 for the fixed diorama camera.
+   * F1: also the tilt and the mode, so the input layer fills `InputFrame.look` in chase and
+   * first person (an interior in those modes reports its own rig).
+   */
+  view(): { yaw: number; pitch: number; mode: CameraMode } {
+    const rig = this.rig;
+    return { yaw: rig ? rig.yaw : 0, pitch: rig ? rig.viewPitch : 0, mode: rig?.mode ?? "overhead" };
   }
 
   /** Open world: the held camera-turn input, -1..1 per tick (Z and X, or a right stick); see contracts.ts. */
   turnCamera(rate: number): void {
-    this.open?.cam.setTurn(rate);
+    this.rig?.setTurn(rate);
   }
 
   /** Open world: turn the orbit camera by an angle now (mouse drag, harnesses). */
   turnCameraBy(radians: number): void {
-    this.open?.cam.turn(radians);
+    this.rig?.turn(radians);
   }
 
   /** Debug and test helpers. */
@@ -528,6 +655,7 @@ export class Renderer3D implements Renderer {
       this.numbers?.dispose();
       this.lighting?.dispose();
       this.post?.dispose();
+      this.vm?.dispose();
       this.tex?.destroy();
       this.lib?.destroy();
     } finally {

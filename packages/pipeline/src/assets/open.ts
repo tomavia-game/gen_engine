@@ -13,13 +13,15 @@
  * cast is preferred in city games, tools prefer their kind and tier.
  */
 import type { Asset, AssetManifest, GameSpec, Vehicle } from "@gen/spec";
-import { isOpenWorld, openTables, slot } from "@gen/spec";
+import { fleshTables, isOpenWorld, openTables, slot } from "@gen/spec";
 import type { SlotNeed } from "./slots";
 
 /** One place to look: assets with all these roles, in this biome when given. */
 export interface PoolStep {
   roles: string[];
   biome?: string;
+  /** Look among assets of this kind instead of the need's own (a gun pickup shows the gun's weapon art). */
+  kind?: Asset["kind"];
 }
 
 export interface OpenNeed extends SlotNeed {
@@ -65,7 +67,7 @@ export function paintHue(tags: string): number | undefined {
 export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
   for (const s of need.steps ?? []) {
     const wreck = s.roles.includes("wreck");
-    const pool = manifest.assets.filter((a) => a.kind === need.kind && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
+    const pool = manifest.assets.filter((a) => a.kind === (s.kind ?? need.kind) && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
     if (pool.length) return pool;
   }
   return [];
@@ -120,6 +122,10 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       case "station":
         prop([{ roles: ["block", "station"] }, { roles: ["station"] }], ["station"]);
         break;
+      case "crop":
+        // Grown crops (A2): crop plants first, then any harvestable plant block.
+        prop([{ roles: ["block", "crop"] }, { roles: ["block", "plant"] }, { roles: ["bush"], biome }], ["crop"]);
+        break;
       case "built":
         if (b.object) prop([{ roles: ["block", b.object] }, { roles: [b.object] }, { roles: ["block"] }], ["block"]);
         else tex();
@@ -127,6 +133,13 @@ export function openNeeds(spec: GameSpec): OpenNeed[] {
       default:
         tex();
     }
+  }
+
+  // Animals (A2): any animal art, ranked by look with the creature kind as the first preference,
+  // so a deer named as a pet still gets the deer and a tame pony a riding animal over a wild one.
+  for (const c of fleshTables(spec).creatures) {
+    const biome = regionBiome.get(c.regions[0] ?? "") ?? startBiome;
+    out.push(need({ key: slot.creature(c.id), kind: "creature", text: `${c.name} ${c.look.tags}`, biome, world: false, group: "creature", prefer: [c.kind, "animal"] }));
   }
 
   for (const r of spec.regions) {
@@ -167,6 +180,9 @@ export function gunRole(text: string): string | undefined {
   return undefined;
 }
 
+/** Item kinds whose icons come only from art made for that kind (docs/FLESHOUT.md, A2). */
+const OWN_ART_KINDS = new Set(["food", "seed", "armor", "note", "collectible"]);
+
 const GUN_KINDS = new Set(["ranged_shot", "ranged_auto", "ranged_spray", "auto_shot", "ranged_charge"]);
 
 /** Entity needs of open-world games, with preferences for the open-world art. Other games pass through unchanged. */
@@ -186,6 +202,8 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       const w = weapons.get(id);
       if (!w) return n;
       const gun = GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""}`.toLowerCase());
+      // The weapon art has nothing thrown: a firebomb or grenade in the wheel shows its item icon, not whichever weapon ranks first.
+      if (head === "weapon" && w.kind === "thrown_bomb") return { ...n, steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed;
       if (!gun) return n;
       const sub = gunRole(`${w.name} ${w.look?.tags ?? ""}`);
       return head === "weapon" ? { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };
@@ -197,9 +215,19 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       if (kind === "tool") return { ...n, prefer: ["tool", i.ref, `tier${Math.max(1, Math.min(5, i.n))}`] };
       if (kind === "ammo") return { ...n, prefer: ["ammo", ...(weapons.get(i.ref) ? [weapons.get(i.ref)!.kind] : [])] };
       if (kind === "block") return { ...n, prefer: ["block", "material"] };
+      // The fleshing-out kinds (A2) draw only from art of their own kind: a note never shows as
+      // a coin because its look words happen to match one. Armour also prefers its tier.
+      if (OWN_ART_KINDS.has(kind)) {
+        const prefer = kind === "armor" ? ["armor", `tier${Math.max(1, Math.min(5, i.n))}`] : [kind];
+        return { ...n, prefer, steps: [{ roles: ["item", kind] }, { roles: ["item"] }] } as OpenNeed;
+      }
       if (kind === "weapon") {
         const w = weapons.get(i.ref);
-        if (w && GUN_KINDS.has(w.kind)) return { ...n, prefer: ["weapon", "gun", w.kind] };
+        // A gun to pick up or buy shows the gun: the item icons hold ammunition for guns, not the guns themselves.
+        if (w && GUN_KINDS.has(w.kind)) {
+          const sub = gunRole(`${w.name} ${w.look?.tags ?? ""} ${i.name}`);
+          return { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind], steps: [...(sub ? [{ kind: "weapon" as const, roles: ["gun", sub] }] : []), { kind: "weapon", roles: ["gun"] }, { roles: [] }] } as OpenNeed;
+        }
       }
       return n;
     }

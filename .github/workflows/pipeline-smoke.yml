@@ -6,7 +6,7 @@ name: pipeline-smoke
 # and push to start a run.
 on:
   push:
-    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld]
+    branches: [v1-pipeline, fixing_text-pipeline, reliability, openworld, claude/cool-pascal-05g0qz]
     paths:
       - packages/pipeline/smoke-request
   workflow_dispatch:
@@ -21,7 +21,8 @@ concurrency:
 jobs:
   smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # A fleshed-out open world takes about six minutes; ten prompts one at a time need more than an hour.
+    timeout-minutes: 90
     steps:
       - name: Check required secrets
         env:

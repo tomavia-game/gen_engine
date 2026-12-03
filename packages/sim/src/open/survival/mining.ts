@@ -14,6 +14,7 @@ import type { Game } from "../../game";
 import { giveItem } from "../../logic/items";
 import { angDiff } from "../../math";
 import { definite, indefinite } from "../../guide/words";
+import { BLOCK_KIND_IMPLS } from "../impls";
 import { sv } from "./data";
 import { blockAtCell, blockIdxAt, cellX, cellY, isPlaced, setCell } from "./layer";
 import { addRaw } from "./objects";
@@ -30,6 +31,22 @@ export function tickMining(g: Game): void {
   const cell = swingTarget(g, sw.dir, sw.shape, sw.w);
   if (cell >= 0) hitCell(g, cell);
 }
+
+/**
+ * Bare hands (combat/weapons.ts, HandHook): does an Attack press with a weapon that does not swing go to a
+ * block? Yes when a block the world put there stands in front within reach, and the pointer (when there is
+ * one) is not aimed past it at something farther off: next to a tree, a shot at a wolf across the clearing
+ * is still a shot.
+ */
+export function handAtBlock(g: Game, dir: number): boolean {
+  if (!g.area.open || !g.spec.blocks?.length) return false;
+  const p = g.player;
+  const c = g.input.cursor;
+  if (c && g.input.look === undefined && Math.hypot(c.x - p.x, c.y - p.y) > BLOCKS.reach + 0.75) return false;
+  return swingTarget(g, dir, "cone", HAND_HALF) >= 0;
+}
+/** Half-angle of the cone in front that counts as "at the block" for bare hands, radians. */
+const HAND_HALF = 0.5;
 
 /** The block cell a swing in direction `dir` covers, nearest first; -1 for none. */
 export function swingTarget(g: Game, dir: number, shape: "cone" | "line" | "circle", half: number, placedToo = false): number {
@@ -145,7 +162,9 @@ export function mineCell(g: Game, cell: number): void {
   setCell(g, cell, tile, 0);
   d.hit = null;
   const at = { x: x + 0.5, y: y + 0.5 };
-  const drops = b.drops.length ? b.drops : b.item ? [{ item: b.item, n: 1 }] : [];
+  // A block kind may decide its own drops (V1 crops: the seed back until grown).
+  const own = (BLOCK_KIND_IMPLS[b.kind] as { drops?(g: Game, cell: number, b: Block): { item: string; n: number }[] } | undefined)?.drops?.(g, cell, b);
+  const drops = own ?? (b.drops.length ? b.drops : b.item ? [{ item: b.item, n: 1 }] : []);
   for (const dr of drops) {
     giveItem(g, dr.item, dr.n, at);
     if (!placed) d.got[dr.item] = (d.got[dr.item] ?? 0) + dr.n;

@@ -21,6 +21,20 @@ import type { BlobLayer } from "./blobs";
 import type { Fx3 } from "./fx";
 import type { Lighting } from "./lighting";
 import type { Telegraphs3 } from "./telegraphs";
+import { fadeAlpha } from "./billboard";
+import { viewFacing } from "./facing";
+
+/**
+ * F1: how the camera sees the entities this frame. Overhead (R1) is the default; chase
+ * and first person face sprites by the angle to the camera, hide the player's own body in
+ * first person (its shadow stays), and fade moving things in across the fade band.
+ */
+export interface EntView {
+  mode: "overhead" | "chase" | "first";
+  yaw: number;
+  /** Fade centre and band (tiles), or null for none. */
+  fade: { x: number; y: number; inner: number; outer: number } | null;
+}
 
 const ANIM_FRAMES: Record<Anim, AnimName[]> = {
   idle: ["idle"], move: ["walk", "idle"], jump: ["jump", "idle"], fall: ["jump", "idle"], dash: ["jump", "walk", "idle"],
@@ -51,6 +65,22 @@ export interface EntEnv {
   darkness: number;
   /** Open worlds: ground height under a point (entities stand on it). Absent means flat at 0. */
   ground?: (x: number, y: number) => number;
+  /**
+   * D2: the deck of a walkable roof over a point, or null. An entity on a roof (`level` above
+   * 0) stands on it however the terrain under the building slopes, and its shadow and the
+   * player's ring lie on the roof, not on the street below.
+   */
+  deck?: (x: number, y: number) => number | null;
+}
+
+/**
+ * D2: where an entity's feet are drawn and the surface under them. `gz` is the ground,
+ * `z` the sim's height above it, `deck` the walkable roof under the point (if any). On a
+ * roof the feet never sink below the deck, and the surface (shadow, ring) is the deck.
+ */
+export function standOn(gz: number, z: number, raised: boolean, deck: number | null): { foot: number; base: number } {
+  if (!raised || deck === null) return { foot: gz + z, base: gz };
+  return { foot: Math.max(gz + z, deck), base: deck };
 }
 
 /* ------------------------------------------------ overlay (bars, marker) */
@@ -135,7 +165,7 @@ class Ent {
   x = 0; y = 0; z = 0;
 
   constructor(readonly id: number, geo: THREE.BufferGeometry, env: EntEnv, readonly group: THREE.Group) {
-    const m = makeBillboardMaterial({ map: env.glowTex, shared: env.shared, lean: 0.4 });
+    const m = makeBillboardMaterial({ map: env.glowTex, shared: env.shared, lean: 0.4, fade: true });
     this.mat = m.mat;
     this.depth = m.depth;
     this.u = m.u;
@@ -176,8 +206,16 @@ export class Entities3 {
   private flatGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   private time = 0;
   playerId = -1;
+  /** F1: set each frame by the renderer. */
+  view: EntView = { mode: "overhead", yaw: 0, fade: null };
 
   constructor(private env: EntEnv) {}
+
+  /** 0..1: how far inside the fade band an entity is (1 well inside, 0 beyond it). */
+  private fadeOf(x: number, y: number): number {
+    const f = this.view.fade;
+    return f ? fadeAlpha(Math.hypot(x - f.x, y - f.y), f.inner, f.outer) : 1;
+  }
 
   setEnv(env: EntEnv): void {
     this.env = env;
@@ -192,6 +230,12 @@ export class Entities3 {
     const g = this.ents.get(id);
     if (!g) return null;
     return { x: g.px + (g.cx - g.px) * alpha, y: g.py + (g.cy - g.py) * alpha, z: g.pz + (g.cz - g.pz) * alpha };
+  }
+
+  /** D2: the drawn height of an entity's feet this frame (world units), or null if it is not drawn. */
+  footZ(id: number): number | null {
+    const g = this.ents.get(id);
+    return g ? g.z : null;
   }
 
   /** Card height of an entity (tiles), for effects at chest height. */
@@ -343,11 +387,16 @@ export class Entities3 {
     const env = this.env;
     const x = g.px + (g.cx - g.px) * alpha;
     const y = g.py + (g.cy - g.py) * alpha;
-    const gz = env.ground ? env.ground(x, y) : 0;
-    const z = Math.max(0, g.pz + (g.cz - g.pz) * alpha);
+    const ground = env.ground ? env.ground(x, y) : 0;
+    const z0 = Math.max(0, g.pz + (g.cz - g.pz) * alpha);
+    const raised = ((e.level ?? 0) > 0 || (e.flags & Flag.Raised) !== 0) && !!env.deck;
+    const st = standOn(ground, z0, raised, raised ? env.deck!(x, y) : null);
+    // From here `gz` is the surface the entity stands over and `z` its height above it.
+    const gz = st.base;
+    const z = st.foot - st.base;
     g.x = x;
     g.y = y;
-    g.z = z + gz;
+    g.z = st.foot;
     if (e.kind === "projectile") return this.drawProjectile(g, e, x, y, z + gz, dt);
     if (e.kind === "zone") return this.drawZone(g, e, x, y, gz);
 
@@ -361,7 +410,19 @@ export class Entities3 {
       g.recheck = 0.25;
     }
     const v = g.visual;
-    const { f, procedural } = this.frameFor(g, e);
+    const horizon = this.view.mode !== "overhead";
+    const creatureKind = e.kind === "player" || e.kind === "enemy" || e.kind === "boss" || e.kind === "npc" || e.kind === "ped";
+    const vf = horizon && creatureKind ? viewFacing(e.dir, this.view.yaw, e.facing) : null;
+    const picked = this.frameFor(g, e);
+    let f = picked.f;
+    let procedural = picked.procedural;
+    // A sprite with a five-way directional set shows the side the camera sees (front, back, side).
+    const dirs = g.frames.dir;
+    const useDirs = !!vf && !!dirs && dirs.length >= 5 && (e.anim === "idle" || e.anim === "move");
+    if (useDirs) {
+      f = dirs![vf!.index]!;
+      procedural = true;
+    }
     if (!f) {
       g.mesh.visible = false;
       return;
@@ -379,7 +440,9 @@ export class Entities3 {
       hh = v.tiles * v.scale * (e.scale || 1);
       ww = (hh * f.w) / f.h;
     }
-    const flip = v.facing === "right" && e.facing < 0;
+    // Horizon cameras: a directional set mirrors its right-facing frames to the left; side-on art
+    // mirrors by the walk across the screen. Overhead keeps R1's east-west rule.
+    const flip = vf ? (useDirs ? vf.flip && vf.index > 0 && vf.index < 4 : v.facing === "right" && vf.flip) : v.facing === "right" && e.facing < 0;
 
     // Procedural motion (as in 2D).
     const speed = Math.hypot(e.vx, e.vy);
@@ -446,7 +509,7 @@ export class Entities3 {
     // Blob shadow stays on the ground; it shrinks and fades as the body rises.
     const lift = Math.min(1, z / 3);
     const bw = Math.max(0.35, ww * 0.42) * (1 - lift * 0.4);
-    env.blobs.add(x, y, bw, bw * 0.55, (e.kind === "pickup" ? 0.45 : 0.75) * (1 - lift * 0.5));
+    env.blobs.add(x, y, bw, bw * 0.55, (e.kind === "pickup" ? 0.45 : 0.75) * (1 - lift * 0.5), raised ? gz : undefined);
 
     // Tints, flash, alpha.
     let tint = v.tint;
@@ -470,6 +533,12 @@ export class Entities3 {
     else if (e.flags & Flag.Hidden) a = 0.45;
     if (e.anim === "dead") a *= Math.max(0, 1 - e.animT / 30);
     if (objType === "door" && e.anim === "open" && !v.frames.open) a = 0.15;
+    // First person: the player's own body is the camera (its shadow stays on the ground).
+    const self = e.kind === "player" && this.view.mode === "first";
+    if (self) a = 0;
+    // Beyond the fade band nothing shows; inside it the card's own shader dithers it in.
+    const fade = e.kind === "player" ? 1 : this.fadeOf(x, y);
+    if (fade <= 0) a = 0;
     this.setAlpha(g, a);
 
     // Self-light: in dark scenes the player keeps a warm glow and creatures a faint one, so they always read.
@@ -504,7 +573,7 @@ export class Entities3 {
     else if (e.kind === "pickup") env.lights.add({ x, y, h: 0.6 + gz, r: 2, color: hex(env.palette.accent), i: 0.5, prio: 0 });
 
     // Player's feet ring.
-    if (e.kind === "player") {
+    if (e.kind === "player" && !self) {
       if (!g.ring) {
         g.ring = new THREE.Mesh(this.flatGeo, new THREE.MeshBasicMaterial({ map: env.ringTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
         g.ring.renderOrder = 3;
@@ -513,11 +582,12 @@ export class Entities3 {
       const rw = Math.max(0.9, ww) * 1.05;
       g.ring.scale.set(rw, 1, rw * 0.9);
       g.ring.position.set(x, 0.03 + gz, y);
+      g.ring.visible = true;
       (g.ring.material as THREE.MeshBasicMaterial).color.set(lighten(hex(env.palette.key), 0.3)).multiplyScalar(0.3 + 0.08 * Math.sin(this.time * 3));
-    }
-    if (e.kind === "player") this.drawGhost(g, f.tex, a);
-    this.drawBar(g, e, x, y, z + gz + hh, dt);
-    this.drawMarker(g, e, x, y, z + gz + hh);
+    } else if (g.ring) g.ring.visible = false;
+    if (e.kind === "player") this.drawGhost(g, f.tex, self ? 0 : a);
+    this.drawBar(g, e, x, y, z + gz + hh, dt, fade > 0);
+    this.drawMarker(g, e, x, y, z + gz + hh, fade > 0);
     for (const tg of e.telegraphs) env.telegraphs.draw(tg, env.ground ? env.ground(tg.x, tg.y) + 0.03 : undefined);
   }
 
@@ -557,8 +627,8 @@ export class Entities3 {
     g.mesh.castShadow = this.env.quality === "high" && a > 0.5;
   }
 
-  private drawBar(g: Ent, e: EntityView, x: number, y: number, top: number, dt: number): void {
-    const show = (e.kind === "enemy") && e.maxHp > 0 && e.hp < e.maxHp && e.hp > 0;
+  private drawBar(g: Ent, e: EntityView, x: number, y: number, top: number, dt: number, inView = true): void {
+    const show = inView && e.kind === "enemy" && e.maxHp > 0 && e.hp < e.maxHp && e.hp > 0;
     const recent = e.hurtT >= 0 && e.hurtT < 150;
     const want = show && recent ? 1 : 0;
     g.barAlpha += (want - g.barAlpha) * Math.min(1, dt * (want ? 12 : 2));
@@ -587,8 +657,8 @@ export class Entities3 {
     (u.uFill!.value as THREE.Color).set(frac > 0.5 ? mix(0xf2d34a, 0x6ae06a, (frac - 0.5) * 2) : mix(0xe2483a, 0xf2d34a, frac * 2));
   }
 
-  private drawMarker(g: Ent, e: EntityView, x: number, y: number, top: number): void {
-    const on = interactBubble(e, this.env.spec);
+  private drawMarker(g: Ent, e: EntityView, x: number, y: number, top: number, inView = true): void {
+    const on = inView && interactBubble(e, this.env.spec);
     if (!on) {
       if (g.marker) g.marker.mesh.visible = false;
       return;

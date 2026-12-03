@@ -3,7 +3,7 @@
  * for the built-in fixtures, open-world ones included:
  *   tsx scripts/slot-coverage.ts <json files with .spec or .bundle.spec>...
  *   tsx scripts/slot-coverage.ts --fixtures [names...]
- * Open-world slots (vehicle:, ped:, block:, poi: and street terrain) are counted
+ * Open-world slots (vehicle:, ped:, creature:, block:, poi: and street terrain) are counted
  * like every other slot; `-v` lists every open-world pick.
  */
 import { readFileSync } from "node:fs";
@@ -18,7 +18,7 @@ const manifest = JSON.parse(readFileSync(path.resolve(here, "../../../library/ma
 const byId = new Map(manifest.assets.map((a) => [a.id, a]));
 const args = process.argv.slice(2).filter((a) => a !== "-v");
 const verbose = process.argv.includes("-v");
-const OPEN_HEADS = new Set(["vehicle", "ped", "block", "poi"]);
+const OPEN_HEADS = new Set(["vehicle", "ped", "creature", "block", "poi"]);
 const OPEN_PARTS = new Set(["road", "marking", "sidewalk", "facade", "roof"]);
 const isOpenKey = (k: string) => OPEN_HEADS.has(k.split(":")[0]!) || (k.startsWith("terrain:") && OPEN_PARTS.has(k.split(":")[2]!));
 

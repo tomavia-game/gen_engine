@@ -1,0 +1,286 @@
+{
+ "at": "2026-12-03T03:33:50.357Z",
+ "runs": [
+  {
+   "prompt": "make GTA",
+   "ok": false,
+   "seconds": 325.1,
+   "usd": 2.639,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Detective Kroll in the Precinct Tower and clear Ma Ostrow's debt.",
+      "firstStep": "Start in Lantern Row and talk to Ma Ostrow at Ostrow's Pawn.",
+      "where": "Ostrow's Pawn in Lantern Row",
+      "confusing": "Ma Ostrow asks you to steal the Repo Van, which is parked by Tilly's Garage, and drive it to her pawn shop, but the screens do not say whether you must do that before or after talking to her, and the quest log is empty so it is unclear whether the van errand is already active."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "make minecraft",
+   "ok": true,
+   "seconds": 123.8,
+   "usd": 0.8881,
+   "axes": {
+    "genre": "collectathon",
+    "view": "side",
+    "combat": "mixed",
+    "choice": {
+     "view": "side",
+     "genre": "collectathon",
+     "combat": "mixed",
+     "structure": "stages",
+     "progression": "gear",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 40.9,
+    "brief_extras": 6.3,
+    "encounters": 8.7,
+    "skeleton_fighters": 11.1,
+    "skeleton_regions": 12.6,
+    "skeleton_people": 14.9,
+    "skeleton_logic": 15.4,
+    "skeleton": 15.4,
+    "asset_match": 3.9,
+    "rules": 6.3,
+    "tables": 9.4,
+    "narrative": 13.9,
+    "comprehension": 3.4,
+    "text_repair": 1.5,
+    "verify_static": 0.2,
+    "verify_full": 29.6,
+    "repair_skeleton": 26.2
+   },
+   "headline": {
+    "title": "Blockwild",
+    "view": "side",
+    "regions": 2,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 2,
+    "quests": 1,
+    "dialogueNodes": 8,
+    "rules": 0,
+    "checklist": "8/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat King Grumblock in the Moon Pit to fill the Camp Chest and end the long night.",
+      "firstStep": "Find 3 Gem Cubes in Cobble Camp, then bring them to Tilda at the Camp Chest.",
+      "where": "Cobble Camp",
+      "confusing": "Tilda says to head on to Bloomy Meadow next, but quest step 1 says to find 3 Gem Cubes in Cobble Camp first, and the title's goal is defeating King Grumblock, which the quest log doesn't mention."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor",
+   "ok": true,
+   "seconds": 285.1,
+   "usd": 2.3521,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 39,
+    "brief_extras": 5.1,
+    "encounters": 8.1,
+    "brief_open": 8.1,
+    "story": 58.3,
+    "sandbox": 9.5,
+    "streets": 9.5,
+    "skeleton_logic": 11.4,
+    "skeleton_fighters": 13,
+    "missions_act2": 14.7,
+    "skeleton_regions": 15,
+    "missions_act1": 15.3,
+    "missions_act3": 17.9,
+    "missions": 17.9,
+    "open_parts": 17.9,
+    "skeleton_people": 18.7,
+    "skeleton": 18.7,
+    "rules": 6.1,
+    "tables": 10.3,
+    "narrative_cast": 16.8,
+    "asset_match": 19.5,
+    "narrative": 27.2,
+    "comprehension": 1.9,
+    "comprehension_missions": 16.4,
+    "text_repair": 8.9,
+    "verify_static": 0.8,
+    "repair_skeleton": 4.8,
+    "repair_missions_act1": 13.6,
+    "repair_missions_act3": 19.8,
+    "repair_missions_act2": 21.1,
+    "verify_full": 83.8,
+    "content_review": 3.1
+   },
+   "headline": {
+    "title": "Getaway Hour",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 9,
+    "quests": 11,
+    "dialogueNodes": 49,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Silas Crane in Customs House and shut down the Crane Syndicate.",
+      "firstStep": "Start in Lantern Row, talk to Vera Kask at the Kask Garage.",
+      "where": "Customs House",
+      "confusing": "Vera Kask says to steal the Rust Sedan and drive it to Lantern Safehouse, but the map marker says \"Borrowed Sedan\" and the quest log is empty, so it is unclear whether the car is stolen or borrowed."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people, tame animals and finally face the dragon on the mountain",
+   "ok": true,
+   "seconds": 203.3,
+   "usd": 1.9157,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "collection",
+     "narrative": "some",
+     "tone": "heroic",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 34.2,
+    "brief_extras": 5.4,
+    "encounters": 7,
+    "brief_open": 7.9,
+    "story": 56.1,
+    "sandbox": 6.2,
+    "skeleton_fighters": 9,
+    "streets": 9.4,
+    "wild": 11.1,
+    "skeleton_logic": 12.3,
+    "skeleton_regions": 12.6,
+    "missions_act3": 12.9,
+    "missions_act2": 13.5,
+    "skeleton_people": 16,
+    "skeleton": 16,
+    "missions_act1": 16.7,
+    "missions": 16.7,
+    "open_parts": 16.7,
+    "rules": 5,
+    "asset_match": 6.1,
+    "tables": 8.9,
+    "narrative_cast": 19.3,
+    "narrative": 21.9,
+    "comprehension": 6.3,
+    "comprehension_missions": 4.9,
+    "text_repair": 8.1,
+    "verify_static": 0.4,
+    "verify_full": 50.3
+   },
+   "headline": {
+    "title": "Hoofbeats and Dragonfire",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 8,
+    "quests": 12,
+    "dialogueNodes": 43,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": true,
+     "step": false,
+     "place": false,
+     "answer": {
+      "goal": "Defeat Cindermaw in Cinder Roost",
+      "firstStep": "Reach the Old Windmill and get your horse Clover",
+      "where": "Old Windmill in Brightwell Village",
+      "confusing": "The screens say taming animals opens new roads, but they don't say how to reach Cinder Roost or which animal opens the road there."
+     }
+    },
+    {
+     "label": "after_repair",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Cindermaw in Cinder Roost",
+      "firstStep": "Go to Old Windmill in Brightwell Village and get your horse Clover, then ride her back to Mayor Hilde's Hall",
+      "where": "Old Windmill",
+      "confusing": "The quest log is empty, and the screens never explain how taming the Otter and getting the Peak Key at Ranger Tower connect to opening the Dragon Gate."
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -22,12 +22,13 @@ import { issue } from "../shared";
 import { OpenBot, type BossStart, type OpenBotOptions } from "./bot";
 import { balanceOpenBosses, OPEN_TARGETS } from "./balance";
 import type { BossBalance } from "../balance";
-import { missionDirector } from "./director";
-import { LADDER_CAP, ladderIssues, ladderTools, type LadderRun } from "./ladder";
+import { missionDirector, quiet } from "./director";
+import { LADDER_CAP, ladderHeld, ladderIssues, ladderTools, type LadderRun } from "./ladder";
 import type { OpenRunResult } from "./types";
 
 /** Simulated-second caps per run (docs/OPENWORLD.md). */
-export const OPEN_CAPS = { story: 240, side: 240, activity: 240, finale: 360, ladder: 1800 } as const;
+/** Story and side missions have three to five stages in generated games, so their caps allow a fifth stage's play. */
+export const OPEN_CAPS = { story: 300, side: 300, activity: 240, finale: 420, ladder: 1800 } as const;
 
 export interface MissionRun extends OpenRunResult {
   /** Continued from the previous mission's end state instead of the plan's injection. */
@@ -121,10 +122,14 @@ export function playMission(spec: GameSpec, world: BuiltWorld, seed: number, sta
   const bot = new OpenBot(sim, spec, { seed, ...o });
   bot.quest = start.quest;
   bot.director = missionDirector(start.quest);
-  bot.accept = (q) => q === start.quest;
+  // A quiet mission (a tail, a stage the law must not see) offered with the law on the bot's heels is turned down
+  // until the wanted level is gone, as the director's escape goal intends: the offer comes back.
+  bot.accept = (q) => q === start.quest && !((sim.state.open?.wanted?.level ?? 0) > 0 && quiet(spec, q));
   const cap = o.cap ?? missionCap(spec, start);
   const done = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "done";
-  const res = place ? bot.run(done, cap) : {
+  // Played on from where the last mission ended: the walk to this one's start is not its time.
+  const notTaken = () => sim.state.quests.find((q) => q.id === start.quest)?.state === "inactive";
+  const res = place ? bot.run(done, cap, from ? notTaken : undefined) : {
     outcome: "softlock" as const, seconds: 0, cpuMs: 0, deaths: 0, retries: 0, drove: 0, log: [],
     stuck: { area: "", x: 0, y: 0, district: "", objective: `${start.quest}: take the mission`, note: `neither the giver ${start.giver || "-"} nor the place ${start.at || "-"} is in the built world` },
   };
@@ -150,6 +155,16 @@ export function replayFromBoss(spec: GameSpec, world: BuiltWorld, seed: number, 
   const res = bot.run(done, cap);
   void kind;
   return { ...res, outcome: res.outcome === "won" && done() ? "done" : res.outcome };
+}
+
+/** Take these bosses' multipliers out of a report: they play with the spec's own numbers again. */
+export function dropBalance(out: Pick<OpenPlaytestReport, "balance" | "bosses">, refs: string[]): void {
+  for (const ref of refs) {
+    delete out.balance[`${ref}.hp`];
+    delete out.balance[`${ref}.damage`];
+    const row = out.bosses.find((x) => x.ref === ref);
+    if (row) Object.assign(row, { hp: 1, damage: 1, after: row.before, inWindow: false });
+  }
 }
 
 export interface OpenPlaytestOptions {
@@ -244,7 +259,7 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
       if (ladder && main && ladder.unbroken && ladder.reached.length < tiers.length) {
         ladder.cpuMs += run.cpuMs;
         ladder.last = run;
-        for (const t of tiers) if (ladder.at[t] === undefined && (sim.state.player.inventory[t] ?? 0) > 0) {
+        for (const t of tiers) if (ladder.at[t] === undefined && ladderHeld(spec, sim.state.player.inventory, t)) {
           ladder.at[t] = Math.round(sim.state.tick / 6) / 10;
           ladder.reached.push(t);
         }
@@ -273,6 +288,13 @@ export function openPlaytests(spec: GameSpec, worldFor: (seed: number) => BuiltW
           const re = replayFromBoss(spec, world, seed, st, r.kind, out.balance, OPEN_CAPS[r.kind]);
           out.cpuMs += re.cpuMs;
           out.simSeconds += re.seconds;
+          // Balance never turns a mission the bot finished into one it loses. One fight is one sample, so a boss
+          // can be made harder on the strength of a lucky one; when the confirmation then fails, every boss of
+          // this mission goes back to the numbers the run was finished with, and that run stands.
+          if (r.outcome === "done" && re.outcome !== "done") {
+            dropBalance(out, (r.bossStarts ?? []).map((s) => s.ref));
+            continue;
+          }
           Object.assign(r, { ...re, quest: r.quest, kind: r.kind, order: r.order, seed: r.seed, chained: r.chained, bossStarts: r.bossStarts, balanced: true, seconds: Math.round((r.seconds + re.seconds) * 10) / 10, cpuMs: r.cpuMs + re.cpuMs });
         }
       }

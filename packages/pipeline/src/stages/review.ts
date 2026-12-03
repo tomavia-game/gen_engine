@@ -20,6 +20,7 @@ import type { ContentPolicy } from "../prompts/mature";
 import { S, type Infer } from "../schema/builder";
 import { RefusalError } from "../util/retry";
 import { timed, type Run } from "./context";
+import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
 
 export const CONTENT_REVIEW_SYSTEM = `You review the text of a video game made for adults. The creator confirmed they are 18 or older and asked for mature themes (violence, guns, crime, police, drugs, gore or strong language, as listed); those themes are allowed and are not violations. Only these four limits are:
 ${CONTENT_LIMITS.map((l, i) => `${i + 1}. ${l}`).join("\n")}
@@ -42,7 +43,7 @@ export type Violation = ContentReviewOut["violations"][number];
  * the small model about 15 to 20 s to read, and a mature game should not ship without
  * its second look because verification ran long.
  */
-export const REVIEW_FLOOR_MS = 30_000;
+export const REVIEW_FLOOR_MS = REGIONAL_BUDGET.reviewFloorMs;
 
 export interface ReviewResult {
   spec: GameSpec;
@@ -52,6 +53,15 @@ export interface ReviewResult {
   skipped?: string;
 }
 
+/**
+ * Every player-facing string of a spec: verify's collectText, which covers the text the
+ * fleshing-out round added too (barks, bystander lines, notes, calls, act titles and
+ * intros, endings, side job, property and animal names), so the review reads all of it.
+ */
+export function reviewStrings(spec: GameSpec): TextString[] {
+  return collectText(spec);
+}
+
 /** Text the reviewer reads: every non-empty player-facing string and look tag, one per line. */
 export function reviewText(strings: readonly TextString[]): string {
   return strings.filter((s) => s.text.trim()).map((s) => `${s.path}: ${s.text.replace(/\s+/g, " ")}`).join("\n");
@@ -59,14 +69,14 @@ export function reviewText(strings: readonly TextString[]): string {
 
 export async function contentReview(run: Run, spec: GameSpec, policy: ContentPolicy): Promise<ReviewResult> {
   if (!policy.mature) return { spec, violations: [], rewritten: [], stripped: [] };
-  const strings = collectText(spec);
+  const strings = reviewStrings(spec);
   const user = `Themes the creator asked for: ${policy.themes.join(", ")}.\n\nLines (path: text):\n${reviewText(strings)}`;
   let out: ContentReviewOut;
   try {
     out = await timed(run, "content_review", () =>
       run.models.json<ContentReviewOut>({
         role: "small", label: "content_review", system: CONTENT_REVIEW_SYSTEM, user, schema: contentReviewSchema().json, schemaName: "content_review",
-        effort: "low", maxTokens: 6000, timeoutMs: Math.max(REVIEW_FLOOR_MS, run.deadline.callTimeout(40_000, 2_000)),
+        effort: "low", maxTokens: 6000, timeoutMs: Math.max(budgetOf(run).reviewFloorMs, run.deadline.callTimeout(budgetOf(run).reviewMs, 2_000)),
       }),
     );
   } catch (err) {

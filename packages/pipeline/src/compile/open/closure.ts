@@ -151,6 +151,19 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
   };
   const placer = (b: Block) => {
     if (b.item && has(b.item)) return b.item;
+    // A same-named item written as a material is the item that places the block (a recipe "Furnace" making a
+    // material "Furnace" beside the station "Furnace"). Adding a second item left the game with two things called
+    // Furnace: the one the mission has the player craft could not be put down.
+    const same = s.items.find((i) => i.kind === "block" && i.ref === b.id)
+      ?? s.items.find((i) => (i.id === b.id || i.id === `${b.id}_item` || i.name.toLowerCase() === b.name.toLowerCase()) && (i.kind === "material" || i.kind === "quest" || i.kind === "collectible"));
+    if (same) {
+      if (same.kind !== "block") fix(`block ${b.id}: item ${same.id} places it`);
+      same.kind = "block";
+      same.ref = b.id;
+      b.item = same.id;
+      if (!b.drops.length) b.drops = [{ item: same.id, n: 1 }];
+      return same.id;
+    }
     const id = addItem(`${b.id}_item`, b.name, "block", b.id, b.look.tags);
     b.item = id;
     if (!b.drops.length) b.drops = [{ item: id, n: 1 }];
@@ -213,13 +226,25 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
     const n = clamp(g!.n, 1, 5);
     if (!s.items.some((i) => i.kind === "tool" && i.ref === kind && i.n >= n)) {
       const name = toolName(kind, n);
-      addItem(slug(name), name, "tool", kind, `${name.toLowerCase()}`);
+      setTier(s, addItem(slug(name), name, "tool", kind, `${name.toLowerCase()}`), n);
       fix(`tool gate ${kind} ${n}: added the ${name}`);
     }
     if (!s.blocks.some((b) => b.kind === "seal" && b.tool === kind && b.tier === n)) {
       newBlock({ name: `${["", "Wooden", "Stone", "Iron", "Steel", "Crystal"][n]} Seal`.trim(), kind: "seal", look: { tags: "wall of old stone laced with roots and metal bands" }, tool: kind as Block["tool"], tier: n, hardness: clamp(n + 1, 1, 5), drops: [], item: "", regions: [], abundance: 0, solid: true, light: false }, `seal_${kind}_${n}`);
       fix(`tool gate ${kind} ${n}: added a seal block`);
     }
+  }
+
+  // A natural block whose drop a recipe or a mission needs gets a tool that breaks it (a log only an axe chops
+  // needs an axe); the passes below give that tool a source and break any cycle it makes.
+  const wanted = new Set<string>(s.recipes.flatMap((r) => r.inputs.map((x) => x.item)));
+  for (const q of s.quests) for (const st of q.stages) if (st.objective.type === "gather" || st.objective.type === "collect") wanted.add(st.objective.ref);
+  for (const b of s.blocks) {
+    if (!NATURAL.has(b.kind) || !b.tool || b.tool === "hand" || (b.tier ?? 0) < 1 || !b.drops.some((d) => wanted.has(d.item))) continue;
+    if (s.items.some((i) => i.kind === "tool" && i.ref === b.tool && i.n >= b.tier)) continue;
+    const name = toolName(b.tool, b.tier);
+    setTier(s, addItem(slug(name), name, "tool", b.tool, name.toLowerCase()), b.tier);
+    fix(`block ${b.id}: needs a ${b.tool} of tier ${b.tier}; added the ${name}`);
   }
 
   // Every tool has a source; a missing one is crafted from what the tier below mines.
@@ -249,6 +274,12 @@ export function closeSurvival(ctx: Ctx, s: Spec, addItem: (base: string, name: s
 }
 
 const NATURAL = new Set(["tree", "plant", "rock", "ore", "soil"]);
+
+/** A tool item's tier is its `n`; addItem leaves it at 0, which breaks nothing. */
+function setTier(s: Pick<Spec, "items">, id: string, tier: number): void {
+  const it = s.items.find((i) => i.id === id);
+  if (it && it.kind === "tool") it.n = Math.max(it.n, tier);
+}
 
 /**
  * Circular tool requirements (V1's `progress.circular`): a natural block that the lowest tool of its own kind
@@ -290,10 +321,9 @@ export function breakToolCycles(s: Pick<GameSpec, "items" | "npcs" | "quests" | 
     if (have.has(item) || seen.has(item)) return out;
     seen.add(item);
     const r = recipes.find((x) => x.item === item);
-    if (!r) {
-      out.add(item);
-      return out;
-    }
+    // A natural drop lacks in its own right, even when a recipe also makes it (wood from planks from wood).
+    if (!r || blocks.some((b) => NATURAL.has(b.kind) && b.drops.some((d) => d.item === item))) out.add(item);
+    if (!r) return out;
     const st = r.station ? blocks.find((b) => b.id === r.station) : undefined;
     for (const x of [...r.inputs.map((i) => i.item), ...(st?.item ? [st.item] : [])]) for (const y of lacks(x, have, seen)) out.add(y);
     return out;

@@ -1,0 +1,4654 @@
+{
+ "prompt": "a side-scrolling platformer about a fox who collects lanterns to light the forest and beats the owl king",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-03T04:47:18.217Z",
+ "intake": {
+  "ok": true,
+  "summary": "A small fox leaps through a side-scrolling forest, collecting lanterns to light the dark woods and then facing the owl king at the top.",
+  "questions": [
+   {
+    "id": "genre",
+    "text": "What kind of game should it be?",
+    "options": [
+     {
+      "id": "action_platformer",
+      "label": "Run, jump and fight",
+      "hint": "Bright stages, satisfying jumps and a boss at the top."
+     },
+     {
+      "id": "precision_platformer",
+      "label": "Tricky jumping challenge",
+      "hint": "Tight, tough jumps with instant retries and a summit to reach."
+     },
+     {
+      "id": "metroidvania_lite",
+      "label": "Explore a connected world",
+      "hint": "Find new powers that open paths you saw earlier."
+     },
+     {
+      "id": "run_and_gun",
+      "label": "Blast your way forward",
+      "hint": "Non-stop shooting through stages that end in huge bosses."
+     }
+    ],
+    "default": "action_platformer",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "stages",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "combat",
+    "text": "How should the fox deal with the forest creatures and the owl king?",
+    "options": [
+     {
+      "id": "mixed",
+      "label": "Bite and throw acorns",
+      "hint": "A close bite plus a thrown acorn for distance."
+     },
+     {
+      "id": "close",
+      "label": "Bite and dodge only",
+      "hint": "Up-close bites; the fox must time every dodge."
+     },
+     {
+      "id": "none",
+      "label": "Sneak past everything",
+      "hint": "No fighting; the fox slips by and only the owl king is faced by a chase."
+     }
+    ],
+    "default": "mixed",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides the weapons you get and how you aim them."
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "collection",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "difficulty",
+    "text": "How challenging should it be?",
+    "options": [
+     {
+      "id": "relaxed",
+      "label": "Relaxed",
+      "hint": "Gentle enemies and lots of second chances."
+     },
+     {
+      "id": "standard",
+      "label": "Balanced",
+      "hint": "A fair challenge that most players can finish."
+     },
+     {
+      "id": "tough",
+      "label": "Bring it on",
+      "hint": "Hard fights and tricky jumps for practised hands."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets how tough enemies are and how forgiving a defeat is.",
+    "advanced": true
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "light",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "Should the forest feel bright and brave, or dark and mysterious?",
+    "options": [
+     {
+      "id": "mysterious",
+      "label": "Foggy and secretive",
+      "hint": "Fog, ruins and quiet hidden corners."
+     },
+     {
+      "id": "heroic",
+      "label": "Sunny and brave",
+      "hint": "Bright skies and a bold, cheerful adventure."
+     },
+     {
+      "id": "spooky",
+      "label": "Lantern-lit and creepy",
+      "hint": "Dark woods, creaks and things that go bump."
+     }
+    ],
+    "default": "mysterious",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0005,
+   "tokensIn": 9055,
+   "tokensOut": 741,
+   "images": 0
+  }
+ },
+ "axes": {
+  "genre": "action_platformer",
+  "view": "side",
+  "combat": "mixed",
+  "choice": {
+   "view": "side",
+   "genre": "action_platformer",
+   "combat": "mixed",
+   "structure": "stages",
+   "progression": "collection",
+   "narrative": "light",
+   "tone": "mysterious",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "ok": true,
+ "headline": {
+  "title": "Lanternfox",
+  "view": "side",
+  "regions": 4,
+  "enemies": 6,
+  "bosses": 1,
+  "npcs": 3,
+  "quests": 1,
+  "dialogueNodes": 8,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief": 31.9,
+  "brief_extras": 5.3,
+  "encounters": 6.3,
+  "skeleton_fighters": 8.7,
+  "skeleton_people": 10,
+  "skeleton_regions": 10.9,
+  "skeleton_logic": 14.4,
+  "skeleton": 14.4,
+  "asset_match": 4.2,
+  "rules": 5.1,
+  "narrative": 7.6,
+  "tables": 9,
+  "comprehension": 1.4,
+  "verify_static": 1.3,
+  "repair_skeleton": 48.3,
+  "verify_full": 79.8
+ },
+ "pipelineSeconds": 166.9,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 2,
+  "degraded": [],
+  "compileRepairs": [
+   "items gate on forest_lantern lowered from 9 to 6"
+  ],
+  "ladder": {
+   "path": "simplified",
+   "fullRuns": 14,
+   "seeds": [
+    9153,
+    24991,
+    48748,
+    135857,
+    135857,
+    135857
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "counts: no change",
+    "simplify:glowroot_caves: region glowroot_caves: side_linear, 1 optional beats dropped, soft gates opened",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "simplify:glowroot_caves,sunken_ruins: region glowroot_caves: side_linear, 0 optional beats dropped, soft gates opened; region sunken_ruins: side_linear, 1 optional beats dropped, soft gates opened",
+    "trim: side quests cut: amber_hunt; 1 hidden objects shown",
+    "open: 5 gates opened; 1 lock and puzzle beats cut",
+    "softer: boss grimfeather: toughness 1, attacks one tier softer, 3 phases",
+    "bare:sunken_ruins,glowroot_caves: region glowroot_caves: 2 beats cut; region sunken_ruins: 3 beats cut"
+   ],
+   "codes": [
+    "flag.unused",
+    "inject.quest_stage",
+    "item.key_unused",
+    "playtest.timeout",
+    "playtest.unreachable"
+   ],
+   "runs": [
+    "first: 5.8s, playtests softlock, fail: playtest.unreachable Playtest (seed 1234): from region glowroot_caves at x 13.3, y 167.0 the bot cannot reach the next goal of \"light_the_forest stage 4: Reach t | inject.quest_stage From the situation where it begins, stage 4 of light_the_forest (\"Reach the Old Gate in Sunken Ruins\") did not complete: cannot reach glowro",
+    "seed+1+counts: 8.3s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region glowroot_caves at x 20.6, y 24.0 the bot cannot reach the next goal of \"light_the_forest stage 5: Find 6 F | inject.quest_stage From the situation where it begins, stage 4 of light_the_forest (\"Reach the Old Gate in Sunken Ruins\") did not complete: time; the player en",
+    "simplify:glowroot_caves: 5.7s, playtests softlock, fail: playtest.unreachable Playtest (seed 9153): from region mossy_hollow at x 233.5, y 24.0 the bot cannot reach the next goal of \"light_the_forest stage 5: Find 6 Fo | inject.quest_stage From the situation where it begins, stage 4 of light_the_forest (\"Reach the Old Gate in Sunken Ruins\") did not complete: time; the player en | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find 6 Forest Lanterns\") did not complete: time; the player ended at regio",
+    "seed+2: 5.2s, playtests softlock, fail: playtest.unreachable Playtest (seed 24991): from region sunken_ruins at x 21.2, y 29.0 the bot cannot reach the next goal of \"light_the_forest stage 4: Reach the | inject.quest_stage From the situation where it begins, stage 4 of light_the_forest (\"Reach the Old Gate in Sunken Ruins\") did not complete: time; the player en",
+    "seed+3: 3.4s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region sunken_ruins at x 18.1, y 29.0 the bot cannot reach the next goal of \"light_the_forest stage 4: Reach the | inject.quest_stage From the situation where it begins, stage 4 of light_the_forest (\"Reach the Old Gate in Sunken Ruins\") did not complete: time; the player en",
+    "simplify:glowroot_caves,sunken_ruins: 4.7s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1170s of play, at region glowroot_caves at x 107.0, y 25.0, while working on: light_the_forest s | inject.quest_stage From the situation where it begins, stage 4 of light_the_forest (\"Reach the Old Gate in Sunken Ruins\") did not complete: time; the player en | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find 6 Forest Lanterns\") did not complete: time; the player ended at regio",
+    "model repair: 7.7s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1170s of play, at region sunken_ruins at x 3.4, y 28.0, while working on: light_the_forest stage | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find the Ruin Key in Sunken Ruins\") did not complete: time; the player end | inject.quest_stage From the situation where it begins, stage 7 of light_the_forest (\"Defeat Grimfeather in Owl Tower\") did not complete: time; the player ended",
+    "trim: 6.7s, playtests timeout, fail: playtest.timeout Playtest (seed 48748) ran out of time after 1170s of play, at region sunken_ruins at x 3.4, y 28.0, while working on: light_the_forest stage | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find the Ruin Key in Sunken Ruins\") did not complete: time; the player end | inject.quest_stage From the situation where it begins, stage 7 of light_the_forest (\"Defeat Grimfeather in Owl Tower\") did not complete: time; the player ended",
+    "trim, seed 135857: 6.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region sunken_ruins at x 22.2, y 27.0 the bot cannot reach the next goal of \"light_the_forest stage 5: Find the | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find the Ruin Key in Sunken Ruins\") did not complete: time; the player end",
+    "open: 3.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region sunken_ruins at x 21.1, y 27.0 the bot cannot reach the next goal of \"light_the_forest stage 5: Find the  | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find the Ruin Key in Sunken Ruins\") did not complete: time; the player end",
+    "open, seed 135857: 7.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region sunken_ruins at x 194.2, y 21.0 the bot cannot reach the next goal of \"light_the_forest stage 7: Defeat  | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find the Ruin Key in Sunken Ruins\") did not complete: time; the player end | inject.quest_stage From the situation where it begins, stage 7 of light_the_forest (\"Defeat Grimfeather in Owl Tower\") did not complete: time; the player ended",
+    "softer: 3.5s, playtests softlock, fail: playtest.unreachable Playtest (seed 48748): from region sunken_ruins at x 21.1, y 27.0 the bot cannot reach the next goal of \"light_the_forest stage 5: Find the  | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find the Ruin Key in Sunken Ruins\") did not complete: time; the player end",
+    "softer, seed 135857: 5.9s, playtests softlock, fail: playtest.unreachable Playtest (seed 135857): from region sunken_ruins at x 194.2, y 21.0 the bot cannot reach the next goal of \"light_the_forest stage 7: Defeat  | inject.quest_stage From the situation where it begins, stage 5 of light_the_forest (\"Find the Ruin Key in Sunken Ruins\") did not complete: time; the player end | inject.quest_stage From the situation where it begins, stage 7 of light_the_forest (\"Defeat Grimfeather in Owl Tower\") did not complete: time; the player ended",
+    "bare: 4.8s, playtests won/won, pass"
+   ],
+   "steps": [
+    "trim",
+    "open",
+    "softer",
+    "bare"
+   ],
+   "cut": [
+    "side quests cut: amber_hunt",
+    "1 hidden objects shown",
+    "5 gates opened",
+    "1 lock and puzzle beats cut",
+    "boss grimfeather: toughness 1, attacks one tier softer, 3 phases",
+    "region glowroot_caves: 2 beats cut",
+    "region sunken_ruins: 3 beats cut"
+   ],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused objects[5].flag",
+   "flag.unused objects[7].flag",
+   "flag.unused objects[11].flag",
+   "item.key_unused items[4]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_stomp",
+    "pass": true,
+    "note": "stomp is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_has_item_kind_collectible",
+    "pass": true,
+    "note": "1 collectible item (need 1)"
+   },
+   {
+    "id": "c_uses_weapon_kind_ranged_shot",
+    "pass": true,
+    "note": "1 ranged_shot weapon the player can use (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_grimfeather",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_manual_5",
+    "pass": true,
+    "note": "manual check: not machine-verified"
+   },
+   {
+    "id": "c_uses_archetype_shielded",
+    "pass": true,
+    "note": "1 shielded enemy (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "6 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "10/10 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first pass (goal ok, first step ok, place ok)",
+  "text checks: 0 problems before, 0 lines rewritten by the model, 0 left after rewrite and templates",
+  "simplified to make it playable: side quests cut: amber_hunt; 1 hidden objects shown; 5 gates opened; 1 lock and puzzle beats cut; boss grimfeather: toughness 1, attacks one tier softer, 3 phases; region glowroot_caves: 2 beats cut; region sunken_ruins: 3 beats cut",
+  "visual check skipped: behind schedule"
+ ],
+ "text": {
+  "issuesBefore": [],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": true,
+    "goal": true,
+    "step": true,
+    "place": true,
+    "answer": {
+     "goal": "Defeat Grimfeather in the Owl Tower, then use the Great Lantern.",
+     "firstStep": "Start in Mossy Hollow and talk to Old Moss at the Moss Stump.",
+     "where": "Mossy Hollow",
+     "confusing": "The screens say to light the First Lantern Post and find 9 Forest Lanterns, but never say where the Forest Lanterns are or how to use the Lantern Posts, and the quest log does not mention the Forest Lanterns or the Owl Tower."
+    }
+   }
+  ],
+  "rewritten": 0,
+  "fallback": false
+ },
+ "cost": {
+  "usd": 0.9567,
+  "tokensIn": 291929,
+  "tokensOut": 25435,
+  "images": 0,
+  "notes": [
+   "comprehension: pass",
+   "verification: passed after simplified repair (14 full runs, seeds 9153/24991/48748/135857/135857/135857, ladder trim > open > softer > bare)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Lanternfox",
+   "tagline": "Run, bite and throw acorns through fog, lighting lanterns to beat the Owl King.",
+   "synopsis": "You are Ember, a quick red fox carrying the last lit lantern in a fog-filled forest. Grimfeather the Owl King stole the forest's light and hides it in Owl Tower. Bite beetles, stomp Fog Moths, and set Forest Lanterns on Lantern Posts to reveal hidden paths to him.",
+   "seed": 48748,
+   "view": "side",
+   "render": "2d",
+   "tone": "Quiet, curious and glowing: fog, ruins and warm lantern light in a dark forest.",
+   "minutes": 13,
+   "difficulty": "standard"
+  },
+  "brief": {
+   "loop": "Leap, wall jump and stomp through fog while biting beetles, then find hidden Forest Lanterns and set them on posts to light the way.",
+   "fantasy": "You are a quick little fox carrying light back into a forest the Owl King stole it from.",
+   "twist": "Every Forest Lantern you set on a Lantern Post lights the dark stage and reveals hidden bridges and secrets.",
+   "checklist": [
+    {
+     "id": "c_has_ability_stomp",
+     "text": "The fox starts with stomp to bounce off Fog Moths over pits.",
+     "check": "has_ability",
+     "ref": "stomp",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The game has four stages: Mossy Hollow, Glowroot Caves, Sunken Ruins and Owl Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_item_kind_collectible",
+     "text": "Forest Lanterns are collectibles counted in the HUD, with 9 needed to open Owl Tower.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "id": "c_uses_weapon_kind_ranged_shot",
+     "text": "Ember bites with a melee swing and throws acorns as a ranged shot.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_grimfeather",
+     "text": "Grimfeather the Owl King fights in three phases on Owl Tower.",
+     "check": "boss_min_phases",
+     "ref": "grimfeather",
+     "n": 3
+    },
+    {
+     "id": "c_manual_5",
+     "text": "Setting a Forest Lantern on a Lantern Post lights the stage and reveals hidden ledges.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_uses_archetype_shielded",
+     "text": "Stone Owlets block from the front so you must flank or stomp them.",
+     "check": "uses_archetype",
+     "ref": "shielded",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "painted",
+   "uiTheme": "parchment",
+   "sfxKit": "soft",
+   "health": "hearts",
+   "music": {
+    "title": "mysterious",
+    "explore": "cozy",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Ember",
+   "look": {
+    "tags": "small red fox, white chest and tail tip, green scarf, carries a small glowing paper lantern",
+    "asset": "chr_fox_courier",
+    "hue": -10
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "wall_jump",
+    "stomp"
+   ],
+   "primary": "bite",
+   "secondary": "acorn_toss",
+   "special": "",
+   "items": []
+  },
+  "weapons": [
+   {
+    "id": "bite",
+    "name": "Bite",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "quick white fox bite arc, pale cream crescent slash",
+     "asset": "wpn_held_crystal_axe"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 2,
+    "knockback": 2,
+    "element": "none",
+    "count": 3,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "acorn_toss",
+    "name": "Acorn Toss",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "small brown acorn with golden cap, thrown in a short line",
+     "asset": "wpn_short_bow"
+    },
+    "damage": 2,
+    "speed": 3,
+    "range": 3,
+    "knockback": 1,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "thorn_beetle",
+    "name": "Thorn Beetle",
+    "archetype": "walker",
+    "look": {
+     "tags": "round dark green beetle, sharp brown thorns on its back, six small legs",
+     "asset": "enm_acorn_beetle"
+    },
+    "toughness": 1,
+    "speed": 1,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_drop",
+      "chance": 0.4
+     },
+     {
+      "item": "red_berry",
+      "chance": 0.1
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "fog_moth",
+    "name": "Fog Moth",
+    "archetype": "flyer",
+    "look": {
+     "tags": "pale grey-white moth, soft dusty wings, glowing blue eyes",
+     "asset": "enm_lantern_moth",
+     "hue": -15
+    },
+    "toughness": 1,
+    "speed": 2,
+    "power": 1,
+    "aggression": 2,
+    "element": "none",
+    "flying": true,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_drop",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "glow_spider",
+    "name": "Glow Spider",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "black cave spider with glowing teal abdomen, thin long legs, hangs on a thread",
+     "asset": "enm_cave_spider"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "poison",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_drop",
+      "chance": 0.5
+     },
+     {
+      "item": "red_berry",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "root_boar",
+    "name": "Root Boar",
+    "archetype": "charger",
+    "look": {
+     "tags": "stocky brown boar covered in twisted roots and moss, pale tusks",
+     "asset": "enm_hedgehog_roller"
+    },
+    "toughness": 3,
+    "speed": 3,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_drop",
+      "chance": 0.6
+     },
+     {
+      "item": "red_berry",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "stone_owlet",
+    "name": "Stone Owlet",
+    "archetype": "shielded",
+    "look": {
+     "tags": "small grey stone owl statue with raised stone wings, glowing amber eyes, mossy cracks",
+     "asset": "enm_skeleton_soldier"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_drop",
+      "chance": 0.6
+     },
+     {
+      "item": "red_berry",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "pinecone_owl",
+    "name": "Pinecone Owl",
+    "archetype": "lobber",
+    "look": {
+     "tags": "round brown owl with pinecone-scale feathers, perched on a pillar, holds a pinecone",
+     "asset": "enm_parrot_bomber"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "amber_drop",
+      "chance": 0.6
+     },
+     {
+      "item": "red_berry",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "grimfeather",
+    "name": "Grimfeather",
+    "title": "The Owl King of the Long Fog",
+    "look": {
+     "tags": "huge dark purple owl king, tattered grey feathers, golden crown, glowing yellow eyes",
+     "scale": 2,
+     "asset": "bos_void_eye"
+    },
+    "toughness": 1,
+    "movement": "hover",
+    "flying": true,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "fan",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "sweep_melee",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Watch my wings glow before I charge. Jump or step aside when I dash!"
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "fog_moth"
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "fog_moth"
+       }
+      ],
+      "bark": "Break my Shadow Perches to hurt me. Stomp the moths, they are weak!"
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "slam",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "dash_combo",
+        "power": 1,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "leap",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "The shadow under me grows before I leap. Run out of it, then bite me!"
+     }
+    ],
+    "intro": "I am Grimfeather, Owl King of the Long Fog. The light is mine. Dodge my charge by moving to the side!",
+    "defeat": "The Great Lantern is free. The fog lifts and the light returns to the forest.",
+    "drops": [
+     {
+      "item": "heart_root",
+      "chance": 1
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_moss",
+    "name": "Old Moss",
+    "role": "mentor",
+    "look": {
+     "tags": "old grey badger, white face stripe, mossy brown cloak, wooden walking stick",
+     "asset": "npc_owl_mentor"
+    },
+    "bible": {
+     "personality": "Tired and kind. He hides that he once served the Owl King and tries to make up for it.",
+     "voice": "Slow, short sentences. Sighs between thoughts. Calls the player 'young fox'.",
+     "wants": "To see the forest lit again and be forgiven for his past."
+    },
+    "dialogue": "old_moss_talk",
+    "shop": [],
+    "region": "mossy_hollow",
+    "at": "moss_stump"
+   },
+   {
+    "id": "wren",
+    "name": "Wren",
+    "role": "shopkeeper",
+    "look": {
+     "tags": "small fuzzy cream moth, big feathery antennae, tiny patchwork vest, glowing lantern stall",
+     "asset": "npc_cat_shopkeeper"
+    },
+    "bible": {
+     "personality": "Chatty and cheerful. Loves the dark because her wings glow in it.",
+     "voice": "Fast and bubbly, talks in long happy bursts. Calls the player 'foxy'.",
+     "wants": "To sell her goods and keep the caves dark and cosy."
+    },
+    "dialogue": "wren_talk",
+    "shop": [
+     {
+      "item": "red_berry",
+      "price": 5
+     },
+     {
+      "item": "heart_root",
+      "price": 25
+     }
+    ],
+    "region": "glowroot_caves",
+    "at": "wrens_stall"
+   },
+   {
+    "id": "pip",
+    "name": "Pip",
+    "role": "guide",
+    "look": {
+     "tags": "small shy hedgehog, brown spines, mossy scarf, standing beside a broken stone pillar",
+     "asset": "npc_nomad_trader"
+    },
+    "bible": {
+     "personality": "Shy but brave when it counts. Knows the ruins well.",
+     "voice": "Quiet, polite, full sentences. Calls the player 'Mr. Fox' or 'Miss Fox' politely.",
+     "wants": "To make the Sunken Ruins safe to walk through."
+    },
+    "dialogue": "pip_talk",
+    "shop": [],
+    "region": "sunken_ruins",
+    "at": "broken_arch"
+   }
+  ],
+  "items": [
+   {
+    "id": "forest_lantern",
+    "name": "Forest Lantern",
+    "kind": "collectible",
+    "look": {
+     "tags": "small glowing paper lantern, warm gold light, wooden handle, floating glow",
+     "asset": "itm_lantern_charm"
+    },
+    "desc": "Set on a Lantern Post to light the stage and reveal hidden paths. Gather them to open Owl Tower.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "fox_lantern",
+    "name": "Fox Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "round brass lantern with bright white flame, hanging ring, glowing glass",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "Lets you carry light into Glowroot Caves so you can see. Found in the caves.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "dash_charm",
+    "name": "Dash Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "blue crystal charm on a red string, streaks of speed lines, small glow",
+     "asset": "itm_dash_boots"
+    },
+    "desc": "Lets you dash across wide gaps and past Root Boars. Found in Mossy Hollow.",
+    "ref": "dash",
+    "n": 0
+   },
+   {
+    "id": "feather_charm",
+    "name": "Feather Charm",
+    "kind": "ability",
+    "look": {
+     "tags": "white owl feather charm tied with a green ribbon, soft glow",
+     "asset": "itm_double_jump_feather"
+    },
+    "desc": "Lets you double jump to reach the ledges of Sunken Ruins. Found in Glowroot Caves.",
+    "ref": "double_jump",
+    "n": 0
+   },
+   {
+    "id": "ruin_key",
+    "name": "Ruin Key",
+    "kind": "key",
+    "look": {
+     "tags": "old bronze key, leaf-shaped head, green patina, moss spots",
+     "asset": "itm_leaf_key"
+    },
+    "desc": "Opens the Old Gate in Sunken Ruins. Found hidden in the fog there.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "amber_drop",
+    "name": "Amber Drop",
+    "kind": "currency",
+    "look": {
+     "tags": "small orange amber gem, teardrop shape, warm glow",
+     "asset": "itm_red_gem",
+     "hue": 40
+    },
+    "desc": "Currency. Spend it at Wren's stall in Glowroot Caves on Red Berries and Heart Roots.",
+    "ref": "",
+    "n": 1
+   },
+   {
+    "id": "red_berry",
+    "name": "Red Berry",
+    "kind": "heal",
+    "look": {
+     "tags": "cluster of three bright red berries, green leaf, shiny skin",
+     "asset": "itm_red_berries"
+    },
+    "desc": "Restores your health. Buy it from Wren in Glowroot Caves.",
+    "ref": "",
+    "n": 30
+   },
+   {
+    "id": "heart_root",
+    "name": "Heart Root",
+    "kind": "upgrade",
+    "look": {
+     "tags": "heart-shaped red root with tiny green sprouts, soft pink glow",
+     "asset": "itm_heart_container"
+    },
+    "desc": "Adds one max health heart. Buy it from Wren in Glowroot Caves.",
+    "ref": "heart_root_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "heart_root_up",
+    "name": "Heart Root",
+    "desc": "Adds one heart of max health.",
+    "stat": "max_hp",
+    "amount": 1,
+    "maxStacks": 3
+   },
+   {
+    "id": "sharp_teeth",
+    "name": "Sharp Teeth",
+    "desc": "Your bite and acorns do more damage.",
+    "stat": "damage",
+    "amount": 15,
+    "maxStacks": 3
+   }
+  ],
+  "objects": [
+   {
+    "id": "dash_chest",
+    "type": "chest",
+    "name": "Dash Charm Chest",
+    "look": {
+     "tags": "small mossy wooden chest with brass bands, green glow, forest floor",
+     "asset": "obj_chest_wood"
+    },
+    "region": "mossy_hollow",
+    "at": "",
+    "item": "dash_charm",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "first_post",
+    "type": "altar",
+    "name": "First Lantern Post",
+    "look": {
+     "tags": "tall dark wooden post with an iron hook at the top, mossy base",
+     "asset": "obj_altar_wood"
+    },
+    "region": "mossy_hollow",
+    "at": "first_lantern_post",
+    "item": "",
+    "flag": "first_post_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "hollow_sign",
+    "type": "sign",
+    "name": "Hollow Sign",
+    "look": {
+     "tags": "crooked wooden signpost with carved arrow, moss and fog",
+     "asset": "prop_forest_wooden_signpost"
+    },
+    "region": "mossy_hollow",
+    "at": "moss_stump",
+    "item": "",
+    "flag": "",
+    "text": "East: Glowroot Caves. Dash across the wide gap to get in.",
+    "hidden": false
+   },
+   {
+    "id": "hollow_portal",
+    "type": "portal",
+    "name": "Cave Path",
+    "look": {
+     "tags": "dark cave mouth framed by roots, faint blue glow",
+     "asset": "obj_portal_wood"
+    },
+    "region": "mossy_hollow",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "glowroot_caves",
+    "hidden": false
+   },
+   {
+    "id": "fox_lantern_chest",
+    "type": "chest",
+    "name": "Fox Lantern Chest",
+    "look": {
+     "tags": "small stone chest with a glowing amber lantern carved on the lid",
+     "asset": "obj_chest_wood"
+    },
+    "region": "glowroot_caves",
+    "at": "",
+    "item": "fox_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "glowroot_lantern_post",
+    "type": "altar",
+    "name": "Glowroot Post",
+    "look": {
+     "tags": "iron lantern post with glowing blue roots wrapped around it",
+     "asset": "obj_altar_wood"
+    },
+    "region": "glowroot_caves",
+    "at": "glowroot_post",
+    "item": "",
+    "flag": "glowroot_post_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "feather_chest",
+    "type": "chest",
+    "name": "Feather Charm Chest",
+    "look": {
+     "tags": "pale wooden chest tied with white feathers, hidden on a high ledge",
+     "asset": "obj_chest_wood"
+    },
+    "region": "glowroot_caves",
+    "at": "",
+    "item": "feather_charm",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ruin_post",
+    "type": "altar",
+    "name": "Ruin Lantern Post",
+    "look": {
+     "tags": "cracked stone pillar with an iron lantern hook, ivy and fog",
+     "asset": "obj_altar_wood"
+    },
+    "region": "sunken_ruins",
+    "at": "ruin_lantern_post",
+    "item": "",
+    "flag": "ruin_post_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "old_gate_door",
+    "type": "door",
+    "name": "Old Gate",
+    "look": {
+     "tags": "huge rusted iron gate in a mossy stone arch with an owl crest",
+     "asset": "obj_door_wood"
+    },
+    "region": "sunken_ruins",
+    "at": "old_gate",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_door",
+    "type": "door",
+    "name": "Owl Tower Door",
+    "look": {
+     "tags": "tall black wooden door with carved owl eyes and glowing cracks",
+     "asset": "obj_door_wood"
+    },
+    "region": "sunken_ruins",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_portal",
+    "type": "portal",
+    "name": "Tower Stairs",
+    "look": {
+     "tags": "spiral stone stairs rising into dark haunted fog",
+     "asset": "obj_portal_wood"
+    },
+    "region": "sunken_ruins",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "owl_tower",
+    "hidden": false
+   },
+   {
+    "id": "great_lantern_altar",
+    "type": "altar",
+    "name": "Great Lantern",
+    "look": {
+     "tags": "giant dark iron lantern on a stone dais, glass cold and empty",
+     "asset": "obj_altar_crypt"
+    },
+    "region": "owl_tower",
+    "at": "great_lantern",
+    "gate": {
+     "kind": "boss",
+     "ref": "grimfeather",
+     "n": 1
+    },
+    "item": "",
+    "flag": "great_lantern_lit",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_checkpoint",
+    "type": "checkpoint",
+    "name": "Tower Checkpoint",
+    "look": {
+     "tags": "small campfire ring with warm orange flame on grey stone",
+     "asset": "obj_checkpoint_crypt"
+    },
+    "region": "owl_tower",
+    "at": "",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "ruin_key_pickup",
+    "type": "pickup",
+    "name": "Ruin Key",
+    "look": {
+     "tags": "old iron key with an owl-head handle, glinting in fog",
+     "asset": "obj_pickup_wood"
+    },
+    "region": "sunken_ruins",
+    "at": "broken_arch",
+    "item": "ruin_key",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "mossy_hollow",
+    "name": "Mossy Hollow",
+    "biome": "forest",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "verdant_dawn",
+    "lighting": "dusk",
+    "weather": "fireflies",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_moss"
+     },
+     {
+      "beat": "platforming",
+      "ref": ""
+     },
+     {
+      "beat": "gauntlet",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "first_lantern_post"
+     },
+     {
+      "beat": "secret",
+      "ref": "forest_lantern"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "dash_charm"
+     },
+     {
+      "beat": "teach",
+      "ref": "dash"
+     },
+     {
+      "beat": "treasure",
+      "ref": "forest_lantern"
+     },
+     {
+      "beat": "treasure",
+      "ref": "forest_lantern"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "thorn_beetle",
+      "weight": 4
+     },
+     {
+      "enemy": "fog_moth",
+      "weight": 2.5
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "moss_stump",
+      "name": "Moss Stump",
+      "tags": "wide mossy tree stump with a small hollow door, ferns, soft green light"
+     },
+     {
+      "id": "first_lantern_post",
+      "name": "First Lantern Post",
+      "tags": "tall wooden post with an iron hook and an empty glass lantern cage, moss at the base"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glowroot_caves"
+     }
+    ],
+    "intro": "Mossy Hollow: Thorn Beetles and Fog Moths roam here. Old Moss waits."
+   },
+   {
+    "id": "glowroot_caves",
+    "name": "Glowroot Caves",
+    "biome": "cave",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "crystal_glow",
+    "lighting": "dark",
+    "weather": "spores",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "fox_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "shop",
+      "ref": "wren"
+     },
+     {
+      "beat": "treasure",
+      "ref": "forest_lantern"
+     },
+     {
+      "beat": "landmark",
+      "ref": "glowroot_post"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "feather_charm"
+     },
+     {
+      "beat": "teach",
+      "ref": "double_jump"
+     },
+     {
+      "beat": "treasure",
+      "ref": "forest_lantern"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "glow_spider",
+      "weight": 3
+     },
+     {
+      "enemy": "root_boar",
+      "weight": 2.5
+     },
+     {
+      "enemy": "thorn_beetle",
+      "weight": 1
+     },
+     {
+      "enemy": "fog_moth",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "wrens_stall",
+      "name": "Wren's Stall",
+      "tags": "small wooden stall with hanging glowing mushrooms, patchwork cloth roof, jars of berries"
+     },
+     {
+      "id": "glowroot_post",
+      "name": "Glowroot Post",
+      "tags": "twisted root post with a lantern cage, glowing blue mushrooms around it"
+     }
+    ],
+    "connections": [
+     {
+      "to": "mossy_hollow"
+     },
+     {
+      "to": "sunken_ruins"
+     }
+    ],
+    "intro": "Glowroot Caves: Glow Spiders drop from the ceiling. Wren sells berries."
+   },
+   {
+    "id": "sunken_ruins",
+    "name": "Sunken Ruins",
+    "biome": "ruins",
+    "layout": "side_linear",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "ashen_ruin",
+    "lighting": "eerie",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "broken_arch"
+     },
+     {
+      "beat": "npc",
+      "ref": "pip"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "treasure",
+      "ref": "ruin_key"
+     },
+     {
+      "beat": "landmark",
+      "ref": "ruin_lantern_post"
+     },
+     {
+      "beat": "treasure",
+      "ref": "forest_lantern"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "stone_owlet",
+      "weight": 3
+     },
+     {
+      "enemy": "pinecone_owl",
+      "weight": 2.5
+     },
+     {
+      "enemy": "root_boar",
+      "weight": 1.5
+     },
+     {
+      "enemy": "glow_spider",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "broken_arch",
+      "name": "Broken Arch",
+      "tags": "cracked stone archway overgrown with ivy, half fallen, grey stone in fog"
+     },
+     {
+      "id": "old_gate",
+      "name": "Old Gate",
+      "tags": "heavy rusted iron gate set in mossy stone walls with a big keyhole"
+     },
+     {
+      "id": "ruin_lantern_post",
+      "name": "Ruin Lantern Post",
+      "tags": "stone pillar topped with an iron lantern cage, cracked carvings, ivy"
+     }
+    ],
+    "connections": [
+     {
+      "to": "glowroot_caves"
+     },
+     {
+      "to": "owl_tower"
+     }
+    ],
+    "intro": "Sunken Ruins: Stone Owlets block from the front. Find the Ruin Key."
+   },
+   {
+    "id": "owl_tower",
+    "name": "Owl Tower",
+    "biome": "haunted",
+    "layout": "side_arena",
+    "size": "S",
+    "difficulty": 7,
+    "palette": "haunted_violet",
+    "lighting": "night",
+    "weather": "fog",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "owl_throne"
+     },
+     {
+      "beat": "boss",
+      "ref": "grimfeather"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "fog_moth",
+      "weight": 3
+     },
+     {
+      "enemy": "stone_owlet",
+      "weight": 1.5
+     }
+    ],
+    "boss": "grimfeather",
+    "landmarks": [
+     {
+      "id": "owl_throne",
+      "name": "Owl Throne",
+      "tags": "huge dark stone throne with carved owl wings, black feathers on the floor"
+     },
+     {
+      "id": "great_lantern",
+      "name": "Great Lantern",
+      "tags": "giant unlit iron lantern on the tower top, tall as a tree, glass panes"
+     }
+    ],
+    "connections": [
+     {
+      "to": "sunken_ruins"
+     }
+    ],
+    "intro": "Owl Tower: Grimfeather the Owl King guards the Great Lantern."
+   }
+  ],
+  "start": "mossy_hollow",
+  "quests": [
+   {
+    "id": "light_the_forest",
+    "title": "Light the Forest",
+    "desc": "The Owl King stole the forest's light, and you must bring it back.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Talk to Old Moss at Mossy Hollow",
+      "objective": {
+       "type": "talk",
+       "ref": "old_moss",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the First Lantern Post in Mossy Hollow",
+      "objective": {
+       "type": "activate",
+       "ref": "first_post",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_lighting",
+        "ref": "night",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "The woods glow. Go east to Glowroot Caves."
+       }
+      ]
+     },
+     {
+      "text": "Find the Fox Lantern in Glowroot Caves",
+      "objective": {
+       "type": "collect",
+       "ref": "fox_lantern",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Reach the Ruin Lantern Post in Sunken Ruins",
+      "objective": {
+       "type": "reach",
+       "ref": "sunken_ruins",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find the Ruin Key in Sunken Ruins",
+      "objective": {
+       "type": "collect",
+       "ref": "ruin_key",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Find 3 Forest Lanterns",
+      "objective": {
+       "type": "collect",
+       "ref": "forest_lantern",
+       "to": "",
+       "n": 3
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Go to Owl Tower and face Grimfeather."
+       }
+      ]
+     },
+     {
+      "text": "Defeat Grimfeather in Owl Tower",
+      "objective": {
+       "type": "defeat",
+       "ref": "grimfeather",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Light the Great Lantern in Owl Tower",
+      "objective": {
+       "type": "activate",
+       "ref": "great_lantern_altar",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "win",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Great Lantern burns and the fog lifts."
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_moss_talk",
+    "starts": [
+     {
+      "node": "after",
+      "if": [
+       {
+        "test": "quest",
+        "ref": "light_the_forest",
+        "op": "done",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "first_post_lit",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "old_moss",
+      "text": "Young fox, use the First Lantern Post here in Mossy Hollow to light the woods. Then find 9 Forest Lanterns. I sigh, but I believe in you.",
+      "emote": "sad",
+      "next": "ask",
+      "choices": [],
+      "do": [
+       {
+        "do": "advance_quest",
+        "ref": "light_the_forest",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "ask",
+      "who": "player",
+      "text": "I will find them all.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "repeat",
+      "who": "old_moss",
+      "text": "Young fox, the First Lantern Post is near the Moss Stump in Mossy Hollow. Set a Forest Lantern on it to light the woods.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "after",
+      "who": "old_moss",
+      "text": "The forest glows again, young fox. Thank you. I once served the Owl King, and I am glad you finished this.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "wren_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_wren",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "wren",
+      "text": "Hi foxy! I sell Red Berries, which heal you, and Heart Roots, which add one max heart. Pay in Amber Drops. I love the dark, so don't light every post!",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_wren",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "wren",
+      "text": "Foxy! Red Berries heal you and Heart Roots add a max heart. Pay in Amber Drops. Next, climb the caves to the Feather Charm for the Sunken Ruins.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "pip_talk",
+    "starts": [
+     {
+      "node": "repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pip",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "first",
+      "who": "pip",
+      "text": "Hello, Miss Fox. Stone Owlets block from the front, so jump behind them or stomp them. Head on to the Owl Tower next. You need 9 Forest Lanterns to get through.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pip",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "repeat",
+      "who": "pip",
+      "text": "Please remember, Mr. Fox: hit Stone Owlets from behind. Find the Ruin Key for the Old Gate, then take 9 Forest Lanterns to the Owl Tower.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "first_post_lit_rule",
+    "on": "interact",
+    "ref": "first_post",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "night",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_weather",
+      "ref": "fireflies",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The First Lantern Post is lit. Hidden ledges appear."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "glowroot_post_rule",
+    "on": "interact",
+    "ref": "glowroot_lantern_post",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "reveal",
+      "ref": "feather_chest",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Glowroot Post is lit. A hidden chest appears."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "ruin_post_rule",
+    "on": "interact",
+    "ref": "ruin_post",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "set_lighting",
+      "ref": "dusk",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The Ruin Post is lit. The fog thins. Find 9 Forest Lanterns."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "grimfeather_shield_rule",
+    "on": "boss_phase",
+    "ref": "grimfeather",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Grimfeather is shielded. Break the Shadow Perches."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "grimfeather_enrage_rule",
+    "on": "boss_phase",
+    "ref": "grimfeather",
+    "n": 3,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Grimfeather is enraged. Dash and jump his slams."
+     },
+     {
+      "do": "shake",
+      "ref": "",
+      "n": 3,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "amber_drop",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "light_the_forest",
+   "n": 0,
+   "text": "You defeated Grimfeather in the Owl Tower and lit the Great Lantern. The fog lifts over the whole forest."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Grimfeather knocked you out in the Owl Tower. Watch for his charge, jump over it, then bite him when he lands."
+  },
+  "text": {
+   "goal": "Defeat Grimfeather in the Owl Tower, then use the Great Lantern.",
+   "intro": [
+    "The Owl King stole the forest's light. Defeat Grimfeather in the Owl Tower, then use the Great Lantern.",
+    "Start in Mossy Hollow. Talk to Old Moss at the Moss Stump.",
+    "Light the Lantern Posts to bring the hidden paths back."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Lanternfox",
+   "tagline": "Run, bite and throw acorns through a foggy forest, lighting lanterns to beat the Owl King.",
+   "tone": "Quiet, curious and glowing: fog, ruins and warm lantern light in a dark forest.",
+   "minutes": 13,
+   "difficulty": "standard",
+   "fantasy": "You are a quick little fox carrying light back into a forest the Owl King stole it from.",
+   "loop": "Leap, wall jump and stomp through fog while biting beetles, then find hidden Forest Lanterns and set them on posts to light the way.",
+   "twist": "Every Forest Lantern you set on a Lantern Post lights the dark stage and reveals hidden bridges and secrets.",
+   "twistMechanics": "Regions start with dark lighting; deliver quests to Lantern Post altars fire rules that set_lighting to night, reveal hidden platforms and chests, and the finale gate needs 9 Forest Lanterns.",
+   "player": {
+    "name": "Ember",
+    "concept": "A small, brave red fox who carries the last lit lantern in the forest.",
+    "lookTags": "small red fox, white chest and tail tip, green scarf, carries a small glowing paper lantern",
+    "startAbilities": [
+     "wall_jump",
+     "stomp"
+    ],
+    "laterAbilities": [
+     "light",
+     "dash",
+     "double_jump"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Bite",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Acorn Toss",
+     "kind": "ranged_shot",
+     "role": "secondary"
+    }
+   ],
+   "items": [
+    {
+     "name": "Forest Lantern",
+     "kind": "collectible",
+     "purpose": "12 hidden; set 9 on Lantern Posts to open Owl Tower."
+    },
+    {
+     "name": "Fox Lantern",
+     "kind": "ability",
+     "purpose": "Grants light to see in Glowroot Caves."
+    },
+    {
+     "name": "Dash Charm",
+     "kind": "ability",
+     "purpose": "Grants dash to cross the wide gaps into Glowroot Caves."
+    },
+    {
+     "name": "Feather Charm",
+     "kind": "ability",
+     "purpose": "Grants double jump to reach the Sunken Ruins."
+    },
+    {
+     "name": "Ruin Key",
+     "kind": "key",
+     "purpose": "Opens the Old Gate in the Sunken Ruins."
+    },
+    {
+     "name": "Amber Drop",
+     "kind": "currency",
+     "purpose": "Spent at Wren's stall for berries and hearts."
+    },
+    {
+     "name": "Red Berry",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Heart Root",
+     "kind": "upgrade",
+     "purpose": "Adds one max health heart."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Old Moss",
+     "role": "mentor",
+     "concept": "A tired badger who asks you to find 9 Forest Lanterns; he secretly once served the Owl King.",
+     "region": "Mossy Hollow"
+    },
+    {
+     "name": "Wren",
+     "role": "shopkeeper",
+     "concept": "A chatty moth who sells Red Berries and Heart Roots for Amber Drops and loves the dark.",
+     "region": "Glowroot Caves"
+    },
+    {
+     "name": "Pip",
+     "role": "guide",
+     "concept": "A shy hedgehog who warns you that Stone Owlets block from the front, so hit them from behind.",
+     "region": "Sunken Ruins"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Mossy Hollow",
+     "biome": "forest",
+     "layout": "side_linear",
+     "difficulty": 2,
+     "purpose": "Teaches bite, acorns and stomping on Fog Moths over pits; first Lantern Post lights the woods.",
+     "gateIn": "",
+     "landmarks": [
+      "Moss Stump",
+      "First Lantern Post"
+     ]
+    },
+    {
+     "name": "Glowroot Caves",
+     "biome": "cave",
+     "layout": "side_vertical",
+     "difficulty": 4,
+     "purpose": "A dark climb with the Fox Lantern; dash past saws and light posts to reveal ledges.",
+     "gateIn": "dash",
+     "landmarks": [
+      "Wren's Stall",
+      "Glowroot Post"
+     ]
+    },
+    {
+     "name": "Sunken Ruins",
+     "biome": "ruins",
+     "layout": "side_linear",
+     "difficulty": 6,
+     "purpose": "Tests double jump, flank shielded owlets and find the Ruin Key in fog.",
+     "gateIn": "double_jump",
+     "landmarks": [
+      "Broken Arch",
+      "Old Gate",
+      "Ruin Lantern Post"
+     ]
+    },
+    {
+     "name": "Owl Tower",
+     "biome": "haunted",
+     "layout": "side_arena",
+     "difficulty": 7,
+     "purpose": "A rest, then the Owl King fight on a dark tower top.",
+     "gateIn": "9 Forest Lanterns",
+     "landmarks": [
+      "Owl Throne",
+      "Great Lantern"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Thorn Beetle",
+     "archetype": "walker",
+     "concept": "Slow spiky beetle that patrols paths; easy to bite or stomp.",
+     "region": "Mossy Hollow"
+    },
+    {
+     "name": "Fog Moth",
+     "archetype": "flyer",
+     "concept": "Pale moth drifting over pits; stomp it to bounce across gaps.",
+     "region": "Mossy Hollow"
+    },
+    {
+     "name": "Glow Spider",
+     "archetype": "ambusher",
+     "concept": "Drops from cave ceilings when you pass, then climbs back up.",
+     "region": "Glowroot Caves"
+    },
+    {
+     "name": "Root Boar",
+     "archetype": "charger",
+     "concept": "Snorts before charging; dash over it to get past.",
+     "region": "Glowroot Caves"
+    },
+    {
+     "name": "Stone Owlet",
+     "archetype": "shielded",
+     "concept": "Stone-winged owl that blocks from the front; jump behind it or stomp.",
+     "region": "Sunken Ruins"
+    },
+    {
+     "name": "Pinecone Owl",
+     "archetype": "lobber",
+     "concept": "Perches on pillars and lobs pinecones at marked spots below.",
+     "region": "Sunken Ruins"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Grimfeather",
+     "title": "The Owl King of the Long Fog",
+     "concept": "The owl who hoarded the forest's light tests jumping, dashing and stomping in his dark tower.",
+     "phases": [
+      "fan, charge, sweep_melee while hovering",
+      "shield_phase with Shadow Perch pylons, rain, summon Fog Moths",
+      "enrage with slam, dash_combo and leap"
+     ],
+     "region": "Owl Tower"
+    }
+   ],
+   "progression": "Fox Lantern and Dash Charm from Mossy Hollow open the caves, Feather Charm opens the ruins, and 9 Lanterns open the tower.",
+   "beats": [
+    "Old Moss asks you to find 9 Forest Lanterns.",
+    "Your first Lantern Post lights Mossy Hollow.",
+    "In the caves, lit posts reveal hidden ledges.",
+    "You open the Old Gate with the Ruin Key.",
+    "Grimfeather waits on Owl Tower with the stolen light.",
+    "You light the Great Lantern and the fog lifts."
+   ],
+   "choice": "",
+   "checklist": [
+    {
+     "text": "The fox starts with stomp to bounce off Fog Moths over pits.",
+     "check": "has_ability",
+     "ref": "stomp",
+     "n": 0
+    },
+    {
+     "text": "The game has four stages: Mossy Hollow, Glowroot Caves, Sunken Ruins and Owl Tower.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Forest Lanterns are collectibles counted in the HUD, with 9 needed to open Owl Tower.",
+     "check": "has_item_kind",
+     "ref": "collectible",
+     "n": 0
+    },
+    {
+     "text": "Ember bites with a melee swing and throws acorns as a ranged shot.",
+     "check": "uses_weapon_kind",
+     "ref": "ranged_shot",
+     "n": 0
+    },
+    {
+     "text": "Grimfeather the Owl King fights in three phases on Owl Tower.",
+     "check": "boss_min_phases",
+     "ref": "Grimfeather",
+     "n": 3
+    },
+    {
+     "text": "Setting a Forest Lantern on a Lantern Post lights the stage and reveals hidden ledges.",
+     "check": "manual",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Stone Owlets block from the front so you must flank or stomp them.",
+     "check": "uses_archetype",
+     "ref": "shielded",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every lantern you set lights the fog and shows a hidden path",
+    "Stomp a Fog Moth to bounce across a pit",
+    "Grimfeather hoards the forest's light in his tower"
+   ],
+   "titleCard": "A small red fox in a green scarf leaps from a mossy stump, paper lantern glowing, toward a fog-wrapped owl tower under moonlight."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Ember",
+    "lookTags": "small red fox, white chest and tail tip, green scarf, carries a small glowing paper lantern",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "wall_jump",
+     "stomp"
+    ],
+    "primary": "bite",
+    "secondary": "acorn_toss",
+    "special": "",
+    "startItems": []
+   },
+   "weapons": [
+    {
+     "id": "bite",
+     "name": "Bite",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 4,
+     "range": 2,
+     "knockback": 2,
+     "element": "none",
+     "count": 3,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "quick white fox bite arc, pale cream crescent slash"
+    },
+    {
+     "id": "acorn_toss",
+     "name": "Acorn Toss",
+     "kind": "ranged_shot",
+     "damage": 2,
+     "speed": 3,
+     "range": 3,
+     "knockback": 1,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "small brown acorn with golden cap, thrown in a short line"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "thorn_beetle",
+     "name": "Thorn Beetle",
+     "archetype": "walker",
+     "lookTags": "round dark green beetle, sharp brown thorns on its back, six small legs",
+     "toughness": 1,
+     "speed": 1,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber_drop",
+       "chance": 0.4
+      },
+      {
+       "item": "red_berry",
+       "chance": 0.1
+      }
+     ]
+    },
+    {
+     "id": "fog_moth",
+     "name": "Fog Moth",
+     "archetype": "flyer",
+     "lookTags": "pale grey-white moth, soft dusty wings, glowing blue eyes",
+     "toughness": 1,
+     "speed": 2,
+     "power": 1,
+     "aggression": 2,
+     "element": "none",
+     "flying": true,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber_drop",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "glow_spider",
+     "name": "Glow Spider",
+     "archetype": "ambusher",
+     "lookTags": "black cave spider with glowing teal abdomen, thin long legs, hangs on a thread",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "poison",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber_drop",
+       "chance": 0.5
+      },
+      {
+       "item": "red_berry",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "root_boar",
+     "name": "Root Boar",
+     "archetype": "charger",
+     "lookTags": "stocky brown boar covered in twisted roots and moss, pale tusks",
+     "toughness": 3,
+     "speed": 3,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber_drop",
+       "chance": 0.6
+      },
+      {
+       "item": "red_berry",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "stone_owlet",
+     "name": "Stone Owlet",
+     "archetype": "shielded",
+     "lookTags": "small grey stone owl statue with raised stone wings, glowing amber eyes, mossy cracks",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber_drop",
+       "chance": 0.6
+      },
+      {
+       "item": "red_berry",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "pinecone_owl",
+     "name": "Pinecone Owl",
+     "archetype": "lobber",
+     "lookTags": "round brown owl with pinecone-scale feathers, perched on a pillar, holds a pinecone",
+     "toughness": 3,
+     "speed": 2,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "amber_drop",
+       "chance": 0.6
+      },
+      {
+       "item": "red_berry",
+       "chance": 0.25
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "grimfeather",
+     "name": "Grimfeather",
+     "title": "The Owl King of the Long Fog",
+     "lookTags": "huge dark purple owl king, tattered grey feathers, golden crown, glowing yellow eyes",
+     "toughness": 2,
+     "movement": "hover",
+     "flying": true,
+     "scale": 2
+    }
+   ],
+   "npcs": [
+    {
+     "id": "old_moss",
+     "name": "Old Moss",
+     "role": "mentor",
+     "lookTags": "old grey badger, white face stripe, mossy brown cloak, wooden walking stick",
+     "personality": "Tired and kind. He hides that he once served the Owl King and tries to make up for it.",
+     "voice": "Slow, short sentences. Sighs between thoughts. Calls the player 'young fox'.",
+     "wants": "To see the forest lit again and be forgiven for his past.",
+     "region": "mossy_hollow",
+     "at": "moss_stump",
+     "shop": []
+    },
+    {
+     "id": "wren",
+     "name": "Wren",
+     "role": "shopkeeper",
+     "lookTags": "small fuzzy cream moth, big feathery antennae, tiny patchwork vest, glowing lantern stall",
+     "personality": "Chatty and cheerful. Loves the dark because her wings glow in it.",
+     "voice": "Fast and bubbly, talks in long happy bursts. Calls the player 'foxy'.",
+     "wants": "To sell her goods and keep the caves dark and cosy.",
+     "region": "glowroot_caves",
+     "at": "wrens_stall",
+     "shop": [
+      {
+       "item": "red_berry",
+       "price": 5
+      },
+      {
+       "item": "heart_root",
+       "price": 25
+      }
+     ]
+    },
+    {
+     "id": "pip",
+     "name": "Pip",
+     "role": "guide",
+     "lookTags": "small shy hedgehog, brown spines, mossy scarf, standing beside a broken stone pillar",
+     "personality": "Shy but brave when it counts. Knows the ruins well.",
+     "voice": "Quiet, polite, full sentences. Calls the player 'Mr. Fox' or 'Miss Fox' politely.",
+     "wants": "To make the Sunken Ruins safe to walk through.",
+     "region": "sunken_ruins",
+     "at": "broken_arch",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "forest_lantern",
+     "name": "Forest Lantern",
+     "kind": "collectible",
+     "lookTags": "small glowing paper lantern, warm gold light, wooden handle, floating glow",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "fox_lantern",
+     "name": "Fox Lantern",
+     "kind": "ability",
+     "lookTags": "round brass lantern with bright white flame, hanging ring, glowing glass",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "dash_charm",
+     "name": "Dash Charm",
+     "kind": "ability",
+     "lookTags": "blue crystal charm on a red string, streaks of speed lines, small glow",
+     "ref": "dash",
+     "n": 0
+    },
+    {
+     "id": "feather_charm",
+     "name": "Feather Charm",
+     "kind": "ability",
+     "lookTags": "white owl feather charm tied with a green ribbon, soft glow",
+     "ref": "double_jump",
+     "n": 0
+    },
+    {
+     "id": "ruin_key",
+     "name": "Ruin Key",
+     "kind": "key",
+     "lookTags": "old bronze key, leaf-shaped head, green patina, moss spots",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "amber_drop",
+     "name": "Amber Drop",
+     "kind": "currency",
+     "lookTags": "small orange amber gem, teardrop shape, warm glow",
+     "ref": "",
+     "n": 1
+    },
+    {
+     "id": "red_berry",
+     "name": "Red Berry",
+     "kind": "heal",
+     "lookTags": "cluster of three bright red berries, green leaf, shiny skin",
+     "ref": "",
+     "n": 30
+    },
+    {
+     "id": "heart_root",
+     "name": "Heart Root",
+     "kind": "upgrade",
+     "lookTags": "heart-shaped red root with tiny green sprouts, soft pink glow",
+     "ref": "heart_root_up",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "heart_root_up",
+     "name": "Heart Root",
+     "desc": "Adds one heart of max health.",
+     "stat": "max_hp",
+     "amount": 1,
+     "maxStacks": 3
+    },
+    {
+     "id": "sharp_teeth",
+     "name": "Sharp Teeth",
+     "desc": "Your bite and acorns do more damage.",
+     "stat": "damage",
+     "amount": 15,
+     "maxStacks": 3
+    }
+   ],
+   "objects": [
+    {
+     "id": "dash_chest",
+     "type": "chest",
+     "name": "Dash Charm Chest",
+     "lookTags": "small mossy wooden chest with brass bands, green glow, forest floor",
+     "region": "mossy_hollow",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "dash_charm",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "first_post",
+     "type": "altar",
+     "name": "First Lantern Post",
+     "lookTags": "tall dark wooden post with an iron hook at the top, mossy base",
+     "region": "mossy_hollow",
+     "at": "first_lantern_post",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "first_post_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "hollow_sign",
+     "type": "sign",
+     "name": "Hollow Sign",
+     "lookTags": "crooked wooden signpost with carved arrow, moss and fog",
+     "region": "mossy_hollow",
+     "at": "moss_stump",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "East: Glowroot Caves. Dash across the wide gap to get in.",
+     "hidden": false
+    },
+    {
+     "id": "hollow_portal",
+     "type": "portal",
+     "name": "Cave Path",
+     "lookTags": "dark cave mouth framed by roots, faint blue glow",
+     "region": "mossy_hollow",
+     "at": "",
+     "gate": {
+      "kind": "ability",
+      "ref": "dash",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "glowroot_caves",
+     "hidden": false
+    },
+    {
+     "id": "fox_lantern_chest",
+     "type": "chest",
+     "name": "Fox Lantern Chest",
+     "lookTags": "small stone chest with a glowing amber lantern carved on the lid",
+     "region": "glowroot_caves",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "fox_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "glowroot_lantern_post",
+     "type": "altar",
+     "name": "Glowroot Post",
+     "lookTags": "iron lantern post with glowing blue roots wrapped around it",
+     "region": "glowroot_caves",
+     "at": "glowroot_post",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "glowroot_post_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "feather_chest",
+     "type": "chest",
+     "name": "Feather Charm Chest",
+     "lookTags": "pale wooden chest tied with white feathers, hidden on a high ledge",
+     "region": "glowroot_caves",
+     "at": "",
+     "gate": {
+      "kind": "flag",
+      "ref": "glowroot_post_lit",
+      "n": 1
+     },
+     "item": "feather_charm",
+     "flag": "",
+     "text": "",
+     "hidden": true
+    },
+    {
+     "id": "ruin_post",
+     "type": "altar",
+     "name": "Ruin Lantern Post",
+     "lookTags": "cracked stone pillar with an iron lantern hook, ivy and fog",
+     "region": "sunken_ruins",
+     "at": "ruin_lantern_post",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "ruin_post_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "old_gate_door",
+     "type": "door",
+     "name": "Old Gate",
+     "lookTags": "huge rusted iron gate in a mossy stone arch with an owl crest",
+     "region": "sunken_ruins",
+     "at": "old_gate",
+     "gate": {
+      "kind": "key",
+      "ref": "ruin_key",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_door",
+     "type": "door",
+     "name": "Owl Tower Door",
+     "lookTags": "tall black wooden door with carved owl eyes and glowing cracks",
+     "region": "sunken_ruins",
+     "at": "",
+     "gate": {
+      "kind": "items",
+      "ref": "forest_lantern",
+      "n": 6
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_portal",
+     "type": "portal",
+     "name": "Tower Stairs",
+     "lookTags": "spiral stone stairs rising into dark haunted fog",
+     "region": "sunken_ruins",
+     "at": "",
+     "gate": {
+      "kind": "items",
+      "ref": "forest_lantern",
+      "n": 6
+     },
+     "item": "",
+     "flag": "",
+     "text": "owl_tower",
+     "hidden": false
+    },
+    {
+     "id": "great_lantern_altar",
+     "type": "altar",
+     "name": "Great Lantern",
+     "lookTags": "giant dark iron lantern on a stone dais, glass cold and empty",
+     "region": "owl_tower",
+     "at": "great_lantern",
+     "gate": {
+      "kind": "boss",
+      "ref": "grimfeather",
+      "n": 1
+     },
+     "item": "",
+     "flag": "great_lantern_lit",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_checkpoint",
+     "type": "checkpoint",
+     "name": "Tower Checkpoint",
+     "lookTags": "small campfire ring with warm orange flame on grey stone",
+     "region": "owl_tower",
+     "at": "",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "ruin_key_pickup",
+     "type": "pickup",
+     "name": "Ruin Key",
+     "lookTags": "old iron key with an owl-head handle, glinting in fog",
+     "region": "sunken_ruins",
+     "at": "broken_arch",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "ruin_key",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "mossy_hollow",
+     "name": "Mossy Hollow",
+     "biome": "forest",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "dusk",
+     "weather": "fireflies",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "old_moss"
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "first_lantern_post"
+      },
+      {
+       "beat": "secret",
+       "ref": "forest_lantern"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "dash_charm"
+      },
+      {
+       "beat": "teach",
+       "ref": "dash"
+      },
+      {
+       "beat": "treasure",
+       "ref": "forest_lantern"
+      },
+      {
+       "beat": "treasure",
+       "ref": "forest_lantern"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "moss_stump",
+       "name": "Moss Stump",
+       "tags": "wide mossy tree stump with a small hollow door, ferns, soft green light"
+      },
+      {
+       "id": "first_lantern_post",
+       "name": "First Lantern Post",
+       "tags": "tall wooden post with an iron hook and an empty glass lantern cage, moss at the base"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glowroot_caves",
+       "gate": {
+        "kind": "ability",
+        "ref": "dash",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Mossy Hollow: Thorn Beetles and Fog Moths roam here. Old Moss waits."
+    },
+    {
+     "id": "glowroot_caves",
+     "name": "Glowroot Caves",
+     "biome": "cave",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "dark",
+     "weather": "spores",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "fox_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "shop",
+       "ref": "wren"
+      },
+      {
+       "beat": "treasure",
+       "ref": "forest_lantern"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "glowroot_post"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "feather_charm"
+      },
+      {
+       "beat": "teach",
+       "ref": "double_jump"
+      },
+      {
+       "beat": "treasure",
+       "ref": "forest_lantern"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "wrens_stall",
+       "name": "Wren's Stall",
+       "tags": "small wooden stall with hanging glowing mushrooms, patchwork cloth roof, jars of berries"
+      },
+      {
+       "id": "glowroot_post",
+       "name": "Glowroot Post",
+       "tags": "twisted root post with a lantern cage, glowing blue mushrooms around it"
+      }
+     ],
+     "connections": [
+      {
+       "to": "mossy_hollow",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "sunken_ruins",
+       "gate": {
+        "kind": "ability",
+        "ref": "double_jump",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Glowroot Caves: Glow Spiders drop from the ceiling. Wren sells berries."
+    },
+    {
+     "id": "sunken_ruins",
+     "name": "Sunken Ruins",
+     "biome": "ruins",
+     "layout": "side_linear",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "eerie",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "broken_arch"
+      },
+      {
+       "beat": "npc",
+       "ref": "pip"
+      },
+      {
+       "beat": "gauntlet",
+       "ref": ""
+      },
+      {
+       "beat": "platforming",
+       "ref": ""
+      },
+      {
+       "beat": "secret",
+       "ref": "forest_lantern"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "treasure",
+       "ref": "ruin_key"
+      },
+      {
+       "beat": "landmark",
+       "ref": "ruin_lantern_post"
+      },
+      {
+       "beat": "key_door",
+       "ref": "old_gate_door"
+      },
+      {
+       "beat": "treasure",
+       "ref": "forest_lantern"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "broken_arch",
+       "name": "Broken Arch",
+       "tags": "cracked stone archway overgrown with ivy, half fallen, grey stone in fog"
+      },
+      {
+       "id": "old_gate",
+       "name": "Old Gate",
+       "tags": "heavy rusted iron gate set in mossy stone walls with a big keyhole"
+      },
+      {
+       "id": "ruin_lantern_post",
+       "name": "Ruin Lantern Post",
+       "tags": "stone pillar topped with an iron lantern cage, cracked carvings, ivy"
+      }
+     ],
+     "connections": [
+      {
+       "to": "glowroot_caves",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      },
+      {
+       "to": "owl_tower",
+       "gate": {
+        "kind": "items",
+        "ref": "forest_lantern",
+        "n": 9
+       }
+      }
+     ],
+     "intro": "Sunken Ruins: Stone Owlets block from the front. Find the Ruin Key."
+    },
+    {
+     "id": "owl_tower",
+     "name": "Owl Tower",
+     "biome": "haunted",
+     "layout": "side_arena",
+     "size": "S",
+     "difficulty": 7,
+     "lighting": "night",
+     "weather": "fog",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "owl_throne"
+      },
+      {
+       "beat": "boss",
+       "ref": "grimfeather"
+      }
+     ],
+     "boss": "grimfeather",
+     "landmarks": [
+      {
+       "id": "owl_throne",
+       "name": "Owl Throne",
+       "tags": "huge dark stone throne with carved owl wings, black feathers on the floor"
+      },
+      {
+       "id": "great_lantern",
+       "name": "Great Lantern",
+       "tags": "giant unlit iron lantern on the tower top, tall as a tree, glass panes"
+      }
+     ],
+     "connections": [
+      {
+       "to": "sunken_ruins",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Owl Tower: Grimfeather the Owl King guards the Great Lantern."
+    }
+   ],
+   "start": "mossy_hollow",
+   "quests": [
+    {
+     "id": "light_the_forest",
+     "title": "Light the Forest",
+     "desc": "The Owl King stole the forest's light, and you must bring it back.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Talk to Old Moss at Mossy Hollow",
+       "objective": {
+        "type": "talk",
+        "ref": "old_moss",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light the First Lantern Post in Mossy Hollow",
+       "objective": {
+        "type": "activate",
+        "ref": "first_post",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_lighting",
+         "ref": "night",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "The woods glow. Go east to Glowroot Caves."
+        }
+       ]
+      },
+      {
+       "text": "Find the Fox Lantern in Glowroot Caves",
+       "objective": {
+        "type": "collect",
+        "ref": "fox_lantern",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Reach the Ruin Lantern Post in Sunken Ruins",
+       "objective": {
+        "type": "reach",
+        "ref": "sunken_ruins",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find the Ruin Key in Sunken Ruins",
+       "objective": {
+        "type": "collect",
+        "ref": "ruin_key",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Find 3 Forest Lanterns",
+       "objective": {
+        "type": "collect",
+        "ref": "forest_lantern",
+        "to": "",
+        "n": 3
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Go to Owl Tower and face Grimfeather."
+        }
+       ]
+      },
+      {
+       "text": "Defeat Grimfeather in Owl Tower",
+       "objective": {
+        "type": "defeat",
+        "ref": "grimfeather",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Light the Great Lantern in Owl Tower",
+       "objective": {
+        "type": "activate",
+        "ref": "great_lantern_altar",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "win",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Great Lantern burns and the fog lifts."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "amber_hunt",
+     "title": "Collect 5 Amber Drops",
+     "desc": "Wren pays well for Amber Drops and sells hearts.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Find 5 Amber Drops in Glowroot Caves",
+       "objective": {
+        "type": "collect",
+        "ref": "amber_drop",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      },
+      {
+       "text": "Bring 5 Amber Drops to Wren in Glowroot Caves",
+       "objective": {
+        "type": "deliver",
+        "ref": "amber_drop",
+        "to": "wren",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "heart_root",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "first_post_lit_rule",
+     "on": "interact",
+     "ref": "first_post",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "night",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_weather",
+       "ref": "fireflies",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The First Lantern Post is lit. Hidden ledges appear."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "glowroot_post_rule",
+     "on": "interact",
+     "ref": "glowroot_lantern_post",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "reveal",
+       "ref": "feather_chest",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Glowroot Post is lit. A hidden chest appears."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "ruin_post_rule",
+     "on": "interact",
+     "ref": "ruin_post",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "set_lighting",
+       "ref": "dusk",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The Ruin Post is lit. The fog thins. Find 9 Forest Lanterns."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "grimfeather_shield_rule",
+     "on": "boss_phase",
+     "ref": "grimfeather",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Grimfeather is shielded. Break the Shadow Perches."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "grimfeather_enrage_rule",
+     "on": "boss_phase",
+     "ref": "grimfeather",
+     "n": 3,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Grimfeather is enraged. Dash and jump his slams."
+      },
+      {
+       "do": "shake",
+       "ref": "",
+       "n": 3,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "amber_drop",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "light_the_forest",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "old_moss_talk",
+     "npc": "old_moss",
+     "starts": [
+      {
+       "node": "after",
+       "if": [
+        {
+         "test": "quest",
+         "ref": "light_the_forest",
+         "op": "done",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "first_post_lit",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "old_moss",
+       "text": "Young fox, use the First Lantern Post here in Mossy Hollow to light the woods. Then find 9 Forest Lanterns. I sigh, but I believe in you.",
+       "emote": "sad",
+       "next": "ask",
+       "choices": [],
+       "do": [
+        {
+         "do": "advance_quest",
+         "ref": "light_the_forest",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "ask",
+       "who": "player",
+       "text": "I will find them all.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "repeat",
+       "who": "old_moss",
+       "text": "Young fox, the First Lantern Post is near the Moss Stump in Mossy Hollow. Set a Forest Lantern on it to light the woods.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "after",
+       "who": "old_moss",
+       "text": "The forest glows again, young fox. Thank you. I once served the Owl King, and I am glad you finished this.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "wren_talk",
+     "npc": "wren",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_wren",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "wren",
+       "text": "Hi foxy! I sell Red Berries, which heal you, and Heart Roots, which add one max heart. Pay in Amber Drops. I love the dark, so don't light every post!",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_wren",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "wren",
+       "text": "Foxy! Red Berries heal you and Heart Roots add a max heart. Pay in Amber Drops. Next, climb the caves to the Feather Charm for the Sunken Ruins.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "pip_talk",
+     "npc": "pip",
+     "starts": [
+      {
+       "node": "repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pip",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "first",
+       "who": "pip",
+       "text": "Hello, Miss Fox. Stone Owlets block from the front, so jump behind them or stomp them. Head on to the Owl Tower next. You need 9 Forest Lanterns to get through.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pip",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "repeat",
+       "who": "pip",
+       "text": "Please remember, Mr. Fox: hit Stone Owlets from behind. Find the Ruin Key for the Old Gate, then take 9 Forest Lanterns to the Owl Tower.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "grimfeather",
+     "intro": "I am Grimfeather, Owl King of the Long Fog. The light is mine. Dodge my charge by moving to the side!",
+     "defeat": "The Great Lantern is free. The fog lifts and the light returns to the forest.",
+     "drops": [
+      {
+       "item": "heart_root",
+       "chance": 1
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Watch my wings glow before I charge. Jump or step aside when I dash!",
+       "attacks": [
+        {
+         "pattern": "fan",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 1,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "sweep_melee",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Break my Shadow Perches to hurt me. Stomp the moths, they are weak!",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "fog_moth"
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "fog_moth"
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "The shadow under me grows before I leap. Run out of it, then bite me!",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "slam",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "dash_combo",
+         "power": 2,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "leap",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "mossy_hollow",
+     "enemies": [
+      {
+       "enemy": "thorn_beetle",
+       "weight": 4
+      },
+      {
+       "enemy": "fog_moth",
+       "weight": 2.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "glowroot_caves",
+     "enemies": [
+      {
+       "enemy": "glow_spider",
+       "weight": 3
+      },
+      {
+       "enemy": "root_boar",
+       "weight": 2.5
+      },
+      {
+       "enemy": "thorn_beetle",
+       "weight": 1
+      },
+      {
+       "enemy": "fog_moth",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "sunken_ruins",
+     "enemies": [
+      {
+       "enemy": "stone_owlet",
+       "weight": 3
+      },
+      {
+       "enemy": "pinecone_owl",
+       "weight": 2.5
+      },
+      {
+       "enemy": "root_boar",
+       "weight": 1.5
+      },
+      {
+       "enemy": "glow_spider",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "owl_tower",
+     "enemies": [
+      {
+       "enemy": "fog_moth",
+       "weight": 3
+      },
+      {
+       "enemy": "stone_owlet",
+       "weight": 1.5
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Grimfeather in the Owl Tower, then use the Great Lantern.",
+   "tagline": "Run, bite and throw acorns through fog, lighting lanterns to beat the Owl King.",
+   "synopsis": "You are Ember, a quick red fox carrying the last lit lantern in a fog-filled forest. Grimfeather the Owl King stole the forest's light and hides it in Owl Tower. Bite beetles, stomp Fog Moths, and set Forest Lanterns on Lantern Posts to reveal hidden paths to him.",
+   "intro": [
+    "The Owl King stole the forest's light. Defeat Grimfeather in the Owl Tower, then use the Great Lantern.",
+    "Start in Mossy Hollow. Talk to Old Moss at the Moss Stump.",
+    "Light the Lantern Posts to bring the hidden paths back."
+   ],
+   "items": [
+    {
+     "id": "forest_lantern",
+     "desc": "Set on a Lantern Post to light the stage and reveal hidden paths. Gather them to open Owl Tower."
+    },
+    {
+     "id": "fox_lantern",
+     "desc": "Lets you carry light into Glowroot Caves so you can see. Found in the caves."
+    },
+    {
+     "id": "dash_charm",
+     "desc": "Lets you dash across wide gaps and past Root Boars. Found in Mossy Hollow."
+    },
+    {
+     "id": "feather_charm",
+     "desc": "Lets you double jump to reach the ledges of Sunken Ruins. Found in Glowroot Caves."
+    },
+    {
+     "id": "ruin_key",
+     "desc": "Opens the Old Gate in Sunken Ruins. Found hidden in the fog there."
+    },
+    {
+     "id": "amber_drop",
+     "desc": "Currency. Spend it at Wren's stall in Glowroot Caves on Red Berries and Heart Roots."
+    },
+    {
+     "id": "red_berry",
+     "desc": "Restores your health. Buy it from Wren in Glowroot Caves."
+    },
+    {
+     "id": "heart_root",
+     "desc": "Adds one max health heart. Buy it from Wren in Glowroot Caves."
+    }
+   ],
+   "winText": "You defeated Grimfeather in the Owl Tower and lit the Great Lantern. The fog lifts over the whole forest.",
+   "loseText": "Grimfeather knocked you out in the Owl Tower. Watch for his charge, jump over it, then bite him when he lands.",
+   "look": {
+    "treatment": "painted",
+    "uiTheme": "parchment",
+    "sfxKit": "soft",
+    "health": "hearts",
+    "music": {
+     "title": "mysterious",
+     "explore": "cozy",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "mossy_hollow",
+     "palette": "verdant_dawn"
+    },
+    {
+     "region": "glowroot_caves",
+     "palette": "crystal_glow"
+    },
+    {
+     "region": "sunken_ruins",
+     "palette": "ashen_ruin"
+    },
+    {
+     "region": "owl_tower",
+     "palette": "haunted_violet"
+    }
+   ]
+  }
+ },
+ "slots": {
+  "resolved": 129,
+  "generated": 0
+ },
+ "seconds": 171.3,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.5,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.4,
+   "stop": "end_turn",
+   "tokensIn": 9055,
+   "tokensOut": 741,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0005
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 31.9,
+   "stop": "end_turn",
+   "tokensIn": 19578,
+   "tokensOut": 3425,
+   "cachedIn": 0,
+   "cacheWrite": 18721,
+   "images": 0,
+   "usd": 0.1655
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 19126,
+   "tokensOut": 537,
+   "cachedIn": 0,
+   "cacheWrite": 15982,
+   "images": 0,
+   "usd": 0.1032
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.3,
+   "stop": "end_turn",
+   "tokensIn": 11930,
+   "tokensOut": 1003,
+   "cachedIn": 0,
+   "cacheWrite": 8809,
+   "images": 0,
+   "usd": 0.0383
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.7,
+   "stop": "end_turn",
+   "tokensIn": 22675,
+   "tokensOut": 1361,
+   "cachedIn": 0,
+   "cacheWrite": 19171,
+   "images": 0,
+   "usd": 0.0685
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10,
+   "stop": "end_turn",
+   "tokensIn": 21615,
+   "tokensOut": 1298,
+   "cachedIn": 0,
+   "cacheWrite": 18101,
+   "images": 0,
+   "usd": 0.0653
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.9,
+   "stop": "end_turn",
+   "tokensIn": 21941,
+   "tokensOut": 1870,
+   "cachedIn": 0,
+   "cacheWrite": 18400,
+   "images": 0,
+   "usd": 0.0718
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 14.4,
+   "stop": "end_turn",
+   "tokensIn": 23161,
+   "tokensOut": 2570,
+   "cachedIn": 0,
+   "cacheWrite": 19634,
+   "images": 0,
+   "usd": 0.0818
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.2,
+   "stop": "end_turn",
+   "tokensIn": 10791,
+   "tokensOut": 1022,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0015
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.1,
+   "stop": "end_turn",
+   "tokensIn": 19967,
+   "tokensOut": 701,
+   "cachedIn": 0,
+   "cacheWrite": 14424,
+   "images": 0,
+   "usd": 0.0542
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.6,
+   "stop": "end_turn",
+   "tokensIn": 15608,
+   "tokensOut": 1143,
+   "cachedIn": 0,
+   "cacheWrite": 9961,
+   "images": 0,
+   "usd": 0.0476
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 9,
+   "stop": "end_turn",
+   "tokensIn": 14651,
+   "tokensOut": 2227,
+   "cachedIn": 0,
+   "cacheWrite": 8776,
+   "images": 0,
+   "usd": 0.0028
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 1.4,
+   "stop": "end_turn",
+   "tokensIn": 842,
+   "tokensOut": 177,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0002
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 13,
+   "stop": "end_turn",
+   "tokensIn": 22315,
+   "tokensOut": 2448,
+   "cachedIn": 0,
+   "cacheWrite": 14498,
+   "images": 0,
+   "usd": 0.0764
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 17.4,
+   "stop": "end_turn",
+   "tokensIn": 23950,
+   "tokensOut": 2671,
+   "cachedIn": 0,
+   "cacheWrite": 15613,
+   "images": 0,
+   "usd": 0.0824
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 21449,
+   "tokensOut": 965,
+   "cachedIn": 0,
+   "cacheWrite": 14645,
+   "images": 0,
+   "usd": 0.0599
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 10.4,
+   "stop": "end_turn",
+   "tokensIn": 22330,
+   "tokensOut": 2017,
+   "cachedIn": 14498,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0373
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 4,
+   "tokensIn": 35339,
+   "tokensOut": 4167,
+   "cachedIn": 9612,
+   "cacheWrite": 8776,
+   "usd": 0.005,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 38704,
+   "tokensOut": 3962,
+   "cachedIn": 0,
+   "cacheWrite": 34703,
+   "usd": 0.2687,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 11,
+   "tokensIn": 226941,
+   "tokensOut": 18047,
+   "cachedIn": 14498,
+   "cacheWrite": 153256,
+   "usd": 0.6835,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: pass",
+  "verification: passed after simplified repair (14 full runs, seeds 9153/24991/48748/135857/135857/135857, ladder trim > open > softer > bare)"
+ ],
+ "usd": 0.9572,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 4368,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 4369,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Designing the game"
+  },
+  {
+   "t": 36235,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 36237,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 41551,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 50661,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 50661,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 50661,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 59755,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 59756,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 61206,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 61515,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 1 problems (round 1)"
+  },
+  {
+   "t": 79063,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 85604,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1, counts)"
+  },
+  {
+   "t": 93971,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 99734,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 105070,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3)"
+  },
+  {
+   "t": 108529,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify)"
+  },
+  {
+   "t": 113308,
+   "stage": "repair",
+   "status": "running",
+   "pct": 90,
+   "note": "Reworking what the playtest found"
+  },
+  {
+   "t": 131728,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Leaving out optional extras"
+  },
+  {
+   "t": 145383,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Opening locked ways"
+  },
+  {
+   "t": 156934,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Softening the fights"
+  },
+  {
+   "t": 166419,
+   "stage": "repair",
+   "status": "running",
+   "pct": 92,
+   "note": "Clearing the stuck spots"
+  },
+  {
+   "t": 171190,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 171314,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 171314,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 171314,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}

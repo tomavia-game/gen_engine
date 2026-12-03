@@ -17,6 +17,7 @@
 import { BLOCKS, type GameSpec, type Recipe, type Block } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
+import { fishSource, wildSource } from "./wild";
 
 type B = Block;
 
@@ -30,6 +31,8 @@ export class Survival {
   private commit: { item: string; area: string; x: number; y: number; block: string } | null = null;
   /** Cells refused for placing. */
   readonly badPlace = new Map<number, number>();
+  /** Where a station is being put down away from home (see stationGoal). */
+  private field: { item: string; area: string; x: number; y: number } | null = null;
 
   constructor(readonly bot: OpenBot) {
     const spec = bot.spec;
@@ -100,7 +103,8 @@ export class Survival {
     // road distance below (the nearest in straight line is often across a district border).
     const far = new Map<number, { x: number; y: number; block: string; d: number }>();
     for (const b of this.blocks.values()) {
-      if (b.kind === "built" || b.kind === "station" || b.kind === "light" || b.kind === "seal") continue;
+      // Crops are planted, not found: one taken down unripe gives only its seed back.
+      if (b.kind === "built" || b.kind === "station" || b.kind === "light" || b.kind === "seal" || b.kind === "crop") continue;
       if (!b.drops?.some((d) => d.item === item)) continue;
       if (!this.canMine(b)) {
         needTool ||= this.toolFor(b);
@@ -141,22 +145,76 @@ export class Survival {
     return needTool ? { tool: needTool } : null;
   }
 
-  /** A minable seal block within 12 tiles of the bot, the one nearest (gx, gy). */
-  sealNear(gx: number, gy: number, around?: { x: number; y: number }): { x: number; y: number; block: string } | null {
+  /** A cell the bot gave up on lately (no hit landed, or it could not get within reach). */
+  gaveUp(x: number, y: number): boolean {
+    const bt = this.bad.get(Math.floor(y) * this.bot.area().w + Math.floor(x));
+    return bt !== undefined && this.bot.tick - bt < 90 * 60;
+  }
+
+  /**
+   * Does the wall of seal blocks a cell belongs to still part ground the bot can reach from ground it cannot?
+   * A wall with a gap already cut through it (every open tile beside it can be walked to) is not in the way
+   * of anything: when a goal behind it cannot be reached, the reason is elsewhere (a rock shut in by other
+   * rocks), and mining the wall cell by cell gets the bot nowhere. Answers are kept per wall.
+   */
+  private partsGround(ok: (x: number, y: number) => boolean): (x: number, y: number) => boolean {
+    const open = this.bot.nav().walkable();
+    const area = this.bot.area();
+    const known = new Map<number, boolean>();
+    const isSeal = (x: number, y: number): boolean => this.blocks.get(this.blockAt(x, y))?.kind === "seal";
+    return (x0, y0) => {
+      const c0 = Math.floor(y0) * area.w + Math.floor(x0);
+      const hit = known.get(c0);
+      if (hit !== undefined) return hit;
+      const wall = [c0];
+      const seen = new Set(wall);
+      let parts = false;
+      for (let i = 0; i < wall.length && wall.length < 200; i++) {
+        const cx = wall[i]! % area.w;
+        const cy = Math.floor(wall[i]! / area.w);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const nx = cx + dx + 0.5;
+          const ny = cy + dy + 0.5;
+          const c = (cy + dy) * area.w + cx + dx;
+          if (seen.has(c)) continue;
+          if (isSeal(nx, ny)) {
+            seen.add(c);
+            wall.push(c);
+            continue;
+          }
+          // Open ground the bot cannot walk to, or ground the planner cannot see: the far side.
+          const w = open(nx, ny);
+          if (w === null || (w && !ok(nx, ny))) parts = true;
+        }
+      }
+      // A wall too long to walk all of is taken to part something.
+      if (wall.length >= 200) parts = true;
+      for (const c of wall) known.set(c, parts);
+      return parts;
+    };
+  }
+
+  /**
+   * A minable seal block within `within` tiles of the bot (or of `around`), the one nearest (gx, gy), in a wall
+   * that still parts the ground the bot can reach from ground it cannot.
+   */
+  sealNear(gx: number, gy: number, around?: { x: number; y: number }, within = 12): { x: number; y: number; block: string } | null {
     const p = around ?? this.bot.me();
     const ok = this.bot.nav().reachable();
+    const parts = this.partsGround(ok);
     let best: { x: number; y: number; block: string } | null = null;
     let bd = Infinity;
-    for (let dy = -12; dy <= 12; dy++)
-      for (let dx = -12; dx <= 12; dx++) {
+    for (let dy = -within; dy <= within; dy++)
+      for (let dx = -within; dx <= within; dx++) {
         const x = Math.floor(p.x) + dx + 0.5;
         const y = Math.floor(p.y) + dy + 0.5;
         const id = this.blockAt(x, y);
         if (!id) continue;
         const b = this.blocks.get(id);
-        if (!b || b.kind !== "seal" || !this.canMine(b)) continue;
+        if (!b || b.kind !== "seal" || !this.canMine(b) || this.gaveUp(x, y)) continue;
         // Only a face the bot can stand at: a walkable, reachable neighbour.
         if (!ok(x + 1, y) && !ok(x - 1, y) && !ok(x, y + 1) && !ok(x, y - 1)) continue;
+        if (!parts(x, y)) continue;
         const d = Math.hypot(x - gx, y - gy) + Math.hypot(x - p.x, y - p.y) * 0.5;
         if (d < bd) {
           bd = d;
@@ -242,7 +300,7 @@ export class Survival {
       // Gather for the station and for this recipe in one go: inputs they share are fetched once, in one trip.
       const after = new Map(r.inputs.map((i) => [i.item, i.n * Math.max(1, times)] as const));
       if (this.have(sitem) < 1) return this.need(sitem, 1, `${why}: a ${r.station} to craft at`, depth + 1, new Set(seen), after);
-      return this.placeGoal(sitem, `${why}: place a ${r.station} at home`);
+      return this.stationGoal(sitem, r.station, why);
     }
     for (const inp of r.inputs) {
       const want = inp.n * Math.max(1, times) + (extra?.get(inp.item) ?? 0);
@@ -258,7 +316,7 @@ export class Survival {
         const sitem = sb?.item ?? "";
         if (!sitem) return { kind: "stuck", why, note: `the station ${r.station} has no item to place` };
         if (this.have(sitem) < 1) return this.need(sitem, 1, `${why}: a ${r.station} to craft at`, depth + 1, new Set(seen));
-        return this.placeGoal(sitem, `${why}: place a ${r.station} at home`);
+        return this.stationGoal(sitem, r.station, why);
       }
       return { kind: "craft", recipe: r.id, n: Math.max(1, times), why, station: s };
     }
@@ -276,13 +334,30 @@ export class Survival {
     }
     this.commit = null;
     const src = this.nearestSource(item);
-    if (!src) return null;
+    // No block drops it: an animal may (raw meat, hide), or a fish.
+    if (!src) return wildSource(this.bot, item, why) ?? fishSource(this.bot, item, why);
     if ("tool" in src) {
       if (!src.tool) return null;
       return this.need(src.tool, 1, `${why}: a ${src.tool} to mine ${item}`, depth + 1, seen);
     }
     this.commit = { item, area: this.bot.state.areaId, x: src.x, y: src.y, block: src.block };
     return { kind: "mine", area: this.bot.state.areaId, x: src.x, y: src.y, why: `${why}: mine ${src.block} for ${item}` };
+  }
+
+  /**
+   * Where a station goes down: at home when home is near, else beside where the bot stood when it first
+   * needed it (the guide says the same: "Place the Furnace here."). The spot is kept until the station
+   * stands, or every decision would pick a new one around the walking bot.
+   */
+  private stationGoal(sitem: string, station: string, why: string): Goal {
+    const h = this.home();
+    const p = this.bot.me();
+    const area = this.bot.state.areaId;
+    const f = this.field;
+    if (f && f.item === sitem && f.area === area) return this.placeGoal(sitem, `${why}: place a ${station} here`, f);
+    if (!h || !this.bot.area().open || Math.hypot(h.x - p.x, h.y - p.y) <= BLOCKS.stationWalk) return this.placeGoal(sitem, `${why}: place a ${station} at home`);
+    this.field = { item: sitem, area, x: p.x, y: p.y };
+    return this.placeGoal(sitem, `${why}: place a ${station} here`, this.field);
   }
 
   placeGoal(item: string, why: string, near?: { x: number; y: number }): Goal {

@@ -11,12 +11,14 @@ import { dyn, issue, worldFor } from "../shared";
 import { asPlaytest, openIssues, openPlaytests, type OpenPlaytestReport } from "./playtest";
 
 /**
- * Wall-clock budget for all open-world runs of one verify call (ms). The design's
- * target is under 70 s of CPU spread over workers; runs here are sequential, so this
- * is what one worker affords. Story missions and the finale run first; side missions
- * and activities only while time is left; the rest are reported as static-only.
+ * Wall-clock budget for all open-world runs of one verify call (ms). Runs here are
+ * sequential, so this is what one worker affords. Generated open worlds have nine or
+ * ten story missions, a finale and four to six side missions and activities (the
+ * pipeline's six-minute budget, docs/PIPELINE.md). Story missions and the finale run
+ * first; side missions and activities only while time is left; the rest are reported
+ * as static-only.
  */
-export const OPEN_BUDGET_MS = 60_000;
+export const OPEN_BUDGET_MS = 110_000;
 
 const REPORTS = new WeakMap<StageContext, OpenPlaytestReport>();
 

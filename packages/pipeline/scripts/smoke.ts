@@ -13,8 +13,13 @@
  * examples/<dir name>/. A line "@env KEY=VALUE" sets an env
  * override for the prompts after it (e.g. "@env MODEL_TOP=anthropic:claude-opus-5-5"),
  * and "@out <name>" writes the results of the prompts after it to <results dir>/<name>/.
+ * "[answers camera=first size=large features=a,b] <prompt>" answers the design sheet (keys are what
+ * a question decides: camera, size, features, difficulty, length, ...); it may follow "[mature]".
  * "[mature] <prompt>" runs the prompt as if the creator ticked the 18+ box (it
  * counts only when intake finds mature themes) and records meta.mature and themes.
+ * "[review] <prompt>" takes the path the web app takes with "review the plan first": the plan phase
+ * (`runPlan`), then the build from the approved plan. "[review: make the rival a woman] <prompt>" also
+ * asks for that change before approving. The plan shown to the creator is recorded as `plan`.
  *
  * Every prompt also emits a GitHub annotation (notice or error) with its
  * headline numbers, so a run can be read from the check-run annotations.
@@ -25,8 +30,9 @@ import { mkdtempSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import type { AssetManifest, PipelineHost, ProgressUpdate } from "@gen/spec";
+import type { AssetManifest, GameSpec, PipelineHost, PipelineInput, ProgressUpdate } from "@gen/spec";
 import { runPipelineDetailed } from "../src/index";
+import { runPlanDetailed } from "../src/plan";
 import { intake as runIntakeWith } from "../src/stages/intake";
 import { CostMeter, type CallRecord } from "../src/providers/cost";
 import { slug } from "../src/util/text";
@@ -40,9 +46,38 @@ interface Job {
   intakeOnly?: boolean;
   /** "[mature]": the creator ticked the 18+ box. */
   mature?: boolean;
+  /** "[answers camera=first size=large features=a,b]": design-sheet answers by what they decide (camera, size, features, difficulty, length, ...). */
+  answers?: Record<string, string>;
+  /** "[review]" or "[review: change request]": plan first, an optional change, then the build from the plan. */
+  review?: { change?: string };
   env: Record<string, string>;
   /** Sub-folder of the results dir ("@out <name>" line), so before-and-after batches do not overwrite each other. */
   out?: string;
+}
+
+/** Design-sheet answers keyed by what they decide become answers keyed by the intake's question ids. */
+function answersById(state: unknown, byTarget: Record<string, string> | undefined): Record<string, string> {
+  const axis = (state as { questionAxis?: Record<string, string> } | null)?.questionAxis ?? {};
+  const out: Record<string, string> = {};
+  for (const [qid, target] of Object.entries(axis)) if (byTarget?.[target] !== undefined) out[qid] = byTarget[target]!;
+  return out;
+}
+
+/** Which open-world systems a generated game has, in a few numbers, so a result file can be judged at a glance. */
+function systemsOf(s: GameSpec): Record<string, unknown> {
+  const o = s.open!;
+  const missions = s.quests.filter((q) => q.mission);
+  const objectives: Record<string, number> = {};
+  for (const q of missions) for (const st of q.stages) objectives[st.objective.type] = (objectives[st.objective.type] ?? 0) + 1;
+  return {
+    family: o.family, camera: s.meta.camera ?? "overhead", abilities: s.player.abilities,
+    story: missions.filter((q) => q.mission!.kind === "story").length, side: missions.filter((q) => q.mission!.kind !== "story" && q.mission!.kind !== "finale").length,
+    acts: o.story?.acts.length ?? 0, endings: o.story?.endings.length ?? 0, objectives,
+    explore: o.explore ?? null, life: o.life ? { ...o.life, companions: o.life.companions.length } : null, needs: o.needs ?? null,
+    jobs: (s.jobs ?? []).map((j) => j.kind), properties: (s.properties ?? []).length, creatures: (s.creatures ?? []).map((c) => c.kind),
+    food: s.items.filter((i) => i.kind === "food").length, notes: s.items.filter((i) => i.kind === "note").length, armor: s.items.filter((i) => i.kind === "armor").length,
+    barks: s.npcs.filter((n) => n.barks?.length).length, pedLines: (s.peds ?? []).filter((p) => p.lines?.length).length,
+  };
 }
 
 function parseRequest(text: string): Job[] {
@@ -68,8 +103,28 @@ function parseRequest(text: string): Job[] {
       jobs.push({ prompt: ex[2]!.trim(), images: true, example: ex[1]!, env: { ...env }, out });
       continue;
     }
-    if (line.startsWith("[mature]")) {
-      jobs.push({ prompt: line.slice(8).trim(), images: false, mature: true, env: { ...env }, out });
+    if (line.startsWith("[mature]") || line.startsWith("[answers ") || line.startsWith("[review")) {
+      // Prefixes in any order: "[mature]", "[answers k=v k=v]" and "[review]" or "[review: change]".
+      let rest = line;
+      let mature = false;
+      let answers: Record<string, string> | undefined;
+      let review: { change?: string } | undefined;
+      for (;;) {
+        if (rest.startsWith("[mature]")) {
+          mature = true;
+          rest = rest.slice(8).trim();
+        } else if (rest.startsWith("[review]") || rest.startsWith("[review:")) {
+          const end = rest.indexOf("]");
+          const change = rest.slice(8, end).trim();
+          review = change ? { change } : {};
+          rest = rest.slice(end + 1).trim();
+        } else if (rest.startsWith("[answers ")) {
+          const end = rest.indexOf("]");
+          answers = Object.fromEntries(rest.slice(9, end).trim().split(/\s+/).map((kv) => kv.split("=") as [string, string]).filter(([k, v]) => k && v));
+          rest = rest.slice(end + 1).trim();
+        } else break;
+      }
+      jobs.push({ prompt: rest, images: false, ...(mature ? { mature } : {}), ...(answers ? { answers } : {}), ...(review ? { review } : {}), env: { ...env }, out });
       continue;
     }
     if (line.startsWith("[intake]")) {
@@ -131,8 +186,25 @@ async function runOne(job: Job, outDir: string) {
       result.ok = false;
       result.error = `refused: ${intake.refusal}`;
     } else {
+      const input: PipelineInput = { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: answersById(intake.state, job.answers), intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) };
+      // The reviewed path, as the server's job runner takes it: plan, an optional change request, then build from the plan's state.
+      let planState: unknown;
+      if (job.review) {
+        const tp = Date.now();
+        let planned = await runPlanDetailed(input, host, { meter });
+        const first = { ok: planned.ok, seconds: round((Date.now() - tp) / 1000, 1), plan: planned.plan };
+        let revised: Record<string, unknown> | undefined;
+        if (job.review.change && planned.ok) {
+          const tr = Date.now();
+          const again = await runPlanDetailed({ ...input, plan: { state: planned.state }, planChanges: [job.review.change] }, host, { meter });
+          revised = { change: job.review.change, ok: again.ok, ...(again.refusal ? { refusal: again.refusal } : {}), seconds: round((Date.now() - tr) / 1000, 1), plan: again.plan };
+          if (again.ok) planned = again;
+        }
+        planState = planned.state;
+        result.review = { first, ...(revised ? { revised } : {}) };
+      }
       const { output, debug } = await runPipelineDetailed(
-        { jobId: "smoke", gameId: slug(job.prompt).slice(0, 24), prompt: job.prompt, answers: {}, intake: intake.state, seed: 1234, ...(job.mature && intake.mature?.length ? { mature: true } : {}) },
+        planState !== undefined ? { ...input, plan: { state: planState } } : input,
         host,
         { meter, log: (l) => console.log(`[${slug(job.prompt).slice(0, 24)}] ${l}`) },
       );
@@ -146,6 +218,8 @@ async function runOne(job: Job, outDir: string) {
         quests: s.quests.length, dialogueNodes: s.dialogues.reduce((n, d) => n + d.nodes.length, 0), rules: s.rules.length,
         checklist: `${r.checklist.filter((c) => c.pass).length}/${r.checklist.length}`,
       };
+      if (s.open) result.systems = systemsOf(s);
+      if (job.answers) result.answers = job.answers;
       result.timings = Object.fromEntries(Object.entries(debug.timings).map(([k, v]) => [k, round(v / 1000, 1)]));
       result.pipelineSeconds = round(debug.totalMs / 1000, 1);
       result.routing = debug.routing;

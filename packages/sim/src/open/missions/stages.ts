@@ -7,7 +7,7 @@
  * A mission never softlocks: every failure offers Retry, and Abandon puts the mission
  * back on the map.
  */
-import { ECONOMY, Flag, TOP, missionTimer, type Action, type QuestStage } from "@gen/spec";
+import { ECONOMY, Flag, TOP, missionTimer, type Action, type Objective, type QuestStage } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
@@ -83,20 +83,66 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
   if (o.type === "chase") s.c.go = 0;
   if (o.type === "race") beginRace(g, s, o);
   if (o.type === "escort") beginEscort(g, s, o, !!s.c.retry);
+  let live = tagNew(g, s, o, first);
+  live += claimFoes(g, s, o);
+  s.spawnArea = g.area.id;
+  s.live = live;
+  s.limit = st.timer ? stageTimer(g, s, st) : -1;
+  g.d.guideDirty = true;
+}
+
+/** Everything made since entity id `first` belongs to the stage: tagged, kept live, counted. */
+function tagNew(g: Game, s: StageData, o: Objective, first: number): number {
   let live = 0;
   for (const e of g.d.state.entities as Entity[]) {
     // NPCs (an escort) are world spawns the stage borrows, not things it made.
     if (e.id < first || e.gone || e.kind === "player" || e.kind === "npc") continue;
     e.ai.owMission = s.quest;
     e.ai.owStage = s.stage;
+    // Sent for the player to defeat: they fight whatever their faction thinks of the player (factions.ts).
+    if (o.type === "defeat" && e.kind === "enemy" && e.ref === o.ref) e.ai.owFoe = true;
     markWatched(g, e, o, s.quest, s.stage);
     pin(e, PIN);
     live++;
   }
-  s.spawnArea = g.area.id;
-  s.live = live;
-  s.limit = st.timer ? stageTimer(g, s, st) : -1;
-  g.d.guideDirty = true;
+  return live;
+}
+
+/**
+ * A defeat stage whose enemies an earlier stage of the mission sent (marksmen posted on a roof while the
+ * player was on the way up, defeated in the stage after): they are this stage's foes from now, so they fight
+ * whatever their faction thinks of the player, as the stage's own spawns do. Like those they live only while
+ * their area is loaded, and the player may have dealt with them on the way in, before their defeat counted:
+ * when none is left, the earlier stage's spawn is made again, as many as the stage still asks for.
+ * Returns how many joined the stage.
+ */
+function claimFoes(g: Game, s: StageData, o: Objective): number {
+  if (o.type !== "defeat") return 0;
+  let n = 0;
+  let any = false;
+  for (const e of tagged(g, s.quest)) {
+    if (e.kind !== "enemy" || e.ref !== o.ref || !e.alive) continue;
+    any = true;
+    if (e.ai.owStage === s.stage) continue;
+    e.ai.owStage = s.stage;
+    e.ai.owFoe = true;
+    n++;
+  }
+  if (any) return n;
+  const q = g.d.quests.find((x) => x.id === s.quest);
+  const stages = questDef(g, s.quest)?.stages ?? [];
+  if (!q || stageDef(g, s.quest, s.stage)?.begin?.some((a) => a.do === "spawn_enemy" && a.ref === o.ref)) return 0;
+  const left = o.n - (OBJECTIVE_IMPLS.defeat?.progress(g, o, q) ?? 0);
+  for (let i = Math.min(s.stage, stages.length) - 1; i >= 0 && left > 0; i--) {
+    const a = stages[i]!.begin?.find((x) => x.do === "spawn_enemy" && x.ref === o.ref);
+    if (!a) continue;
+    const at = a.at ? landmarkPoint(g, a.at) : null;
+    if (at && at.area !== g.area.id) return 0;
+    const first = g.d.nextId;
+    runActions(g, [{ ...a, n: Math.min(Math.max(1, a.n || 1), left) }]);
+    return tagNew(g, s, o, first);
+  }
+  return 0;
 }
 
 /** Seconds on a stage's clock: the road route to its target at the speed of the fastest vehicle the stage gives or the player has. */
@@ -177,7 +223,16 @@ export function reloadStages(g: Game): void {
       continue;
     }
     // Spawns of the begin actions live only while their area is loaded: bring them back.
-    if (s.spawnArea === g.area.id && s.live > 0 && !tagged(g, s.quest).some((e) => e.ai.owStage === s.stage)) runBegin(g, s, st);
+    if (s.spawnArea === g.area.id && s.live > 0 && !tagged(g, s.quest).some((e) => e.ai.owStage === s.stage)) {
+      // Foes an earlier stage sent are all this stage made: only they come back (its begin actions do not run again).
+      const mine = st.begin?.some((a) => a.do === "spawn_vehicle" || a.do === "spawn_enemy" || a.do === "spawn_item" || a.do === "give_vehicle");
+      if (mine || st.objective.type !== "defeat") runBegin(g, s, st);
+      else s.live = claimFoes(g, s, st.objective);
+    } else if (st.objective.type === "defeat" && !s.live) {
+      // The foes' place is in this area and the stage began elsewhere: they are sent now.
+      const n = claimFoes(g, s, st.objective);
+      if (n) (s.live = n), (s.spawnArea = g.area.id);
+    }
   }
 }
 
@@ -215,6 +270,16 @@ export function retryStage(g: Game): void {
       p.x = start.x;
       p.y = start.y;
       p.vx = p.vy = 0;
+      // At the wheel the player rides where the vehicle is: move the vehicle back too, or the player is
+      // put straight back where the stage failed (a tail target then sets off beside them at once).
+      const pv = missionDeps().vehicle(g);
+      const v = pv ? g.get(pv.id) : undefined;
+      if (v) {
+        v.x = start.x;
+        v.y = start.y;
+        v.vx = v.vy = 0;
+        v.ai.spd = 0;
+      }
     } else requestTransition(g, start.area, "", { x: start.x, y: start.y });
   }
   const st = qd.stages[q.stage]!;

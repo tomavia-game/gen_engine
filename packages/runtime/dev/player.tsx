@@ -9,6 +9,9 @@
  *   ?seed=<n>          world seed (default: the spec's)
  *   ?renderer=auto|2d|3d  open worlds: force a renderer (3d also turns off the slow-frame fallback)
  *   ?quality=low|high  rendering quality (default: guessed from the device)
+ *   ?flesh=1           open-world fixtures with every fleshing-out system switched on (dev/flesh.ts)
+ *   ?fakeart=1         D2: resolve every `creature:<id>` slot the game has no art for to a quadruped from the
+ *                      library (a boar, a wolf, a hound, a horse), standing in for the art A2 generates
  */
 import { createRoot } from "react-dom/client";
 import { StrictMode, useState } from "react";
@@ -19,6 +22,7 @@ import { overrideEngine } from "../src/player/deps";
 import { ScriptedSim } from "./scriptedSim";
 import { worldFor } from "./worlds";
 import { spikeAssets } from "./spikeAssets";
+import { fleshVariant } from "./flesh";
 
 declare global {
   interface Window {
@@ -31,8 +35,27 @@ const q = new URLSearchParams(location.search);
 const game = q.get("game") ?? "side_emberwake";
 // bundle=<name>: a game from scripts/build-games.ts (spec and library assets); the shell builds its own world.
 const bundle = q.get("bundle") ? ((await (await fetch(`./dist/games/${q.get("bundle")}.json`)).json()) as { spec: GameSpec; assets: ResolvedAssets }) : null;
-const spec = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
-const assets: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
+const picked = bundle?.spec ?? FIXTURES[game] ?? FIXTURES.side_emberwake!;
+const spec = q.get("flesh") === "1" ? fleshVariant(picked) : picked;
+const assets0: ResolvedAssets = q.get("assets") === "none" ? { base: "/library/", slots: {}, assets: {} } : bundle?.assets ?? spikeAssets("/library/");
+const assets: ResolvedAssets = q.get("fakeart") === "1" ? await fakeCreatureArt(spec, assets0) : assets0;
+
+/** Library quadrupeds standing in for animal art (D2 tests the resolved `creature:<id>` path with these). */
+async function fakeCreatureArt(s: GameSpec, a: ResolvedAssets): Promise<ResolvedAssets> {
+  const manifest = (await (await fetch("/library/manifest.json")).json()) as { assets: ResolvedAssets["assets"][string][] };
+  const stand = ["enm_rime_boar", "enm_thorn_wolf", "enm_m_ash_hound", "veh_brown_horse", "enm_m_gloom_wolf"];
+  const out: ResolvedAssets = { ...a, slots: { ...a.slots }, assets: { ...a.assets } };
+  (s.creatures ?? []).forEach((c, i) => {
+    const key = `creature:${c.id}`;
+    if (out.slots[key]) return;
+    const want = c.kind === "steed" ? "veh_brown_horse" : stand[i % stand.length]!;
+    const asset = manifest.assets.find((x) => x.id === want);
+    if (!asset) return;
+    out.assets[asset.id] = asset;
+    out.slots[key] = { asset: asset.id };
+  });
+  return out;
+}
 
 if (q.get("engine") === "scripted") {
   const scene = q.get("scene") ?? (spec.meta.view === "side" ? "pinewood" : "town");

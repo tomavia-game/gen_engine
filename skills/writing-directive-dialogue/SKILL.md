@@ -1,6 +1,6 @@
 ---
 name: writing-directive-dialogue
-description: Use when writing what characters say in a game, including quest-givers, shopkeepers, bystanders, repeat visits, dialogue choices and boss lines. Every conversation must tell the player something they can act on.
+description: Use when writing what characters say in a game, including quest-givers, shopkeepers, bystanders, repeat visits, dialogue choices, boss lines, and in open worlds the barks named characters call out and the small talk of passers-by. Every conversation must tell the player something they can act on.
 ---
 
 # Writing directive dialogue
@@ -48,6 +48,16 @@ Each choice text says what it does: "Give her the Pearl (she opens the gate)", "
 
 A boss's intro, phase barks and defeat line may be flavour, but at least one line per fight hints the pattern: what the attack looks like and how to avoid it. "My hammer shakes the ground. Jump when I raise it!" A defeat line says what changed: "The Ice Gate opens. The Beacon is yours."
 
+## Barks and passers-by (open worlds)
+
+Barks are what a named character calls out as the player walks past; bystander lines are what a passer-by says when spoken to. Both are small talk. The player often misses them, so they are never where a step is told: the engine's tracker and the giver's conversation do that.
+
+- **Never an instruction.** No "go to", "bring", "you need to" with a place or person. Not "Head to Pier Nine", but "Pier Nine stinks of fish again."
+- **Short:** one sentence, under about 90 characters, in the speaker's voice.
+- **Barks react to the story:** two to four per named character. One everyday greeting (always), the others after a mission is done or a choice was made ("You gave the gulls the ledger. Bold."). They agree with what the player did.
+- **Bystander lines are about the place:** the weather, the district, the gang on the corner, what happened last night. Three to six per kind of passer-by, each different. A fact is fine ("The Mill is east of the bridge"); an order is not.
+- **Companions:** a character who can come along says so in their conversation, plainly, with what they do: "I'll come with you. I patch you up when the shooting stops." Their barks while following are short reactions, never orders.
+
 ## Checklist
 
 - [ ] Does the first line say what to do or what is useful?
@@ -57,6 +67,7 @@ A boss's intro, phase barks and defeat line may be flavour, but at least one lin
 - [ ] Does each choice say its consequence?
 - [ ] Does the boss say one thing about how to beat its attacks?
 - [ ] No line that is only an interjection, a tic, an ellipsis or a riddle?
+- [ ] Barks and bystander lines are small talk, never an instruction?
 
 ## Before and after
 
@@ -72,3 +83,7 @@ A boss's intro, phase barks and defeat line may be flavour, but at least one lin
   After: "Free the Owl (it guides you to the Grove)" / "Leave the Owl (keep the Cage Key)"
 - Before (boss bark): "The dark drinks the light!"
   After: "My shadows crawl along the floor. Jump over them, if you can!"
+- Before (a giver's bark): "Bring me the ledger from Mirror Plaza!"
+  After: "Still breathing? Good. Tilly hates paperwork for the dead."
+- Before (bystander line): "Hey... hey..."
+  After: "The gulls own the docks after dark. I take the long way home."

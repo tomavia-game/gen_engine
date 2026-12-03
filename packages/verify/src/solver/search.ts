@@ -26,6 +26,7 @@ import { INF, type Model } from "./model";
 import { GIVING_OBJECTS } from "../supply";
 import { S } from "./state";
 import { repPoints, rewardMoney, type OpenModel } from "../open/model";
+import { discoverMet } from "../open/explore";
 
 export const CAP = 99;
 const MAX_DEPTH = 40;
@@ -76,6 +77,12 @@ export interface SearchResult {
 }
 
 type Trigger = { on: string; ref?: string; n?: number; region?: string };
+
+/** Triggers whose rule ref may be empty for "any" (an enemy of any kind, any property, any job, any animal, any place). */
+const ANY_REF = new Set(["enemy_defeated", "property_bought", "job_done", "tamed", "discovered"]);
+
+/** The trigger a finished stage of these objectives fired in play, with the objective's ref (fleshing out, docs/FLESHOUT.md). */
+const STAGE_TRIGGERS: Partial<Record<Objective["type"], string>> = { buy: "property_bought", job: "job_done", tame: "tamed", discover: "discovered" };
 
 const compare = (a: number, op: string, b: number): boolean => {
   switch (op) {
@@ -280,8 +287,8 @@ export class Engine {
     let states = [s];
     for (const i of idxs) {
       const r = this.m.rules[i]!;
-      if (t.on === "enemy_defeated" ? r.ref && r.ref !== t.ref : r.ref !== (t.ref ?? r.ref)) continue;
-      if ((t.on === "boss_phase" || t.on === "quest_stage" || t.on === "wave_cleared") && r.n && r.n !== t.n) continue;
+      if (ANY_REF.has(t.on) ? r.ref && r.ref !== t.ref : r.ref !== (t.ref ?? r.ref)) continue;
+      if ((t.on === "boss_phase" || t.on === "quest_stage" || t.on === "wave_cleared" || t.on === "act_began") && r.n && r.n !== t.n) continue;
       states = states.flatMap((x) => {
         if (this.terminal(x)) return [x];
         if (r.once && x.fired.has(r.id)) return [x];
@@ -338,6 +345,10 @@ export class Engine {
     s.quests.set(qid, k + 1);
     let states = this.o ? this.stageYield(s, q.stages[k]!.objective) : [s];
     states = states.flatMap((x) => this.run(x, q.stages[k]!.then));
+    // A stage that bought, worked, tamed or found something fired that trigger in play.
+    const o = q.stages[k]!.objective;
+    const done = this.o ? STAGE_TRIGGERS[o.type] : undefined;
+    if (done) states = states.flatMap((x) => this.fire(x, { on: done, ref: o.ref }));
     states = states.flatMap((x) => this.fire(x, { on: "quest_stage", ref: qid, n: k + 1 }));
     if (k + 1 < q.stages.length) {
       const begin = q.stages[k + 1]!.begin;
@@ -346,7 +357,27 @@ export class Engine {
     return states.flatMap((x) => this.run(x, q.rewards))
       .flatMap((x) => (q.mission && this.o ? this.missionRewards(x, qid) : [x]))
       .flatMap((x) => this.fire(x, { on: "quest_done", ref: qid }))
+      .flatMap((x) => (q.mission?.act ? this.actBegan(x) : [x]))
       .flatMap((x) => (q.next ? this.startQuest(x, q.next) : [x]));
+  }
+
+  /**
+   * M1 acts: the current act is the lowest act with an unfinished story mission or finale
+   * (as in the sim's story/acts.ts); when it rises, act_began fires with its number. Act 1
+   * begins at the start of play.
+   */
+  actBegan(s: S): S[] {
+    const acts = this.m.spec.open?.story?.acts.length ?? 0;
+    if (!acts) return [s];
+    let cur = acts + 1;
+    for (const q of this.m.spec.quests) {
+      const m = q.mission;
+      if (!m?.act || (m.kind !== "story" && m.kind !== "finale")) continue;
+      if ((s.quests.get(q.id) ?? -1) < q.stages.length) cur = Math.min(cur, m.act);
+    }
+    if (cur > acts || s.used.has(`act:${cur}`)) return [s];
+    s.used.add(`act:${cur}`);
+    return this.fire(s, { on: "act_began", n: cur });
   }
 
   act(s: S, a: Action, region?: string): S[] {
@@ -543,7 +574,7 @@ export class Engine {
       }
       case "race": return this.vehicleIds(s).size > 0 && this.landmarkReached(P, o.ref) && this.landmarkReached(P, o.to);
       case "drive": return (o.ref ? this.vehicleMatches(s, o.ref) : this.vehicleIds(s).size > 0) && this.landmarkReached(P, o.to);
-      case "escort": {
+      case "escort": case "tail": {
         const n = this.m.npcs.find((x) => x.value.id === o.ref);
         return !!n && this.at(P, n.region, n.pos) && this.landmarkReached(P, o.to);
       }
@@ -555,10 +586,28 @@ export class Engine {
       }
       case "gather": return this.minable(s, o.ref);
       case "craft": return (om.recipesFor.get(o.ref) ?? []).some((r) => this.craftable(s, r));
+      // V1: an animal that can be tamed, with its food in hand, mined (hunted, grown) or craftable.
+      case "tame": return (this.m.spec.creatures ?? []).some((c) => (c.kind === "pet" || c.kind === "herd" || c.kind === "steed") && !!c.food && (!o.ref || c.id === o.ref)
+        && (s.count(c.food) > 0 || this.minable(s, c.food) || (om.recipesFor.get(c.food) ?? []).some((r) => this.craftable(s, r))));
       case "build": {
         if (o.to && !this.landmarkReached(P, o.to)) return false;
         if (o.ref) { const b = om.blocks.get(o.ref); return !!b?.item && s.count(b.item) > 0; }
         return [...om.blocks.values()].some((b) => (b.kind === "built" || b.kind === "light" || b.kind === "station") && !!b.item && s.count(b.item) > 0);
+      }
+      case "discover": return discoverMet(this.m.spec, o, s.regions);
+      // C1: a job is met where it starts (its place gives its vehicle; else that vehicle);
+      // jobs that bring targets down need a way to damage. Property: its door is reached
+      // (whether the story pays its price is city.buy_unaffordable, packages/verify/src/open/city.ts).
+      case "job": {
+        const job = this.m.spec.jobs?.find((j) => j.id === o.ref) ?? (o.ref ? undefined : this.m.spec.jobs?.[0]);
+        if (!job) return false;
+        if (["vigilante", "bounty", "rampage"].includes(job.kind) && !this.canDamage(s)) return false;
+        if (job.at) return this.landmarkReached(P, job.at);
+        return !job.vehicle || this.vehicleMatches(s, job.vehicle);
+      }
+      case "buy": {
+        const p = this.m.spec.properties?.find((x) => x.id === o.ref);
+        return !!p && this.landmarkReached(P, p.at);
       }
       default: return false;
     }
@@ -890,6 +939,10 @@ export class Engine {
     if (this.canDamage(s)) {
       for (const [id, b] of m.bossAt) {
         if (s.bosses.has(id) || !this.at(P, b.region, b.pos)) continue;
+        // Paced: a boss a mission sends the player to fight is fought in that mission, not on a walk past its
+        // door before the mission is taken. The plan would end at that win and leave the missions after it
+        // (the last of the story, the finale) without a start, so no playtest would ever prove them.
+        if (this.paced && !this.bossDue(s, id)) continue;
         out.push({ label: `defeat boss ${id}`, run: (x) => this.fightBoss(x, id) });
       }
     }
@@ -954,6 +1007,29 @@ export class Engine {
       }
     }
     return [s];
+  }
+
+  /** Missions with a stage that asks for a boss's defeat, by boss (lazy). */
+  private bossMissions: Map<string, string[]> | null = null;
+
+  /** Is one of the missions that ask for this boss's defeat under way (or does none ask for it)? */
+  private bossDue(s: S, id: string): boolean {
+    if (!this.bossMissions) {
+      this.bossMissions = new Map();
+      for (const q of this.m.spec.quests) {
+        if (!q.mission) continue;
+        for (const st of q.stages) {
+          const o = st.objective;
+          if (o.type !== "defeat" || !this.m.ix.bosses.has(o.ref)) continue;
+          const list = this.bossMissions.get(o.ref) ?? [];
+          if (!list.includes(q.id)) list.push(q.id);
+          this.bossMissions.set(o.ref, list);
+        }
+      }
+    }
+    const qs = this.bossMissions.get(id);
+    if (!qs?.length) return true;
+    return qs.some((q) => { const k = s.quests.get(q); return k !== undefined && k < (this.m.ix.quests.get(q)?.stages.length ?? 0); });
   }
 
   fightBoss(s: S, id: string): S[] {
@@ -1031,6 +1107,7 @@ export function search(m: Model, maxStates = 20_000, opts: { paced?: boolean } =
   for (const it of spec.player.items) if (m.ix.items.has(it.item)) states = states.flatMap((x) => e.give(x, it.item, it.n));
   for (const q of spec.quests) if (q.auto) states = states.flatMap((x) => e.startQuest(x, q.id));
   states = states.flatMap((x) => e.fire(x, { on: "game_start" }));
+  states = states.flatMap((x) => e.actBegan(x));
   if (m.ix.regions.has(spec.start)) states = states.flatMap((x) => e.fire(x, { on: "enter_region", ref: spec.start, region: spec.start }));
   states = states.flatMap((x) => e.closure(x));
 

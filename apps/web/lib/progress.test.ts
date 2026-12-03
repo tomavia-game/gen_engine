@@ -9,6 +9,7 @@ describe("screenFor", () => {
     expect(screenFor({ status: "questions" })).toBe("questions");
     expect(screenFor({ status: "running" })).toBe("progress");
     expect(screenFor({ status: "needs_shots" })).toBe("progress");
+    expect(screenFor({ status: "review" })).toBe("review");
     expect(screenFor({ status: "done" })).toBe("done");
     expect(screenFor({ status: "failed" })).toBe("failed");
   });
@@ -32,6 +33,7 @@ describe("nextPollDelay", () => {
     expect(nextPollDelay({ status: "done" }, 0)).toBeNull();
     expect(nextPollDelay({ status: "failed" }, 0)).toBeNull();
     expect(nextPollDelay({ status: "questions" }, 0)).toBeNull();
+    expect(nextPollDelay({ status: "review" }, 0)).toBeNull();
   });
   it("backs off on consecutive errors up to ten seconds", () => {
     expect(nextPollDelay({ status: "running" }, 1)).toBe(2000);
@@ -42,13 +44,13 @@ describe("nextPollDelay", () => {
 });
 
 describe("timing", () => {
-  it("measures elapsed time against the three-minute target", () => {
+  it("measures elapsed time against the six-minute target", () => {
     expect(formatClock(67_900)).toBe("1:07");
-    const t = timing(1_000, 91_000);
-    expect(t.label).toBe("1:30 / 3:00");
+    const t = timing(1_000, 181_000);
+    expect(t.label).toBe("3:00 / 6:00");
     expect(t.targetFraction).toBeCloseTo(0.5);
     expect(t.overTarget).toBe(false);
-    const over = timing(0, 200_000);
+    const over = timing(0, 400_000);
     expect(over.overTarget).toBe(true);
     expect(over.targetFraction).toBe(1);
     expect(timing(5_000, 1_000).elapsedMs).toBe(0);

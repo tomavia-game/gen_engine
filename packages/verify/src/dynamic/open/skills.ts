@@ -10,16 +10,26 @@
  * - build: get the block items, then place them on the sparse grid around home (or the
  *   stage's `to` landmark).
  * - collect of something mined or crafted: make it.
+ * - tame: get the food, find the animal, feed it (wild.ts).
+ * - tail: keep the target within the band the tail gauge shows (tail.ts).
+ * - job: start the side job where the sim offers it (then the guide leads, step by step).
+ * - buy: buy the property at its door when the money is there, else start a side job.
  */
-import type { Objective } from "@gen/spec";
+import { NO_INPUT, type Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
+import { fishable, tameGoal } from "./wild";
+import { exploreGoal } from "./explore";
+import { tailGoal } from "./tail";
 
 export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | null {
   const st = bot.state;
   const qv = st.quests.find((q) => q.id === quest);
   const left = qv ? Math.max(1, qv.goal - qv.progress) : Math.max(1, o.n);
   const s = bot.survival;
+  // X1: discover stages, and any step while up on a roof or on the way up to one (explore.ts).
+  const ex = exploreGoal(bot, o);
+  if (ex) return ex;
   // Blocks, stations and building exist only in the open world: from inside a building or a special region
   // (the stage began there), go back outside first.
   if (s && (o.type === "gather" || o.type === "craft" || o.type === "build" || (o.type === "collect" && s.have(o.ref) < Math.max(1, o.n)))) {
@@ -45,6 +55,8 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
       }
       return e ? { kind: "chase", area: st.areaId, entity: e.id, x: e.x, y: e.y, why: `chase ${o.ref}` } : null;
     }
+    case "tail":
+      return tailGoal(bot, o);
     case "gather": {
       if (!s) return null;
       return s.mineFor(o.ref, `gather ${o.ref} (${left} more)`, 0, new Set()) ?? null;
@@ -66,10 +78,38 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
       const to = o.to ? bot.body.know.anchor(o.to)[0] : undefined;
       return s.placeGoal(b.item, `place ${ref} (${left} more)`, to && to.area === st.areaId ? to : undefined);
     }
+    case "tame":
+      return tameGoal(bot, o);
     case "collect": {
       if (!s || s.have(o.ref) >= Math.max(1, o.n)) return null;
-      const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref));
+      const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref)) || (bot.spec.creatures ?? []).some((c) => c.kind !== "fish" && c.drops.some((d) => d.item === o.ref)) || fishable(bot, o.ref);
       return made ? s.need(o.ref, Math.max(1, o.n), `have ${o.n} ${o.ref}`) : null;
+    }
+    // C1 side jobs: start the job when the sim offers it here; while it runs the guide points at each fare,
+    // door or target (the director keeps the bot at the wheel for a driving job).
+    case "job": {
+      const jv = st.open?.job;
+      if (jv?.state === "offer" && (!o.ref || jv.job === o.ref)) {
+        bot.step({ ...NO_INPUT, ui: { type: "job", job: jv.job } });
+        return { kind: "skill", name: "job", why: `start ${jv.name}` };
+      }
+      return null;
+    }
+    // C1 property: buy it at its door once the money is there; short of it, start a side job the sim offers
+    // here (the guide sends the bot to one) and earn the rest.
+    case "buy": {
+      const pv = st.open?.properties?.find((p) => p.id === o.ref);
+      const money = st.open?.money ?? 0;
+      if (pv && !pv.owned && pv.here && money >= pv.price) {
+        bot.step({ ...NO_INPUT, ui: { type: "buy_property", property: pv.id } });
+        return { kind: "skill", name: "buy", why: `buy ${pv.name}` };
+      }
+      const jv = st.open?.job;
+      if (pv && !pv.owned && money < pv.price && jv?.state === "offer") {
+        bot.step({ ...NO_INPUT, ui: { type: "job", job: jv.job } });
+        return { kind: "skill", name: "job", why: `start ${jv.name} to earn for ${pv.name}` };
+      }
+      return null;
     }
     default:
       return null;

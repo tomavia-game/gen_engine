@@ -1,0 +1,397 @@
+/**
+ * The open world's camera rig (F1, docs/FLESHOUT.md): three modes on one camera.
+ *
+ * - `overhead`: exactly the orbit camera of R1 (`OrbitCam`, which this extends): raised,
+ *   pitched 50 degrees on foot and 40 driving, cutaway of buildings in the way.
+ * - `chase`: behind the player's right shoulder, turned by mouse look, the right stick,
+ *   a touch drag or Z and X, tilted within CAMERA.pitch.chaseMin..chaseMax; behind the
+ *   vehicle when driving (it swings back behind the heading CAMERA.recentre seconds after
+ *   the last look input). It never looks through a wall: the boom from the pivot to the
+ *   camera stops CAMERA.wallGap short of the first building, block or rise in the way.
+ * - `first`: at eye height (CAMERA.eye.foot) on foot, in the seat (CAMERA.eye.drive)
+ *   driving, tilted within CAMERA.pitch.min..max.
+ *
+ * `yaw` keeps the orbit camera's convention in every mode (0 looks north, -y; increasing
+ * turns clockwise on screen), so the input layer's camera-relative movement and the
+ * minimap need nothing new. The look heading the sim reads is `lookHeading(yaw)`.
+ * A change of mode, and getting in or out of a vehicle, blends position, rotation and
+ * field of view over CAMERA.blend seconds.
+ *
+ * Pure pose math (`chasePose`, `firstPose`, `boom`) is exported for tests; the class only
+ * smooths and applies it.
+ */
+import * as THREE from "three";
+import { CAMERA, type CameraMode } from "@gen/spec";
+import type { Bounds } from "../camera";
+import { OrbitCam, angleTo, yawFor } from "./orbitCam";
+
+/** The heading the sim reads (`InputFrame.look`, sim radians: 0 east, pi/2 south) for a camera yaw. */
+export const lookHeading = (yaw: number): number => {
+  const h = yaw - Math.PI / 2;
+  return Math.atan2(Math.sin(h), Math.cos(h));
+};
+
+const DEG = Math.PI / 180;
+/**
+ * One look move larger than this (radians, yaw and pitch together) is a browser's pointer-lock
+ * glitch, not a hand: Chrome and Firefox can report the cursor's jump to or from the window's
+ * centre as one movement when the lock starts or ends. A real flick moves a few tenths of a
+ * radian per tick at most (CAMERA.look.mouse is radians per pixel; this is about 375 pixels).
+ */
+export const LOOK_SPIKE = 0.9;
+export const lookSpike = (dyaw: number, dpitch: number): boolean => Math.hypot(dyaw, dpitch) > LOOK_SPIKE;
+
+/** Seconds over which the vehicle recentre eases in after the player stops looking. */
+export const RECENTRE_EASE = 0.8;
+/** Fastest the vehicle camera swings back, radians per second. */
+export const RECENTRE_MAX = 2.2;
+
+/**
+ * How far the chase camera turns toward the vehicle's heading this frame: exponential with the
+ * speed (a parked car does not pull the view), capped so a half-turn swings round smoothly, and
+ * scaled by `ease` (0 to 1) as the recentre starts. Frame-rate independent. Pure, for tests.
+ */
+export function recentreStep(off: number, dt: number, speed: number, ease: number): number {
+  if (dt <= 0 || !off) return 0;
+  const k = Math.min(1, Math.abs(speed) / 3) * 2.4 * ease;
+  const step = off * (1 - Math.exp(-dt * k));
+  const cap = RECENTRE_MAX * ease * dt;
+  return Math.max(-cap, Math.min(cap, step));
+}
+
+/** Default tilt when a mode starts or a vehicle camera recentres, radians (negative looks down). */
+export const REST_PITCH: Record<"chase" | "first", number> = { chase: -0.2, first: -0.06 };
+/** Field of view of the overhead camera: R1's orbit camera, unchanged. */
+const OVERHEAD_FOV = 46;
+
+/** Camera forward in three's axes (x, up, z = sim y) for a yaw and pitch. */
+export function forward(yaw: number, pitch: number): [number, number, number] {
+  const c = Math.cos(pitch);
+  return [Math.sin(yaw) * c, Math.sin(pitch), -Math.cos(yaw) * c];
+}
+
+/** Pitch limits of a mode, radians. */
+export function pitchLimits(mode: "chase" | "first"): [number, number] {
+  const p = CAMERA.pitch;
+  return mode === "chase" ? [p.chaseMin * DEG, p.chaseMax * DEG] : [p.min * DEG, p.max * DEG];
+}
+
+/**
+ * How far the boom from `pivot` toward `want` can reach before something blocks it, as a
+ * fraction 0..1 of its length: samples every quarter tile, stops CAMERA.wallGap short of
+ * the first blocked one. `blocked(x, h, z)` is true inside a building or below the ground.
+ */
+export function boom(pivot: readonly [number, number, number], want: readonly [number, number, number], blocked: (x: number, h: number, z: number) => boolean): number {
+  const dx = want[0] - pivot[0], dy = want[1] - pivot[1], dz = want[2] - pivot[2];
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 1e-6) return 1;
+  const steps = Math.max(2, Math.ceil(len / 0.25));
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    if (blocked(pivot[0] + dx * t, pivot[1] + dy * t, pivot[2] + dz * t)) return Math.max(0, t - CAMERA.wallGap / len - 1 / steps);
+  }
+  return 1;
+}
+
+export interface PoseIn {
+  /** Player (or vehicle) position in sim tiles and the height it stands at. */
+  x: number;
+  y: number;
+  h: number;
+  yaw: number;
+  pitch: number;
+  driving: boolean;
+  /** Vehicle speed, tiles per second (pulls the chase camera back). */
+  speed: number;
+}
+
+export interface Pose {
+  pos: [number, number, number];
+  /** The point the camera looks at. */
+  at: [number, number, number];
+  /** The camera's pivot (chase: over the shoulder) and the boom length before collision. */
+  pivot: [number, number, number];
+}
+
+/** The chase camera before collision: over the right shoulder on foot, high behind the vehicle driving. */
+export function chasePose(i: PoseIn): Pose {
+  const c = CAMERA.chase;
+  const back = i.driving ? c.backDrive + Math.min(4, Math.abs(i.speed) * 0.15) : c.back;
+  const ph = i.driving ? c.upDrive * 0.55 : c.up * 0.75;
+  const side = i.driving ? 0 : CAMERA.shoulder;
+  const rx = Math.cos(i.yaw), rz = Math.sin(i.yaw);
+  const pivot: [number, number, number] = [i.x + rx * side, i.h + ph, i.y + rz * side];
+  const f = forward(i.yaw, i.pitch);
+  const pos: [number, number, number] = [pivot[0] - f[0] * back, pivot[1] - f[1] * back, pivot[2] - f[2] * back];
+  const at: [number, number, number] = [pivot[0] + f[0] * 8, pivot[1] + f[1] * 8, pivot[2] + f[2] * 8];
+  return { pos, at, pivot };
+}
+
+/** First person: the eye, or the seat. */
+export function firstPose(i: PoseIn): Pose {
+  const eye = i.driving ? CAMERA.eye.drive : CAMERA.eye.foot;
+  const pos: [number, number, number] = [i.x, i.h + eye, i.y];
+  const f = forward(i.yaw, i.pitch);
+  return { pos, at: [pos[0] + f[0] * 8, pos[1] + f[1] * 8, pos[2] + f[2] * 8], pivot: pos };
+}
+
+const ease = (t: number) => (t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+/**
+ * D2: extra tilt while the player climbs or drops, radians (added to the look pitch for
+ * the drawn view only, never to `InputFrame.look`): first person looks up the ladder on
+ * the way up and down at the street on a drop; the chase camera tilts half as much. Zero
+ * on level ground, on a zip line (mostly sideways) and when the player looked around
+ * within the last second (`idle`).
+ *
+ * `rise` is the player's vertical speed in tiles per second, `run` the horizontal one.
+ */
+export function climbTilt(mode: "chase" | "first", rise: number, run: number, idle: number): number {
+  if (idle < 1 || Math.abs(rise) < 0.6 || Math.abs(rise) < run * 0.5) return 0;
+  const k = mode === "first" ? 1 : 0.5;
+  return (rise > 0 ? 0.5 : -0.45) * k;
+}
+
+/**
+ * D2: follow the player's height above the ground. First person follows it closely (the
+ * eye rides the ladder), the chase camera a little softer; a jump of more than two tiles
+ * at once (a teleport, a level change through a door) snaps.
+ */
+export function followLift(cur: number, want: number, dt: number, mode: "chase" | "first"): number {
+  if (dt <= 0 || Math.abs(want - cur) > 6) return want;
+  return cur + (want - cur) * (1 - Math.exp(-dt * (mode === "first" ? 25 : 9)));
+}
+
+export class CameraRig extends OrbitCam {
+  mode: CameraMode = "overhead";
+  /** Tilt in chase and first person, radians, positive up. */
+  lookPitch = REST_PITCH.chase;
+  /** True inside a building, a cave block or under the ground (chase collision); set by the open world. */
+  blocked: (x: number, h: number, z: number) => boolean = () => false;
+  /** Seconds left of a blend from the previous pose. */
+  private blendT = 0;
+  private from = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: OVERHEAD_FOV };
+  private wasDriving = false;
+  /** Smoothed chase boom fraction: pulls in at once, lets out gently. */
+  private boomK = 1;
+  /** Held look rates, radians per second (stick, keys). */
+  private rateYaw = 0;
+  private ratePitch = 0;
+  /** Seconds since the last look input, for the vehicle camera's recentring. */
+  private idle = 99;
+  private px = 0;
+  private py = 0;
+  private ph = 0;
+  /** Smoothed ground under the player and the smoothed lift above it (roof, ladder, jump). */
+  private pg = 0;
+  private liftS = 0;
+  private liftPrev = 0;
+  /** Extra tilt while climbing (climbTilt), smoothed. */
+  private tiltS = 0;
+  private bob = 0;
+  private walk = 0;
+  private fovNow = OVERHEAD_FOV;
+  private aspectRig = 16 / 9;
+  /** The player's distance from the camera this frame (0 in first person). */
+  get boomLength(): number {
+    return this.mode === "first" ? 0 : this.dist;
+  }
+
+  /** Switch modes; the camera blends from where it is now. */
+  setMode(mode: CameraMode): void {
+    if (mode === this.mode) return;
+    this.capture();
+    if (this.mode === "overhead" && mode !== "overhead") this.lookPitch = REST_PITCH[mode];
+    else if (mode !== "overhead") this.lookPitch = Math.max(pitchLimits(mode)[0], Math.min(pitchLimits(mode)[1], this.lookPitch));
+    this.mode = mode;
+    this.boomK = 1;
+  }
+
+  /** Mouse look or a touch drag: turn and tilt by radians now. Overhead ignores the tilt. */
+  lookBy(dyaw: number, dpitch: number): void {
+    if (!dyaw && !dpitch) return;
+    // A browser can report one huge mouse move as pointer lock starts or ends: never a jump.
+    if (lookSpike(dyaw, dpitch)) return;
+    if (this.mode === "overhead") return this.turn(dyaw);
+    this.yaw += dyaw;
+    this.tilt(dpitch);
+    this.idle = 0;
+  }
+
+  /** Held look rates in radians per second (stick, keys); overhead turns by the yaw rate only. */
+  setLookRate(yawRate: number, pitchRate: number): void {
+    this.rateYaw = yawRate || 0;
+    this.ratePitch = pitchRate || 0;
+  }
+
+  private tilt(d: number): void {
+    if (this.mode === "overhead") return;
+    const [lo, hi] = pitchLimits(this.mode);
+    this.lookPitch = Math.max(lo, Math.min(hi, this.lookPitch + d));
+  }
+
+  private capture(): void {
+    this.from.pos.copy(this.cam.position);
+    this.from.q.copy(this.cam.quaternion);
+    this.from.fov = this.cam.fov;
+    this.blendT = CAMERA.blend;
+  }
+
+  override resize(w: number, h: number): void {
+    this.aspectRig = w / Math.max(1, h);
+    super.resize(w, h);
+  }
+
+  /** Set when the renderer carries the yaw over from the previous area: a snap keeps it. */
+  carried = false;
+
+  override snap(x: number, y: number, b: Bounds, locked: boolean): void {
+    const y0 = this.yaw;
+    super.snap(x, y, b, locked);
+    if (this.mode !== "overhead" && !this.drive) {
+      // A horizon camera keeps a heading carried over from the last area; at the start it
+      // looks away from the building the overhead camera would look at (the street ahead).
+      if (this.carried) this.yaw = y0;
+      else if (this.yaw !== y0) this.yaw += Math.PI;
+    }
+    this.carried = false;
+    this.blendT = 0;
+    this.wasDriving = !!this.drive;
+    if (this.mode !== "overhead") {
+      this.px = x;
+      this.py = y;
+      this.pg = this.ground(x, y);
+      this.liftS = this.liftPrev = this.lift;
+      this.tiltS = 0;
+      this.ph = this.pg + this.liftS;
+      this.placeRig(0);
+    }
+  }
+
+  override update(dt: number, px: number, py: number, vx: number, vy: number, b: Bounds, locked: boolean): void {
+    const driving = !!this.drive;
+    if (driving !== this.wasDriving) {
+      this.wasDriving = driving;
+      if (this.mode !== "overhead") {
+        this.capture();
+        // Getting in faces the road; getting out keeps the view.
+        if (driving) this.yaw = yawFor(this.drive!.heading);
+        this.lookPitch = REST_PITCH[this.mode];
+      }
+    }
+    if (this.mode === "overhead") {
+      if (this.rateYaw) this.turn(this.rateYaw * dt);
+      super.update(dt, px, py, vx, vy, b, locked);
+      this.blendApply(dt);
+      return;
+    }
+    this.idle += dt;
+    if (this.rateYaw || this.ratePitch) {
+      this.yaw += this.rateYaw * dt;
+      this.tilt(this.ratePitch * dt);
+      this.idle = 0;
+    }
+    const d = this.drive;
+    if (d && this.idle > CAMERA.recentre) {
+      // Swing back behind the vehicle once the player stops looking around: eased in, never a whip.
+      const want = yawFor(d.speed < -0.5 ? d.heading + Math.PI : d.heading);
+      const ease = Math.min(1, (this.idle - CAMERA.recentre) / RECENTRE_EASE);
+      this.yaw += recentreStep(angleTo(this.yaw, want), dt, d.speed, ease);
+      this.lookPitch += (REST_PITCH[this.mode] - this.lookPitch) * (1 - Math.exp(-dt * 1.5 * ease));
+    }
+    this.px = px;
+    this.py = py;
+    // Height follows the ground, smoothed so steps do not jolt the eye, plus the player's
+    // own height above it (D2: a roof, a ladder, a zip line), followed more closely.
+    const gz = this.ground(px, py);
+    this.pg = Math.abs(gz - this.pg) > 3 ? gz : this.pg + (gz - this.pg) * (1 - Math.exp(-dt * 12));
+    const lift = d ? 0 : this.lift;
+    const mode = this.mode as "chase" | "first";
+    this.liftS = followLift(this.liftS, lift, dt, mode);
+    this.ph = this.pg + this.liftS;
+    const rise = dt > 0 ? (lift - this.liftPrev) / dt : 0;
+    this.liftPrev = lift;
+    const sp = d ? 0 : Math.hypot(vx, vy);
+    const tilt = climbTilt(mode, rise, sp, this.idle);
+    this.tiltS += (tilt - this.tiltS) * (1 - Math.exp(-dt * (tilt ? 3 : 2)));
+    this.walk += dt * sp * 1.6;
+    this.bob = this.mode === "first" && sp > 0.5 ? Math.sin(this.walk * Math.PI) * 0.035 : this.bob * Math.exp(-dt * 8);
+    this.fx = px;
+    this.fy = py;
+    this.trauma = Math.max(0, this.trauma - dt * 1.4);
+    this.placeRig(dt);
+    this.blendApply(dt);
+  }
+
+  /** The pose for the current mode, collision and the lens applied (no blend). */
+  private placeRig(dt: number): void {
+    const mode = this.mode as "chase" | "first";
+    const [lo, hi] = pitchLimits(mode);
+    const pitch = Math.max(lo, Math.min(hi, this.lookPitch + this.tiltS));
+    const input: PoseIn = { x: this.px, y: this.py, h: this.ph, yaw: this.yaw, pitch, driving: !!this.drive, speed: this.drive?.speed ?? 0 };
+    let pose: Pose;
+    if (mode === "chase") {
+      pose = chasePose(input);
+      const k = boom(pose.pivot, pose.pos, this.blocked);
+      // Pull in at once when something comes between, let out over a fraction of a second.
+      this.boomK = k < this.boomK || dt === 0 ? k : this.boomK + (k - this.boomK) * (1 - Math.exp(-dt * 5));
+      const kk = Math.max(0.12, this.boomK);
+      pose.pos = [pose.pivot[0] + (pose.pos[0] - pose.pivot[0]) * kk, pose.pivot[1] + (pose.pos[1] - pose.pivot[1]) * kk, pose.pivot[2] + (pose.pos[2] - pose.pivot[2]) * kk];
+      this.dist = Math.hypot(pose.pos[0] - this.px, pose.pos[2] - this.py);
+    } else {
+      pose = firstPose(input);
+      pose.pos[1] += this.bob;
+      pose.at[1] += this.bob;
+      this.dist = 0;
+    }
+    const s = this.trauma * this.trauma;
+    const t = performance.now() / 1000;
+    const shake = s * (mode === "first" ? 0.06 : 0.25);
+    this.cam.position.set(pose.pos[0] + Math.sin(t * 61) * shake, pose.pos[1] + Math.sin(t * 53 + 1) * shake, pose.pos[2]);
+    this.cam.up.set(0, 1, 0);
+    this.cam.lookAt(pose.at[0], pose.at[1], pose.at[2]);
+    this.lens(mode);
+  }
+
+  /** Field of view and near plane by mode. */
+  private lens(mode: CameraMode): void {
+    const fov = mode === "overhead" ? OVERHEAD_FOV : CAMERA.fov[mode];
+    const near = mode === "first" ? CAMERA.near : mode === "chase" ? 0.15 : 0.5;
+    this.fovNow = fov;
+    let dirty = false;
+    if (this.cam.near !== near) {
+      this.cam.near = near;
+      dirty = true;
+    }
+    if (this.blendT <= 0 && this.cam.fov !== fov) {
+      this.cam.fov = fov;
+      dirty = true;
+    }
+    if (this.cam.aspect !== this.aspectRig) {
+      this.cam.aspect = this.aspectRig;
+      dirty = true;
+    }
+    if (dirty) this.cam.updateProjectionMatrix();
+  }
+
+  /** Blend from the captured pose toward the one just placed. */
+  private blendApply(dt: number): void {
+    if (this.mode === "overhead") this.lens("overhead");
+    if (this.blendT <= 0) {
+      this.cam.updateMatrixWorld();
+      return;
+    }
+    this.blendT = Math.max(0, this.blendT - dt);
+    const k = ease(1 - this.blendT / CAMERA.blend);
+    this.cam.position.lerpVectors(this.from.pos, this.cam.position, k);
+    this.cam.quaternion.slerpQuaternions(this.from.q, this.cam.quaternion.clone(), k);
+    this.cam.fov = this.from.fov + (this.fovNow - this.from.fov) * k;
+    this.cam.updateProjectionMatrix();
+    this.cam.updateMatrixWorld();
+  }
+
+  /** The tilt to report through `Renderer.view()`: 0 overhead (the orbit pitch is fixed). */
+  get viewPitch(): number {
+    return this.mode === "overhead" ? 0 : this.lookPitch;
+  }
+}

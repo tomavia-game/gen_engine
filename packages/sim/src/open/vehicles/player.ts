@@ -72,8 +72,11 @@ export function enterable(g: Game): Entity | null {
   return best;
 }
 
-/** Is an NPC or object closer than the vehicle and offered for interaction already? Then Interact is theirs. */
-function otherInteractCloser(g: Game, v: Entity): boolean {
+/**
+ * Is an NPC or object closer than the vehicle and offered for interaction already? Then Interact is theirs.
+ * The prompt follows the same rule (system.ts): it moves to the vehicle when the vehicle would take the press.
+ */
+export function otherInteractCloser(g: Game, v: Entity): boolean {
   const p = g.player;
   const dv = edgeDist(g, v);
   for (const e of g.d.state.entities as Entity[]) {

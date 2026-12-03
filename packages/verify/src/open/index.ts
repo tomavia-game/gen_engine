@@ -16,17 +16,24 @@ import { Explainer, formatWhy } from "../solver/explain";
 import { forEachActionList } from "../view";
 import { checkDistricts } from "./districts";
 import { checkMissions } from "./missions";
+import { checkStory } from "./story";
 import { checkSurvival } from "./survival";
+import { checkWild } from "./wild";
+import { checkConsistency } from "./consistency";
 import { supplyEstimate } from "./supply";
 import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
+import { checkCity, checkCityPlan } from "./city";
 import { planFor, type MissionPlan } from "./plan";
 import { isDistrict } from "./model";
+import { checkExplore } from "./explore";
+import { checkLife } from "./life";
 
 export { checkContentLimits, contentLimitHits, type LimitHit } from "./limits";
 export { supplyEstimate, naturalSupply, supplyDemand, districtFreeTiles, SUPPLY_FACTOR, type SupplyRow } from "./supply";
 export { missionPlan, missionPlanFrom, planFor, storyMoney, PLAN_HOUR, type MissionPlan, type MissionStart } from "./plan";
 export { ladderItems } from "./survival";
+export { consistencyFindings, fixFor, applyFix, splitToolMaterial, moneyHandOvers, activateTwins, type ConsistencyFinding, type SpecFix } from "./consistency";
 
 export interface OpenNotes {
   plan: MissionPlan;
@@ -34,11 +41,17 @@ export interface OpenNotes {
 
 export function checkOpen(ctx: Ctx): void {
   const spec = ctx.spec;
+  checkCity(ctx);
   if (!spec.open) { checkOutside(ctx); return; }
   checkDistricts(ctx);
   checkMissions(ctx);
+  checkStory(ctx);
   checkSurvival(ctx);
+  checkWild(ctx);
   checkWanted(ctx);
+  checkExplore(ctx);
+  checkLife(ctx);
+  checkConsistency(ctx);
   for (const row of supplyEstimate(spec)) {
     if (!row.short) continue;
     const bi = (spec.blocks ?? []).findIndex((b) => b.id === row.blocks[0]);
@@ -78,12 +91,12 @@ function checkWanted(ctx: Ctx): void {
 
 /** Open-world vocabulary ids in the shared tables (the engine runs them only in open worlds). */
 export const OPEN_IDS = {
-  objectives: new Set(["escape", "chase", "race", "escort", "steal", "destroy", "gather", "craft", "build", "drive"]),
+  objectives: new Set(["escape", "chase", "race", "escort", "steal", "destroy", "gather", "craft", "build", "drive", "tame", "discover", "tail"]),
   gates: new Set(["tool", "rep", "vehicle"]),
   items: new Set(["tool", "block", "material", "ammo", "vehicle", "blueprint"]),
-  actions: new Set(["add_wanted", "clear_wanted", "add_rep", "give_money", "give_vehicle", "spawn_vehicle", "set_time", "unlock_recipe", "fail_quest", "mark", "unmark"]),
-  conditions: new Set(["wanted", "in_vehicle", "hour", "night", "rep", "knows_recipe"]),
-  triggers: new Set(["vehicle_entered", "vehicle_wrecked", "wanted_changed", "crime", "time_of_day", "night_began", "day_began", "crafted", "block_mined", "block_placed", "mission_failed", "rep_reached"]),
+  actions: new Set(["add_wanted", "clear_wanted", "add_rep", "give_money", "give_vehicle", "spawn_vehicle", "set_time", "unlock_recipe", "fail_quest", "mark", "unmark", "call", "set_ending"]),
+  conditions: new Set(["wanted", "in_vehicle", "hour", "night", "rep", "knows_recipe", "act"]),
+  triggers: new Set(["vehicle_entered", "vehicle_wrecked", "wanted_changed", "crime", "time_of_day", "night_began", "day_began", "crafted", "block_mined", "block_placed", "mission_failed", "rep_reached", "tamed", "discovered", "entered_building", "act_began"]),
 };
 
 /** Open-world data in a game without `open`: the engine runs none of it there. */
@@ -124,7 +137,7 @@ export function checkOpenProgress(ctx: Ctx): void {
   const ex = new Explainer(model, u);
   const severity = (qi: number) => (spec.quests[qi]!.main || spec.quests[qi]!.mission?.kind === "story" || spec.quests[qi]!.mission?.kind === "finale" ? "error" : "warn");
   for (const info of model.open!.missions.values()) {
-    if (u.quests.has(info.quest)) continue;
+    if (u.quests.has(info.quest) || notes.paced?.union.quests.has(info.quest)) continue;
     const q = spec.quests[info.index]!;
     const m = info.mission;
     if (!m.giver && !m.at) continue; // open.mission_place
@@ -143,8 +156,9 @@ export function checkOpenProgress(ctx: Ctx): void {
       `Mission ${q.id} becomes available but ${where} can never be reached${why ? `: ${formatWhy(why)}` : ""}${why?.cycle ? " (the way there needs this mission itself)" : ""}.`,
       `Give the mission to someone the player can reach once its requirements hold${m.giver ? ` (or move ${m.giver} to a district open by then)` : ""}.`, severity(info.index));
   }
-  const plan = planFor(model, result, ctx.options.maxStates);
+  const plan = planFor(model, result, ctx.options.maxStates, notes.paced);
   ctx.notes.set("open", { plan } satisfies OpenNotes);
   checkEconomy(ctx, model, plan);
+  checkCityPlan(ctx, plan);
   checkPlanSources(ctx, spec, plan);
 }

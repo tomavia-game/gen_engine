@@ -13,7 +13,7 @@ import { enterVehicle } from "./player";
 import { Game } from "../../game";
 import type { Entity } from "../../entity";
 import { openTestWorld } from "../core/testworld";
-import { openSpec } from "../core/test-helpers";
+import { openSpec, plain } from "../core/test-helpers";
 
 /** Lot rectangles (inside the roads) used by the extras. */
 export const LAKE = { x: 166, y: 166, w: 24, h: 24 };
@@ -32,9 +32,10 @@ export interface VehicleWorldOptions {
   ambient?: number;
 }
 
-/** A copy of the city fixture with one vehicle of every kind (mount, cart, hover added) and no rules. */
+/** A copy of the city fixture (without the fleshing-out systems) with one vehicle of every kind (mount, cart, hover added) and no rules. */
 export function cityVehicleSpec(mut?: (s: GameSpec) => void): GameSpec {
   return openSpec("open_saltmarrow", true, (s) => {
+    plain(s);
     s.vehicles!.push(
       { id: "test_horse", name: "Horse", kind: "mount", look: { tags: "brown horse" }, speed: 3, handling: 3, toughness: 2, seats: 1, weapon: "", siren: false, traffic: 0, regions: [], price: 0 },
       { id: "test_cart", name: "Cart", kind: "cart", look: { tags: "wooden cart" }, speed: 3, handling: 3, toughness: 3, seats: 2, weapon: "", siren: false, traffic: 0, regions: [], price: 0 },

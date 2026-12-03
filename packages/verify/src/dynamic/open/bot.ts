@@ -26,6 +26,9 @@ import { planDodge } from "../dodge";
 import { bestWeapon, bossAhead, type Purchase } from "./arms";
 import { Chaser } from "./chase";
 import { pushStep } from "../push";
+import { sneakNow } from "./sneak";
+import { eatChoice, starvingFood } from "./eat";
+import { wildSource } from "./wild";
 import type { FightSample } from "../balance";
 
 /** Forward-model dodge plans per run (boss fights only), a wall-clock bound. */
@@ -85,17 +88,28 @@ export class OpenBot {
 
   private navs = new Map<string, OpenNav>();
   private progressT = 0;
-  private best = { key: "", d: Infinity, t: 0 };
+  private best = { key: "", d: Infinity, t: 0, left: Infinity };
   private decideT = -999;
   private dirty = true;
   private pressT = new Map<string, number>();
   private unreachableSince = -1;
+  /** The water's edge the bot is fishing from (wild.ts keeps it while it serves), and edges given up as out of reach. */
+  fishing: { item: string; area: string; x: number; y: number; wx: number; wy: number } | null = null;
+  readonly fishBad = new Set<number>();
+  /** No "a seal may be in the way" guess before this tick (the last one was given up). */
+  private sealRest = 0;
+  /** The block the bot stands just out of reach of, and since when. */
+  private nearMiss = { k: -1, t: 0 };
+  /** Where the bot last left a six-tile patch, and when (a bot still covering ground is not held up). */
+  private patch = { area: "", x: 0, y: 0, t: 0 };
   private stuckSince = -1;
   /** Last block hit (tile), for noticing swings that land nowhere. */
   private lastHit = { x: -1, y: -1, t: -1 };
   private swingStart = -1;
   private craftTries = 0;
   private override: Goal | null = null;
+  /** Tick of the last bite (see play()). */
+  private eatT = -1e9;
   private inTrial = false;
   /** Purchases still to make (shop mode buys them in order), and missions already prepared for. */
   shopping: Purchase[] = [];
@@ -138,7 +152,8 @@ export class OpenBot {
       get spec() { return real.spec; },
       get world() { return real.world; },
       get state() { return real.state; },
-      step: (i) => real.step(i),
+      // Sneak is held under every decision the body makes, while the stage and the watchers make it matter.
+      step: (i) => real.step(self.quest && sneakNow(spec, real.state, self.quest) ? { ...i, buttons: i.buttons | Button.Sneak } : i),
       drainEvents() {
         const ev = real.drainEvents();
         // Events of a forward-model trial (a dodge plan) may be rolled back: not ours to see.
@@ -200,6 +215,23 @@ export class OpenBot {
   redecide(): void {
     this.dirty = true;
   }
+  /**
+   * What the guide tells the player to buy at the shop that is open: the offer whose name the instruction
+   * gives between "Buy" and "from" (the longest, so "Rifle Rounds" is not taken for "Rifle").
+   */
+  guideBuy(): Purchase | undefined {
+    const st = this.real.state;
+    const shop = st.shop;
+    const asked = /^Buy (.+?) from /.exec(st.guide?.instruction ?? "")?.[1]?.toLowerCase();
+    if (!shop || !asked) return undefined;
+    let best: Purchase | undefined;
+    let len = 0;
+    for (const o of shop.items) {
+      const name = this.spec.items.find((i) => i.id === o.item)?.name.toLowerCase() ?? "";
+      if (name && name.length > len && asked.includes(name)) (best = { npc: shop.npc, item: o.item, price: o.price }), (len = name.length);
+    }
+    return best;
+  }
   recentlyFailed(key: string, seconds = 20): boolean {
     const t = this.failed.get(key);
     return t !== undefined && this.tick - t < seconds * 60;
@@ -221,6 +253,12 @@ export class OpenBot {
         break;
       case "pickup": case "race": case "craft": case "ability":
         this.progress();
+        break;
+      case "fish":
+        if (e.state === "catch") {
+          this.say(`caught ${e.item}`);
+          this.progress();
+        }
         break;
       case "block":
         if (e.state !== "hit") this.progress();
@@ -298,12 +336,15 @@ export class OpenBot {
 
   /**
    * Play until `done` holds, the game ends, the cap passes or the bot is stuck.
-   * `cap` is in simulated seconds from now.
+   * `cap` is in simulated seconds from now. While `walkIn` holds (the mission is not taken yet: the bot is on its
+   * way from where the last one ended) the cap does not run, for at most one more cap: in a large world that walk
+   * can take two minutes round a district wall, and it is not the mission's time.
    */
-  run(done: () => boolean, cap: number): OpenRunResult {
+  run(done: () => boolean, cap: number, walkIn?: () => boolean): OpenRunResult {
     const c0 = process.cpuUsage();
     const t0 = this.tick;
-    const end = t0 + cap * 60;
+    let end = t0 + cap * 60;
+    let onTheWay = !!walkIn;
     const deaths0 = this.state.stats.deaths;
     this.progressT = this.tick;
     let outcome: OpenRunResult["outcome"] = "timeout";
@@ -330,6 +371,10 @@ export class OpenBot {
           outcome = "lost";
           stuck = this.stuckInfo(`gave up on boss ${lostTo[0]}`);
           break;
+        }
+        if (onTheWay) {
+          if (walkIn!()) end = Math.min(t0 + 2 * cap * 60, this.tick + cap * 60);
+          else onTheWay = false;
         }
         if (this.tick >= end) {
           stuck = this.stuckInfo(`time cap of ${cap}s reached`);
@@ -410,9 +455,11 @@ export class OpenBot {
         return null;
       case "shop": {
         const shop = st.shop;
-        const next = this.shopping.find((p) => p.npc === shop?.npc);
+        // The trip's own list first; without one, what the guide sent the player here to buy (a stage that
+        // asks for something only a shop sells: "Buy a Kevlar Vest from Sal ...").
+        const next = this.shopping.find((p) => p.npc === shop?.npc) ?? this.guideBuy();
         const offer = next ? shop?.items.find((i) => i.item === next.item) : undefined;
-        if (next) this.shopping.splice(this.shopping.indexOf(next), 1);
+        if (next && this.shopping.includes(next)) this.shopping.splice(this.shopping.indexOf(next), 1);
         if (next && offer?.affordable) {
           this.say(`buy ${next.item} for ${offer.price}`);
           this.step({ ...NO_INPUT, ui: { type: "shop_buy", item: next.item } });
@@ -452,13 +499,45 @@ export class OpenBot {
         this.progress();
       }
     }
-    if (this.dirty || st.tick - this.decideT > 30) {
+    // A skill steps the sim inside the director call (one input per call): it is asked every tick, or a
+    // walk across a roof would move one tick in thirty.
+    let stepped = false;
+    if (this.dirty || st.tick - this.decideT > 30 || this.goal.kind === "skill") {
       const prev = goalKey(this.goal);
+      const t0 = this.tick;
       let n = this.director(this);
-      // A seal being broken through stays the goal until it is gone.
+      stepped = this.tick !== t0;
+      // A seal being broken through stays the goal until it is gone, or until the bot gives the block up
+      // (it could not get within reach, or no hit landed): beside a gap already cut through a thick wall,
+      // the cells left standing are not in the way.
       const o = this.override;
-      if (o && o.kind === "mine" && this.survival?.blockAt(o.x, o.y) && o.area === st.areaId) n = { goal: o, label: n.label };
-      else this.override = null;
+      if (o && o.kind === "mine" && this.survival?.blockAt(o.x, o.y) && o.area === st.areaId && !this.survival.gaveUp(o.x, o.y)) n = { goal: o, label: n.label };
+      else {
+        // Given up, not broken: leave the wall alone for a while, or the check below picks its next cell.
+        if (o && o.kind === "mine" && this.survival?.gaveUp(o.x, o.y)) this.sealRest = st.tick + 30 * 60;
+        this.override = null;
+        // A wall several blocks thick: the cell just broken (this override, or the one the guide named) was
+        // not the last. Carry on through it toward the goal while it still parts the ground, rather than
+        // walk off, find the way shut and come back for the next cell.
+        const pg = this.goal;
+        const guided = (g1: Goal): boolean => g1.kind === "mine" && /^guide: Break /.test(g1.why);
+        const was = o && o.kind === "mine" ? o : guided(pg) && pg.kind === "mine" ? pg : null;
+        const ng = n.goal;
+        if (was && this.survival && was.area === st.areaId && !this.survival.gaveUp(was.x, was.y) && "x" in ng && ng.area === st.areaId && !guided(ng)) {
+          this.nav().invalidate();
+          // (The guide may move on while its own cell still stands: the district map is coarse.)
+          const next = this.survival.sealNear(ng.x, ng.y, was, 2);
+          if (next && Math.hypot(next.x - ng.x, next.y - ng.y) <= Math.hypot(was.x - ng.x, was.y - ng.y)) {
+            this.override = { kind: "mine", area: st.areaId, x: next.x, y: next.y, why: `break the ${next.block} in the way` };
+            this.say(`the wall is thicker: ${next.block} at ${next.x},${next.y} next`);
+            n = { goal: this.override, label: n.label };
+          }
+        }
+      }
+      // Starving with nothing to eat: hunt for food first (needs never kill, but a fight at a tenth of health does).
+      const hunt = !this.driving() && n.goal.kind !== "chase" ? starvingFood(this.spec, st) : null;
+      const hg = hunt ? wildSource(this, hunt, `starving: get ${hunt}`) : null;
+      if (hg && hg.kind !== "stuck") n = { goal: hg, label: n.label };
       this.goal = n.goal;
       this.label = n.label;
       this.dirty = false;
@@ -467,7 +546,7 @@ export class OpenBot {
       if (k !== prev) {
         this.say(`goal ${this.goal.kind}: ${this.goal.why}${this.goal.kind === "stuck" ? ` (${this.goal.note})` : ""}`);
         if (this.opts.debug && st.guide) this.say(`  guide reason: ${st.guide.reason}; target ${JSON.stringify(st.guide.target)}`);
-        this.best = { key: "", d: Infinity, t: 0 };
+        this.best = { key: "", d: Infinity, t: 0, left: Infinity };
         this.unreachableSince = -1;
       }
     }
@@ -483,8 +562,24 @@ export class OpenBot {
         return null;
       }
     }
+    // Hungry: eat what the mission does not need (one bite, then let the bar move before the next).
+    if (st.open?.needs?.hunger !== undefined && st.tick - this.eatT > 90) {
+      const food = eatChoice(this.spec, st, this.quest);
+      if (food) {
+        this.eatT = st.tick;
+        this.say(`eat ${food} (hunger ${Math.round((st.open.needs.hunger ?? 0) * 100)}%)`);
+        this.step({ ...NO_INPUT, ui: { type: "eat", item: food } });
+        return null;
+      }
+    }
     // Long without progress toward a place: a seal several blocks thick may be in the way.
-    if (this.survival && !this.override && st.tick % 120 === 0 && st.tick - this.progressT > 12 * 60) {
+    // On a way round (the straight distance does not shrink while the bot still covers ground) that is not
+    // "no progress": only a bot that has stayed in one small patch is held up, or one whose way round has
+    // taken as long as travel() allows a detour.
+    const pw = this.me();
+    if (this.patch.area !== st.areaId || Math.hypot(pw.x - this.patch.x, pw.y - this.patch.y) > 6) this.patch = { area: st.areaId, x: pw.x, y: pw.y, t: st.tick };
+    const held = st.tick - this.patch.t > 8 * 60 || st.tick - this.progressT > 45 * 60;
+    if (this.survival && !this.override && held && st.tick >= this.sealRest && st.tick % 120 === 0 && st.tick - this.progressT > 12 * 60) {
       const g0 = this.goal;
       if ("x" in g0 && g0.area === st.areaId) {
         const p0 = this.me();
@@ -493,7 +588,7 @@ export class OpenBot {
           const seal = this.survival.sealNear(g0.x, g0.y) ?? (ls && ls.area === st.areaId ? this.survival.sealNear(g0.x, g0.y, ls) : null);
           if (seal) {
             this.override = { kind: "mine", area: st.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
-            this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
+            this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y} (no nearer for ${Math.round((st.tick - this.progressT) / 60)}s): mining it`);
             this.dirty = true;
           }
         }
@@ -512,7 +607,7 @@ export class OpenBot {
     this.stuckSince = -1;
     if (g.kind === "skill") {
       // A skill already stepped the sim inside the director call, or wants a quiet tick.
-      this.idle();
+      if (!stepped) this.idle();
       return null;
     }
     if (g.kind === "escape") {
@@ -616,11 +711,20 @@ export class OpenBot {
         if (this.opts.debug && st.tick % 120 === 0) this.say(`${g.kind}: target ${e ? `${e.kind} ${e.ref} at ${e.x.toFixed(1)},${e.y.toFixed(1)} flags ${e.flags}` : "not in sight"}, me at ${p.x.toFixed(1)},${p.y.toFixed(1)}, d ${d.toFixed(2)} reach ${reach}, mode ${st.mode}`);
         // Interact goes to whatever is nearest: a parked vehicle, or another person or object (the prompt
         // shows on it, not on the target), would take the press. Step to the far side of the target first.
-        if (d < reach && e && g.kind !== "board" && !this.driving()) {
-          const other = this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
+        if (d < reach && e && !this.driving()) {
+          const other = g.kind === "board" ? this.closerPerson(e) : this.closerVehicle(e, d) ?? (e.flags & Flag.Interactable ? null : this.state.entities.find((v) => v.id !== e.id && v.flags & Flag.Interactable) ?? null);
           if (other) {
             const key = goalKey(g);
             if (this.sideFor.key !== key) this.sideFor = { key, t: st.tick };
+            // First a place beside the target from which the press reaches it (nearer than every vehicle's
+            // edge and every other person): a giver against a wall with a scooter parked in front of her.
+            const clear = g.kind === "board" ? null : this.clearSpot(e, key);
+            if (clear) {
+              const nr = this.nav().drive(clear.x, clear.y, 0.15);
+              if (nr.kind === "move") this.step(nr.input);
+              else this.walkTo(clear.x, clear.y);
+              return null;
+            }
             // A parked vehicle in the way for long (the target stands in a nook beside it): move it, as a person
             // would: get in, drive it off a few tiles, get out.
             if (other.kind === "vehicle" && st.tick - this.sideFor.t > 4 * 60 && !(other.flags & Flag.Pursuing) && ((other.flags & Flag.Owned) !== 0 || st.player.abilities.includes("hotwire")) && !this.unmovable.has(other.id)) {
@@ -634,13 +738,15 @@ export class OpenBot {
             const ax = e.x - other.x;
             const ay = e.y - other.y;
             const al = Math.hypot(ax, ay) || 1;
-            const sx = e.x + (ax / al) * 1.1;
-            const sy = e.y + (ay / al) * 1.1;
+            // Beside a vehicle to board: just clear of its body.
+            const off = g.kind === "board" ? Math.max(e.w, e.h) / 2 + 0.6 : 1.1;
+            const sx = e.x + (ax / al) * off;
+            const sy = e.y + (ay / al) * off;
             // Blocked there (a wall behind the target): try the two sides at right angles instead.
-            const side = (k: number) => ({ x: e.x + (-ay / al) * 1.1 * k, y: e.y + (ax / al) * 1.1 * k });
+            const side = (k: number) => ({ x: e.x + (-ay / al) * off * k, y: e.y + (ax / al) * off * k });
             // Close in on the target's far side as well (touching it, the target is nearest whatever stands behind).
-            const touch = { x: e.x + (ax / al) * 0.55, y: e.y + (ay / al) * 0.55 };
-            const spots = [{ x: sx, y: sy }, side(1), side(-1), touch].filter((q) => !this.sim.solidAt(q.x, q.y));
+            const touch = { x: e.x + (ax / al) * off * 0.5, y: e.y + (ay / al) * off * 0.5 };
+            const spots = [{ x: sx, y: sy }, side(1), side(-1), touch].filter((q) => !this.sim.solidAt(q.x, q.y) && !this.onDoorway(q.x, q.y));
             // A spot reached where the other thing is still nearer is no good: the next one.
             const cur = spots[(Math.floor(st.tick / 180) + this.spotBump) % Math.max(1, spots.length)] ?? { x: sx, y: sy };
             if (Math.hypot(p.x - cur.x, p.y - cur.y) < 0.3) this.spotBump++;
@@ -666,7 +772,12 @@ export class OpenBot {
           this.idle();
           return null;
         }
-        return this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, true);
+        // A person or thing beside a door: the walk up to them stays off the doorway.
+        const nav = this.nav();
+        nav.beside = g.kind !== "board";
+        const out = this.travel(x, y, Math.max(0.9, reach - 0.6), g.why, true);
+        nav.beside = false;
+        return out;
       }
       case "smash": {
         const e = this.state.entities.find((x) => x.id === g.entity);
@@ -735,6 +846,66 @@ export class OpenBot {
         return this.doMine(g);
       case "place":
         return this.doPlace(g);
+      case "feed": {
+        // V1 taming (wild.ts): the animal grazes about, so follow the live entity; feed when the sim offers it.
+        const e = this.state.entities.find((x) => x.id === g.entity);
+        const x = e?.x ?? g.x;
+        const y = e?.y ?? g.y;
+        if (this.driving()) {
+          this.driver.getOut();
+          return null;
+        }
+        if (Math.hypot(p.x - x, p.y - y) < 1.6 && st.open?.needs?.prompt?.act === "feed") {
+          const k = goalKey(g);
+          if (st.tick - (this.pressT.get(k) ?? -999) > 20) {
+            this.pressT.set(k, st.tick);
+            this.progress();
+            this.step({ ...NO_INPUT, aimX: x - p.x, aimY: y - p.y, buttons: Button.Interact });
+          } else this.idle();
+          return null;
+        }
+        return this.travel(x, y, 1, g.why, true);
+      }
+      case "fish": {
+        // V1 fishing (wild.ts): at the water's edge, face the water, cast, wait, and press at once on the bite.
+        if (this.driving()) {
+          this.driver.getOut();
+          return null;
+        }
+        const line = st.open?.needs?.fishing;
+        if (line) {
+          const k = "fish:reel";
+          if (line.state === "bite" && st.tick - (this.pressT.get(k) ?? -999) > 12) {
+            this.pressT.set(k, st.tick);
+            this.progress();
+            this.step({ ...NO_INPUT, aimX: line.x - p.x, aimY: line.y - p.y, buttons: Button.Interact });
+          } else this.idle();
+          return null;
+        }
+        if (Math.hypot(p.x - g.x, p.y - g.y) > 0.45) {
+          const note = this.travel(g.x, g.y, 0.35, g.why, true);
+          // An edge the bot cannot walk to (a pond behind a fence): try the next nearest.
+          if (note && this.fishBad.size < 8) {
+            this.fishBad.add(Math.floor(g.y) * this.area().w + Math.floor(g.x));
+            this.fishing = null;
+            this.unreachableSince = -1;
+            this.dirty = true;
+            this.say(`cannot reach the water's edge at ${g.x},${g.y}; trying another`);
+            return null;
+          }
+          return note;
+        }
+        const ux = g.wx - p.x;
+        const uy = g.wy - p.y;
+        const ul = Math.hypot(ux, uy) || 1;
+        const k = "fish:cast";
+        if (st.open?.needs?.prompt?.act === "cast" && st.tick - (this.pressT.get(k) ?? -999) > 30) {
+          this.pressT.set(k, st.tick);
+          this.progress();
+          this.step({ ...NO_INPUT, aimX: ux, aimY: uy, buttons: Button.Interact });
+        } else this.step({ ...NO_INPUT, moveX: (ux / ul) * 0.25, moveY: (uy / ul) * 0.25, aimX: ux, aimY: uy });
+        return null;
+      }
       case "sleep": {
         const d = Math.hypot(p.x - g.x, p.y - g.y);
         if (d < 1.6) {
@@ -802,6 +973,18 @@ export class OpenBot {
       if (this.driving()) {
         const r = this.travel(g.x, g.y, 4, g.why, false);
         return r;
+      }
+      // Standing just out of reach and getting no nearer (the only way to the block is a gap one tile wide
+      // that ends beside it): give the block up rather than pace in front of it.
+      const k = Math.floor(g.y) * 4096 + Math.floor(g.x);
+      if (this.nearMiss.k !== k || d > reach + 1.5) this.nearMiss = { k, t: this.tick };
+      else if (this.tick - this.nearMiss.t > 8 * 60) {
+        this.survival?.bad.set(Math.floor(g.y) * this.area().w + Math.floor(g.x), this.tick);
+        this.say(`cannot get within reach of the block at ${g.x},${g.y}; trying another`);
+        this.nearMiss = { k: -1, t: 0 };
+        this.dirty = true;
+        this.idle();
+        return null;
       }
       return this.travel(g.x, g.y, reach - 0.3, g.why, true);
     }
@@ -915,11 +1098,22 @@ export class OpenBot {
   /** Watch distance to the goal for progress. */
   private track(d: number): void {
     const k = goalKey(this.goal);
-    if (this.best.key !== k) this.best = { key: k, d, t: this.tick };
+    if (this.best.key !== k) this.best = { key: k, d, t: this.tick, left: Infinity };
     else if (d < this.best.d - 1.5) {
       this.best.d = d;
       this.best.t = this.tick;
       this.progressT = this.tick;
+    }
+    // On foot along a road route that loops far round a wall (a large world: the way from home to the vault
+    // door ran 600 tiles for 100 as the crow flies), the straight distance does not shrink for over a minute.
+    // A new least of the tiles left along the route is headway too; pacing never makes one.
+    const left = this.driving() ? null : this.nav().routeLeft;
+    if (left !== null && left < this.best.left - 3) {
+      if (this.best.left !== Infinity) {
+        this.best.t = this.tick;
+        this.progressT = this.tick;
+      }
+      this.best.left = left;
     }
   }
 
@@ -946,7 +1140,8 @@ export class OpenBot {
     const keep = g.kind === "go" && !!g.drive && this.driving();
     if (keep) {
       if (Math.hypot(p.x - x, p.y - y) <= r) {
-        this.step(NO_INPUT);
+        this.driver.coast();
+        this.step(g.brake ? this.driver.brakeInput() : NO_INPUT);
         return null;
       }
       if (this.driver.driveTo(x, y, r) === null) return null;
@@ -1037,7 +1232,7 @@ export class OpenBot {
       const seal = this.survival.sealNear(g.x, g.y) ?? (ls && ls.area === this.state.areaId ? this.survival.sealNear(g.x, g.y, ls) : null);
       if (seal && !(g.kind === "mine" && Math.floor(g.x) === Math.floor(seal.x) && Math.floor(g.y) === Math.floor(seal.y))) {
         this.override = { kind: "mine", area: this.state.areaId, x: seal.x, y: seal.y, why: `break the ${seal.block} in the way` };
-        this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y}: mining it`);
+        this.say(`seal ${seal.block} in the way at ${seal.x},${seal.y} (${note}): mining it`);
         this.unreachableSince = -1;
         this.dirty = true;
         this.idle();
@@ -1073,6 +1268,64 @@ export class OpenBot {
     return ex ? { x: ex.rect.x + ex.rect.w / 2, y: ex.rect.y + ex.rect.h / 2 } : null;
   }
 
+  /** Spots tried for a goal's target from which the press still went elsewhere, and the one being tried. */
+  private clearBad: { key: string; spots: Set<string>; at: string; since: number } = { key: "", spots: new Set(), at: "", since: 0 };
+
+  /**
+   * A place to stand beside a person or object from which Interact goes to it, by the sim's own rule
+   * (objects/index.ts and vehicles/player.ts): it is nearer than any other person or usable object, and
+   * nearer than the edge of any vehicle. The nearest such place that is not in a wall or a vehicle; a place
+   * stood on for a second without getting the prompt is not offered again for this goal. Null when none.
+   */
+  /** On a doorway of this area (a body's width around it): standing there takes the bot into that place. */
+  private onDoorway(x: number, y: number): boolean {
+    const pad = 0.45;
+    return this.area().exits.some((ex) => x >= ex.rect.x - pad && x <= ex.rect.x + ex.rect.w + pad && y >= ex.rect.y - pad && y <= ex.rect.y + ex.rect.h + pad);
+  }
+
+  private clearSpot(t: EntityView, key: string): { x: number; y: number } | null {
+    const p = this.me();
+    const tick = this.state.tick;
+    const bad = this.clearBad;
+    if (bad.key !== key) this.clearBad = { key, spots: new Set(), at: "", since: tick };
+    const half = Math.max(t.w, t.h) / 2;
+    const rivals = this.state.entities.filter((v) => v.id !== t.id && v.id !== p.id && Math.hypot(v.x - t.x, v.y - t.y) < 6
+      && (v.kind === "vehicle" ? v.hp > 0 : v.kind === "npc" || (v.kind === "object" && (v.flags & Flag.Interactable) !== 0)));
+    const name = (q: { x: number; y: number }) => `${q.x.toFixed(1)},${q.y.toFixed(1)}`;
+    let best: { x: number; y: number } | null = null;
+    let bd = Infinity;
+    for (const r of [0.9, 1.25]) {
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const q = { x: t.x + Math.cos(a) * r, y: t.y + Math.sin(a) * r };
+        if (this.sim.solidAt(q.x, q.y) || this.onDoorway(q.x, q.y) || this.clearBad.spots.has(name(q))) continue;
+        let ok = true;
+        for (const v of rivals) {
+          if (v.kind === "vehicle") {
+            const edge = Math.hypot(Math.max(0, Math.abs(q.x - v.x) - v.w / 2), Math.max(0, Math.abs(q.y - v.y) - v.h / 2));
+            // Not inside its body, and the target nearer than its edge.
+            if (edge < 0.35 || r - half > edge - 0.08) ok = false;
+          } else if (Math.hypot(q.x - v.x, q.y - v.y) < r + 0.08) ok = false;
+          if (!ok) break;
+        }
+        if (!ok) continue;
+        const d = Math.hypot(q.x - p.x, q.y - p.y);
+        if (d < bd) (bd = d), (best = q);
+      }
+    }
+    if (!best) return null;
+    // Standing on it and the press still belongs to something else: this spot is no good.
+    const at = name(best);
+    if (bd < 0.3) {
+      if (this.clearBad.at !== at) (this.clearBad.at = at), (this.clearBad.since = tick);
+      else if (tick - this.clearBad.since > 60) {
+        this.clearBad.spots.add(at);
+        return this.clearSpot(t, key);
+      }
+    } else if (this.clearBad.at !== at) (this.clearBad.at = at), (this.clearBad.since = tick);
+    return best;
+  }
+
   /**
    * Something else Interact would pick instead of this target: a vehicle whose edge, or
    * another person or object, at least as near the player as the target.
@@ -1089,6 +1342,20 @@ export class OpenBot {
       } else if (v.flags & Flag.Interactable) dv = Math.hypot(v.x - p.x, v.y - p.y) - Math.max(v.w, v.h) / 2;
       else continue;
       if (dv < 2 && dv <= dt + 0.05) return v;
+    }
+    return null;
+  }
+
+  /**
+   * A person or object offered for interaction at least as near as this vehicle's edge: the
+   * sim gives Interact to them first, so getting in from here would only talk to them.
+   */
+  private closerPerson(v: EntityView): EntityView | null {
+    const p = this.me();
+    const dv = Math.hypot(Math.max(0, Math.abs(p.x - v.x) - v.w / 2), Math.max(0, Math.abs(p.y - v.y) - v.h / 2));
+    for (const e of this.state.entities) {
+      if (e.id === v.id || e.kind === "vehicle" || !(e.flags & Flag.Interactable)) continue;
+      if (Math.hypot(e.x - p.x, e.y - p.y) - Math.max(e.w, e.h) / 2 <= dv + 0.05) return e;
     }
     return null;
   }

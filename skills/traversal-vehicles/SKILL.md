@@ -26,6 +26,8 @@ Getting around is half of an open world. The vehicles fit the theme and the dist
 6. **Use vehicles in missions with their strengths:** `steal` a `heavy` van, `chase` a `fast_car`, `race` on the fast car or the best mount, `drive` deliveries on anything, `escort` on foot or riding together.
 7. **Look tags are concrete:** colour, body, one detail: "mint green city scooter", "low red sports car with a white stripe", "grey cart horse with a braided mane". Never a real brand or model name.
 8. **Tiers only.** Speed, handling and toughness are tiers 1 to 5: fast cars speed 4 to 5 and toughness 2; heavy vehicles speed 2 and toughness 4 to 5; bikes handling 5 and toughness 1.
+9. **Mounts can be tamed.** In a survival or fantasy world a wild `steed` animal, tamed with a food the player can get, becomes an owned `mount` vehicle: name the vehicle after the animal ("Wild Pony" becomes "Pony"). It is the reward of a mission or a find in act one or two, never the only way to reach a district.
+10. **On foot counts too.** Where roofs can be climbed, ladders, drainpipes, zip lines and jumps between roofs are a traversal of their own: a chase or a tail may cross them, but a story stage never needs a roof to finish.
 
 ## Checklist
 
@@ -35,6 +37,7 @@ Getting around is half of an open world. The vehicles fit the theme and the dist
 - [ ] World size matches how fast the player travels?
 - [ ] Missions use the kinds' strengths?
 - [ ] Look tags concrete, with no brand names?
+- [ ] A tamed steed names a mount vehicle, and no district can only be reached on it?
 
 ## Examples
 
@@ -44,3 +47,5 @@ Getting around is half of an open world. The vehicles fit the theme and the dist
   After: an M world; the race gives the player a fast car at the start line with a begin action `give_vehicle`.
 - Before (look): "a famous Italian sports car".
   After: "low yellow two-seat sports car with black stripes".
+- Before (survival): a horse given at the start in a world of slow walks.
+  After: the Wild Pony (`steed`) roams Flintback Hills; tamed with Wheat it becomes the Pony (`mount`, speed 3), the reward of act two's first mission.

@@ -191,7 +191,9 @@ export function TouchControls(): ReactElement | null {
     smalls = ["secondary", "dash", "special", "interact", "item"];
   } else {
     bigs = [all.attack, all.dash].filter((b) => has(b.bit));
-    smalls = ["secondary", "special", "interact", "item"];
+    // Open worlds with climbing (G2): Jump takes the first small slot, right above Attack,
+    // so the thumb finds it without looking; top-view games without Jump keep the old order.
+    smalls = ["jump", "secondary", "special", "interact", "item"];
   }
   const bigActions = new Set(bigs.map((b) => b.action));
   const smallSpecs = smalls

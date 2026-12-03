@@ -30,6 +30,8 @@ export const Button = {
   Prev: 1 << 8,
   /** Open world: reload the current gun. */
   Reload: 1 << 9,
+  /** Open world (M1 stealth): held to sneak when the player has the sneak ability. */
+  Sneak: 1 << 10,
 } as const;
 
 /** Full-screen menus of an open world. While one is open the sim is in mode "menu" and the world is frozen. */
@@ -60,7 +62,25 @@ export type UiCommand =
   | { type: "retry" }
   | { type: "abandon" }
   /** Storage box: move n of an item in (positive) or out (negative). */
-  | { type: "storage"; item: string; n: number };
+  | { type: "storage"; item: string; n: number }
+  // Fleshing out open worlds (docs/FLESHOUT.md). The comment names the work package that handles each.
+  /**
+   * L1 life: do something with the bystander, companion or animal in `state.open.nearby`.
+   * `act` is one of the ids that view lists ("talk", "rob", "follow", "wait", "dismiss", "feed", "trade").
+   */
+  | { type: "act"; act: string }
+  /** K1 clarity: make this available or active mission the one the guide and the beacon point at; "" returns to the story. */
+  | { type: "track"; quest: string }
+  /** C1 city depth: start side job `job`, or stop the running one with "". */
+  | { type: "job"; job: string }
+  /** C1: buy the property the player is standing at. */
+  | { type: "buy_property"; property: string }
+  /** C1: sell n of an item to the open shop. */
+  | { type: "shop_sell"; item: string; n: number }
+  /** V1 survival depth: eat one of a food item from the inventory. */
+  | { type: "eat"; item: string }
+  /** M1 story: put away the call on screen. */
+  | { type: "call_dismiss" };
 
 export interface InputFrame {
   /** Movement, each -1..1. In top view y is down-screen. */
@@ -78,6 +98,15 @@ export interface InputFrame {
    * when aimX/aimY are zero. Absent means "the cell in front of the player".
    */
   cursor?: { x: number; y: number };
+  /**
+   * Open world, chase and first-person cameras (F1): the heading the camera faces, in
+   * radians (0 = +x, increasing toward +y, the same convention as EntityView.dir). When
+   * present the player faces and aims along it whatever the movement direction, so
+   * movement strafes, and "use" prefers what is in front. Movement stays in world space:
+   * the input layer rotates the stick or keys by the camera before filling moveX/moveY.
+   * Absent for the overhead camera, bots and recorded inputs, which behave as before.
+   */
+  look?: number;
 }
 
 export const NO_INPUT: InputFrame = { moveX: 0, moveY: 0, aimX: 0, aimY: 0, buttons: 0 };
@@ -88,7 +117,9 @@ export type EntityKind = "player" | "enemy" | "boss" | "npc" | "object" | "picku
   /** Open world: a car, boat or mount (ref = vehicle id). `dir` is its heading. */
   | "vehicle"
   /** Open world: an ambient pedestrian (ref = ped id). */
-  | "ped";
+  | "ped"
+  /** Open world (V1): an animal (ref = creature id). */
+  | "creature";
 
 /** Animation state the renderer maps to frames or procedural motion. */
 export type Anim =
@@ -123,6 +154,15 @@ export const Flag = {
   Owned: 1 << 17,
   /** Vehicle: burning and about to explode; get out. */
   Wrecking: 1 << 18,
+  // Fleshing out open worlds (docs/FLESHOUT.md)
+  /** L1/V1: fights for the player: a companion or a tamed pet. Never a target for the player's attacks. */
+  Ally: 1 << 19,
+  /** V1: a tamed animal. */
+  Tame: 1 << 20,
+  /** M1: the player is sneaking. */
+  Sneaking: 1 << 21,
+  /** X1: on a rooftop or ledge above the street (EntityView.level says which). */
+  Raised: 1 << 22,
 } as const;
 
 /**
@@ -175,6 +215,16 @@ export interface EntityView {
   variant: string;
   /** Light radius in tiles, 0 for none. */
   light: number;
+  /**
+   * Open world (L1): a short line this entity is saying right now, drawn over its head
+   * for a moment (a greeting, a taunt, a plea). Absent or "" when silent.
+   */
+  say?: string;
+  /**
+   * Open world (X1): 0 or absent on the ground, 1 on a rooftop or ledge. `z` carries the
+   * height to draw at; `level` is what the rules use (who can reach and see whom).
+   */
+  level?: number;
 }
 
 /** Where the player should go for an objective. */
@@ -231,6 +281,17 @@ export interface GuideView {
   /** Why this is the next step when it is not the quest stage itself: "The gate to Beacon Crown needs the Glacier Key." Empty otherwise. */
   reason: string;
   target: ObjectiveTarget | null;
+  // K1 clarity (docs/FLESHOUT.md); absent in games and builds that do not fill them.
+  /**
+   * How to do it, when the instruction alone does not say: the control and the method
+   * in one plain sentence with control tokens ("Hold {interact} beside a car to take it.").
+   * Engine-written. "" or absent when the instruction is enough.
+   */
+  how?: string;
+  /** Live count for the step, when it has one: 2 of 5 crates. */
+  progress?: { n: number; of: number };
+  /** What comes after this step, at most two short engine-written lines, so the player sees where it is heading. */
+  after?: string[];
 }
 
 export interface DialogueView {
@@ -258,6 +319,8 @@ export interface PlayerView {
   upgrades: Record<string, number>;
   /** Quick-slot consumable item id, or "". */
   quickItem: string;
+  /** Open world (C1): armour left, 0..1 of what the worn armour started with; absent or 0 when none is worn. */
+  armor?: number;
 }
 
 export type SimMode =
@@ -462,6 +525,218 @@ export interface OpenView {
   money: number;
   /** Reputation -100..100 by faction id. */
   rep: Record<string, number>;
+  /*
+   * Fleshing out (docs/FLESHOUT.md). Every field below is optional: a system that is not
+   * in the game (or not built yet) leaves its field absent, and HUD code reads `?.`.
+   */
+  /** K1 clarity: the lesson on screen during the first minutes, or null. */
+  tutorial?: TutorialView | null;
+  /** K1 clarity: what there is to do right now besides the tracked step, nearest first (the free-roam list). */
+  todo?: TodoView[];
+  /** M1 story: the act the story is in, or null when the game has no acts. */
+  act?: {
+    n: number;
+    of: number;
+    title: string;
+    /** The act's intro sentence (model-written, shown as written on the act banner). */
+    intro?: string;
+    /** Seconds the act banner has left on screen; 0 or absent when it is not showing. */
+    banner?: number;
+  } | null;
+  /** M1 story: the phone or radio call on screen, or null. */
+  call?: CallView | null;
+  /** M1 stealth: null unless a stage with a spotted fail or a tail objective is active, or the player is sneaking. */
+  stealth?: StealthView | null;
+  /** L1 life: who is with the player. */
+  companions?: CompanionView[];
+  /** L1 life: the bystander, companion or animal the player is facing and what can be done with them, or null. */
+  nearby?: NearbyView | null;
+  /** L1 life: the street event in progress near the player, or null. */
+  event?: WorldEventView | null;
+  /** X1 exploration. */
+  explore?: ExploreView | null;
+  /** V1 survival depth: null when the game has no needs. */
+  needs?: NeedsView | null;
+  /** C1 city depth: the side job in progress, or null. */
+  job?: JobView | null;
+  /** C1 city depth: every property and whether it is owned. */
+  properties?: PropertyView[];
+}
+
+/** K1: one lesson of the opening tutorial. Text is engine-written with control tokens like hints. */
+export interface TutorialView {
+  /** What it teaches: "move", "look", "interact", "map", "drive", "gather", "craft", ... */
+  about: string;
+  text: string;
+  /** 1-based position in the lesson list, and its length. */
+  step: number;
+  of: number;
+}
+
+/** K1: something available to do. */
+export interface TodoView {
+  id: string;
+  /** "story" | "side" | "activity" | "finale" | "job" | "property" | "event" | "secret" | "shop" */
+  kind: string;
+  title: string;
+  /** Engine-written: who or what and where ("Talk to Rook at the Tin Anchor, Harbor Row"). */
+  text: string;
+  area: string;
+  x: number;
+  y: number;
+  /** Path distance in tiles when known, else straight-line. */
+  dist: number;
+  /** The quest id to pass to the `track` command, when it can be tracked. */
+  quest?: string;
+  /** True for the mission the player chose with `track` (the guide and the beacon follow it). */
+  tracked?: boolean;
+}
+
+/** M1: a call from a character. Does not stop play. */
+export interface CallView {
+  /** NPC id and display name. */
+  from: string;
+  name: string;
+  text: string;
+  /** Seconds left on screen. */
+  t: number;
+}
+
+/** M1: how hidden the player is. */
+export interface StealthView {
+  /** The player is sneaking. */
+  sneaking: boolean;
+  /** 0 unseen .. 1 spotted: how far the most suspicious watcher's notice has filled. */
+  notice: number;
+  /** Tail objectives: -1 too close, 0 good, 1 falling behind. Absent otherwise. */
+  tail?: number;
+  /** Tail objectives: the target's entity (the NPC, or the vehicle it drives), the distance to it and the band to keep (tiles), and 0..1 of the lost timer. */
+  target?: number;
+  dist?: number;
+  near?: number;
+  far?: number;
+  lost?: number;
+  /** Watchers near the player whose sight matters now, for sight cones: where they look (radians), how far they see in a cone of how many degrees, and their notice 0..1. */
+  watchers?: WatcherView[];
+}
+
+/** M1: one watcher's sight, for the sight cone the renderer draws. */
+export interface WatcherView {
+  entity: number;
+  x: number;
+  y: number;
+  dir: number;
+  range: number;
+  cone: number;
+  notice: number;
+}
+
+/** L1 */
+export interface CompanionView {
+  npc: string;
+  name: string;
+  entity: number;
+  hp: number;
+  maxHp: number;
+  state: "follow" | "wait" | "fight" | "down" | "riding";
+}
+
+/** L1: what the interact prompt offers for a living thing. */
+export interface NearbyView {
+  entity: number;
+  name: string;
+  /** Acts in the order the prompt lists them; the first is what a plain press of interact does. Labels are engine-written. */
+  acts: { id: string; label: string }[];
+}
+
+/** L1 */
+export interface WorldEventView {
+  kind: string;
+  /** Engine-written: what is happening and what the player can do ("A thief is robbing someone. Stop him."). */
+  text: string;
+  x: number;
+  y: number;
+  /** Seconds until it ends on its own. */
+  timeLeft: number;
+}
+
+/** X1 */
+export interface ExploreView {
+  /** 0 on the ground, 1 on a rooftop or ledge. */
+  level: number;
+  /** What the jump or interact button would do here: "" | "climb" | "drop" | "zip" | "vault" | "enter" | "search". */
+  prompt: string;
+  /** Hidden collectibles found and their total; total 0 when the game has none. */
+  found: number;
+  total: number;
+  /** Stashes found and their total. */
+  stashes: number;
+  stashTotal: number;
+  /**
+   * X1 additions. `prompt` may also be "jump" (across to the next roof). `what` names what the
+   * prompt acts on, engine-written ("the ladder", "the drainpipe", "the hidden stash"), "" for nothing.
+   * `foundIds` lists the secrets already found (the 3D layer hides their glint).
+   */
+  what?: string;
+  foundIds?: string[];
+}
+
+/**
+ * V1: each 0 (empty) .. 1 (full); absent when that need is off. The view is also present
+ * (with neither need) in games with animals, crops or fishing but no needs, for the
+ * optional fields below.
+ */
+export interface NeedsView {
+  hunger?: number;
+  warmth?: number;
+  /**
+   * What the interact button does here now, engine-written with control tokens
+   * ("{interact} Feed the Ridge Goat (1 of 2)"). `act` is feed, harvest, plant, cast,
+   * reel, collect; `x, y` is the thing it acts on; `entity` the animal when there is one.
+   */
+  prompt?: { act: string; label: string; x: number; y: number; entity?: number } | null;
+  /** The fishing line while it is out: where the bobber floats, and "wait" or "bite". */
+  fishing?: { state: "wait" | "bite"; x: number; y: number } | null;
+  /** Planted crops in the current area near the player: flat [x, y, stage, stages] per crop (tile coordinates). */
+  crops?: number[];
+}
+
+/** C1 */
+export interface JobView {
+  job: string;
+  name: string;
+  kind: string;
+  /** Engine-written current step ("Drive the fare to the Glass Arcade"). */
+  instruction: string;
+  target: ObjectiveTarget | null;
+  /** Fares, deliveries or targets done this run, and money earned this run. */
+  done: number;
+  earned: number;
+  /** Seconds left for the current step, -1 when untimed. */
+  timeLeft: number;
+  /** "offer": the player can start this job here (the prompt); "running": it is in progress. Absent = running. */
+  state?: "offer" | "running";
+  /** What the next fare, delivery or target pays, in currency units. */
+  pay?: number;
+}
+
+/** C1 */
+export interface PropertyView {
+  id: string;
+  name: string;
+  owned: boolean;
+  /** In currency units. */
+  price: number;
+  /** Per day, in currency units. */
+  income: number;
+  x: number;
+  y: number;
+  /** The player stands at its door: the buy prompt (not owned) or the visit (owned). */
+  here?: boolean;
+  /** Income waiting to be collected there, in currency units. */
+  bank?: number;
+  /** Owning it makes it a safehouse. */
+  safehouse?: boolean;
 }
 
 /**
@@ -522,7 +797,8 @@ export type SimEvent =
   | { t: "area"; from: string; to: string }
   | { t: "ambience"; lighting: string; weather: string; music: string }
   | { t: "respawn"; x: number; y: number }
-  | { t: "end"; result: "won" | "lost"; text: string }
+  /** `title`: the ending's title when the story chose one (spec.open.story.endings), for the end screen. */
+  | { t: "end"; result: "won" | "lost"; text: string; title?: string }
   // Open world events (docs/OPENWORLD.md). The comment names the work package that emits each.
   /** S2 */
   | { t: "vehicle"; id: number; ref: string; state: "enter" | "exit" | "wreck" | "horn" | "siren_on" | "siren_off" | "skid"; x: number; y: number }
@@ -551,7 +827,46 @@ export type SimEvent =
   /** S4: tile index is y * area.w + x. */
   | { t: "block"; state: "hit" | "mined" | "placed"; block: string; x: number; y: number; progress: number }
   /** S4 */
-  | { t: "craft"; recipe: string; item: string; n: number };
+  | { t: "craft"; recipe: string; item: string; n: number }
+  // Fleshing out open worlds (docs/FLESHOUT.md). The comment names the work package that emits each.
+  /** L1: an entity says a line out loud (a bark, a bystander's answer, a plea). */
+  | { t: "say"; id: number; who: string; text: string }
+  /** L1 */
+  | { t: "world_event"; kind: string; state: "start" | "done" | "missed"; text: string; x: number; y: number }
+  /** L1 */
+  | { t: "companion"; npc: string; state: "joined" | "left" | "down" | "up" }
+  /** M1 */
+  | { t: "call"; from: string; name: string; text: string }
+  /** M1: a story act begins. */
+  | { t: "act"; n: number; title: string; text: string }
+  /** M1 */
+  | { t: "stealth"; state: "hidden" | "noticed" | "spotted" }
+  /** X1 */
+  | { t: "climb"; state: "up" | "down" | "zip" | "vault"; x: number; y: number }
+  /** X1: a stash or collectible found. */
+  | { t: "secret"; kind: string; found: number; total: number; x: number; y: number }
+  /** X1: the player goes into or comes out of an ordinary building. */
+  | { t: "building"; state: "enter" | "leave"; x: number; y: number }
+  /** V1 */
+  | { t: "need"; need: string; state: "low" | "empty" | "ok" }
+  /** V1 */
+  | { t: "eat"; item: string }
+  /** V1 */
+  | { t: "tame"; creature: string; name: string }
+  /** V1: a crop reached its last stage. */
+  | { t: "grown"; block: string; x: number; y: number }
+  /** V1 */
+  | { t: "fish"; state: "cast" | "bite" | "catch" | "miss"; item: string }
+  /** C1 */
+  | { t: "job"; job: string; state: "start" | "step" | "done" | "failed"; pay: number; text: string }
+  /** C1 */
+  | { t: "property"; property: string; state: "bought" | "income"; n: number }
+  /** C1: the law caught the player instead of killing them. */
+  | { t: "busted"; cost: number }
+  /** C1 */
+  | { t: "sell"; item: string; n: number; money: number }
+  /** K1: a tutorial lesson was shown or completed. */
+  | { t: "lesson"; about: string; state: "show" | "done" };
 
 /* --------------------------------------------------------------------- sim */
 
@@ -601,6 +916,19 @@ export interface Injection {
    * mined them on the way): every tile of those blocks is cleared.
    */
   seals?: string[];
+  // Fleshing out open worlds (docs/FLESHOUT.md)
+  /** Needs by id ("hunger", "warmth") set to 0..1. */
+  needs?: Record<string, number>;
+  /** NPC ids made companions. */
+  companions?: string[];
+  /** Property ids owned. */
+  properties?: string[];
+  /** Start this street event near the player. */
+  worldEvent?: string;
+  /** Story act (1-based). */
+  act?: number;
+  /** Skip the opening tutorial (bots that do not need it set this). */
+  noTutorial?: boolean;
 }
 
 export interface Sim {

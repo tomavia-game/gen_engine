@@ -78,6 +78,12 @@ export class OpenSky {
     this.stars.visible = l.stars > 0.02;
   }
 
+  /** D2: the dome's radius (tiles); it follows the camera, so only the far plane cares. */
+  setRadius(r: number): void {
+    const k = r / 800;
+    if (this.group.scale.x !== k) this.group.scale.setScalar(k);
+  }
+
   update(cam: THREE.Vector3): void {
     this.group.position.copy(cam);
   }

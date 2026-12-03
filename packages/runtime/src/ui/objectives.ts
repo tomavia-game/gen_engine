@@ -37,9 +37,13 @@ export interface NextStep {
 
 const norm = (s: string) => s.trim().replace(/[.!\s]+$/, "").toLowerCase();
 
-/** The single next thing to do: the guide, else the main quest. */
-export function nextStep(state: SimState): NextStep | null {
-  const main = mainQuest(state);
+/**
+ * The single next thing to do: the guide, else the main quest. `against` is the quest the
+ * caller already shows (an open world's active mission, which need not be a main quest):
+ * the step is a detour when the guide says something other than that quest's line.
+ */
+export function nextStep(state: SimState, against?: QuestView | null): NextStep | null {
+  const main = against ?? mainQuest(state);
   const g = state.guide;
   if (g && g.instruction.trim()) {
     const detour = !main || norm(g.instruction) !== norm(questLine(main));

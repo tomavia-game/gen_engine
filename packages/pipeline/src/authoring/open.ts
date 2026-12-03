@@ -22,6 +22,8 @@ import {
 } from "@gen/spec";
 import { openAvailable } from "@gen/design";
 import { S, type Infer } from "../schema/builder";
+import type { StoryOut } from "./story";
+import type { FleshSettings, StreetsOut, WildOut } from "./flesh";
 
 /** Families that write the sandbox part (vehicles and factions) and the crafting part (blocks and recipes). */
 export const writesSandbox = (f: OpenFamily | "") => f === "city" || f === "both" || f === "core";
@@ -123,10 +125,25 @@ export type CraftingOut = Infer<ReturnType<typeof craftingSchema>>;
 
 /* -------------------------------------------------------------- missions */
 
-/** Actions a mission stage may run when it begins (safe to run twice). */
-export const BEGIN_ACTIONS = ["spawn_vehicle", "give_vehicle", "add_wanted", "spawn_item", "spawn_enemy", "set_time", "mark"] as const;
+/** Actions a mission stage may run when it begins (safe to run twice: a call only shows a line). */
+export const BEGIN_ACTIONS = ["spawn_vehicle", "give_vehicle", "add_wanted", "spawn_item", "spawn_enemy", "set_time", "mark", "call"] as const;
 
-export const missionsSchema = () =>
+/** Whether the simulation plays `call` actions yet (M1). Until it does, schemas do not ask for them and compile drops them. */
+export const callsEnabled = (): boolean => openAvailable(ACTIONS).includes("call");
+
+/** Which part of the game one missions call writes: the whole game (one call), or one act of a story in acts. */
+export interface MissionsScope {
+  act: number;
+  acts: number;
+}
+
+const missionCount = (scope?: MissionsScope): string => {
+  if (!scope) return "9-10 story missions over three acts, a finale, 2-3 activities and at most 2 side missions.";
+  const finale = scope.act === scope.acts ? ", then the finale" : "";
+  return `Act ${scope.act} of ${scope.acts} only: its 3-4 story missions in order (the ids planned for this act)${finale}, and its 1-2 side missions or activities.`;
+};
+
+export const missionsSchema = (scope?: MissionsScope) =>
   S.obj({
     missions: S.arr(S.obj({
       id: S.str(),
@@ -146,13 +163,24 @@ export const missionsSchema = () =>
         timer: S.int("0 none, 1 generous to 5 tight; route stages only"),
         fail: S.en(["", ...openAvailable(MISSION_FAILS, "top")]),
         failRef: S.str(),
-        begin: S.obj({ do: S.en(["", ...BEGIN_ACTIONS]), ref: S.str(), n: S.int(), at: S.str("landmark id"), text: S.str("driver enemy id for spawn_vehicle") }),
+        begin: S.obj({ do: S.en(["", ...BEGIN_ACTIONS.filter((x) => x !== "call" && openAvailable(ACTIONS).includes(x))]), ref: S.str(), n: S.int(), at: S.str("landmark id"), text: S.str("driver enemy id for spawn_vehicle") }),
         then: S.arr(S.obj({ do: S.en(openAvailable(ACTIONS)), ref: S.str(), n: S.int(), at: S.str() }), "Actions when the stage completes, usually []."),
-      }), "2-4 stages, one verb each."),
+        ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the stage begins, or \"\""), text: S.str("What they say, under 120 chars: news, a warning or a taunt in their voice; never the step itself.") }) } : {}),
+      }), scope ? "3-5 stages, one verb each, mixing objective types." : "2-4 stages, one verb each."),
       rewards: S.arr(S.obj({ do: S.en(openAvailable(ACTIONS)), ref: S.str(), n: S.int() }), "give_item the next gun or tool, set_flag that opens a district, unlock_recipe."),
-    }), "5-6 story missions, a finale, 2-3 activities and at most 2 side missions."),
+      ...(callsEnabled() ? { call: S.obj({ from: S.str("npc id who calls when the mission is done, or \"\""), text: S.str("What they say, under 120 chars: what the mission opened and who to see next.") }) } : {}),
+    }), missionCount(scope)),
   });
-export type MissionsOut = Infer<ReturnType<typeof missionsSchema>>;
+/** A mission as written; `act` is set in code from the call that wrote it (the per-act calls). */
+export type MissionOut = Infer<ReturnType<typeof missionsSchema>>["missions"][number] & {
+  act?: number;
+  /** A call when the mission is done (present once the simulation plays calls). */
+  call?: { from: string; text: string };
+  stages: (Infer<ReturnType<typeof missionsSchema>>["missions"][number]["stages"][number] & { call?: { from: string; text: string } })[];
+};
+export interface MissionsOut {
+  missions: MissionOut[];
+}
 
 /** The open-world sections of one game. Null parts failed or were not written for this family. */
 export interface OpenSections {
@@ -161,4 +189,11 @@ export interface OpenSections {
   sandbox: SandboxOut | null;
   crafting: CraftingOut | null;
   missions: MissionsOut | null;
+  /** The story bible (authoring/story.ts): acts, endings, the rival. Absent or null when it was not written. */
+  story?: StoryOut | null;
+  /** Fleshed-out systems (authoring/flesh.ts): city-side and survival-side content. Absent or null when not written. */
+  streets?: StreetsOut | null;
+  wild?: WildOut | null;
+  /** Settings of a compiled game (decompile only; models never write this). */
+  settings?: FleshSettings;
 }

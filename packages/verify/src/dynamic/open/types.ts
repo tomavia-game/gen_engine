@@ -6,7 +6,8 @@
  */
 export type Goal =
   /** `drive`: the vehicle itself must arrive (deliver it, race, drive to): stay in it until within r. */
-  | { kind: "go"; area: string; x: number; y: number; r: number; why: string; exit?: boolean; feet?: boolean; drive?: boolean }
+  /** `brake`: inside r, brake rather than coast (a car keeping its distance behind a moving target). */
+  | { kind: "go"; area: string; x: number; y: number; r: number; why: string; exit?: boolean; feet?: boolean; drive?: boolean; brake?: boolean }
   /** Interact with an NPC (talk, take a mission, hand something over). */
   | { kind: "talk"; area: string; npc: string; x: number; y: number; why: string }
   /** Interact with an object (a switch, a chest, a station). */
@@ -32,6 +33,10 @@ export type Goal =
   | { kind: "craft"; recipe: string; n: number; why: string; station?: { x: number; y: number } }
   /** Place a block item on this tile (build mode). */
   | { kind: "place"; area: string; item: string; x: number; y: number; why: string }
+  /** Feed a wild animal the food it is tamed with (walk up to it and press interact). */
+  | { kind: "feed"; area: string; entity: number; x: number; y: number; why: string }
+  /** Fish: stand at x, y on the water's edge, face the water tile at wx, wy, cast, and reel in on the bite. */
+  | { kind: "fish"; area: string; x: number; y: number; wx: number; wy: number; why: string }
   /** Sleep in the bed object at this tile. */
   | { kind: "sleep"; area: string; x: number; y: number; why: string }
   /** A skill takes over this tick (gathering, crafting, building); it steps the sim itself. */
@@ -42,7 +47,7 @@ export const goalKey = (g: Goal): string => {
   switch (g.kind) {
     case "talk": return `talk:${g.area}:${g.npc}`;
     case "use": return `use:${g.area}:${g.ref}`;
-    case "smash": case "board": case "chase": return `${g.kind}:${g.entity}`;
+    case "smash": case "board": case "chase": case "feed": return `${g.kind}:${g.entity}`;
     case "hunt": return `hunt:${g.area}:${g.refs.join(",")}`;
     case "boss": return `boss:${g.ref}`;
     case "escape": return "escape";

@@ -12,9 +12,9 @@ import { openControlGroups } from "../../input/reference";
 const FACE = new Set(["A", "B", "X", "Y"]);
 
 export function OpenControls(): ReactElement {
-  const { kind, view, relevant, spec, state, game } = useHud();
+  const { kind, view, relevant, spec, state, game, camera } = useHud();
   const twin = !!game?.twinStick || (view === "top" && spec.player.aim === "twin_stick");
-  const groups = openControlGroups(spec, state, kind, view, relevant, twin);
+  const groups = openControlGroups(spec, state, kind, view, relevant, twin, camera?.().mode);
   const device = kind === "gamepad" ? "Controller" : kind === "touch" ? "Touch" : "Keyboard and mouse";
   return (
     <div className="gx-controls gx-ow-controls" aria-label="Controls">

@@ -1,0 +1,240 @@
+{
+ "at": "2026-12-03T07:51:24.150Z",
+ "runs": [
+  {
+   "prompt": "make minecraft",
+   "ok": true,
+   "seconds": 231.9,
+   "usd": 1.9284,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 37.3,
+    "brief_extras": 5.2,
+    "encounters": 7.6,
+    "brief_open": 8.9,
+    "story": 54.7,
+    "skeleton_fighters": 9.7,
+    "wild": 10.1,
+    "skeleton_logic": 10.6,
+    "missions_act3": 13.2,
+    "skeleton_regions": 13.8,
+    "missions_act2": 15.4,
+    "crafting": 16.1,
+    "skeleton_people": 17.1,
+    "skeleton": 17.1,
+    "missions_act1": 19.3,
+    "missions": 19.3,
+    "open_parts": 19.4,
+    "tables": 4.3,
+    "rules": 4.8,
+    "asset_match": 8.5,
+    "narrative_cast": 18.6,
+    "narrative": 19.7,
+    "comprehension": 1.5,
+    "comprehension_missions": 10.9,
+    "text_repair": 5.8,
+    "verify_static": 5.3,
+    "verify_full": 72.3
+   },
+   "headline": {
+    "title": "Blockwood Valley",
+    "view": "top",
+    "regions": 6,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 8,
+    "quests": 11,
+    "dialogueNodes": 43,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat the Gloom King in the Gloom Den and bring the sun back to Blockwood Valley.",
+      "firstStep": "Talk to Granny Oak at Granny's Stump in Cozy Clearing, then gather 4 Oak Logs in Cozy Clearing.",
+      "where": "Cozy Clearing",
+      "confusing": "The screens say to build a bed at Home Clearing before dark, but Granny Oak's first task is only to gather 4 Oak Logs in Cozy Clearing and she does not mention Home Clearing, and the quest log is empty, so it is unclear when the bed quest becomes active."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition",
+   "ok": true,
+   "seconds": 232.6,
+   "usd": 0.9549,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "abilities",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 39.3,
+    "brief_extras": 5.1,
+    "encounters": 7.5,
+    "brief_open": 8.5,
+    "story": 60.2,
+    "skeleton_fighters": 8.4,
+    "wild": 10.7,
+    "skeleton_logic": 11.7,
+    "skeleton_regions": 14.1,
+    "missions_act3": 14.1,
+    "missions_act2": 15.1,
+    "missions_act1": 18.7,
+    "missions": 18.7,
+    "skeleton_people": 19.7,
+    "skeleton": 19.7,
+    "crafting": 22,
+    "open_parts": 22,
+    "tables": 5.4,
+    "rules": 5.6,
+    "narrative_cast": 18.6,
+    "narrative": 23.2,
+    "comprehension": 1.9,
+    "asset_match": 28.6,
+    "comprehension_missions": 17,
+    "text_repair": 4.9,
+    "verify_static": 0.7,
+    "verify_full": 58.3
+   },
+   "headline": {
+    "title": "Whiteout Ledger",
+    "view": "top",
+    "regions": 6,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 8,
+    "quests": 13,
+    "dialogueNodes": 43,
+    "rules": 4,
+    "checklist": "7/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Pale Warden in the Aurora Pit to end the long night on Whiteout Ledger.",
+      "firstStep": "Talk to Old Hilde at Hilde's Lean-to.",
+      "where": "Pine Hollow",
+      "confusing": "Old Hilde asks you to gather 4 Logs and make a workbench, but the quest log is empty and the map marker says \"Logs for the Winter\"; it is unclear whether the workbench is part of the Cabin Clearing build or a separate step."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a rainy harbour city where you are a smuggler with a fast boat who works for two rival crews and has to pick one before the port authority closes in",
+   "ok": true,
+   "seconds": 221.6,
+   "usd": 2.0465,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 33.6,
+    "brief_extras": 5.5,
+    "encounters": 6.9,
+    "brief_open": 8.5,
+    "story": 52,
+    "sandbox": 9.4,
+    "skeleton_fighters": 10.5,
+    "streets": 10.7,
+    "skeleton_logic": 11.2,
+    "skeleton_regions": 14.5,
+    "missions_act1": 14.9,
+    "missions_act3": 16.8,
+    "missions_act2": 18.6,
+    "missions": 18.6,
+    "open_parts": 18.6,
+    "skeleton_people": 19.1,
+    "skeleton": 19.1,
+    "rules": 5.4,
+    "tables": 7,
+    "asset_match": 8.3,
+    "narrative_cast": 18.1,
+    "narrative": 24,
+    "comprehension": 2.5,
+    "comprehension_missions": 13.7,
+    "text_repair": 5.9,
+    "verify_static": 2,
+    "verify_full": 55.8,
+    "content_review": 3
+   },
+   "headline": {
+    "title": "Low Tide Run",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 9,
+    "quests": 13,
+    "dialogueNodes": 43,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Commissioner Vane in the Customs Tower to end the smuggling war (and stop the Port Authority from closing the harbour).",
+      "firstStep": "Start in Saltmarket, talk to Old Mags at the Mags' Bar, and take her job: steal the Rust Skiff and drive it to Mags' Bar.",
+      "where": "Mags' Bar in Saltmarket",
+      "confusing": "The title says to pick one of two rival crews before the port closes, but no crew names are shown and the quest log is empty, and the first job is a theft that Old Mags says the police are already hunting you for; it is unclear how picking a crew relates to defeating Commissioner Vane."
+     }
+    }
+   ]
+  }
+ ]
+}

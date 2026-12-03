@@ -53,6 +53,25 @@ const SAMPLES: { [K in SimEvent["t"]]: Extract<SimEvent, { t: K }> } = {
   save: { t: "save", label: "Day 1" },
   block: { t: "block", state: "mined", block: "stone_rock", x: 1, y: 1, progress: 1 },
   craft: { t: "craft", recipe: "r", item: "plank", n: 4 },
+  say: { t: "say", id: 4, who: "Rook", text: "Morning." },
+  world_event: { t: "world_event", kind: "mugging", state: "start", text: "A thief is robbing someone. Stop him.", x: 14, y: 5 },
+  companion: { t: "companion", npc: "rook", state: "joined" },
+  call: { t: "call", from: "rook", name: "Rook", text: "They are on to you. Get off the main road." },
+  act: { t: "act", n: 2, title: "The Docks", text: "The harbour is open. Find the foreman." },
+  stealth: { t: "stealth", state: "noticed" },
+  climb: { t: "climb", state: "up", x: 10, y: 5 },
+  secret: { t: "secret", kind: "stash", found: 1, total: 6, x: 10, y: 5 },
+  building: { t: "building", state: "enter", x: 10, y: 5 },
+  need: { t: "need", need: "hunger", state: "low" },
+  eat: { t: "eat", item: "stew" },
+  tame: { t: "tame", creature: "hound", name: "Hound" },
+  grown: { t: "grown", block: "wheat", x: 10, y: 5 },
+  fish: { t: "fish", state: "catch", item: "trout" },
+  job: { t: "job", job: "cab", state: "step", pay: 40, text: "Fare delivered." },
+  property: { t: "property", property: "loft", state: "bought", n: 900 },
+  busted: { t: "busted", cost: 50 },
+  sell: { t: "sell", item: "hide", n: 2, money: 30 },
+  lesson: { t: "lesson", about: "move", state: "show" },
 };
 
 /** Events that are purely visual or drive music through state. */
@@ -84,6 +103,31 @@ describe("event to sound mapping", () => {
       expect(Math.abs(c.pan)).toBeLessThanOrEqual(PAN_MAX);
       expect(c.vol).toBeGreaterThan(0);
     }
+  });
+
+  it("gives the docs/FLESHOUT.md events their sounds, quiet for the frequent ones (G2)", () => {
+    const s = SAMPLES;
+    const one = (e: SimEvent) => map([e])[0]!;
+    expect(sounds([{ ...s.world_event, state: "start" }, { ...s.world_event, state: "done" }, { ...s.world_event, state: "missed" }]))
+      .toEqual(["event_start", "event_done", "event_missed"]);
+    expect(sounds([{ ...s.fish, state: "cast" }, { ...s.fish, state: "bite" }, { ...s.fish, state: "catch" }, { ...s.fish, state: "miss" }]))
+      .toEqual(["fish_cast", "fish_bite", "fish_catch", "fish_miss"]);
+    expect(sounds([{ ...s.stealth, state: "hidden" }, { ...s.stealth, state: "noticed" }, { ...s.stealth, state: "spotted" }]))
+      .toEqual(["stealth_hidden", "stealth_notice", "stealth_spotted"]);
+    expect(sounds([{ ...s.job, state: "start" }, { ...s.job, state: "step" }, { ...s.job, state: "done" }, { ...s.job, state: "failed" }]))
+      .toEqual(["job_start", "job_step", "job_done", "job_fail"]);
+    expect(sounds([{ t: "need", need: "hunger", state: "ok" }])).toEqual([]);
+    // Frequent sounds stay quiet and low; the moments the player must notice are loud and high.
+    for (const e of [s.say, s.climb, s.grown, { ...s.job, state: "step" as const }]) {
+      expect(one(e).priority).toBeLessThanOrEqual(5);
+      expect(one(e).vol).toBeLessThanOrEqual(0.7);
+    }
+    for (const e of [s.act, s.busted, { ...s.fish, state: "bite" as const }, { ...s.stealth, state: "spotted" as const }]) {
+      expect(one(e).priority).toBeGreaterThanOrEqual(9);
+    }
+    // One chatter blip and one crop chime per tick; a sale or income already voiced by money stays quiet.
+    expect(sounds([s.say, { ...s.say, id: 5 }, s.grown, { ...s.grown, x: 11 }])).toHaveLength(2);
+    expect(sounds([s.sell, { t: "money", n: 30, total: 30 }])).toEqual(["cash_in"]);
   });
 
   it("covers every variant of multi-state events", () => {
@@ -139,8 +183,10 @@ describe("event to sound mapping", () => {
 
   it("picks a pickup sound for every item kind", () => {
     const s = testSpec();
-    // Every kind, open-world ones included, has its own sound.
-    const kinds = Object.keys(ITEM_KINDS);
+    // Every kind, open-world ones included, has its own sound. The four docs/FLESHOUT.md
+    // kinds borrow one until the presentation pass; drop them from this list as they get theirs.
+    const borrowed = ["food", "seed", "armor", "note"];
+    const kinds = Object.keys(ITEM_KINDS).filter((k) => !borrowed.includes(k));
     s.items = kinds.map((kind) => ({ id: `it_${kind}`, name: kind, kind: kind as never, look: { tags: "" }, desc: "", ref: "", n: 1 }));
     const m = new EventMapper(s);
     const got = m.map(kinds.map((k) => ({ ...SAMPLES.pickup, item: `it_${k}` })), state, 0).map((c) => c.sound);

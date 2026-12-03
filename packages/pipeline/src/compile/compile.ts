@@ -20,7 +20,7 @@ import {
 import { PALETTE_IDS } from "@gen/design";
 import { playerHitDamage } from "@gen/verify/fairness";
 import { BOSS_HP, DIFFICULTY_SETTING, ENEMY_HP, difficultyHpMul, t5 } from "@gen/spec";
-import type { Axes } from "../authoring/axes";
+import { decidedCamera, decidedDifficulty, decidedMinutes, type Axes } from "../authoring/axes";
 import type { BriefOut, EncountersOut, NarrativeOut, SkeletonOut, TablesOut } from "../authoring/schemas";
 import { CHECK_KINDS } from "../authoring/schemas";
 import type { OpenSections } from "../authoring/open";
@@ -30,13 +30,16 @@ import { districtFor, ensureHome, openBlock, openLayout, placeFor } from "./open
 import { closeMissions, missionMeta, missionQuests, openOrphanGates, openStageText, settleChoices, settleMissionItems, settleRecipeInputs, settleStages, stageExtras } from "./open/missions";
 import { carryShopHeals, closeSandbox, closeSurvival, tierPrice } from "./open/closure";
 import { fixSeals, raiseSupply } from "./open/seals";
+import { buildBarks, buildStory, registerEndings } from "./open/story";
 import { arr, bool, clamp, clip, hash, int, num, slug, str, tier, titleCase, uniq, uniqueSlug } from "../util/text";
 import { defaultLook, defaultPhases, paletteFor } from "./defaults";
 import { newTables, normActions, normConds, normGate, normObjective, normTrigger, resolveRef, type Ctx } from "./logic";
 import { pruneDangling } from "./prune";
+import { animalGives, buildFlesh } from "./open/flesh/build";
+import { settleFlesh } from "./open/flesh/settle";
 import { regionOrder, solve } from "./solver";
 import { SHOP_MAX_OPEN } from "./open/closure";
-import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
+import { abilityFor, aimFor, archetypeFor, beatFor, biomeFor, elementFor, inOpenMode, isIn, layoutFor, objectTypeFor, vocab, withOpenVocab } from "./view";
 
 export interface Authoring {
   seed: number;
@@ -65,6 +68,14 @@ const list = (x: unknown): Rec[] => arr(x).map(o);
 const RANGED = new Set(["ranged_shot", "ranged_charge", "thrown_bomb", "boomerang", "auto_shot"]);
 const COMBAT_BEATS = new Set(["gauntlet", "combat_room", "ambush", "waves", "miniboss"]);
 const MAX_BEATS = 16;
+
+/**
+ * Open worlds' table caps (docs/FLESHOUT.md, P1): a story in three acts has nine or ten
+ * story missions, a finale and four to six side missions and activities, a cast of eight
+ * to twelve named characters, and conversations that follow the story through more
+ * conditional openings. Regional games keep their caps.
+ */
+export const OPEN_CAPS = { quests: 24, dialogues: 28, npcs: 16, items: 40, objects: 40, starts: 6 } as const;
 
 export function compile(a: Authoring): CompileResult {
   const oc = openContext(a.open, a.axes);
@@ -111,9 +122,9 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   const enemyIds = rawEnemies.map((e, i) => t.enemy.add(e.id, e.name, `enemy_${i + 1}`));
   const rawBosses = orBrief(list(sk.bosses), list(brief.bosses), (b) => ({ id: b.name, name: b.name, title: b.title, lookTags: b.concept || b.name, toughness: 3 })).slice(0, 8);
   const bossIds = rawBosses.map((b, i) => t.boss.add(b.id, b.name, `boss_${i + 1}`));
-  const rawNpcs = orBrief(list(sk.npcs), list(brief.cast), (c) => ({ id: c.name, name: c.name, role: c.role, lookTags: c.name, personality: c.concept, region: c.region })).slice(0, 12);
+  const rawNpcs = orBrief(list(sk.npcs), list(brief.cast), (c) => ({ id: c.name, name: c.name, role: c.role, lookTags: c.name, personality: c.concept, region: c.region })).slice(0, oc ? OPEN_CAPS.npcs : 12);
   const npcIds = rawNpcs.map((n, i) => t.npc.add(n.id, n.name, `npc_${i + 1}`));
-  const rawItems = orBrief(list(sk.items), list(brief.items), (x) => ({ id: x.name, name: x.name, kind: x.kind, lookTags: x.name, ref: x.kind === "ability" ? x.purpose : "" })).slice(0, 30);
+  const rawItems = orBrief(list(sk.items), list(brief.items), (x) => ({ id: x.name, name: x.name, kind: x.kind, lookTags: x.name, ref: x.kind === "ability" ? x.purpose : "" })).slice(0, oc ? OPEN_CAPS.items : 30);
   // Open worlds: vehicle, faction, block and recipe ids, and the items their sections imply.
   if (oc) registerOpen(oc, ctx, rawItems);
   const itemIds = rawItems.map((x, i) => t.item.add(x.id, x.name, `item_${i + 1}`));
@@ -125,13 +136,15 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
   }
   const rawUpgrades = list(sk.upgrades).slice(0, 16);
   const upgradeIds = rawUpgrades.map((u, i) => t.upgrade.add(u.id, u.name, `upgrade_${i + 1}`));
-  const rawObjects = list(sk.objects).slice(0, 30);
+  const rawObjects = list(sk.objects).slice(0, oc ? OPEN_CAPS.objects : 30);
   const objectIds = rawObjects.map((x, i) => t.object.add(x.id, x.name, `object_${i + 1}`));
   // Open worlds: missions replace the logic part's quests.
   const missionRaw = oc ? missionQuests(oc) : [];
-  const rawQuests = (missionRaw.length ? missionRaw : list(sk.quests)).slice(0, oc ? 12 : 10);
+  const rawQuests = (missionRaw.length ? missionRaw : list(sk.quests)).slice(0, oc ? OPEN_CAPS.quests : 10);
   const questIds = rawQuests.map((q, i) => t.quest.add(q.id, q.title, `quest_${i + 1}`));
-  const rawDialogues = list(narr.dialogues).slice(0, 16);
+  const rawDialogues = list(narr.dialogues).slice(0, oc ? OPEN_CAPS.dialogues : 16);
+  // Story endings (open worlds with a story bible): registered now so set_ending actions can name them.
+  if (oc) registerEndings(oc, ctx);
   const dialogueIds = rawDialogues.map((d, i) => t.dialogue.add(d.id, d.npc ? `${str(d.npc)} talk` : "", `dialogue_${i + 1}`));
   const rawBehaviors = list(enc.behaviors).slice(0, 4);
   const behaviorIds = rawBehaviors.map((b, i) => t.behavior.add(b.id, "", `behavior_${i + 1}`));
@@ -705,18 +718,24 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     if (c.family === "survival" || c.family === "both") closeSurvival(ctx, s, addItem, fix);
     const home = ensureHome(c, ctx, regions, start, fix);
     const open = openBlock(c, ctx, { vehicles, factions }, home);
-    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles }, home, startVehicle: open.startVehicle,
+    closeMissions(quests, ctx, { spec: { npcs, regions, items, enemies, bosses, objects, start, player, vehicles, dialogues }, home, startVehicle: open.startVehicle,
       ...(blocks.length ? { drops: new Set(blocks.filter((b) => b.abundance > 0).flatMap((b) => b.drops.map((d) => d.item))), crafted: new Set(recipes.map((r) => r.item)) } : {}) }, fix);
     // World-shape issues V1 reports (seal kinds, one crossing per seal, no rep gate at home), repaired in code.
     fixSeals(regions, start, items, quests, fix);
     // What the main chain must have can be had: put down what nothing gives, price what only shops sell low.
-    settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix);
-    settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix);
+    settleRecipeInputs({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, fix, animalGives(c, ctx, items));
+    settleMissionItems({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks }, home, fix, animalGives(c, ctx, items, true));
     settleChoices({ quests, npcs, dialogues } as Parameters<typeof settleChoices>[0], fix);
     settleStages({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, factions, vehicles, dialogues, open } as Parameters<typeof settleStages>[0], fix);
     // Gates nothing opens: the opener goes to the mission before the first one that needs the way, or the gate goes.
     openOrphanGates({ player, npcs, quests, objects, enemies, bosses, regions, recipes, blocks, dialogues, rules } as Parameters<typeof openOrphanGates>[0], fix);
-    return { vehicles, factions, peds, blocks, recipes, open };
+    // Exploration, street life, needs, animals, crops, jobs, places to buy and companions (docs/FLESHOUT.md).
+    const flesh = buildFlesh(c, ctx, { player, items, npcs, regions, quests, peds, blocks, vehicles, factions, enemies, weapons, start, open }, fix);
+    // The story bible: acts, endings and the rival; each mission's act; the characters' barks.
+    const story = buildStory(c, ctx, { quests, npcs, dialogues, rules }, fix);
+    if (story) open.story = story;
+    buildBarks(narr.barks, ctx, npcs, quests, fix, open.story?.acts.length ?? 0);
+    return { vehicles, factions, peds, blocks, recipes, open, ...flesh };
   }
 
   /* --------------------------------------------------------- win and lose */
@@ -866,7 +885,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
 
   // Open worlds: the player meets the finale with the best weapon the game offers (an arsenal), not the starting fists.
   const ttkPlayer = oc ? { ...player, primary: [...weapons].filter((w) => w.kind !== "none" && w.kind !== "heal_pulse").sort((x, y) => y.damage - x.damage)[0]?.id ?? player.primary } : player;
-  capTimeToKill({ view, player: ttkPlayer, weapons, items, enemies, bosses, regions, difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"] }, fix);
+  capTimeToKill({ view, player: ttkPlayer, weapons, items, enemies, bosses, regions, difficulty: decidedDifficulty(a.axes, brief.difficulty) }, fix);
 
   /* ------------------------------------------------------ gate semantics */
 
@@ -953,8 +972,10 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       // Open worlds render in 3D on capable devices (the player falls back to 2D).
       render: oc ? "3d" : "2d",
       tone: clip(brief.tone || a.axes.tone, 80),
-      minutes: clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60),
-      difficulty: (["relaxed", "standard", "tough"].includes(str(brief.difficulty)) ? brief.difficulty : a.axes.difficulty) as GameSpec["meta"]["difficulty"],
+      // The design sheet's answers decide length, difficulty and camera in code (authoring/axes.ts).
+      minutes: decidedMinutes(a.axes, clamp(num(brief.minutes, 0) || (a.axes.implies?.minutes?.[1] ?? 12), 2, 60), !!oc),
+      difficulty: decidedDifficulty(a.axes, brief.difficulty),
+      ...decidedCamera(a.axes, !!oc),
     },
     brief: {
       loop: clip(brief.loop || "Explore, fight and grow stronger.", 300),
@@ -979,7 +1000,7 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
     behaviors,
     progression: { currency, xp, draft },
     // Open-world tables appear only when they have entries (a survival game has no vehicles).
-    ...(ow ? { ...nonEmpty({ vehicles: ow.vehicles, factions: ow.factions, peds: ow.peds, blocks: ow.blocks, recipes: ow.recipes }), open: ow.open } : {}),
+    ...(ow ? { ...nonEmpty({ vehicles: ow.vehicles, factions: ow.factions, peds: ow.peds, blocks: ow.blocks, recipes: ow.recipes, creatures: ow.creatures, jobs: ow.jobs, properties: ow.properties }), open: ow.open } : {}),
     win: { kind: winKind, ref: winRef, n: winN, text: winText || clip(`${title}: complete.`, 240) },
     lose: { death: !oc && o(sk.lose).death === "permadeath" ? "permadeath" : "respawn", timeLimit: clamp(num(o(sk.lose).timeLimit, 0), 0, 7200), text: clip(tab.loseText || "Not this time.", 240) },
     text: {
@@ -988,6 +1009,8 @@ function compileWith(a: Authoring, oc: OpenCtx | null): CompileResult {
       hints: list(tab.hints).map((h) => ({ about: slug(h.about, "move"), text: clip(h.text, 120) })).filter((h) => h.text).slice(0, 8),
     },
   };
+  // What needs the whole spec: new mission objectives, event kinds, purchases, acts (open/flesh/settle.ts).
+  if (ow) settleFlesh(spec as unknown as GameSpec, oc, fix);
   pruneDangling(spec as unknown as GameSpec, fix);
   if (ow) raiseSupply(spec as unknown as GameSpec, fix);
   return { spec: parseSpec(spec), repairs: ctx.repairs };
@@ -1252,7 +1275,7 @@ function normDialogue(d: Rec, id: string, ctx: Ctx, winText: string): Dialogue |
   // their written order) and one unconditional entry last. Written the other way round, an unconditional
   // "thank you" line listed first would play every time and the conditional ones never.
   const open = starts.find((s) => !s.if.length);
-  const kept = [...starts.filter((s) => s.if.length).slice(0, 4), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
+  const kept = [...starts.filter((s) => s.if.length).slice(0, inOpenMode() ? OPEN_CAPS.starts : 4), { node: open?.node ?? ids[0]!, if: [] as ReturnType<typeof normConds> }];
   if (open && starts.indexOf(open) < starts.length - 1 && starts.some((s, i) => i > starts.indexOf(open) && s.if.length)) ctx.repairs.push(`dialogue ${id}: conditional starts moved ahead of the unconditional one`);
   // A first-meeting node nothing starts at: open with it until the player has heard it once.
   const reach = new Set(kept.map((s) => s.node));

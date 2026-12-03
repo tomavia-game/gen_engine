@@ -43,6 +43,11 @@ export const ITEMS: Record<ItemKind, string[]> = {
   ammo: [],
   vehicle: [],
   blueprint: [],
+  // docs/FLESHOUT.md item kinds: no library icons yet (the art pass adds them).
+  food: [],
+  seed: [],
+  armor: [],
+  note: [],
   currency: [
     "gold coin: a shiny gold coin with a star", "silver coin: a silver coin", "copper coin: a copper coin with a hole",
     "coin stack: a stack of gold coins", "coin pouch: a leather pouch of coins", "red gem: a cut red ruby",

@@ -8,11 +8,13 @@
  * maps to concrete spec hints in `implies`, so the design brief starts from
  * something specific.
  */
-import type {
-  AimMode, MusicMood, SfxKit, TreatmentId, UiThemeId, WeaponKind,
+import {
+  CAMERA_MODES, OPEN_FEATURES, PLAN_LIMITS, available,
+  type AimMode, type CameraMode, type MusicMood, type OpenFamily, type OpenFeature, type SfxKit, type TreatmentId, type UiThemeId, type WeaponKind,
 } from "@gen/spec";
 import { GENRES, type GenreId } from "./genre_ids";
 import { recipeFor } from "./genres";
+import { OPEN_GENRES, openFamilyFor } from "./open";
 
 export type AxisId = "view" | "genre" | "combat" | "structure" | "progression" | "narrative" | "tone" | "length" | "difficulty";
 
@@ -373,4 +375,234 @@ export function impliedBy(answers: Partial<Record<AxisId, string>>): Implies {
     }
   }
   return out;
+}
+
+/* ------------------------------------------------------------ design sheet */
+
+/**
+ * The design sheet (docs/FLESHOUT.md, O1): every axis that applies to a game becomes a
+ * question, grouped into sections, with a one-line `help` saying what it changes. The
+ * questions intake is least sure about (and the camera of an open world) are shown up
+ * front; the rest sit under "More options" (`advanced`). Accepting every default
+ * ("Surprise me") gives exactly the game intake read from the prompt.
+ *
+ * Four questions exist only on the sheet, never in the intake model's schema: the
+ * camera and world size of an open world, its optional systems (`features`, several
+ * may be ticked) and a free-text note. Options for cameras and features come from what
+ * @gen/spec enables (`available`), so a mode or system appears once it is built.
+ */
+
+export type SheetGroup = "World" | "Play" | "Story" | "Systems";
+export const SHEET_GROUPS: readonly SheetGroup[] = ["World", "Play", "Story", "Systems"];
+
+export type SheetId = AxisId | "camera" | "size" | "features" | "notes";
+export const SHEET_ONLY: readonly SheetId[] = ["camera", "size", "features", "notes"];
+
+/** Where each question sits on the sheet and the one line saying what it changes. */
+export const SHEET_PLACE: Readonly<Record<SheetId, { group: SheetGroup; help: string }>> = {
+  genre: { group: "World", help: "Decides the kind of game: how it is laid out, the enemies and the bosses." },
+  view: { group: "World", help: "Side view means jumping across stages; top view means roaming in every direction." },
+  structure: { group: "World", help: "Decides how the places connect and how many there are." },
+  size: { group: "World", help: "How big the world is and how far apart its districts are." },
+  camera: { group: "World", help: "The camera the game starts in." },
+  combat: { group: "Play", help: "Decides the weapons you get and how you aim them." },
+  progression: { group: "Play", help: "Decides what you earn as you go: new moves, gear, level-up choices or collectibles." },
+  difficulty: { group: "Play", help: "Sets how tough enemies are and how forgiving a defeat is." },
+  length: { group: "Play", help: "Sets the play time, and with it the number of places and quests." },
+  narrative: { group: "Story", help: "Decides how many characters, conversations and side quests there are." },
+  tone: { group: "Story", help: "Sets the look, the music and the mood of the writing." },
+  notes: { group: "Story", help: "A character, a place, a rule, a twist: we follow it where it fits the game." },
+  features: { group: "Systems", help: "Optional systems for the open world. Anything left unticked is left out." },
+};
+
+export const SHEET_TEXT: Readonly<Record<"camera" | "size" | "features" | "notes", string>> = {
+  camera: "How should the camera follow you?",
+  size: "How big should the world be?",
+  features: "Which extra systems should the world have?",
+  notes: "Anything else we should know?",
+};
+
+/** Player-facing cards for each camera mode (CAMERA_MODES). */
+export const CAMERA_OPTIONS: Readonly<Record<CameraMode, { label: string; desc: string }>> = {
+  overhead: { label: "From above", desc: "A raised view of you and the streets around: the widest view, easiest for driving and building." },
+  chase: { label: "Behind your shoulder", desc: "Third person, just behind you; turn the view with the mouse or right stick." },
+  first: { label: "Through your eyes", desc: "First person: look around with the mouse or right stick and aim where you look." },
+};
+
+/** The camera each family starts with when it is available; otherwise the first available mode. */
+export const CAMERA_DEFAULTS: Readonly<Record<OpenFamily, CameraMode[]>> = {
+  city: ["chase", "overhead"],
+  survival: ["first", "overhead"],
+  both: ["chase", "overhead"],
+  core: ["chase", "overhead"],
+};
+
+export const SIZE_OPTIONS: readonly { id: "S" | "M" | "L"; label: string; desc: string }[] = [
+  { id: "S", label: "Compact", desc: "A few close districts, quick to cross on foot." },
+  { id: "M", label: "Roomy", desc: "Districts worth a ride between them." },
+  { id: "L", label: "Sprawling", desc: "A big map with long rides and more to find off the road." },
+];
+
+/** Player-facing label of each optional system and the families it suits ("both" takes city and survival ones). */
+export const FEATURE_OPTIONS: Readonly<Record<OpenFeature, { label: string; families: OpenFamily[] }>> = {
+  interiors: { label: "Buildings to search", families: ["city", "core"] },
+  rooftops: { label: "Rooftops to climb", families: ["city", "core"] },
+  secrets: { label: "Hidden stashes", families: ["city", "core", "survival"] },
+  bystanders: { label: "People who talk back", families: ["city", "core"] },
+  street_events: { label: "Things that happen without a mission", families: ["city", "core", "survival"] },
+  companions: { label: "Allies who follow you", families: ["city", "core", "survival"] },
+  stealth: { label: "Sneaking", families: ["city", "core"] },
+  side_jobs: { label: "Side jobs for cash", families: ["city", "core"] },
+  property: { label: "Property to buy", families: ["city"] },
+  hunger: { label: "Hunger and cooking", families: ["survival", "core"] },
+  farming: { label: "Farming", families: ["survival"] },
+  animals: { label: "Animals to hunt and tame", families: ["survival", "core"] },
+  fishing: { label: "Fishing", families: ["survival", "core"] },
+};
+
+/** Systems ticked by default per family (before filtering by what is available). */
+export const FEATURE_DEFAULTS: Readonly<Record<OpenFamily, OpenFeature[]>> = {
+  city: ["interiors", "rooftops", "secrets", "bystanders", "street_events", "companions", "side_jobs", "property", "stealth"],
+  survival: ["hunger", "farming", "animals", "fishing", "secrets"],
+  core: ["interiors", "secrets", "bystanders", "companions", "animals"],
+  both: ["interiors", "bystanders", "street_events", "side_jobs", "hunger", "farming", "animals"],
+};
+
+const suits = (f: OpenFeature, family: OpenFamily) =>
+  FEATURE_OPTIONS[f].families.includes(family) || (family === "both" && FEATURE_OPTIONS[f].families.some((x) => x === "city" || x === "survival"));
+
+/** Systems a family may tick, in table order, from `list` (default: what @gen/spec enables). */
+export function featuresFor(family: OpenFamily, list: readonly string[] = available(OPEN_FEATURES)): OpenFeature[] {
+  const on = new Set(list);
+  return (Object.keys(OPEN_FEATURES) as OpenFeature[]).filter((f) => on.has(f) && suits(f, family));
+}
+
+/** The default systems of a family among those it may tick. */
+export function defaultFeatures(family: OpenFamily, list?: readonly string[]): OpenFeature[] {
+  const ok = new Set<string>(featuresFor(family, list));
+  return FEATURE_DEFAULTS[family].filter((f) => ok.has(f));
+}
+
+/** Camera modes the sheet offers, from `list` (default: what @gen/spec enables). */
+export function camerasFor(list: readonly string[] = available(CAMERA_MODES)): CameraMode[] {
+  const on = new Set(list);
+  return (Object.keys(CAMERA_MODES) as CameraMode[]).filter((c) => on.has(c));
+}
+
+/** The camera a family starts in by default, among the modes offered. */
+export function defaultCamera(family: OpenFamily, list?: readonly string[]): CameraMode | undefined {
+  const modes = camerasFor(list);
+  return CAMERA_DEFAULTS[family].find((c) => modes.includes(c)) ?? modes[0];
+}
+
+/** The open-world family a choice of axes makes, or "" for a regional game. */
+export function sheetFamily(choice: Partial<Record<AxisId, string>>, secondary = ""): OpenFamily | "" {
+  return openFamilyFor(choice.genre ?? "", secondary) || (choice.structure === "open_world" ? "core" : "");
+}
+
+/** One question of the sheet before intake's wording is applied (the pipeline turns it into an OnboardingQuestion). */
+export interface SheetQuestion {
+  id: SheetId;
+  kind: "one" | "many" | "text";
+  group: SheetGroup;
+  text: string;
+  help: string;
+  options: { id: string; label: string; hint?: string }[];
+  /** An option id; for "many" the ids joined with commas; for "text" "". */
+  default: string;
+  max?: number;
+  advanced: boolean;
+}
+
+export interface SheetInput {
+  /** Axes the prompt settles. */
+  known: Partial<Record<AxisId, string>>;
+  /** The default of every axis (intake's reading of the prompt). */
+  choice: Record<AxisId, string>;
+  secondaryGenre?: string;
+  /** Axes shown up front; default: the three pickOnboardingQuestions picks. */
+  upFront?: readonly AxisId[];
+  /** Injected for tests; default: what @gen/spec enables. */
+  cameras?: readonly string[];
+  features?: readonly string[];
+}
+
+const MAX_GENRE_OPTIONS = 6;
+
+/** Genres offered: the three open-world ones for an open world; otherwise the default and genres of the same view. */
+function genreOptions(choice: Record<AxisId, string>, family: OpenFamily | ""): string[] {
+  if (family) return Object.keys(OPEN_GENRES);
+  const view = recipeFor(choice.genre)?.view;
+  const fits = GENRES.filter((g) => {
+    const v = recipeFor(g)?.view;
+    return !view || view === "any" || v === "any" || v === view;
+  });
+  return [...new Set([choice.genre, ...fits])].filter((g) => (GENRES as readonly string[]).includes(g)).slice(0, MAX_GENRE_OPTIONS);
+}
+
+/**
+ * The whole sheet for a game, in group order. Axes the game's genre settles (the
+ * guidance rule's `skip`, a recipe's fixed view, the view and layout of an open world)
+ * are left out, because an answer there would change nothing or contradict the genre.
+ */
+export function designSheet(input: SheetInput): SheetQuestion[] {
+  const { known, choice } = input;
+  const family = sheetFamily(choice, input.secondaryGenre);
+  const genre = choice.genre as GenreId;
+  const recipe = recipeFor(genre);
+  const rule = QUESTION_GUIDANCE.find((r) => r.genres?.includes(genre));
+  const skip = new Set<SheetId>(rule?.skip ?? []);
+  // The genre question itself stays: it is how a creator changes their mind.
+  skip.delete("genre");
+  if (recipe && recipe.view !== "any") skip.add("view");
+  if (family) for (const a of ["view", "structure"] as const) skip.add(a);
+  const upFront = new Set<SheetId>(input.upFront ?? pickOnboardingQuestions(known, 3).map((a) => a.id));
+
+  const out: SheetQuestion[] = [];
+  for (const axis of ONBOARDING_AXES) {
+    if (skip.has(axis.id)) continue;
+    const ids = axis.id === "genre" ? genreOptions(choice, family) : axis.options.map((o) => o.id);
+    const options = ids
+      .map((id) => axis.options.find((o) => o.id === id))
+      .filter((o): o is AxisOption => !!o)
+      .map((o) => ({ id: o.id, label: o.label, hint: o.desc }));
+    if (options.length < 2) continue;
+    const def = options.some((o) => o.id === choice[axis.id]) ? choice[axis.id] : options[0]!.id;
+    out.push({ id: axis.id, kind: "one", ...SHEET_PLACE[axis.id], text: axis.question, options, default: def, advanced: !upFront.has(axis.id) });
+  }
+  // A regional guess whose sheet can still turn into an open world (an open genre or the open-world
+  // layout is offered) asks the open-world questions too, marked as such; the choice applies only if
+  // the creator picks an open world, and an untouched default then follows the family picked.
+  const genreAsked = out.find((q) => q.id === "genre")?.options.some((o) => Object.hasOwn(OPEN_GENRES, o.id)) ?? false;
+  const layoutAsked = out.find((q) => q.id === "structure")?.options.some((o) => o.id === "open_world") ?? false;
+  const asFamily: OpenFamily | "" = family || (genreAsked || layoutAsked ? "both" : "");
+  if (asFamily) {
+    const onlyOpen = (help: string) => (family ? help : `${help} Only used if you pick an open world.`);
+    const cams = camerasFor(input.cameras);
+    if (cams.length >= 2) {
+      out.push({
+        id: "camera", kind: "one", ...SHEET_PLACE.camera, help: onlyOpen(SHEET_PLACE.camera.help), text: SHEET_TEXT.camera,
+        options: cams.map((c) => ({ id: c, label: CAMERA_OPTIONS[c].label, hint: CAMERA_OPTIONS[c].desc })),
+        default: defaultCamera(family || "core", input.cameras)!, advanced: !family,
+      });
+    }
+    out.push({
+      id: "size", kind: "one", ...SHEET_PLACE.size, help: onlyOpen(SHEET_PLACE.size.help), text: SHEET_TEXT.size,
+      options: SIZE_OPTIONS.map((s) => ({ id: s.id, label: s.label, hint: s.desc })), default: "M", advanced: true,
+    });
+    const feats = featuresFor(asFamily, input.features);
+    if (feats.length) {
+      out.push({
+        id: "features", kind: "many", ...SHEET_PLACE.features, help: onlyOpen(SHEET_PLACE.features.help), text: SHEET_TEXT.features,
+        options: feats.map((f) => ({ id: f, label: FEATURE_OPTIONS[f].label, hint: OPEN_FEATURES[f].desc })),
+        default: defaultFeatures(family || "core", input.features).join(","), max: feats.length, advanced: true,
+      });
+    }
+  }
+  out.push({ id: "notes", kind: "text", ...SHEET_PLACE.notes, text: SHEET_TEXT.notes, options: [], default: "", max: PLAN_LIMITS.notesChars, advanced: false });
+  const rank = (q: SheetQuestion) => SHEET_GROUPS.indexOf(q.group);
+  return out
+    .map((q, i) => [q, i] as const)
+    .sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1])
+    .map(([q]) => q);
 }

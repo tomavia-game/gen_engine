@@ -57,7 +57,8 @@ export const OBJECTIVE_IMPLS: Record<string, ObjectiveImpl> = {
       return (g.d.killsBy[o.ref] ?? 0) - q.base;
     },
   },
-  collect: { progress: (g, o) => g.d.state.player.inventory[o.ref] ?? 0 },
+  // What is held, plus what was gained and used up on the spot (armour, a heart, a blueprint: GameData.gained).
+  collect: { progress: (g, o) => (g.d.state.player.inventory[o.ref] ?? 0) + (g.d.gained?.[o.ref] ?? 0) },
   talk: { progress: (g, o) => (g.d.talked.includes(o.ref) ? 1 : 0), goal: () => 1 },
   deliver: { progress: (g, o) => g.d.delivered[`${o.ref}>${o.to}`] ?? 0 },
   activate: { progress: (g, o) => g.d.used[o.ref] ?? 0 },

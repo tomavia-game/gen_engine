@@ -9,6 +9,7 @@ Curated creative data that shapes every game: 30 palettes, 17 genre recipes (thr
 - `PALETTES`, `PALETTE_IDS`, `paletteById`.
 - `GENRES`, `GENRE_RECIPES`, `recipeFor`, `recipeForPrompt`, `recipesForView`.
 - `ONBOARDING_AXES`, `axisById`, `pickOnboardingQuestions`, `QUESTION_GUIDANCE`.
+- `designSheet(input)`: the design sheet. It returns grouped questions of kind one, many or text, with help, the `advanced` flag and defaults. The open-world-only questions are camera (from `available(CAMERA_MODES)`), size and features (from `available(OPEN_FEATURES)` filtered by family). `defaultCamera`, `defaultFeatures` and `sheetFamily` give the defaults.
 - `PATTERN_CARDS`, `PATTERN_TAGS`, `selectPatternCards`, `cardsForPrompt` (prompt text without the internal `learnedFrom` attribution).
 - `PROTECTED_NAMES`, `findProtectedNames`, `isNameClean`.
 - `isVocabId`, `idsIn`: vocabulary checks used by the tests.

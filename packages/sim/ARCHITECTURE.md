@@ -206,8 +206,10 @@ Per kind (sedan-like tiers 3/3/3 unless noted; numbers from `VEHICLE`):
 
 **Getting in and out** (`player.ts`). Interact within `VEHICLE.enterRange` of a
 vehicle's collider edge, moving slower than `enterMaxSpeed`, when no NPC or object
-nearer is offered (`Flag.Interactable` is set on the vehicle as the prompt): a
-`VEHICLE.enterTime` lock, then driving. Vehicles the player does not own need the
+at least as near is offered: a `VEHICLE.enterTime` lock, then driving. The prompt
+marks only what the press goes to (`prompt` in `system.ts`): with a car and a person
+both in reach, `Flag.Interactable` is on the nearer one alone, so the prompt never
+promises a talk and opens a car door. Vehicles the player does not own need the
 `hotwire` ability; a crew is thrown out (`unloadCrew`) and listeners hear `theft`.
 Getting out picks the left door, the right, behind, ahead, then the nearest
 standable tile (`exitSpot`), so nobody is trapped; a boat far from shore refuses
@@ -234,7 +236,9 @@ and in sight, otherwise along a road route re-planned every second, and holds
 a "line" telegraph of at least `OPEN_FAIR.ramTell` (and honks) during which it does
 not speed up, then has `ramWindow` seconds to hit, then `ramCooldown`. Stuck drivers
 reverse after `stuckReverse` seconds and are reset to the nearest road node after
-`stuckReset` (off screen; twice that on screen).
+`stuckReset` (off screen; twice that on screen). On a route, only a new nearest
+approach to the next point counts as headway: a car that reverses off a kerb and
+drives back into it moves all the time and is still stuck.
 
 **Traffic and pedestrians** (`ambient.ts`, `peds.ts`). Every `AMBIENT.every` ticks,
 ambient entities beyond `AMBIENT.despawn` and off screen go; then up to
@@ -297,7 +301,7 @@ entities are still indexed) and in `sync` for events emitted later in the step.
 | `wanted.ts` | Heat per crime (`WANTED.heat[kind] * heatMul[heat]`) when a law member sees it within `WANTED.sight` with line of sight, or after `WANTED.reportDelay` when a `ped` within `witnessRadius` saw it and still sees the player (thefts: alive is enough); `reportKnownCrime` (heat at once, a minimum of stars) for a vehicle tagged `ai.owAlarm`, which missions set on a stage's steal target when the mission text names the law (`missions/alarm.ts`); one star per 1.0 heat up to `open.wanted.max`; heat below a star cools by `WANTED.cool`. While any law member sees the player the search centre follows them and the escape resets; unseen and outside `searchRadius[stars]` it counts to `escape[stars]` and drops a star. In an interior the escape counts as outside. No heat during `WANTED.respawnGrace`; a respawn (`core(g).respawns` moved) clears everything. |
 | `pursuit.ts` | The law faction's rank for the level (highest `stars` at or below it): foot units up to `WANTED.foot[stars]`, one per `WANTED.spawnEvery`, `spawnMin..spawnMax` away, off screen, outside safe zones, not in the grace. Unlike other hostiles they ignore light after dark: pursuit answers the player's crime, and street lights cover 68 to 85% of a generated city's road tiles, so the light rule would leave a night chase nowhere to start. Pursuers are ordinary enemies of the rank's archetype tagged `owPur` with `Flag.Pursuing`, so tells and projectile caps apply. Pursuers stay active beyond the room range through the crime system's `active` hook, so they close in from the spawn ring. At zero stars `WANTED.patrols` law members walk a beat (neutral witnesses); when the level clears pursuers go back to a beat and leave once off screen. Spawns never land ahead of a running player. Pursuit cars are kept on the same cadence through `registerPursuitCars` (see `vehicles.ts`). |
 | `vehicles.ts` | With S2's vehicle system: thefts it reports (`addVehicleListener`) are `theft` crimes (a carjacking also assault); pursuit cars from `WANTED.cars[stars]`: the rank's `vehicle` with a crew of two of its enemy, siren on, spawned with `roadSpawnPoint` off screen and never ahead of the player, driving S2's `pursue` AI with rams (telegraphed there); a crew stopped within 9 tiles gets out and pursues on foot (crews thrown out of wrecks are adopted too); crewed pursuit cars see like law members; at zero stars the cars switch sirens off, join traffic and leave out of sight. Hostile shots at a driving player hit the vehicle (`shotAtDriver` in `vehicles/collide.ts`, through `registerDriverShield` in `combat/projectiles.ts`); the shooter's telegraphs and speed cap are unchanged. While driving, the primary button fires the vehicle's mounted weapon, or the current gun as a drive-by (melee does nothing). Pedestrians the player hurts are assault (from a vehicle: `vehicle`), killed ones murder; damaging a law vehicle is `law`. |
-| `factions.ts` | Reputation -100..100 from `FACTION.start[attitude]`; `FACTION_KIND_IMPLS` decides hostility (law: while wanted; gang, guild: reputation below `FACTION.hostileBelow`; raiders: always; crew: never). `classify` sets team and `Flag.Hostile`/`Flag.Neutral` each tick for members (non-members are untouched). A hit by the player provokes the member and its faction within `FACTION.alertRadius` (the law forgives when the level clears), costs `FACTION.assault` once per member and `FACTION.kill` on a kill. The kernel gate `enemyGate`: neutral members wander near their post; a pursuer that cannot see the player walks to the search centre. Rival gang fights are not implemented (cut list item 2). |
+| `factions.ts` | Reputation -100..100 from `FACTION.start[attitude]`; `FACTION_KIND_IMPLS` decides hostility (law: while wanted; gang, guild: reputation below `FACTION.hostileBelow`; raiders: always; crew: never). `classify` sets team and `Flag.Hostile`/`Flag.Neutral` each tick for members (non-members are untouched); foes a defeat stage spawned (`owFoe`) and members posted in a special region whose faction is not friendly (`stronghold`: an area that is neither the open world nor a building of a district) are hostile whatever the kind says. A hit by the player provokes the member and its faction within `FACTION.alertRadius` (the law forgives when the level clears), costs `FACTION.assault` once per member and `FACTION.kill` on a kill. The kernel gate `enemyGate`: neutral members wander near their post; a pursuer that cannot see the player walks to the search centre. Rival gang fights are not implemented (cut list item 2). |
 | `arsenal.ts` | With `open.arsenal`: the wheel (starts with the primary; weapon items join it, `ARSENAL.maxWeapons`), Next, Prev and `select_weapon`; magazines `ARSENAL.mag[mag]`; the ammo item in the inventory counts every round held (the magazine is a share of it, a shot takes one unit), reloads `ARSENAL.reload[speed]` (the Reload button or automatic when dry; switching cancels), first magazine free, ammo pickups and purchases `ARSENAL.pickup[n]` rounds each (start items and injections count rounds). Guns that load the same item share its rounds: each magazine is its own share, and the reserve is what no magazine holds. A dry gun hands the primary button to the first melee on the wheel (else a melee secondary). `ARSENAL_AMMO` is the `AmmoHook` the weapon code asks before each shot. |
 | `economy.ts` | `giveMoney`, `takeMoney`, `rewardMoney(tier)` (`ECONOMY.reward`), unannounced changes (shops, currency pickups) announced as `money` once per step; members felled in a district with a `turf` drop `ECONOMY.drop[toughness]`; the `garage` object and POI service: `ECONOMY.price[ECONOMY.garage]` clears the wanted level and (through `registerGarageVehicles`, for S2) repairs the vehicle. |
 | `logic.ts` | Triggers `wanted_changed` (exact n, 0 = cleared), `crime` (ref = kind), `rep_reached` (polled: reputation moved from its start to n or past it); conditions `wanted`, `rep`; actions `add_wanted` (clamped to max), `clear_wanted`, `add_rep` (tiers), `give_money` (tiers); gate `rep`. |
@@ -320,6 +324,10 @@ Helpers for other packages (`src/open/crime/index.ts`):
 | Bots | `state.open.wanted` (level, searching, search circle, escape fill), `state.open.arsenal`, `crime(g)` for tests. |
 | Injection | `wanted` sets the level with the search centre at the player; `rep` sets reputation; `items` set rounds directly. |
 
+## City depth (C1, `src/open/city/`)
+
+Side jobs, property, selling, armour and arrests (docs/OPENWORLD.md, "Side jobs, property and the law's arrests"). The OpenSystem `city` (order 25) keeps everything in `g.d.ow.city` (`data.ts`, versioned): the running job and its step, job totals (the `job` objective counts from them), owned property and banked income, worn armour, arrest bookkeeping, and the events read since the last world tick (`events.ts`: read at every view sync too, because the world tick does not run during hit-stop and a consumer may drain events after any step). Each job kind is a module in `kinds.ts` (`JOB_KIND_IMPLS`) with `begin`, `tick`, `say` and `offer`; `jobs.ts` runs starting, the vehicle, paying, ending and the step's target; `places.ts` chooses fares, doors and target spots with `g.rand()` in reachable districts and out of sight (`spawnOk`, `hostileSpawnOk`). `combat/damage.ts` has one seam for it, `setPlayerHurtHook`: worn armour soaks the damage, then a lethal hit at one or two stars becomes an arrest (`busted.ts`), carried out next step through the core's `respawn`. Everything but `shop_sell` is off unless the game has jobs, properties or armour items (`usesCity`). The guide's `job` and `buy` describers are in `guide.ts`; `sell.ts` is pure over the spec so the runtime's Sell tab uses it too.
+
 ## Missions (S5, `src/open/missions/`)
 
 The system with id `"missions"` (order 40). Saved data is `g.d.ow.missions`
@@ -341,11 +349,21 @@ dialogue must end first, declined givers and the places the player stands at.
   dialogue) or walking onto an `at` landmark opens mode `offer` with
   `state.open.offer` (the first instruction is composed by the guide). UI
   `accept`, `decline` (or `close`). A declined giver behaves as usual (shop,
-  dialogue) until the player walks 12 tiles away.
+  dialogue) until the player walks 12 tiles away. A mission offered at a place
+  opens once per visit, and the visit is counted per mission (`near` holds
+  `place:quest`, set only when the offer opens): a mission that becomes
+  available while the player already stands on its place, because the one before
+  it ended there, is offered on the spot.
 - **Stages** (`stages.ts`): begin actions run when the player is in the area
   their landmarks belong to (else they wait, `pending`); every entity they create
   (except NPCs) is tagged `e.ai.owMission` / `owStage` and pinned. If the player
-  leaves that area and comes back the tagged spawns are recreated. The timer is
+  leaves that area and comes back the tagged spawns are recreated. A defeat stage
+  also takes over the enemies of its kind that an earlier stage of the mission
+  sent (`claimFoes`: marksmen posted on a roof in the stage that sends the player
+  up, defeated in the stage after): they become its foes (`owFoe`, hostile
+  whatever their faction thinks of the player), and when none is left as it
+  begins or as the player comes back to their area, that earlier spawn is made
+  again, as many as the stage still asks for. The timer is
   `missionTimer(road route, expected speed, tier)`: the road-graph route to the
   objective's target (a tour of the targets for destroy, the checkpoints for a
   race) at the top speed of the fastest vehicle the stage provides or the player
@@ -406,8 +424,10 @@ additions: gated district crossings from the spec's district graph (a sealed
 district counts as open once visited or once its seal block is mined), `tool`
 gates ("Break the Ironroot Seal at Delve Mouth with a Stone Pick. You need a
 Stone Pick."), `rep` and `vehicle` gates, and mining, crafting (inputs, then the
-station) and mission pay as item sources. Every function returns nothing for
-games without `spec.open`.
+station) and mission pay as item sources. A station the player holds is put down
+at home when home is within `BLOCKS.stationWalk` tiles, and "here" when it is
+farther (a furnace needed two districts out is not carried home first). Every
+function returns nothing for games without `spec.open`.
 
 Open-world differences in the core guide (only when the area or spec is open):
 places are the district under a point (`Ctx.where(area, at)`), a building's name
@@ -446,6 +466,11 @@ game has `blocks` or `recipes`. Saved data is `g.d.ow.survival` (`SurvivalData` 
   `BLOCKS.forget` seconds. A mined block clears its tile, gives its drops (the
   `pickup` event starts at the block), emits `block` (hit with progress, mined) and
   fires `block_mined`. Outside build mode swings never take down what the player built.
+  A primary weapon that does not swing (a bow, a gun) would leave its owner unable
+  to mine at all, so Attack with a block in front of the player and the pointer on
+  or near it is a bare-hands swing instead of a shot (`setHandHook` in
+  `combat/weapons.ts`, answered by `handAtBlock`): no damage, no ammo, the weapon's
+  shortest swing time. With the pointer aimed past the block it is a shot as before.
 - **Crafting.** UI `craft` crafts up to n times; every input held, the recipe known
   (`known` or learned via `unlock_recipe`, a blueprint or `Injection.recipes`), and for
   a station recipe a block of that station id within `BLOCKS.stationReach`. Interact
@@ -662,7 +687,21 @@ phase 1 when the fight starts.
   transition mode.
 - Quests re-evaluate on every signal and every tick, so a stage whose objective
   is already satisfied completes as soon as it becomes active. `collect`
-  counts what is held when evaluated; once a stage completes it never reverts.
+  counts what is held when evaluated, plus what was gained and used up on the
+  spot (armour that is worn, a heart, a blueprint: `GameData.gained`, written by
+  `giveItem` for items that never enter the inventory); once a stage completes
+  it never reverts. `activate` counts uses by object id and by type
+  (`g.d.used`). Every object the player can use counts: a switch, plate or
+  torch as before, and also a chest opened, a sign read, a door unlocked with
+  its key, a portal taken, a campfire rested at, a checkpoint touched (it has
+  no use handler: the touch is its use) and a breakable broken (`countUse` in
+  `objects/index.ts`, called before the handler so its own `interact` signal
+  already sees the count). A gated door opens as soon as its gate is met,
+  wherever the player stands, so it may already stand open when a stage asks
+  for it: walking up to it then counts once (the key is kept). The how line
+  of an `activate` step follows the object's type: a press beside most, "Walk
+  onto it" for a checkpoint or a plate, "Walk up to it" for a gated door,
+  blows for a breakable or a pylon.
 - Dialogue: first `starts` entry whose conditions hold; node `do` runs on
   entering a node; choices carry `enabled`. Jump, Attack or Interact also
   advance a node without choices. An NPC with a shop opens it after its dialogue.
@@ -697,7 +736,10 @@ and no spec id ever reaches a sentence.
   them), quests, boss and enemy drops, and rules (by trigger). Abilities from
   ability items and grant actions; flags from switches, plates (with a push
   block), torches, dialogue, quests and rules. Depth is capped at 6 and a
-  visiting set stops cycles. The innermost reason wins. When a shut way cannot
+  visiting set stops cycles. The quest whose stage is being planned is never a
+  source for what that stage needs, and neither is a mission that waits on it
+  (`Planner.within`): money a mission asks for is not said to come from that
+  mission's pay. The innermost reason wins. When a shut way cannot
   be opened the step is dropped and the next source is tried; with nothing at
   all the guide falls back to the stage's own instruction.
 - **Refresh** (`guide/index.ts`): `refreshGuide` runs at the end of every step.

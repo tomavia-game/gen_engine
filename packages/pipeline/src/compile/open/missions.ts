@@ -6,7 +6,7 @@
  * and the fail conditions escorts and chases need.
  */
 import { ECONOMY, MISSION_FAILS, ids, placeInSentence, type Action, type GameSpec, type Mission, type MissionFailRef, type Quest, type QuestStage } from "@gen/spec";
-import { BEGIN_ACTIONS } from "../../authoring/open";
+import { BEGIN_ACTIONS, callsEnabled } from "../../authoring/open";
 import { normActions, type Ctx } from "../logic";
 import { bool, int, slug, str } from "../../util/text";
 import { list, o, type OpenCtx, type Rec } from "./context";
@@ -24,24 +24,33 @@ export function missionQuests(oc: OpenCtx): Rec[] {
     auto: false,
     stages: list(m.stages).map((s) => {
       const b = o(s.begin);
+      // Mid-mission chatter (a call when the stage begins) compiles only once the simulation plays calls.
+      const call = o(s.call);
+      const calls = callsEnabled() && str(call.from) && str(call.text) ? [{ do: "call", ref: call.from, text: call.text }] : [];
       return {
         text: s.text,
         objective: { type: s.type, ref: s.ref, to: s.to, n: s.n },
         then: list(s.then),
-        begin: str(b.do) ? [b] : [],
+        begin: [...(str(b.do) ? [b] : []), ...calls],
         timer: s.timer,
         fail: str(s.fail) ? [{ kind: s.fail, ref: s.failRef }] : [],
       };
     }),
-    rewards: list(m.rewards),
+    // A call when the mission is done rides with its rewards, like a stage's call with its begin actions.
+    rewards: [...list(m.rewards), ...(callsEnabled() && str(o(m.call).from) && str(o(m.call).text) ? [{ do: "call", ref: o(m.call).from, text: o(m.call).text }] : [])],
     next: "",
-    mission: { kind: m.kind, giver: m.giver, at: m.at, requires: m.requires, reward: m.reward, rep: m.rep, repeat: m.repeat },
+    mission: { kind: m.kind, giver: m.giver, at: m.at, requires: m.requires, reward: m.reward, rep: m.rep, repeat: m.repeat, act: m.act },
   }));
 }
 
 /** Begin actions, timer and fail conditions of one stage (open worlds only). */
 export function stageExtras(raw: Rec, objective: QuestStage["objective"], ctx: Ctx, winText: string): Pick<QuestStage, "begin" | "timer" | "fail"> {
-  const begin = normActions(list(raw.begin).filter((a) => (BEGIN_ACTIONS as readonly string[]).includes(slug(a.do, ""))), ctx, 2, { winText });
+  // At most two actions that change the world, plus one call (a line on screen, safe to run twice).
+  const allowed = list(raw.begin).filter((a) => (BEGIN_ACTIONS as readonly string[]).includes(slug(a.do, "")));
+  const begin = [
+    ...normActions(allowed.filter((a) => slug(a.do, "") !== "call"), ctx, 2, { winText }),
+    ...normActions(allowed.filter((a) => slug(a.do, "") === "call"), ctx, 1, { winText }),
+  ];
   const timer = TIMED_OBJECTIVES.has(objective.type) ? int(raw.timer, 0, 0, 5) : 0;
   const fails: string[] = ids(MISSION_FAILS);
   const fail: MissionFailRef[] = [];
@@ -93,11 +102,13 @@ export function missionMeta(raw: Rec, ctx: Ctx): (Mission & { rawRequires: unkno
       .filter((r) => r.faction && r.n !== 0)
       .slice(0, 3),
     repeat: kind === "activity" ? (m.repeat === undefined ? true : bool(m.repeat)) : false,
+    // The story act (1-based) the per-act missions call wrote it for; settled against the bible's acts later.
+    ...(int(m.act, 0, 0, 5) > 0 ? { act: int(m.act, 0, 0, 5) } : {}),
   };
 }
 
 interface World {
-  spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]> };
+  spec: Pick<GameSpec, "npcs" | "regions" | "items" | "enemies" | "bosses" | "objects" | "start" | "player"> & { vehicles: NonNullable<GameSpec["vehicles"]>; dialogues?: GameSpec["dialogues"] };
   home: string;
   startVehicle: string;
   /** Survival: items natural blocks drop, and items recipes make. */
@@ -176,11 +187,15 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
   }
 
   // A first stage that asks to talk to the mission's own giver repeats the conversation the player just had to
-  // accept the offer: dropped when the mission has other stages and the talk carries no actions of its own.
+  // accept the offer: dropped when the mission has other stages and the talk carries no actions of its own,
+  // unless the giver has something new to say once the mission runs (a conversation that waits on it, such
+  // as a choice put to the player): then the talk is a step of its own.
+  const saysMore = (q: Quest, npc: string) => (w.spec.dialogues ?? []).some((d) =>
+    d.starts.some((s) => s.if.some((c) => c.test === "quest" && c.ref === q.id && c.op === "active") && d.nodes.find((n) => n.id === s.node)?.who === npc));
   for (const q of missions) {
     const st = q.stages[0];
     if (!st || q.stages.length < 2 || st.objective.type !== "talk" || !q.mission!.giver || st.objective.ref !== q.mission!.giver) continue;
-    if ((st.then ?? []).length || (st.begin ?? []).length) continue;
+    if ((st.then ?? []).length || (st.begin ?? []).length || saysMore(q, q.mission!.giver)) continue;
     q.stages.shift();
     fix(`mission ${q.id}: its first stage asked to talk to its own giver ${q.mission!.giver}, whose offer starts it; dropped`);
   }
@@ -197,7 +212,11 @@ export function closeMissions(quests: Quest[], ctx: Ctx, w: World, fix: (m: stri
       if (st.timer && !(st.fail ?? []).some((f) => f.kind === "time_out")) st.fail = [...(st.fail ?? []), { kind: "time_out" as const, ref: "", n: 0 }].slice(0, 3);
       const begins = st.begin ?? [];
       const has = (d: string, ref?: string) => begins.some((a) => a.do === d && (!ref || a.ref === ref));
-      const add = (a: Action) => (st.begin = [...begins, a].slice(0, 2));
+      // Two world actions at most; a call rides along without taking a place.
+      const add = (a: Action) => {
+        const cur = st.begin ?? [];
+        st.begin = [...cur.filter((x) => x.do !== "call"), a].slice(0, 2).concat(cur.filter((x) => x.do === "call"));
+      };
       if ((ob.type === "steal" || ob.type === "chase") && w.spec.vehicles.some((v) => v.id === ob.ref) && !has("spawn_vehicle", ob.ref)) {
         add({ do: "spawn_vehicle", ref: ob.ref, n: 1, at: elsewhere(ob.to), text: "" });
         fix(`mission ${q.id}: ${ob.type} stage spawns its vehicle ${ob.ref}`);
@@ -293,8 +312,10 @@ function itemSources(s: SourceSpec): Map<string, Set<"shop" | "other">> {
  * stage's place (collect) or at the giver's (deliver) when the stage begins; one that only shops sell, which a
  * story mission or a gate on its way needs, costs the lowest price tier, so story rewards can pay for it.
  */
-export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string) => void): void {
+export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string) => void, animals: readonly string[] = []): void {
   const src = itemSources(s);
+  // Hunting gives what animals drop (settle.ts puts down only what a crop or a fish alone gives, which the bot cannot get).
+  for (const id of animals) src.set(id, new Set(["other"]));
   const placeOf = (q: Quest, to: string): string => {
     if (to && s.regions.some((r) => r.landmarks.some((l) => l.id === to))) return to;
     const giver = s.npcs.find((n) => n.id === q.mission?.giver);
@@ -307,7 +328,7 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
       if ((ob.type !== "collect" && ob.type !== "deliver") || !ob.ref || src.has(ob.ref)) continue;
       const earlier = q.stages.slice(0, q.stages.indexOf(st)).some((x) => x.objective.type === "collect" && x.objective.ref === ob.ref);
       if (earlier) continue;
-      if ((st.begin ?? []).length >= 2) continue;
+      if ((st.begin ?? []).filter((a) => a.do !== "call").length >= 2) continue;
       const at = placeOf(q, ob.type === "collect" ? ob.to : "");
       st.begin = [...(st.begin ?? []), { do: "spawn_item", ref: ob.ref, n: Math.max(1, ob.n), at, text: "" }];
       src.set(ob.ref, new Set(["other"]));
@@ -337,10 +358,12 @@ export function settleMissionItems(s: SourceSpec, home: string, fix: (m: string)
  * Wolf): the enemy whose name shares a word with the item drops it, always. With no such enemy the input
  * is taken out of the recipe; when it is the recipe's only input, the first natural material stands in.
  */
-export function settleRecipeInputs(s: SourceSpec, fix: (m: string) => void): void {
+export function settleRecipeInputs(s: SourceSpec, fix: (m: string) => void, animals: readonly string[] = []): void {
   const recipes = s.recipes ?? [];
   const blocks = s.blocks ?? [];
   const src = itemSources(s);
+  // What the animals will give (built later, with the rest of the wild): cooking raw meat or fish is not missing.
+  for (const id of animals) src.set(id, new Set(["other"]));
   const words = (id: string) => id.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
   const natural = () => blocks.find((b) => b.abundance > 0 && b.drops.length)?.drops[0]!.item ?? "";
   const missing = new Set(recipes.flatMap((r) => r.inputs.map((x) => x.item)).filter((item) => item && !src.has(item)));
@@ -552,7 +575,7 @@ function ensureTargets(ob: QuestStage["objective"], ctx: Ctx, w: World, quest: s
 }
 
 /** A plain stage line for an open-world objective the model left without one. */
-export function openStageText(ob: { type: string; ref: string; to: string; n: number }, name: (kind: "region" | "npc" | "item" | "landmark" | "vehicle" | "block" | "object", id: string) => string): string {
+export function openStageText(ob: { type: string; ref: string; to: string; n: number }, name: (kind: "region" | "npc" | "item" | "landmark" | "vehicle" | "block" | "object" | "creature" | "job" | "property", id: string) => string): string {
   const to = ob.to ? placeInSentence(name("landmark", ob.to)) : "";
   switch (ob.type) {
     case "escape": return "Lose the pursuit";
@@ -565,6 +588,12 @@ export function openStageText(ob: { type: string; ref: string; to: string; n: nu
     case "craft": return `Make ${ob.n > 1 ? `${ob.n} ` : "a "}${name("item", ob.ref)}`;
     case "build": return `Place ${ob.n > 1 ? `${ob.n} ` : "a "}${name("block", ob.ref) || "block"}${to ? ` at ${to}` : " at home"}`;
     case "drive": return `Drive to ${to}`;
+    // The fleshed-out objectives (docs/FLESHOUT.md); the text pass writes the full line with places (text/open.ts).
+    case "tail": return `Follow ${name("npc", ob.ref) || "them"}${to ? ` to ${to}` : ""} without being seen`;
+    case "discover": return ob.ref === "secret" ? (ob.n > 1 ? `Find ${ob.n} hidden stashes` : "Find a hidden stash") : `Find ${ob.n > 1 ? `${ob.n} new places` : "a new place"} on the map`;
+    case "tame": return ob.n > 1 ? `Tame ${ob.n} ${(name("creature", ob.ref) || "animal").replace(/([^s])$/, "$1s")} by feeding them` : `Tame a ${name("creature", ob.ref) || "animal"} by feeding it`;
+    case "job": return `Finish ${ob.n > 1 ? `${ob.n} runs` : "a run"} for ${name("job", ob.ref) || "the side job"}`;
+    case "buy": return `Buy the ${name("property", ob.ref) || "place"}`;
     default: return "";
   }
 }

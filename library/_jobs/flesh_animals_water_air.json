@@ -1,0 +1,387 @@
+{
+ "job": "flesh_animals_water_air",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_trout",
+   "kind": "creature",
+   "name": "Trout",
+   "tags": [
+    "trout",
+    "animal",
+    "creature",
+    "fish",
+    "river",
+    "pink",
+    "silver",
+    "speckled"
+   ],
+   "desc": "Animal (fish): a speckled silver and pink river trout swimming, side view facing right.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "swamp",
+    "beach",
+    "farm",
+    "snow",
+    "mountain",
+    "autumn_woods",
+    "harbor"
+   ],
+   "file": "creature/crt_trout.webp",
+   "w": 384,
+   "h": 187,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 187,
+      "px": 192,
+      "py": 187
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.503,
+   "colors": [
+    "#d8c5b8",
+    "#462915",
+    "#c79778",
+    "#696747",
+    "#8a845a"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "fish",
+    "trout",
+    "river"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_water_air#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_salmon",
+   "kind": "creature",
+   "name": "Salmon",
+   "tags": [
+    "salmon",
+    "animal",
+    "creature",
+    "fish",
+    "river",
+    "silver",
+    "swimming",
+    "storybook"
+   ],
+   "desc": "Animal (fish): a big silver salmon swimming, side view facing right.",
+   "biomes": [
+    "forest",
+    "meadow",
+    "swamp",
+    "beach",
+    "farm",
+    "snow",
+    "mountain",
+    "autumn_woods",
+    "harbor"
+   ],
+   "file": "creature/crt_salmon.webp",
+   "w": 384,
+   "h": 171,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 171,
+      "px": 192,
+      "py": 171
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 27,
+   "hueShare": 0.105,
+   "colors": [
+    "#c9c5c7",
+    "#676668",
+    "#868687",
+    "#a8a5a9",
+    "#392616"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "fish",
+    "salmon",
+    "river"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_water_air#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_catfish",
+   "kind": "creature",
+   "name": "Catfish",
+   "tags": [
+    "catfish",
+    "animal",
+    "creature",
+    "fish",
+    "swamp",
+    "brown",
+    "long",
+    "whiskers",
+    "swimming"
+   ],
+   "desc": "Animal (fish): a brown catfish with long whiskers swimming, side view facing right.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "farm",
+    "sewer"
+   ],
+   "file": "creature/crt_catfish.webp",
+   "w": 384,
+   "h": 188,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 188,
+      "px": 192,
+      "py": 188
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 28,
+   "hueShare": 0.992,
+   "colors": [
+    "#785946",
+    "#987657",
+    "#452a16",
+    "#b89767",
+    "#e7c997"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "fish",
+    "catfish",
+    "swamp"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_water_air#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_reef_fish",
+   "kind": "creature",
+   "name": "Reef Fish",
+   "tags": [
+    "reef",
+    "fish",
+    "animal",
+    "creature",
+    "tropical",
+    "sea",
+    "yellow",
+    "blue",
+    "bright"
+   ],
+   "desc": "Animal (fish): a bright yellow and blue tropical reef fish swimming, side view facing right.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "jungle"
+   ],
+   "file": "creature/crt_reef_fish.webp",
+   "w": 384,
+   "h": 269,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 269,
+      "px": 192,
+      "py": 269
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 45,
+   "hueShare": 0.627,
+   "colors": [
+    "#f9c717",
+    "#385687",
+    "#d89a05",
+    "#462906",
+    "#97b6c7"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "fish",
+    "tropical",
+    "reef",
+    "sea"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_water_air#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_pigeon",
+   "kind": "creature",
+   "name": "Pigeon",
+   "tags": [
+    "pigeon",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "city",
+    "small",
+    "grey",
+    "standing"
+   ],
+   "desc": "Animal (prey): a grey city pigeon standing, side view facing right.",
+   "biomes": [
+    "city",
+    "downtown",
+    "suburbs",
+    "harbor"
+   ],
+   "file": "creature/crt_pigeon.webp",
+   "w": 384,
+   "h": 364,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 364,
+      "px": 192,
+      "py": 364
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.18,
+   "colors": [
+    "#585658",
+    "#c4baba",
+    "#8a8488",
+    "#452a17",
+    "#a69da2"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "pigeon",
+    "city",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_water_air#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_pheasant",
+   "kind": "creature",
+   "name": "Pheasant",
+   "tags": [
+    "pheasant",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "game",
+    "red",
+    "long",
+    "tail",
+    "face"
+   ],
+   "desc": "Animal (prey): a pheasant with a long tail and a red face standing, side view facing right.",
+   "biomes": [
+    "meadow",
+    "farm",
+    "forest",
+    "autumn_woods"
+   ],
+   "file": "creature/crt_pheasant.webp",
+   "w": 384,
+   "h": 267,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 267,
+      "px": 192,
+      "py": 267
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.857,
+   "colors": [
+    "#371b09",
+    "#874827",
+    "#593319",
+    "#c88748",
+    "#a86737"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "pheasant",
+    "game"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_water_air#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:24:15.859Z"
+}

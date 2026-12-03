@@ -33,6 +33,8 @@ export interface HudCtx {
   saves?: SaveAccess;
   /** Open world: the 3D or 2D setting in the pause menu. */
   graphics?: HudProps["graphics"];
+  /** F1: the camera mode setting in the pause menu (3D open worlds). */
+  cameraChoice?: HudProps["camera"];
 }
 
 export const HudContext = createContext<HudCtx | null>(null);

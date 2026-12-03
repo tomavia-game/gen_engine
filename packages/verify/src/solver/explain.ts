@@ -276,7 +276,7 @@ export class Explainer {
         const b = om.blocks.get(o.ref);
         return (b?.item ? this.item(b.item, 1) : null) ?? place(o.to);
       }
-      case "escort": return this.npc(o.ref) ?? place(o.to);
+      case "escort": case "tail": return this.npc(o.ref) ?? place(o.to);
       case "race": return vehicle("") ?? place(o.ref) ?? place(o.to);
       case "drive": return vehicle(o.ref) ?? place(o.to);
       case "steal": return vehicle(o.ref) ?? place(o.to);

@@ -48,6 +48,29 @@ export function setAmmoHook(h: AmmoHook | null): void {
   ammoHook = h;
 }
 
+/**
+ * Bare hands (open/survival/mining.ts). A player whose Attack weapon does not swing (a bow, a gun) could
+ * never work a block: mining watches melee swings. With a hook set, an Attack press that the hook says goes
+ * to a block in front becomes a bare-handed swing instead of the shot. The swing has no reach against
+ * bodies, so it hurts nobody; it is there for the mining hook to see.
+ */
+export type HandHook = (g: Game, dir: number) => boolean;
+let handHook: HandHook | null = null;
+export function setHandHook(h: HandHook | null): void {
+  handHook = h;
+}
+const MELEE_KINDS = new Set(["melee_swing", "melee_thrust", "melee_spin"]);
+
+/** The swing of an empty hand at a block: short, without damage or reach. */
+function handSwing(g: Game, slot: WeaponSlot, i: number, w: Weapon, dir: number): void {
+  faceDir(g, dir);
+  const dur = FEEL.swingMin;
+  g.d.pl.swing = { slot: i, t: 0, dur, dir, combo: 1, final: false, shape: "cone", reach: 0, w: deg(FEEL.topArcDeg) / 2, dmg: 0, kb: 0, element: "none", hits: [], weapon: w.id };
+  slot.cd = slot.cdMax = dur;
+  // The weapon id stays a real one for whoever looks it up; the kind says it is a swing, not a shot.
+  g.emit({ t: "attack", id: g.player.id, weapon: w.id, kind: "melee_swing", x: g.player.x, y: chest(g), dir, combo: 1 });
+}
+
 const BUTTONS = [Button.Attack, Button.Secondary, Button.Special];
 const HOLD_REPEAT = new Set(["ranged_shot", "thrown_bomb", "boomerang", "ranged_auto", "ranged_spray"]);
 /**
@@ -516,6 +539,13 @@ export function updateWeapons(g: Game): void {
     if (repeat && g.held(BUTTONS[i]!)) slot.buf = Math.max(slot.buf, dt);
     if (slot.buf > 0 && slot.cd <= 0 && canAct && (!P.swing || P.swing.slot === i) && (impl.ready?.(g, slot) ?? true)) {
       slot.buf = 0;
+      if (i === 0 && handHook && !MELEE_KINDS.has(slot.kind) && !g.side) {
+        const dir = aimDir(g, ws.reach + 2);
+        if (handHook(g, dir)) {
+          handSwing(g, slot, i, w, dir);
+          continue;
+        }
+      }
       if (!w.ammo || !ammoHook || ammoHook.canFire(g, i, w)) {
         impl.fire(g, slot, ws, i, w);
         if (w.ammo && ammoHook) ammoHook.spent(g, i, w);

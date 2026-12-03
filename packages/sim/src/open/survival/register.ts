@@ -6,6 +6,7 @@ import { ACTION_IMPLS, COND_IMPLS, TRIGGER_IMPLS } from "../../logic";
 import { GATE_IMPLS } from "../../logic/gates";
 import { ITEM_KIND_IMPLS } from "../../logic/items";
 import { OBJECT_IMPLS } from "../../objects";
+import { setHandHook } from "../../combat/weapons";
 import { registerSpawnVeto } from "../core";
 import { BLOCK_KIND_IMPLS, TOOL_KIND_IMPLS } from "../impls";
 import { registerOpenSystem } from "../systems";
@@ -14,6 +15,7 @@ import {
   SURVIVAL_TRIGGERS,
 } from "./logic";
 import { survivalSystem, survivalVeto } from "./system";
+import { handAtBlock } from "./mining";
 
 registerOpenSystem(survivalSystem);
 Object.assign(TRIGGER_IMPLS, SURVIVAL_TRIGGERS);
@@ -25,3 +27,6 @@ Object.assign(OBJECT_IMPLS, SURVIVAL_OBJECTS);
 Object.assign(BLOCK_KIND_IMPLS, SURVIVAL_BLOCK_KINDS);
 Object.assign(TOOL_KIND_IMPLS, SURVIVAL_TOOL_KINDS);
 registerSpawnVeto(survivalVeto);
+
+// A weapon that does not swing (a bow) leaves the hands free for blocks.
+setHandHook(handAtBlock);

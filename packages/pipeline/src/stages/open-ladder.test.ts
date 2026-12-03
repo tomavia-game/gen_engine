@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { districtAt, parseSpec, type GameSpec, type Issue, type PlaytestResult, type VerifyReport } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld, checkOpenWorld } from "@gen/worldgen";
-import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, surePath } from "./open-ladder";
+import { finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, stripStatic, surePath } from "./open-ladder";
 import { choiceFix, settleCounts } from "./repair";
 
 const city = (): GameSpec => parseSpec(OPEN_FIXTURES.open_saltmarrow!);
@@ -40,15 +40,31 @@ describe("open-world ladder steps", () => {
     expect(b.kind).toBe("simplify");
     s = b.spec;
     expect(s.quests.find((q) => q.id === "m3_runner")!.stages[0]!.objective).toMatchObject({ type: "drive", to: "lighthouse_point" });
-    // Still failing after two more tries: the mission is cut and m4 requires what m3 required.
+    // Still failing after two more tries: the mission is cut and the one after it requires what it required.
+    const reqs = (sp: GameSpec, id: string) => sp.quests.find((q) => q.id === id)!.mission!.requires.map((r) => r.ref);
+    const before = reqs(s, "m3_runner");
+    const next = s.quests.find((q) => q.mission?.kind === "story" && reqs(s, q.id).includes("m3_runner"))!.id;
+    expect([before, next]).toEqual([["m2b_loft"], "m3b_bagman"]);
     tried.set("m3_runner", 3);
     const c = openStep(s, rep(), tried);
     expect(c.kind).toBe("cut_story");
     s = c.spec;
     expect(s.quests.some((q) => q.id === "m3_runner")).toBe(false);
-    expect(s.quests.find((q) => q.id === "m4_witness")!.mission!.requires.map((r) => r.ref)).toEqual(["m2_hot_cargo"]);
+    expect(reqs(s, next)).toEqual(before);
     // Districts are never cut.
     expect(s.regions.length).toBe(city().regions.length);
+  });
+
+  it("a hand-over the bot cannot make becomes a talk with the person it was for", () => {
+    let s = city();
+    const q0 = s.quests.find((q) => q.id === "m2_hot_cargo")!;
+    const k = q0.stages.findIndex((st) => st.objective.type === "deliver");
+    const tried = new Map<string, number>([["m2_hot_cargo", 1]]);
+    const a = openStep(s, report([], [stuck(s, "m2_hot_cargo", k)]), tried);
+    expect(a.kind).toBe("simplify");
+    s = a.spec;
+    expect(s.quests.find((q) => q.id === "m2_hot_cargo")!.stages[k]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
+    expect(a.changes.join(" ")).toMatch(/deliver became a talk with rook_tamsin/);
   });
 
   it("cuts a failing side activity, never the finale or the first mission", () => {
@@ -222,5 +238,20 @@ describe("static code fixes", () => {
     const r = choiceFix([`quests[${qi}].stages[${k}].objective.ref`]).apply(s);
     expect(r.spec.quests[qi]!.stages[k]!.objective).toMatchObject({ type: "talk", ref: "rook_tamsin" });
     expect(r.changes).toHaveLength(1);
+  });
+});
+
+describe("static stage stripping", () => {
+  const unreachable = (qi: number, si: number): Issue => ({ code: "quest.stage_unreachable", severity: "error", path: `quests[${qi}].stages[${si}].objective`, message: "can never be completed" });
+
+  it("keeps the finale's last fight, but drops a last talk that cannot happen (a real run)", () => {
+    const s = city();
+    const qi = s.quests.findIndex((q) => q.mission?.kind === "finale");
+    const fight = s.quests[qi]!.stages.length - 1;
+    expect(stripStatic(s, report([], [unreachable(qi, fight)]))).toEqual([]);
+    s.quests[qi]!.stages.push({ text: "Talk to Rook", objective: { type: "talk", ref: "rook_tamsin", to: "", n: 1 }, then: [] } as never);
+    const talk = s.quests[qi]!.stages.length - 1;
+    expect(stripStatic(s, report([], [unreachable(qi, talk)]))).toHaveLength(1);
+    expect(s.quests[qi]!.stages.at(-1)!.objective.type).toBe("defeat");
   });
 });

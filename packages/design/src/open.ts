@@ -41,11 +41,34 @@ const OPEN_ADDITIONS: readonly (readonly [Table, readonly string[]])[] = [
 /** Tables that exist only for open worlds: every id in them is open-world vocabulary. */
 const OPEN_TABLES: readonly Table[] = [OPEN_FAMILIES, VEHICLE_KINDS, FACTION_KINDS, POI_KINDS, DISTRICT_STYLES, BLOCK_KINDS, TOOL_KINDS, MISSION_FAILS];
 
+/**
+ * Ids added when open worlds were fleshed out (docs/FLESHOUT.md). Open-world only like
+ * the ids above, with one difference: an open world may use one only once @gen/spec
+ * enables it, so a system that is not built yet is never offered to a model.
+ */
+const FLESH_ADDITIONS: readonly (readonly [Table, readonly string[]])[] = [
+  [ABILITIES, ["vault", "climb", "sneak"]],
+  [OBJECTIVES, ["tail", "discover", "tame", "job", "buy"]],
+  [TRIGGERS, ["discovered", "entered_building", "act_began", "tamed", "job_done", "property_bought"]],
+  [CONDITIONS, ["act", "has_companion", "owns"]],
+  [ACTIONS, ["call", "set_ending", "recruit", "dismiss", "world_event", "give_property"]],
+  [ITEM_KINDS, ["food", "seed", "armor", "note"]],
+  [POI_KINDS, ["rooftop", "property", "job", "fishing"]],
+  [BLOCK_KINDS, ["crop"]],
+  [TOOL_KINDS, ["rod"]],
+];
+const FLESH = new Map<Table, readonly string[]>(FLESH_ADDITIONS);
+
+/** True if `id` was added to `table` by docs/FLESHOUT.md (whether or not it is enabled yet). */
+export function isFleshVocab(table: Table, id: string): boolean {
+  return FLESH.get(table)?.includes(id) ?? false;
+}
+
 /** Disabled ids that are not open-world vocabulary (disabled for their own reasons). */
 export const DISABLED_ELSEWHERE: readonly string[] = ["neon"];
 
 const EXTRA = new Map<Table, readonly string[]>(OPEN_ADDITIONS);
-for (const t of OPEN_TABLES) EXTRA.set(t, ids(t));
+for (const t of OPEN_TABLES) EXTRA.set(t, ids(t).filter((id) => !isFleshVocab(t, id)));
 
 const viewOk = (e: VocabEntry | undefined, view?: View) => !!e && (!view || !e.views || e.views.includes(view));
 
@@ -75,7 +98,9 @@ export function openAvailable<T extends Table>(table: T, view?: View): (keyof T 
  */
 export function regionalAvailable<T extends Table>(table: T, view?: View): (keyof T & string)[] {
   const extra = EXTRA.get(table);
-  return extra ? available(table, view).filter((k) => !extra.includes(k)) : available(table, view);
+  const flesh = FLESH.get(table);
+  if (!extra && !flesh) return available(table, view);
+  return available(table, view).filter((k) => !extra?.includes(k) && !flesh?.includes(k));
 }
 
 /** `regionalAvailable` for ordinary games, `openAvailable` for open worlds. */

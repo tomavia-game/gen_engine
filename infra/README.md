@@ -94,7 +94,7 @@ The web app picks the new endpoints up from `infra/outputs.json` at build time (
 
 ## What it costs when idle
 
-Nothing is provisioned per hour: Lambda, DynamoDB on demand and CloudFront bill per request. Idle cost is S3 storage (the library, a few hundred MB: about $0.01 to $0.05 a month), CloudWatch log storage (cents) and a few cents of artifact uploads. Expect well under $1 a month before traffic. Model API spend is bounded by `DailySpendCapUsd` (default $20 a day).
+Nothing is provisioned per hour: Lambda, DynamoDB on demand and CloudFront bill per request. Idle cost is S3 storage (the library, a few hundred MB: about $0.01 to $0.05 a month), CloudWatch log storage (cents) and a few cents of artifact uploads. Expect well under $1 a month before traffic. Model API spend is bounded by `DailySpendCapUsd` (default $50 a day).
 
 ## Notes and limits
 

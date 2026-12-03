@@ -9,8 +9,9 @@ import type { Axes } from "../authoring/axes";
 import { vocabText } from "./vocab";
 import { stageSkills } from "./skills";
 import { INTAKE_SAFETY } from "./mature";
+import { preferencesBlock } from "./preferences";
 
-const HOUSE = `You are the design team of a game studio that turns a one-line idea into a complete, small, polished 2D game.
+export const HOUSE = `You are the design team of a game studio that turns a one-line idea into a complete, small, polished 2D game.
 The engine is fixed and already built: it plays any game described in its vocabulary. You choose and combine vocabulary; you never invent mechanics, stats or code.
 Studio rules:
 - Original work only. Never use names, characters, places, logos or level designs of existing games, films, books or franchises, even when the player mentions them. Borrow only feel and mechanics, described generically.
@@ -70,7 +71,7 @@ Read the player's request and decide:
 2. References. If the request names or evokes an existing game or work, list it and describe what to borrow in generic mechanical terms (e.g. "tight jump with wall slides and dash", "dense interconnected map with ability gates"). The game will never use its names or content.
 3. The design axes below. For each axis, "known" is the option the request clearly settles, or "" when it does not; "guess" is your best reading for every axis (it becomes the preselected answer). Guesses must agree with each other and with the genre's nature.
    Default to a game with real play in it. Most people who type a theme ("a fox courier in a haunted marsh", "a robot gardener on the moon") expect things to dodge, fight or outwit, a climax, and something to get better at. Guess combat "none" and a gentle genre only when the request clearly asks for it (peaceful, relaxing, cosy, no fighting, for a small child). Atmosphere words (haunted, lonely, quiet, at night) are tone, not a request for no combat.
-   An open world (structure open_world, and the genres made for it) only when the request asks for one. Mark it "known" when the request says open world, sandbox or free roaming, describes roaming one whole city or land and taking jobs or missions there, describes gathering, crafting and building a home in a wide wilderness, or names a well-known game of that kind. A journey, a voyage or travelling between places is not an open world on its own: guess a regional genre for it, and offer the open world as one of the question's options if it would suit the idea.
+   An open world (structure open_world, and the genres made for it) only when the request asks for one. Mark it "known" when the request says open world, sandbox or free roaming, describes roaming one whole city or land and taking jobs or missions there (someone who works for crews, gangs or factions across a city, such as a criminal, a smuggler, a courier or a driver, is this), describes gathering, crafting and building a home in a wide wilderness, or names a well-known game of that kind. A journey, a voyage or travelling between places is not an open world on its own: guess a regional genre for it, and offer the open world as one of the question's options if it would suit the idea.
 4. Tailored questions for the axes that are unknown and would change this game most (usually two or three; the guidance below says which). Word each question and its options in this idea's own terms ("Should the cat's night be calm or full of storms?"), mapping every option to one of that axis's option ids. Offer 2-4 options including your guess.
 
 # Onboarding axes and their options
@@ -172,7 +173,7 @@ Write the blocks, recipes, tools and materials from the brief and the open-world
 Every recipe input must come from a block the previous tool tier can mine, or from another recipe; every station a recipe names must itself be craftable.`,
   missions: `# Your job: the missions
 Write every mission of the game from the brief and the ids that exist:
-- 5-6 story missions in order, then one finale; 2-3 activities and at most 2 side missions. Each has a giver (npc id) or a place (landmark id), the mission ids it requires, a money reward tier, reputation changes, and 2-4 stages.
+- A story in three acts: nine or ten story missions in order (three or four per act), then one finale; 2-3 activities and at most 2 side missions. Each has a giver (npc id) or a place (landmark id), the mission ids it requires, a money reward tier, reputation changes, and stages: 3-5 for a story mission or the finale, 2-3 for an activity or side mission.
 - Each stage: one objective (type, ref, to, n), a tracker line, an optional timer tier on route objectives, at most one fail condition, at most one begin action (spawn the vehicle to steal or chase, give the race car, raise the wanted level, spawn the item to pick up), and rare completion actions.
 - Rewards: give_item the next gun or tool, set_flag that opens the next sealed district, unlock_recipe, add_rep.
 Reference only ids that exist (listed below). Missions are the game's quests: do not write other quests.`,
@@ -208,7 +209,7 @@ export function briefUser(prompt: string, axes: Axes, preferences: string[]): st
   return [
     `Player's request:\n"""${prompt.slice(0, 1200)}"""`,
     `Design axes chosen at intake:\n${axesText(axes)}`,
-    preferences.length ? `The player's onboarding answers (honour these):\n- ${preferences.join("\n- ")}` : "",
+    preferencesBlock(preferences),
     `Write the brief.`,
   ].filter(Boolean).join("\n\n");
 }
@@ -298,8 +299,16 @@ You are the narrative designer. Write one dialogue graph per NPC. Every conversa
 - When the brief calls for a choice, write at least one node with two or three choices where at least one choice runs an action (usually set_flag) whose consequence the skeleton or another line pays off. Each choice's text says its consequence. Name choice flags "chose_<option>" (a rules designer reacts to those names).
 - Keep it short: 3-6 nodes per NPC, up to 8 for the main quest giver. Never mention game mechanics by button names.
 
-${open ? `In this open world, missions are offered by their givers on the map, not by dialogue: a giver's first line says the mission's job, where and what the player gets; never start_quest a mission.\n\n` : ""}${stageSkills("narrative", open)}`;
+${open ? `${OPEN_NARRATIVE}\n\n` : ""}${stageSkills("narrative", open)}`;
 }
+
+const OPEN_NARRATIVE = `# This game is an open world with a story in acts
+These rules replace the node counts above.
+- Missions are offered by their givers on the map, not by dialogue: never start_quest a mission. The engine writes every mission's steps. A giver briefs their mission in character: what, where and what the player gets, with the step's exact names, then why it matters to them. Never contradict the step, never name a different target or place.
+- Conversations follow the story: conditional starts (quest active or done on the giver's missions, the story's choice flags) so a giver says something new before, during and after each of their missions, ending with one plain start. 4-8 nodes per character, up to 12 for a giver of several missions, at most six conditional starts.
+- The story bible's choices: offer each in the named character's conversation as two or three choices whose do sets the flag (set_flag with the bible's flag) and whose text says the consequence. Later lines, starts and barks react to that flag, so the choice is seen.
+- Barks: 2-4 per named character, under 100 characters, in their voice: one everyday greeting (when always) and lines that react to a choice flag or to a mission done or active. A bark is never an instruction or the next step; the engine shows those.
+- The rival taunts and threatens in their own voice, and at least one of their lines reacts to what the player has done.`;
 
 export function narrativeUser(briefJson: string, skeletonDigest: string, briefing = ""): string {
   return `Design brief:\n${briefJson}\n\nSkeleton (ids you may reference):\n${skeletonDigest}\n\n${briefing ? `What each character must tell the player (put it in their first line, with these exact names):\n${briefing}\n\n` : ""}Write the dialogues.`;

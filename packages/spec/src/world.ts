@@ -254,6 +254,40 @@ export interface Building {
   roof: string;
   /** Poi id when the building is one. */
   poi?: string;
+  // X1 exploration (docs/FLESHOUT.md); absent unless spec.open.explore asks for it.
+  /** The door tile in front of an ordinary building that can be entered, and the area id of its interior. */
+  door?: Vec2;
+  interior?: string;
+  /** The roof is flat and can be walked on once reached (a Climb leads to it, or a jump from a neighbour). */
+  walkRoof?: boolean;
+}
+
+/** X1: a way up or down. Built only when spec.open.explore.roofs is above 0. */
+export interface Climb {
+  /** "ladder" | "pipe" | "vines" | "stairs": go up here and come down here. "zipline": ride from here to `to`, one way. */
+  kind: string;
+  /** The tile to stand on to use it (street level, or the roof for a zip line's start). */
+  x: number;
+  y: number;
+  /** Where the player ends up: a roof tile, or the far end of the zip line. */
+  to: Vec2;
+  /** Index into OpenArea.buildings of the roof it reaches; -1 when it reaches a ledge or the ground. */
+  building: number;
+}
+
+/** X1: something hidden. Found by walking onto it (collectible) or searching it (stash). */
+export interface Secret {
+  id: string;
+  /** "stash" | "collectible" | "note" */
+  kind: string;
+  /** Area it is in: the open area, or a building interior. */
+  area: string;
+  x: number;
+  y: number;
+  /** 0 on the ground, 1 on a rooftop. */
+  level: number;
+  /** Item id it gives; "" = money. */
+  item: string;
 }
 
 /**
@@ -289,6 +323,9 @@ export interface OpenArea {
   chunkDecor: number[][];
   /** Safe circles (home base, towns) where nothing hostile spawns. */
   safe: { x: number; y: number; r: number }[];
+  // X1 exploration (docs/FLESHOUT.md); absent unless spec.open.explore asks for them.
+  climbs?: Climb[];
+  secrets?: Secret[];
 }
 
 export interface BuiltWorld {

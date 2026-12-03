@@ -56,36 +56,60 @@ export function endEscort(g: Game, o: Objective): void {
 export function tickEscort(g: Game, s: StageData, o: Objective): void {
   const e = escortEntity(g, o.ref, false);
   if (!e || !e.alive) return;
-  const p = g.player;
-  const v = missionDeps().vehicle(g);
-  const d = Math.hypot(p.x - e.x, p.y - e.y);
-  if (v && (s.c.riding || d <= BOARD)) {
-    // Riding along: the escort travels with the player.
-    s.c.riding = 1;
-    setFlag(e, Flag.Hidden, true);
-    e.x = p.x;
-    e.y = p.y;
-    e.vx = e.vy = 0;
-  } else {
-    if (s.c.riding) {
-      s.c.riding = 0;
-      setFlag(e, Flag.Hidden, false);
-      e.x = p.x + 1;
-      e.y = p.y;
-    }
-    if (d > MISSION.escortFollow && d <= MISSION.escortWait) {
-      steer(e, g, p.x, p.y, g.moveSpeed || TOP.moveSpeed[2]!);
-      moveBody(g.grid, null, e, e.vx * g.dt, e.vy * g.dt);
-    } else e.vx = e.vy = 0;
-    hurtEscort(g, e);
-  }
+  if (!followOrRide(g, e, s.c, MISSION.escortFollow, MISSION.escortWait, g.moveSpeed || TOP.moveSpeed[2]!)) hurtEscort(g, e);
   const dest = destination(g, o);
   if (dest && dest.area === g.area.id && Math.hypot(e.x - dest.x, e.y - dest.y) <= MISSION.arriveRadius + 1) s.c.arrived = 1;
 }
 
-/** Hostile bodies and shots that touch the escort hurt it (the player's own rules: contact damage and invulnerability after a hit). */
+/**
+ * Follow the player on foot, or ride along hidden in the vehicle they drive once it is
+ * within BOARD tiles. Shared with L1 life (companions, the stranded street event):
+ * `st.riding` is 1 while riding; on foot the follower walks toward the player while
+ * farther than `near` and no farther than `far`, and stands otherwise. `board` false
+ * keeps them on foot (no seat left). Returns true while riding.
+ */
+export function followOrRide(g: Game, e: Entity, st: { riding?: number }, near: number, far: number, speed: number, board = true): boolean {
+  const p = g.player;
+  const v = missionDeps().vehicle(g);
+  const d = Math.hypot(p.x - e.x, p.y - e.y);
+  if (v && board && (st.riding || d <= BOARD)) {
+    // Riding along: the follower travels with the player.
+    st.riding = 1;
+    setFlag(e, Flag.Hidden, true);
+    e.x = p.x;
+    e.y = p.y;
+    e.vx = e.vy = 0;
+    return true;
+  }
+  if (st.riding) {
+    st.riding = 0;
+    setFlag(e, Flag.Hidden, false);
+    e.x = p.x + 1;
+    e.y = p.y;
+  }
+  if (d > near && d <= far) {
+    steer(e, g, p.x, p.y, speed);
+    moveBody(g.grid, null, e, e.vx * g.dt, e.vy * g.dt);
+  } else e.vx = e.vy = 0;
+  return false;
+}
+
+/** Hostile bodies and shots that touch the escort hurt it; at 0 it dies (npc_dies fails the stage). */
 function hurtEscort(g: Game, npc: Entity): void {
-  if (npc.invulnT > 0) return;
+  if (hostileTouch(g, npc) <= 0 || npc.hp > 0) return;
+  npc.hp = 0;
+  npc.alive = false;
+  npc.vx = npc.vy = 0;
+  g.emit({ t: "death", id: npc.id, kind: "npc", ref: npc.ref, x: npc.x, y: npc.y });
+}
+
+/**
+ * Hostile bodies and shots that touch a friendly walker hurt it (the player's own rules:
+ * contact damage, then invulnerability for a moment). Returns the damage dealt, 0 for
+ * none. Shared with L1 companions, who go down instead of dying.
+ */
+export function hostileTouch(g: Game, npc: Entity): number {
+  if (npc.invulnT > 0) return 0;
   for (const e of g.d.state.entities as Entity[]) {
     if (e === npc || !e.alive || e.gone || e.team !== Team.Hostile || e.spawnT > 0) continue;
     const body = e.kind === "enemy" || e.kind === "boss";
@@ -99,12 +123,7 @@ function hurtEscort(g: Game, npc: Entity): void {
     npc.hurtT = 0;
     g.emit({ t: "hit", target: npc.id, source: e.id, dmg, x: npc.x, y: npc.y, crit: false, element: "none", killed: npc.hp <= 0 });
     if (shot) g.remove(e);
-    if (npc.hp <= 0) {
-      npc.hp = 0;
-      npc.alive = false;
-      npc.vx = npc.vy = 0;
-      g.emit({ t: "death", id: npc.id, kind: "npc", ref: npc.ref, x: npc.x, y: npc.y });
-    }
-    return;
+    return dmg;
   }
+  return 0;
 }

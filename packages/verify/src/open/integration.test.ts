@@ -8,7 +8,7 @@
  * generated world; a car can drive into every garage. Lives in verify because the sim does not depend on worldgen.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Button, Flag, NO_INPUT, Tile, type BuiltWorld, type GameSpec, type InputFrame } from "@gen/spec";
+import { Button, ECONOMY, Flag, NO_INPUT, Tile, type BuiltWorld, type GameSpec, type InputFrame } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { buildWorld } from "@gen/worldgen";
 import { checkOpenWorldAll } from "@gen/worldgen/check/open";
@@ -218,9 +218,11 @@ describe("open-world reference games end to end", () => {
           }
           for (let t = 0; t < 30; t++) g.step(NO_INPUT);
           const ev = g.drainEvents();
-          expect(ev.find((e) => e.t === "mission" && e.state === "passed")).toMatchObject({ reward: 50 });
-          expect(ev.filter((e) => e.t === "money").map((e) => (e as { n: number }).n)).toEqual([50]);
-          expect(g.state.open!.money).toBe(before + 50);
+          // The Wheels pays reward tier 2.
+          const pay = ECONOMY.reward[2]!;
+          expect(ev.find((e) => e.t === "mission" && e.state === "passed")).toMatchObject({ reward: pay });
+          expect(ev.filter((e) => e.t === "money").map((e) => (e as { n: number }).n)).toEqual([pay]);
+          expect(g.state.open!.money).toBe(before + pay);
           expect(warn).not.toHaveBeenCalled();
         });
       }

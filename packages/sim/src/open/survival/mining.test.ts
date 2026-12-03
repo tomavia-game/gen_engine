@@ -4,7 +4,8 @@ import { BLOCK_KINDS, Tile, blockHits, type SimEvent } from "@gen/spec";
 import { run } from "../../testing";
 import { gathered, minedCount } from "./api";
 import { Button } from "@gen/spec";
-import { arenaGame, mineOut, swing } from "./test-helpers";
+import type { Game } from "../../game";
+import { arenaGame, mineOut, swing, valeSpec } from "./test-helpers";
 
 const hits = (ev: SimEvent[]) => ev.filter((e) => e.t === "block" && e.state === "hit");
 
@@ -84,7 +85,8 @@ describe("mining", () => {
       }
     }
     // The fixture covers every block kind.
-    expect([...kinds].sort()).toEqual(Object.keys(BLOCK_KINDS).filter((k) => k !== "soil").sort());
+    // (crop is a docs/FLESHOUT.md kind the fixture does not have until its work package lands.)
+    expect([...kinds].sort()).toEqual(Object.keys(BLOCK_KINDS).filter((k) => k !== "soil" && k !== "crop").sort());
   });
 
   it("swings do not take down what the player built; build mode does", () => {
@@ -112,6 +114,43 @@ describe("mining", () => {
     expect(before.hit.n).toBe(2);
     swing(g, cx - 1, cy);
     expect((g.d.ow!.survival as { hit: { n: number } }).hit.n).toBe(1);
+  });
+
+  describe("with a weapon that does not swing", () => {
+    // The fixture's sling as the Attack weapon: mining watches melee swings, so without bare hands a
+    // player holding it could never gather.
+    const slinger = (pointer?: (cx: number, cy: number) => { x: number; y: number }) => {
+      const a = arenaGame([["oak_tree", 1, 0]], {}, valeSpec((s) => void (s.player.primary = "sling")));
+      a.g.player.dir = 0;
+      const press = (): SimEvent[] => {
+        const cursor = pointer?.(a.cx, a.cy);
+        return run(a.g, 1, { buttons: Button.Attack, ...(cursor ? { cursor } : {}) }).concat(run(a.g, 24, cursor ? { cursor } : {}));
+      };
+      return { ...a, press };
+    };
+    const projectiles = (g: Game) => g.state.entities.filter((e) => e.kind === "projectile").length;
+
+    it("Attack next to a tree mines it with bare hands and fires nothing", () => {
+      const { g, cx, cy, press } = slinger();
+      expect(g.state.player.weapons.primary).toBe("sling");
+      const all: SimEvent[] = [];
+      for (let n = 0; n < 20 && g.blockAt(cx + 1, cy) !== ""; n++) {
+        all.push(...press());
+        expect(projectiles(g)).toBe(0);
+      }
+      expect(all.some((e) => e.t === "block" && e.state === "mined")).toBe(true);
+      expect(g.state.player.inventory.oak_log).toBe(2);
+      expect(all.filter((e) => e.t === "attack").every((e) => (e as { kind: string }).kind === "melee_swing")).toBe(true);
+    });
+
+    it("Attack with the pointer aimed far past the tree is still a shot", () => {
+      const { g, cx, cy, press } = slinger((x, y) => ({ x: x + 12.5, y: y + 0.5 }));
+      const ev = press().concat(press());
+      // The shot can stop on the solid tree before a tick ends, so the attack event is the proof it was fired.
+      expect(ev.some((e) => e.t === "attack" && (e as { kind: string }).kind === "ranged_shot")).toBe(true);
+      expect(hits(ev)).toHaveLength(0);
+      expect(g.blockAt(cx + 1, cy)).toBe("oak_tree");
+    });
   });
 
   it("holding Attack keeps swinging at the weapon's own rate and fells a tree, as tapping does", () => {

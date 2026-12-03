@@ -50,6 +50,8 @@ export const slot = {
   vehicle: (id: string) => `vehicle:${id}`,
   /** Open world: an ambient pedestrian look. */
   ped: (id: string) => `ped:${id}`,
+  /** Open world: an animal from `spec.creatures` (prey, herd, pet, steed or fish). Drawn in code when unresolved. */
+  creature: (id: string) => `creature:${id}`,
   /**
    * Open world: a block. Trees, plants, lights and stations resolve to upright props;
    * rock, ore, soil, built and seal blocks resolve to seamless textures drawn on cubes.

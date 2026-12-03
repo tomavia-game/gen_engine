@@ -13,6 +13,12 @@ export const DIFFICULTY_SLACK = 2;
 export interface ProgressNotes {
   model: Model;
   result: SearchResult;
+  /**
+   * Open worlds whose ordinary search ran out of states: the mission-ordered (paced) search, which goes deep
+   * along the mission chain where the ordinary one goes wide. A stage or a mission the ordinary search never
+   * got to is only a finding when this one did not get to it either.
+   */
+  paced?: SearchResult;
 }
 
 const short = (steps: string[], max = 10) => (steps.length > max ? [...steps.slice(0, max), `… ${steps.length - max} more`] : steps).join(" → ");
@@ -21,8 +27,11 @@ export function checkProgress(ctx: Ctx): void {
   const spec = ctx.spec;
   const model = buildModel(spec);
   const result = search(model, ctx.options.maxStates ?? DEFAULT_MAX_STATES);
-  ctx.notes.set("progress", { model, result } satisfies ProgressNotes);
   const { union: u, nodes, complete } = result;
+  // A big survival world (items, tools, recipes) fills the state budget before the ordinary search has played
+  // the last missions; it used to report the finale's last stages as impossible there.
+  const paced = !complete && model.open ? search(model, ctx.options.maxStates ?? DEFAULT_MAX_STATES, { paced: true }) : undefined;
+  ctx.notes.set("progress", { model, result, ...(paced ? { paced } : {}) } satisfies ProgressNotes);
   const ex = new Explainer(model, u);
 
   if (!complete) {
@@ -74,7 +83,9 @@ export function checkProgress(ctx: Ctx): void {
 
   // Quests that stall.
   spec.quests.forEach((q, qi) => {
-    const at = u.quests.get(q.id);
+    const ua = u.quests.get(q.id);
+    const pa = paced?.union.quests.get(q.id);
+    const at = ua === undefined ? pa : pa === undefined ? ua : Math.max(ua, pa);
     if (at === q.stages.length) return;
     const starters = model.questStarters.get(q.id) ?? [];
     if (at === undefined && !starters.length) return; // reported as quest.never_started

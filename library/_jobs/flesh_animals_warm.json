@@ -1,0 +1,398 @@
+{
+ "job": "flesh_animals_warm",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_raccoon",
+   "kind": "creature",
+   "name": "Raccoon",
+   "tags": [
+    "raccoon",
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "city",
+    "grey",
+    "dark",
+    "striped",
+    "tail"
+   ],
+   "desc": "Animal (prey, pet): a grey raccoon with a striped tail and a dark eye mask, side view facing right.",
+   "biomes": [
+    "suburbs",
+    "city",
+    "downtown",
+    "forest"
+   ],
+   "file": "creature/crt_raccoon.webp",
+   "w": 384,
+   "h": 256,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 256,
+      "px": 192,
+      "py": 256
+     }
+    ]
+   },
+   "tiles": 0.6,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.992,
+   "colors": [
+    "#a58a75",
+    "#7a6558",
+    "#473a34",
+    "#c6a889",
+    "#e5caa7"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "pet",
+    "mammal",
+    "raccoon",
+    "city"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_warm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_rat",
+   "kind": "creature",
+   "name": "Rat",
+   "tags": [
+    "rat",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "rodent",
+    "city",
+    "sewer",
+    "small",
+    "pink",
+    "brown",
+    "long",
+    "tail"
+   ],
+   "desc": "Animal (prey): a brown rat with a long pink tail, side view facing right.",
+   "biomes": [
+    "sewer",
+    "city",
+    "downtown",
+    "harbor",
+    "dungeon"
+   ],
+   "file": "creature/crt_rat.webp",
+   "w": 384,
+   "h": 236,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 236,
+      "px": 192,
+      "py": 236
+     }
+    ]
+   },
+   "tiles": 0.3,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 1,
+   "colors": [
+    "#895734",
+    "#492814",
+    "#aa7345",
+    "#d68869",
+    "#ebaa83"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "rat",
+    "rodent",
+    "city",
+    "sewer",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_warm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_frog",
+   "kind": "creature",
+   "name": "Frog",
+   "tags": [
+    "frog",
+    "animal",
+    "creature",
+    "prey",
+    "amphibian",
+    "swamp",
+    "small",
+    "green",
+    "sitting"
+   ],
+   "desc": "Animal (prey): a big green frog sitting, side view facing right.",
+   "biomes": [
+    "swamp",
+    "jungle",
+    "meadow"
+   ],
+   "file": "creature/crt_frog.webp",
+   "w": 384,
+   "h": 301,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 301,
+      "px": 192,
+      "py": 301
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 54,
+   "hueShare": 0.963,
+   "colors": [
+    "#a79727",
+    "#787726",
+    "#3a280b",
+    "#c8b539",
+    "#565c23"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "frog",
+    "amphibian",
+    "swamp",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_warm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_turtle",
+   "kind": "creature",
+   "name": "Turtle",
+   "tags": [
+    "turtle",
+    "animal",
+    "creature",
+    "prey",
+    "herd",
+    "reptile",
+    "shell",
+    "green",
+    "brown",
+    "walking"
+   ],
+   "desc": "Animal (prey, herd): a green turtle with a brown shell walking, side view facing right.",
+   "biomes": [
+    "beach",
+    "swamp",
+    "jungle",
+    "underwater"
+   ],
+   "file": "creature/crt_turtle.webp",
+   "w": 384,
+   "h": 232,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 232,
+      "px": 192,
+      "py": 232
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 30,
+   "hueShare": 0.735,
+   "colors": [
+    "#a76838",
+    "#c88745",
+    "#a79933",
+    "#784728",
+    "#462a13"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "herd",
+    "turtle",
+    "reptile",
+    "shell"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_warm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_parrot",
+   "kind": "creature",
+   "name": "Parrot",
+   "tags": [
+    "parrot",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "bird",
+    "tropical",
+    "red",
+    "yellow",
+    "blue",
+    "perched"
+   ],
+   "desc": "Animal (pet, prey): a red, yellow and blue parrot perched upright, side view facing right.",
+   "biomes": [
+    "jungle",
+    "beach",
+    "harbor"
+   ],
+   "file": "creature/crt_parrot.webp",
+   "w": 300,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 300,
+      "h": 384,
+      "px": 150,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 14,
+   "hueShare": 0.663,
+   "colors": [
+    "#d94724",
+    "#472818",
+    "#e8a80a",
+    "#487599",
+    "#375679"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "bird",
+    "parrot",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_warm#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_monkey",
+   "kind": "creature",
+   "name": "Monkey",
+   "tags": [
+    "monkey",
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "tropical",
+    "brown",
+    "long",
+    "curled",
+    "tail"
+   ],
+   "desc": "Animal (pet, prey): a small brown monkey with a long curled tail walking on all fours, side view facing right.",
+   "biomes": [
+    "jungle",
+    "temple",
+    "ruins"
+   ],
+   "file": "creature/crt_monkey.webp",
+   "w": 384,
+   "h": 317,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 317,
+      "px": 192,
+      "py": 317
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 1,
+   "colors": [
+    "#965a2c",
+    "#b87536",
+    "#4b2812",
+    "#d89766",
+    "#6a3d21"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "pet",
+    "prey",
+    "mammal",
+    "monkey",
+    "tropical"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_warm#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:25:30.837Z"
+}

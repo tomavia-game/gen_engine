@@ -4,7 +4,8 @@
  * from the game's names, what to do and where, and gives the spot the HUD points at:
  *
  *   escape   "Lose the Harbor Watch: get out of sight and leave the search circle."  (no target)
- *   chase    "Catch the Syndicate Runner before it reaches Lighthouse Point in Harbor Row."  (the target, live)
+ *   chase    "Wreck the Syndicate Runner before it reaches Lighthouse Point in Harbor Row."  (the target, live;
+ *            "Take down the Syndicate Driver before they reach ..." for a person: the verb is what completes it)
  *   race     "Race to checkpoint 3 of 6."  (the next checkpoint)
  *   escort   "Take Ines Larkspur to Gull Hall in Harbor Row." / "Go back for Ines Larkspur."
  *   steal    "Steal the Courier Van at Pier Four in Harbor Row." then "Drive the Courier Van to Rook's Garage in the Old Quarter."
@@ -17,7 +18,7 @@
  * In guide mode the planner also works back through what the step needs (a tool to mine
  * with, a recipe's inputs and station, the blocks to place).
  */
-import { MISSION, placeInSentence, type Objective } from "@gen/spec";
+import { Flag, MISSION, placeInSentence, type Objective } from "@gen/spec";
 import type { QuestData } from "../../data";
 import type { Entity } from "../../entity";
 import { blockDef, canMine, craftPlan, homeSpot, mineVerb, nearestBlock, sourcesOf, stationSpot, toolItem } from "../../guide/open";
@@ -133,7 +134,8 @@ function chase(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   const vehicle = isVehicleId(p.g.spec, o.ref);
   const dest = o.to ? landmarkSpot(p, o.to) : null;
   const until = dest ? ` before ${vehicle ? "it reaches" : "they reach"} ${dest.label} ${p.c.where(dest.area, dest)}` : "";
-  const text = sentence(`Catch ${name}${until}`);
+  // The verb says what completes the stage: a vehicle counts once wrecked, a person once down.
+  const text = sentence(`${vehicle ? "Wreck" : "Take down"} ${name}${until}`);
   const e = trackedEntity(p, q, o.ref, ["vehicle", "enemy"]);
   if (e) return { text, reason: "", spot: liveSpot(p, e, name) };
   const at = beginSpot(p, q, o.ref, name);
@@ -311,6 +313,26 @@ function build(p: Planner, o: Objective, q: QuestData | null): Plan | null {
   return p.go({ text, reason: "", spot: site });
 }
 
+/**
+ * The nearest ride in sight the player may take that a drive stage accepts: their own first, then any they
+ * can start. Null when none is in the area (the stage's own line then says a vehicle is needed).
+ */
+function nearestRide(p: Planner, want: string): Entity | null {
+  const g = p.g;
+  let best: Entity | null = null;
+  let bd = Infinity;
+  for (const e of g.d.state.entities as Entity[]) {
+    if (e.kind !== "vehicle" || !e.alive || e.gone || e.ai.drv === "ai") continue;
+    const owned = (e.flags & Flag.Owned) !== 0;
+    if (!owned && !g.has("hotwire")) continue;
+    if (want && e.ref !== want && g.spec.vehicles?.find((x) => x.id === e.ref)?.kind !== want) continue;
+    // One's own ride counts as nearer than a stranger's: a person walks back to their car.
+    const d = Math.sqrt((e.x - p.c.px) ** 2 + (e.y - p.c.py) ** 2) + (owned ? 0 : 12);
+    if (d < bd) (bd = d), (best = e);
+  }
+  return best;
+}
+
 function drive(p: Planner, o: Objective): Plan | null {
   const dest = landmarkSpot(p, o.to);
   const to = dest ? ` to ${dest.label} ${p.c.where(dest.area, dest)}` : "";
@@ -318,6 +340,17 @@ function drive(p: Planner, o: Objective): Plan | null {
   const kindOk = !!v && (!o.ref || v.kind === o.ref || v.ref === o.ref);
   const need = o.ref ? indefinite(o.ref.replace(/_/g, " ")) : "a vehicle";
   const text = sentence(`Drive${to}`) + (kindOk ? "" : ` ${sentence(`Get in ${need} first`)}`);
+  // On foot, the next step is the ride itself: the guide points at one the player may take, not at a
+  // destination they cannot reach the way the stage wants.
+  if (!kindOk && !v && p.guiding && p.g.area.open) {
+    const ride = nearestRide(p, o.ref);
+    if (ride) {
+      const name = definite(thingName(p.g.spec, ride.ref));
+      const on = ["mount", "bike", "hover"].includes(p.g.spec.vehicles?.find((x) => x.id === ride.ref)?.kind ?? "") ? "on" : "in";
+      const plan: Plan = { text: sentence(`Get ${on} ${name} ${placeOf(p, { area: p.g.area.id, x: ride.x, y: ride.y })}`), reason: sentence(`The drive${to} needs ${need}`), spot: liveSpot(p, ride, name) };
+      return p.withHow(plan, "drive", name);
+    }
+  }
   return p.go({ text, reason: "", spot: dest });
 }
 
@@ -360,6 +393,8 @@ function startMission(p: Planner, quest: string): Plan | null {
   }
   const active = missions(g).active;
   if (active && active !== quest) {
+    // One mission at a time: wanted for what the running mission's own stage needs, this one cannot be taken.
+    if (p.isPlanning(active)) return null;
     const other = p.questDone(active);
     if (other) return other;
   }

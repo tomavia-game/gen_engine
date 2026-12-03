@@ -177,8 +177,21 @@ function extrude(geo: Geo, rect: [number, number, number, number], inSet: (x: nu
   geo.group(1);
 }
 
-export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
+/**
+ * F1: an open world's interior seen from a chase or first-person camera. Walls stand at
+ * room height (`ROOM_H`) and a ceiling closes the room, so walking in does not drop the
+ * player into a doll's house. The overhead camera keeps the low diorama walls.
+ */
+export interface TerrainOptions {
+  room?: boolean;
+}
+
+/** Wall height of a room seen from eye height, tiles (the eye is CAMERA.eye.foot). */
+export const ROOM_H = 2.6;
+
+export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptions = {}): TerrainBuild {
   const { area, look, palette, shared } = ctx;
+  const wallH = opts.room ? ROOM_H : WALL_H;
   const W = area.w, H = area.h;
   const at = (x: number, y: number) => tileAt(area, x, y);
   const group = new THREE.Group();
@@ -384,11 +397,39 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
   if (!natural) {
     const geo = new Geo();
     // Beyond the area edge the masonry continues, so the map never ends in a cliff of void.
-    extrude(geo, [-SKIRT, -SKIRT, W + SKIRT, H + SKIRT], (x, y) => at(x, y) === Tile.Solid, WALL_H, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
+    extrude(geo, [-SKIRT, -SKIRT, W + SKIRT, H + SKIRT], (x, y) => at(x, y) === Tile.Solid, wallH, new THREE.Color(1, 1, 1), new THREE.Color(1, 1, 1));
     const g = geo.build();
     const mesh = new THREE.Mesh(g, [topMat, sideMat]);
     mesh.castShadow = mesh.receiveShadow = true;
     add(mesh, g);
+  }
+  if (opts.room && !natural) {
+    // The ceiling: one plane over the room facing down, darker than the walls, lit by the room's lights.
+    const cg = new THREE.PlaneGeometry(W + 2, H + 2).rotateX(Math.PI / 2).translate(W / 2, wallH, H / 2);
+    // Lit from below only by the hemisphere ground colour, so it glows a little on its own: a ceiling, not a void.
+    const cc = col(mix(look.wall, shadowCol, 0.3));
+    const cm = new THREE.MeshLambertMaterial({ color: cc, emissive: cc.clone().multiplyScalar(0.55), side: THREE.FrontSide });
+    const ceil = new THREE.Mesh(cg, cm);
+    ceil.receiveShadow = true;
+    add(ceil, cg, cm);
+    // D2: beams across the short side and a lit fitting in the middle, so looking up reads as a
+    // ceiling with a light in it, not a flat dark lid.
+    const beams: THREE.BufferGeometry[] = [];
+    const across = W <= H;
+    const span = across ? W : H, run = across ? H : W;
+    for (let t = 1.5; t < run - 0.5; t += 2.5) {
+      const b = new THREE.BoxGeometry(across ? span : 0.22, 0.2, across ? 0.22 : span).translate(across ? span / 2 : t, wallH - 0.1, across ? t : span / 2);
+      beams.push(b);
+    }
+    if (beams.length) {
+      const bc = col(mix(look.wall, shadowCol, 0.55));
+      const bm = new THREE.MeshLambertMaterial({ color: bc, emissive: bc.clone().multiplyScalar(0.2) });
+      for (const b of beams) add(new THREE.Mesh(b, bm), b);
+      disposables.push(bm);
+    }
+    const fg = new THREE.CylinderGeometry(0.32, 0.4, 0.1, 16).translate(W / 2, wallH - 0.05, H / 2);
+    const fm = new THREE.MeshBasicMaterial({ color: 0xffe6b0 });
+    add(new THREE.Mesh(fg, fm), fg, fm);
   }
   // Low barriers: hedges outdoors in green biomes, short walls elsewhere.
   {
@@ -411,7 +452,7 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
     for (let x = 0; x < W; x++) {
       if (at(x, y) !== Tile.Breakable) continue;
       const geo = new Geo();
-      extrude(geo, [x, y, x + 1, y + 1], (cx, cy) => cx === x && cy === y, WALL_H * 0.9, new THREE.Color(0.85, 0.8, 0.75), new THREE.Color(0.8, 0.74, 0.68));
+      extrude(geo, [x, y, x + 1, y + 1], (cx, cy) => cx === x && cy === y, wallH * 0.9, new THREE.Color(0.85, 0.8, 0.75), new THREE.Color(0.8, 0.74, 0.68));
       const g = geo.build();
       const mesh = new THREE.Mesh(g, [topMat, sideMat]);
       mesh.castShadow = mesh.receiveShadow = true;
@@ -442,8 +483,8 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector): TerrainBuild {
     heightAt(x, y) {
       const cx = Math.floor(x), cy = Math.floor(y);
       const v = at(cx, cy);
-      if (v === Tile.Solid) return natural ? (moundH?.(cx, cy) ?? 0) + 2.5 : WALL_H;
-      if (v === Tile.Breakable) return WALL_H;
+      if (v === Tile.Solid) return natural ? (moundH?.(cx, cy) ?? 0) + 2.5 : wallH;
+      if (v === Tile.Breakable) return wallH;
       if (v === Tile.Low) return LOW_H;
       return 0;
     },

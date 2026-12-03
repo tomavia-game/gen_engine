@@ -7,7 +7,7 @@ import { InputCore } from "./core";
 import { readPads, type PadLike } from "./gamepad";
 import { DRAG_RAD_PER_PX, readFrame, resolveIntent, rotateByYaw, type FrameContext } from "./camera";
 import { DRIVE_TUNING, driveIntent, driveVector } from "./drive";
-import { OPEN_CONTROL_TOKENS, controlLabel, type OpenAction } from "./openBindings";
+import { BACK_HOLD_MS, OPEN_CONTROL_TOKENS, controlLabel, type OpenAction } from "./openBindings";
 import { Pad, bindingLabel } from "./bindings";
 import { touchLayout } from "./touch";
 import { openControlGroups } from "./reference";
@@ -219,9 +219,15 @@ describe("open-world buttons", () => {
     // The d-pad no longer walks in the open profile.
     expect(f.moveX).toBe(0);
     expect(f.moveY).toBe(0);
+    // G2: a tap of Back is the map (on release); held, it is "What now?" (the HUD's), not the map.
     c.padUpdate(readPads([pad({ pressed: [Pad.Back] })], "top", "open"), 100);
     expect(c.consumePause()).toBe(false);
+    expect(c.takeIntent()).toBe(null);
+    c.padUpdate(readPads([pad()], "top", "open"), 200);
     expect(c.takeIntent()).toBe("map");
+    c.padUpdate(readPads([pad({ pressed: [Pad.Back] })], "top", "open"), 300);
+    c.padUpdate(readPads([pad()], "top", "open"), 300 + BACK_HOLD_MS + 50);
+    expect(c.takeIntent()).toBe(null);
   });
 
   it("uses the triggers as fire on foot and as pedals while driving", () => {
@@ -238,10 +244,12 @@ describe("open-world buttons", () => {
   });
 
   it("drops the jump bit on foot and keeps it as the horn in a vehicle", () => {
+    // Without exploration (the reference city has it since R2, and there Jump climbs on foot too).
+    const flat = { ...city, open: { ...city.open!, explore: undefined } } as typeof city;
     const c = core();
     c.keyDown("KeyG");
-    expect(frame(c, city, state()).buttons & Button.Jump).toBe(0);
-    expect(frame(c, city, inCar(0)).buttons & Button.Jump).toBeTruthy();
+    expect(frame(c, flat, state()).buttons & Button.Jump).toBe(0);
+    expect(frame(c, flat, inCar(0)).buttons & Button.Jump).toBeTruthy();
   });
 });
 

@@ -9,6 +9,7 @@ import { runPipeline as run } from "./run";
 
 export const runIntake: RunIntake = (prompt, host) => intake(prompt, host);
 export const runPipeline: RunPipeline = (input, host) => run(input, host);
+export { runPlan, checkNotes } from "./plan";
 
 export { runPipelineDetailed, PipelineError, DEFAULT_DEADLINE_MS, type RunDeps, type PipelineDebug } from "./run";
 export { compile, type Authoring, type CompileResult } from "./compile/compile";
