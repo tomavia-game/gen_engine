@@ -1,9 +1,12 @@
-# Fleshing-out run A (topic branch after the wave 2 pipeline merges: systems decided in code, the streets
-# and wild parts, the consistency pass, the new ladder rungs), one prompt at a time. The first two are the
-# shortest prompts a creator would type; the last two answer the design sheet (camera).
+# Fleshing-out run B (topic branch after the reference games merged: the bot sneaks, eats, hides from the
+# law, tails by car and walks out of buildings; requests that name a well-known sandbox become that kind
+# of open world; the ladder turns tail, job and buy stages into visits before it cuts a mission).
+# One prompt at a time. The first two are the shortest prompts a creator would type; the next two answer
+# the design sheet; the last is a regional game, to see that nothing outside open worlds moved.
 @concurrency 1
-@out flesh-a
+@out flesh-b
 [mature] make GTA
 make minecraft
-[mature] [answers camera=first] an open-world crime city where you start as a getaway driver, steal cars, run jobs for a garage boss, dodge the police and take down the syndicate that runs the harbor
-[answers camera=chase] an open-world fantasy kingdom where you ride a horse between villages doing jobs for the people, tame animals and finally face the dragon on the mountain
+[answers camera=first size=L] a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition
+[mature] [answers camera=chase features=interiors,rooftops,bystanders,street_events,companions,stealth,side_jobs,property] a neon city where you are a courier who climbs rooftops, takes side jobs, buys a hideout and brings down the corporation that owns the police
+a side-scrolling platformer about a fox who collects lanterns to light the forest and beats the owl king
