@@ -21,6 +21,7 @@ import { registerTailGuide } from "./guide";
 import { factionSpotted } from "./stealth";
 import { storySystem } from "./system";
 import { tailProgress } from "./tail";
+import { registerStoryHow } from "./how";
 
 registerOpenSystem(storySystem);
 
@@ -52,3 +53,4 @@ spotted.check = (g, f) => {
 };
 
 registerTailGuide();
+registerStoryHow();

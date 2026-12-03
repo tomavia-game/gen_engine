@@ -52,6 +52,9 @@ const STEPS: Record<string, HowGuide> = {
   "step:place": () => "Press {build}, pick the block, aim at a free spot and press {attack} to place it.",
   "step:enter_vehicle": enterVehicle,
   "step:reach": reach,
+  // G2: a step inside a building from the street, or out of one.
+  "step:enter": () => "Walk through its door to go in. The marker shows the door.",
+  "step:leave": () => "Walk out through the door to go back outside.",
 };
 
 const OBJECTIVES: Record<string, HowGuide> = {
@@ -108,6 +111,37 @@ export function registerHows(): void {
   if (registered) return;
   registered = true;
   for (const table of [STEPS, OBJECTIVES, GATES]) for (const k in table) HOW_GUIDES[k] ??= table[k]!;
+}
+
+/**
+ * G2: steps other systems' describers write (route guides, item sources) carry no `how`
+ * of their own. Their first words are engine-written and fixed, so the guide finds the
+ * line by them: "Climb the ladder up to the roof" is `step:climb_up`, "Harvest the Wheat"
+ * `step:harvest`. The keys are registered by the systems that own the steps (their
+ * how.ts); a key nobody registered gives no line.
+ */
+export const HOW_BY_VERB: readonly (readonly [RegExp, string])[] = [
+  [/^Climb down /, "step:climb_down"],
+  [/^Climb .* up to /, "step:climb_up"],
+  [/^Jump across /, "step:roof_jump"],
+  [/^Ride the zip line/, "step:zip"],
+  [/^Drop down /, "step:drop"],
+  [/^(Search|Read) the /, "step:search"],
+  [/^Harvest /, "step:harvest"],
+  [/^Wait for .* to grow/, "step:grow"],
+  [/^Plant /, "step:plant"],
+  [/^Hunt /, "step:hunt"],
+  [/^Catch /, "step:fish"],
+  [/^Collect .* from your /, "step:collect"],
+  [/^Tame /, "tame"],
+  [/^Earn \d+ more /, "step:earn"],
+  [/^(Drop back from|Catch up with) /, "step:tail"],
+];
+
+/** The `how` key a step's instruction starts with, or "". */
+export function verbKey(text: string): string {
+  for (const [re, key] of HOW_BY_VERB) if (re.test(text)) return key;
+  return "";
 }
 
 /** For tests and callers outside the planner. */
