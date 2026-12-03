@@ -113,7 +113,7 @@ export function Minimap({ onRoute }: { onRoute?(r: RouteInfo | null): void }): R
 
       // Markers, least important first; pinned ones (target, waypoint) clamp to the rim.
       const rim = w / 2 - 10;
-      const list = [...restyleMarkers(o.markers, s), ...lockMarkers(world, spec, s, mv.area), ...fleshMarkers(s, mv.area)]
+      const list = [...restyleMarkers(o.markers, s), ...lockMarkers(world, spec, s, mv.area), ...fleshMarkers(s, mv.area, fog)]
         .map((m) => ({ m, st: markerStyle(m.icon), p: markerPoint(mv.area, m, s.entities) }))
         .filter((x) => x.p)
         .sort((a, b) => a.st.z - b.st.z);

@@ -21,8 +21,7 @@ const uiAttr = { [UI_ATTR]: "" };
 const STYLE_ID = "gx-stack-css";
 
 const CSS = `
-.gx-stack{position:absolute;left:50%;bottom:calc(var(--gx-eb) + 5.2em);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.3em;width:min(26em,70cqw);pointer-events:none;z-index:3}
-.gx-ow[data-kind="touch"] .gx-stack{bottom:calc(var(--gx-eb) + 11.5em);width:min(22em,56cqw)}
+.gx-stack{display:flex;flex-direction:column;align-items:center;gap:.3em;width:100%;pointer-events:none;z-index:3}
 .gx-stack-name{font-weight:800;font-size:.88em;letter-spacing:.02em;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .gx-stack-row{display:flex;align-items:center;gap:.5em;max-width:100%;padding:.32em .8em .32em .45em;font:inherit;font-weight:700;color:inherit;text-align:left;line-height:1.25}
 .gx-stack-row>span.gx-stack-t{display:flex;flex-direction:column;min-width:0}

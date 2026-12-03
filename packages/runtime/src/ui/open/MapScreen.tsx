@@ -177,7 +177,7 @@ export function MapScreen({ active }: { active: boolean }): ReactElement {
       const water = o.vehicle?.kind === "boat" || o.vehicle?.kind === "hover";
       drawRoute(ctx, view, routeTo(area.open!.roads, mv.player, goal.at, water), goal.own ? WAYPOINT_COLOR : ROUTE_COLOR, 4);
     }
-    const list = [...restyleMarkers(o.markers, state), ...lockMarkers(world, spec, state, area), ...fleshMarkers(state, area)]
+    const list = [...restyleMarkers(o.markers, state), ...lockMarkers(world, spec, state, area), ...fleshMarkers(state, area, bits)]
       .map((m) => ({ m, st: markerStyle(m.icon), p: markerPoint(area, m, state.entities) }))
       .filter((x) => x.p)
       .sort((a, b) => a.st.z - b.st.z);

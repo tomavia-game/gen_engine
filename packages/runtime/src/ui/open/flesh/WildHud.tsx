@@ -59,7 +59,7 @@ export function WildHud({ quiet }: { quiet: boolean }): ReactElement | null {
   const foods = hungerOn ? heldFoods(spec, state.player.inventory).slice(0, 2) : [];
   const hungry = hungerOn && needPct(needs.hunger!) < 95;
   return (
-    <div className="gx-fl-group gx-ow-wild" {...uiAttr}>
+    <div className="gx-chip gx-fl-group gx-ow-wild" {...uiAttr}>
       {hungerOn ? <Bar id="hunger" value={needs.hunger!} /> : null}
       {needs.warmth !== undefined ? <Bar id="warmth" value={needs.warmth} /> : null}
       {foods.length && hungry ? (

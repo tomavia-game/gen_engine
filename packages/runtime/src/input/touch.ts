@@ -16,6 +16,7 @@
  */
 import { Button, type GameSpec, type SimState } from "@gen/spec";
 import { heldBlockItems } from "./camera";
+import { usesTwinStick } from "./relevance";
 import type { DriveControl, OpenIntent } from "./openBindings";
 
 export type TouchLayoutMode = "foot" | "drive" | "build";
@@ -62,6 +63,8 @@ const BIG: [number, number][] = [[4.4, 4.4], [10.0, 2.9]];
 const SMALL: [number, number][] = [[3.0, 10.2], [7.9, 8.6], [12.6, 7.0], [15.3, 2.9]];
 /** Foot layout extras sit above the classic small slots so they never cover one. */
 const FOOT_EXTRA: [number, number][] = [[3.0, 14.4], [7.6, 13.2], [12.2, 11.8]];
+/** With the twin-stick aim stick the classic small buttons sit higher (TouchControls TWIN_SLOTS), so the extras do too. */
+const FOOT_EXTRA_TWIN: [number, number][] = [[2.8, 16.8], [7.4, 15.8], [11.9, 14.6]];
 const TOP: [number, number][] = [[2.6, 2.6], [6.6, 2.6], [10.6, 2.6], [14.6, 2.6]];
 
 export function touchMode(state: SimState): TouchLayoutMode {
@@ -107,12 +110,13 @@ export function touchLayout(state: SimState, spec: GameSpec): TouchLayout {
     return { mode, stick: "move", tapToTarget: true, buttons, top: top.filter((t) => t.id !== "build"), classic: false };
   }
   const buttons: TouchControl[] = [];
+  const extra = usesTwinStick(spec) ? FOOT_EXTRA_TWIN : FOOT_EXTRA;
   const guns = open?.arsenal?.weapons.length ?? 0;
-  if (guns > 0) buttons.push({ id: "reload", label: "Reload", icon: "restart", bit: Button.Reload, at: FOOT_EXTRA[0]!, size: "small" });
-  if (guns > 1) buttons.push({ id: "next", label: "Swap", icon: "chevron", bit: Button.Next, at: FOOT_EXTRA[1]!, size: "small" });
+  if (guns > 0) buttons.push({ id: "reload", label: "Reload", icon: "restart", bit: Button.Reload, at: extra[0]!, size: "small" });
+  if (guns > 1) buttons.push({ id: "next", label: "Swap", icon: "chevron", bit: Button.Next, at: extra[1]!, size: "small" });
   // G2: sneaking is a toggle on every device (the input layer holds Button.Sneak while it is on).
   if (state.player.abilities.includes("sneak")) {
-    buttons.push({ id: "sneak", label: "Sneak", icon: "down", intent: "sneak", at: FOOT_EXTRA[buttons.length]!, size: "small" });
+    buttons.push({ id: "sneak", label: "Sneak", icon: "down", intent: "sneak", at: extra[buttons.length]!, size: "small" });
   }
   return { mode, stick: "move", tapToTarget: false, buttons, top, classic: true };
 }

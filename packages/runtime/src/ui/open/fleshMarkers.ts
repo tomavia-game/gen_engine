@@ -10,21 +10,29 @@
  * Pure: the minimap and the map screen call it every frame.
  */
 import type { Area, MapMarker, SimState } from "@gen/spec";
+import { chunkGrid, isExplored } from "./geo";
 
-export function fleshMarkers(state: SimState, area: Area): MapMarker[] {
+/**
+ * `fog`: the explored-chunk bits when the map is fogged (doors in unexplored chunks stay
+ * hidden), null when the whole map is known. Doors carry no label: there are dozens, and
+ * the legend names the glyph.
+ */
+export function fleshMarkers(state: SimState, area: Area, fog: Uint8Array | null = null): MapMarker[] {
   const o = state.open;
   const out: MapMarker[] = [];
   if (!o) return out;
   const open = area.open;
   if (open) {
+    const { size, cols } = chunkGrid(area);
     open.buildings.forEach((b, i) => {
       if (!b.door || !b.interior || b.poi) return;
-      out.push({ id: `door:${i}`, icon: "door", area: area.id, x: b.door.x, y: b.door.y, label: "Door: walk in", pin: false });
+      if (fog && !isExplored(fog, Math.floor(b.door.y / size) * cols + Math.floor(b.door.x / size))) return;
+      out.push({ id: `door:${i}`, icon: "door", area: area.id, x: b.door.x, y: b.door.y, label: "", pin: false });
     });
     const found = new Set(o.explore?.foundIds ?? []);
     if (found.size) {
       for (const s of open.secrets ?? []) {
-        if (s.area === area.id && found.has(s.id)) out.push({ id: `secret:${s.id}`, icon: "secret_found", area: area.id, x: s.x, y: s.y, label: "Found", pin: false });
+        if (s.area === area.id && found.has(s.id)) out.push({ id: `secret:${s.id}`, icon: "secret_found", area: area.id, x: s.x, y: s.y, label: "", pin: false });
       }
     }
   }

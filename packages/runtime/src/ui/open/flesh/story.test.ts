@@ -5,7 +5,7 @@ import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import type { OpenView, SimState, UiCommand } from "@gen/spec";
 import { HudContext, type HudCtx } from "../../context";
 import { Notices } from "../../notices";
-import { StoryHud, noticeLabel, tailLabel } from "./StoryHud";
+import { StoryCall, StoryHud, StoryStealth, noticeLabel, tailLabel } from "./StoryHud";
 
 const spec = OPEN_FIXTURES.open_saltmarrow!;
 
@@ -16,7 +16,7 @@ function hud(open: Partial<OpenView> | undefined, paused = false, sent: UiComman
     relevant: 0, paused, send: (c) => sent.push(c), store: { getState: () => s, drainEvents: () => [], subscribe: () => () => {} }, openHelp: () => {}, sound: () => {},
   };
 }
-const render = (c: HudCtx, quiet = false) => renderToStaticMarkup(createElement(HudContext.Provider, { value: c }, createElement(StoryHud, { quiet })));
+const render = (c: HudCtx, quiet = false) => renderToStaticMarkup(createElement(HudContext.Provider, { value: c }, createElement(StoryHud, { quiet }), createElement(StoryCall, { quiet }), createElement(StoryStealth, { quiet })));
 
 describe("story HUD", () => {
   it("shows nothing when the game has no story parts", () => {
