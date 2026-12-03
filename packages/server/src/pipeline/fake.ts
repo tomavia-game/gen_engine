@@ -1,14 +1,21 @@
 import { FIXTURES } from "@gen/spec/fixtures";
-import type {
-  GameBundle,
-  IntakeOutput,
-  JobCost,
-  MatureTheme,
-  PipelineOutput,
-  RunIntake,
-  RunPipeline,
-  StageId,
-  VerifyReport,
+import {
+  PLAN_LIMITS,
+  type CheckNotes,
+  type GameBundle,
+  type GamePlan,
+  type GameSpec,
+  type IntakeOutput,
+  type JobCost,
+  type MatureTheme,
+  type OnboardingQuestion,
+  type PipelineInput,
+  type PipelineOutput,
+  type RunIntake,
+  type RunPipeline,
+  type RunPlan,
+  type StageId,
+  type VerifyReport,
 } from "@gen/spec";
 
 /**
@@ -17,8 +24,10 @@ import type {
  * fixture output, simulated progress.
  *
  * Test hooks (in the prompt): "refuse" makes intake refuse, "explode" makes
- * the pipeline throw, and a few obvious words (gun, police, crime, drugs, gore,
- * swearing) are reported as mature themes. A started job with a confirmed
+ * the pipeline (and the plan) throw, and a few obvious words (gun, police, crime,
+ * drugs, gore, swearing) are reported as mature themes. In a design-sheet note or a
+ * plan change request, "refuse" makes checkNotes refuse it; a change request with
+ * "veto" passes the check and is refused by runPlan, which keeps the earlier plan. A started job with a confirmed
  * `mature` marks the fixture spec mature. Step delay comes from
  * host.env.FAKE_PIPELINE_STEP_MS.
  */
@@ -46,50 +55,135 @@ const FAKE_THEMES: [MatureTheme, RegExp][] = [
 /** Prompts that get the city reference game from the "open" answer. */
 const FAKE_CITY = /\b(city|cars?|driv\w*|crime|gangs?|police|cops?|heist|streets?)\b/i;
 
+/** A prompt that asks for an open world gets that as the default of the fake sheet's first question. */
+const FAKE_OPEN = /\b(open[- ]?world|sandbox|free[- ]?roam\w*)\b/i;
+
+/**
+ * The fake design sheet: one question of each kind and every group, so the web app's sheet
+ * can be exercised without model calls. The camera question lists every mode, enabled or
+ * not, as the stand-in for what the real sheet offers once the camera package lands.
+ */
+function fakeSheet(prompt: string): OnboardingQuestion[] {
+  const open = FAKE_OPEN.test(prompt);
+  return [
+    {
+      id: "view", kind: "one", group: "World", help: "Decides the kind of game and how you see it.",
+      text: "How should it play?",
+      options: [
+        { id: "side", label: "Side-on platformer" },
+        { id: "top", label: "Top-down adventure" },
+        { id: "open", label: "A big open world", hint: "A city for city, car or crime ideas; a wild valley otherwise" },
+      ],
+      default: open ? "open" : "side",
+    },
+    {
+      id: "camera", kind: "one", group: "World", help: "The camera an open world starts in.",
+      text: "How should the camera follow you?",
+      options: [
+        { id: "overhead", label: "From above", hint: "A raised view of you and the streets around." },
+        { id: "chase", label: "Behind your shoulder", hint: "Third person, just behind you." },
+        { id: "first", label: "Through your eyes", hint: "First person: look around and aim where you look." },
+      ],
+      default: "chase",
+    },
+    {
+      id: "length", kind: "one", group: "Play", help: "Sets the play time.", advanced: true,
+      text: "How long?",
+      options: [
+        { id: "short", label: "A quick run" },
+        { id: "standard", label: "A proper quest", hint: "About twelve minutes" },
+      ],
+      default: "standard",
+    },
+    {
+      id: "features", kind: "many", max: 3, group: "Systems", help: "Optional systems for an open world.", advanced: true,
+      text: "Which extra systems should the world have?",
+      options: [
+        { id: "interiors", label: "Buildings to search" },
+        { id: "bystanders", label: "People who talk back" },
+        { id: "side_jobs", label: "Side jobs for cash" },
+        { id: "animals", label: "Animals to hunt and tame" },
+      ],
+      default: "interiors,bystanders",
+    },
+    { id: "notes", kind: "text", max: PLAN_LIMITS.notesChars, group: "Story", help: "Anything else we should follow.", text: "Anything else we should know?", options: [], default: "" },
+  ];
+}
+
 export const fakeRunIntake: RunIntake = async (prompt) => {
   if (/\brefuse\b/i.test(prompt)) {
     return { ok: false, refusal: "That idea is not something we can make. Try a different one.", summary: "", questions: [], state: null, cost: cost(0.0005) };
   }
-  const mature = FAKE_THEMES.filter(([, re]) => re.test(prompt)).map(([t]) => t);
+  const mature = themesIn(prompt);
   const out: IntakeOutput = {
     ok: true,
     ...(mature.length ? { mature } : {}),
     summary: `A short adventure about ${prompt.trim().slice(0, 80)}`,
-    questions: [
-      {
-        id: "view",
-        text: "How should it play?",
-        options: [
-          { id: "side", label: "Side-on platformer" },
-          { id: "top", label: "Top-down adventure" },
-          { id: "open", label: "A big open world", hint: "A city for city, car or crime ideas; a wild valley otherwise" },
-        ],
-        default: "side",
-      },
-      {
-        id: "length",
-        text: "How long?",
-        options: [
-          { id: "short", label: "A quick run" },
-          { id: "standard", label: "A proper quest", hint: "About 12 minutes" },
-        ],
-        default: "standard",
-      },
-    ],
+    questions: fakeSheet(prompt),
     state: { fake: true, ...(mature.length ? { mature } : {}) },
     cost: cost(0.001),
   };
   return out;
 };
 
+const themesIn = (text: string): MatureTheme[] => FAKE_THEMES.filter(([, re]) => re.test(text)).map(([t]) => t);
+
+/** "open" gives one of the two open-world reference games, so the open-world player, saves and the mature flow can be tried without model calls. */
+function fixtureFor(input: Pick<PipelineInput, "answers" | "prompt">): GameSpec {
+  return input.answers.view === "open"
+    ? (FAKE_CITY.test(input.prompt) ? FIXTURES.open_saltmarrow! : FIXTURES.open_sundered_vale!)
+    : input.answers.view === "top" ? FIXTURES.top_lanternfox! : FIXTURES.side_emberwake!;
+}
+
+/** Test hook: a note or change request with the word "refuse" is refused; obvious words add mature themes. */
+export const fakeCheckNotes: CheckNotes = async (text) => {
+  if (/\brefuse\b/i.test(text)) return { ok: false, refusal: "We can't add that to a game. Try asking for something else.", cost: cost(0.0002) };
+  const mature = themesIn(text);
+  return { ok: true, ...(mature.length ? { mature } : {}), cost: cost(0.0002) };
+};
+
+/** A plan made from the fixture the build will use. Change requests are echoed so the review screen visibly changes. */
+export function fakePlan(input: Pick<PipelineInput, "answers" | "prompt" | "planChanges" | "notes">): GamePlan {
+  const spec = fixtureFor(input);
+  const open = !!spec.open;
+  const changes = input.planChanges ?? [];
+  const story = spec.quests.filter((q) => q.main || q.mission?.kind === "story" || q.mission?.kind === "finale");
+  return {
+    title: spec.meta.title,
+    pitch: [spec.meta.synopsis, ...changes.map((c) => `Changed as you asked: ${c}`)].join(" "),
+    loop: spec.brief.loop,
+    view: open ? "open" : spec.meta.view,
+    ...(open ? { camera: input.answers.camera || "overhead" } : {}),
+    places: spec.regions.slice(0, 8).map((r) => ({ name: r.name, about: `A ${r.biome.replace(/_/g, " ")} ${open ? "district" : "region"}.` })),
+    cast: spec.npcs.slice(0, 8).map((n) => ({ name: n.name, role: n.role, about: n.bible.personality })),
+    story: (story.length ? story : spec.quests).slice(0, 8).map((q) => ({ title: q.title, about: q.desc || q.stages[0]?.text || "" })),
+    systems: open
+      ? spec.open!.family === "survival" ? ["Gather, craft and build", "Dangerous nights"] : ["Cars to steal and drive", "Police with a wanted level", "Gangs and turf"]
+      : ["Fights and a boss at the end", "Things to find on the way"],
+    minutes: spec.meta.minutes,
+    ...(input.notes ? { caveats: [`Your note: ${input.notes.slice(0, 120)}`] } : {}),
+  };
+}
+
+export const fakeRunPlan: RunPlan = async (input, host) => {
+  const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
+  const changes = input.planChanges ?? [];
+  const last = changes[changes.length - 1];
+  await host.progress({ stage: "brief", status: "running", pct: 8, note: changes.length ? "Changing the plan" : "Writing the plan" });
+  await sleep(step);
+  if (/\bexplode\b/i.test(input.prompt)) throw new Error("fake plan exploded on purpose");
+  if (last && /\bveto\b/i.test(last)) {
+    const earlier = (input.plan?.state as { plan?: GamePlan } | undefined)?.plan ?? fakePlan({ ...input, planChanges: changes.slice(0, -1) });
+    return { ok: false, refusal: "We can't change the game that way. Try a different change.", plan: earlier, state: input.plan?.state ?? { plan: earlier }, cost: cost(0.003) };
+  }
+  const plan = fakePlan(input);
+  await host.progress({ stage: "brief", status: "done", pct: 15, note: "Plan ready", reveal: { title: plan.title }, cost: cost(0.01) });
+  return { ok: true, plan, state: { fake: "plan", plan, changes }, cost: cost(0.01) };
+};
+
 export const fakeRunPipeline: RunPipeline = async (input, host) => {
   const step = Number(host.env.FAKE_PIPELINE_STEP_MS ?? 400);
-  // "open" gives one of the two open-world reference games, so the open-world player, saves and
-  // the mature flow can be tried in the web app without model calls.
-  const fixture =
-    input.answers.view === "open"
-      ? (FAKE_CITY.test(input.prompt) ? FIXTURES.open_saltmarrow! : FIXTURES.open_sundered_vale!)
-      : input.answers.view === "top" ? FIXTURES.top_lanternfox! : FIXTURES.side_emberwake!;
+  const fixture = fixtureFor(input);
   const themes = ((input.intake as { mature?: MatureTheme[] } | null)?.mature ?? []);
   const spec = input.mature && themes.length ? { ...fixture, meta: { ...fixture.meta, mature: true, themes } } : fixture;
   if (/\bexplode\b/i.test(input.prompt)) {

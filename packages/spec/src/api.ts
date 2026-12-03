@@ -170,6 +170,12 @@ export interface Job {
   plan?: GamePlan;
   /** How many times the plan has been revised. */
   planRound?: number;
+  /**
+   * Player-facing: the last change request could not be applied (refused for the content
+   * limits, or the revision failed), so the plan shown is the one before it. Cleared by the
+   * next revision.
+   */
+  planNote?: string;
   stages: StageStatus[];
   /** 0..100 overall. */
   pct: number;

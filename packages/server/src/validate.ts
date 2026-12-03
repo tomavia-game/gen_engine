@@ -17,9 +17,22 @@ export function parsePrompt(value: unknown, maxChars: number): string {
   return prompt;
 }
 
+/** Free text from a creator: control characters stripped, runs of spaces collapsed, trimmed, at most `max` characters. */
+export function parseText(value: unknown, max: number, what: string): string {
+  if (value === undefined || value === null) return "";
+  if (typeof value !== "string") throw badRequest(`${what} must be text.`);
+  const text = value.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  if (text.length > max) throw badRequest(`Please keep ${what} under ${max} characters.`);
+  return text;
+}
+
 /**
- * Checks answers against the job's questions. Unknown questions or options are
- * rejected; unanswered questions take their default.
+ * Checks answers against the job's questions, by kind (docs/FLESHOUT.md, O1):
+ *   one  (default): an option id; missing or "" takes the default.
+ *   many: option ids joined with commas, each an option, at most `max`; "" means none,
+ *         missing takes the default. Stored de-duplicated in option order.
+ *   text: trimmed text of at most `max` characters; missing means "".
+ * Unknown questions or options are rejected.
  */
 export function parseAnswers(value: unknown, questions: OnboardingQuestion[]): Record<string, string> {
   if (value === undefined || value === null) value = {};
@@ -32,6 +45,26 @@ export function parseAnswers(value: unknown, questions: OnboardingQuestion[]): R
   const answers: Record<string, string> = {};
   for (const q of questions) {
     const a = given[q.id];
+    const kind = q.kind ?? "one";
+    if (kind === "text") {
+      answers[q.id] = parseText(a, q.max ?? 600, "your note");
+      continue;
+    }
+    if (kind === "many") {
+      if (a === undefined || a === null) {
+        answers[q.id] = q.default;
+        continue;
+      }
+      if (typeof a !== "string") throw badRequest(`The answer to "${q.id}" must be option ids joined with commas.`);
+      const ids = a.split(",").map((s) => s.trim()).filter(Boolean);
+      for (const id of ids) {
+        if (!q.options.some((o) => o.id === id)) throw badRequest(`"${id.slice(0, 40)}" is not an option for question "${q.id}".`);
+      }
+      const chosen = new Set(ids);
+      if (q.max !== undefined && chosen.size > q.max) throw badRequest(`Pick at most ${q.max} for question "${q.id}".`);
+      answers[q.id] = q.options.filter((o) => chosen.has(o.id)).map((o) => o.id).join(",");
+      continue;
+    }
     if (a === undefined || a === null || a === "") {
       answers[q.id] = q.default;
       continue;
@@ -42,6 +75,13 @@ export function parseAnswers(value: unknown, questions: OnboardingQuestion[]): R
     answers[q.id] = a;
   }
   return answers;
+}
+
+/** `review` on POST /api/jobs/:id/start: absent (false) or a boolean. */
+export function parseFlag(value: unknown, name: string): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value !== "boolean") throw badRequest(`${name} must be true or false.`);
+  return value;
 }
 
 const DATA_URL_RE = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]+={0,2}$/;

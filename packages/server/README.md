@@ -10,12 +10,12 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 
 | File | Does |
 |---|---|
-| `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/shots`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/publish`, and `GET /api/files/<key>` with local storage |
+| `handler.ts` | Routes: `GET /api/health`, `POST /api/jobs`, `GET /api/jobs/:id`, `POST /api/jobs/:id/start` (alias `/answers`), `POST /api/jobs/:id/approve`, `POST /api/jobs/:id/shots`, `GET /api/games`, `GET /api/games/:id`, `POST /api/games/:id/publish`, and `GET /api/files/<key>` with local storage |
 | `config.ts` | Every setting, read from the environment once |
 | `guards.ts` | Access code, daily spend cap, per-IP daily limit |
 | `mature.ts` | Mature themes on jobs: stored unconfirmed at intake, confirmed (with the time) at start only when themes exist |
 | `jobs/host.ts` | `JobHost`, the `PipelineHost` for one job: progress, cost, per-game assets, screenshot hand-off |
-| `jobs/run.ts` | `runJob`: runs the pipeline, writes the draft bundle and game record; never throws |
+| `jobs/run.ts` | `runJob`: runs the plan phase (stops in `review`) or the pipeline, writes the draft bundle and game record; never throws |
 | `jobs/launcher.ts` | In-process launcher (local) or async Lambda invoke (AWS) |
 | `pipeline/` | The only import of `@gen/pipeline`, plus the fixture pipeline |
 | `storage/` | `LocalStorage` (files under `.data/`) and `AwsStorage` (DynamoDB single table and S3) |
@@ -23,6 +23,14 @@ The HTTP API, the job runner and storage. `handleApi(request)` is a framework-ag
 ## Mature content
 
 Intake's mature themes are stored as `job.mature = { themes, confirmed: false }`. `POST /api/jobs/:id/start` takes `mature: true` (the creator's 18+ checkbox): it is honoured only when the job has themes, and then the job records `confirmed: true` and `confirmedAt`, and the pipeline gets `PipelineInput.mature`. On a job without themes it is ignored; a value that is not a boolean is a 400. No birth date or other personal detail is collected. The game record carries `mature` and `themes` when the game was made with the confirmation, for the play page's content notice and the gallery's Mature tag; published mature games are listed like any other. The fake pipeline reports themes for a few obvious words (gun, police, crime, drugs, gore, swearing).
+
+## Design sheet and plan review
+
+The design sheet (docs/FLESHOUT.md, O1) is the job's `questions`, written by intake: each has a `kind` (`one`, `many`, `text`), a `group`, a one-line `help` and, for the ones under "More options", `advanced`. `parseAnswers` validates by kind: one takes an option id, many takes option ids joined with commas (each an option, at most `max`, stored in option order; `""` means none), text takes trimmed text of at most `max` characters. Missing answers take the default.
+
+`POST /api/jobs/:id/start` also takes `notes` (the creator's free text, at most `PLAN_LIMITS.notesChars`; the answer to the sheet's text question counts the same) and `review`. A note is checked with the pipeline's `checkNotes` before the job starts: a refusal is a `422` with code `refused` and the reason, and the job stays in `questions`; mature themes it finds join `job.mature.themes`, confirmed only when the creator ticked the 18+ box. The note is stored once, as `job.notes`, and passed as `PipelineInput.notes`.
+
+With `review: true` the worker runs `runPlan` (phase `plan`), stores `job.plan` and the opaque plan state, and the job waits in status `review`. `POST /api/jobs/:id/approve` needs the edit token returned by start. Without `changes` it builds the plan (`PipelineInput.plan = { state }`). With `changes` (at most `PLAN_LIMITS.changesChars`, checked with `checkNotes` like the note, at most `PLAN_LIMITS.rounds` revisions, then `409`) the worker revises the plan and the job comes back to `review` with `planRound` one higher. A change the plan phase refuses, or a revision that fails, keeps the plan shown and sets `planNote`; it does not use up a round. If the very first plan cannot be written, the game is built without one. A job in `review` is never reported stale. The spend cap applies to start and approve; the fake pipeline has stand-ins for both (`fakeRunPlan`, `fakeCheckNotes`: "refuse" in a note or change is refused by the check, "veto" in a change by the plan phase).
 
 ## Configuration
 
@@ -55,7 +63,7 @@ pnpm lambda:build                               # Lambda bundles; SKIP_SHARP=1 t
 ## Gotchas
 
 - `runJob` records failures on the job and never throws, so the asynchronous Lambda invoke is never retried into a second paid run (the stack also sets retries to 0).
-- Starting a job is a conditional write from `questions` to `running`: only one caller gets the edit token.
+- Starting a job is a conditional write from `questions` to `running`: only one caller gets the edit token. Answering a plan is a conditional write from `review`.
 - Edit tokens are stored only as hashes; a token is returned when the job starts and to callers who present it.
 - A running job with no update for 12 minutes is reported as failed.
 - With `STORAGE=local` the library is read in place from `library/` and served at `/api/files/lib/`, and stored bundles at `/api/files/games/...`, so no CDN is needed.
