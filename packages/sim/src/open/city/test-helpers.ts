@@ -2,7 +2,7 @@
 import type { GameSpec } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
-import { openGame, openSpec, place } from "../core/test-helpers";
+import { openGame, openSpec, place, plain } from "../core/test-helpers";
 import { noSpawns } from "../crime/test-helpers";
 import { enterVehicle, playerVehicle } from "../vehicles";
 
@@ -14,6 +14,8 @@ import { enterVehicle, playerVehicle } from "../vehicles";
  */
 export function cityAdditions(s: GameSpec): void {
   const oq = s.regions.find((r) => r.id === "old_quarter")!;
+  const mine = new Set(["cab_rank", "quay_loft", "watch_post", "bounty_board", "gull_yard"]);
+  for (const r of s.regions) r.landmarks = r.landmarks.filter((l) => !mine.has(l.id));
   oq.landmarks.push({ id: "cab_rank", name: "Gull Cabs", tags: "taxi rank with a striped awning", poi: "job" });
   oq.landmarks.push({ id: "quay_loft", name: "Quay Loft", tags: "narrow loft over a boat shed", poi: "property" });
   const depot = oq.landmarks.find((l) => l.id === "courier_depot")!;
@@ -36,6 +38,8 @@ export function cityAdditions(s: GameSpec): void {
 
 export function citySpec(mut?: (s: GameSpec) => void): GameSpec {
   return openSpec("open_saltmarrow", true, (s) => {
+    // The fixture's own jobs, properties and armour give way to this copy.
+    plain(s);
     cityAdditions(s);
     mut?.(s);
   });

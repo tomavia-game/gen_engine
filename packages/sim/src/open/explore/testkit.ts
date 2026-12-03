@@ -13,7 +13,7 @@
  * Coordinates are returned so the tests do not depend on where the patch lands.
  */
 import { Tile, type Area, type BuiltWorld, type GameSpec, type Secret } from "@gen/spec";
-import { openSpec, openGame } from "../core/test-helpers";
+import { openSpec, openGame, plain } from "../core/test-helpers";
 import { openTestWorld } from "../core/testworld";
 import type { Game } from "../../game";
 
@@ -34,6 +34,7 @@ export const ITEMS = { gull: "x1_gull", letter: "x1_letter" };
 /** The city fixture with exploration on, a collectible and a note, and no quests or rules. */
 export function exploreSpec(mut?: (s: GameSpec) => void): GameSpec {
   return openSpec("open_saltmarrow", true, (s) => {
+    plain(s);
     const look = s.items[0]!.look;
     s.items.push(
       { id: ITEMS.gull, name: "Brass Gull", kind: "collectible", look, desc: "A small brass bird. Find them all.", ref: "", n: 0 },
