@@ -150,6 +150,8 @@ function resolve(g: Game, rec: CompanionRec): Entity | undefined {
 
 function adopt(g: Game, rec: CompanionRec, e: Entity): void {
   if (!e.ai.owPin) pin(e, PIN);
+  // Already ours: health is the entity's own from here on (damage between ticks stays).
+  if (e.ai.lfComp === rec.npc && e.maxHp === companionMaxHp()) return;
   e.ai.lfComp = rec.npc;
   e.flags |= Flag.Ally;
   e.mask = MASK.walker;
@@ -375,7 +377,7 @@ export function tickCompanions(g: Game): void {
     }
     if (!rec.riding && !(e.flags & Flag.Hidden)) {
       hostileTouch(g, e);
-      if (e.hp <= 0) {
+      if (e.hp <= 0 || !e.alive) {
         goDown(g, rec, e);
         continue;
       }

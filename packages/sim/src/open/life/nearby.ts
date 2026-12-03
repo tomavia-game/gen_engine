@@ -81,7 +81,7 @@ export function findNearby(g: Game): Entity | null {
   let bd = Infinity;
   let blocker = Infinity;
   let npcTalk = false;
-  for (const e of around(g, p.x, p.y, R + 2)) {
+  for (const e of around(g, p.x, p.y, R + 2, [], true)) {
     if (e.gone || e === p) continue;
     const d = Math.hypot(e.x - p.x, e.y - p.y);
     // Something else has Interact (an object, a character, or a vehicle the player would get into).
@@ -120,7 +120,7 @@ export function nearbyView(g: Game): NearbyView | null {
 /** Do act `id` with the entity in front of the player (the `act` command, or Interact on a bystander). */
 export function doAct(g: Game, id: string): boolean {
   const e = findNearby(g);
-  if (!e || !actsFor(g, e).some((a) => a.id === id)) return false;
+  if (!e || !actsFor(g, e).some((a) => a.id === id)) return orderAll(g, id);
   if (e.kind === "ped") {
     const ev = life(g).evt;
     const impl = ev ? EVENTS[ev.kind] : undefined;
@@ -147,6 +147,17 @@ export function doAct(g: Game, id: string): boolean {
       revive(g, e.ref);
       break;
   }
+  return true;
+}
+
+/** "follow", "wait" and "dismiss" with nobody in front: every companion (the HUD's companion strip). */
+function orderAll(g: Game, id: string): boolean {
+  if (id !== "follow" && id !== "wait" && id !== "dismiss") return false;
+  if (!g.d.ow?.life) return false;
+  const comps = life(g).comps.map((c) => c.npc);
+  if (!comps.length) return false;
+  if (id === "dismiss") dismiss(g, "");
+  else for (const npc of comps) order(g, npc, id);
   return true;
 }
 
