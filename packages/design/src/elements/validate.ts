@@ -177,6 +177,22 @@ export function behaviorIssues(b: Behavior, el: Pick<BehaviorElement, "needs" | 
   }
   for (const id of ids) if (!seen.has(id)) out.push(`state "${id}" can never be reached`);
 
+  // A line said in a state the enemy comes back to would pop up again on every round.
+  const reach = (from: string): Set<string> => {
+    const r = new Set<string>();
+    const q = byId.get(from)!.transitions.map((t) => t.to);
+    while (q.length) {
+      const x = q.shift()!;
+      if (r.has(x)) continue;
+      r.add(x);
+      q.push(...byId.get(x)!.transitions.map((t) => t.to));
+    }
+    return r;
+  };
+  for (const s of states) {
+    if (s.enter.some((x) => x.do === "say") && reach(s.id).has(s.id)) out.push(`state "${s.id}" says a line but is on a loop, so the line repeats; say only in a state entered once`);
+  }
+
   // "always" edges: no cycles and no chain longer than the interpreter's hop budget allows.
   const chain = (id: string, path: string[]): number => {
     if (path.includes(id)) return Infinity;

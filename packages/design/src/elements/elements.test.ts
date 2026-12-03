@@ -118,6 +118,14 @@ describe("selectBehaviorElements", () => {
     expect(selectBehaviorElements({ view: "side", archetypes: ["walker"], genres: [], tags: [], minion: false }, 9, lib).map((e) => e.id)).not.toContain("d_minion");
   });
 
+  it("offers an element that reads light only to a dark game", () => {
+    const dark = sample({ id: "e_dark", archetypes: ["walker"], tags: ["dark"] });
+    dark.behavior.states[0]!.transitions.push(tr("rush", "in_dark"));
+    const q = { view: "side" as const, archetypes: ["walker"], genres: [], tags: [] as string[] };
+    expect(selectBehaviorElements(q, 9, [dark])).toEqual([]);
+    expect(selectBehaviorElements({ ...q, tags: ["dark"] }, 9, [dark]).map((e) => e.id)).toEqual(["e_dark"]);
+  });
+
   it("is deterministic over the committed library", () => {
     for (const view of ["side", "top"] as const) {
       const q = { view, archetypes: available(ENEMY_ARCHETYPES), genres: ["action_platformer"], tags: ["dark"] };

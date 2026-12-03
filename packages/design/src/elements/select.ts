@@ -34,6 +34,8 @@ export function selectBehaviorElements(query: ElementQuery, n: number, library: 
     .map((e, i) => {
       if (!e.views.includes(query.view)) return null;
       if (query.minion === false && e.needs.includes("minion")) return null;
+      // In a lit level everything counts as lit, so an element that reads light only makes sense in a dark game.
+      if (readsLight(e) && !query.tags.includes("dark")) return null;
       const a = e.archetypes.filter((x) => arch.has(x)).length;
       if (!a) return null;
       const t = e.tags.filter((x) => wanted.has(x)).length;
@@ -50,6 +52,10 @@ export function elementForPrompt(e: BehaviorElement): string {
   const needs = e.needs.includes("minion") ? " Needs a minion: the enemy's own minion, or the engine picks the game's smallest enemy." : "";
   return `- ${e.id} (${e.title}): ${e.summary} Goes on: ${e.archetypes.join(", ")}.${needs}`;
 }
+
+/** Whether an element changes state on light or darkness (meaningful only in dark levels). */
+export const readsLight = (e: BehaviorElement): boolean =>
+  e.behavior.states.some((s) => s.transitions.some((t) => t.when === "in_light" || t.when === "in_dark"));
 
 /** Whether a behaviour step reference is the element's minion placeholder. */
 export const isMinionRef = (ref: string): boolean => ref === MINION_REF;
