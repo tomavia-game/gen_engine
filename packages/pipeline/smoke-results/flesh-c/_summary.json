@@ -1,0 +1,412 @@
+{
+ "at": "2026-12-03T06:33:52.204Z",
+ "runs": [
+  {
+   "prompt": "make GTA",
+   "ok": true,
+   "seconds": 272.4,
+   "usd": 2.1419,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 46.7,
+    "brief_extras": 5.7,
+    "encounters": 7.3,
+    "brief_open": 8.9,
+    "story": 67.6,
+    "sandbox": 9.3,
+    "streets": 9.5,
+    "skeleton_fighters": 11.1,
+    "skeleton_logic": 12.5,
+    "skeleton_regions": 15.7,
+    "missions_act3": 17.5,
+    "missions_act1": 18.5,
+    "skeleton_people": 19.7,
+    "skeleton": 19.7,
+    "missions_act2": 20.8,
+    "missions": 20.8,
+    "open_parts": 20.8,
+    "asset_match": 6,
+    "rules": 6.4,
+    "tables": 11.4,
+    "narrative_cast": 16.2,
+    "narrative": 33.9,
+    "comprehension": 2.2,
+    "comprehension_missions": 10.7,
+    "text_repair": 5.5,
+    "verify_static": 0.6,
+    "verify_full": 76.5,
+    "content_review": 3
+   },
+   "headline": {
+    "title": "Sodium Nights",
+    "view": "top",
+    "regions": 6,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 9,
+    "quests": 13,
+    "dialogueNodes": 44,
+    "rules": 3,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Captain Voss at the Precinct Spire and clear your name.",
+      "firstStep": "Start in Saltmarket and talk to Ruth Okafor at Ruth's Laundry, then steal the Police Cruiser for her Hot Cruiser job.",
+      "where": "Ruth's Laundry in Saltmarket",
+      "confusing": "The screens never say how to steal the Police Cruiser or where it is, and Ruth's instructions to lose the cops before parking are not explained (the quest log is empty and no controls are shown)."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "make minecraft",
+   "ok": false,
+   "seconds": 282.8,
+   "usd": 1.9625,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "light",
+     "tone": "playful",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Moonmaw in Moonmaw's Den.",
+      "firstStep": "Talk to Granny Moss at Granny's Stump in Mossy Meadow, then take the Punch a Tree mission from her map marker.",
+      "where": "Moonmaw's Den",
+      "confusing": "Granny Moss says to make 5 Wood Picks at the Workbench, but the Workbench must first be built from Planks, which come from Logs, and the screens never say how many Logs or Planks are needed; also the Sun Cube is said to be crafted, but no recipe for it is shown."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a survival game on a frozen island where you hunt, fish, farm and build a cabin, tame a sled dog and find out what happened to the lost expedition",
+   "ok": false,
+   "seconds": 285.1,
+   "usd": 0.9887,
+   "axes": {
+    "genre": "survival_sandbox",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "survival_sandbox",
+     "combat": "ranged",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "mysterious",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat The Pale Warden in the Frozen Vault to end the whiteout.",
+      "firstStep": "Talk to Old Brann at the Cabin Clearing.",
+      "where": "Cabin Clearing",
+      "confusing": "The quest log is empty, and it's unclear whether the first step is gathering 6 Pine Logs in Driftwood Cove or talking to Old Brann at the Cabin Clearing, since the opening lines mention both."
+     }
+    }
+   ],
+   "error": "PipelineError: We couldn't make that game playable this time. Please try again, or try a slightly different idea."
+  },
+  {
+   "prompt": "a neon city where you are a courier who climbs rooftops, takes side jobs, buys a hideout and brings down the corporation that owns the police",
+   "ok": true,
+   "seconds": 223.6,
+   "usd": 2.2263,
+   "axes": {
+    "genre": "city_sandbox",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "city_sandbox",
+     "combat": "mixed",
+     "structure": "open_world",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "retro_scifi",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief": 38.4,
+    "brief_extras": 5.3,
+    "encounters": 7.6,
+    "brief_open": 8.2,
+    "story": 62,
+    "sandbox": 9.3,
+    "skeleton_logic": 9.3,
+    "skeleton_fighters": 10.2,
+    "streets": 11.6,
+    "skeleton_regions": 12.3,
+    "missions_act3": 15.2,
+    "missions_act2": 15.5,
+    "skeleton_people": 16.1,
+    "skeleton": 16.1,
+    "missions_act1": 16.9,
+    "missions": 16.9,
+    "open_parts": 16.9,
+    "rules": 4.6,
+    "asset_match": 5.8,
+    "tables": 13.6,
+    "narrative_cast": 16.9,
+    "narrative": 27.6,
+    "comprehension": 1.8,
+    "comprehension_missions": 20,
+    "text_repair": 5.4,
+    "verify_static": 0.5,
+    "repair_skeleton": 20.6,
+    "verify_full": 26.5,
+    "content_review": 3
+   },
+   "headline": {
+    "title": "Rooftop Static",
+    "view": "top",
+    "regions": 5,
+    "enemies": 6,
+    "bosses": 1,
+    "npcs": 8,
+    "quests": 13,
+    "dialogueNodes": 42,
+    "rules": 4,
+    "checklist": "8/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Lyra Voss in the Halcyon Tower and expose the company that owns the police.",
+      "firstStep": "Talk to Juno Reyes at Juno's Dispatch.",
+      "where": "Juno's Dispatch",
+      "confusing": "Juno mentions Milo, who is never introduced on these screens."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a frontier valley where you are a bounty hunter who rides between three towns, takes bounties, buys a ranch and brings in the gang that burned your home",
+   "ok": true,
+   "seconds": 314.3,
+   "usd": 2.3978,
+   "axes": {
+    "genre": "open_adventure",
+    "view": "top",
+    "combat": "ranged",
+    "choice": {
+     "view": "top",
+     "genre": "open_adventure",
+     "combat": "ranged",
+     "structure": "town_and_dungeons",
+     "progression": "gear",
+     "narrative": "some",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief_extras": 6.4,
+    "encounters": 7.9,
+    "brief_open": 8,
+    "skeleton_fighters": 10.2,
+    "skeleton_logic": 12.2,
+    "skeleton_regions": 13.4,
+    "sandbox": 7.1,
+    "streets": 7.9,
+    "wild": 8.4,
+    "skeleton_people": 18.6,
+    "skeleton": 18.6,
+    "missions_act1": 14.8,
+    "missions_act2": 15.1,
+    "missions_act3": 18.8,
+    "missions": 18.8,
+    "open_parts": 18.8,
+    "rules": 5.2,
+    "asset_match": 7.8,
+    "tables": 9.1,
+    "narrative": 22.9,
+    "narrative_cast": 25.1,
+    "comprehension": 1.7,
+    "comprehension_missions": 11.8,
+    "text_repair": 4.2,
+    "verify_static": 2.2,
+    "repair_skeleton": 28.7,
+    "verify_full": 12.8
+   },
+   "headline": {
+    "title": "Cinder Bounty",
+    "view": "top",
+    "regions": 5,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 10,
+    "quests": 13,
+    "dialogueNodes": 52,
+    "rules": 4,
+    "checklist": "7/8"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": true,
+     "goal": true,
+     "step": true,
+     "place": true,
+     "answer": {
+      "goal": "Defeat Sable Vane in the Cinder Mine to end the Cinder Gang.",
+      "firstStep": "Talk to Sheriff Mae Dunn at Sheriff's Office.",
+      "where": "Sheriff's Office",
+      "confusing": "Sheriff Mae Dunn sends you to Dustwell Saloon to catch a Cinder Rider, but the Cinder Rider's location is not stated and the Dustwell Saloon is not on the map, so the first bounty's steps are unclear; also the title says to ride between frontier towns while only Dustwell is named."
+     }
+    }
+   ]
+  },
+  {
+   "prompt": "a rainy harbour city where you are a smuggler with a fast boat who works for two rival crews and has to pick one before the port authority closes in",
+   "ok": true,
+   "seconds": 131.5,
+   "usd": 0.9296,
+   "axes": {
+    "genre": "story_adventure",
+    "view": "top",
+    "combat": "mixed",
+    "choice": {
+     "view": "top",
+     "genre": "story_adventure",
+     "combat": "mixed",
+     "structure": "connected",
+     "progression": "story",
+     "narrative": "rich",
+     "tone": "intense",
+     "length": "standard",
+     "difficulty": "standard"
+    }
+   },
+   "timings": {
+    "brief_extras": 5.3,
+    "encounters": 6.5,
+    "skeleton_fighters": 11.5,
+    "skeleton_people": 12.2,
+    "skeleton_regions": 12.3,
+    "skeleton_logic": 20.9,
+    "skeleton": 20.9,
+    "rules": 5.6,
+    "tables": 11.9,
+    "asset_match": 12.3,
+    "narrative": 15.7,
+    "comprehension": 8.3,
+    "text_repair": 4.1,
+    "verify_static": 0.3,
+    "repair_skeleton": 8.4,
+    "verify_full": 22.1,
+    "content_review": 2.7
+   },
+   "headline": {
+    "title": "Wet Ledger",
+    "view": "top",
+    "regions": 4,
+    "enemies": 7,
+    "bosses": 1,
+    "npcs": 4,
+    "quests": 3,
+    "dialogueNodes": 20,
+    "rules": 5,
+    "checklist": "9/9"
+   },
+   "comprehension": [
+    {
+     "label": "first",
+     "pass": false,
+     "goal": true,
+     "step": true,
+     "place": false,
+     "answer": {
+      "goal": "Defeat Commander Strand in the Customs Tower to escape Saltmouth Harbour",
+      "firstStep": "Get the Boat Keys from the Impound Lot",
+      "where": "Impound Lot",
+      "confusing": "The opening lines say to find the Boat Keys in Lantern Quay, but the quest log says to get them from the Impound Lot, and the screens don't say whether those are the same place."
+     }
+    },
+    {
+     "label": "after_repair",
+     "pass": false,
+     "goal": true,
+     "step": false,
+     "place": false,
+     "answer": {
+      "goal": "Escape Saltmouth Harbour by defeating Commander Strand in the Customs Tower.",
+      "firstStep": "Talk to Old Pike at Pike's Boathouse.",
+      "where": "Pike's Boathouse",
+      "confusing": "Old Pike says to pay in Cash, but the screens never say how to get Cash, and the player already owes two crews."
+     }
+    },
+    {
+     "label": "after_fallback",
+     "pass": false,
+     "goal": true,
+     "step": true,
+     "place": false,
+     "answer": {
+      "goal": "Defeat Commander Strand in the Customs Tower",
+      "firstStep": "Get the Boat Keys from the Impound Lot",
+      "where": "Impound Lot",
+      "confusing": "The opening says to find the Boat Keys in Lantern Quay, while the quest log and Old Pike say to win them back from the Impound Lot, which is in Lantern Quay. It is unclear whether the Impound Lot is the exact spot to search."
+     }
+    }
+   ]
+  }
+ ]
+}

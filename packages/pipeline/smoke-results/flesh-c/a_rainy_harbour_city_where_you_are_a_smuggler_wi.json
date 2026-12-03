@@ -1,0 +1,5479 @@
+{
+ "prompt": "a rainy harbour city where you are a smuggler with a fast boat who works for two rival crews and has to pick one before the port authority closes in",
+ "images": false,
+ "env": {},
+ "startedAt": "2026-12-03T06:31:40.717Z",
+ "intake": {
+  "ok": true,
+  "summary": "A smuggler with a fast boat runs cargo through a rainy harbour city, works for two rival crews, and must choose one before the port authority closes in.",
+  "questions": [
+   {
+    "id": "view",
+    "text": "How should we look at the world?",
+    "options": [
+     {
+      "id": "side",
+      "label": "From the side",
+      "hint": "Run and jump across platforms, like a storybook seen edge-on."
+     },
+     {
+      "id": "top",
+      "label": "From above",
+      "hint": "Roam in every direction through towns, fields and dungeons."
+     }
+    ],
+    "default": "top",
+    "kind": "one",
+    "group": "World",
+    "help": "Side view means jumping across stages; top view means roaming in every direction.",
+    "advanced": true
+   },
+   {
+    "id": "genre",
+    "text": "Should the harbour be a story you steer through choices, or a free city you roam with smuggling jobs?",
+    "options": [
+     {
+      "id": "story_adventure",
+      "label": "Story with choices",
+      "hint": "Each delivery moves the plot and your choice of crew sets the ending."
+     },
+     {
+      "id": "city_sandbox",
+      "label": "Free harbour city",
+      "hint": "Roam the whole waterfront, take any job and dodge the port authority at will."
+     },
+     {
+      "id": "open_adventure",
+      "label": "Wide sea adventure",
+      "hint": "Sail a big stretch of coast, taking missions from people you meet."
+     }
+    ],
+    "default": "story_adventure",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides the kind of game: how it is laid out, the enemies and the bosses."
+   },
+   {
+    "id": "structure",
+    "text": "How should the world be laid out?",
+    "options": [
+     {
+      "id": "stages",
+      "label": "A journey of stages",
+      "hint": "One place after another, each with its own look and challenge."
+     },
+     {
+      "id": "connected",
+      "label": "One connected world",
+      "hint": "Places link together and new powers open old paths."
+     },
+     {
+      "id": "town_and_dungeons",
+      "label": "A town and dungeons",
+      "hint": "A home base with people to meet, and dangerous places nearby."
+     },
+     {
+      "id": "runs",
+      "label": "Short runs",
+      "hint": "A fresh run every time through chains of rooms."
+     },
+     {
+      "id": "arena",
+      "label": "One big arena",
+      "hint": "Hold out in one place as things get wilder."
+     },
+     {
+      "id": "bosses",
+      "label": "Just the bosses",
+      "hint": "Skip the walking: fight one big boss after another."
+     },
+     {
+      "id": "open_world",
+      "label": "A big open world",
+      "hint": "One seamless world to roam, with missions to take and a final goal."
+     }
+    ],
+    "default": "connected",
+    "kind": "one",
+    "group": "World",
+    "help": "Decides how the places connect and how many there are.",
+    "advanced": true
+   },
+   {
+    "id": "camera",
+    "text": "How should the camera follow you?",
+    "options": [
+     {
+      "id": "overhead",
+      "label": "From above",
+      "hint": "A raised view of you and the streets around: the widest view, easiest for driving and building."
+     },
+     {
+      "id": "chase",
+      "label": "Behind your shoulder",
+      "hint": "Third person, just behind you; turn the view with the mouse or right stick."
+     },
+     {
+      "id": "first",
+      "label": "Through your eyes",
+      "hint": "First person: look around with the mouse or right stick and aim where you look."
+     }
+    ],
+    "default": "chase",
+    "kind": "one",
+    "group": "World",
+    "help": "The camera the game starts in. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "size",
+    "text": "How big should the world be?",
+    "options": [
+     {
+      "id": "S",
+      "label": "Compact",
+      "hint": "A few close districts, quick to cross on foot."
+     },
+     {
+      "id": "M",
+      "label": "Roomy",
+      "hint": "Districts worth a ride between them."
+     },
+     {
+      "id": "L",
+      "label": "Sprawling",
+      "hint": "A big map with long rides and more to find off the road."
+     }
+    ],
+    "default": "M",
+    "kind": "one",
+    "group": "World",
+    "help": "How big the world is and how far apart its districts are. Only used if you pick an open world.",
+    "advanced": true
+   },
+   {
+    "id": "progression",
+    "text": "How should your hero grow stronger?",
+    "options": [
+     {
+      "id": "abilities",
+      "label": "New moves",
+      "hint": "Find boots, wings or tools that let you go new places."
+     },
+     {
+      "id": "gear",
+      "label": "Gear and a shop",
+      "hint": "Earn coins, buy better gear and supplies."
+     },
+     {
+      "id": "level_ups",
+      "label": "Level-up choices",
+      "hint": "Pick one of three power-ups whenever you level up."
+     },
+     {
+      "id": "collection",
+      "label": "Collect them all",
+      "hint": "Find hidden treasures that open the way forward."
+     },
+     {
+      "id": "story",
+      "label": "Through the story",
+      "hint": "You grow by helping people and making choices."
+     }
+    ],
+    "default": "story",
+    "kind": "one",
+    "group": "Play",
+    "help": "Decides what you earn as you go: new moves, gear, level-up choices or collectibles.",
+    "advanced": true
+   },
+   {
+    "id": "length",
+    "text": "How long should one playthrough be?",
+    "options": [
+     {
+      "id": "quick",
+      "label": "A quick game",
+      "hint": "About five to eight minutes: a coffee-break adventure."
+     },
+     {
+      "id": "standard",
+      "label": "An evening snack",
+      "hint": "About ten to fifteen minutes with a proper ending."
+     },
+     {
+      "id": "long",
+      "label": "Something to sink into",
+      "hint": "Twenty to thirty minutes with more places and secrets."
+     }
+    ],
+    "default": "standard",
+    "kind": "one",
+    "group": "Play",
+    "help": "Sets the play time, and with it the number of places and quests.",
+    "advanced": true
+   },
+   {
+    "id": "narrative",
+    "text": "How much story do you want?",
+    "options": [
+     {
+      "id": "light",
+      "label": "Just the action",
+      "hint": "A line or two to set the scene, then straight to playing."
+     },
+     {
+      "id": "some",
+      "label": "A little story",
+      "hint": "A few characters, a goal worth caring about and a satisfying ending."
+     },
+     {
+      "id": "rich",
+      "label": "Story first",
+      "hint": "Memorable characters, side quests and a choice that changes the ending."
+     }
+    ],
+    "default": "rich",
+    "kind": "one",
+    "group": "Story",
+    "help": "Decides how many characters, conversations and side quests there are.",
+    "advanced": true
+   },
+   {
+    "id": "tone",
+    "text": "Should the city feel gritty and tense, or moodier and more mysterious?",
+    "options": [
+     {
+      "id": "intense",
+      "label": "Gritty and tense",
+      "hint": "Pounding rain, sharp music and danger at every dock."
+     },
+     {
+      "id": "mysterious",
+      "label": "Moody and mysterious",
+      "hint": "Fog, lanterns and quiet docks that hide secrets."
+     }
+    ],
+    "default": "intense",
+    "kind": "one",
+    "group": "Story",
+    "help": "Sets the look, the music and the mood of the writing."
+   },
+   {
+    "id": "notes",
+    "text": "Anything else we should know?",
+    "options": [],
+    "default": "",
+    "kind": "text",
+    "max": 600,
+    "group": "Story",
+    "help": "A character, a place, a rule, a twist: we follow it where it fits the game."
+   },
+   {
+    "id": "features",
+    "text": "Which extra systems should the world have?",
+    "options": [
+     {
+      "id": "interiors",
+      "label": "Buildings to search",
+      "hint": "Ordinary buildings can be entered and searched for loot."
+     },
+     {
+      "id": "rooftops",
+      "label": "Rooftops to climb",
+      "hint": "Climb ladders and pipes to the rooftops, jump between roofs and ride zip lines."
+     },
+     {
+      "id": "secrets",
+      "label": "Hidden stashes",
+      "hint": "Hidden stashes and collectibles reward exploring off the roads."
+     },
+     {
+      "id": "bystanders",
+      "label": "People who talk back",
+      "hint": "People in the street can be spoken to and react to what the player does."
+     },
+     {
+      "id": "street_events",
+      "label": "Things that happen without a mission",
+      "hint": "Things happen without a mission: muggings, ambushes, people asking for help, supply crates, travelling traders."
+     },
+     {
+      "id": "companions",
+      "label": "Allies who follow you",
+      "hint": "Allies who follow the player and fight beside them."
+     },
+     {
+      "id": "stealth",
+      "label": "Sneaking",
+      "hint": "Sneak past guards, tail targets and stay out of sight."
+     },
+     {
+      "id": "side_jobs",
+      "label": "Side jobs for cash",
+      "hint": "Repeatable paid work: fares, deliveries, bounties."
+     },
+     {
+      "id": "property",
+      "label": "Property to buy",
+      "hint": "Buy places that become safehouses and pay income."
+     },
+     {
+      "id": "hunger",
+      "label": "Hunger and cooking",
+      "hint": "Hunger and food: hunt, cook and eat to stay strong."
+     },
+     {
+      "id": "farming",
+      "label": "Farming",
+      "hint": "Plant seeds and harvest crops."
+     },
+     {
+      "id": "animals",
+      "label": "Animals to hunt and tame",
+      "hint": "Wild animals to hunt and tame, pets and steeds."
+     },
+     {
+      "id": "fishing",
+      "label": "Fishing",
+      "hint": "Catch fish with a rod."
+     }
+    ],
+    "default": "interiors,secrets,bystanders,companions,animals",
+    "kind": "many",
+    "max": 13,
+    "group": "Systems",
+    "help": "Optional systems for the open world. Anything left unticked is left out. Only used if you pick an open world.",
+    "advanced": true
+   }
+  ],
+  "cost": {
+   "usd": 0.0009,
+   "tokensIn": 9066,
+   "tokensOut": 1526,
+   "images": 0
+  },
+  "mature": [
+   "crime",
+   "police"
+  ]
+ },
+ "axes": {
+  "genre": "story_adventure",
+  "view": "top",
+  "combat": "mixed",
+  "choice": {
+   "view": "top",
+   "genre": "story_adventure",
+   "combat": "mixed",
+   "structure": "connected",
+   "progression": "story",
+   "narrative": "rich",
+   "tone": "intense",
+   "length": "standard",
+   "difficulty": "standard"
+  }
+ },
+ "review": {
+  "first": {
+   "ok": true,
+   "seconds": 41.2,
+   "plan": {
+    "title": "Wet Ledger",
+    "pitch": "Run cargo for two rival crews by speedboat, then pick one before the Port Authority seals the harbour. You are the fastest smuggler in Saltmouth, playing two crews against each other and the law.",
+    "loop": "Dodge police patrols and dock fights on foot, then race your boat across canals to deliver cargo. Every delivery pays, but raises the Heat.",
+    "view": "top",
+    "places": [
+     {
+      "name": "Lantern Quay",
+      "about": "Teaches fighting and sprinting from Dock Officers; win back your Boat Keys from the impound lot."
+     },
+     {
+      "name": "Black Canals",
+      "about": "Boat runs past patrols and ambushes; deliver Gull Cargo to Rosa at the Gull Bar."
+     },
+     {
+      "name": "Tallow Works",
+      "about": "Dark factory with steam jets; light your way and deliver Tallow Cargo to Abel."
+     },
+     {
+      "name": "Customs Tower",
+      "about": "Rest at Pike's checkpoint, then fight up the tower to Commander Strand on the roof."
+     }
+    ],
+    "cast": [
+     {
+      "name": "Nell Marrow",
+      "role": "You",
+      "about": "A broke boat runner who owes money to both crews and trusts neither."
+     },
+     {
+      "name": "Old Pike",
+      "role": "mentor and shopkeeper",
+      "about": "Gruff boat mechanic who sells Med Kits; he secretly informs for the Port Authority to clear his son's record."
+     },
+     {
+      "name": "Rosa Kade",
+      "role": "quest giver, Gull Crew boss",
+      "about": "Sharp, loyal to her crew, wants the canals for herself; she will protect you if you side with her."
+     },
+     {
+      "name": "Abel Tallow",
+      "role": "quest giver, Tallow Brothers boss",
+      "about": "Polite, cold factory owner who pays double; he plans to sell you to Commander Strand."
+     },
+     {
+      "name": "Commander Strand",
+      "role": "antagonist",
+      "about": "Port Authority chief closing the harbour; she wants one big arrest to keep her job."
+     }
+    ],
+    "story": [
+     {
+      "title": "Part 1",
+      "about": "Your boat is impounded. Steal the Boat Keys back from the Impound Lot."
+     },
+     {
+      "title": "Part 2",
+      "about": "Rosa Kade hires you to run Gull Cargo through the Black Canals."
+     },
+     {
+      "title": "Part 3",
+      "about": "Abel Tallow pays double to run Tallow Cargo into the dark Works."
+     },
+     {
+      "title": "Part 4",
+      "about": "Heat peaks: Strand seals the port. Pike admits he informed on you."
+     },
+     {
+      "title": "Part 5",
+      "about": "You pick a crew; the other crew turns on you."
+     },
+     {
+      "title": "Part 6",
+      "about": "Beat Commander Strand on the Tower Roof and run for open sea."
+     }
+    ],
+    "systems": [
+     "Dodge police patrols and dock fights on foot, then race your boat across canals to deliver cargo. Every delivery pays, but raises the Heat."
+    ],
+    "minutes": 15
+   }
+  }
+ },
+ "ok": true,
+ "mature": {
+  "confirmed": true,
+  "meta": true,
+  "themes": [
+   "crime",
+   "police"
+  ],
+  "gore": false
+ },
+ "headline": {
+  "title": "Wet Ledger",
+  "view": "top",
+  "regions": 4,
+  "enemies": 7,
+  "bosses": 1,
+  "npcs": 4,
+  "quests": 3,
+  "dialogueNodes": 20,
+  "rules": 5,
+  "checklist": "9/9"
+ },
+ "timings": {
+  "brief_extras": 5.3,
+  "encounters": 6.5,
+  "skeleton_fighters": 11.5,
+  "skeleton_people": 12.2,
+  "skeleton_regions": 12.3,
+  "skeleton_logic": 20.9,
+  "skeleton": 20.9,
+  "rules": 5.6,
+  "tables": 11.9,
+  "asset_match": 12.3,
+  "narrative": 15.7,
+  "comprehension": 8.3,
+  "text_repair": 4.1,
+  "verify_static": 0.3,
+  "repair_skeleton": 8.4,
+  "verify_full": 22.1,
+  "content_review": 2.7
+ },
+ "pipelineSeconds": 82.8,
+ "routing": {
+  "small": {
+   "provider": "anthropic",
+   "model": "claude-haiku-5-5"
+  },
+  "mid": {
+   "provider": "anthropic",
+   "model": "claude-sonnet-5-5"
+  },
+  "top": {
+   "provider": "anthropic",
+   "model": "claude-opus-5-5"
+  },
+  "image": "gpt-image-2.6-sunburst",
+  "imageFast": "gpt-image-2.6-flare",
+  "notes": []
+ },
+ "repair": {
+  "rounds": 1,
+  "degraded": [],
+  "compileRepairs": [],
+  "ladder": {
+   "path": "code",
+   "fullRuns": 5,
+   "seeds": [
+    9153,
+    24991,
+    48748
+   ],
+   "fixes": [
+    "seed+1: world seed 1234 -> 9153",
+    "simplify:tallow_works,black_canals: region black_canals: top_overworld, 2 optional beats dropped, soft gates opened; region tallow_works: top_dungeon, 0 optional beats dropped, soft gates opened",
+    "counts: no change",
+    "seed+2: world seed 9153 -> 24991",
+    "seed+3: world seed 24991 -> 48748",
+    "bosses:commander_strand: boss commander_strand: toughness 1, attacks one tier softer, 3 phases"
+   ],
+   "codes": [
+    "balance.boss_window",
+    "flag.unused",
+    "inject.boss_phase",
+    "inject.gate_leaks",
+    "inject.quest_stage",
+    "playtest.softlock",
+    "playtest.timeout",
+    "progress.teach_order"
+   ],
+   "runs": [
+    "first: 5.3s, playtests timeout, fail: playtest.timeout Playtest (seed 1234) ran out of time after 1350s of play, at region tallow_works (intro beat) at x 77.3, y 50.5, while working on: main_wet_ | inject.gate_leaks The ability gate (swim) door lantern_quay_door_o2 in lantern_quay let the player through without swim. | inject.gate_leaks The ability gate (light) door black_canals_door_o1 in black_canals let the player through without light.",
+    "seed+1: 3.3s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1350s of play, at region tallow_works (hazards beat) at x 48.5, y 48.4, while working on: main_we | inject.gate_leaks The ability gate (light) door black_canals_door_o1 in black_canals let the player through without light. | inject.quest_stage From the situation where it begins, stage 3 of main_wet_ledger (\"Bring Tallow Cargo to Abel Tallow in Tallow Works\") did not complete: time;",
+    "simplify:tallow_works,black_canals+counts: 3.5s, playtests timeout, fail: playtest.timeout Playtest (seed 9153) ran out of time after 1350s of play, at region tallow_works at x 56.6, y 48.9, while working on: main_wet_ledger stage  | inject.quest_stage From the situation where it begins, stage 3 of main_wet_ledger (\"Bring Tallow Cargo to Abel Tallow in Tallow Works\") did not complete: time;",
+    "seed+2: 5.5s, playtests softlock, fail: playtest.softlock Playtest (seed 24991) made no progress at region customs_tower (boss beat) at x 32.7, y 18.9 while working on \"main_wet_ledger stage 6: Defe | inject.boss_phase Started at phase 1, the fight with commander_strand was not won within 120s (time; boss at 78% health, phase 1) even with the player invulne | inject.quest_stage From the situation where it begins, stage 6 of main_wet_ledger (\"Defeat Commander Strand on the Tower Roof\") did not complete: time; the pla",
+    "seed+3+bosses:commander_strand: 4.5s, playtests won/won, pass"
+   ],
+   "steps": [],
+   "cut": [],
+   "authoredRegions": 4
+  }
+ },
+ "verify": {
+  "ok": true,
+  "playtests": 2,
+  "errors": [],
+  "warns": [
+   "flag.unused quests[0].stages[2].then[2]",
+   "flag.unused quests[1].stages[0].then[0]",
+   "progress.teach_order regions[2].beats[1]",
+   "balance.boss_window bosses[0]"
+  ],
+  "checklist": [
+   {
+    "id": "c_has_ability_swim",
+    "pass": true,
+    "note": "swim is available"
+   },
+   {
+    "id": "c_min_regions_4",
+    "pass": true,
+    "note": "4 regions (need 4)"
+   },
+   {
+    "id": "c_has_choice_2",
+    "pass": true,
+    "note": "2 dialogue node with a choices (need 1)"
+   },
+   {
+    "id": "c_boss_min_phases_commander_strand",
+    "pass": true,
+    "note": "3 phases (need 3)"
+   },
+   {
+    "id": "c_min_npcs_4",
+    "pass": true,
+    "note": "4 NPCs (need 4)"
+   },
+   {
+    "id": "c_has_objective_deliver",
+    "pass": true,
+    "note": "2 deliver objectives (need 1)"
+   },
+   {
+    "id": "c_has_shop_6",
+    "pass": true,
+    "note": "1 shopkeeper (need 1)"
+   },
+   {
+    "id": "c_engaging_enemies",
+    "pass": true,
+    "note": "7 enemy types (need 3)"
+   },
+   {
+    "id": "inject",
+    "pass": true,
+    "note": "9/9 injection checks passed"
+   }
+  ]
+ },
+ "notes": [
+  "mission comprehension first: not run",
+  "comprehension: first FAIL (goal ok, first step ok, place no); after_repair FAIL (goal ok, first step no, place no); after_fallback FAIL (goal ok, first step ok, place no)",
+  "text checks: 1 problems before, 9 lines rewritten by the model, 0 left after rewrite and templates, opening rebuilt from templates",
+  "visual check skipped: no screenshots"
+ ],
+ "text": {
+  "issuesBefore": [
+   "text.no_verb quests[1].title"
+  ],
+  "issuesAfter": [],
+  "comprehension": [
+   {
+    "label": "first",
+    "pass": false,
+    "goal": true,
+    "step": true,
+    "place": false,
+    "answer": {
+     "goal": "Defeat Commander Strand in the Customs Tower to escape Saltmouth Harbour",
+     "firstStep": "Get the Boat Keys from the Impound Lot",
+     "where": "Impound Lot",
+     "confusing": "The opening lines say to find the Boat Keys in Lantern Quay, but the quest log says to get them from the Impound Lot, and the screens don't say whether those are the same place."
+    }
+   },
+   {
+    "label": "after_repair",
+    "pass": false,
+    "goal": true,
+    "step": false,
+    "place": false,
+    "answer": {
+     "goal": "Escape Saltmouth Harbour by defeating Commander Strand in the Customs Tower.",
+     "firstStep": "Talk to Old Pike at Pike's Boathouse.",
+     "where": "Pike's Boathouse",
+     "confusing": "Old Pike says to pay in Cash, but the screens never say how to get Cash, and the player already owes two crews."
+    }
+   },
+   {
+    "label": "after_fallback",
+    "pass": false,
+    "goal": true,
+    "step": true,
+    "place": false,
+    "answer": {
+     "goal": "Defeat Commander Strand in the Customs Tower",
+     "firstStep": "Get the Boat Keys from the Impound Lot",
+     "where": "Impound Lot",
+     "confusing": "The opening says to find the Boat Keys in Lantern Quay, while the quest log and Old Pike say to win them back from the Impound Lot, which is in Lantern Quay. It is unclear whether the Impound Lot is the exact spot to search."
+    }
+   }
+  ],
+  "rewritten": 9,
+  "fallback": true
+ },
+ "cost": {
+  "usd": 0.9287,
+  "tokensIn": 280896,
+  "tokensOut": 26647,
+  "images": 0,
+  "notes": [
+   "comprehension: fail (first look fail)",
+   "verification: passed after code repair (5 full runs, seeds 9153/24991/48748)"
+  ]
+ },
+ "spec": {
+  "version": 1,
+  "meta": {
+   "title": "Wet Ledger",
+   "tagline": "Run cargo for two rival crews by speedboat, then pick one before the harbour is sealed.",
+   "synopsis": "You are Nell Marrow, a broke boat runner who owes money to two crews and trusts neither. Run cargo by boat and on foot, dodge Port Authority patrols, and raise the Heat with every delivery. When it peaks, pick Rosa Kade or Abel Tallow, then fight your way up the Customs Tower to beat Commander Strand.",
+   "seed": 48748,
+   "view": "top",
+   "render": "2d",
+   "tone": "Gritty, tense harbour noir: pounding rain, neon on black water, hard people",
+   "minutes": 15,
+   "difficulty": "standard",
+   "mature": true,
+   "themes": [
+    "crime",
+    "police"
+   ]
+  },
+  "brief": {
+   "loop": "Dodge police patrols and dock fights on foot, then race your boat across canals to deliver cargo. Every delivery pays, but raises the Heat.",
+   "fantasy": "You are the fastest smuggler in Saltmouth, playing two crews against each other and the law.",
+   "twist": "Every delivery raises the Heat, making the city harder, until you must pick one crew and fight the other.",
+   "checklist": [
+    {
+     "id": "c_has_ability_swim",
+     "text": "The player drives the boat across water after getting the Boat Keys.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "c_min_regions_4",
+     "text": "The harbour city has at least four connected regions.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_choice_2",
+     "text": "The player must pick Rosa Kade or Abel Tallow, and the choice changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_boss_min_phases_commander_strand",
+     "text": "Commander Strand fights in three phases on the Tower Roof.",
+     "check": "boss_min_phases",
+     "ref": "commander_strand",
+     "n": 3
+    },
+    {
+     "id": "c_min_npcs_4",
+     "text": "At least four characters talk to the player, including both crew bosses.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "id": "c_has_objective_deliver",
+     "text": "Smuggling runs are deliveries of cargo to crew bosses.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 1
+    },
+    {
+     "id": "c_has_shop_6",
+     "text": "Old Pike sells Med Kits and the Cork Vest for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "c_engaging_enemies",
+     "text": "Enemies to fight or dodge across the game.",
+     "check": "min_enemies",
+     "ref": "",
+     "n": 3
+    }
+   ]
+  },
+  "look": {
+   "treatment": "noir",
+   "uiTheme": "neon",
+   "sfxKit": "crunchy",
+   "health": "hearts",
+   "music": {
+    "title": "tense",
+    "explore": "mysterious",
+    "combat": "tense",
+    "boss": "epic"
+   }
+  },
+  "player": {
+   "name": "Nell Marrow",
+   "look": {
+    "tags": "lean woman, soaked black oilskin coat, red scarf, short dark hair, boat hook in hand, revolver on hip",
+    "asset": "chr_m_courier"
+   },
+   "hp": 3,
+   "speed": 3,
+   "jump": 3,
+   "aim": "facing",
+   "abilities": [
+    "dash",
+    "sprint"
+   ],
+   "primary": "boat_hook",
+   "secondary": "revolver",
+   "special": "flare_bomb",
+   "items": [
+    {
+     "item": "cash",
+     "n": 20
+    }
+   ]
+  },
+  "weapons": [
+   {
+    "id": "boat_hook",
+    "name": "Boat Hook",
+    "kind": "melee_swing",
+    "look": {
+     "tags": "long iron boat hook with a curved tip and wet wooden shaft",
+     "asset": "wpn_held_iron_axe"
+    },
+    "damage": 3,
+    "speed": 3,
+    "range": 3,
+    "knockback": 3,
+    "element": "none",
+    "count": 2,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "revolver",
+    "name": "Revolver",
+    "kind": "ranged_shot",
+    "look": {
+     "tags": "six-shot revolver, dark steel, worn wooden grip, yellow muzzle flash",
+     "asset": "wpn_revolver"
+    },
+    "damage": 3,
+    "speed": 4,
+    "range": 4,
+    "knockback": 2,
+    "element": "none",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": false
+   },
+   {
+    "id": "flare_bomb",
+    "name": "Flare Bomb",
+    "kind": "thrown_bomb",
+    "look": {
+     "tags": "red signal flare canister with a short fuse, bright orange sparks",
+     "asset": "wpn_short_bow"
+    },
+    "damage": 4,
+    "speed": 2,
+    "range": 3,
+    "knockback": 4,
+    "element": "fire",
+    "count": 1,
+    "spread": 0,
+    "pierce": 0,
+    "bounce": 0,
+    "homing": false,
+    "arc": true
+   }
+  ],
+  "enemies": [
+   {
+    "id": "dock_officer",
+    "name": "Dock Officer",
+    "archetype": "chaser",
+    "look": {
+     "tags": "port cop in a yellow rain cape, navy cap, black baton, heavy boots",
+     "asset": "enm_m_patrol_officer"
+    },
+    "toughness": 2,
+    "speed": 3,
+    "power": 2,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.4
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "dock_rats",
+    "name": "Dock Rats",
+    "archetype": "swarm",
+    "look": {
+     "tags": "small soaked grey harbour rats, pink tails, glinting red eyes",
+     "asset": "enm_dungeon_rat"
+    },
+    "toughness": 1,
+    "speed": 4,
+    "power": 1,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [],
+    "behavior": ""
+   },
+   {
+    "id": "canal_lurker",
+    "name": "Canal Lurker",
+    "archetype": "ambusher",
+    "look": {
+     "tags": "crew thug in a dark hood and wet jacket, hiding under bridges, long knife",
+     "asset": "enm_m_gang_shooter"
+    },
+    "toughness": 2,
+    "speed": 4,
+    "power": 3,
+    "aggression": 4,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.15
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "patrol_gunner",
+    "name": "Patrol Gunner",
+    "archetype": "shooter",
+    "look": {
+     "tags": "police officer in a black rain slicker, peaked cap, aiming a pistol",
+     "asset": "enm_m_officer_pistol"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.2
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "tallow_bruiser",
+    "name": "Tallow Bruiser",
+    "archetype": "brute",
+    "look": {
+     "tags": "huge foreman in a stained leather apron, bald head, giant iron wrench",
+     "asset": "enm_armored_jailer"
+    },
+    "toughness": 4,
+    "speed": 1,
+    "power": 4,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.7
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.3
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "riot_officer",
+    "name": "Riot Officer",
+    "archetype": "shielded",
+    "look": {
+     "tags": "officer in dark armour, clear riot shield, black helmet, short baton",
+     "asset": "enm_m_riot_officer"
+    },
+    "toughness": 4,
+    "speed": 2,
+    "power": 3,
+    "aggression": 3,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 0.5
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.25
+     }
+    ],
+    "behavior": ""
+   },
+   {
+    "id": "tower_marksman",
+    "name": "Tower Marksman",
+    "archetype": "sniper",
+    "look": {
+     "tags": "rifleman in a grey coat on a stone ledge, long rifle, red laser sight",
+     "asset": "enm_m_marksman"
+    },
+    "toughness": 3,
+    "speed": 2,
+    "power": 5,
+    "aggression": 2,
+    "element": "none",
+    "flying": false,
+    "minion": "",
+    "drops": [
+     {
+      "item": "med_kit",
+      "chance": 0.35
+     },
+     {
+      "item": "cash",
+      "chance": 0.5
+     }
+    ],
+    "behavior": ""
+   }
+  ],
+  "bosses": [
+   {
+    "id": "commander_strand",
+    "name": "Commander Strand",
+    "title": "Iron Warden of the Port",
+    "look": {
+     "tags": "tall woman in a long grey Port Authority coat, steel shoulder plates, peaked cap, searchlight baton",
+     "scale": 1.5,
+     "asset": "bos_witch_queen"
+    },
+    "toughness": 1,
+    "movement": "stalk",
+    "flying": false,
+    "phases": [
+     {
+      "untilHpPct": 67,
+      "attacks": [
+       {
+        "pattern": "aimed_burst",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "summon",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "dock_officer"
+       },
+       {
+        "pattern": "charge",
+        "power": 2,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "Officers, take her! My charge is a straight line. Step aside and it misses."
+     },
+     {
+      "untilHpPct": 33,
+      "attacks": [
+       {
+        "pattern": "shield_phase",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": "dock_officer"
+       },
+       {
+        "pattern": "rain",
+        "power": 1,
+        "speed": 1,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "laser_sweep",
+        "power": 2,
+        "speed": 1,
+        "element": "electric",
+        "minion": ""
+       }
+      ],
+      "bark": "Break the searchlight pylons to make me vulnerable. Stay out of the marked spots."
+     },
+     {
+      "untilHpPct": 0,
+      "attacks": [
+       {
+        "pattern": "enrage",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "wall",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       },
+       {
+        "pattern": "fan",
+        "power": 2,
+        "speed": 2,
+        "element": "none",
+        "minion": ""
+       }
+      ],
+      "bark": "No more games! Slip through the gap in my wall of shots."
+     }
+    ],
+    "intro": "Commander Strand: The harbour is sealed, Marrow. I need one arrest, and it's you. My volleys land where you stand, so keep moving.",
+    "defeat": "Strand drops her badge. The seal on the harbour breaks and the sea gate opens. Run for open water.",
+    "drops": [
+     {
+      "item": "cash",
+      "chance": 1
+     },
+     {
+      "item": "med_kit",
+      "chance": 0.5
+     }
+    ]
+   }
+  ],
+  "npcs": [
+   {
+    "id": "old_pike",
+    "name": "Old Pike",
+    "role": "mentor and shopkeeper",
+    "look": {
+     "tags": "stooped old man, grey stubble, oil-stained yellow slicker, flat cap, wrench in belt",
+     "asset": "chr_m_mechanic"
+    },
+    "bible": {
+     "personality": "Gruff, tired mechanic who fixes boats and keeps secrets. He is secretly informing for the Port Authority to clear his son's record, and he hates himself for it.",
+     "voice": "Short, grumbling sentences. Calls the player 'girl' or 'Marrow'. Mutters about engines and rain. Never says sorry until the end.",
+     "wants": "To get his son's police record cleared, and to keep Nell alive long enough to forgive him."
+    },
+    "dialogue": "old_pike_talk",
+    "shop": [
+     {
+      "item": "med_kit",
+      "price": 15
+     },
+     {
+      "item": "cork_vest",
+      "price": 40
+     }
+    ],
+    "region": "lantern_quay",
+    "at": "pikes_boathouse"
+   },
+   {
+    "id": "rosa_kade",
+    "name": "Rosa Kade",
+    "role": "quest giver, Gull Crew boss",
+    "look": {
+     "tags": "broad-shouldered woman, silver rings, green wool coat, braided grey-black hair, cigarette",
+     "asset": "npc_witch"
+    },
+    "bible": {
+     "personality": "Sharp, patient and loyal to her crew. She wants the canals for herself and protects people who pick her side.",
+     "voice": "Calm, dry and direct. Short orders. Calls the player 'runner'. Swears once in a while, only when angry.",
+     "wants": "Control of the Black Canals, and a runner she can trust to choose her."
+    },
+    "dialogue": "rosa_kade_talk",
+    "shop": [],
+    "region": "black_canals",
+    "at": "gull_bar"
+   },
+   {
+    "id": "abel_tallow",
+    "name": "Abel Tallow",
+    "role": "quest giver, Tallow Brothers boss",
+    "look": {
+     "tags": "thin pale man, grey three-piece suit, wire glasses, black umbrella, leather gloves",
+     "asset": "chr_m_office_worker"
+    },
+    "bible": {
+     "personality": "Polite and cold. Pays double and never raises his voice. He plans to sell Nell to Commander Strand when she stops being useful.",
+     "voice": "Formal, measured, full sentences. Calls the player 'Miss Marrow'. Smiles while threatening.",
+     "wants": "A clean deal with the Port Authority, paid for with Nell's arrest."
+    },
+    "dialogue": "abel_tallow_talk",
+    "shop": [],
+    "region": "tallow_works",
+    "at": "abels_office"
+   },
+   {
+    "id": "commander_strand",
+    "name": "Commander Strand",
+    "role": "antagonist",
+    "look": {
+     "tags": "tall woman, navy Port Authority greatcoat, silver badge, peaked cap, black gloves, rain-slick hair",
+     "asset": "npc_queen"
+    },
+    "bible": {
+     "personality": "Hard, tired and ambitious. She is closing the harbour and needs one big arrest to keep her job.",
+     "voice": "Clipped and official. Calls the player 'Marrow' or 'smuggler'. States facts like charges.",
+     "wants": "One big arrest to save her career, and a sealed harbour."
+    },
+    "dialogue": "strand_talk",
+    "shop": [],
+    "region": "customs_tower",
+    "at": "tower_roof"
+   }
+  ],
+  "items": [
+   {
+    "id": "boat_keys",
+    "name": "Boat Keys",
+    "kind": "ability",
+    "look": {
+     "tags": "ring of brass keys on a red cord, small float tag",
+     "asset": "itm_key_ring"
+    },
+    "desc": "Lets you swim: drive your boat across water to the Black Canals. Win them back from the Impound Lot.",
+    "ref": "swim",
+    "n": 0
+   },
+   {
+    "id": "signal_lantern",
+    "name": "Signal Lantern",
+    "kind": "ability",
+    "look": {
+     "tags": "small brass storm lantern, yellow glass, hooked handle",
+     "asset": "itm_lantern_relic"
+    },
+    "desc": "Lets you light: see inside the dark Tallow Works. Found in the Black Canals.",
+    "ref": "light",
+    "n": 0
+   },
+   {
+    "id": "gull_cargo",
+    "name": "Gull Cargo",
+    "kind": "quest",
+    "look": {
+     "tags": "sealed wooden crate, green wax seal, gull stamp, rope handles",
+     "asset": "itm_sealed_letter"
+    },
+    "desc": "Sealed crate. Bring it to Rosa Kade at the Gull Bar in the Black Canals.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "tallow_cargo",
+    "name": "Tallow Cargo",
+    "kind": "quest",
+    "look": {
+     "tags": "black tarred crate, grey wax seal, iron corners",
+     "asset": "itm_royal_seal"
+    },
+    "desc": "Sealed crate. Bring it to Abel Tallow at Abel's Office in the Tallow Works.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "customs_pass",
+    "name": "Customs Pass",
+    "kind": "key",
+    "look": {
+     "tags": "stamped brass tag on a chain, Port Authority crest",
+     "asset": "itm_gear_key"
+    },
+    "desc": "Opens the gate to the Customs Tower. Found in the Tallow Works.",
+    "ref": "",
+    "n": 0
+   },
+   {
+    "id": "cash",
+    "name": "Cash",
+    "kind": "currency",
+    "look": {
+     "tags": "small roll of damp banknotes tied with string",
+     "asset": "itm_banknote_roll"
+    },
+    "desc": "Spend it at Old Pike's shop in Lantern Quay on Med Kits and the Cork Vest.",
+    "ref": "",
+    "n": 5
+   },
+   {
+    "id": "med_kit",
+    "name": "Med Kit",
+    "kind": "heal",
+    "look": {
+     "tags": "white tin box, red cross, canvas strap",
+     "asset": "itm_health_pack"
+    },
+    "desc": "Restores health. Buy from Old Pike in Lantern Quay.",
+    "ref": "",
+    "n": 40
+   },
+   {
+    "id": "cork_vest",
+    "name": "Cork Vest",
+    "kind": "upgrade",
+    "look": {
+     "tags": "orange cork life vest, black straps, worn patches",
+     "asset": "itm_ballistic_vest"
+    },
+    "desc": "Raises your max health. Buy from Old Pike in Lantern Quay.",
+    "ref": "cork_vest_up",
+    "n": 0
+   }
+  ],
+  "upgrades": [
+   {
+    "id": "cork_vest_up",
+    "name": "Cork Vest",
+    "desc": "Raises your maximum health.",
+    "stat": "max_hp",
+    "amount": 25,
+    "maxStacks": 1
+   }
+  ],
+  "objects": [
+   {
+    "id": "impound_gate",
+    "type": "door",
+    "name": "Impound Gate",
+    "look": {
+     "tags": "chain-link gate with a rusted padlock, blue police tape, wet steel",
+     "asset": "obj_door_tech"
+    },
+    "region": "lantern_quay",
+    "at": "impound_lot",
+    "gate": {
+     "kind": "clear",
+     "ref": "",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "boat_keys_chest",
+    "type": "chest",
+    "name": "Impound Locker",
+    "look": {
+     "tags": "dented grey steel locker, police stamp, rain beading on the lid",
+     "asset": "obj_chest_tech"
+    },
+    "region": "lantern_quay",
+    "at": "impound_lot",
+    "item": "boat_keys",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "quay_sign",
+    "type": "sign",
+    "name": "Quay Sign",
+    "look": {
+     "tags": "wooden signpost, peeling paint, neon pink arrow, wet planks",
+     "asset": "prop_city_street_sign"
+    },
+    "region": "lantern_quay",
+    "at": "neon_pier",
+    "item": "",
+    "flag": "",
+    "text": "Pike's Boathouse is west. The Impound Lot holds your Boat Keys. The Black Canals need the Boat Keys.",
+    "hidden": false
+   },
+   {
+    "id": "quay_portal",
+    "type": "portal",
+    "name": "Canal Boat Dock",
+    "look": {
+     "tags": "small speedboat tied to a pier, red hull, dripping rope, neon glow on water",
+     "asset": "obj_portal_tech"
+    },
+    "region": "lantern_quay",
+    "at": "neon_pier",
+    "gate": {
+     "kind": "ability",
+     "ref": "swim",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "black_canals",
+    "hidden": false
+   },
+   {
+    "id": "quay_checkpoint",
+    "type": "checkpoint",
+    "name": "Boathouse Lamp",
+    "look": {
+     "tags": "hanging oil lantern, warm yellow glow, rusty chain, rain drops",
+     "asset": "obj_checkpoint_tech"
+    },
+    "region": "lantern_quay",
+    "at": "pikes_boathouse",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "gull_cargo_pickup",
+    "type": "pickup",
+    "name": "Gull Cargo Crate",
+    "look": {
+     "tags": "sealed wooden crate, white gull stencil, rope handles, wet planks",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "black_canals",
+    "at": "drowned_market",
+    "item": "gull_cargo",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "canal_sign",
+    "type": "sign",
+    "name": "Canal Sign",
+    "look": {
+     "tags": "iron post sign, green slime, faded white letters, dripping pipe",
+     "asset": "prop_sewer_pipe_marker"
+    },
+    "region": "black_canals",
+    "at": "drowned_market",
+    "item": "",
+    "flag": "",
+    "text": "Take the Gull Cargo to Rosa Kade at the Gull Bar. Lock Gate Nine is east.",
+    "hidden": false
+   },
+   {
+    "id": "lantern_chest",
+    "type": "chest",
+    "name": "Rosa's Strongbox",
+    "look": {
+     "tags": "black iron strongbox, brass corners, gull emblem, damp brick wall behind",
+     "asset": "obj_chest_tech"
+    },
+    "region": "black_canals",
+    "at": "gull_bar",
+    "item": "signal_lantern",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "works_portal",
+    "type": "portal",
+    "name": "Works Gate",
+    "look": {
+     "tags": "heavy iron gate, orange sodium lamp above, steam leaking, soot stains",
+     "asset": "obj_portal_tech"
+    },
+    "region": "black_canals",
+    "at": "lock_gate_nine",
+    "gate": {
+     "kind": "ability",
+     "ref": "light",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "tallow_works",
+    "hidden": false
+   },
+   {
+    "id": "tallow_cargo_pickup",
+    "type": "pickup",
+    "name": "Tallow Cargo Crate",
+    "look": {
+     "tags": "sealed black crate, yellow candle stencil, iron bands, oily wood",
+     "asset": "obj_pickup_tech"
+    },
+    "region": "black_canals",
+    "at": "lock_gate_nine",
+    "item": "tallow_cargo",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "boiler_jet",
+    "type": "flame_jet",
+    "name": "Boiler Steam Jet",
+    "look": {
+     "tags": "rusted pipe nozzle, white steam bursts, orange lamp glow, wet iron floor",
+     "asset": "obj_flame_jet_tech"
+    },
+    "region": "tallow_works",
+    "at": "boiler_floor",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "pass_chest",
+    "type": "chest",
+    "name": "Abel's Safe",
+    "look": {
+     "tags": "green steel safe, gold dial, ledger books stacked beside, desk lamp light",
+     "asset": "obj_chest_tech"
+    },
+    "region": "tallow_works",
+    "at": "abels_office",
+    "item": "customs_pass",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_gate",
+    "type": "door",
+    "name": "Customs Gate",
+    "look": {
+     "tags": "tall oak and iron gate, port authority crest, searchlight beam, rain",
+     "asset": "obj_door_wood"
+    },
+    "region": "customs_tower",
+    "at": "evidence_room",
+    "gate": {
+     "kind": "key",
+     "ref": "customs_pass",
+     "n": 1
+    },
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   },
+   {
+    "id": "tower_checkpoint",
+    "type": "checkpoint",
+    "name": "Evidence Room Lamp",
+    "look": {
+     "tags": "green desk lamp, stacked seized crates, cold stone floor, brass tags",
+     "asset": "obj_checkpoint_wood"
+    },
+    "region": "customs_tower",
+    "at": "evidence_room",
+    "item": "",
+    "flag": "",
+    "text": "",
+    "hidden": false
+   }
+  ],
+  "regions": [
+   {
+    "id": "lantern_quay",
+    "name": "Lantern Quay",
+    "biome": "city",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 2,
+    "palette": "ember_dusk",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "old_pike"
+     },
+     {
+      "beat": "shop",
+      "ref": "old_pike"
+     },
+     {
+      "beat": "teach",
+      "ref": "sprint"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "impound_lot"
+     },
+     {
+      "beat": "treasure",
+      "ref": "boat_keys"
+     },
+     {
+      "beat": "teach",
+      "ref": "swim"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "neon_pier"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "dock_officer",
+      "weight": 3
+     },
+     {
+      "enemy": "dock_rats",
+      "weight": 2
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "pikes_boathouse",
+      "name": "Pike's Boathouse",
+      "tags": "wooden boathouse, lit oil lamp, hanging nets, patched speedboat on a slip"
+     },
+     {
+      "id": "impound_lot",
+      "name": "Impound Lot",
+      "tags": "chain-link yard, confiscated boats on stands, floodlights, police tape"
+     },
+     {
+      "id": "neon_pier",
+      "name": "Neon Pier",
+      "tags": "wet wooden pier, pink and cyan neon signs, black water, mooring posts"
+     }
+    ],
+    "connections": [
+     {
+      "to": "black_canals"
+     }
+    ],
+    "intro": "Lantern Quay: Dock Officers patrol here. Old Pike sells Med Kits."
+   },
+   {
+    "id": "black_canals",
+    "name": "Black Canals",
+    "biome": "sewer",
+    "layout": "top_overworld",
+    "size": "M",
+    "difficulty": 4,
+    "palette": "neon_night",
+    "lighting": "night",
+    "weather": "rain",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "drowned_market"
+     },
+     {
+      "beat": "secret",
+      "ref": "med_kit"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "rosa_kade"
+     },
+     {
+      "beat": "landmark",
+      "ref": "gull_bar"
+     },
+     {
+      "beat": "treasure",
+      "ref": "signal_lantern"
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "landmark",
+      "ref": "lock_gate_nine"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "canal_lurker",
+      "weight": 3
+     },
+     {
+      "enemy": "patrol_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "dock_rats",
+      "weight": 1
+     },
+     {
+      "enemy": "dock_officer",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "gull_bar",
+      "name": "Gull Bar",
+      "tags": "brick bar on stilts, green lantern, gull sign, crates stacked outside"
+     },
+     {
+      "id": "drowned_market",
+      "name": "Drowned Market",
+      "tags": "flooded market stalls, torn awnings, floating crates, dripping pipes"
+     },
+     {
+      "id": "lock_gate_nine",
+      "name": "Lock Gate Nine",
+      "tags": "huge rusted canal lock, iron wheel, red warning lamp, black water"
+     }
+    ],
+    "connections": [
+     {
+      "to": "tallow_works"
+     },
+     {
+      "to": "lantern_quay"
+     }
+    ],
+    "intro": "Black Canals: Canal Lurkers hide under bridges. Rosa Kade waits at the Gull Bar."
+   },
+   {
+    "id": "tallow_works",
+    "name": "Tallow Works",
+    "biome": "factory",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 6,
+    "palette": "rust_works",
+    "lighting": "dark",
+    "weather": "none",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "teach",
+      "ref": "light"
+     },
+     {
+      "beat": "hazards",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "boiler_floor"
+     },
+     {
+      "beat": "miniboss",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "abel_tallow"
+     },
+     {
+      "beat": "landmark",
+      "ref": "abels_office"
+     },
+     {
+      "beat": "treasure",
+      "ref": "customs_pass"
+     },
+     {
+      "beat": "exit",
+      "ref": ""
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "tallow_bruiser",
+      "weight": 2
+     },
+     {
+      "enemy": "canal_lurker",
+      "weight": 2
+     },
+     {
+      "enemy": "patrol_gunner",
+      "weight": 2
+     },
+     {
+      "enemy": "dock_rats",
+      "weight": 1
+     }
+    ],
+    "boss": "",
+    "landmarks": [
+     {
+      "id": "boiler_floor",
+      "name": "Boiler Floor",
+      "tags": "huge iron boilers, steam jets, orange sodium lamps, grated walkways"
+     },
+     {
+      "id": "abels_office",
+      "name": "Abel's Office",
+      "tags": "glass office above the floor, oak desk, green lamp, ledger shelves"
+     }
+    ],
+    "connections": [
+     {
+      "to": "customs_tower",
+      "gate": {
+       "kind": "key",
+       "ref": "customs_pass",
+       "n": 1
+      }
+     },
+     {
+      "to": "black_canals"
+     }
+    ],
+    "intro": "Tallow Works: Tallow Bruisers guard the dark floor. Abel Tallow pays double."
+   },
+   {
+    "id": "customs_tower",
+    "name": "Customs Tower",
+    "biome": "castle",
+    "layout": "top_dungeon",
+    "size": "M",
+    "difficulty": 8,
+    "palette": "storm_teal",
+    "lighting": "interior",
+    "weather": "storm",
+    "beats": [
+     {
+      "beat": "intro",
+      "ref": ""
+     },
+     {
+      "beat": "npc",
+      "ref": "commander_strand"
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "evidence_room"
+     },
+     {
+      "beat": "treasure",
+      "ref": "cork_vest"
+     },
+     {
+      "beat": "ambush",
+      "ref": ""
+     },
+     {
+      "beat": "combat_room",
+      "ref": ""
+     },
+     {
+      "beat": "rest",
+      "ref": ""
+     },
+     {
+      "beat": "landmark",
+      "ref": "tower_roof"
+     },
+     {
+      "beat": "boss",
+      "ref": "commander_strand"
+     }
+    ],
+    "enemies": [
+     {
+      "enemy": "riot_officer",
+      "weight": 3
+     },
+     {
+      "enemy": "tower_marksman",
+      "weight": 2
+     },
+     {
+      "enemy": "dock_officer",
+      "weight": 2
+     },
+     {
+      "enemy": "tallow_bruiser",
+      "weight": 1
+     }
+    ],
+    "boss": "commander_strand",
+    "landmarks": [
+     {
+      "id": "evidence_room",
+      "name": "Evidence Room",
+      "tags": "stone vault, steel lockers, seized crates, flickering tube lights"
+     },
+     {
+      "id": "tower_roof",
+      "name": "Tower Roof",
+      "tags": "open stone roof, searchlights, rain, harbour lights below"
+     }
+    ],
+    "connections": [
+     {
+      "to": "tallow_works"
+     }
+    ],
+    "intro": "Customs Tower"
+   }
+  ],
+  "start": "lantern_quay",
+  "quests": [
+   {
+    "id": "main_wet_ledger",
+    "title": "Escape Saltmouth Harbour",
+    "desc": "The Port Authority is sealing the harbour and you owe both crews.",
+    "main": true,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Get the Boat Keys from the Impound Lot",
+      "objective": {
+       "type": "collect",
+       "ref": "boat_keys",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "You have the Boat Keys. Take the boat from Neon Pier."
+       }
+      ]
+     },
+     {
+      "text": "Bring Gull Cargo to Rosa Kade at the Gull Bar",
+      "objective": {
+       "type": "deliver",
+       "ref": "gull_cargo",
+       "to": "rosa_kade",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "add_var",
+        "ref": "heat",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Rosa paid you. Heat rises. Open her strongbox for the Signal Lantern."
+       }
+      ]
+     },
+     {
+      "text": "Bring Tallow Cargo to Abel Tallow in Tallow Works",
+      "objective": {
+       "type": "deliver",
+       "ref": "tallow_cargo",
+       "to": "abel_tallow",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "add_var",
+        "ref": "heat",
+        "n": 1,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "start_quest",
+        "ref": "side_pike_secret",
+        "n": 0,
+        "at": "",
+        "text": ""
+       },
+       {
+        "do": "set_flag",
+        "ref": "crew_chosen",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "text": "Reach Lock Gate Nine in Black Canals",
+      "objective": {
+       "type": "reach",
+       "ref": "lock_gate_nine",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "toast",
+        "ref": "",
+        "n": 0,
+        "at": "",
+        "text": "Heat is high. The other crew now hunts you."
+       }
+      ]
+     },
+     {
+      "text": "Reach the Customs Tower",
+      "objective": {
+       "type": "reach",
+       "ref": "customs_tower",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     },
+     {
+      "text": "Defeat Commander Strand on the Tower Roof",
+      "objective": {
+       "type": "defeat",
+       "ref": "commander_strand",
+       "to": "",
+       "n": 1
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "The harbour is open. Run for the sea."
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_pike_secret",
+    "title": "Talk to Old Pike at Pike's Boathouse",
+    "desc": "Someone told the Port Authority where you were, and Pike knows.",
+    "main": false,
+    "auto": false,
+    "stages": [
+     {
+      "text": "Talk to Old Pike at Pike's Boathouse",
+      "objective": {
+       "type": "talk",
+       "ref": "old_pike",
+       "to": "",
+       "n": 1
+      },
+      "then": [
+       {
+        "do": "set_flag",
+        "ref": "pike_confessed",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "cash",
+      "n": 30,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   },
+   {
+    "id": "side_rats",
+    "title": "Clear Dock Rats from Lantern Quay",
+    "desc": "Rats are eating the cargo on the quay and Pike wants them gone.",
+    "main": false,
+    "auto": true,
+    "stages": [
+     {
+      "text": "Defeat 5 Dock Rats at Lantern Quay",
+      "objective": {
+       "type": "defeat",
+       "ref": "dock_rats",
+       "to": "",
+       "n": 5
+      },
+      "then": []
+     }
+    ],
+    "rewards": [
+     {
+      "do": "give_item",
+      "ref": "med_kit",
+      "n": 1,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "next": ""
+   }
+  ],
+  "dialogues": [
+   {
+    "id": "old_pike_talk",
+    "starts": [
+     {
+      "node": "pike_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_rosa",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pike_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_abel",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pike_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_pike",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "pike_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "pike_first",
+      "who": "old_pike",
+      "text": "I sell Med Kits, which heal you, and the Cork Vest, which raises your max health. Pay in Cash. First, win your Boat Keys back from the Impound Lot here in Lantern Quay, girl.",
+      "emote": "neutral",
+      "next": "pike_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_pike",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "pike_two",
+      "who": "player",
+      "text": "I owe two crews already, Pike. I will pay you when I can.",
+      "emote": "neutral",
+      "next": "pike_three",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pike_three",
+      "who": "old_pike",
+      "text": "Dock Officers chase you fast, so keep moving and keep your distance. Take care in the rain, Marrow.",
+      "emote": "worried",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pike_repeat",
+      "who": "old_pike",
+      "text": "Win the Boat Keys back from the Impound Lot in Lantern Quay, then drive your boat to the Black Canals. I still sell Med Kits and the Cork Vest.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "pike_after",
+      "who": "old_pike",
+      "text": "Commander Strand waits in the Customs Tower, the last stop. Buy Med Kits before you go. Engines I understand; people, not so much.",
+      "emote": "sad",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "rosa_kade_talk",
+    "starts": [
+     {
+      "node": "rosa_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_rosa",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "rosa_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_rosa",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "rosa_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "rosa_first",
+      "who": "rosa_kade",
+      "text": "Head on to the Tallow Works next. Patrol Gunners shoot from rooftops, so move sideways and hit them up close. Don't get comfortable, runner.",
+      "emote": "neutral",
+      "next": "rosa_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_rosa",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "rosa_two",
+      "who": "rosa_kade",
+      "text": "Pick my crew when the Heat gets bad at Lock Gate Nine. I protect my own.",
+      "emote": "smug",
+      "next": "rosa_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_choice",
+      "who": "player",
+      "text": "What do I get if I side with you?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Side with Rosa now (her crew heals you in the final fight)",
+        "next": "rosa_sided",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_rosa",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not yet (keep both crews paying)",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "rosa_sided",
+      "who": "rosa_kade",
+      "text": "Good choice, runner. Go to the Tallow Works and finish the run. Abel will not like it.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_repeat",
+      "who": "rosa_kade",
+      "text": "Go to the Tallow Works next, runner. Watch for Patrol Gunners and keep moving. Side with me at Lock Gate Nine.",
+      "emote": "neutral",
+      "next": "rosa_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "rosa_after",
+      "who": "rosa_kade",
+      "text": "You chose my crew. Now go to the Customs Tower and beat Strand. My people will patch you up there.",
+      "emote": "happy",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "abel_tallow_talk",
+    "starts": [
+     {
+      "node": "abel_after",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "chose_abel",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "abel_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_abel",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "abel_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "abel_first",
+      "who": "abel_tallow",
+      "text": "Head on to the Customs Tower next, Miss Marrow. You need the Customs Pass to get through. It is in the chest in my office.",
+      "emote": "smug",
+      "next": "abel_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_abel",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "abel_two",
+      "who": "abel_tallow",
+      "text": "Beware the Tallow Bruiser. His wrench slam is slow, so dodge sideways after he lifts it, then strike. I pay double for loyalty.",
+      "emote": "neutral",
+      "next": "abel_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "abel_choice",
+      "who": "player",
+      "text": "Double is nice. Is it a real offer?",
+      "emote": "thinking",
+      "next": "end",
+      "choices": [
+       {
+        "text": "Side with Abel now (the Tallow Brothers back you)",
+        "next": "abel_sided",
+        "if": [],
+        "do": [
+         {
+          "do": "set_flag",
+          "ref": "chose_abel",
+          "n": 0,
+          "at": "",
+          "text": ""
+         }
+        ]
+       },
+       {
+        "text": "Not yet (keep both crews paying)",
+        "next": "end",
+        "if": [],
+        "do": []
+       }
+      ],
+      "do": []
+     },
+     {
+      "id": "abel_sided",
+      "who": "abel_tallow",
+      "text": "A wise decision, Miss Marrow. Take the Customs Pass and go to the Customs Tower.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "abel_repeat",
+      "who": "abel_tallow",
+      "text": "The Customs Pass is in the chest in Abel's Office. Take it to the Customs Tower, Miss Marrow. Watch for the Tallow Bruiser.",
+      "emote": "neutral",
+      "next": "abel_choice",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "abel_after",
+      "who": "abel_tallow",
+      "text": "You chose my crew. Go to the Customs Tower and finish Strand. I will be waiting, Miss Marrow.",
+      "emote": "smug",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   },
+   {
+    "id": "strand_talk",
+    "starts": [
+     {
+      "node": "strand_repeat",
+      "if": [
+       {
+        "test": "flag",
+        "ref": "met_strand",
+        "op": "is",
+        "n": 0
+       }
+      ]
+     },
+     {
+      "node": "strand_first",
+      "if": []
+     }
+    ],
+    "nodes": [
+     {
+      "id": "strand_first",
+      "who": "commander_strand",
+      "text": "Commander Strand waits here in the Customs Tower. Be ready. Riot Officers block from the front, so hit them from behind, smuggler.",
+      "emote": "angry",
+      "next": "strand_two",
+      "choices": [],
+      "do": [
+       {
+        "do": "set_flag",
+        "ref": "met_strand",
+        "n": 0,
+        "at": "",
+        "text": ""
+       }
+      ]
+     },
+     {
+      "id": "strand_two",
+      "who": "commander_strand",
+      "text": "Your charges are smuggling, assault and escape. Reach the Tower Roof if you dare, Marrow.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     },
+     {
+      "id": "strand_repeat",
+      "who": "commander_strand",
+      "text": "Reach the Tower Roof, Marrow. Hit Riot Officers from behind and watch for the red laser from Tower Marksmen.",
+      "emote": "neutral",
+      "next": "end",
+      "choices": [],
+      "do": []
+     }
+    ]
+   }
+  ],
+  "rules": [
+   {
+    "id": "heat_rises_on_gull_cargo",
+    "on": "item_collected",
+    "ref": "gull_cargo",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "add_var",
+      "ref": "heat",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Heat rises. Deliver Gull Cargo to Rosa Kade at the Gull Bar."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "heat_rises_on_tallow_cargo",
+    "on": "item_collected",
+    "ref": "tallow_cargo",
+    "n": 0,
+    "if": [],
+    "do": [
+     {
+      "do": "add_var",
+      "ref": "heat",
+      "n": 1,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Heat rises. Take Tallow Cargo to Abel Tallow at Tallow Works."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "heat_two_storm",
+    "on": "var_reached",
+    "ref": "heat",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "set_weather",
+      "ref": "storm",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "set_music",
+      "ref": "tense",
+      "n": 0,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "buff_enemies",
+      "ref": "",
+      "n": 20,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "spawn_enemy",
+      "ref": "dock_officer",
+      "n": 2,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Heat 2: the Port Authority is hunting you."
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "strand_phase_two",
+    "on": "boss_phase",
+    "ref": "commander_strand",
+    "n": 2,
+    "if": [],
+    "do": [
+     {
+      "do": "banner",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Strand is shielded. Break the searchlight pylons."
+     },
+     {
+      "do": "set_music",
+      "ref": "epic",
+      "n": 0,
+      "at": "",
+      "text": ""
+     }
+    ],
+    "once": true
+   },
+   {
+    "id": "crew_heals_in_strand_fight",
+    "on": "boss_phase",
+    "ref": "commander_strand",
+    "n": 3,
+    "if": [
+     {
+      "test": "flag",
+      "ref": "chose_rosa",
+      "op": "is",
+      "n": 0
+     }
+    ],
+    "do": [
+     {
+      "do": "heal",
+      "ref": "",
+      "n": 40,
+      "at": "",
+      "text": ""
+     },
+     {
+      "do": "toast",
+      "ref": "",
+      "n": 0,
+      "at": "",
+      "text": "Rosa's crew covers you. Health restored. Finish Strand."
+     }
+    ],
+    "once": true
+   }
+  ],
+  "behaviors": [],
+  "progression": {
+   "currency": "cash",
+   "xp": false,
+   "draft": []
+  },
+  "win": {
+   "kind": "quest",
+   "ref": "main_wet_ledger",
+   "n": 0,
+   "text": "You defeated Commander Strand in the Customs Tower and ran for open sea. Saltmouth Harbour stays open."
+  },
+  "lose": {
+   "death": "respawn",
+   "timeLimit": 0,
+   "text": "Commander Strand's marksmen caught you on the Tower Roof. Watch for the red laser sight before each shot and dodge sideways."
+  },
+  "text": {
+   "goal": "Defeat Commander Strand in the Customs Tower.",
+   "intro": [
+    "Your goal: defeat Commander Strand in the Customs Tower.",
+    "First, find the Boat Keys in Lantern Quay.",
+    "The Port Authority is sealing Saltmouth Harbour. Escape by defeating Commander Strand in the Customs Tower."
+   ],
+   "hints": []
+  }
+ },
+ "sections": {
+  "brief": {
+   "title": "Wet Ledger",
+   "tagline": "Run cargo for two rival crews by speedboat, then pick one before the Port Authority seals the harbour.",
+   "tone": "Gritty, tense harbour noir: pounding rain, neon on black water, hard people with debts.",
+   "minutes": 15,
+   "difficulty": "standard",
+   "fantasy": "You are the fastest smuggler in Saltmouth, playing two crews against each other and the law.",
+   "loop": "Dodge police patrols and dock fights on foot, then race your boat across canals to deliver cargo. Every delivery pays, but raises the Heat.",
+   "twist": "Every delivery raises the Heat, making the city harder, until you must pick one crew and fight the other.",
+   "twistMechanics": "Deliver quests run add_var heat 1. At heat 2, storm weather, buff_enemies, and Dock Officer spawns. At heat 4, choice quest sets the crew flag.",
+   "player": {
+    "name": "Nell Marrow",
+    "concept": "A broke boat runner who owes money to both crews and trusts neither.",
+    "lookTags": "lean woman, soaked black oilskin coat, red scarf, short dark hair, boat hook in hand, revolver on hip",
+    "startAbilities": [
+     "dash",
+     "sprint"
+    ],
+    "laterAbilities": [
+     "swim",
+     "light"
+    ]
+   },
+   "weapons": [
+    {
+     "name": "Boat Hook",
+     "kind": "melee_swing",
+     "role": "primary"
+    },
+    {
+     "name": "Revolver",
+     "kind": "ranged_shot",
+     "role": "secondary, from the first delivery"
+    },
+    {
+     "name": "Flare Bomb",
+     "kind": "thrown_bomb",
+     "role": "found later"
+    }
+   ],
+   "items": [
+    {
+     "name": "Boat Keys",
+     "kind": "ability",
+     "purpose": "Grants swim: drive your boat across water to the Black Canals."
+    },
+    {
+     "name": "Signal Lantern",
+     "kind": "ability",
+     "purpose": "Grants light: see inside the dark Tallow Works."
+    },
+    {
+     "name": "Gull Cargo",
+     "kind": "quest",
+     "purpose": "Sealed crate for Rosa Kade at the Gull Bar."
+    },
+    {
+     "name": "Tallow Cargo",
+     "kind": "quest",
+     "purpose": "Sealed crate for Abel Tallow at the Tallow Works."
+    },
+    {
+     "name": "Customs Pass",
+     "kind": "key",
+     "purpose": "Opens the gate to the Customs Tower."
+    },
+    {
+     "name": "Cash",
+     "kind": "currency",
+     "purpose": "Buys Med Kits and the Cork Vest from Old Pike."
+    },
+    {
+     "name": "Med Kit",
+     "kind": "heal",
+     "purpose": "Restores health."
+    },
+    {
+     "name": "Cork Vest",
+     "kind": "upgrade",
+     "purpose": "Raises max health."
+    }
+   ],
+   "cast": [
+    {
+     "name": "Old Pike",
+     "role": "mentor and shopkeeper",
+     "concept": "Gruff boat mechanic who sells Med Kits; he secretly informs for the Port Authority to clear his son's record.",
+     "region": "Lantern Quay"
+    },
+    {
+     "name": "Rosa Kade",
+     "role": "quest giver, Gull Crew boss",
+     "concept": "Sharp, loyal to her crew, wants the canals for herself; she will protect you if you side with her.",
+     "region": "Black Canals"
+    },
+    {
+     "name": "Abel Tallow",
+     "role": "quest giver, Tallow Brothers boss",
+     "concept": "Polite, cold factory owner who pays double; he plans to sell you to Commander Strand.",
+     "region": "Tallow Works"
+    },
+    {
+     "name": "Commander Strand",
+     "role": "antagonist",
+     "concept": "Port Authority chief closing the harbour; she wants one big arrest to keep her job.",
+     "region": "Customs Tower"
+    }
+   ],
+   "regions": [
+    {
+     "name": "Lantern Quay",
+     "biome": "city",
+     "layout": "top_overworld",
+     "difficulty": 2,
+     "purpose": "Teaches fighting and sprinting from Dock Officers; win back your Boat Keys from the impound lot.",
+     "gateIn": "",
+     "landmarks": [
+      "Pike's Boathouse",
+      "Impound Lot",
+      "Neon Pier"
+     ]
+    },
+    {
+     "name": "Black Canals",
+     "biome": "sewer",
+     "layout": "top_overworld",
+     "difficulty": 4,
+     "purpose": "Boat runs past patrols and ambushes; deliver Gull Cargo to Rosa at the Gull Bar.",
+     "gateIn": "swim",
+     "landmarks": [
+      "Gull Bar",
+      "Drowned Market",
+      "Lock Gate Nine"
+     ]
+    },
+    {
+     "name": "Tallow Works",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "difficulty": 6,
+     "purpose": "Dark factory with steam jets; light your way and deliver Tallow Cargo to Abel.",
+     "gateIn": "light",
+     "landmarks": [
+      "Boiler Floor",
+      "Abel's Office"
+     ]
+    },
+    {
+     "name": "Customs Tower",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "difficulty": 8,
+     "purpose": "Rest at Pike's checkpoint, then fight up the tower to Commander Strand on the roof.",
+     "gateIn": "Customs Pass",
+     "landmarks": [
+      "Evidence Room",
+      "Tower Roof"
+     ]
+    }
+   ],
+   "enemies": [
+    {
+     "name": "Dock Officer",
+     "archetype": "chaser",
+     "concept": "Port cop in a rain cape who runs you down with a baton.",
+     "region": "Lantern Quay"
+    },
+    {
+     "name": "Dock Rats",
+     "archetype": "swarm",
+     "concept": "Packs of soaked harbour rats that flood alleys and bite.",
+     "region": "Lantern Quay"
+    },
+    {
+     "name": "Canal Lurker",
+     "archetype": "ambusher",
+     "concept": "Crew thug hiding under bridges who lunges with a knife.",
+     "region": "Black Canals"
+    },
+    {
+     "name": "Patrol Gunner",
+     "archetype": "shooter",
+     "concept": "Police officer with a pistol firing from patrol boats and rooftops.",
+     "region": "Black Canals"
+    },
+    {
+     "name": "Tallow Bruiser",
+     "archetype": "brute",
+     "concept": "Huge foreman with a wrench whose slam shakes the factory floor.",
+     "region": "Tallow Works"
+    },
+    {
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "concept": "Officer behind a riot shield; hit from behind or after his swing.",
+     "region": "Customs Tower"
+    },
+    {
+     "name": "Tower Marksman",
+     "archetype": "sniper",
+     "concept": "Rifleman on the tower ledges; red laser sight before each shot.",
+     "region": "Customs Tower"
+    }
+   ],
+   "bosses": [
+    {
+     "name": "Commander Strand",
+     "title": "Iron Warden of the Port",
+     "concept": "Port Authority chief guarding the harbour exit; tests dodging, shooting and reading tells under pressure.",
+     "phases": [
+      "Phase 1: aimed_burst, summon Dock Officers, charge.",
+      "Phase 2: shield_phase with searchlight pylons, rain, laser_sweep.",
+      "Phase 3: enrage, wall, fan."
+     ],
+     "region": "Customs Tower"
+    }
+   ],
+   "progression": "Boat Keys open the Black Canals, the Signal Lantern opens Tallow Works, the chosen crew gives the Customs Pass.",
+   "beats": [
+    "Your boat is impounded. Steal the Boat Keys back from the Impound Lot.",
+    "Rosa Kade hires you to run Gull Cargo through the Black Canals.",
+    "Abel Tallow pays double to run Tallow Cargo into the dark Works.",
+    "Heat peaks: Strand seals the port. Pike admits he informed on you.",
+    "You pick a crew; the other crew turns on you.",
+    "Beat Commander Strand on the Tower Roof and run for open sea."
+   ],
+   "choice": "At Lock Gate Nine, side with Rosa or Abel; your crew heals you in Strand's fight and sets the ending.",
+   "checklist": [
+    {
+     "text": "The player drives the boat across water after getting the Boat Keys.",
+     "check": "has_ability",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "text": "The harbour city has at least four connected regions.",
+     "check": "min_regions",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "The player must pick Rosa Kade or Abel Tallow, and the choice changes the ending.",
+     "check": "has_choice",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "text": "Commander Strand fights in three phases on the Tower Roof.",
+     "check": "boss_min_phases",
+     "ref": "Commander Strand",
+     "n": 3
+    },
+    {
+     "text": "At least four characters talk to the player, including both crew bosses.",
+     "check": "min_npcs",
+     "ref": "",
+     "n": 4
+    },
+    {
+     "text": "Smuggling runs are deliveries of cargo to crew bosses.",
+     "check": "has_objective",
+     "ref": "deliver",
+     "n": 0
+    },
+    {
+     "text": "Old Pike sells Med Kits and the Cork Vest for Cash.",
+     "check": "has_shop",
+     "ref": "",
+     "n": 0
+    }
+   ],
+   "designNotes": [
+    "Every crate you deliver raises the Heat",
+    "Two crews pay you. Only one gets your loyalty",
+    "Lose the Port Authority in the Black Canals"
+   ],
+   "titleCard": "Nell Marrow in a soaked oilskin and red scarf stands in her speedboat on black canal water, revolver low, neon signs reflected in rain, the Customs Tower searchlight sweeping behind her."
+  },
+  "skeleton": {
+   "player": {
+    "name": "Nell Marrow",
+    "lookTags": "lean woman, soaked black oilskin coat, red scarf, short dark hair, boat hook in hand, revolver on hip",
+    "hp": 3,
+    "speed": 3,
+    "jump": 3,
+    "aim": "facing",
+    "abilities": [
+     "dash",
+     "sprint"
+    ],
+    "primary": "boat_hook",
+    "secondary": "revolver",
+    "special": "flare_bomb",
+    "startItems": [
+     {
+      "item": "cash",
+      "n": 20
+     }
+    ]
+   },
+   "weapons": [
+    {
+     "id": "boat_hook",
+     "name": "Boat Hook",
+     "kind": "melee_swing",
+     "damage": 3,
+     "speed": 3,
+     "range": 3,
+     "knockback": 3,
+     "element": "none",
+     "count": 2,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "long iron boat hook with a curved tip and wet wooden shaft"
+    },
+    {
+     "id": "revolver",
+     "name": "Revolver",
+     "kind": "ranged_shot",
+     "damage": 3,
+     "speed": 4,
+     "range": 4,
+     "knockback": 2,
+     "element": "none",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": false,
+     "lookTags": "six-shot revolver, dark steel, worn wooden grip, yellow muzzle flash"
+    },
+    {
+     "id": "flare_bomb",
+     "name": "Flare Bomb",
+     "kind": "thrown_bomb",
+     "damage": 4,
+     "speed": 2,
+     "range": 3,
+     "knockback": 4,
+     "element": "fire",
+     "count": 1,
+     "spread": 0,
+     "pierce": 0,
+     "bounce": 0,
+     "homing": false,
+     "arc": true,
+     "lookTags": "red signal flare canister with a short fuse, bright orange sparks"
+    }
+   ],
+   "enemies": [
+    {
+     "id": "dock_officer",
+     "name": "Dock Officer",
+     "archetype": "chaser",
+     "lookTags": "port cop in a yellow rain cape, navy cap, black baton, heavy boots",
+     "toughness": 2,
+     "speed": 3,
+     "power": 2,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.4
+      }
+     ]
+    },
+    {
+     "id": "dock_rats",
+     "name": "Dock Rats",
+     "archetype": "swarm",
+     "lookTags": "small soaked grey harbour rats, pink tails, glinting red eyes",
+     "toughness": 1,
+     "speed": 4,
+     "power": 1,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": []
+    },
+    {
+     "id": "canal_lurker",
+     "name": "Canal Lurker",
+     "archetype": "ambusher",
+     "lookTags": "crew thug in a dark hood and wet jacket, hiding under bridges, long knife",
+     "toughness": 2,
+     "speed": 4,
+     "power": 3,
+     "aggression": 4,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.15
+      }
+     ]
+    },
+    {
+     "id": "patrol_gunner",
+     "name": "Patrol Gunner",
+     "archetype": "shooter",
+     "lookTags": "police officer in a black rain slicker, peaked cap, aiming a pistol",
+     "toughness": 3,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.2
+      }
+     ]
+    },
+    {
+     "id": "tallow_bruiser",
+     "name": "Tallow Bruiser",
+     "archetype": "brute",
+     "lookTags": "huge foreman in a stained leather apron, bald head, giant iron wrench",
+     "toughness": 4,
+     "speed": 1,
+     "power": 4,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.7
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.3
+      }
+     ]
+    },
+    {
+     "id": "riot_officer",
+     "name": "Riot Officer",
+     "archetype": "shielded",
+     "lookTags": "officer in dark armour, clear riot shield, black helmet, short baton",
+     "toughness": 4,
+     "speed": 2,
+     "power": 3,
+     "aggression": 3,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 0.5
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.25
+      }
+     ]
+    },
+    {
+     "id": "tower_marksman",
+     "name": "Tower Marksman",
+     "archetype": "sniper",
+     "lookTags": "rifleman in a grey coat on a stone ledge, long rifle, red laser sight",
+     "toughness": 3,
+     "speed": 2,
+     "power": 5,
+     "aggression": 2,
+     "element": "none",
+     "flying": false,
+     "minion": "",
+     "drops": [
+      {
+       "item": "med_kit",
+       "chance": 0.35
+      },
+      {
+       "item": "cash",
+       "chance": 0.5
+      }
+     ]
+    }
+   ],
+   "bosses": [
+    {
+     "id": "commander_strand",
+     "name": "Commander Strand",
+     "title": "Iron Warden of the Port",
+     "lookTags": "tall woman in a long grey Port Authority coat, steel shoulder plates, peaked cap, searchlight baton",
+     "toughness": 2,
+     "movement": "stalk",
+     "flying": false,
+     "scale": 1.5
+    }
+   ],
+   "npcs": [
+    {
+     "id": "old_pike",
+     "name": "Old Pike",
+     "role": "mentor and shopkeeper",
+     "lookTags": "stooped old man, grey stubble, oil-stained yellow slicker, flat cap, wrench in belt",
+     "personality": "Gruff, tired mechanic who fixes boats and keeps secrets. He is secretly informing for the Port Authority to clear his son's record, and he hates himself for it.",
+     "voice": "Short, grumbling sentences. Calls the player 'girl' or 'Marrow'. Mutters about engines and rain. Never says sorry until the end.",
+     "wants": "To get his son's police record cleared, and to keep Nell alive long enough to forgive him.",
+     "region": "lantern_quay",
+     "at": "pikes_boathouse",
+     "shop": [
+      {
+       "item": "med_kit",
+       "price": 15
+      },
+      {
+       "item": "cork_vest",
+       "price": 40
+      }
+     ]
+    },
+    {
+     "id": "rosa_kade",
+     "name": "Rosa Kade",
+     "role": "quest giver, Gull Crew boss",
+     "lookTags": "broad-shouldered woman, silver rings, green wool coat, braided grey-black hair, cigarette",
+     "personality": "Sharp, patient and loyal to her crew. She wants the canals for herself and protects people who pick her side.",
+     "voice": "Calm, dry and direct. Short orders. Calls the player 'runner'. Swears once in a while, only when angry.",
+     "wants": "Control of the Black Canals, and a runner she can trust to choose her.",
+     "region": "black_canals",
+     "at": "gull_bar",
+     "shop": []
+    },
+    {
+     "id": "abel_tallow",
+     "name": "Abel Tallow",
+     "role": "quest giver, Tallow Brothers boss",
+     "lookTags": "thin pale man, grey three-piece suit, wire glasses, black umbrella, leather gloves",
+     "personality": "Polite and cold. Pays double and never raises his voice. He plans to sell Nell to Commander Strand when she stops being useful.",
+     "voice": "Formal, measured, full sentences. Calls the player 'Miss Marrow'. Smiles while threatening.",
+     "wants": "A clean deal with the Port Authority, paid for with Nell's arrest.",
+     "region": "tallow_works",
+     "at": "abels_office",
+     "shop": []
+    },
+    {
+     "id": "commander_strand",
+     "name": "Commander Strand",
+     "role": "antagonist",
+     "lookTags": "tall woman, navy Port Authority greatcoat, silver badge, peaked cap, black gloves, rain-slick hair",
+     "personality": "Hard, tired and ambitious. She is closing the harbour and needs one big arrest to keep her job.",
+     "voice": "Clipped and official. Calls the player 'Marrow' or 'smuggler'. States facts like charges.",
+     "wants": "One big arrest to save her career, and a sealed harbour.",
+     "region": "customs_tower",
+     "at": "tower_roof",
+     "shop": []
+    }
+   ],
+   "items": [
+    {
+     "id": "boat_keys",
+     "name": "Boat Keys",
+     "kind": "ability",
+     "lookTags": "ring of brass keys on a red cord, small float tag",
+     "ref": "swim",
+     "n": 0
+    },
+    {
+     "id": "signal_lantern",
+     "name": "Signal Lantern",
+     "kind": "ability",
+     "lookTags": "small brass storm lantern, yellow glass, hooked handle",
+     "ref": "light",
+     "n": 0
+    },
+    {
+     "id": "gull_cargo",
+     "name": "Gull Cargo",
+     "kind": "quest",
+     "lookTags": "sealed wooden crate, green wax seal, gull stamp, rope handles",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "tallow_cargo",
+     "name": "Tallow Cargo",
+     "kind": "quest",
+     "lookTags": "black tarred crate, grey wax seal, iron corners",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "customs_pass",
+     "name": "Customs Pass",
+     "kind": "key",
+     "lookTags": "stamped brass tag on a chain, Port Authority crest",
+     "ref": "",
+     "n": 0
+    },
+    {
+     "id": "cash",
+     "name": "Cash",
+     "kind": "currency",
+     "lookTags": "small roll of damp banknotes tied with string",
+     "ref": "",
+     "n": 5
+    },
+    {
+     "id": "med_kit",
+     "name": "Med Kit",
+     "kind": "heal",
+     "lookTags": "white tin box, red cross, canvas strap",
+     "ref": "",
+     "n": 40
+    },
+    {
+     "id": "cork_vest",
+     "name": "Cork Vest",
+     "kind": "upgrade",
+     "lookTags": "orange cork life vest, black straps, worn patches",
+     "ref": "cork_vest_up",
+     "n": 0
+    }
+   ],
+   "upgrades": [
+    {
+     "id": "cork_vest_up",
+     "name": "Cork Vest",
+     "desc": "Raises your maximum health.",
+     "stat": "max_hp",
+     "amount": 25,
+     "maxStacks": 1
+    }
+   ],
+   "objects": [
+    {
+     "id": "impound_gate",
+     "type": "door",
+     "name": "Impound Gate",
+     "lookTags": "chain-link gate with a rusted padlock, blue police tape, wet steel",
+     "region": "lantern_quay",
+     "at": "impound_lot",
+     "gate": {
+      "kind": "clear",
+      "ref": "",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "boat_keys_chest",
+     "type": "chest",
+     "name": "Impound Locker",
+     "lookTags": "dented grey steel locker, police stamp, rain beading on the lid",
+     "region": "lantern_quay",
+     "at": "impound_lot",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "boat_keys",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "quay_sign",
+     "type": "sign",
+     "name": "Quay Sign",
+     "lookTags": "wooden signpost, peeling paint, neon pink arrow, wet planks",
+     "region": "lantern_quay",
+     "at": "neon_pier",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Pike's Boathouse is west. The Impound Lot holds your Boat Keys. The Black Canals need the Boat Keys.",
+     "hidden": false
+    },
+    {
+     "id": "quay_portal",
+     "type": "portal",
+     "name": "Canal Boat Dock",
+     "lookTags": "small speedboat tied to a pier, red hull, dripping rope, neon glow on water",
+     "region": "lantern_quay",
+     "at": "neon_pier",
+     "gate": {
+      "kind": "ability",
+      "ref": "swim",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "black_canals",
+     "hidden": false
+    },
+    {
+     "id": "quay_checkpoint",
+     "type": "checkpoint",
+     "name": "Boathouse Lamp",
+     "lookTags": "hanging oil lantern, warm yellow glow, rusty chain, rain drops",
+     "region": "lantern_quay",
+     "at": "pikes_boathouse",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "gull_cargo_pickup",
+     "type": "pickup",
+     "name": "Gull Cargo Crate",
+     "lookTags": "sealed wooden crate, white gull stencil, rope handles, wet planks",
+     "region": "black_canals",
+     "at": "drowned_market",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "gull_cargo",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "canal_sign",
+     "type": "sign",
+     "name": "Canal Sign",
+     "lookTags": "iron post sign, green slime, faded white letters, dripping pipe",
+     "region": "black_canals",
+     "at": "drowned_market",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "Take the Gull Cargo to Rosa Kade at the Gull Bar. Lock Gate Nine is east.",
+     "hidden": false
+    },
+    {
+     "id": "lantern_chest",
+     "type": "chest",
+     "name": "Rosa's Strongbox",
+     "lookTags": "black iron strongbox, brass corners, gull emblem, damp brick wall behind",
+     "region": "black_canals",
+     "at": "gull_bar",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "signal_lantern",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "works_portal",
+     "type": "portal",
+     "name": "Works Gate",
+     "lookTags": "heavy iron gate, orange sodium lamp above, steam leaking, soot stains",
+     "region": "black_canals",
+     "at": "lock_gate_nine",
+     "gate": {
+      "kind": "ability",
+      "ref": "light",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "tallow_works",
+     "hidden": false
+    },
+    {
+     "id": "tallow_cargo_pickup",
+     "type": "pickup",
+     "name": "Tallow Cargo Crate",
+     "lookTags": "sealed black crate, yellow candle stencil, iron bands, oily wood",
+     "region": "black_canals",
+     "at": "lock_gate_nine",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "tallow_cargo",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "boiler_jet",
+     "type": "flame_jet",
+     "name": "Boiler Steam Jet",
+     "lookTags": "rusted pipe nozzle, white steam bursts, orange lamp glow, wet iron floor",
+     "region": "tallow_works",
+     "at": "boiler_floor",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "pass_chest",
+     "type": "chest",
+     "name": "Abel's Safe",
+     "lookTags": "green steel safe, gold dial, ledger books stacked beside, desk lamp light",
+     "region": "tallow_works",
+     "at": "abels_office",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "customs_pass",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_gate",
+     "type": "door",
+     "name": "Customs Gate",
+     "lookTags": "tall oak and iron gate, port authority crest, searchlight beam, rain",
+     "region": "customs_tower",
+     "at": "evidence_room",
+     "gate": {
+      "kind": "key",
+      "ref": "customs_pass",
+      "n": 1
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    },
+    {
+     "id": "tower_checkpoint",
+     "type": "checkpoint",
+     "name": "Evidence Room Lamp",
+     "lookTags": "green desk lamp, stacked seized crates, cold stone floor, brass tags",
+     "region": "customs_tower",
+     "at": "evidence_room",
+     "gate": {
+      "kind": "none",
+      "ref": "",
+      "n": 0
+     },
+     "item": "",
+     "flag": "",
+     "text": "",
+     "hidden": false
+    }
+   ],
+   "regions": [
+    {
+     "id": "lantern_quay",
+     "name": "Lantern Quay",
+     "biome": "city",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 2,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "old_pike"
+      },
+      {
+       "beat": "shop",
+       "ref": "old_pike"
+      },
+      {
+       "beat": "teach",
+       "ref": "sprint"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "impound_lot"
+      },
+      {
+       "beat": "treasure",
+       "ref": "boat_keys"
+      },
+      {
+       "beat": "teach",
+       "ref": "swim"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "neon_pier"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "pikes_boathouse",
+       "name": "Pike's Boathouse",
+       "tags": "wooden boathouse, lit oil lamp, hanging nets, patched speedboat on a slip"
+      },
+      {
+       "id": "impound_lot",
+       "name": "Impound Lot",
+       "tags": "chain-link yard, confiscated boats on stands, floodlights, police tape"
+      },
+      {
+       "id": "neon_pier",
+       "name": "Neon Pier",
+       "tags": "wet wooden pier, pink and cyan neon signs, black water, mooring posts"
+      }
+     ],
+     "connections": [
+      {
+       "to": "black_canals",
+       "gate": {
+        "kind": "ability",
+        "ref": "swim",
+        "n": 1
+       }
+      }
+     ],
+     "intro": "Lantern Quay: Dock Officers patrol here. Old Pike sells Med Kits."
+    },
+    {
+     "id": "black_canals",
+     "name": "Black Canals",
+     "biome": "sewer",
+     "layout": "top_overworld",
+     "size": "M",
+     "difficulty": 4,
+     "lighting": "night",
+     "weather": "rain",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "drowned_market"
+      },
+      {
+       "beat": "secret",
+       "ref": "med_kit"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "rosa_kade"
+      },
+      {
+       "beat": "landmark",
+       "ref": "gull_bar"
+      },
+      {
+       "beat": "treasure",
+       "ref": "signal_lantern"
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "choice",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "lock_gate_nine"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "gull_bar",
+       "name": "Gull Bar",
+       "tags": "brick bar on stilts, green lantern, gull sign, crates stacked outside"
+      },
+      {
+       "id": "drowned_market",
+       "name": "Drowned Market",
+       "tags": "flooded market stalls, torn awnings, floating crates, dripping pipes"
+      },
+      {
+       "id": "lock_gate_nine",
+       "name": "Lock Gate Nine",
+       "tags": "huge rusted canal lock, iron wheel, red warning lamp, black water"
+      }
+     ],
+     "connections": [
+      {
+       "to": "tallow_works",
+       "gate": {
+        "kind": "ability",
+        "ref": "light",
+        "n": 1
+       }
+      },
+      {
+       "to": "lantern_quay",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Black Canals: Canal Lurkers hide under bridges. Rosa Kade waits at the Gull Bar."
+    },
+    {
+     "id": "tallow_works",
+     "name": "Tallow Works",
+     "biome": "factory",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 6,
+     "lighting": "dark",
+     "weather": "none",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "teach",
+       "ref": "light"
+      },
+      {
+       "beat": "hazards",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "boiler_floor"
+      },
+      {
+       "beat": "miniboss",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "abel_tallow"
+      },
+      {
+       "beat": "landmark",
+       "ref": "abels_office"
+      },
+      {
+       "beat": "treasure",
+       "ref": "customs_pass"
+      },
+      {
+       "beat": "exit",
+       "ref": ""
+      }
+     ],
+     "boss": "",
+     "landmarks": [
+      {
+       "id": "boiler_floor",
+       "name": "Boiler Floor",
+       "tags": "huge iron boilers, steam jets, orange sodium lamps, grated walkways"
+      },
+      {
+       "id": "abels_office",
+       "name": "Abel's Office",
+       "tags": "glass office above the floor, oak desk, green lamp, ledger shelves"
+      }
+     ],
+     "connections": [
+      {
+       "to": "customs_tower",
+       "gate": {
+        "kind": "key",
+        "ref": "customs_pass",
+        "n": 1
+       }
+      },
+      {
+       "to": "black_canals",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Tallow Works: Tallow Bruisers guard the dark floor. Abel Tallow pays double."
+    },
+    {
+     "id": "customs_tower",
+     "name": "Customs Tower",
+     "biome": "castle",
+     "layout": "top_dungeon",
+     "size": "M",
+     "difficulty": 8,
+     "lighting": "interior",
+     "weather": "storm",
+     "beats": [
+      {
+       "beat": "intro",
+       "ref": ""
+      },
+      {
+       "beat": "npc",
+       "ref": "commander_strand"
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "evidence_room"
+      },
+      {
+       "beat": "treasure",
+       "ref": "cork_vest"
+      },
+      {
+       "beat": "ambush",
+       "ref": ""
+      },
+      {
+       "beat": "combat_room",
+       "ref": ""
+      },
+      {
+       "beat": "rest",
+       "ref": ""
+      },
+      {
+       "beat": "landmark",
+       "ref": "tower_roof"
+      },
+      {
+       "beat": "boss",
+       "ref": "commander_strand"
+      }
+     ],
+     "boss": "commander_strand",
+     "landmarks": [
+      {
+       "id": "evidence_room",
+       "name": "Evidence Room",
+       "tags": "stone vault, steel lockers, seized crates, flickering tube lights"
+      },
+      {
+       "id": "tower_roof",
+       "name": "Tower Roof",
+       "tags": "open stone roof, searchlights, rain, harbour lights below"
+      }
+     ],
+     "connections": [
+      {
+       "to": "tallow_works",
+       "gate": {
+        "kind": "none",
+        "ref": "",
+        "n": 0
+       }
+      }
+     ],
+     "intro": "Customs Tower"
+    }
+   ],
+   "start": "lantern_quay",
+   "quests": [
+    {
+     "id": "main_wet_ledger",
+     "title": "Escape Saltmouth Harbour",
+     "desc": "The Port Authority is sealing the harbour and you owe both crews.",
+     "main": true,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Get the Boat Keys from the Impound Lot",
+       "objective": {
+        "type": "collect",
+        "ref": "boat_keys",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "You have the Boat Keys. Take the boat from Neon Pier."
+        }
+       ]
+      },
+      {
+       "text": "Bring Gull Cargo to Rosa Kade at the Gull Bar",
+       "objective": {
+        "type": "deliver",
+        "ref": "gull_cargo",
+        "to": "rosa_kade",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "add_var",
+         "ref": "heat",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Rosa paid you. Heat rises. Open her strongbox for the Signal Lantern."
+        }
+       ]
+      },
+      {
+       "text": "Bring Tallow Cargo to Abel Tallow in Tallow Works",
+       "objective": {
+        "type": "deliver",
+        "ref": "tallow_cargo",
+        "to": "abel_tallow",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "add_var",
+         "ref": "heat",
+         "n": 1,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "start_quest",
+         "ref": "side_pike_secret",
+         "n": 0,
+         "at": "",
+         "text": ""
+        },
+        {
+         "do": "set_flag",
+         "ref": "crew_chosen",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "text": "Reach Lock Gate Nine in Black Canals",
+       "objective": {
+        "type": "reach",
+        "ref": "lock_gate_nine",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "toast",
+         "ref": "",
+         "n": 0,
+         "at": "",
+         "text": "Heat is high. The other crew now hunts you."
+        }
+       ]
+      },
+      {
+       "text": "Reach the Customs Tower",
+       "objective": {
+        "type": "reach",
+        "ref": "customs_tower",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      },
+      {
+       "text": "Defeat Commander Strand on the Tower Roof",
+       "objective": {
+        "type": "defeat",
+        "ref": "commander_strand",
+        "to": "",
+        "n": 1
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "The harbour is open. Run for the sea."
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "side_pike_secret",
+     "title": "Confront Old Pike at Lantern Quay",
+     "desc": "Someone told the Port Authority where you were, and Pike knows.",
+     "main": false,
+     "auto": false,
+     "stages": [
+      {
+       "text": "Talk to Old Pike at Pike's Boathouse",
+       "objective": {
+        "type": "talk",
+        "ref": "old_pike",
+        "to": "",
+        "n": 1
+       },
+       "then": [
+        {
+         "do": "set_flag",
+         "ref": "pike_confessed",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "cash",
+       "n": 30,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    },
+    {
+     "id": "side_rats",
+     "title": "Clear Dock Rats from Lantern Quay",
+     "desc": "Rats are eating the cargo on the quay and Pike wants them gone.",
+     "main": false,
+     "auto": true,
+     "stages": [
+      {
+       "text": "Defeat 5 Dock Rats at Lantern Quay",
+       "objective": {
+        "type": "defeat",
+        "ref": "dock_rats",
+        "to": "",
+        "n": 5
+       },
+       "then": []
+      }
+     ],
+     "rewards": [
+      {
+       "do": "give_item",
+       "ref": "med_kit",
+       "n": 1,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "next": ""
+    }
+   ],
+   "rules": [
+    {
+     "id": "heat_rises_on_gull_cargo",
+     "on": "item_collected",
+     "ref": "gull_cargo",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_var",
+       "ref": "heat",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Heat rises. Deliver Gull Cargo to Rosa Kade at the Gull Bar."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "heat_rises_on_tallow_cargo",
+     "on": "item_collected",
+     "ref": "tallow_cargo",
+     "n": 0,
+     "if": [],
+     "do": [
+      {
+       "do": "add_var",
+       "ref": "heat",
+       "n": 1,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Heat rises. Take Tallow Cargo to Abel Tallow at Tallow Works."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "heat_two_storm",
+     "on": "var_reached",
+     "ref": "heat",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "set_weather",
+       "ref": "storm",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "set_music",
+       "ref": "tense",
+       "n": 0,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "buff_enemies",
+       "ref": "",
+       "n": 20,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "spawn_enemy",
+       "ref": "dock_officer",
+       "n": 2,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Heat 2: the Port Authority is hunting you."
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "strand_phase_two",
+     "on": "boss_phase",
+     "ref": "commander_strand",
+     "n": 2,
+     "if": [],
+     "do": [
+      {
+       "do": "banner",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Strand is shielded. Break the searchlight pylons."
+      },
+      {
+       "do": "set_music",
+       "ref": "epic",
+       "n": 0,
+       "at": "",
+       "text": ""
+      }
+     ],
+     "once": true
+    },
+    {
+     "id": "crew_heals_in_strand_fight",
+     "on": "boss_phase",
+     "ref": "commander_strand",
+     "n": 3,
+     "if": [
+      {
+       "test": "flag",
+       "ref": "chose_rosa",
+       "op": "is",
+       "n": 0
+      }
+     ],
+     "do": [
+      {
+       "do": "heal",
+       "ref": "",
+       "n": 40,
+       "at": "",
+       "text": ""
+      },
+      {
+       "do": "toast",
+       "ref": "",
+       "n": 0,
+       "at": "",
+       "text": "Rosa's crew covers you. Health restored. Finish Strand."
+      }
+     ],
+     "once": true
+    }
+   ],
+   "progression": {
+    "currency": "cash",
+    "xp": false,
+    "draft": []
+   },
+   "win": {
+    "kind": "quest",
+    "ref": "main_wet_ledger",
+    "n": 0
+   },
+   "lose": {
+    "death": "respawn",
+    "timeLimit": 0
+   }
+  },
+  "narrative": {
+   "dialogues": [
+    {
+     "id": "old_pike_talk",
+     "npc": "old_pike",
+     "starts": [
+      {
+       "node": "pike_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_rosa",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pike_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_abel",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pike_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_pike",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "pike_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "pike_first",
+       "who": "old_pike",
+       "text": "I sell Med Kits, which heal you, and the Cork Vest, which raises your max health. Pay in Cash. Get your Boat Keys from the Impound Lot first, girl.",
+       "emote": "neutral",
+       "next": "pike_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_pike",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "pike_two",
+       "who": "player",
+       "text": "I owe two crews already, Pike. I will pay you when I can.",
+       "emote": "neutral",
+       "next": "pike_three",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pike_three",
+       "who": "old_pike",
+       "text": "Take care in the rain, Marrow. Dock Officers run fast, so sprint and keep your distance.",
+       "emote": "worried",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pike_repeat",
+       "who": "old_pike",
+       "text": "Get the Boat Keys from the Impound Lot, then drive your boat out to the Black Canals. Med Kits and the Cork Vest are still for sale.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "pike_after",
+       "who": "old_pike",
+       "text": "Strand's Customs Tower is the last stop, Marrow. Buy Med Kits before you go. Engines I understand. People, not so much.",
+       "emote": "sad",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "rosa_kade_talk",
+     "npc": "rosa_kade",
+     "starts": [
+      {
+       "node": "rosa_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_rosa",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "rosa_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_rosa",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "rosa_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "rosa_first",
+       "who": "rosa_kade",
+       "text": "Head on to the Tallow Works next. Patrol Gunners shoot from rooftops, so move sideways and hit them up close. Don't get comfortable, runner.",
+       "emote": "neutral",
+       "next": "rosa_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_rosa",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "rosa_two",
+       "who": "rosa_kade",
+       "text": "Pick my crew when the Heat gets bad at Lock Gate Nine. I protect my own.",
+       "emote": "smug",
+       "next": "rosa_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_choice",
+       "who": "player",
+       "text": "What do I get if I side with you?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Side with Rosa now (her crew heals you in the final fight)",
+         "next": "rosa_sided",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_rosa",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Not yet (keep both crews paying)",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "rosa_sided",
+       "who": "rosa_kade",
+       "text": "Good choice, runner. Go to the Tallow Works and finish the run. Abel will not like it.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_repeat",
+       "who": "rosa_kade",
+       "text": "Go to the Tallow Works next, runner. Watch for Patrol Gunners and keep moving. Side with me at Lock Gate Nine.",
+       "emote": "neutral",
+       "next": "rosa_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "rosa_after",
+       "who": "rosa_kade",
+       "text": "You chose my crew. Now go to the Customs Tower and beat Strand. My people will patch you up there.",
+       "emote": "happy",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "abel_tallow_talk",
+     "npc": "abel_tallow",
+     "starts": [
+      {
+       "node": "abel_after",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "chose_abel",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "abel_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_abel",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "abel_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "abel_first",
+       "who": "abel_tallow",
+       "text": "Head on to the Customs Tower next, Miss Marrow. You need the Customs Pass to get through. It is in the chest in my office.",
+       "emote": "smug",
+       "next": "abel_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_abel",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "abel_two",
+       "who": "abel_tallow",
+       "text": "Beware the Tallow Bruiser. His wrench slam is slow, so dodge sideways after he lifts it, then strike. I pay double for loyalty.",
+       "emote": "neutral",
+       "next": "abel_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "abel_choice",
+       "who": "player",
+       "text": "Double is nice. Is it a real offer?",
+       "emote": "thinking",
+       "next": "end",
+       "choices": [
+        {
+         "text": "Side with Abel now (the Tallow Brothers back you)",
+         "next": "abel_sided",
+         "if": [],
+         "do": [
+          {
+           "do": "set_flag",
+           "ref": "chose_abel",
+           "n": 0,
+           "at": "",
+           "text": ""
+          }
+         ]
+        },
+        {
+         "text": "Not yet (keep both crews paying)",
+         "next": "end",
+         "if": [],
+         "do": []
+        }
+       ],
+       "do": []
+      },
+      {
+       "id": "abel_sided",
+       "who": "abel_tallow",
+       "text": "A wise decision, Miss Marrow. Take the Customs Pass and go to the Customs Tower.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "abel_repeat",
+       "who": "abel_tallow",
+       "text": "The Customs Pass is in the chest in Abel's Office. Take it to the Customs Tower, Miss Marrow. Watch for the Tallow Bruiser.",
+       "emote": "neutral",
+       "next": "abel_choice",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "abel_after",
+       "who": "abel_tallow",
+       "text": "You chose my crew. Go to the Customs Tower and finish Strand. I will be waiting, Miss Marrow.",
+       "emote": "smug",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    },
+    {
+     "id": "strand_talk",
+     "npc": "commander_strand",
+     "starts": [
+      {
+       "node": "strand_repeat",
+       "if": [
+        {
+         "test": "flag",
+         "ref": "met_strand",
+         "op": "is",
+         "n": 0
+        }
+       ]
+      },
+      {
+       "node": "strand_first",
+       "if": []
+      }
+     ],
+     "nodes": [
+      {
+       "id": "strand_first",
+       "who": "commander_strand",
+       "text": "Commander Strand waits here in the Customs Tower. Be ready. Riot Officers block from the front, so hit them from behind, smuggler.",
+       "emote": "angry",
+       "next": "strand_two",
+       "choices": [],
+       "do": [
+        {
+         "do": "set_flag",
+         "ref": "met_strand",
+         "n": 0,
+         "at": "",
+         "text": ""
+        }
+       ]
+      },
+      {
+       "id": "strand_two",
+       "who": "commander_strand",
+       "text": "Your charges are smuggling, assault and escape. Reach the Tower Roof if you dare, Marrow.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      },
+      {
+       "id": "strand_repeat",
+       "who": "commander_strand",
+       "text": "Reach the Tower Roof, Marrow. Hit Riot Officers from behind and watch for the red laser from Tower Marksmen.",
+       "emote": "neutral",
+       "next": "end",
+       "choices": [],
+       "do": []
+      }
+     ]
+    }
+   ]
+  },
+  "encounters": {
+   "bosses": [
+    {
+     "boss": "commander_strand",
+     "intro": "Commander Strand: The harbour is sealed, Marrow. I need one arrest, and it's you. My volleys land where you stand, so keep moving.",
+     "defeat": "Strand drops her badge. The seal on the harbour breaks and the sea gate opens. Run for open water.",
+     "drops": [
+      {
+       "item": "cash",
+       "chance": 1
+      },
+      {
+       "item": "med_kit",
+       "chance": 0.5
+      }
+     ],
+     "phases": [
+      {
+       "untilHpPct": 66,
+       "bark": "Officers, take her! My charge is a straight line. Step aside and it misses.",
+       "attacks": [
+        {
+         "pattern": "aimed_burst",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "summon",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "dock_officer"
+        },
+        {
+         "pattern": "charge",
+         "power": 3,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 33,
+       "bark": "Break the searchlight pylons to make me vulnerable. Stay out of the marked spots.",
+       "attacks": [
+        {
+         "pattern": "shield_phase",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": "dock_officer"
+        },
+        {
+         "pattern": "rain",
+         "power": 2,
+         "speed": 2,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "laser_sweep",
+         "power": 3,
+         "speed": 2,
+         "element": "electric",
+         "minion": ""
+        }
+       ]
+      },
+      {
+       "untilHpPct": 0,
+       "bark": "No more games! Slip through the gap in my wall of shots.",
+       "attacks": [
+        {
+         "pattern": "enrage",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "wall",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        },
+        {
+         "pattern": "fan",
+         "power": 3,
+         "speed": 3,
+         "element": "none",
+         "minion": ""
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "regions": [
+    {
+     "region": "lantern_quay",
+     "enemies": [
+      {
+       "enemy": "dock_officer",
+       "weight": 3
+      },
+      {
+       "enemy": "dock_rats",
+       "weight": 2
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "black_canals",
+     "enemies": [
+      {
+       "enemy": "canal_lurker",
+       "weight": 3
+      },
+      {
+       "enemy": "patrol_gunner",
+       "weight": 2
+      },
+      {
+       "enemy": "dock_rats",
+       "weight": 1
+      },
+      {
+       "enemy": "dock_officer",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "tallow_works",
+     "enemies": [
+      {
+       "enemy": "tallow_bruiser",
+       "weight": 2
+      },
+      {
+       "enemy": "canal_lurker",
+       "weight": 2
+      },
+      {
+       "enemy": "patrol_gunner",
+       "weight": 2
+      },
+      {
+       "enemy": "dock_rats",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    },
+    {
+     "region": "customs_tower",
+     "enemies": [
+      {
+       "enemy": "riot_officer",
+       "weight": 3
+      },
+      {
+       "enemy": "tower_marksman",
+       "weight": 2
+      },
+      {
+       "enemy": "dock_officer",
+       "weight": 2
+      },
+      {
+       "enemy": "tallow_bruiser",
+       "weight": 1
+      }
+     ],
+     "waveCount": 0,
+     "waveSeconds": 0
+    }
+   ],
+   "behaviors": []
+  },
+  "tables": {
+   "goal": "Defeat Commander Strand in the Customs Tower.",
+   "tagline": "Run cargo for two rival crews by speedboat, then pick one before the harbour is sealed.",
+   "synopsis": "You are Nell Marrow, a broke boat runner who owes money to two crews and trusts neither. Run cargo by boat and on foot, dodge Port Authority patrols, and raise the Heat with every delivery. When it peaks, pick Rosa Kade or Abel Tallow, then fight your way up the Customs Tower to beat Commander Strand.",
+   "intro": [
+    "Your goal: defeat Commander Strand in the Customs Tower.",
+    "First, find the Boat Keys in Lantern Quay.",
+    "The Port Authority is sealing Saltmouth Harbour. Escape by defeating Commander Strand in the Customs Tower."
+   ],
+   "items": [
+    {
+     "id": "boat_keys",
+     "desc": "Lets you swim: drive your boat across water to the Black Canals. Win them back from the Impound Lot."
+    },
+    {
+     "id": "signal_lantern",
+     "desc": "Lets you light: see inside the dark Tallow Works. Found in the Black Canals."
+    },
+    {
+     "id": "gull_cargo",
+     "desc": "Sealed crate. Bring it to Rosa Kade at the Gull Bar in the Black Canals."
+    },
+    {
+     "id": "tallow_cargo",
+     "desc": "Sealed crate. Bring it to Abel Tallow at Abel's Office in the Tallow Works."
+    },
+    {
+     "id": "customs_pass",
+     "desc": "Opens the gate to the Customs Tower. Found in the Tallow Works."
+    },
+    {
+     "id": "cash",
+     "desc": "Spend it at Old Pike's shop in Lantern Quay on Med Kits and the Cork Vest."
+    },
+    {
+     "id": "med_kit",
+     "desc": "Restores health. Buy from Old Pike in Lantern Quay."
+    },
+    {
+     "id": "cork_vest",
+     "desc": "Raises your max health. Buy from Old Pike in Lantern Quay."
+    }
+   ],
+   "winText": "You defeated Commander Strand in the Customs Tower and ran for open sea. Saltmouth Harbour stays open.",
+   "loseText": "Commander Strand's marksmen caught you on the Tower Roof. Watch for the red laser sight before each shot and dodge sideways.",
+   "look": {
+    "treatment": "noir",
+    "uiTheme": "neon",
+    "sfxKit": "crunchy",
+    "health": "hearts",
+    "music": {
+     "title": "tense",
+     "explore": "mysterious",
+     "combat": "tense",
+     "boss": "epic"
+    }
+   },
+   "regions": [
+    {
+     "region": "lantern_quay",
+     "palette": "ember_dusk"
+    },
+    {
+     "region": "black_canals",
+     "palette": "neon_night"
+    },
+    {
+     "region": "tallow_works",
+     "palette": "rust_works"
+    },
+    {
+     "region": "customs_tower",
+     "palette": "storm_teal"
+    }
+   ]
+  },
+  "textFixes": {
+   "quests{side_pike_secret}.title": "Talk to Old Pike at Pike's Boathouse",
+   "dialogues{old_pike_talk}.nodes{pike_first}.text": "I sell Med Kits, which heal you, and the Cork Vest, which raises your max health. Pay in Cash. First, win your Boat Keys back from the Impound Lot here in Lantern Quay, girl.",
+   "dialogues{old_pike_talk}.nodes{pike_three}.text": "Dock Officers chase you fast, so keep moving and keep your distance. Take care in the rain, Marrow.",
+   "dialogues{old_pike_talk}.nodes{pike_repeat}.text": "Win the Boat Keys back from the Impound Lot in Lantern Quay, then drive your boat to the Black Canals. I still sell Med Kits and the Cork Vest.",
+   "dialogues{old_pike_talk}.nodes{pike_after}.text": "Commander Strand waits in the Customs Tower, the last stop. Buy Med Kits before you go. Engines I understand; people, not so much."
+  }
+ },
+ "slots": {
+  "resolved": 142,
+  "generated": 0
+ },
+ "seconds": 131.5,
+ "calls": [
+  {
+   "label": "moderation",
+   "model": "omni-moderation-latest",
+   "kind": "moderation",
+   "ok": true,
+   "seconds": 0.4,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0
+  },
+  {
+   "label": "intake",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 7.5,
+   "stop": "end_turn",
+   "tokensIn": 9066,
+   "tokensOut": 1526,
+   "cachedIn": 9006,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0009
+  },
+  {
+   "label": "brief",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 41.2,
+   "stop": "end_turn",
+   "tokensIn": 22115,
+   "tokensOut": 4047,
+   "cachedIn": 0,
+   "cacheWrite": 21245,
+   "images": 0,
+   "usd": 0.1906
+  },
+  {
+   "label": "brief_extras",
+   "model": "anthropic:claude-opus-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.3,
+   "stop": "end_turn",
+   "tokensIn": 21982,
+   "tokensOut": 476,
+   "cachedIn": 0,
+   "cacheWrite": 18560,
+   "images": 0,
+   "usd": 0.116
+  },
+  {
+   "label": "encounters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 6.5,
+   "stop": "end_turn",
+   "tokensIn": 14658,
+   "tokensOut": 1029,
+   "cachedIn": 0,
+   "cacheWrite": 11111,
+   "images": 0,
+   "usd": 0.0452
+  },
+  {
+   "label": "skeleton_fighters",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.5,
+   "stop": "end_turn",
+   "tokensIn": 25664,
+   "tokensOut": 1625,
+   "cachedIn": 0,
+   "cacheWrite": 21723,
+   "images": 0,
+   "usd": 0.0784
+  },
+  {
+   "label": "skeleton_people",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.2,
+   "stop": "end_turn",
+   "tokensIn": 24627,
+   "tokensOut": 1542,
+   "cachedIn": 0,
+   "cacheWrite": 20676,
+   "images": 0,
+   "usd": 0.075
+  },
+  {
+   "label": "skeleton_regions",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.3,
+   "stop": "end_turn",
+   "tokensIn": 24949,
+   "tokensOut": 2015,
+   "cachedIn": 0,
+   "cacheWrite": 20971,
+   "images": 0,
+   "usd": 0.0805
+  },
+  {
+   "label": "skeleton_logic",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 20.9,
+   "stop": "end_turn",
+   "tokensIn": 26141,
+   "tokensOut": 3065,
+   "cachedIn": 0,
+   "cacheWrite": 22177,
+   "images": 0,
+   "usd": 0.094
+  },
+  {
+   "label": "rules",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 5.6,
+   "stop": "end_turn",
+   "tokensIn": 22780,
+   "tokensOut": 805,
+   "cachedIn": 0,
+   "cacheWrite": 16604,
+   "images": 0,
+   "usd": 0.0619
+  },
+  {
+   "label": "tables",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 11.9,
+   "stop": "end_turn",
+   "tokensIn": 17542,
+   "tokensOut": 2647,
+   "cachedIn": 0,
+   "cacheWrite": 11078,
+   "images": 0,
+   "usd": 0.0034
+  },
+  {
+   "label": "asset_match",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 12.3,
+   "stop": "end_turn",
+   "tokensIn": 12945,
+   "tokensOut": 3246,
+   "cachedIn": 606,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0029
+  },
+  {
+   "label": "narrative",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 15.7,
+   "stop": "end_turn",
+   "tokensIn": 18661,
+   "tokensOut": 2688,
+   "cachedIn": 0,
+   "cacheWrite": 12263,
+   "images": 0,
+   "usd": 0.0703
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 3.2,
+   "stop": "end_turn",
+   "tokensIn": 929,
+   "tokensOut": 514,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "text_repair",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 4.1,
+   "stop": "end_turn",
+   "tokensIn": 13447,
+   "tokensOut": 591,
+   "cachedIn": 0,
+   "cacheWrite": 11491,
+   "images": 0,
+   "usd": 0.0385
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.7,
+   "stop": "end_turn",
+   "tokensIn": 977,
+   "tokensOut": 511,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0004
+  },
+  {
+   "label": "comprehension",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.4,
+   "stop": "end_turn",
+   "tokensIn": 910,
+   "tokensOut": 418,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "images": 0,
+   "usd": 0.0003
+  },
+  {
+   "label": "repair_skeleton",
+   "model": "anthropic:claude-sonnet-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 8.4,
+   "stop": "end_turn",
+   "tokensIn": 24672,
+   "tokensOut": 1213,
+   "cachedIn": 0,
+   "cacheWrite": 16986,
+   "images": 0,
+   "usd": 0.07
+  },
+  {
+   "label": "content_review",
+   "model": "anthropic:claude-haiku-5-5",
+   "kind": "text",
+   "ok": true,
+   "seconds": 2.7,
+   "stop": "end_turn",
+   "tokensIn": 7897,
+   "tokensOut": 215,
+   "cachedIn": 0,
+   "cacheWrite": 825,
+   "images": 0,
+   "usd": 0.0009
+  }
+ ],
+ "byModel": {
+  "omni-moderation-latest": {
+   "calls": 1,
+   "tokensIn": 0,
+   "tokensOut": 0,
+   "cachedIn": 0,
+   "cacheWrite": 0,
+   "usd": 0,
+   "images": 0
+  },
+  "anthropic:claude-haiku-5-5": {
+   "calls": 7,
+   "tokensIn": 50266,
+   "tokensOut": 9077,
+   "cachedIn": 9612,
+   "cacheWrite": 11903,
+   "usd": 0.0091,
+   "images": 0
+  },
+  "anthropic:claude-opus-5-5": {
+   "calls": 2,
+   "tokensIn": 44097,
+   "tokensOut": 4523,
+   "cachedIn": 0,
+   "cacheWrite": 39805,
+   "usd": 0.3066,
+   "images": 0
+  },
+  "anthropic:claude-sonnet-5-5": {
+   "calls": 9,
+   "tokensIn": 195599,
+   "tokensOut": 14573,
+   "cachedIn": 0,
+   "cacheWrite": 154002,
+   "usd": 0.6138,
+   "images": 0
+  }
+ },
+ "meterNotes": [
+  "comprehension: fail (first look fail)",
+  "verification: passed after code repair (5 full runs, seeds 9153/24991/48748)"
+ ],
+ "usd": 0.9296,
+ "progress": [
+  {
+   "t": 1,
+   "stage": "intake",
+   "status": "running",
+   "pct": 1
+  },
+  {
+   "t": 7488,
+   "stage": "intake",
+   "status": "done",
+   "pct": 5
+  },
+  {
+   "t": 48735,
+   "stage": "brief",
+   "status": "running",
+   "pct": 8,
+   "note": "Building the plan you approved"
+  },
+  {
+   "t": 48735,
+   "stage": "brief",
+   "status": "done",
+   "pct": 20
+  },
+  {
+   "t": 48738,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 22,
+   "note": "Building the world"
+  },
+  {
+   "t": 54021,
+   "stage": "skeleton",
+   "status": "running",
+   "pct": 23
+  },
+  {
+   "t": 69660,
+   "stage": "skeleton",
+   "status": "done",
+   "pct": 45
+  },
+  {
+   "t": 69660,
+   "stage": "assets",
+   "status": "running",
+   "pct": 46,
+   "note": "Finding art"
+  },
+  {
+   "t": 69660,
+   "stage": "fill",
+   "status": "running",
+   "pct": 48,
+   "note": "Writing dialogue, encounters and text"
+  },
+  {
+   "t": 85449,
+   "stage": "fill",
+   "status": "done",
+   "pct": 72
+  },
+  {
+   "t": 85449,
+   "stage": "fill",
+   "status": "running",
+   "pct": 74,
+   "note": "Checking the game's text"
+  },
+  {
+   "t": 97904,
+   "stage": "verify",
+   "status": "running",
+   "pct": 80,
+   "note": "Checking the game"
+  },
+  {
+   "t": 97972,
+   "stage": "repair",
+   "status": "running",
+   "pct": 84,
+   "note": "Fixing 2 problems (round 1)"
+  },
+  {
+   "t": 106408,
+   "stage": "verify",
+   "status": "running",
+   "pct": 86,
+   "note": "Playing the game"
+  },
+  {
+   "t": 111708,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+1)"
+  },
+  {
+   "t": 115126,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (simplify, counts)"
+  },
+  {
+   "t": 118675,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+2)"
+  },
+  {
+   "t": 124237,
+   "stage": "repair",
+   "status": "running",
+   "pct": 88,
+   "note": "Adjusting the game (seed+3, bosses)"
+  },
+  {
+   "t": 128738,
+   "stage": "repair",
+   "status": "done",
+   "pct": 93,
+   "note": "Playtested"
+  },
+  {
+   "t": 131485,
+   "stage": "assets",
+   "status": "done",
+   "pct": 95
+  },
+  {
+   "t": 131485,
+   "stage": "publish",
+   "status": "running",
+   "pct": 96,
+   "note": "Final look"
+  },
+  {
+   "t": 131486,
+   "stage": "publish",
+   "status": "done",
+   "pct": 100,
+   "note": "Ready"
+  }
+ ]
+}
