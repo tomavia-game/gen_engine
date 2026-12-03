@@ -90,4 +90,20 @@ describe("missions and the wanted level", () => {
     run(g, 1);
     expect(other.flags & Flag.Neutral).toBeTruthy();
   });
+
+  it("officers a defeat stage sends are hostile without stars; members a stage posts for another objective keep their attitude", () => {
+    const g = game([mission("m", [
+      { text: "Defeat 2 Watch Officers at Pier Four", objective: { type: "defeat", ref: "watch_officer", n: 2 }, begin: [{ do: "spawn_enemy", ref: "watch_officer", n: 2, at: "pier_four" }, { do: "spawn_enemy", ref: "gull_deckhand", n: 1, at: "pier_four" }] },
+    ])]);
+    onRoad(g, 120.5);
+    start(g, "m");
+    run(g, 2);
+    expect(crime(g).stars).toBe(0);
+    const mine = (g.d.state.entities as Entity[]).filter((e) => e.kind === "enemy" && e.ai.owMission === "m");
+    const cops = mine.filter((e) => e.ref === "watch_officer");
+    expect(cops.length).toBe(2);
+    for (const e of cops) expect(e.flags & Flag.Hostile).toBeTruthy();
+    const deckhand = mine.find((e) => e.ref === "gull_deckhand")!;
+    expect(deckhand.flags & Flag.Neutral).toBeTruthy();
+  });
 });

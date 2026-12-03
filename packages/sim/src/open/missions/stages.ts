@@ -89,6 +89,8 @@ export function runBegin(g: Game, s: StageData, st: QuestStage): void {
     if (e.id < first || e.gone || e.kind === "player" || e.kind === "npc") continue;
     e.ai.owMission = s.quest;
     e.ai.owStage = s.stage;
+    // Sent for the player to defeat: they fight whatever their faction thinks of the player (factions.ts).
+    if (o.type === "defeat" && e.kind === "enemy" && e.ref === o.ref) e.ai.owFoe = true;
     markWatched(g, e, o, s.quest, s.stage);
     pin(e, PIN);
     live++;
