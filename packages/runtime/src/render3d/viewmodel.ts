@@ -42,6 +42,8 @@ export function heldKind(spec: GameSpec, state: SimState, lastTool: string | nul
 
 const box = (w: number, h: number, d: number, x: number, y: number, z: number): THREE.BufferGeometry => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 
+const FILL = new THREE.Color(0.62, 0.58, 0.52);
+
 export class ViewModel {
   readonly scene = new THREE.Scene();
   readonly camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.01, 10);
@@ -168,8 +170,9 @@ export class ViewModel {
 
   /** Light the hands like the world around them (the scene's hemisphere and key light). */
   setLight(hemiSky: THREE.Color, hemiGround: THREE.Color, hemiI: number, keyColor: THREE.Color, keyI: number): void {
-    this.hemi.color.copy(hemiSky);
-    this.hemi.groundColor.copy(hemiGround);
+    // Lit like the world, but never black: the hands carry a little light of their own at night.
+    this.hemi.color.copy(hemiSky).lerp(FILL, 0.35);
+    this.hemi.groundColor.copy(hemiGround).lerp(FILL, 0.25);
     this.hemi.intensity = Math.max(0.5, hemiI);
     this.sun.color.copy(keyColor);
     this.sun.intensity = Math.max(0.25, keyI * 0.8);
