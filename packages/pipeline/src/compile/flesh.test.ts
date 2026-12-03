@@ -197,6 +197,18 @@ describe("compile builds the systems and settles their constraints", () => {
     expect(fleshIssues(spec)).toEqual([]);
   });
 
+  it("a crop the crafting section also wrote is one block, and a crop only it wrote is grown from a seed too", () => {
+    const a = valeGame();
+    const blocks = a.open!.crafting!.blocks;
+    const crop = (name: string) => ({ ...blocks.find((b) => b.kind === "plant")!, id: "", name, kind: "crop", drop: name, abundance: 0, regions: [] });
+    blocks.push(crop("Wheat") as never, crop("Barley") as never);
+    const { spec } = compile(a);
+    const crops = spec.blocks!.filter((b) => b.kind === "crop");
+    expect(crops.map((b) => b.name).sort()).toEqual(["Barley", "Wheat"]);
+    for (const b of crops) expect(spec.items.some((i) => i.kind === "seed" && i.ref === b.id), b.id).toBe(true);
+    expect(fleshIssues(spec)).toEqual([]);
+  });
+
   it("a survival game with no section written still gets prey and a raw food for hunger, and a rod for its fish", () => {
     const { spec } = compile(fromFixture(OPEN_FIXTURES.open_sundered_vale!));
     expect(spec.creatures!.map((c) => c.kind).sort()).toEqual(["fish", "prey"]);

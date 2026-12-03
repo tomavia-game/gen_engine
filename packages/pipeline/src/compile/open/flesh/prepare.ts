@@ -116,8 +116,13 @@ export function prepareFlesh(oc: OpenCtx): void {
       const name = str(c.name);
       if (!name) continue;
       const gives = str(c.gives) || name;
-      // A compiled game's crop block is already among the blocks.
-      const block = str(c.block) && oc.raw.blocks.some((b) => slug(b.id || b.name, "") === slug(c.block, "")) ? slug(c.block) : `${slug(name)}_crop`;
+      // A compiled game's crop block is already among the blocks, and the crafting section may have written one
+      // of the same name: either is the crop's block, so there are never two "Turnip" blocks.
+      const bid = (b: Rec) => slug(b.id || b.name, "");
+      const same = oc.raw.blocks.find((b) => (str(c.block) && bid(b) === slug(c.block, "")) || (slug(b.kind, "") === "crop" && (slug(b.name, "") === slug(name) || bid(b) === slug(name))));
+      if (same) same.kind = "crop";
+      const block = same ? bid(same) : `${slug(name)}_crop`;
+      if (raw.crops.some((x) => x.block === block)) continue;
       if (!oc.raw.blocks.some((b) => slug(b.id || b.name, "") === block)) {
         if (oc.raw.blocks.length >= 24) break;
         oc.raw.blocks.push({ id: block, name: clip(name, 40), kind: "crop", lookTags: str(c.lookTags) || `rows of ${name.toLowerCase()}`, tool: "hand", tier: 0, hardness: 1, drop: gives, dropN: 2, abundance: 0, regions: [], placeable: false, solid: false, light: false, object: "" });
@@ -125,6 +130,19 @@ export function prepareFlesh(oc: OpenCtx): void {
       raw.crops.push({ block, gives, seed: str(c.seed) || `${titleish(name)} Seeds`, wild: str(c.wild), grow: int(c.grow, 2, 1, 5) });
       if (!raw.foods.some((f) => slug(f.name) === slug(gives))) raw.foods.push({ name: gives, tier: 2, lookTags: `bundle of ${gives.toLowerCase()}`, cookedFrom: "" });
     }
+  }
+  // Crop blocks the crafting section wrote on its own: grown from a seed like any crop, or wild plants without farming.
+  for (const b of oc.raw.blocks.filter((x) => slug(x.kind, "") === "crop")) {
+    const id = slug(b.id || b.name, "");
+    if (raw.crops.some((x) => x.block === id)) continue;
+    if (!a.farming || compiled) {
+      if (!compiled) Object.assign(b, { kind: "plant", abundance: 2 });
+      continue;
+    }
+    const name = str(b.name) || titleish(id);
+    const gives = str(b.drop) || name;
+    raw.crops.push({ block: id, gives, seed: `${titleish(name)} Seeds`, wild: "", grow: 2 });
+    if (!raw.foods.some((f) => slug(f.name) === slug(gives))) raw.foods.push({ name: gives, tier: 2, lookTags: `bundle of ${gives.toLowerCase()}`, cookedFrom: "" });
   }
 
   // Cooking and the rod are recipes; only games that craft (survival and both) have them.

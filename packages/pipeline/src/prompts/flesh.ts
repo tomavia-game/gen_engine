@@ -66,7 +66,7 @@ export function fleshMissionsText(plan: FleshPlan): string {
   const off = (["tail", "tame", "job", "buy"] as const).filter((o) => !plan.objectives.includes(o));
   return [
     `This game also has:\n${systems.map((s) => `- ${s}`).join("\n")}`,
-    `New objectives you may use, at most one per mission and never in the first mission:\n${plan.objectives.map((o) => `- ${OBJECTIVE_USE[o]}`).join("\n")}`,
+    `New objectives you may use, at most one per mission and never in the first mission. Use two or three of them across the story where they fit (a buy or a job suits a quiet mission, a tail or a discover a mission that finds something out):\n${plan.objectives.map((o) => `- ${OBJECTIVE_USE[o]}`).join("\n")}`,
     off.length ? `Do not use these objectives in this game: ${off.join(", ")}.` : "",
     plan.abilities.includes("sneak") ? "A stage may fail when the player is spotted (fail spotted, with the guards' faction id)." : "Never use the spotted fail condition in this game.",
   ].filter(Boolean).join("\n");
