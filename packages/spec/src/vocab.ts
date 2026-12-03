@@ -396,7 +396,7 @@ export const CONDITIONS = v({
   /** S4 */ knows_recipe: { desc: "The player knows recipe ref.", views: ["top"] },
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
   /** M1 */ act: { desc: "The story act (1-based) compared to n with op.", views: ["top"] },
-  /** L1 */ has_companion: { desc: "NPC ref is following the player (empty = anyone is).", views: ["top"], enabled: false },
+  /** L1 */ has_companion: { desc: "NPC ref is following the player (empty = anyone is).", views: ["top"] },
   /** C1 */ owns: { desc: "The player owns property ref.", views: ["top"], enabled: false },
 });
 export type ConditionType = keyof typeof CONDITIONS;
@@ -447,9 +447,9 @@ export const ACTIONS = v({
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
   /** M1 */ call: { desc: "A phone or radio call from NPC ref: their name and text show for a few seconds without stopping play. For mission chatter, warnings, taunts and what to do next.", views: ["top"] },
   /** M1 */ set_ending: { desc: "Choose the ending shown when the game is won. ref = ending id.", views: ["top"] },
-  /** L1 */ recruit: { desc: "NPC ref joins the player as a companion and follows them until dismissed.", views: ["top"], enabled: false },
-  /** L1 */ dismiss: { desc: "Companion ref goes back to their post (empty = every companion).", views: ["top"], enabled: false },
-  /** L1 */ world_event: { desc: "Start street event ref near the player now.", views: ["top"], enabled: false },
+  /** L1 */ recruit: { desc: "NPC ref joins the player as a companion and follows them until dismissed.", views: ["top"] },
+  /** L1 */ dismiss: { desc: "Companion ref goes back to their post (empty = every companion).", views: ["top"] },
+  /** L1 */ world_event: { desc: "Start street event ref near the player now.", views: ["top"] },
   /** C1 */ give_property: { desc: "The player now owns property ref without paying.", views: ["top"], enabled: false },
 });
 export type ActionType = keyof typeof ACTIONS;
@@ -704,23 +704,23 @@ export type CameraMode = keyof typeof CAMERA_MODES;
 
 /** L1 life: things that happen in the street without a mission. Never needed for progress. */
 export const WORLD_EVENTS = v({
-  mugging: { desc: "A bystander is being robbed nearby: stop the thief and the victim pays or thanks the player.", views: ["top"], enabled: false },
+  mugging: { desc: "A bystander is being robbed nearby: stop the thief and the victim pays or thanks the player.", views: ["top"] },
   brawl: { desc: "Members of two factions fight in the street; the player can back a side or keep clear.", views: ["top"], enabled: false },
   pursuit: { desc: "The law chases a getaway driver past the player; stopping the driver earns the law's thanks.", views: ["top"], enabled: false },
-  stranded: { desc: "Someone asks for a ride or an escort to a place nearby and pays on arrival.", views: ["top"], enabled: false },
+  stranded: { desc: "Someone asks for a ride or an escort to a place nearby and pays on arrival.", views: ["top"] },
   street_race: { desc: "A driver or rider challenges the player to a short race to a marked point for a stake.", views: ["top"], enabled: false },
-  ambush: { desc: "Raiders or rivals close in on a quiet road. Announced before they arrive.", views: ["top"], enabled: false },
-  trader: { desc: "A wandering trader stops for a while and sells goods not found in shops.", views: ["top"], enabled: false },
-  supply_drop: { desc: "A crate lands or washes up nearby and is marked on the map; rivals head for it too.", views: ["top"], enabled: false },
+  ambush: { desc: "Raiders or rivals close in on a quiet road. Announced before they arrive.", views: ["top"] },
+  trader: { desc: "A wandering trader stops for a while and sells goods not found in shops.", views: ["top"] },
+  supply_drop: { desc: "A crate lands or washes up nearby and is marked on the map; rivals head for it too.", views: ["top"] },
   rare_beast: { desc: "A rare creature shows itself in the wilds for a while; bringing it down gives a rare drop.", views: ["top"], enabled: false },
 });
 export type WorldEvent = keyof typeof WORLD_EVENTS;
 
 /** L1 life: what a companion does while following the player. */
 export const COMPANION_ROLES = v({
-  fighter: { desc: "Fights beside the player with their own weapon.", views: ["top"], enabled: false },
-  medic: { desc: "Stays back and heals the player when the fighting stops.", views: ["top"], enabled: false },
-  gunner: { desc: "Rides along and shoots from the passenger seat; fights on foot too.", views: ["top"], enabled: false },
+  fighter: { desc: "Fights beside the player with their own weapon.", views: ["top"] },
+  medic: { desc: "Stays back and heals the player when the fighting stops.", views: ["top"] },
+  gunner: { desc: "Rides along and shoots from the passenger seat; fights on foot too.", views: ["top"] },
 });
 export type CompanionRole = keyof typeof COMPANION_ROLES;
 

@@ -616,6 +616,32 @@ export const LIFE = {
   /** Companion health as an enemy health tier, and medic healing in percent of the player's max health per second out of combat. */
   companionHp: 4,
   medicHealPct: 2,
+  /** Bystanders: how close (tiles) the player must stand to speak to or rob one, and how far a held-up bystander lets the player step away before running. */
+  talkReach: 2.2,
+  robLeave: 4,
+  /** Seconds a bystander cowers from a drawn gun before running, and how close the gun must be. */
+  cowerSeconds: 4,
+  cowerRange: 7,
+  /** A bystander who fights back: punch damage as an enemy power tier, reach in tiles, seconds between punches, and how long they keep at it. */
+  punchPower: 1,
+  punchReach: 1.3,
+  punchEvery: 1.4,
+  fightSeconds: 12,
+  /** Companions run at this multiple of the player's walking speed while catching up, and fight hostiles within `engage` tiles of themselves or the player. */
+  runMul: 1.3,
+  engage: 9,
+  /** Companions attack at this share of their weapon's rate in the player's hands. */
+  companionRate: 0.6,
+  /** Out of combat means no hostile within this many tiles of the player (medic healing, getting up). */
+  calm: 14,
+  /** Street events: reward as an ECONOMY.reward tier, a trader's price as an ECONOMY.price tier and how far a stranded walker's destination is (tiles). */
+  eventReward: 1,
+  traderPrice: 2,
+  strandedMin: 30,
+  strandedMax: 90,
+  /** Ambush: how many come. Supply drop: how much farther away than the crate (tiles) its rivals start. */
+  ambushSize: 3,
+  rivalLead: 14,
 } as const;
 
 /** M1 missions and story (sim). */
