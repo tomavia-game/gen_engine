@@ -145,7 +145,12 @@ export function bindingLabel(
   // The open-world profile (openBindings.ts) keeps every classic key and adds a few.
   if (profile === "open") {
     if (kind === "keyboard" && action === "dash") return ["Shift", "Space"];
-    if (kind === "keyboard" && action === "special") return ["L", "Q", "MMB"];
+    // G2: Jump climbs, jumps across, vaults, rides zip lines and drops (Space while the prompt offers it).
+    if (kind === "keyboard" && action === "jump") return ["Space", "G"];
+    if (kind === "gamepad" && action === "jump") return ["B"];
+    if (kind === "touch" && action === "jump") return ["Jump"];
+    // G2: Q is Sneak in open worlds.
+    if (kind === "keyboard" && action === "special") return ["L", "MMB"];
     if (kind === "gamepad" && action === "secondary") return ["LT"];
     if (kind === "gamepad" && action === "item") return ["D-Down"];
     if (kind === "gamepad" && action === "pause") return ["Start"];

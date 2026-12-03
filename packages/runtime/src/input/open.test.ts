@@ -7,7 +7,7 @@ import { InputCore } from "./core";
 import { readPads, type PadLike } from "./gamepad";
 import { DRAG_RAD_PER_PX, readFrame, resolveIntent, rotateByYaw, type FrameContext } from "./camera";
 import { DRIVE_TUNING, driveIntent, driveVector } from "./drive";
-import { OPEN_CONTROL_TOKENS, controlLabel, type OpenAction } from "./openBindings";
+import { BACK_HOLD_MS, OPEN_CONTROL_TOKENS, controlLabel, type OpenAction } from "./openBindings";
 import { Pad, bindingLabel } from "./bindings";
 import { touchLayout } from "./touch";
 import { openControlGroups } from "./reference";
@@ -219,9 +219,15 @@ describe("open-world buttons", () => {
     // The d-pad no longer walks in the open profile.
     expect(f.moveX).toBe(0);
     expect(f.moveY).toBe(0);
+    // G2: a tap of Back is the map (on release); held, it is "What now?" (the HUD's), not the map.
     c.padUpdate(readPads([pad({ pressed: [Pad.Back] })], "top", "open"), 100);
     expect(c.consumePause()).toBe(false);
+    expect(c.takeIntent()).toBe(null);
+    c.padUpdate(readPads([pad()], "top", "open"), 200);
     expect(c.takeIntent()).toBe("map");
+    c.padUpdate(readPads([pad({ pressed: [Pad.Back] })], "top", "open"), 300);
+    c.padUpdate(readPads([pad()], "top", "open"), 300 + BACK_HOLD_MS + 50);
+    expect(c.takeIntent()).toBe(null);
   });
 
   it("uses the triggers as fire on foot and as pedals while driving", () => {

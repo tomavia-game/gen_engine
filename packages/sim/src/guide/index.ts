@@ -14,6 +14,7 @@ import type { Game } from "../game";
 import { Knowledge } from "./knowledge";
 import { Ctx } from "./places";
 import { Planner, type Plan, type Spot } from "./plan";
+import { verbKey } from "./how";
 import { HOW_GUIDES, OBJECTIVE_GUIDES } from "./registry";
 import { trackedQuest } from "../open/tutorial/data";
 import { bossName, enemyCount, itemCount, itemOne, landmarkName, npcName } from "./names";
@@ -245,6 +246,20 @@ function openExtras(c: Ctx, view: GuideView, plan: Plan, goal: { o: Objective; q
     const fn = HOW_GUIDES[goal!.o.type];
     if (fn) how = fn({ g, o: goal!.o, name: plan.spot?.label ?? "", driving: !!g.d.state.open?.vehicle });
   }
+  // G2: a step another system wrote (a roof route, a crop, a hunt) is known by its first words.
+  if (!how) {
+    const key = verbKey(plan.text);
+    const fn = key ? HOW_GUIDES[key] : undefined;
+    if (fn) how = fn({ g, ...(goal ? { o: goal.o } : {}), name: plan.spot?.label ?? "", driving: !!g.d.state.open?.vehicle });
+  }
+  if (!how) how = doorHow(c, plan);
+  // G2: what fails the stage that changes how to do it (stay hidden): `fail:<kind>` lines.
+  const fails = goal?.q ? g.spec.quests.find((x) => x.id === goal.q!.id)?.stages[goal.q.stage]?.fail : undefined;
+  for (const f of fails ?? []) {
+    const fn = HOW_GUIDES[`fail:${f.kind}`];
+    const line = fn ? fn({ g, o: goal!.o, name: "", driving: !!g.d.state.open?.vehicle }) : "";
+    if (line && !how.includes(line)) how = how ? `${how} ${line}` : line;
+  }
   if (how) view.how = how;
   let progress = plan.progress;
   if (!progress && stageItself) {
@@ -254,6 +269,22 @@ function openExtras(c: Ctx, view: GuideView, plan: Plan, goal: { o: Objective; q
   if (progress) view.progress = progress;
   const after = afterLines(c, plan, goal, front);
   if (after.length) view.after = after;
+}
+
+/**
+ * G2: a step whose spot is inside a building the player is outside of (or the other way
+ * round) says how to go through the door, when nothing else said how.
+ */
+function doorHow(c: Ctx, plan: Plan): string {
+  const s = plan.spot;
+  const g = c.g;
+  if (!s || s.area === c.area) return "";
+  const here = g.world.areas[c.area];
+  const to = g.world.areas[s.area];
+  if (!here || !to) return "";
+  const key = here.open && to.parent ? "step:enter" : here.parent && !to.parent ? "step:leave" : "";
+  const fn = key ? HOW_GUIDES[key] : undefined;
+  return fn ? fn({ g, name: s.label, driving: !!g.d.state.open?.vehicle }) : "";
 }
 
 /** At most two short lines of what follows the step. */

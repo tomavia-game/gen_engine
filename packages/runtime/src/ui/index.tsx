@@ -34,7 +34,8 @@ import { DeadScreen, EndScreen, LevelUpScreen, ShopScreen } from "./screens/Menu
 import { PauseMenu, loadVolume } from "./screens/Pause";
 import { Icon } from "./icons";
 import { HelpPanel } from "./screens/Help";
-import { HELP_KEYS, HELP_PAD_BUTTON } from "./HelpGlyph";
+import { HELP_KEYS, HELP_PAD_BUTTON, HELP_PAD_HOLD_BUTTON } from "./HelpGlyph";
+import { BACK_HOLD_MS } from "../input/openBindings";
 import { OpenScreen, OpenTitle, OpenTouch, handleOpenEvents } from "./open";
 
 export { TouchControls } from "./TouchControls";
@@ -114,11 +115,14 @@ const isTextEntry = (el: Element | null) =>
  * H or Tab and the left stick click open and close "What now?"; Enter closes the
  * briefing card. Listens on its own (the input layer leaves these keys and that
  * button unbound) and only while focus is on the game, not in a host page form.
+ * G2: in an open world the left stick click toggles sneaking, so there Back held for
+ * BACK_HOLD_MS opens it instead (a tap of Back is the map, input/core.ts).
  */
 function useHelpControls(
   rootRef: { current: HTMLElement | null },
   notices: Notices,
   h: { open(): void; close(): void; live: { current: HelpLive } },
+  openWorld = false,
 ): void {
   const ref = useRef(h);
   ref.current = h;
@@ -149,11 +153,19 @@ function useHelpControls(
     window.addEventListener("keydown", onKey, true);
     let raf = 0;
     let was = false;
+    let backSince = -1;
     const pads = typeof navigator !== "undefined" && typeof navigator.getGamepads === "function";
     const poll = () => {
       raf = requestAnimationFrame(poll);
       let down = false;
-      for (const p of navigator.getGamepads()) if (p?.connected && p.buttons[HELP_PAD_BUTTON]?.pressed) down = true;
+      if (openWorld) {
+        let back = false;
+        for (const p of navigator.getGamepads()) if (p?.connected && p.buttons[HELP_PAD_HOLD_BUTTON]?.pressed) back = true;
+        const t = performance.now();
+        if (!back) backSince = -1;
+        else if (backSince < 0) backSince = t;
+        down = back && t - backSince >= BACK_HOLD_MS;
+      } else for (const p of navigator.getGamepads()) if (p?.connected && p.buttons[HELP_PAD_BUTTON]?.pressed) down = true;
       if (down && !was) {
         const { live, open, close } = ref.current;
         if (live.current.help) close();
@@ -166,7 +178,7 @@ function useHelpControls(
       window.removeEventListener("keydown", onKey, true);
       cancelAnimationFrame(raf);
     };
-  }, [rootRef, notices]);
+  }, [rootRef, notices, openWorld]);
 }
 
 export function Hud(props: HudProps): ReactElement {
@@ -206,6 +218,7 @@ export function Hud(props: HudProps): ReactElement {
     if (state.mode === "title") {
       notices.clear();
       notices.endText = "";
+      notices.endTitle = "";
     }
   }, [state.mode, notices]);
 
@@ -239,7 +252,7 @@ export function Hud(props: HudProps): ReactElement {
     setHelp(false);
     if (live.current.paused) live.current.onPauseToggle();
   }, []);
-  useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live });
+  useHelpControls(rootRef, notices, { open: openHelp, close: closeHelp, live }, !!spec.open);
 
   const ctx: HudCtx = {
     spec, assets, state, input, game, kind, view: spec.meta.view, notices, relevant, send, paused,

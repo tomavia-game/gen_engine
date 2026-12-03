@@ -17,6 +17,7 @@ import { pedBrain } from "./bystanders";
 import { dismiss, hasCompanion, recruit } from "./companions";
 import { EVENTS, startEvent } from "./events";
 import { lifeSystem } from "./system";
+import { registerLifeHow } from "./how";
 
 registerOpenSystem(lifeSystem);
 registerPedBrain(pedBrain);
@@ -43,3 +44,4 @@ Object.assign(ACTION_IMPLS, {
 Object.assign(COND_IMPLS, {
   has_companion: (g: Game, c: Cond) => (c.op === "not" ? !hasCompanion(g, c.ref) : hasCompanion(g, c.ref)),
 });
+registerLifeHow();

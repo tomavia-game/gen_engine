@@ -63,7 +63,7 @@ export function PlayHud({ quiet, onPause }: { quiet?: boolean; onPause(): void }
           </div>
           <Banners />
           <div className="gx-bc">
-            <InteractPrompt />
+            {!state.open ? <InteractPrompt /> : null}
             <Bark />
             <BossBar />
           </div>

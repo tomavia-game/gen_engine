@@ -82,6 +82,12 @@ const MISSION_SOUNDS = {
 const MISSION_PRIORITY = { offered: 7, started: 8, passed: 10, failed: 10, retry: 7, abandoned: 5 } as const;
 const BLOCK_SOUNDS = { hit: "block_hit", mined: "block_break", placed: "block_place" } as const;
 
+const COMPANION_SOUNDS = { joined: "companion_join", left: "ui_back", down: "companion_down", up: "companion_up" } as const;
+const STEALTH_SOUNDS = { hidden: "stealth_hidden", noticed: "stealth_notice", spotted: "stealth_spotted" } as const;
+const EVENT_STATE_SOUNDS = { start: "event_start", done: "event_done", missed: "event_missed" } as const;
+const FISH_SOUNDS = { cast: "fish_cast", bite: "fish_bite", catch: "fish_catch", miss: "fish_miss" } as const;
+const JOB_SOUNDS = { start: "job_start", step: "job_step", done: "job_done", failed: "job_fail" } as const;
+
 const OBJECT_SOUNDS = { open: "obj_open", close: "obj_close", on: "obj_on", off: "obj_off", break: "obj_break", use: "obj_use" } as const;
 
 export const EVENT_SOUNDS: EventSounds = {
@@ -185,27 +191,44 @@ export const EVENT_SOUNDS: EventSounds = {
     params: { material: c.material(e.block), strength: e.progress },
   })],
   craft: () => [call("craft", 7)],
-  // docs/FLESHOUT.md events. Silent until the presentation pass gives each its sound
-  // (mapping.test.ts lists them in PENDING); the work packages that emit them do not edit this table.
-  say: () => [],
-  world_event: () => [],
-  companion: () => [],
-  call: () => [],
-  act: () => [],
-  stealth: () => [],
-  climb: () => [],
-  secret: () => [],
-  building: () => [],
-  need: () => [],
-  eat: () => [],
-  tame: () => [],
-  grown: () => [],
-  fish: () => [],
-  job: () => [],
-  property: () => [],
-  busted: () => [],
-  sell: () => [],
-  lesson: () => [],
+  // docs/FLESHOUT.md events (G2). Frequent ones (chatter, climbing, crops, job steps) are
+  // short, quiet and low priority; the ones the player must notice are full cues.
+  say: (e, c) => {
+    // Chatter: one quiet blip per batch, placed at the speaker.
+    if (c.batch.find((b) => b.t === "say") !== e) return [];
+    const ent = c.state.entities.find((x) => x.id === e.id);
+    return ent ? [placed(c, ent.x, ent.y, "say_blip", 2, { vol: 0.45 })] : [call("say_blip", 2, { vol: 0.35 })];
+  },
+  world_event: (e, c) => [placed(c, e.x, e.y, EVENT_STATE_SOUNDS[e.state], e.state === "missed" ? 6 : 7)],
+  companion: (e) => [call(COMPANION_SOUNDS[e.state], e.state === "down" ? 8 : 6, { vol: e.state === "left" ? 0.7 : 1 })],
+  call: () => [call("phone_call", 8)],
+  act: () => [call("act_title", 10)],
+  stealth: (e) => [call(STEALTH_SOUNDS[e.state], e.state === "spotted" ? 9 : e.state === "noticed" ? 7 : 3, { vol: e.state === "hidden" ? 0.6 : 1 })],
+  climb: (e, c) => [placed(c, e.x, e.y, e.state === "zip" ? "zip" : "climb", 3, { vol: e.state === "zip" ? 0.8 : 0.6 })],
+  secret: (e, c) => [placed(c, e.x, e.y, "secret_found", 8, { params: { strength: e.total > 0 ? e.found / e.total : 0 } })],
+  building: (e, c) => [placed(c, e.x, e.y, e.state === "enter" ? "obj_open" : "obj_close", 4, { vol: 0.6 })],
+  need: (e) => (e.state === "ok" ? [] : [call("need_low", e.state === "empty" ? 8 : 6, { params: { strength: e.state === "empty" ? 1 : 0 } })]),
+  eat: () => [call("eat", 5, { vol: 0.8 })],
+  tame: () => [call("tame", 8)],
+  grown: (e, c) => {
+    // A field ripening at once is one chime.
+    if (c.batch.find((b) => b.t === "grown") !== e) return [];
+    return [placed(c, e.x, e.y, "grown", 2, { vol: 0.5 })];
+  },
+  fish: (e) => [call(FISH_SOUNDS[e.state], e.state === "bite" ? 9 : e.state === "catch" ? 7 : e.state === "cast" ? 4 : 5, { vol: e.state === "cast" ? 0.7 : 1 })],
+  job: (e) => [call(JOB_SOUNDS[e.state], e.state === "step" ? 5 : 8, { vol: e.state === "step" ? 0.7 : 1 })],
+  property: (e, c) => {
+    if (e.state === "bought") return [call("property_buy", 9)];
+    // Income: the money event of the same tick already chimes.
+    if (c.batch.some((b) => b.t === "money" && b.n > 0)) return [];
+    return [call("cash_in", 4, { vol: 0.6 })];
+  },
+  busted: () => [call("busted", 10)],
+  sell: (e, c) => {
+    if (e.money <= 0 || c.batch.some((b) => b.t === "money" && b.n > 0)) return [];
+    return [call("cash_in", 6)];
+  },
+  lesson: (e) => [call(e.state === "show" ? "lesson" : "lesson_done", 5, { vol: 0.7 })],
 };
 
 /** Seconds between currency pickups that keep a streak going. */

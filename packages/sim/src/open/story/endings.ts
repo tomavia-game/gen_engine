@@ -2,7 +2,7 @@
  * Endings (spec.open.story.endings, action `set_ending`). On winning, the ending chosen
  * by set_ending, else the first whose conditions all hold, replaces the win text: the
  * `end` event of that step and the stored end text carry the ending's text, and a
- * `banner` event carries its title (the end event has no title field). The ending's id
+ * `banner` event and the end event's optional `title` carry its title. The ending's id
  * is kept as the flag `ending:<id>` in the saved state, for the share page.
  *
  * The win itself is the core's (modes.ts endGame, from the `win` action or the win
@@ -44,6 +44,10 @@ export function applyEnding(g: Game): void {
   d.ending = e.id;
   s.flags[`ending:${e.id}`] = true;
   g.d.endText = e.text;
-  for (const ev of g.events) if (ev.t === "end" && ev.result === "won") ev.text = e.text;
+  for (const ev of g.events) {
+    if (ev.t !== "end" || ev.result !== "won") continue;
+    ev.text = e.text;
+    ev.title = e.title;
+  }
   g.emit({ t: "banner", text: e.title, sub: e.text });
 }

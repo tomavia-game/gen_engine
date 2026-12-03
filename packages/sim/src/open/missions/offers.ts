@@ -28,6 +28,7 @@ import { GATE_IMPLS, gateOpen, type GateSpec } from "../../logic/gates";
 import { conditionsHold } from "../../logic";
 import { owData } from "../systems";
 import { startQuest } from "../../logic/quests";
+import { actAllows } from "../story/acts";
 import { missions, questDef } from "./data";
 import { landmarkPoint } from "./places";
 import { missionPay } from "./stages";
@@ -50,6 +51,8 @@ export function offerable(g: Game, qd: Quest): boolean {
   if (!q) return false;
   if (q.state === "active") return false;
   if (q.state === "done" && !ms.repeat) return false;
+  // M1 acts: a mission of a later act waits, whatever its requirements say (story/acts.ts).
+  if (!actAllows(g, qd)) return false;
   return ms.requires.every((r) => requirementMet(g, r));
 }
 
