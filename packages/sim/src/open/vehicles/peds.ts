@@ -96,9 +96,16 @@ export function hurtPed(g: Game, e: Entity, amount: number, source: number, dirX
 
 /* --------------------------------------------------------------------- tick */
 
+/** Other systems may move a pedestrian themselves for a tick (L1 life: talking, robbed, fighting back); true when they did. */
+const PED_BRAINS: ((g: Game, e: Entity) => boolean)[] = [];
+export function registerPedBrain(f: (g: Game, e: Entity) => boolean): void {
+  if (!PED_BRAINS.includes(f)) PED_BRAINS.push(f);
+}
+
 export function updatePed(g: Game, e: Entity): void {
   const dt = g.dt;
   if (dt <= 0 || !e.alive) return;
+  for (const f of PED_BRAINS) if (f(g, e)) return;
   const ai = e.ai;
   if (ai.dcd > 0) ai.dcd -= dt;
   dodgeCheck(g, e);
