@@ -25,7 +25,7 @@ const uiAttr = { [UI_ATTR]: "" };
 const css = String.raw;
 
 export const CLARITY_CSS = css`
-.gx-cl-lesson{position:absolute;left:50%;bottom:calc(var(--gx-eb) + 4.6em);transform:translateX(-50%);width:max-content;max-width:min(30em,60cqw);
+.gx-cl-lesson{position:absolute;left:0;right:0;margin-inline:auto;bottom:calc(var(--gx-eb) + 4.6em);width:max-content;max-width:min(30em,60cqw);
   display:flex;align-items:flex-start;gap:.6em;padding:.55em .9em;animation:gx-rise .25s ease both;pointer-events:none}
 .gx-cl-lesson .gx-cl-k{flex:none;font-size:.68em;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gx-accent);padding-top:.35em;white-space:nowrap}
 .gx-cl-lesson .gx-cl-t{font-size:1em;font-weight:700;line-height:1.3}
