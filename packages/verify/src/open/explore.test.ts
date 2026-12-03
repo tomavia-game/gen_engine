@@ -21,7 +21,7 @@ function city(mut?: (s: GameSpec) => void): GameSpec {
   return s;
 }
 
-const explore = (issues: Issue[]) => issues.filter((i) => i.code.startsWith("open.explore"));
+const explore = (issues: Issue[]) => issues.filter((i) => i.code.startsWith("explore."));
 const run = (s: GameSpec) => explore(staticCheck(s).issues);
 
 describe("exploration checks", () => {
@@ -37,7 +37,7 @@ describe("exploration checks", () => {
     }));
     expect(issues.find((i) => i.path === "open.explore.collectible")?.message).toMatch(/not a collectible/);
     expect(issues.find((i) => i.path === "open.explore.loot[0]")?.message).toMatch(/not an item/);
-    expect(issues.some((i) => i.code === "open.explore_climb" && i.severity === "warn")).toBe(true);
+    expect(issues.some((i) => i.code === "explore.climb" && i.severity === "warn")).toBe(true);
   });
 
   it("flags discover stages that cannot be met", () => {
@@ -49,8 +49,8 @@ describe("exploration checks", () => {
       m1.stages.push({ ...m1.stages[0]!, text: "Find hidden things", objective: { type: "discover", ref: "secret", n: 2, to: "" } as never, begin: [], fail: [] });
       m1.stages.push({ ...m1.stages[0]!, text: "Find towers", objective: { type: "discover", ref: "tower", n: 9, to: "" } as never, begin: [], fail: [] });
     }));
-    expect(issues.some((i) => i.code === "open.explore_discover" && /hides none/.test(i.message))).toBe(true);
-    expect(issues.some((i) => i.code === "open.explore_discover" && /world has \d+/.test(i.message))).toBe(true);
+    expect(issues.some((i) => i.code === "explore.discover" && /hides none/.test(i.message))).toBe(true);
+    expect(issues.some((i) => i.code === "explore.discover" && /world has \d+/.test(i.message))).toBe(true);
   });
 
   it("flags a note that is never placed and a building rule on a landmark with no inside", () => {
@@ -60,8 +60,8 @@ describe("exploration checks", () => {
       const l = s.regions.flatMap((r) => r.landmarks).find((x) => !x.interior)!;
       s.rules.push({ id: "went_in", on: "entered_building", ref: l.id, n: 0, if: [], do: [{ do: "set_flag", ref: "went_in" }], once: true } as never);
     }));
-    expect(issues.some((i) => i.code === "open.explore_ref" && /never placed/.test(i.message))).toBe(true);
-    expect(issues.some((i) => i.code === "open.explore_ref" && /has no inside/.test(i.message))).toBe(true);
+    expect(issues.some((i) => i.code === "explore.ref" && /never placed/.test(i.message))).toBe(true);
+    expect(issues.some((i) => i.code === "explore.ref" && /has no inside/.test(i.message))).toBe(true);
   });
 
   it("keeps discover out of games that are not open worlds", () => {

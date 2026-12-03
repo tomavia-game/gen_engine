@@ -43,22 +43,22 @@ export function checkExplore(ctx: Ctx): void {
   if (ex) {
     if (ex.collectible) {
       const it = items.get(ex.collectible);
-      if (!it) ctx.add("open.explore_ref", "open.explore.collectible", `open.explore.collectible names ${ex.collectible}, which is not an item.`,
+      if (!it) ctx.add("explore.ref", "open.explore.collectible", `open.explore.collectible names ${ex.collectible}, which is not an item.`,
         `Add an item ${ex.collectible} of kind "collectible", or clear the field.`);
-      else if (it.kind !== "collectible") ctx.add("open.explore_ref", "open.explore.collectible", `The hidden collectible ${it.id} is a ${it.kind} item, not a collectible.`,
+      else if (it.kind !== "collectible") ctx.add("explore.ref", "open.explore.collectible", `The hidden collectible ${it.id} is a ${it.kind} item, not a collectible.`,
         `Set items.${it.id}.kind to "collectible", or name a collectible item.`);
-      if (ex.secrets === 0) ctx.add("open.explore_ref", "open.explore.secrets", `A hidden collectible is set, but open.explore.secrets is 0, so none is hidden.`,
+      if (ex.secrets === 0) ctx.add("explore.ref", "open.explore.secrets", `A hidden collectible is set, but open.explore.secrets is 0, so none is hidden.`,
         `Raise open.explore.secrets to 1 or more, or clear open.explore.collectible.`, "warn");
     }
     ex.loot.forEach((id, k) => {
       const it = items.get(id);
-      if (!it) ctx.add("open.explore_ref", `open.explore.loot[${k}]`, `Loot ${id} is not an item.`, `Remove it from open.explore.loot, or add the item.`);
-      else if (it.kind === "quest" || it.kind === "key") ctx.add("open.explore_ref", `open.explore.loot[${k}]`,
+      if (!it) ctx.add("explore.ref", `open.explore.loot[${k}]`, `Loot ${id} is not an item.`, `Remove it from open.explore.loot, or add the item.`);
+      else if (it.kind === "quest" || it.kind === "key") ctx.add("explore.ref", `open.explore.loot[${k}]`,
         `Loot ${id} is a ${it.kind} item; searched buildings hold random things, so nothing the story needs may be among them.`,
         `Give ${id} through the story (a reward, a chest, an object), and put ordinary goods in the loot list.`);
     });
     if (ex.roofs > 0 && !spec.player.abilities.includes("climb") && !itemGrants(spec, "climb")) {
-      ctx.add("open.explore_climb", "open.explore.roofs", `Roofs can be climbed (open.explore.roofs ${ex.roofs}), but the player never gets the climb ability.`,
+      ctx.add("explore.climb", "open.explore.roofs", `Roofs can be climbed (open.explore.roofs ${ex.roofs}), but the player never gets the climb ability.`,
         `Add "climb" to player.abilities, give it with an item of kind "ability", or set open.explore.roofs to 0.`, "warn");
     }
   }
@@ -66,7 +66,7 @@ export function checkExplore(ctx: Ctx): void {
   const notes = spec.items.filter((i) => i.kind === "note");
   if (notes.length && !(ex && (ex.secrets > 0 || ex.interiors > 0))) {
     const ii = spec.items.indexOf(notes[0]!);
-    ctx.add("open.explore_ref", `items[${ii}].kind`, `Note ${notes[0]!.id} is never placed: notes are hidden by exploration, and open.explore has no secrets or enterable buildings.`,
+    ctx.add("explore.ref", `items[${ii}].kind`, `Note ${notes[0]!.id} is never placed: notes are hidden by exploration, and open.explore has no secrets or enterable buildings.`,
       `Set open.explore.secrets or .interiors to 1 or more, or give the note another way.`, "warn");
   }
 
@@ -76,18 +76,18 @@ export function checkExplore(ctx: Ctx): void {
     const path = `quests[${qi}].stages[${si}].objective`;
     if (!spec.open) return; // open.outside_open
     if (o.ref === "secret") {
-      if (!hidesSecrets(spec)) ctx.add("open.explore_discover", `${path}.ref`, `Stage ${si + 1} of ${q.id} asks to find hidden things, but open.explore hides none.`,
+      if (!hidesSecrets(spec)) ctx.add("explore.discover", `${path}.ref`, `Stage ${si + 1} of ${q.id} asks to find hidden things, but open.explore hides none.`,
         `Set open.explore.secrets to 1 or more (stashes in every district), or discover a kind of place instead.`);
       return;
     }
     if (o.ref && !Object.hasOwn(POI_KINDS, o.ref)) {
-      ctx.add("open.explore_discover", `${path}.ref`, `Stage ${si + 1} of ${q.id} asks to find a ${o.ref}, which is not a kind of place.`,
+      ctx.add("explore.discover", `${path}.ref`, `Stage ${si + 1} of ${q.id} asks to find a ${o.ref}, which is not a kind of place.`,
         `Use a point of interest kind (${Object.keys(POI_KINDS).slice(0, 6).join(", ")}, ...), "secret", or "" for any new place.`);
       return;
     }
     const places = landmarksOfKind(spec, o.ref).filter((id) => id !== spec.open!.home);
     if (places.length < Math.max(1, o.n)) {
-      ctx.add("open.explore_discover", `${path}.n`, `Stage ${si + 1} of ${q.id} asks to find ${Math.max(1, o.n)} ${o.ref || "new place"}${o.n > 1 ? "s" : ""}, but the world has ${places.length}.`,
+      ctx.add("explore.discover", `${path}.n`, `Stage ${si + 1} of ${q.id} asks to find ${Math.max(1, o.n)} ${o.ref || "new place"}${o.n > 1 ? "s" : ""}, but the world has ${places.length}.`,
         places.length ? `Lower n to ${places.length}, or add landmarks of that kind.` : `Add a landmark with poi "${o.ref}", or discover something else.`);
     }
   }));
@@ -95,9 +95,9 @@ export function checkExplore(ctx: Ctx): void {
   spec.rules.forEach((r, ri) => {
     if (r.on !== "entered_building" || !r.ref) return;
     const l = spec.regions.flatMap((x) => x.landmarks).find((x) => x.id === r.ref);
-    if (!l) ctx.add("open.explore_ref", `rules[${ri}].ref`, `Rule ${r.id} waits for the player to go into ${r.ref}, which is not a landmark.`,
+    if (!l) ctx.add("explore.ref", `rules[${ri}].ref`, `Rule ${r.id} waits for the player to go into ${r.ref}, which is not a landmark.`,
       `Name a landmark with an interior, or leave ref empty for any building.`);
-    else if (!l.interior) ctx.add("open.explore_ref", `rules[${ri}].ref`, `Rule ${r.id} waits for the player to go into ${l.id}, which has no inside.`,
+    else if (!l.interior) ctx.add("explore.ref", `rules[${ri}].ref`, `Rule ${r.id} waits for the player to go into ${l.id}, which has no inside.`,
       `Give landmark ${l.id} an interior, or leave ref empty for any building.`);
   });
 }
