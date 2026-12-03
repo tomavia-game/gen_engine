@@ -75,7 +75,10 @@ jobs:
           SKIP_BUILD: "1"
           # Optional overrides from repository variables (Settings > Variables); empty keeps the stack value.
           ALLOWED_ORIGIN: ${{ vars.ALLOWED_ORIGIN }}
-          DAILY_SPEND_CAP_USD: ${{ vars.DAILY_SPEND_CAP_USD }}
+          # An existing stack keeps a parameter's previous value when none is passed, so a new template default
+          # alone changes nothing: the two spend limits are passed on every deploy.
+          DAILY_SPEND_CAP_USD: ${{ vars.DAILY_SPEND_CAP_USD || '50' }}
+          MAX_USD_PER_GAME: ${{ vars.MAX_USD_PER_GAME || '4' }}
           MAX_JOBS_PER_IP_PER_DAY: ${{ vars.MAX_JOBS_PER_IP_PER_DAY }}
           # "0" switches open-world games off (the kill switch in docs/OPERATIONS.md); empty keeps the stack value.
           OPEN_WORLDS: ${{ vars.OPEN_WORLDS }}
