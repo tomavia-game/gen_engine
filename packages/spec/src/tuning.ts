@@ -501,6 +501,189 @@ export const OPEN_FAIR = {
   minSecondsPer100: 8,
 } as const;
 
+/* ------------------------------------------- fleshing out open worlds */
+// docs/FLESHOUT.md. Each table is owned by the work package named on it, which may tune
+// the numbers and add keys; nobody else changes them. Tier tables are indexed 0..5 where
+// a spec field allows 0 (off), otherwise by tier 1..5 through tier().
+
+/** F1 first person (runtime). The chase and first-person cameras of the 3D open world. */
+export const CAMERA = {
+  /** Vertical field of view in degrees. */
+  fov: { overhead: 38, chase: 55, first: 72 },
+  /** Eye height above the ground in tiles (first person), and the same in a vehicle seat. */
+  eye: { foot: 1.05, drive: 0.95 },
+  /** Chase camera: distance behind and height above the player, on foot and driving. */
+  chase: { back: 4.2, up: 2.1, backDrive: 7.5, upDrive: 3.2 },
+  /** Pitch limits in degrees (negative looks down). */
+  pitch: { min: -70, max: 70, chaseMin: -35, chaseMax: 40 },
+  /** Radians per pixel of mouse movement and per second of full stick or key deflection. */
+  look: { mouse: 0.0024, stick: 2.6, key: 2.2 },
+  /** Near plane in tiles for first person, so walls an arm's length away do not clip. */
+  near: 0.08,
+  /**
+   * Entities fade in over this many tiles just inside OPEN_FAIR.view so nothing pops into a
+   * first-person or chase view: the fairness floor says nothing appears in what the player sees.
+   */
+  fadeBand: 6,
+} as const;
+
+/** X1 exploration (worldgen and sim). */
+export const EXPLORE = {
+  /** Share of ordinary buildings with a door and an interior, by spec.open.explore.interiors 0..5. */
+  interiors: [0, 0.08, 0.16, 0.26, 0.38, 0.5],
+  /** Most building interiors in one world, whatever the share says (each is an area in memory). */
+  maxInteriors: 48,
+  /** Share of buildings with a walkable roof and a way up, by explore.roofs 0..5. Only buildings of at most maxRoofFloors. */
+  roofs: [0, 0.1, 0.18, 0.28, 0.4, 0.55],
+  maxRoofFloors: 4,
+  /** A zip line joins two roofs when they are between these many tiles apart. */
+  zipMin: 6,
+  zipMax: 18,
+  /** Stashes per district, by explore.secrets 0..5; collectibles per world. */
+  stashesPerDistrict: [0, 1, 2, 3, 4, 6],
+  collectibles: [0, 6, 10, 15, 20, 30],
+  /** Vault: longest gap and tallest obstacle (in tiles) a jump clears; seconds in the air; seconds between jumps. */
+  vaultGap: 1.6,
+  vaultAir: 0.42,
+  vaultCooldown: 0.25,
+  /** Roof to roof: widest street-level gap a running jump crosses, and the most floors of height difference. */
+  roofGap: 2.2,
+  roofStep: 1,
+  /** Seconds to climb one floor on a ladder; a zip line's speed in tiles per second. */
+  climbPerFloor: 0.45,
+  zipSpeed: 11,
+  /** Dropping from a roof hurts above this many floors (percent of max health per floor over it). */
+  safeDrop: 2,
+  dropHurtPct: 8,
+  /** Loot rolls per searched building interior, by the district's danger tier 1..5. */
+  lootRolls: [1, 2, 2, 3, 3],
+  /** Money in a stash or a searched drawer, as a share of ECONOMY.reward tier 1. */
+  stashMoney: 0.35,
+} as const;
+
+/** L1 life (sim). */
+export const LIFE = {
+  /** Seconds between street events, by spec.open.life.events 1..5 (0 = never). */
+  eventEvery: [150, 110, 80, 60, 45],
+  /** A street event starts at least this far away and ends by itself after this many seconds. */
+  eventMin: 30,
+  eventSeconds: 75,
+  /** No street event starts during a timed, tail or escort mission stage, or within this many seconds of the last one ending. */
+  eventQuiet: 25,
+  /** Barks: how close the player must be, and seconds before the same character speaks again. */
+  barkRange: 5,
+  barkEvery: 40,
+  /** Seconds a spoken line stays over a head. */
+  saySeconds: 3.2,
+  /** Robbing a bystander: seconds they take to hand money over, and what they carry as a share of ECONOMY.reward tier 1. */
+  robSeconds: 1.6,
+  robMoney: 0.25,
+  /** Share of bystanders with nerve "fight" who fight back when none is written. */
+  fightBack: 0.12,
+  /** Companions: follow distance, the distance beyond which they run to catch up, and beyond which they are brought to the player's side out of sight. */
+  follow: 2.2,
+  catchUp: 7,
+  regroup: 40,
+  /** A downed companion gets up after this many seconds once the fight is over. */
+  downSeconds: 20,
+  /** Companion health as an enemy health tier, and medic healing in percent of the player's max health per second out of combat. */
+  companionHp: 4,
+  medicHealPct: 2,
+} as const;
+
+/** M1 missions and story (sim). */
+export const STORY = {
+  /** Seconds a call stays on screen: a base plus this per character of text. */
+  callBase: 3.5,
+  callPerChar: 0.045,
+  /** Seconds between two queued calls. */
+  callGap: 1.2,
+  /** Tail objective: closer than `near` fills the target's notice; farther than `far` starts losing them. Tiles on foot and driving. */
+  tail: { near: 5, far: 18, nearDrive: 9, farDrive: 34, lostSeconds: 6 },
+  /** Notice fills in this many seconds inside a watcher's sight, and drains in this many outside it. */
+  noticeFill: 1.6,
+  noticeDrain: 3,
+  /** A watcher sees this far ahead in a cone of this many degrees; sneaking multiplies the distance. */
+  sight: 9,
+  sightCone: 110,
+  sneakSight: 0.4,
+  /** Sneaking speed as a share of walking speed. */
+  sneakSpeed: 0.5,
+} as const;
+
+/** V1 survival depth (sim). */
+export const NEEDS = {
+  /** Seconds from full to empty, by spec.open.needs.hunger and .warmth 1..5. */
+  hungerSeconds: [900, 720, 560, 420, 300],
+  warmthSeconds: [240, 190, 150, 120, 90],
+  /** Below this share the HUD warns; at 0 health drains by this percent of max per second, never below `floorPct`. */
+  low: 0.25,
+  starvePct: 0.6,
+  floorPct: 10,
+  /** Above this share health slowly comes back, percent of max per second. */
+  fed: 0.6,
+  fedRegenPct: 0.5,
+  /** Hunger restored by a food item of tier 1..5, as a share of full. */
+  food: [0.15, 0.25, 0.4, 0.6, 1],
+  /** Health a food item also restores, percent of max. */
+  foodHealPct: [3, 5, 8, 12, 20],
+  /** Seconds a crop takes to grow, by Block.grow 1..5; it shows this many stages. */
+  grow: [60, 110, 170, 240, 330],
+  growStages: 3,
+  /** Warmth comes back within this many tiles of a light block or campfire, or indoors. */
+  fireRadius: 5,
+  /** Fishing: seconds until a bite (min, max) and the window to answer it. */
+  biteMin: 2.5,
+  biteMax: 7,
+  biteWindow: 1.4,
+} as const;
+
+/** V1 survival depth (sim): animals. */
+export const CREATURES = {
+  /** Animals kept alive around the player, by Creature.abundance 1..5 (per active ring). */
+  around: [1, 2, 3, 4, 6],
+  /** Most animals alive at once. */
+  max: 18,
+  /** Prey notices the player this far away (sneaking multiplies it by STORY.sneakSight) and runs at this share of the player's speed. */
+  fleeRange: 7,
+  fleeSpeed: 1.15,
+  /** Feeds needed to tame: by the creature's hp tier 1..5. */
+  feeds: [1, 2, 2, 3, 4],
+  /** A tame herd animal gives its item once per in-game day; pets regroup like companions (LIFE.regroup). */
+  tameMax: 6,
+} as const;
+
+/** C1 city depth (sim). */
+export const JOBS = {
+  /** Pay per fare, delivery or target in currency units, by Job.pay 1..5; each one in a row pays this much more. */
+  pay: [30, 50, 80, 120, 180],
+  streak: 0.15,
+  /** Taxi and courier: route length in tiles (min, max) and seconds allowed per 100 tiles on top of OPEN_FAIR.minSecondsPer100. */
+  routeMin: 60,
+  routeMax: 170,
+  slackPer100: 9,
+  /** Vigilante, bounty, rampage: targets appear at least this far away; a rampage lasts this many seconds. */
+  targetMin: 34,
+  rampageSeconds: 90,
+  /** Seconds between a job ending and the next being offered. */
+  cooldown: 8,
+} as const;
+
+/** C1 city depth (sim). */
+export const PROPERTY = {
+  /** Price in currency units, by Property.price 1..5. */
+  price: [400, 900, 1800, 3500, 6000],
+  /** Income per in-game day, by Property.income 1..5 (0 = none); it waits at the property up to this many days. */
+  income: [40, 80, 150, 260, 400],
+  holdDays: 3,
+  /** Selling an item to a shop pays this share of its price there (or of ECONOMY.reward tier 1 for items no shop sells). */
+  sellShare: 0.4,
+  /** Armour points of an armor item, by its tier 1..5, as a share of the player's max health. */
+  armor: [0.25, 0.4, 0.6, 0.8, 1],
+  /** Busted (the law reaches a player on foot who is down or cornered at 1-2 stars): money lost as a share of ECONOMY.deathCost, and guns are kept. */
+  bustedShare: 0.5,
+} as const;
+
 /** Seconds for a mission stage timer, from the route length and the expected travel speed. */
 export function missionTimer(routeTiles: number, speed: number, timerTier: number): number {
   const est = routeTiles / Math.max(1, speed);

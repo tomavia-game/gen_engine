@@ -23,6 +23,7 @@ import { injectOpenStyles } from "./styles";
 import { ItemIcon } from "../play/Status";
 import { WeaponIcon, useMenuActions } from "./common";
 import { touchLayout } from "../../input/touch";
+import { FleshHud } from "./flesh";
 
 const uiAttr = { [UI_ATTR]: "" };
 
@@ -360,6 +361,7 @@ export function OpenHud({ quiet }: { quiet: boolean }): ReactElement | null {
           <BuildBar />
         </>
       ) : null}
+      <FleshHud quiet={quiet} />
     </div>
   );
 }

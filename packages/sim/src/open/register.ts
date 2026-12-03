@@ -17,4 +17,12 @@ import "./vehicles/register";
 import "./crime/register";
 import "./survival/register";
 import "./missions/register";
+// docs/FLESHOUT.md work packages. Each owns its folder and fills its own register.ts;
+// nobody edits this list.
+import "./explore/register";
+import "./city/register";
+import "./wild/register";
+import "./story/register";
+import "./life/register";
+import "./tutorial/register";
 export {};

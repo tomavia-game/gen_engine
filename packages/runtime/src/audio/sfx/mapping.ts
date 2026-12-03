@@ -66,6 +66,8 @@ const PICKUP_SOUNDS: Record<ItemKind, SoundName> = {
   ability: "pickup_ability", upgrade: "pickup_upgrade", weapon: "pickup_weapon", collectible: "pickup_collectible", heal: "pickup_heal",
   // Open-world item kinds (R2).
   tool: "pickup_tool", block: "pickup_block", material: "pickup_material", ammo: "pickup_ammo", vehicle: "pickup_vehicle", blueprint: "pickup_blueprint",
+  // docs/FLESHOUT.md item kinds, on the nearest existing sound until the presentation pass.
+  food: "pickup_item", seed: "pickup_material", armor: "pickup_tool", note: "pickup_quest",
 };
 
 const VEHICLE_SOUNDS = {
@@ -183,6 +185,27 @@ export const EVENT_SOUNDS: EventSounds = {
     params: { material: c.material(e.block), strength: e.progress },
   })],
   craft: () => [call("craft", 7)],
+  // docs/FLESHOUT.md events. Silent until the presentation pass gives each its sound
+  // (mapping.test.ts lists them in PENDING); the work packages that emit them do not edit this table.
+  say: () => [],
+  world_event: () => [],
+  companion: () => [],
+  call: () => [],
+  act: () => [],
+  stealth: () => [],
+  climb: () => [],
+  secret: () => [],
+  building: () => [],
+  need: () => [],
+  eat: () => [],
+  tame: () => [],
+  grown: () => [],
+  fish: () => [],
+  job: () => [],
+  property: () => [],
+  busted: () => [],
+  sell: () => [],
+  lesson: () => [],
 };
 
 /** Seconds between currency pickups that keep a streak going. */

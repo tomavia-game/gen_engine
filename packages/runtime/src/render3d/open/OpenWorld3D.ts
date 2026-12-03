@@ -42,6 +42,7 @@ import { GlowBatch } from "./glows";
 import { OpenHeights } from "./heights";
 import { LayerSet, type LayerSpec } from "./layers";
 import { OrbitCam } from "./orbitCam";
+import { OPEN_EXTRAS, type OpenExtra } from "./extras";
 import { OpenSky } from "./sky";
 import { ChunkStreamer } from "./streamer";
 import { Vehicles3 } from "./vehicles";
@@ -132,6 +133,8 @@ export class OpenWorld3D {
   private cardsDirty = false;
   private cardAge = 0;
   readonly radius: number;
+  /** Presentation layers of the docs/FLESHOUT.md systems (./extras.ts); empty when the game uses none. */
+  private extras: OpenExtra[] = [];
   /** Resolves when the art for surfaces, vehicles, peds and blocks has loaded (or failed). */
   readonly artReady: Promise<void>;
   /** Counters for the perf readout. */
@@ -203,6 +206,17 @@ export class OpenWorld3D {
     this.artReady = o.lib.preload([...this.layers.slots(), ...this.fronts.plans.flatMap((p) => p.keys), ...(spec.vehicles ?? []).map((v) => `vehicle:${v.id}`), ...(spec.blocks ?? []).map((b) => `block:${b.id}`), ...(spec.peds ?? []).map((p) => `ped:${p.id}`), "vehicle:_wreck_car", "vehicle:_wreck_heavy", "vehicle:_wreck_bike"]);
     this.light = dayLight(spec.open?.clock.startHour ?? 12, this.paletteAt(area.anchors.start?.x ?? 0, area.anchors.start?.y ?? 0));
     this.stats.layers = this.layers.specs.length;
+    const ctx = {
+      init: o,
+      group: this.group,
+      ground: (x: number, y: number) => this.ground(x, y),
+      stand: (x: number, y: number) => this.stand(x, y),
+      view: () => ({ x: this.cam.fx, y: this.cam.fy, yaw: this.cam.yaw, camera: this.cam.cam }),
+    };
+    for (const make of OPEN_EXTRAS) {
+      const layer = make(ctx);
+      if (layer) this.extras.push(layer);
+    }
   }
 
   get fogObj(): THREE.Fog {
@@ -581,7 +595,8 @@ export class OpenWorld3D {
 
   /** The entity list Entities3 should draw: no vehicles or pedestrians (batched here) and no walker while driving. */
   filterEntities(list: readonly EntityView[], playerId: number): EntityView[] {
-    return list.filter((e) => e.kind !== "vehicle" && e.kind !== "ped" && !(e.id === playerId && e.flags & Flag.Driving) && !this.gates.covers(e));
+    return list.filter((e) => e.kind !== "vehicle" && e.kind !== "ped" && !(e.id === playerId && e.flags & Flag.Driving) && !this.gates.covers(e)
+      && !this.extras.some((x) => x.claims?.(e)));
   }
 
   /** The vehicle the player is in, if any. */
@@ -620,6 +635,7 @@ export class OpenWorld3D {
     this.stats.crowdDraws = this.pedCards.draws + this.vehicles.cards.draws;
     const pv = this.vehicles.pose(this.playerVehicle(state));
     this.cam.drive = pv ? { heading: pv.dir, speed: pv.speed } : null;
+    for (const x of this.extras) x.prepare?.(state, events, alpha, dt);
   }
 
   /** Per frame, after the camera moved: streaming, cutaway, lamps, build ghost, sky. `px, py` is the player (or the vehicle driven). */
@@ -659,6 +675,7 @@ export class OpenWorld3D {
     this.fronts.update(dt, fx, fy, this.radius, l.night, this.cam.cam.position);
     this.sky.update(this.cam.cam.position);
     this.stats.texBytes = this.layers.bytes;
+    for (const x of this.extras) x.finish?.(state, dt, px, py);
   }
 
   /** The box a building occupies, cornice and roof boxes included. */
@@ -760,6 +777,8 @@ export class OpenWorld3D {
       m.geometry.dispose();
       if (m.material !== this.waterMat) (m.material as THREE.Material).dispose();
     }
+    for (const x of this.extras) x.dispose();
+    this.extras = [];
     this.vehicles.dispose();
     this.pedCards.dispose();
     this.fronts.dispose();

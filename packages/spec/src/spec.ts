@@ -19,6 +19,7 @@ import {
   OBJECTIVES, OBJECT_TYPES, SFX_KITS, TREATMENTS, TRIGGERS, UI_THEMES, UPGRADE_STATS, WEAPON_KINDS, WEATHER,
   BLOCK_KINDS, DISTRICT_STYLES, FACTION_KINDS, MATURE_THEMES, MISSION_FAILS, MISSION_KINDS, OPEN_FAMILIES, POI_KINDS,
   TOOL_KINDS, VEHICLE_KINDS,
+  CAMERA_MODES, COMPANION_ROLES, CREATURE_KINDS, JOB_KINDS, WORLD_EVENTS,
 } from "./vocab";
 
 export const SPEC_VERSION = 1;
@@ -244,6 +245,12 @@ export const Npc = z.object({
   at: z.string().default(""),
   /** Open world: faction id (S3). Attacking a faction member costs reputation with it. */
   faction: z.string().optional(),
+  /**
+   * Open world (L1 life): short lines the character calls out when the player walks by,
+   * without stopping play. The first whose conditions hold is said; one with no
+   * conditions is the everyday greeting. Never an instruction the player needs.
+   */
+  barks: z.array(z.object({ if: z.array(Cond).max(2).default([]), text: Text(100) })).max(6).optional(),
 });
 export type Npc = z.infer<typeof Npc>;
 
@@ -422,6 +429,8 @@ export const Mission = z.object({
   rep: z.array(z.object({ faction: z.string(), n: z.number().int().min(-3).max(3) })).max(3).default([]),
   /** Activities can be replayed after completion. */
   repeat: z.boolean().default(false),
+  /** M1 story: the act this mission belongs to, 1-based (spec.open.story.acts). Absent = no acts. */
+  act: z.number().int().min(1).max(5).optional(),
 });
 export type Mission = z.infer<typeof Mission>;
 
@@ -577,6 +586,10 @@ export const Ped = z.object({
   look: LookRef,
   /** Region ids where they walk; empty means every district with pedestrians. */
   regions: z.array(z.string()).default([]),
+  /** L1 life: what they say when spoken to; one is picked each time. Small talk about the place, never an instruction. */
+  lines: z.array(Text(100)).max(6).optional(),
+  /** L1 life: what they do when threatened or when a fight starts near them. Default "flee". */
+  nerve: z.enum(["flee", "fight", "call"]).optional(),
 });
 export type Ped = z.infer<typeof Ped>;
 
@@ -610,6 +623,8 @@ export const Block = z.object({
    * is mined.
    */
   object: enumOf(OBJECT_TYPES).optional(),
+  /** V1 crops: how long the block takes to grow after planting, 1 quick to 5 slow (NEEDS.grow). Only for kind crop. */
+  grow: z.number().int().min(1).max(5).optional(),
 });
 export type Block = z.infer<typeof Block>;
 
@@ -625,6 +640,105 @@ export const Recipe = z.object({
   known: z.boolean().default(true),
 });
 export type Recipe = z.infer<typeof Recipe>;
+
+/* ---------------------------------------- fleshing out open worlds (docs/FLESHOUT.md) */
+
+/** L1 life: a named character who can follow and fight beside the player. */
+export const Companion = z.object({
+  /** NPC id. Their look, name and bible come from the NPC. */
+  npc: z.string(),
+  role: enumOf(COMPANION_ROLES).default("fighter"),
+  /** Weapon id they fight with; "" = bare hands. */
+  weapon: z.string().default(""),
+  /** Quest id after which they can be asked to come along in conversation; "" = only the recruit action brings them. */
+  after: z.string().default(""),
+});
+export type Companion = z.infer<typeof Companion>;
+
+/** C1 city depth: repeatable paid work. */
+export const SideJob = z.object({
+  id: Id,
+  name: Text(40),
+  kind: enumOf(JOB_KINDS),
+  /** Vehicle id the job is done in (taxi, courier); "" = on foot or in anything. */
+  vehicle: z.string().default(""),
+  /** Landmark id where it starts (poi kind job); "" = it starts from the job's vehicle anywhere. */
+  at: z.string().default(""),
+  /** Faction id: vigilante works for it; rampage and bounty target it. */
+  faction: z.string().default(""),
+  /** Enemy id of the targets (vigilante, bounty, rampage) or creature id (hunt). */
+  target: z.string().default(""),
+  /** Item id carried or asked for (courier, supply, hunt). */
+  item: z.string().default(""),
+  /** Pay per fare, delivery or target, as a tier (JOBS.pay). */
+  pay: Tier.default(2),
+  /** Region ids it runs in; empty = everywhere. */
+  regions: z.array(z.string()).default([]),
+});
+export type SideJob = z.infer<typeof SideJob>;
+
+/** C1 city depth: a place the player can buy. */
+export const Property = z.object({
+  id: Id,
+  name: Text(40),
+  /** Landmark id of the place (poi kind property). */
+  at: z.string(),
+  /** Price as a tier (PROPERTY.price). */
+  price: Tier.default(3),
+  /** Money it pays each day once owned, as a tier 0-5 (0 = none). */
+  income: z.number().int().min(0).max(5).default(0),
+  /** Owning it makes it a safehouse: saves, heals, respawn point. */
+  safehouse: z.boolean().default(true),
+  /** Vehicle id parked outside when bought; "" for none. */
+  vehicle: z.string().default(""),
+});
+export type Property = z.infer<typeof Property>;
+
+/** V1 survival depth: an animal. */
+export const Creature = z.object({
+  id: Id,
+  name: Text(40),
+  kind: enumOf(CREATURE_KINDS),
+  look: LookRef,
+  /** Region ids where it lives; empty = every district without streets. */
+  regions: z.array(z.string()).default([]),
+  /** How many roam, 1 rare to 5 common (CREATURES.perChunk). */
+  abundance: Tier.default(2),
+  /** Toughness as a tier (the enemy health scale). */
+  hp: Tier.default(1),
+  /** Items given when it is brought down (or caught, for fish). */
+  drops: z.array(z.object({ item: z.string(), n: z.number().int().min(1).max(8).default(1) })).max(3).default([]),
+  /** Item id it is tamed with (herd, pet, steed); "" = cannot be tamed. */
+  food: z.string().default(""),
+  /** Herd: item it gives once a day when tame; "" for none. */
+  gives: z.string().default(""),
+  /** Steed: the vehicle id (kind mount) it becomes when tamed. */
+  vehicle: z.string().default(""),
+  /** Pet: how hard it bites when it fights for the player, as a tier 0-5 (0 = does not fight). */
+  bite: z.number().int().min(0).max(5).default(0),
+  /** Out only at night. */
+  night: z.boolean().default(false),
+});
+export type Creature = z.infer<typeof Creature>;
+
+/** M1 story: one act of the story. Missions name their act; the act begins when its first mission is offered. */
+export const Act = z.object({
+  title: Text(40),
+  /** One plain sentence shown when the act begins: what changed and what the player is after now. */
+  intro: Text(160).default(""),
+});
+export type Act = z.infer<typeof Act>;
+
+/** M1 story: an ending. The first whose conditions hold is shown on winning, unless set_ending chose one. */
+export const Ending = z.object({
+  id: Id,
+  title: Text(50),
+  /** Says what happened, plainly (the writing-endings skill). */
+  text: Text(240),
+  /** All must hold. The last ending should have none so one always applies. */
+  if: z.array(Cond).max(3).default([]),
+});
+export type Ending = z.infer<typeof Ending>;
 
 /**
  * Open world settings. Present only on open-world games: its absence is what keeps
@@ -662,6 +776,49 @@ export const OpenWorld = z.object({
   deathCost: z.number().int().min(0).max(5).default(1),
   /** "explore": the map reveals as the player travels. "full": the whole map is known from the start. */
   map: z.enum(["explore", "full"]).default("explore"),
+  /*
+   * Fleshing out (docs/FLESHOUT.md). Every block below is optional and absent in games
+   * made before it, which therefore build and play exactly as they did. Numbers are tiers;
+   * the tables named in the comments turn them into counts and seconds.
+   */
+  /** X1 exploration: buildings to go into, roofs to climb, things hidden off the roads. */
+  explore: z.object({
+    /** How many ordinary buildings can be entered and searched, 0 none to 5 most of them (EXPLORE.interiors). */
+    interiors: z.number().int().min(0).max(5).default(0),
+    /** How many buildings have a way up to a walkable roof, 0 none to 5 most (EXPLORE.roofs). Needs the climb ability. */
+    roofs: z.number().int().min(0).max(5).default(0),
+    /** Hidden stashes off the roads, on roofs and inside buildings, 0 none to 5 many (EXPLORE.secrets). */
+    secrets: z.number().int().min(0).max(5).default(0),
+    /** Item id (kind collectible) hidden around the world and counted in the HUD; "" = none. */
+    collectible: z.string().default(""),
+    /** Item ids that searched buildings and stashes may hold, most common first. Empty = money only. */
+    loot: z.array(z.string()).max(8).default([]),
+  }).optional(),
+  /** L1 life: people who react, things that happen, friends who come along. */
+  life: z.object({
+    /** Bystanders can be spoken to and answer with their lines. */
+    talk: z.boolean().default(true),
+    /** Bystanders can be held up for money. A crime the law reacts to. */
+    rob: z.boolean().default(false),
+    /** How often street events happen, 0 never to 5 often (LIFE.eventEvery). */
+    events: z.number().int().min(0).max(5).default(0),
+    /** Which street events may happen. */
+    eventKinds: z.array(enumOf(WORLD_EVENTS)).max(9).default([]),
+    companions: z.array(Companion).max(4).default([]),
+  }).optional(),
+  /** V1 survival depth: needs that drain over time, 0 = off, 1 gentle to 5 harsh (NEEDS). */
+  needs: z.object({
+    hunger: z.number().int().min(0).max(5).default(0),
+    /** Cold at night and in snow, away from fire and shelter. */
+    warmth: z.number().int().min(0).max(5).default(0),
+  }).optional(),
+  /** M1 story: acts and endings. */
+  story: z.object({
+    acts: z.array(Act).max(5).default([]),
+    endings: z.array(Ending).max(4).default([]),
+    /** NPC id of the main opponent, who may call and taunt the player; "" for none. */
+    rival: z.string().default(""),
+  }).optional(),
 });
 export type OpenWorld = z.infer<typeof OpenWorld>;
 
@@ -704,6 +861,11 @@ export const GameSpec = z.object({
     mature: z.boolean().optional(),
     /** Which mature themes the game contains, shown as a content notice to players. */
     themes: z.array(z.enum(MATURE_THEMES)).optional(),
+    /**
+     * F1: the camera a 3D open world starts in (CAMERA_MODES). Absent = overhead. The
+     * player can switch in the pause menu; the choice is theirs, the spec only sets the default.
+     */
+    camera: enumOf(CAMERA_MODES).optional(),
   }),
   /** The design brief's core, kept for repair prompts and the share page. */
   brief: z.object({
@@ -738,6 +900,11 @@ export const GameSpec = z.object({
   peds: z.array(Ped).optional(),
   blocks: z.array(Block).optional(),
   recipes: z.array(Recipe).optional(),
+  /** C1 city depth (docs/FLESHOUT.md): repeatable side jobs and places to buy. */
+  jobs: z.array(SideJob).max(8).optional(),
+  properties: z.array(Property).max(8).optional(),
+  /** V1 survival depth: animals. */
+  creatures: z.array(Creature).max(10).optional(),
   /** Present only on open-world games. */
   open: OpenWorld.optional(),
   progression: z.object({
@@ -799,5 +966,24 @@ export function openTables(spec: Pick<GameSpec, "vehicles" | "factions" | "peds"
     peds: spec.peds ?? [],
     blocks: spec.blocks ?? [],
     recipes: spec.recipes ?? [],
+  };
+}
+
+/** The tables and settings added by docs/FLESHOUT.md, with their empty defaults. */
+export function fleshTables(spec: Pick<GameSpec, "jobs" | "properties" | "creatures" | "open">): {
+  jobs: SideJob[];
+  properties: Property[];
+  creatures: Creature[];
+  companions: Companion[];
+  acts: Act[];
+  endings: Ending[];
+} {
+  return {
+    jobs: spec.jobs ?? [],
+    properties: spec.properties ?? [],
+    creatures: spec.creatures ?? [],
+    companions: spec.open?.life?.companions ?? [],
+    acts: spec.open?.story?.acts ?? [],
+    endings: spec.open?.story?.endings ?? [],
   };
 }

@@ -76,6 +76,11 @@ export const MARKER_STYLES: Record<string, MarkerStyle> = {
   lair: { color: "#7f1d1d", path: P.skull, name: "Boss lair", group: "danger", z: 6 },
   locked: { color: "#b45309", path: P.lock, name: "Locked crossing (opens later)", group: "place", z: 5 },
   landmark: { color: NEUTRAL, path: P.monument, name: "Landmark", group: "place", z: 2 },
+  // docs/FLESHOUT.md place kinds, on existing glyphs until the presentation pass draws their own.
+  rooftop: { color: NEUTRAL, path: P.tower, name: "Rooftop (climb up)", group: "place", z: 3 },
+  property: { color: "#16a34a", path: P.house, name: "For sale", group: "place", z: 4 },
+  job: { color: "#d97706", path: P.flag, name: "Side job", group: "place", z: 4 },
+  fishing: { color: NEUTRAL, path: P.anchor, name: "Fishing spot", group: "place", z: 3 },
   custom: { color: NEUTRAL, path: P.dot, name: "Point of interest", group: "place", z: 2 },
 };
 

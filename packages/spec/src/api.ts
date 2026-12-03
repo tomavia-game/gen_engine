@@ -3,7 +3,8 @@
  *
  * Routes (all JSON):
  *   POST /api/jobs                 { prompt }                 -> { job }   runs intake, returns onboarding questions
- *   POST /api/jobs/:id/start       { answers }                -> { job }   starts the pipeline
+ *   POST /api/jobs/:id/start       { answers, notes?, review? } -> { job } starts the pipeline (with review: stops at the plan)
+ *   POST /api/jobs/:id/approve     { changes? }               -> { job }   approves the plan, or asks for changes to it
  *   GET  /api/jobs/:id                                         -> { job }   poll for progress
  *   POST /api/jobs/:id/shots       { shots: Shot[] }          -> { job }   client screenshots for the visual check
  *   GET  /api/games/:id                                        -> { game }
@@ -18,9 +19,70 @@ export interface OnboardingQuestion {
   id: string;
   text: string;
   options: { id: string; label: string; hint?: string }[];
-  /** Option id preselected. "Surprise me" keeps every default. */
+  /** Option id preselected. "Surprise me" keeps every default. For kind "many": the preselected ids joined with commas. */
   default: string;
+  // The design sheet (docs/FLESHOUT.md, O1). Absent fields mean a single-choice question, as before.
+  /**
+   * "one" (default): pick one option. "many": pick any number up to `max`; the answer is
+   * the chosen option ids joined with commas ("" for none). "text": free text of at most
+   * `max` characters; `options` is empty and the answer is the text.
+   */
+  kind?: "one" | "many" | "text";
+  max?: number;
+  /** Section of the sheet this question sits in ("World", "Play", "Story", "Systems"). Questions with the same group are shown together. */
+  group?: string;
+  /** One line under the question saying what it changes in the game. */
+  help?: string;
+  /** Shown collapsed under "More options" rather than up front. */
+  advanced?: boolean;
 }
+
+/**
+ * The plan of a game, shown for review before it is built (docs/FLESHOUT.md, O1): what
+ * the pipeline understood and intends to make, in plain words. Nothing here is final
+ * game text; names may still change when the game is written.
+ */
+export interface GamePlan {
+  title: string;
+  /** Two or three sentences: the game in a nutshell. */
+  pitch: string;
+  /** What you do, minute to minute, in one sentence. */
+  loop: string;
+  /** "side" | "top" | "open", and the camera for open worlds. */
+  view: string;
+  camera?: string;
+  /** Districts or regions. */
+  places: { name: string; about: string }[];
+  /** Main characters. */
+  cast: { name: string; role: string; about: string }[];
+  /** The story in order: acts or main beats. */
+  story: { title: string; about: string }[];
+  /** Systems the game will have, in plain words ("Cars to steal and drive", "Police with a wanted level"). */
+  systems: string[];
+  /** Roughly how long one playthrough is, in minutes. */
+  minutes: number;
+  /** What the pipeline could not fit or toned down, if anything. */
+  caveats?: string[];
+}
+
+/** Body of POST /api/jobs/:id/approve. */
+export interface ApproveJobRequest {
+  /**
+   * Empty or absent: build the plan as shown. Otherwise what to change, in the creator's
+   * words (at most PLAN_LIMITS.changesChars); the plan is revised and shown again, up to
+   * PLAN_LIMITS.rounds times.
+   */
+  changes?: string;
+}
+
+/** Limits of the design sheet and the plan review, shared by the web app and the server. */
+export const PLAN_LIMITS = {
+  /** Longest free-text note on the design sheet, and longest change request on the plan. */
+  notesChars: 600,
+  changesChars: 400,
+  /** How many times a plan may be revised before it must be built or abandoned. */
+  rounds: 3,
+} as const;
 
 export interface StageStatus {
   id: StageId;
@@ -79,22 +141,35 @@ export interface StartJobRequest {
    * plainly. Accepted only when the job's `mature.themes` is not empty; ignored otherwise.
    */
   mature?: boolean;
+  /** Anything else the creator wants, in their own words (at most PLAN_LIMITS.notesChars). Checked like the prompt. */
+  notes?: string;
+  /** Stop after the plan and wait for POST /approve instead of building straight away. */
+  review?: boolean;
 }
 
 export interface Job {
   id: string;
   /**
    * questions: intake done, waiting for onboarding answers.
+   * review: the plan is ready (`plan`); waiting for the creator to approve it or ask for changes.
    * running: pipeline in progress.
    * needs_shots: waiting for the client to upload screenshots for the visual check.
    * done / failed: finished.
    */
-  status: "questions" | "running" | "needs_shots" | "done" | "failed";
+  status: "questions" | "running" | "needs_shots" | "done" | "failed" | "review";
   prompt: string;
   /** One-line restatement of the idea from intake. */
   summary?: string;
   questions?: OnboardingQuestion[];
   answers?: Record<string, string>;
+  /** The creator's free-text note from the design sheet. */
+  notes?: string;
+  /** The job was started with review: the pipeline stops at the plan. */
+  review?: boolean;
+  /** The plan, once written. Kept after approval so the progress screen can show it. */
+  plan?: GamePlan;
+  /** How many times the plan has been revised. */
+  planRound?: number;
   stages: StageStatus[];
   /** 0..100 overall. */
   pct: number;
@@ -142,6 +217,8 @@ export interface GameRecord {
   themes?: import("./vocab").MatureTheme[];
   /** Open-world game: the play page offers "Continue" when a browser save exists. */
   open?: boolean;
+  /** The camera the game starts in (spec.meta.camera), for the game card. */
+  camera?: string;
 }
 
 /** What the play page fetches from specUrl: everything needed to run the game. */

@@ -16,6 +16,8 @@ export function screenFor(job: Pick<Job, "status">): Screen {
       return "questions";
     case "running":
     case "needs_shots":
+    // The plan review screen (docs/FLESHOUT.md, O1) replaces this once it is built.
+    case "review":
       return "progress";
     case "done":
       return "done";

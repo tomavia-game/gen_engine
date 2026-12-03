@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ABILITIES, ITEM_KINDS, LAYOUTS, OBJECTIVES, TREATMENTS, VEHICLE_KINDS, available } from "@gen/spec";
-import { DISABLED_ELSEWHERE, describeOpen, isOpenVocab, openAvailable, openFamilyFor, regionalAvailable, vocabFor } from "./open";
+import { DISABLED_ELSEWHERE, describeOpen, isFleshVocab, isOpenVocab, openAvailable, openFamilyFor, regionalAvailable, vocabFor } from "./open";
 import { VOCAB_TABLES } from "./vocab_check";
 
 describe("open-world vocabulary", () => {
@@ -8,10 +8,20 @@ describe("open-world vocabulary", () => {
     const unknown: string[] = [];
     for (const [name, table] of Object.entries(VOCAB_TABLES)) {
       for (const [id, e] of Object.entries(table)) {
-        if (e.enabled === false && !isOpenVocab(table, id) && !DISABLED_ELSEWHERE.includes(id)) unknown.push(`${name}.${id}`);
+        if (e.enabled === false && !isOpenVocab(table, id) && !isFleshVocab(table, id) && !DISABLED_ELSEWHERE.includes(id)) unknown.push(`${name}.${id}`);
       }
     }
     expect(unknown).toEqual([]);
+  });
+
+  it("offers a fleshing-out id to open worlds only once it is enabled, and never to other games", () => {
+    for (const [name, table] of Object.entries(VOCAB_TABLES)) {
+      for (const [id, e] of Object.entries(table)) {
+        if (!isFleshVocab(table, id)) continue;
+        expect(openAvailable(table).includes(id), `${name}.${id} open`).toBe(e.enabled !== false);
+        expect(regionalAvailable(table).includes(id), `${name}.${id} regional`).toBe(false);
+      }
+    }
   });
 
   it("adds open-world ids to what an open world may use, in table order, and nothing for other games", () => {
