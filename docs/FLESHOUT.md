@@ -109,7 +109,7 @@ Owns: `packages/worldgen/src/open/` additions, `packages/sim/src/open/explore/`,
     - routes any spot on a roof: "Climb the ladder up to the roof in …", "Jump across to the next roof", "Ride the zip line to the next roof", "Climb down the drainpipe", "Drop down to the street".
   - *View and saves*: `state.open.explore` holds the prompt, what it is about, counts and found ids. Found secrets, entered buildings, the level and a move in progress are saved.
 - *Verify*:
-  - `src/open/explore.ts` holds the static checks (`explore.ref`, `explore.climb`, `explore.discover`) and the solver's `discover` predicate;
+  - `src/open/explore.ts` holds the static checks (`open.explore_ref`, `open.explore_climb`, `open.explore_discover`) and the solver's `discover` predicate;
   - `src/dynamic/open/explore.ts` is the bot skill for discover stages and any step over roofs. It is tested on a generated city: four finds, and a find that is only on a roof.
 - *Player*:
   - `ExploreHud` shows the prompt naming the action with its key (on touch the prompt is the button), the collectible counter and an "On the roof" badge;
