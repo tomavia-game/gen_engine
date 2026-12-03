@@ -186,7 +186,7 @@ describe("taming", () => {
     expect(feed(g, pony)).toBe("tamed");
     run(g, 2);
     expect(pony.gone).toBe(true);
-    const v = (g.state.entities as { kind: string; ref: string; x: number }[]).find((e) => e.kind === "vehicle" && e.ref === "pony");
+    const v = g.state.entities.find((e) => e.kind === "vehicle" && e.ref === "pony");
     expect(v).toBeDefined();
     expect(Math.abs(v!.x - (cx + 2.5))).toBeLessThan(4);
     expect(vdata(g).dyn.some((r) => r.ref === "pony" && r.owned)).toBe(true);
