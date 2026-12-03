@@ -636,6 +636,16 @@ export const NEEDS = {
   biteMin: 2.5,
   biteMax: 7,
   biteWindow: 1.4,
+  /** Fishing: the rod reaches water this many tiles in front; a bite comes this much sooner within `spotRadius` of a fishing spot. */
+  castReach: 3,
+  spotBite: 0.6,
+  spotRadius: 10,
+  /** Each rod tier above the first shortens the wait for a bite by this share. */
+  rodTierBite: 0.12,
+  /** Interact reaches a crop, a planting spot or an animal this far from the player's centre. */
+  reach: 2.2,
+  /** Warmth: night counts, and these biomes are cold by day too. */
+  coldBiomes: ["snow", "mountain"],
 } as const;
 
 /** V1 survival depth (sim): animals. */
@@ -651,6 +661,28 @@ export const CREATURES = {
   feeds: [1, 2, 2, 3, 4],
   /** A tame herd animal gives its item once per in-game day; pets regroup like companions (LIFE.regroup). */
   tameMax: 6,
+  /** Health as a share of the enemy health scale (ENEMY_HP) by the creature's hp tier. */
+  hpMul: 0.5,
+  /** Walking speed while grazing or roaming, and a pet's or herd animal's running speed, in tiles per second. */
+  wander: 1.1,
+  run: 5.5,
+  /** Prey runs for this long once it notices the player, then rests (and does not notice) for `rest`. */
+  fleeTime: 2.5,
+  rest: 2,
+  /** Spawn ring around the player (tiles, before `reach`), and how often the spawner runs (ticks). */
+  ringMin: 30,
+  ringMax: 44,
+  every: 45,
+  /** Pets: keep within `follow` tiles of the player, jump back beside them beyond `regroup`, fight hostiles within `guard` of the player. */
+  follow: 2.2,
+  regroup: 20,
+  guard: 7,
+  /** Pets: damage of one bite by Creature.bite 0..5, seconds between bites, and reach. */
+  biteDamage: [0, 6, 10, 15, 21, 28],
+  biteEvery: 1.1,
+  biteReach: 1.3,
+  /** Tame herd animals wander this far from where they were tamed. */
+  herdRoam: 5,
 } as const;
 
 /** C1 city depth (sim). */

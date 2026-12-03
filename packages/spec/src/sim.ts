@@ -645,10 +645,24 @@ export interface ExploreView {
   stashTotal: number;
 }
 
-/** V1: each 0 (empty) .. 1 (full); absent when that need is off. */
+/**
+ * V1: each 0 (empty) .. 1 (full); absent when that need is off. The view is also present
+ * (with neither need) in games with animals, crops or fishing but no needs, for the
+ * optional fields below.
+ */
 export interface NeedsView {
   hunger?: number;
   warmth?: number;
+  /**
+   * What the interact button does here now, engine-written with control tokens
+   * ("{interact} Feed the Ridge Goat (1 of 2)"). `act` is feed, harvest, plant, cast,
+   * reel, collect; `x, y` is the thing it acts on; `entity` the animal when there is one.
+   */
+  prompt?: { act: string; label: string; x: number; y: number; entity?: number } | null;
+  /** The fishing line while it is out: where the bobber floats, and "wait" or "bite". */
+  fishing?: { state: "wait" | "bite"; x: number; y: number } | null;
+  /** Planted crops in the current area near the player: flat [x, y, stage, stages] per crop (tile coordinates). */
+  crops?: number[];
 }
 
 /** C1 */

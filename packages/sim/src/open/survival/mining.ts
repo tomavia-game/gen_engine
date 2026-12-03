@@ -14,6 +14,7 @@ import type { Game } from "../../game";
 import { giveItem } from "../../logic/items";
 import { angDiff } from "../../math";
 import { definite, indefinite } from "../../guide/words";
+import { BLOCK_KIND_IMPLS } from "../impls";
 import { sv } from "./data";
 import { blockAtCell, blockIdxAt, cellX, cellY, isPlaced, setCell } from "./layer";
 import { addRaw } from "./objects";
@@ -145,7 +146,9 @@ export function mineCell(g: Game, cell: number): void {
   setCell(g, cell, tile, 0);
   d.hit = null;
   const at = { x: x + 0.5, y: y + 0.5 };
-  const drops = b.drops.length ? b.drops : b.item ? [{ item: b.item, n: 1 }] : [];
+  // A block kind may decide its own drops (V1 crops: the seed back until grown).
+  const own = (BLOCK_KIND_IMPLS[b.kind] as { drops?(g: Game, cell: number, b: Block): { item: string; n: number }[] } | undefined)?.drops?.(g, cell, b);
+  const drops = own ?? (b.drops.length ? b.drops : b.item ? [{ item: b.item, n: 1 }] : []);
   for (const dr of drops) {
     giveItem(g, dr.item, dr.n, at);
     if (!placed) d.got[dr.item] = (d.got[dr.item] ?? 0) + dr.n;
