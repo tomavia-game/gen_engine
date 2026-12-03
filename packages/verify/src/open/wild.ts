@@ -5,7 +5,8 @@
  * - `wildMines`: animals, fish and crops as item sources for the open model, so the
  *   progression solver and the recipe check see raw meat, fish and wheat as obtainable:
  *   an animal is "mined" by hand in the districts it lives in, a fish with a rod of
- *   tier 1, a crop's drops anywhere once its seed has a source outside the crop itself.
+ *   tier 1, a crop's drops anywhere once its seed has a source outside the crop itself,
+ *   and what a tame herd animal gives where it lives.
  * - `checkWild`: ids exist (regions, drops, food, gives, vehicles), a steed names a mount
  *   vehicle, a seed names a crop block, food a `tame` asks for is obtainable, hunger above
  *   0 needs at least one obtainable food item, fishing has both a rod and a fish.
@@ -35,6 +36,12 @@ export function wildMines(spec: GameSpec, districts: Set<string>): MineSource[] 
     } else {
       out.push({ block: `creature:${c.id}`, index: -1, regions: creatureRegions(spec, c, districts), tool: "hand", tier: 0, drops: c.drops });
     }
+  }
+  // What a tame herd animal gives once a day: a source in the districts it lives in once its food can be had
+  // (taming is the `tame` objective's business; here the gift is counted where the animal is).
+  for (const c of spec.creatures ?? []) {
+    if (c.kind !== "herd" || !c.food || !c.gives) continue;
+    out.push({ block: `herd:${c.id}`, index: -1, regions: creatureRegions(spec, c, districts), tool: "hand", tier: 0, drops: [{ item: c.gives, n: 1 }] });
   }
   // A crop's drops, when its seed comes from somewhere other than the crop.
   for (const b of spec.blocks ?? []) {
