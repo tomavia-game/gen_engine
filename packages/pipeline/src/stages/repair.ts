@@ -28,6 +28,8 @@ import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
 import { finaleHome, finaleStuckOnWay, openStep, openVerdict, openWayStep, stuckOnWorld, surePath } from "./open-ladder";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
+import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
+import { textRepair } from "../text/pass";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -200,6 +202,16 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   // Code fixes of static errors, re-applied whenever a model round rebuilds the spec from its sections.
   const staticFixes: Fix[] = [];
   const reapply = (sp: GameSpec) => staticFixes.reduce((x, f) => f.apply(x).spec, sp);
+  // Open worlds: the consistency pass (stages/consistency.ts) fixes blocks that drop tools, counts the world cannot
+  // meet and choices nothing sets in code, and drops the promises the text repair left; before any model round.
+  if (v.spec.open) {
+    staticFixes.push(consistencyFix);
+    const c = consistencyFix.apply(v.spec);
+    if (c.changes.length) {
+      ladder.fixes.push(...c.changes.map((x) => `consistency: ${x}`));
+      v = await verifyStatic(run, c.spec);
+    }
+  }
   for (let round = 0; round < 4; round++) {
     const errors = blockingErrors(v.report);
     if (!errors.length) break;
@@ -409,6 +421,8 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       if (w.removed.length) (next = w.spec), changes.push(...w.removed), (step = "clean");
       const n = settleCounts(next, v.report);
       if (n.changes.length) (next = n.spec), changes.push(...n.changes), (step = "clean");
+      const k = codeConsistency(next);
+      if (k.changes.length) (next = k.spec), changes.push(...k.changes), (step = "clean");
       const c = await cleanStatic(run, next);
       if (c.removed.length) (next = c.spec), changes.push(...c.removed), (step = "clean");
     }
@@ -495,6 +509,18 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     throw e;
   }
   if (ladder.cut.length) run.notes.push(`changed to make every mission playable: ${ladder.cut.join("; ")}`);
+  // The consistency pass again on the game that ships: a cut or simplified mission leaves giver lines promising it.
+  const settled = await settleConsistency(v, {
+    verifyStatic: (sp) => verifyStatic(run, sp),
+    rewrite: (sp, lines) => textRepair(run, sp, lines.map((l) => ({ path: l.path, text: l.text, problems: [l.problem] }))),
+    canRewrite: () => run.deadline.has(budgetOf(run).reviewFloorMs + 20_000),
+    log: (l) => run.log(l),
+  });
+  if (settled.changes.length) {
+    v = { spec: settled.spec, report: settled.report };
+    ladder.fixes.push(...settled.changes.map((c) => `consistency: ${c}`));
+    run.notes.push(`consistency after the playtests: ${settled.changes.length} changes (${settled.changes.slice(0, 3).join("; ").slice(0, 300)})`);
+  }
   const skipped = v.report.issues.find((i) => i.code === "playtest.open_static_only");
   if (skipped) run.notes.push(`checked statically only (not played for lack of time): ${skipped.message.replace(/^Not played for lack of time \(checked statically only\): /, "")}`);
   run.notes.push(`playtested: ${requiredCount(v.spec)} story missions and the finale won by the bot`);
