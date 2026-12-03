@@ -91,6 +91,26 @@ describe("AI drivers (pursuit, routes, flight) for S3 and S5", () => {
     expect(v.x > 69 || Math.abs(v.y - (ROAD_Y + 1)) > 2).toBe(true);
     expect(resetToRoad(g, v)).toBe(true);
   });
+
+  it("a car that rocks back and forth on its route without coming nearer the next point counts as stuck", () => {
+    const g = vehicleGame(cityVehicleSpec());
+    const v = spawnVehicle(g, "sedan", 66, ROAD_Y + 1, { dir: 0, crew: ["enemy:syndicate_driver"] })!;
+    driveTo(g, v, 200, ROAD_Y + 1);
+    g.player.x = 66;
+    g.player.y = 140;
+    // Held like a car against a kerb it cannot climb: back most of a tile, then forward to where it was,
+    // every two seconds. Each push forward moves it, and none brings it nearer than it already came.
+    let reset = false;
+    let last = v.x;
+    hold(g, VEHICLE.stuckReset * 2 + 4, 0, 0, 0, (i) => {
+      if (reset || Math.abs(v.x - last) > 2 || Math.abs(v.y - (ROAD_Y + 1)) > 2) return void (reset = true);
+      const phase = Math.floor(i / 30) % 4;
+      v.x = last = 66 - (phase === 1 || phase === 2 ? 0.8 : 0);
+      v.y = ROAD_Y + 1;
+      v.vx = v.vy = 0;
+    });
+    expect(reset).toBe(true);
+  });
 });
 
 describe("give_vehicle and spawn_vehicle", () => {

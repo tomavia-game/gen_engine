@@ -495,15 +495,21 @@ function unstick(g: Game, v: Entity, inp: DriveInput): DriveInput {
   v.ai.pt = (v.ai.pt ?? 0) + g.dt;
   if (v.ai.pt >= 0.5) {
     let moved = Math.sqrt((v.x - (v.ai.sx ?? v.x)) ** 2 + (v.y - (v.ai.sy ?? v.y)) ** 2);
-    // On a route, headway is getting nearer the next point: a car rocking back and forth against
-    // a wall at a corner it cut moves, but gets nowhere, and must count as stuck to be reset.
+    // On a route, headway is coming nearer the next point than it has been on this leg: a car rocking
+    // back and forth against a wall at a corner it cut moves, and wins back on each push forward what
+    // its reversing gave up, but gets nowhere, and must count as stuck to be reset.
     const c = orders(v);
     if (c.m === "route") {
       const p = c.pts[c.pi];
       const d = p ? Math.sqrt((p.x - v.x) ** 2 + (p.y - v.y) ** 2) : 0;
-      if (v.ai.rpi === c.pi && v.ai.rd !== undefined) moved = Math.min(moved, v.ai.rd - d);
-      v.ai.rd = d;
-      v.ai.rpi = c.pi;
+      if (v.ai.rpi !== c.pi || v.ai.rd === undefined) {
+        v.ai.rd = d;
+        v.ai.rpi = c.pi;
+      } else {
+        const gain = (v.ai.rd as number) - d;
+        moved = Math.min(moved, gain);
+        if (gain >= 0.4) v.ai.rd = d;
+      }
     }
     if (want && moved < 0.4 && !(v.ai.blockT > 0)) v.ai.stk = (v.ai.stk ?? 0) + v.ai.pt;
     else v.ai.stk = 0;
