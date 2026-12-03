@@ -220,8 +220,8 @@ export function comprehensionProblems(j: Judgement): string[] {
  * missions, and at most one more call after a repair (the text pass decides).
  */
 
-/** Story missions asked about in one call. */
-export const MISSION_LOOK_MAX = 8;
+/** Story missions asked about in one call: the ten of the longest story the prompts ask for, and the finale. */
+export const MISSION_LOOK_MAX = 11;
 
 export interface MissionLook {
   /** "M1", "M2"... in story order: the tester's handle. */

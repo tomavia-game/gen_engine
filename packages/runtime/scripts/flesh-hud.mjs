@@ -83,7 +83,7 @@ async function run(game, sizeName) {
     for (const s of sel) for (const e of document.querySelectorAll(s)) {
       const r = e.getBoundingClientRect();
       const cs = getComputedStyle(e);
-      if (r.width < 2 || r.height < 2 || cs.visibility === "hidden" || cs.display === "none" || e.closest("[hidden]")) continue;
+      if (r.width < 2 || r.height < 2 || cs.visibility === "hidden" || cs.display === "none" || Number(cs.opacity) < 0.05 || e.closest("[hidden]")) continue;
       els.push({ s: s + (e.getAttribute("aria-label") ? `[${e.getAttribute("aria-label")}]` : ""), r, e });
     }
     const hits = [];

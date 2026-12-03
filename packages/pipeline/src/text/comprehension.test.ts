@@ -40,8 +40,9 @@ describe("what the player sees for each story mission", () => {
   it("lists story missions in the order they come up, with their offer card", () => {
     const s = city();
     const looks = missionLooks(s);
-    // Ten story missions and the finale: the first MISSION_LOOK_MAX in the order they come up.
-    expect(looks.map((l) => l.quest)).toEqual(["m1_wheels", "m2_hot_cargo", "m2b_loft", "m3_runner", "m3b_bagman", "m3c_file", "m4_witness", "m5_relays"].slice(0, MISSION_LOOK_MAX));
+    // Nine story missions and the finale, in the order they come up: the whole story fits one call.
+    expect(looks.map((l) => l.quest)).toEqual(["m1_wheels", "m2_hot_cargo", "m2b_loft", "m3_runner", "m3b_bagman", "m3c_file", "m4_witness", "m5_relays", "m5b_ledger", "m6_finale"]);
+    expect(looks.length).toBeLessThanOrEqual(MISSION_LOOK_MAX);
     expect(looks[0]).toMatchObject({ key: "M1", giver: "Rook", title: "Wheels of Your Own", paths: ["quests[0].desc"] });
     expect(looks.find((l) => l.quest === "m5_relays")!.giver).toBe("Captain Marrow");
     const text = renderMissionLooks(looks);

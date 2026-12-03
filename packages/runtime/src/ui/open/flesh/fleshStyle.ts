@@ -10,7 +10,7 @@
  * and smaller type.
  */
 export const FLESH_CSS = `
-.gx-fl-col{position:absolute;left:var(--gx-el);top:calc(var(--gx-et) + 6.6em);bottom:calc(var(--gx-eb) + 18em);display:flex;flex-direction:column;align-items:flex-start;gap:.4em;width:min(14em,34cqw);pointer-events:none;overflow:hidden}
+.gx-fl-col{position:absolute;left:var(--gx-el);top:calc(var(--gx-et) + 6.6em);bottom:calc(var(--gx-eb) + 18em);display:flex;flex-direction:column;align-items:flex-start;gap:.4em;width:min(14em,34cqw);pointer-events:none;overflow:hidden;transition:opacity .2s}
 /* A landscape phone has no height between the menu row and the stick: the column sits right of the minimap cluster, under the top-centre cards, left of the player. */
 .gx-ow[data-kind="touch"] .gx-fl-col{left:23cqw;top:var(--gx-fl-cardsend,calc(var(--gx-et) + 6em));bottom:calc(var(--gx-eb) + 9em);width:min(14em,22cqw);font-size:.86em}
 @container (max-aspect-ratio: 3/4){

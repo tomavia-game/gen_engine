@@ -13,6 +13,8 @@ export const STORY_CSS = css`
 .gx-ow-calltext{margin:0;font-size:1em;line-height:1.3}
 @keyframes gx-ow-callin{from{opacity:0;transform:translate(-50%,-.6em)}to{opacity:1;transform:translate(-50%,0)}}
 .gx-ow-actbanner{position:absolute;left:50%;top:28%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.25em;text-align:center;width:min(34em,86cqw);text-shadow:0 2px 6px rgba(0,0,0,.6);color:#fff}
+/* On a touch layout the status column sits where the banner's text runs: it steps aside for the banner's few seconds. */
+.gx-ow[data-kind="touch"]:has(.gx-ow-actbanner) .gx-fl-col{opacity:0}
 .gx-ow-actn{font-size:.85em;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--gx-ow-story)}
 .gx-ow-acttitle{font-family:var(--gx-font-display, var(--gx-t-font-display));font-size:2.2em;line-height:1.05}
 .gx-ow-actintro{font-size:1.05em;font-weight:600;line-height:1.3}
