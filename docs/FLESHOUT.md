@@ -236,3 +236,13 @@ Owns `packages/assets/`, `library/` and `packages/pipeline/src/assets/`. Taxonom
 ## Wave 3
 
 Real-model runs through the `pipeline-smoke` workflow, fixes, a headless play of generated games, docs (`STATUS.md`, `OPENWORLD.md`, `PIPELINE.md`), merge to `main`, deploy.
+
+**What was done** (the lead, 2026-12-03). The results and what a generated game keeps are in [STATUS.md](STATUS.md), "The fleshing-out round".
+
+- **Smoke run A** (`smoke-results/flesh-a`, four prompts): two games passed with most of their story, "make GTA" failed on bot faults, and "make minecraft" was not read as an open world.
+- **Requests that name a sandbox game.** `namedSandbox` (`packages/design/src/sandbox_refs.ts`) maps the name to a family; intake takes the family and its camera default. The name itself never reaches game text.
+- **The ladder keeps more.** `simplify` gives tail, side-job and purchase stages a plain form (reach the place; the purchase hands the property over), halves tame and discover counts, and the quiet rung waits for the finale or a second cut (`open-ladder.ts`).
+- **Who fights in a tower.** Guards posted in a special region are hostile unless their faction is friendly (`stronghold` in `sim/src/open/crime/factions.ts`): a finale that asked the player to clear a tower of the law's officers found them neutral at zero stars. The guide's `clear` step names the region's boss once the boss is the only one left, since a region is clear only when its boss is down.
+- **The authored sections carry every field** (branch `flesh-px`): the two reference games survive decompile and compile field for field, so the fixture pipeline and the replay tools play the same games the bots prove; `job`, `buy`, `tail`, `tame` and `discover` stages get plain lines from compile and truths in the comprehension check; a stage whose text names a companion or giver it does not ask for gets its text from the objective.
+- **Smaller things.** `slot.creature`; the status column steps aside for an act banner on touch layouts and the next-step card keeps its lines on a short screen; the mission comprehension check covers ten story missions and the finale; the smoke request takes `[answers camera=first size=L features=...]` and each result records a `systems` summary; the dev variants in `packages/runtime/dev/flesh.ts` are a no-op now that the fixtures carry the systems; the live daily spend cap is $50.
+- **Not done.** No generated game was played by hand or in a headless browser beyond the bot's playtests; the art of first-person hands, interiors and animals is first-pass; `rooftop` as a point of interest, four world events (`brawl`, `pursuit`, `street_race`, `rare_beast`) and two job kinds (`hunt`, `supply`) stay disabled in the vocabulary.

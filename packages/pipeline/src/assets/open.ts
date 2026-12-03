@@ -20,6 +20,8 @@ import type { SlotNeed } from "./slots";
 export interface PoolStep {
   roles: string[];
   biome?: string;
+  /** Look among assets of this kind instead of the need's own (a gun pickup shows the gun's weapon art). */
+  kind?: Asset["kind"];
 }
 
 export interface OpenNeed extends SlotNeed {
@@ -65,7 +67,7 @@ export function paintHue(tags: string): number | undefined {
 export function strictPool(manifest: AssetManifest, need: OpenNeed): Asset[] {
   for (const s of need.steps ?? []) {
     const wreck = s.roles.includes("wreck");
-    const pool = manifest.assets.filter((a) => a.kind === need.kind && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
+    const pool = manifest.assets.filter((a) => a.kind === (s.kind ?? need.kind) && s.roles.every((r) => a.roles.includes(r)) && (!s.biome || a.biomes.includes(s.biome)) && (wreck || !a.roles.includes("wreck")));
     if (pool.length) return pool;
   }
   return [];
@@ -200,6 +202,8 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       const w = weapons.get(id);
       if (!w) return n;
       const gun = GUN_KINDS.has(w.kind) && GUN_WORDS.test(`${w.name} ${w.look?.tags ?? ""}`.toLowerCase());
+      // The weapon art has nothing thrown: a firebomb or grenade in the wheel shows its item icon, not whichever weapon ranks first.
+      if (head === "weapon" && w.kind === "thrown_bomb") return { ...n, steps: [{ kind: "item", roles: ["thrown_bomb"] }, { roles: [] }] } as OpenNeed;
       if (!gun) return n;
       const sub = gunRole(`${w.name} ${w.look?.tags ?? ""}`);
       return head === "weapon" ? { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind, ...n.prefer] } : { ...n, text: `bullet tracer ${n.text}`, prefer: ["gun", ...n.prefer] };
@@ -219,7 +223,11 @@ export function refineForOpenWorld(spec: GameSpec, needs: SlotNeed[]): SlotNeed[
       }
       if (kind === "weapon") {
         const w = weapons.get(i.ref);
-        if (w && GUN_KINDS.has(w.kind)) return { ...n, prefer: ["weapon", "gun", w.kind] };
+        // A gun to pick up or buy shows the gun: the item icons hold ammunition for guns, not the guns themselves.
+        if (w && GUN_KINDS.has(w.kind)) {
+          const sub = gunRole(`${w.name} ${w.look?.tags ?? ""} ${i.name}`);
+          return { ...n, prefer: [...(sub ? [sub] : []), "gun", w.kind], steps: [...(sub ? [{ kind: "weapon" as const, roles: ["gun", sub] }] : []), { kind: "weapon", roles: ["gun"] }, { roles: [] }] } as OpenNeed;
+        }
       }
       return n;
     }
