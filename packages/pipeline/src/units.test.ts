@@ -60,6 +60,26 @@ describe("model routing", () => {
     expect(r.roles.mid).toEqual({ provider: "openai", model: "gpt-6-luna" });
     expect(parseRef("claude-opus-5-5")).toEqual({ provider: "anthropic", model: "claude-opus-5-5" });
   });
+  it("reads SubQ refs", () => {
+    expect(parseRef("subq:subq-savant-1.4")).toEqual({ provider: "subq", model: "subq-savant-1.4" });
+    expect(parseRef("subq-savant-latest")).toEqual({ provider: "subq", model: "subq-savant-latest" });
+  });
+  it("the savant preset puts every text role on Savant, over MODEL_* overrides, and says so", () => {
+    const r = resolveRouting({ ANTHROPIC_API_KEY: "k", MODEL_TOP: "openai:gpt-6.2-astra", MODEL_PRESET: "savant" });
+    for (const role of ["small", "mid", "top"] as const) expect(r.roles[role]).toEqual({ provider: "subq", model: "subq-savant-1.4" });
+    expect(r.notes).toHaveLength(1);
+    expect(r.notes[0]).toContain("savant");
+  });
+  it("screenshot checks never go to SubQ, which takes no inline images", () => {
+    const preset = resolveRouting({ ANTHROPIC_API_KEY: "k", MODEL_PRESET: "savant" });
+    expect(preset.vision.small).toEqual({ provider: "anthropic", model: "claude-haiku-5-5" });
+    const explicit = resolveRouting({ MODEL_SMALL: "subq:subq-savant-1.4" });
+    expect(explicit.roles.small.provider).toBe("subq");
+    expect(explicit.vision.small).toEqual({ provider: "openai", model: "gpt-6-luna" });
+  });
+  it("an unknown preset changes nothing", () => {
+    expect(resolveRouting({ ANTHROPIC_API_KEY: "k", MODEL_PRESET: "nope" }).roles.top.provider).toBe("anthropic");
+  });
 });
 
 describe("protected names", () => {

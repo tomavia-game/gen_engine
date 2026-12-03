@@ -10,7 +10,7 @@
  *   GET  /api/games/:id                                        -> { game }
  *   POST /api/games/:id/publish    { editToken }              -> { game }
  *   GET  /api/games?limit=n                                    -> { games } recently published
- *   GET  /api/health                                           -> { ok, storage, pipeline }
+ *   GET  /api/health                                           -> ApiHealth
  */
 
 export type StageId = "intake" | "brief" | "skeleton" | "fill" | "assets" | "verify" | "repair" | "publish";
@@ -126,11 +126,39 @@ export interface MatureInfo {
   confirmedAt?: number;
 }
 
+/**
+ * Which text models write a game.
+ * "default": the models the server is configured with.
+ * "savant": SubQ Savant, a small low-cost model, writes every text stage (reading the
+ * idea, the plan, the game's parts, repairs). Images and moderation are not affected.
+ */
+export const MODEL_CHOICES = ["default", "savant"] as const;
+export type ModelChoice = (typeof MODEL_CHOICES)[number];
+
+/** Body of GET /api/health. */
+export interface ApiHealth {
+  ok: boolean;
+  storage: string;
+  pipeline: string;
+  /** The site asks for an access code before it makes a game. */
+  accessCode?: boolean;
+  /**
+   * Model choices this server can run beside "default" (it holds the credentials for them).
+   * Absent or empty: only the default. The web app offers a switch for each one listed.
+   */
+  models?: ModelChoice[];
+}
+
 /** Body of POST /api/jobs. */
 export interface CreateJobRequest {
   prompt: string;
   /** The site's access code, when it asks for one (GET /api/health reports `accessCode: true`). */
   accessCode?: string;
+  /**
+   * Which models write this game. Absent means "default". A choice the server does not
+   * offer (see ApiHealth.models) is ignored and the job runs on the default.
+   */
+  model?: ModelChoice;
 }
 
 /** Body of POST /api/jobs/:id/start. */
@@ -158,6 +186,11 @@ export interface Job {
    */
   status: "questions" | "running" | "needs_shots" | "done" | "failed" | "review";
   prompt: string;
+  /**
+   * The model choice this job runs on, set at creation and kept for every later phase
+   * (intake, plan, build). Absent means "default".
+   */
+  model?: ModelChoice;
   /** One-line restatement of the idea from intake. */
   summary?: string;
   questions?: OnboardingQuestion[];

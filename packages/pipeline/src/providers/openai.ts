@@ -9,12 +9,16 @@ export interface TextResult {
   stop: string;
 }
 
-/** OpenAI Responses API with strict json_schema output, plus moderation and images. */
+/**
+ * OpenAI Responses API with strict json_schema output, plus moderation and images.
+ * With `baseURL` the same client serves an API that speaks the Responses protocol
+ * (SubQ, see subq.ts); moderation and images exist only on OpenAI itself.
+ */
 export class OpenAIProvider {
   readonly client: OpenAI;
-  constructor(apiKey: string | undefined) {
+  constructor(apiKey: string | undefined, opts: { baseURL?: string } = {}) {
     // The workspace proxy injects the real key; the SDK insists on a non-empty value.
-    this.client = new OpenAI({ apiKey: apiKey || "proxy-injected", maxRetries: 0 });
+    this.client = new OpenAI({ apiKey: apiKey || "proxy-injected", maxRetries: 0, ...(opts.baseURL ? { baseURL: opts.baseURL } : {}) });
   }
 
   async json(model: string, req: JsonRequest, opts: { instructed?: boolean; images?: ImageInput[] } = {}): Promise<TextResult> {

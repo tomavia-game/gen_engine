@@ -4,6 +4,7 @@ import { RefusalError, retryOnce, SchemaRejectedError } from "../util/retry";
 import { AnthropicProvider } from "./anthropic";
 import type { CostMeter } from "./cost";
 import { OpenAIProvider } from "./openai";
+import { createSubQ, presetOf, savantRoles } from "./subq";
 import {
   refString,
   type ImageRequest,
@@ -38,18 +39,31 @@ export const DEFAULT_IMAGE_FAST = "gpt-image-2.6-flare";
 
 export function parseRef(s: string): ModelRef {
   const i = s.indexOf(":");
-  if (i < 0) return { provider: s.startsWith("claude") ? "anthropic" : "openai", model: s };
+  if (i < 0) return { provider: s.startsWith("claude") ? "anthropic" : s.startsWith("subq") ? "subq" : "openai", model: s };
   const p = s.slice(0, i).toLowerCase();
-  return { provider: p === "anthropic" || p === "claude" ? "anthropic" : "openai", model: s.slice(i + 1) };
+  const provider = p === "anthropic" || p === "claude" ? "anthropic" : p === "subq" || p === "subquadratic" ? "subq" : "openai";
+  return { provider, model: s.slice(i + 1) };
 }
 
 /**
  * Resolve the model for each role from env. Anthropic roles fall back to the
  * OpenAI model of the same tier when no Claude credential is present.
+ *
+ * `roles` are the text roles. `vision` is the same unless a role's provider
+ * cannot take inline images (SubQ): then that role's vision calls run on the
+ * model the role would have had without the preset.
  */
-export function resolveRouting(env: Record<string, string | undefined>): { roles: Record<Role, ModelRef>; notes: string[] } {
+export function resolveRouting(env: Record<string, string | undefined>): { roles: Record<Role, ModelRef>; vision: Record<Role, ModelRef>; notes: string[] } {
   const hasClaude = !!(env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN);
   const notes: string[] = [];
+  const preset = presetOf(env);
+  if (preset === "savant") {
+    // The base routing is computed quietly: its notes are about models this job does not write with.
+    const base = resolveRouting({ ...env, MODEL_PRESET: undefined });
+    const roles = savantRoles(env, parseRef);
+    notes.push(`Model preset "savant": every text stage ran on ${refString(roles.top)}; images, moderation and screenshot checks stay on the usual models.`);
+    return { roles, vision: base.roles, notes };
+  }
   const roles = {} as Record<Role, ModelRef>;
   for (const role of ["small", "mid", "top"] as Role[]) {
     const key = `MODEL_${role.toUpperCase()}`;
@@ -61,7 +75,15 @@ export function resolveRouting(env: Record<string, string | undefined>): { roles
     }
     roles[role] = ref;
   }
-  return { roles, notes };
+  const vision = { ...roles };
+  for (const role of ["small", "mid", "top"] as Role[]) {
+    if (roles[role].provider !== "subq") continue;
+    // An explicit subq: role outside the preset: screenshots go to the tier's usual model.
+    let ref = parseRef(DEFAULT_MODELS[role]);
+    if (ref.provider === "anthropic" && !hasClaude) ref = parseRef(OPENAI_FALLBACK[role]);
+    vision[role] = ref;
+  }
+  return { roles, vision, notes };
 }
 
 export interface RouterOptions {
@@ -75,13 +97,15 @@ export interface RouterOptions {
 
 export function createModels(opts: RouterOptions): Models {
   const { env, meter, clock } = opts;
-  const { roles, notes } = resolveRouting(env);
+  const { roles, vision, notes } = resolveRouting(env);
   for (const n of notes) meter.note(n);
   const image = env.MODEL_IMAGE || DEFAULT_IMAGE;
   const imageFast = env.MODEL_IMAGE_FAST || DEFAULT_IMAGE_FAST;
   let openai: OpenAIProvider | undefined;
   let anthropic: AnthropicProvider | undefined;
+  let subq: OpenAIProvider | undefined;
   const oa = () => (openai ??= new OpenAIProvider(env.OPENAI_API_KEY));
+  const sq = () => (subq ??= createSubQ(env));
   const an = () => (anthropic ??= new AnthropicProvider(env.ANTHROPIC_API_KEY, env.ANTHROPIC_AUTH_TOKEN));
   /** Per model and schema, the strictness level that last worked (index into LOOSEN_STEPS; past the end = instructed JSON). */
   const schemaLevel = new Map<string, number>();
@@ -93,7 +117,7 @@ export function createModels(opts: RouterOptions): Models {
       const r =
         ref.provider === "anthropic"
           ? await an().json(ref.model, req, { instructed, images })
-          : { ...(await oa().json(ref.model, req, { instructed, images })), model: ref.model };
+          : { ...(await (ref.provider === "subq" ? sq() : oa()).json(ref.model, req, { instructed, images })), model: ref.model };
       const fallback = r.model !== ref.model ? `served by ${r.model} after a refusal fallback` : undefined;
       meter.record({ label: req.label, model: `${ref.provider}:${r.model}`, kind: images ? "vision" : "text", usage: r.usage, ms: clock.now() - t0, ok: true, stop: r.stop, ...(instructed ? { instructed } : {}), ...(fallback ? { note: fallback } : {}) }, req.role);
       return r.value;
@@ -117,7 +141,7 @@ export function createModels(opts: RouterOptions): Models {
   async function structured<T>(req: JsonRequest, images?: VisionRequest["images"]): Promise<T> {
     const cap = maxTokenCaps.get(req.label);
     if (cap) req = { ...req, maxTokens: cap };
-    const ref = roles[req.role];
+    const ref = (images ? vision : roles)[req.role];
     const key = `${refString(ref)}|${req.schemaName}`;
     // Strict decoding first; when the provider rejects the schema (e.g. "compiled grammar is too large"),
     // step down to the same structure with large enums as described strings, then to instructed JSON.

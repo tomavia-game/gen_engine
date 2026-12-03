@@ -23,8 +23,10 @@ export interface ProgressUpdate {
 export interface PipelineHost {
   /**
    * Configuration. Keys the pipeline reads:
-   *   ANTHROPIC_API_KEY, OPENAI_API_KEY
+   *   ANTHROPIC_API_KEY, OPENAI_API_KEY, SUBQ_API_KEY
    *   MODEL_SMALL, MODEL_MID, MODEL_TOP   as "<provider>:<model id>", e.g. "anthropic:claude-haiku-5-5"
+   *   MODEL_PRESET                        "savant" runs every text role on SubQ Savant, whatever MODEL_* say.
+   *                                       The host sets it per job from the job's ModelChoice.
    *   MODEL_IMAGE, MODEL_IMAGE_FAST       OpenAI image model ids
    *   MAX_IMAGES_PER_GAME, MAX_USD_PER_GAME
    */
