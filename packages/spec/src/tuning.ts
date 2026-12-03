@@ -516,8 +516,8 @@ export const CAMERA = {
   chase: { back: 4.2, up: 2.1, backDrive: 7.5, upDrive: 3.2 },
   /** Pitch limits in degrees (negative looks down). */
   pitch: { min: -70, max: 70, chaseMin: -35, chaseMax: 40 },
-  /** Radians per pixel of mouse movement and per second of full stick or key deflection. */
-  look: { mouse: 0.0024, stick: 2.6, key: 2.2 },
+  /** Radians per pixel of mouse movement (and of a touch drag), and per second of full stick or key deflection. */
+  look: { mouse: 0.0024, stick: 2.6, key: 2.2, touch: 0.006 },
   /** Near plane in tiles for first person, so walls an arm's length away do not clip. */
   near: 0.08,
   /**

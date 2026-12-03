@@ -4,7 +4,7 @@
  * layer acts on (`controlLabel`), grouped by situation so a player in a car reads how
  * to drive, and one on foot how to fight and build. Pure.
  */
-import { Button, type GameSpec, type SimState, type View } from "@gen/spec";
+import { Button, type CameraMode, type GameSpec, type SimState, type View } from "@gen/spec";
 import type { InputKind } from "../contracts";
 import type { Action } from "./bindings";
 import { controlLabel, type OpenAction } from "./openBindings";
@@ -29,7 +29,12 @@ export interface ControlGroup {
  * Controls of an open world for a device. `relevant` is the HUD's button mask (which
  * classic actions the game uses); `twinStick` whether the game aims with a second stick.
  */
-export function openControlGroups(spec: GameSpec, state: SimState, kind: InputKind, view: View, relevant: number, twinStick: boolean): ControlGroup[] {
+export function openControlGroups(
+  spec: GameSpec, state: SimState, kind: InputKind, view: View, relevant: number, twinStick: boolean,
+  /** F1: the camera in use; "chase" and "first" look with the mouse, stick or a drag. */
+  camera: CameraMode = "overhead",
+): ControlGroup[] {
+  const looking = camera !== "overhead" && spec.meta.render === "3d";
   const label = (a: ControlRow["action"]) => controlLabel(a, kind, view, "open");
   const row = (action: ControlRow["action"], name: string): ControlRow => ({ action, name, labels: label(action) });
   const has = (bit: number) => (relevant & bit) !== 0;
@@ -40,7 +45,8 @@ export function openControlGroups(spec: GameSpec, state: SimState, kind: InputKi
   const groups: ControlGroup[] = [];
 
   const foot: ControlRow[] = [row("move", "Move")];
-  if (twinStick || kind === "keyboard") foot.push(row(kind === "keyboard" ? "target" : "aim", "Aim"));
+  if (looking) foot.push(row("camera", "Look and aim"));
+  else if (twinStick || kind === "keyboard") foot.push(row(kind === "keyboard" ? "target" : "aim", "Aim"));
   if (has(Button.Attack)) foot.push(row("attack", arsenal ? "Fire" : "Attack"));
   if (has(Button.Secondary)) foot.push(row("secondary", blocks ? "Secondary, mine" : "Secondary"));
   if (has(Button.Special)) foot.push(row("special", "Special"));
@@ -53,7 +59,8 @@ export function openControlGroups(spec: GameSpec, state: SimState, kind: InputKi
     if (kind !== "touch") foot.push(row("wheel", "Weapon wheel"));
     if (kind === "keyboard") foot.push(row("select", "Pick a weapon"));
   }
-  if (kind !== "touch" && spec.meta.render === "3d") foot.push(row("camera", "Turn the camera"));
+  if (!looking && kind !== "touch" && spec.meta.render === "3d") foot.push(row("camera", "Turn the camera"));
+  if (spec.meta.render === "3d") foot.push(row("view", "Change the camera"));
   groups.push({ title: "On foot", rows: foot, current: !open?.vehicle && !open?.build });
 
   if (vehicles) {
@@ -76,7 +83,7 @@ export function openControlGroups(spec: GameSpec, state: SimState, kind: InputKi
       row("build", "Build mode"),
       row("place", "Place a block"),
       row("mine", "Mine"),
-      row("target", kind === "gamepad" ? "Face the cell to build on" : "Pick the cell"),
+      row(looking ? "camera" : "target", looking ? "Look at the cell" : kind === "gamepad" ? "Face the cell to build on" : "Pick the cell"),
     ];
     if (heldBlockItems(spec, state).length > 1 || kind !== "touch") build.push(row(kind === "keyboard" ? "select" : "next", "Pick a block"));
     groups.push({ title: "Building", rows: build, current: !!open?.build });

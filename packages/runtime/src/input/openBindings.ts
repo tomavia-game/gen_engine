@@ -18,7 +18,7 @@ export type BindingProfile = "classic" | "open";
  * UI commands (`menu`, `build`, `select_weapon`), resolved against the game state by
  * `input/camera.ts`. "select:<n>" picks wheel slot or hotbar slot n (0-based).
  */
-export type OpenIntent = "map" | "craft" | "inventory" | "build" | `select:${number}`;
+export type OpenIntent = "map" | "craft" | "inventory" | "build" | "view" | `select:${number}`;
 
 /**
  * Driving controls that are not buttons of the sim either: the input layer turns
@@ -29,7 +29,7 @@ export type DriveControl = "accelerate" | "brake";
 /** Open-world actions that have a binding, for glyphs, hints and the controls list. */
 export type OpenAction =
   | "reload" | "next" | "prev" | "wheel" | "map" | "craft" | "inventory" | "build"
-  | "accelerate" | "brake" | "steer" | "handbrake" | "horn" | "exit" | "camera" | "select" | "place" | "mine" | "target";
+  | "accelerate" | "brake" | "steer" | "handbrake" | "horn" | "exit" | "camera" | "select" | "place" | "mine" | "target" | "view";
 
 /* ---------------------------------------------------------------- keyboard */
 
@@ -50,6 +50,8 @@ export const OPEN_KEY_INTENTS: Readonly<Record<string, OpenIntent>> = {
   KeyC: "craft",
   KeyI: "inventory",
   KeyB: "build",
+  // F1: cycle the camera (overhead, chase, first person).
+  KeyY: "view",
   Digit1: "select:0", Digit2: "select:1", Digit3: "select:2", Digit4: "select:3", Digit5: "select:4",
   Digit6: "select:5", Digit7: "select:6", Digit8: "select:7", Digit9: "select:8",
 };
@@ -103,8 +105,18 @@ export const TRIGGERS: ReadonlySet<number> = new Set([Pad.LT, Pad.RT]);
 
 type Kind = "keyboard" | "gamepad" | "touch";
 
+/**
+ * F1: whether the camera is a chase or first-person one, so "camera" names mouse look
+ * (the player shell sets it when the mode changes; labels only).
+ */
+let lookLabels = false;
+export function setLookLabels(on: boolean): void {
+  lookLabels = on;
+}
+
 /** Labels for an open-world action on a device. Touch labels are the on-screen button names. */
 export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
+  if (action === "view") return kind === "keyboard" ? ["Y"] : ["Pause"];
   if (kind === "keyboard") {
     switch (action) {
       case "reload": return ["R"];
@@ -121,7 +133,7 @@ export function openBindingLabel(action: OpenAction, kind: Kind): string[] {
       case "handbrake": return ["Space"];
       case "horn": return ["G"];
       case "exit": return ["E"];
-      case "camera": return ["Z X"];
+      case "camera": return lookLabels ? ["Mouse", "Z X"] : ["Z X"];
       case "select": return ["1-9"];
       case "place": return ["LMB", "J"];
       case "mine": return ["RMB", "K"];
@@ -181,7 +193,7 @@ export const OPEN_CONTROL_TOKENS: readonly OpenAction[] = [
 ];
 
 export function isOpenAction(s: string): s is OpenAction {
-  return (OPEN_CONTROL_TOKENS as readonly string[]).includes(s) || s === "select" || s === "target";
+  return (OPEN_CONTROL_TOKENS as readonly string[]).includes(s) || s === "select" || s === "target" || s === "view";
 }
 
 const CLASSIC_ACTIONS = new Set(["jump", "attack", "secondary", "special", "dash", "interact", "item", "pause", "confirm", "back", "move", "aim"]);

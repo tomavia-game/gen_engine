@@ -1,5 +1,6 @@
 /** Pause menu: resume, restart, volume, and the controls for the current device. */
 import { useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactElement } from "react";
+import type { CameraMode } from "@gen/spec";
 import { useHud } from "../context";
 import { useMenu, NAV_ATTR } from "../nav";
 import { Glyph, GlyphFor, ACTION_ICON, type GlyphAction } from "../Glyph";
@@ -127,10 +128,15 @@ export function ControlsReference(): ReactElement {
   );
 }
 
+/** F1: the camera modes as the pause menu names them. */
+export const CAMERA_NAMES: Record<CameraMode, string> = { overhead: "From above", chase: "Behind", first: "First person" };
+
 export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void; onRestart(): void; onVolume(m: number, s: number): void }): ReactElement {
-  const { sound, graphics } = useHud();
+  const { sound, graphics, cameraChoice } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const [gfx, setGfx] = useState<"2d" | "3d">(() => graphics?.current() ?? "3d");
+  const [cam, setCam] = useState<CameraMode>(() => cameraChoice?.current() ?? "overhead");
+  const camModes = cameraChoice?.modes() ?? [];
   const [vol, setVol] = useState<Volume>(() => loadVolume() ?? { music: 0.8, sfx: 0.8 });
   const [confirming, setConfirming] = useState(false);
   useMenu(ref, { onBack: () => { sound("ui_back"); onResume(); }, onMove: () => sound("ui_move") });
@@ -190,6 +196,22 @@ export function PauseMenu({ onResume, onRestart, onVolume }: { onResume(): void;
                 }}
               >
                 <Icon name="sparkle" /> Graphics: {gfx === "3d" ? "3D" : "2D"} <span style={{ opacity: 0.7, fontWeight: 400 }}>(switch to {gfx === "3d" ? "2D" : "3D"})</span>
+              </button>
+            )}
+            {cameraChoice && camModes.length > 1 && (!graphics || gfx === "3d") && (
+              <button
+                type="button"
+                className="gx-btn"
+                data-gx-camera={cam}
+                {...{ [NAV_ATTR]: "" }}
+                onClick={() => {
+                  sound("ui_select");
+                  const next = camModes[(camModes.indexOf(cam) + 1) % camModes.length] ?? "overhead";
+                  cameraChoice.set(next);
+                  setCam(next);
+                }}
+              >
+                <Icon name="route" /> Camera: {CAMERA_NAMES[cam]} <span style={{ opacity: 0.7, fontWeight: 400 }}>(switch to {CAMERA_NAMES[camModes[(camModes.indexOf(cam) + 1) % camModes.length] ?? "overhead"]})</span>
               </button>
             )}
           </div>
