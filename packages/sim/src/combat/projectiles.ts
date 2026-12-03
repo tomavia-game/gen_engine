@@ -49,6 +49,9 @@ export interface ShotOpts {
 
 const q: Entity[] = [];
 
+/** Systems that adjust a shot as it is fired (X1: shots to and from a roof fly over the wall below it). */
+export const SHOT_HOOKS: ((g: Game, e: Entity) => void)[] = [];
+
 export function spawnShot(g: Game, o: ShotOpts): Entity {
   const r = o.r ?? 0.18;
   const e = g.newEntity("projectile", o.variant, o.x, g.side ? o.y + r : o.y, r * 2, r * 2);
@@ -77,6 +80,7 @@ export function spawnShot(g: Game, o: ShotOpts): Entity {
     e.collide = false;
     e.ai.persist = true;
   }
+  for (let i = 0; i < SHOT_HOOKS.length; i++) SHOT_HOOKS[i]!(g, e);
   g.emit({ t: "shoot", id: e.id, variant: o.variant, x: o.x, y: o.y, dir: o.dir });
   return e;
 }

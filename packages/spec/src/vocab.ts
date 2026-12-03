@@ -45,9 +45,9 @@ export const ABILITIES = v({
   hotwire: { desc: "Can take parked or moving vehicles that belong to others; without it only vehicles the player owns can be driven.", views: ["top"] },
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the work package named in the comment enables it.
   /** X1 exploration. */
-  vault: { desc: "Jump with the jump button: hop low walls, fences and one-tile gaps, and leap between rooftops that are close together.", views: ["top"], enabled: false },
+  vault: { desc: "Jump with the jump button: hop low walls, fences and one-tile gaps, and leap between rooftops that are close together.", views: ["top"] },
   /** X1 exploration. */
-  climb: { desc: "Climb ladders, drainpipes and vines to rooftops and ledges, ride zip lines, and drop back down.", views: ["top"], enabled: false },
+  climb: { desc: "Climb ladders, drainpipes and vines to rooftops and ledges, ride zip lines, and drop back down.", views: ["top"] },
   /** M1 missions: stealth. */
   sneak: { desc: "Hold the sneak button to move quietly: guards, the law and animals notice the player only from close by.", views: ["top"], enabled: false },
 });
@@ -326,7 +326,7 @@ export const OBJECTIVES = v({
   /** M1 missions. */
   tail: { desc: "Follow NPC ref (on foot, or in the vehicle this stage's begin actions give them) to landmark to without being noticed and without losing them: stay behind, not too close and not too far.", views: ["top"], enabled: false },
   /** X1 exploration. */
-  discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, or empty for any place not yet on the map.", views: ["top"], enabled: false },
+  discover: { desc: "Find n places: ref = a point of interest kind (tower, ruin, cave), 'secret' for hidden stashes, or empty for any place not yet on the map.", views: ["top"] },
   /** V1 survival depth. */
   tame: { desc: "Tame n of creature ref by feeding it the food it likes.", views: ["top"], enabled: false },
   /** C1 city depth. */
@@ -370,8 +370,8 @@ export const TRIGGERS = v({
   /** S5 */ mission_failed: { desc: "A quest's stage fails. ref = quest id (empty = any).", views: ["top"] },
   /** S3 */ rep_reached: { desc: "Reputation with faction ref reaches n (-100..100) from either side.", views: ["top"] },
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package fires it.
-  /** X1 */ discovered: { desc: "The player finds a place for the first time. ref = landmark id, a point of interest kind, or 'secret' (empty = any).", views: ["top"], enabled: false },
-  /** X1 */ entered_building: { desc: "The player goes inside a building. ref = landmark id (empty = any building).", views: ["top"], enabled: false },
+  /** X1 */ discovered: { desc: "The player finds a place for the first time. ref = landmark id, a point of interest kind, or 'secret' (empty = any).", views: ["top"] },
+  /** X1 */ entered_building: { desc: "The player goes inside a building. ref = landmark id (empty = any building).", views: ["top"] },
   /** M1 */ act_began: { desc: "Story act n begins (1-based).", views: ["top"], enabled: false },
   /** V1 */ tamed: { desc: "The player tames creature ref (empty = any).", views: ["top"], enabled: false },
   /** C1 */ job_done: { desc: "The player finishes a fare, delivery or target of side job ref (empty = any).", views: ["top"], enabled: false },
@@ -491,7 +491,7 @@ export const ITEM_KINDS = v({
   /** V1 */ food: { desc: "Eaten from the quick slot or the inventory: fills hunger by tier n (1-5) and heals a little.", views: ["top"], enabled: false },
   /** V1 */ seed: { desc: "Planted on open ground to grow crop block ref, harvested when grown.", views: ["top"], enabled: false },
   /** C1 */ armor: { desc: "Worn as soon as it is picked up or bought: absorbs damage of tier n (1-5) until it is used up.", views: ["top"], enabled: false },
-  /** X1 */ note: { desc: "A note, tape or journal page found while exploring: reading it shows its desc; ref = a flag it sets (optional).", views: ["top"], enabled: false },
+  /** X1 */ note: { desc: "A note, tape or journal page found while exploring: reading it shows its desc; ref = a flag it sets (optional).", views: ["top"] },
 });
 export type ItemKind = keyof typeof ITEM_KINDS;
 
