@@ -178,6 +178,13 @@ export const CODES = {
   "open.explore_climb": { severity: "warn", desc: "Roofs can be climbed but the player never gets the climb ability." },
   "open.explore_discover": { severity: "error", desc: "A discover stage counts something the world never has enough of." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
+  /* Story (M1, docs/FLESHOUT.md; open/story.ts) */
+  "open.story_act": { severity: "error", desc: "A mission's act is outside open.story.acts, an act has no story mission, or the finale or a story mission sits outside the act order." },
+  "open.story_act_order": { severity: "error", desc: "A mission requires a mission of a later act, so neither is ever offered." },
+  "open.story_ending": { severity: "error", desc: "Endings with the same id, a last ending with conditions, or set_ending naming no ending." },
+  "open.story_ref": { severity: "error", desc: "A call or the rival names someone who is not an NPC of the game." },
+  "open.story_tail": { severity: "error", desc: "A tail objective follows no NPC on the streets, or leads to no landmark a road reaches." },
+  "open.story_no_sneak": { severity: "warn", desc: "A stage fails when the player is seen, but the player can never sneak." },
 
   /*
    * Open-world playtests (V2, src/dynamic/open/). Per-mission runs from the solver's

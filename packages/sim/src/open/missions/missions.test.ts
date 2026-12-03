@@ -5,7 +5,7 @@
  * level (S3) are faked through `setMissionDeps` and two stand-in actions.
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { Button, ECONOMY, MISSION, type Action, type GameSpec, type SimEvent } from "@gen/spec";
+import { Button, ECONOMY, MISSION, STORY, type Action, type GameSpec, type SimEvent } from "@gen/spec";
 import type { Entity } from "../../entity";
 import type { Game } from "../../game";
 import { ACTION_IMPLS } from "../../logic";
@@ -21,6 +21,7 @@ import { landmarkPoint } from "./places";
 import { sharedName } from "./describe";
 import { offerFirst } from "./offers";
 import { spawnVehicle } from "../vehicles";
+import { setStealthProbe } from "../story/stealth";
 
 /* ------------------------------------------------------------- fakes */
 
@@ -28,6 +29,7 @@ let driving: { id: number; ref: string; kind: string } | null = null;
 let wanted = 0;
 let seen = false;
 let restore: (() => void) | null = null;
+let restoreProbe: (() => void) | null = null;
 const saved: Record<string, ((g: Game, a: Action) => void) | undefined> = {};
 
 beforeEach(() => {
@@ -35,6 +37,8 @@ beforeEach(() => {
   wanted = 0;
   seen = false;
   restore = setMissionDeps({ vehicle: () => driving, wanted: () => wanted, seenBy: () => seen });
+  // The spotted fail waits for the story system's notice meter (M1); it reads the same fake.
+  restoreProbe = setStealthProbe(() => seen);
   for (const k of ["add_wanted"]) saved[k] = ACTION_IMPLS[k];
   // Stand-in for S3: a wanted level. Vehicles are the vehicle system's own; which one the
   // player is in is faked so tests need not drive.
@@ -43,6 +47,7 @@ beforeEach(() => {
 
 afterEach(() => {
   restore?.();
+  restoreProbe?.();
   for (const k in saved) {
     if (saved[k]) ACTION_IMPLS[k] = saved[k]!;
     else delete ACTION_IMPLS[k];
@@ -244,7 +249,10 @@ describe("escape", () => {
     expect(qstate(g, "m").stage).toBe(1);
     expect(view(g, "m").fails).toEqual(["Do not let the Nightjar Syndicate see you"]);
     seen = true;
+    // Not at first sight: the notice meter fills over STORY.noticeFill seconds.
     run(g, 1);
+    expect(g.state.mode).toBe("playing");
+    run(g, Math.ceil(STORY.noticeFill * 60) + 5);
     expect(g.state.open!.failed?.why).toBe("The Nightjar Syndicate saw you.");
   });
 });
@@ -375,12 +383,14 @@ describe("fail conditions already true when a stage begins", () => {
     const g = game(CITY, [mission("m", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "spotted", ref: "nightjar" }] }])]);
     seen = true;
     start(g, "m");
-    run(g, 10);
+    // The chance is the notice meter's fill time (M1): out of sight before it fills, nothing happens.
+    run(g, Math.floor(STORY.noticeFill * 60) - 10);
     expect(g.state.open!.failed).toBeFalsy();
     seen = false;
-    run(g, 1);
+    run(g, Math.ceil(STORY.noticeDrain * 60) + 5);
+    expect(g.state.open!.failed).toBeFalsy();
     seen = true;
-    run(g, 1);
+    run(g, Math.ceil(STORY.noticeFill * 60) + 5);
     expect(g.state.open!.failed?.why).toBe("The Nightjar Syndicate saw you.");
   });
 });

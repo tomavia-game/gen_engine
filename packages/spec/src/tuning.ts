@@ -624,6 +624,22 @@ export const STORY = {
   sneakSight: 0.4,
   /** Sneaking speed as a share of walking speed. */
   sneakSpeed: 0.5,
+  /** A watcher notices someone walking (not sneaking) this close from any side, cone or not. Tiles. */
+  hear: 1.6,
+  /** Notice fills up to this many times faster at point blank than at the edge of sight. */
+  noticeClose: 2,
+  /** An idle watcher's gaze sweeps this far (radians) either side of where it last faced. */
+  sweep: 0.55,
+  /** Seconds the act banner stays on screen. */
+  actBanner: 7,
+  /** At most this many calls wait in the queue; older ones are dropped. */
+  callQueue: 6,
+  /** Tail objective: the target walks at this share of the player's walking speed, and drives at this share of the player's vehicle's top speed (or the fastest common car's). */
+  tailWalk: 0.72,
+  tailDrive: 0.6,
+  /** Tail objective: the target starts moving when the player comes this close (tiles; the drive value when it drives). */
+  tailStart: 24,
+  tailStartDrive: 40,
 } as const;
 
 /** V1 survival depth (sim). */

@@ -266,6 +266,16 @@ Every new objective type is describable and locatable:
 
 Instruction composition belongs to the composer on `fixing_text` (`logic/quests.ts`). S5 registers describers and targeters for the new types through a table that composer exposes (agreed with its owner; see [Collisions](#where-two-packages-would-touch-the-same-file)).
 
+### Story: acts, calls, endings, stealth and tails (M1)
+
+The story system (`packages/sim/src/open/story/`) sits on top of missions and is inert when a game uses none of it.
+
+- **Acts.** `open.story.acts` lists the acts; `Mission.act` puts a mission in one. The current act is the lowest act that still has an unfinished story mission or finale. When it rises the act banner shows its title and intro (`OpenView.act`), the `act` event is emitted and the trigger `act_began` fires; condition `act` compares against it. Missions of a later act are held back (no offer card, no marker) until the earlier acts are done.
+- **Calls.** Action `call` (ref = NPC, text = what they say, shown as written) queues a phone or radio call (`OpenView.call`, the `call` event). Time on screen is `STORY.callBase` plus `callPerChar` per character, with `callGap` between calls; calls wait while a dialogue, menu or cutscene has the screen; `call_dismiss` puts one away. A call from someone dead or unknown is dropped, and a call in a stage's `begin` is not repeated on a retry.
+- **Endings.** `open.story.endings` are tried in order on winning: the one chosen by `set_ending`, else the first whose conditions hold. It replaces the win text, its title shows as a banner, and its id is kept (flag `ending:<id>`).
+- **Stealth.** Ability `sneak` (`Button.Sneak`, flag `Sneaking`): slower movement and a shorter notice distance. Watchers see in a cone (`STORY.sight`, `sightCone`) blocked by walls; their notice fills over `noticeFill` and drains over `noticeDrain` (`OpenView.stealth`, the `stealth` event). The mission fail `spotted` triggers when the meter fills. `playerHidden(g)` is exported for other systems.
+- **Tail.** Objective `tail` (ref = NPC, to = landmark): the target walks the road route, or drives it when the stage's `begin` spawns a vehicle. Too close fails as spotted, behind the far edge for `lostSeconds` fails as lost, and the target's arrival completes it. Instruction: "Follow Ines Larkspur to Gull Hall in Harbor Row without being seen" ("Drop back from ..." when too close, "Catch up with ..." when falling behind); the target is the live entity.
+
 ### Death and respawn (S1)
 
 With `lose.death: "respawn"` an open-world death respawns at the nearest unlocked safehouse, bed or clinic (or home), costs `ECONOMY.deathCost` percent of money, clears wanted, keeps items and tools, and fails any active timed or escort stage (retry offered). Permadeath is not offered for open worlds (compile forces respawn).

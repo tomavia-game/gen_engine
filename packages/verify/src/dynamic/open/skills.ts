@@ -11,12 +11,14 @@
  *   stage's `to` landmark).
  * - collect of something mined or crafted: make it.
  * - tame: get the food, find the animal, feed it (wild.ts).
+ * - tail: keep the target within the band the tail gauge shows (tail.ts).
  */
 import type { Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
 import { tameGoal } from "./wild";
 import { exploreGoal } from "./explore";
+import { tailGoal } from "./tail";
 
 export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | null {
   const st = bot.state;
@@ -51,6 +53,8 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
       }
       return e ? { kind: "chase", area: st.areaId, entity: e.id, x: e.x, y: e.y, why: `chase ${o.ref}` } : null;
     }
+    case "tail":
+      return tailGoal(bot, o);
     case "gather": {
       if (!s) return null;
       return s.mineFor(o.ref, `gather ${o.ref} (${left} more)`, 0, new Set()) ?? null;

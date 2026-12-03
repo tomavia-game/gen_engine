@@ -1,6 +1,6 @@
 /** Missions with the real crime system: escape, the wanted and spotted fail conditions, reputation rewards. */
 import { describe, expect, it } from "vitest";
-import { FACTION, WANTED } from "@gen/spec";
+import { FACTION, STORY, WANTED } from "@gen/spec";
 import type { Game } from "../../game";
 import { run } from "../../testing";
 import { openGame, openSpec, quest } from "../core/test-helpers";
@@ -48,7 +48,7 @@ describe("missions and the wanted level", () => {
     expect(g.state.open!.failed?.why).toBe("You reached 2 wanted stars.");
   });
 
-  it("spotted: a hostile member of the faction in sight fails the stage; neutral ones do not count", () => {
+  it("spotted: a hostile member of the faction in sight fails the stage once its notice fills; neutral ones do not count", () => {
     const g = game([mission("m", [{ text: "y", objective: { type: "drive", to: "palm_gazebo" }, fail: [{ kind: "spotted", ref: "nightjar" }] }])]);
     onRoad(g, 120.5);
     start(g, "m");
@@ -56,7 +56,10 @@ describe("missions and the wanted level", () => {
     run(g, 5);
     expect(g.state.mode).toBe("playing");
     thug.ai.owProv = true;
+    // Not at first sight (M1 stealth): the thug's notice fills over STORY.noticeFill seconds first.
     run(g, 3);
+    expect(g.state.mode).toBe("playing");
+    run(g, Math.ceil(STORY.noticeFill * 60) + 30);
     expect(g.state.open!.failed?.why).toBe("The Nightjar Syndicate saw you.");
   });
 
