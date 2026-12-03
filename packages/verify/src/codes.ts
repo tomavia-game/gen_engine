@@ -193,6 +193,11 @@ export const CODES = {
   "open.story_tail": { severity: "error", desc: "A tail objective follows no NPC on the streets, or leads to no landmark a road reaches." },
   "open.story_no_sneak": { severity: "warn", desc: "A stage fails when the player is seen, but the player can never sneak." },
 
+  /* C1 city depth (src/open/city.ts): side jobs and property. */
+  "city.job_invalid": { severity: "error", desc: "A side job that cannot run: an unknown kind, vehicle, place, target or faction, a taxi without a vehicle, a vigilante not working for the law, a vehicle nobody can get." },
+  "city.property_invalid": { severity: "error", desc: "A property whose place is not a district landmark of poi kind property, or whose vehicle does not exist." },
+  "city.buy_unaffordable": { severity: "error", desc: "A mission asks the player to buy a property the story money before it cannot pay for (a warning or note when side jobs can earn the rest)." },
+
   /*
    * Open-world playtests (V2, src/dynamic/open/). Per-mission runs from the solver's
    * injected starts and the survival ladder; messages name the mission, the stage, what

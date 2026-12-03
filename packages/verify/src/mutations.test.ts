@@ -711,8 +711,8 @@ describe("mutation suite", () => {
       // Raised by the pipeline after structural repair (it compares the final game with the authored one).
       "text.stale_name",
       ...Object.keys(CODES).filter((k) => k.startsWith("world.") || k.startsWith("playtest.") || k.startsWith("inject.") || k.startsWith("balance.")),
-      // Open-world codes and the content limits are exercised by open/mutations.test.ts on the open fixtures.
-      ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k === "text.limit"),
+      // Open-world codes (L1's life.* and C1's city.* among them) and the content limits are exercised by open/mutations.test.ts on the open fixtures.
+      ...Object.keys(CODES).filter((k) => k.startsWith("open.") || k.startsWith("life.") || k.startsWith("city.") || k === "text.limit"),
       // V1 survival-depth codes are exercised by open/wild.test.ts.
       ...Object.keys(CODES).filter((k) => k.startsWith("wild."))]);
     const wanted = new Set(cases.flatMap((c) => c.want.map((w) => w.code)));

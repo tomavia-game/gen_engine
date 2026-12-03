@@ -320,6 +320,10 @@ Helpers for other packages (`src/open/crime/index.ts`):
 | Bots | `state.open.wanted` (level, searching, search circle, escape fill), `state.open.arsenal`, `crime(g)` for tests. |
 | Injection | `wanted` sets the level with the search centre at the player; `rep` sets reputation; `items` set rounds directly. |
 
+## City depth (C1, `src/open/city/`)
+
+Side jobs, property, selling, armour and arrests (docs/OPENWORLD.md, "Side jobs, property and the law's arrests"). The OpenSystem `city` (order 25) keeps everything in `g.d.ow.city` (`data.ts`, versioned): the running job and its step, job totals (the `job` objective counts from them), owned property and banked income, worn armour, arrest bookkeeping, and the events read since the last world tick (`events.ts`: read at every view sync too, because the world tick does not run during hit-stop and a consumer may drain events after any step). Each job kind is a module in `kinds.ts` (`JOB_KIND_IMPLS`) with `begin`, `tick`, `say` and `offer`; `jobs.ts` runs starting, the vehicle, paying, ending and the step's target; `places.ts` chooses fares, doors and target spots with `g.rand()` in reachable districts and out of sight (`spawnOk`, `hostileSpawnOk`). `combat/damage.ts` has one seam for it, `setPlayerHurtHook`: worn armour soaks the damage, then a lethal hit at one or two stars becomes an arrest (`busted.ts`), carried out next step through the core's `respawn`. Everything but `shop_sell` is off unless the game has jobs, properties or armour items (`usesCity`). The guide's `job` and `buy` describers are in `guide.ts`; `sell.ts` is pure over the spec so the runtime's Sell tab uses it too.
+
 ## Missions (S5, `src/open/missions/`)
 
 The system with id `"missions"` (order 40). Saved data is `g.d.ow.missions`

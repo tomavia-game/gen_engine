@@ -9,6 +9,7 @@ import { formatTime } from "../labels";
 import { humanize } from "../notices";
 import { TICK_HZ } from "@gen/spec";
 import { TitleBackdrop } from "./TitleIntro";
+import { SellList, ShopTabs, type ShopTab } from "../open/flesh/CitySell";
 
 const navAttr = { [NAV_ATTR]: "" };
 
@@ -18,6 +19,8 @@ export function ShopScreen({ active }: { active: boolean }): ReactElement | null
   const { state, spec, send, sound } = useHud();
   const ref = useRef<HTMLDivElement>(null);
   const shop = state.shop;
+  // C1: open worlds add a Sell tab (ui/open/flesh/CitySell.tsx).
+  const [tab, setTab] = useState<ShopTab>("buy");
   const close = () => {
     sound("ui_back");
     send({ type: "close" });
@@ -39,7 +42,8 @@ export function ShopScreen({ active }: { active: boolean }): ReactElement | null
             <span className="gx-wallet" aria-label={`You have ${wallet}`}><ItemIcon item={cur} />{wallet}</span>
           ) : null}
         </div>
-        <div className="gx-shop-list" data-gx-scroll="">
+        {spec.open ? <ShopTabs tab={tab} onTab={setTab} /> : null}
+        {spec.open && tab === "sell" ? <SellList /> : <div className="gx-shop-list" data-gx-scroll="">
           {shop.items.map((s) => {
             const item = spec.items.find((i) => i.id === s.item);
             const owned = state.player.inventory[s.item] ?? 0;
@@ -68,7 +72,7 @@ export function ShopScreen({ active }: { active: boolean }): ReactElement | null
               </button>
             );
           })}
-        </div>
+        </div>}
         <button type="button" className="gx-btn" {...navAttr} onClick={close}>
           Leave <Glyph action="back" />
         </button>

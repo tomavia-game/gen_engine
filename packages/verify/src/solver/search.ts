@@ -565,6 +565,20 @@ export class Engine {
         return [...om.blocks.values()].some((b) => (b.kind === "built" || b.kind === "light" || b.kind === "station") && !!b.item && s.count(b.item) > 0);
       }
       case "discover": return discoverMet(this.m.spec, o, s.regions);
+      // C1: a job is met where it starts (its place gives its vehicle; else that vehicle);
+      // jobs that bring targets down need a way to damage. Property: its door is reached
+      // (whether the story pays its price is city.buy_unaffordable, packages/verify/src/open/city.ts).
+      case "job": {
+        const job = this.m.spec.jobs?.find((j) => j.id === o.ref) ?? (o.ref ? undefined : this.m.spec.jobs?.[0]);
+        if (!job) return false;
+        if (["vigilante", "bounty", "rampage"].includes(job.kind) && !this.canDamage(s)) return false;
+        if (job.at) return this.landmarkReached(P, job.at);
+        return !job.vehicle || this.vehicleMatches(s, job.vehicle);
+      }
+      case "buy": {
+        const p = this.m.spec.properties?.find((x) => x.id === o.ref);
+        return !!p && this.landmarkReached(P, p.at);
+      }
       default: return false;
     }
   }

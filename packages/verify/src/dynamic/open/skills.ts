@@ -12,8 +12,10 @@
  * - collect of something mined or crafted: make it.
  * - tame: get the food, find the animal, feed it (wild.ts).
  * - tail: keep the target within the band the tail gauge shows (tail.ts).
+ * - job: start the side job where the sim offers it (then the guide leads, step by step).
+ * - buy: buy the property at its door when the money is there, else start a side job.
  */
-import type { Objective } from "@gen/spec";
+import { NO_INPUT, type Objective } from "@gen/spec";
 import type { OpenBot } from "./bot";
 import type { Goal } from "./types";
 import { tameGoal } from "./wild";
@@ -82,6 +84,32 @@ export function skillGoal(bot: OpenBot, quest: string, o: Objective): Goal | nul
       if (!s || s.have(o.ref) >= Math.max(1, o.n)) return null;
       const made = s.recipeFor(o.ref) || [...s.blocks.values()].some((b) => b.drops?.some((d) => d.item === o.ref)) || (bot.spec.creatures ?? []).some((c) => c.kind !== "fish" && c.drops.some((d) => d.item === o.ref));
       return made ? s.need(o.ref, Math.max(1, o.n), `have ${o.n} ${o.ref}`) : null;
+    }
+    // C1 side jobs: start the job when the sim offers it here; while it runs the guide points at each fare,
+    // door or target (the director keeps the bot at the wheel for a driving job).
+    case "job": {
+      const jv = st.open?.job;
+      if (jv?.state === "offer" && (!o.ref || jv.job === o.ref)) {
+        bot.step({ ...NO_INPUT, ui: { type: "job", job: jv.job } });
+        return { kind: "skill", name: "job", why: `start ${jv.name}` };
+      }
+      return null;
+    }
+    // C1 property: buy it at its door once the money is there; short of it, start a side job the sim offers
+    // here (the guide sends the bot to one) and earn the rest.
+    case "buy": {
+      const pv = st.open?.properties?.find((p) => p.id === o.ref);
+      const money = st.open?.money ?? 0;
+      if (pv && !pv.owned && pv.here && money >= pv.price) {
+        bot.step({ ...NO_INPUT, ui: { type: "buy_property", property: pv.id } });
+        return { kind: "skill", name: "buy", why: `buy ${pv.name}` };
+      }
+      const jv = st.open?.job;
+      if (pv && !pv.owned && money < pv.price && jv?.state === "offer") {
+        bot.step({ ...NO_INPUT, ui: { type: "job", job: jv.job } });
+        return { kind: "skill", name: "job", why: `start ${jv.name} to earn for ${pv.name}` };
+      }
+      return null;
     }
     default:
       return null;

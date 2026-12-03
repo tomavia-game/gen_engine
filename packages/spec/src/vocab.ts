@@ -330,9 +330,9 @@ export const OBJECTIVES = v({
   /** V1 survival depth. */
   tame: { desc: "Tame n of creature ref by feeding it the food it likes.", views: ["top"] },
   /** C1 city depth. */
-  job: { desc: "Finish n fares, deliveries or targets of side job ref.", views: ["top"], enabled: false },
+  job: { desc: "Finish n fares, deliveries or targets of side job ref.", views: ["top"] },
   /** C1 city depth. */
-  buy: { desc: "Buy property ref.", views: ["top"], enabled: false },
+  buy: { desc: "Buy property ref.", views: ["top"] },
 });
 export type ObjectiveType = keyof typeof OBJECTIVES;
 
@@ -374,8 +374,8 @@ export const TRIGGERS = v({
   /** X1 */ entered_building: { desc: "The player goes inside a building. ref = landmark id (empty = any building).", views: ["top"] },
   /** M1 */ act_began: { desc: "Story act n begins (1-based).", views: ["top"] },
   /** V1 */ tamed: { desc: "The player tames creature ref (empty = any).", views: ["top"] },
-  /** C1 */ job_done: { desc: "The player finishes a fare, delivery or target of side job ref (empty = any).", views: ["top"], enabled: false },
-  /** C1 */ property_bought: { desc: "The player buys property ref (empty = any).", views: ["top"], enabled: false },
+  /** C1 */ job_done: { desc: "The player finishes a fare, delivery or target of side job ref (empty = any).", views: ["top"] },
+  /** C1 */ property_bought: { desc: "The player buys property ref (empty = any).", views: ["top"] },
 });
 export type TriggerType = keyof typeof TRIGGERS;
 
@@ -397,7 +397,7 @@ export const CONDITIONS = v({
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
   /** M1 */ act: { desc: "The story act (1-based) compared to n with op.", views: ["top"] },
   /** L1 */ has_companion: { desc: "NPC ref is following the player (empty = anyone is).", views: ["top"] },
-  /** C1 */ owns: { desc: "The player owns property ref.", views: ["top"], enabled: false },
+  /** C1 */ owns: { desc: "The player owns property ref.", views: ["top"] },
 });
 export type ConditionType = keyof typeof CONDITIONS;
 
@@ -450,7 +450,7 @@ export const ACTIONS = v({
   /** L1 */ recruit: { desc: "NPC ref joins the player as a companion and follows them until dismissed.", views: ["top"] },
   /** L1 */ dismiss: { desc: "Companion ref goes back to their post (empty = every companion).", views: ["top"] },
   /** L1 */ world_event: { desc: "Start street event ref near the player now.", views: ["top"] },
-  /** C1 */ give_property: { desc: "The player now owns property ref without paying.", views: ["top"], enabled: false },
+  /** C1 */ give_property: { desc: "The player now owns property ref without paying.", views: ["top"] },
 });
 export type ActionType = keyof typeof ACTIONS;
 
@@ -490,7 +490,7 @@ export const ITEM_KINDS = v({
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package implements it.
   /** V1 */ food: { desc: "Eaten from the quick slot or the inventory: fills hunger by tier n (1-5) and heals a little.", views: ["top"] },
   /** V1 */ seed: { desc: "Planted on open ground to grow crop block ref, harvested when grown.", views: ["top"] },
-  /** C1 */ armor: { desc: "Worn as soon as it is picked up or bought: absorbs damage of tier n (1-5) until it is used up.", views: ["top"], enabled: false },
+  /** C1 */ armor: { desc: "Worn as soon as it is picked up or bought: absorbs damage of tier n (1-5) until it is used up.", views: ["top"] },
   /** X1 */ note: { desc: "A note, tape or journal page found while exploring: reading it shows its desc; ref = a flag it sets (optional).", views: ["top"] },
 });
 export type ItemKind = keyof typeof ITEM_KINDS;
@@ -622,8 +622,8 @@ export const POI_KINDS = v({
   landmark: { desc: "A named sight with no service: a statue, a fountain, a great tree.", views: ["top"] },
   // Fleshing out open worlds (docs/FLESHOUT.md). Disabled until the named work package places and implements it.
   /** X1 */ rooftop: { desc: "A place on a roof reached by climbing: a lookout, a stash, a pigeon loft.", views: ["top"], enabled: false },
-  /** C1 */ property: { desc: "A place the player can buy: it becomes a safehouse and may pay income every day.", views: ["top"], enabled: false },
-  /** C1 */ job: { desc: "Where a side job starts: a taxi rank, a courier depot, a bounty board.", views: ["top"], enabled: false },
+  /** C1 */ property: { desc: "A place the player can buy: it becomes a safehouse and may pay income every day.", views: ["top"] },
+  /** C1 */ job: { desc: "Where a side job starts: a taxi rank, a courier depot, a bounty board.", views: ["top"] },
   /** V1 */ fishing: { desc: "A good fishing spot at the water's edge.", views: ["top"] },
 });
 export type PoiKind = keyof typeof POI_KINDS;
@@ -726,11 +726,11 @@ export type CompanionRole = keyof typeof COMPANION_ROLES;
 
 /** C1 city depth: repeatable paid work outside the missions. Never needed for progress. */
 export const JOB_KINDS = v({
-  taxi: { desc: "Pick up fares in the job's vehicle and drive each to where they ask before their patience runs out.", views: ["top"], enabled: false },
-  courier: { desc: "Carry packages from the depot to marked doors against the clock.", views: ["top"], enabled: false },
-  vigilante: { desc: "Hunt marked criminals for the law; each one stopped pays more than the last.", views: ["top"], enabled: false },
-  bounty: { desc: "Take a named target from the board, find them and bring them down.", views: ["top"], enabled: false },
-  rampage: { desc: "Defeat as many members of a hostile faction as possible on their turf before the time runs out.", views: ["top"], enabled: false },
+  taxi: { desc: "Pick up fares in the job's vehicle and drive each to where they ask before their patience runs out.", views: ["top"] },
+  courier: { desc: "Carry packages from the depot to marked doors against the clock.", views: ["top"] },
+  vigilante: { desc: "Hunt marked criminals for the law; each one stopped pays more than the last.", views: ["top"] },
+  bounty: { desc: "Take a named target from the board, find them and bring them down.", views: ["top"] },
+  rampage: { desc: "Defeat as many members of a hostile faction as possible on their turf before the time runs out.", views: ["top"] },
   hunt: { desc: "Bring back what a marked animal drops.", views: ["top"], enabled: false },
   supply: { desc: "Bring a settler the materials they ask for today.", views: ["top"], enabled: false },
 });

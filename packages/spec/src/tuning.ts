@@ -768,6 +768,21 @@ export const JOBS = {
   rampageSeconds: 90,
   /** Seconds between a job ending and the next being offered. */
   cooldown: 8,
+  /** Timer tier (missionTimer) of a timed fare or delivery, before the per-100-tile slack. */
+  timer: 3,
+  /** Seconds out of the job's vehicle before a vehicle job fails. */
+  outSeconds: 12,
+  /** Courier: parcels loaded at the depot per round. */
+  courierLoad: 3,
+  /** Bounty: the named target appears this far away (min, max tiles). */
+  bountyMin: 70,
+  bountyMax: 120,
+  /** Rampage: most faction members alive near the player at once (more are sent as they fall). */
+  rampageAlive: 4,
+  /** The player is offered a job within this many tiles of its place's door. */
+  offerRange: 4,
+  /** Tries per tick to find a fare, a door or a target spot before waiting for the next tick. */
+  findTries: 12,
 } as const;
 
 /** C1 city depth (sim). */
@@ -783,6 +798,13 @@ export const PROPERTY = {
   armor: [0.25, 0.4, 0.6, 0.8, 1],
   /** Busted (the law reaches a player on foot who is down or cornered at 1-2 stars): money lost as a share of ECONOMY.deathCost, and guns are kept. */
   bustedShare: 0.5,
+  /** Highest wanted level at which the law arrests instead of killing. */
+  bustMaxStars: 2,
+  /** An enforcer this close (tiles) to a player on foot who has not fought back for bustSeconds makes the arrest. */
+  bustRange: 2.2,
+  bustSeconds: 2.5,
+  /** The player is at a property within this many tiles of its door (offered for sale, or visited when owned). */
+  near: 3.5,
 } as const;
 
 /** Seconds for a mission stage timer, from the route length and the expected travel speed. */
