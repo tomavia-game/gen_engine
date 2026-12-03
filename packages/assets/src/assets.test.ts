@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Asset } from "@gen/spec";
-import { BIOMES, DECOR_CATEGORIES, ENEMY_ARCHETYPES, ITEM_KINDS, OBJECT_TYPES, available } from "@gen/spec";
+import { BIOMES, CREATURE_KINDS, DECOR_CATEGORIES, ENEMY_ARCHETYPES, ITEM_KINDS, OBJECT_TYPES, available } from "@gen/spec";
 import { packAtlas } from "./atlas";
 import { measureColors } from "./color";
 import { contactSheet } from "./contact";
@@ -179,6 +179,19 @@ describe("the generated library", () => {
     const chest = m.assets.find((a) => a.id === "obj_chest_wood")!;
     expect(chest.frames.closed).toHaveLength(1);
     expect(chest.frames.open).toHaveLength(1);
+  });
+
+  it("has art for every item kind, every creature kind and crops", () => {
+    for (const k of available(ITEM_KINDS)) expect(m.assets.some((a) => a.kind === "item" && a.roles.includes(k)), k).toBe(true);
+    const animals = m.assets.filter((a) => a.kind === "creature");
+    for (const k of Object.keys(CREATURE_KINDS)) expect(animals.filter((a) => a.roles.includes(k)).length, k).toBeGreaterThanOrEqual(4);
+    // One side view per file, so a renderer can show the whole image as a card.
+    for (const a of animals) {
+      expect(Object.keys(a.frames), a.id).toEqual(["idle"]);
+      expect(a.facing, a.id).toBe("right");
+    }
+    expect(m.assets.filter((a) => a.kind === "prop" && a.roles.includes("crop") && a.roles.includes("block")).length).toBeGreaterThanOrEqual(8);
+    expect(searchLibrary(m, { text: "red deer", kinds: ["creature"] }, 1)[0].asset.id).toBe("crt_red_deer");
   });
 });
 

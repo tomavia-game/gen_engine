@@ -1,6 +1,6 @@
 ---
 name: survival-loop
-description: Use when designing a survival open world's blocks, tools, recipes and stations, and the missions that walk the player up the ladder: gather, craft, build; three tool tiers that are also keys; recipe counts and abundance that make each tier take minutes; stations at home; night as pressure with light as the answer.
+description: Use when designing a survival open world's blocks, tools, recipes and stations, its food, animals, crops and fishing, and the missions that walk the player up the ladder: gather, craft, build; three tool tiers that are also keys; recipe counts and abundance that make each tier take minutes; stations at home; hunger, cooking and taming; night as pressure with light as the answer.
 ---
 
 # Survival loop
@@ -16,6 +16,7 @@ The survival loop is gather, craft, build, and every turn of it makes the player
 - Seal blocks (`seal`) that close off sealed districts.
 - Tools: `axe` and `pick` items at tiers 1 to 3.
 - Recipes: output, count, inputs, station.
+- Needs (hunger, warmth), food and cooking, crops and seeds, animals and what taming them gives, fishing.
 
 ## Hard rules
 
@@ -29,6 +30,14 @@ The survival loop is gather, craft, build, and every turn of it makes the player
 8. **Missions mirror the ladder:** `gather` the material, `craft` the tool or station, `build` the station or walls at home, `reach` the newly opened district. One tier per story mission.
 9. **The final key is crafted** from the rare ore and metal at the last station, and opens the lair (`key` gate).
 
+## Food, animals, crops and fishing
+
+10. **Needs are pressure, never death.** Hunger and warmth are tiers (0 off, 1 gentle); they drain to a floor and slow the player, never kill. Hunger above 0 needs a food the player can get early; warmth asks for fire and shelter at night.
+11. **Food is a chain.** A prey animal drops raw food (item kind `food`, tier 1); an ordinary recipe at a campfire station cooks it into better food (tier 3). A plant or tall grass drops seeds (kind `seed`, its `ref` the crop block); the crop block (kind `crop`, not solid, a grow tier) gives the food and seeds back. A seed always has a source besides its own crop.
+12. **Animals have jobs:** `prey` to hunt (always with drops), `herd` tamed with a food and giving an item each day (milk, wool), `pet` tamed with a food and fighting beside the player (a bite tier), `steed` tamed with a food and becoming a mount (it names a vehicle of kind `mount`), `fish` caught with a rod (always with drops). Animals live in wild districts, never in streets; night animals only where nights matter.
+13. **Fishing needs a rod and water:** a tool item with ref `rod`, fish with drops, and a landmark of kind `fishing` by the water.
+14. **The bot cannot farm or fish.** A story stage may ask to hunt, gather, cook or tame, but never depends only on growing a crop or catching a fish: those are rewards on the side.
+
 ## Checklist
 
 - [ ] Three pick tiers, each mining something new and breaking one seal?
@@ -37,6 +46,9 @@ The survival loop is gather, craft, build, and every turn of it makes the player
 - [ ] Counts small enough that a tier takes minutes?
 - [ ] A bed and a light block early?
 - [ ] Missions follow the ladder one tier at a time?
+- [ ] Hunger has an early food; raw food cooks into better food at a campfire?
+- [ ] Every tamable animal has a food the player can get; every steed names a mount; prey and fish have drops?
+- [ ] No story stage needs a crop or a fish alone?
 
 ## Examples
 
@@ -48,3 +60,7 @@ The survival loop is gather, craft, build, and every turn of it makes the player
   After: Furnace: 8 Stone at the Workbench; Iron Ingot: 1 Iron Ore and 1 Coal at the Furnace.
 - Before (mission): "Become strong enough."
   After: "Mine 14 stone", "Make a stone pick", "Make a furnace", "Place the furnace at your clearing".
+- Before (food): one item "Food" bought at the start, and hunger tier 4.
+  After: hunger tier 2; Red Deer (`prey`) drops Raw Venison (food tier 1); Roast Venison (food tier 3) from Raw Venison at the Campfire; Wheat Seeds from tall grass grow into Wheat (food tier 2).
+- Before (taming): "Tame the Dragon" with no food named.
+  After: Ridge Goat (`herd`, tamed with Wheat, gives Milk each day); Wild Pony (`steed`, tamed with Wheat, becomes the Pony mount); a story stage "Tame a Wild Pony in Flintback Hills".

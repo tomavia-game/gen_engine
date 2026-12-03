@@ -39,7 +39,7 @@ Vercel holds no secrets. Its only project variable is `NEXT_PUBLIC_SITE_URL` (us
 | Limit | Stack parameter | Default | Enforced by |
 |---|---|---|---|
 | Games one client IP may start per UTC day | `MaxJobsPerIpPerDay` | 8 | API, per-IP counter (429 when exceeded) |
-| Global model spend per UTC day | `DailySpendCapUsd` | $20 | API refuses new jobs and starts with 503 once reached; running jobs finish |
+| Global model spend per UTC day | `DailySpendCapUsd` | $50 | API refuses new jobs and starts with 503 once reached; running jobs finish |
 | Images per game (title card included) | `MaxImagesPerGame` | 6 | pipeline |
 | Spend per game before new images stop | `MaxUsdPerGame` | $4 | pipeline (images only; text stages still run) |
 | Prompt length | `MaxPromptChars` | 600 | API |

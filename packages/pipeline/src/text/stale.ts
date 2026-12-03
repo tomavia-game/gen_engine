@@ -14,7 +14,7 @@ import { finalBoss } from "../stages/fixes";
 import { goneNames, namesPhrase, staleNameIssues, stepsGivenBy } from "@gen/verify";
 import { clip } from "../util/text";
 import { getText, limits, setText } from "./keys";
-import { directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase } from "./templates";
+import { SMALL_TALK, directionLine, enforcePlainText, goalTemplate, itemEffect, questTitleTemplate, shopLine, stepLine, stepPhrase, storyTemplate } from "./templates";
 
 type Spec = GameSpec;
 
@@ -63,6 +63,9 @@ function fallback(spec: Spec, path: string): string {
     return (npc?.shop.length ? shopLine(spec, npc.id) : "") || (npc ? directionLine(spec, npc.id) : "") || "Good luck out there.";
   }
   if (/\.choices\[\d+\]\.text$/.test(path)) return "Go on.";
+  // Story text (acts, endings) from the final game; small talk left empty is dropped by the plain-text pass.
+  if (/^open\.story\./.test(path)) return storyTemplate(spec, path);
+  if (SMALL_TALK.test(path)) return "";
   if ((m = path.match(/^objects\[(\d+)\]\.text$/))) {
     const o = spec.objects[Number(m[1])];
     return spec.regions.find((r) => r.id === o?.region)?.name ?? "";

@@ -1,0 +1,389 @@
+{
+ "job": "flesh_animals_far",
+ "group": "flesh_animals",
+ "attempt": 0,
+ "problems": [],
+ "assets": [
+  {
+   "id": "crt_elk",
+   "kind": "creature",
+   "name": "Elk",
+   "tags": [
+    "elk",
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "moose",
+    "antlers",
+    "brown",
+    "wide",
+    "flat"
+   ],
+   "desc": "Animal (prey): a big brown elk with wide flat antlers, side view facing right.",
+   "biomes": [
+    "snow",
+    "forest",
+    "mountain"
+   ],
+   "file": "creature/crt_elk.webp",
+   "w": 384,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 384,
+      "px": 192,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.9,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.999,
+   "colors": [
+    "#77472a",
+    "#472817",
+    "#a76838",
+    "#d99756",
+    "#f4c588"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "mammal",
+    "elk",
+    "moose",
+    "antlers"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_far#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_reindeer",
+   "kind": "creature",
+   "name": "Reindeer",
+   "tags": [
+    "reindeer",
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "prey",
+    "mammal",
+    "antlers",
+    "cold",
+    "pale",
+    "fur",
+    "branching"
+   ],
+   "desc": "Animal (herd, steed, prey): a reindeer with pale fur and branching antlers, side view facing right.",
+   "biomes": [
+    "snow",
+    "mountain"
+   ],
+   "file": "creature/crt_reindeer.webp",
+   "w": 384,
+   "h": 382,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 382,
+      "px": 192,
+      "py": 382
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 26,
+   "hueShare": 0.977,
+   "colors": [
+    "#482817",
+    "#e6c8a7",
+    "#ba9478",
+    "#f9e5c6",
+    "#795844"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "prey",
+    "mammal",
+    "reindeer",
+    "antlers",
+    "cold"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_far#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_wild_turkey",
+   "kind": "creature",
+   "name": "Wild Turkey",
+   "tags": [
+    "wild",
+    "turkey",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "game",
+    "brown",
+    "fanned",
+    "tail"
+   ],
+   "desc": "Animal (prey): a wild turkey with a fanned brown tail, side view facing right.",
+   "biomes": [
+    "forest",
+    "farm",
+    "autumn_woods",
+    "meadow"
+   ],
+   "file": "creature/crt_wild_turkey.webp",
+   "w": 377,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 377,
+      "h": 384,
+      "px": 189,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 0.7,
+   "facing": "right",
+   "hue": 23,
+   "hueShare": 0.978,
+   "colors": [
+    "#583826",
+    "#985835",
+    "#e9b479",
+    "#b77846",
+    "#695646"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "turkey",
+    "game"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_far#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_seagull",
+   "kind": "creature",
+   "name": "Seagull",
+   "tags": [
+    "seagull",
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "gull",
+    "coast",
+    "white",
+    "grey",
+    "standing"
+   ],
+   "desc": "Animal (prey): a white and grey seagull standing, side view facing right.",
+   "biomes": [
+    "beach",
+    "harbor"
+   ],
+   "file": "creature/crt_seagull.webp",
+   "w": 384,
+   "h": 350,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 350,
+      "px": 192,
+      "py": 350
+     }
+    ]
+   },
+   "tiles": 0.5,
+   "facing": "right",
+   "hue": 25,
+   "hueShare": 0.406,
+   "colors": [
+    "#f8e5c9",
+    "#c8b7a8",
+    "#a79a95",
+    "#482818",
+    "#877a77"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "bird",
+    "seagull",
+    "gull",
+    "coast"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_far#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_crab",
+   "kind": "creature",
+   "name": "Crab",
+   "tags": [
+    "crab",
+    "animal",
+    "creature",
+    "prey",
+    "shellfish",
+    "coast",
+    "small",
+    "red",
+    "shore"
+   ],
+   "desc": "Animal (prey): a red shore crab, side view facing right.",
+   "biomes": [
+    "beach",
+    "underwater",
+    "harbor"
+   ],
+   "file": "creature/crt_crab.webp",
+   "w": 384,
+   "h": 204,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 384,
+      "h": 204,
+      "px": 192,
+      "py": 204
+     }
+    ]
+   },
+   "tiles": 0.4,
+   "facing": "right",
+   "hue": 20,
+   "hueShare": 0.997,
+   "colors": [
+    "#562915",
+    "#a74729",
+    "#d76736",
+    "#d79857",
+    "#b67b45"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "prey",
+    "crab",
+    "shellfish",
+    "coast",
+    "small"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_far#0",
+    "batch": "flesh_animals"
+   }
+  },
+  {
+   "id": "crt_llama",
+   "kind": "creature",
+   "name": "Llama",
+   "tags": [
+    "llama",
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "mammal",
+    "wool",
+    "riding",
+    "fluffy",
+    "cream"
+   ],
+   "desc": "Animal (herd, steed): a fluffy cream llama, side view facing right.",
+   "biomes": [
+    "mountain",
+    "desert",
+    "farm"
+   ],
+   "file": "creature/crt_llama.webp",
+   "w": 342,
+   "h": 384,
+   "frames": {
+    "idle": [
+     {
+      "x": 0,
+      "y": 0,
+      "w": 342,
+      "h": 384,
+      "px": 171,
+      "py": 384
+     }
+    ]
+   },
+   "tiles": 1.5,
+   "facing": "right",
+   "hue": 32,
+   "hueShare": 0.996,
+   "colors": [
+    "#f7d8a7",
+    "#e5bb86",
+    "#c89867",
+    "#482918",
+    "#694329"
+   ],
+   "roles": [
+    "animal",
+    "creature",
+    "herd",
+    "steed",
+    "mammal",
+    "llama",
+    "wool",
+    "riding"
+   ],
+   "source": {
+    "model": "gpt-image-2.6-sunburst",
+    "sheet": "flesh_animals_far#0",
+    "batch": "flesh_animals"
+   }
+  }
+ ],
+ "finishedAt": "2026-12-03T02:24:16.430Z"
+}

@@ -26,8 +26,11 @@ import { repairSystem, repairUser } from "../prompts/stages";
 import { parseSpec } from "@gen/spec";
 import { digest, timed, type Run, type Sections } from "./context";
 import { openRepair } from "./open-repair";
-import { finaleHome, finaleStuckOnWay, openStep, openVerdict, openWayStep, stuckOnWorld, surePath } from "./open-ladder";
+import { finaleBlocked, finaleHome, finaleStuckOnWay, missionFaults, openStep, openVerdict, openWayStep, PLAIN, provenMissions, stripStep, stuckOnWorld, surePath } from "./open-ladder";
+import { carryPlaytestIssues, cutFailedSide, cutOptional, optionalCuts, plainFinale, quietWorld } from "./open-optional";
 import { REGIONAL_BUDGET, budgetOf } from "../util/budget";
+import { codeConsistency, consistencyFix, settleConsistency } from "./consistency";
+import { textRepair } from "../text/pass";
 
 type Stage = "skeleton" | "narrative" | "encounters" | "tables";
 type Target = { stage: Stage; key: string };
@@ -200,6 +203,16 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   // Code fixes of static errors, re-applied whenever a model round rebuilds the spec from its sections.
   const staticFixes: Fix[] = [];
   const reapply = (sp: GameSpec) => staticFixes.reduce((x, f) => f.apply(x).spec, sp);
+  // Open worlds: the consistency pass (stages/consistency.ts) fixes blocks that drop tools, counts the world cannot
+  // meet and choices nothing sets in code, and drops the promises the text repair left; before any model round.
+  if (v.spec.open) {
+    staticFixes.push(consistencyFix);
+    const c = consistencyFix.apply(v.spec);
+    if (c.changes.length) {
+      ladder.fixes.push(...c.changes.map((x) => `consistency: ${x}`));
+      v = await verifyStatic(run, c.spec);
+    }
+  }
   for (let round = 0; round < 4; round++) {
     const errors = blockingErrors(v.report);
     if (!errors.length) break;
@@ -409,8 +422,26 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       if (w.removed.length) (next = w.spec), changes.push(...w.removed), (step = "clean");
       const n = settleCounts(next, v.report);
       if (n.changes.length) (next = n.spec), changes.push(...n.changes), (step = "clean");
+      const k = codeConsistency(next);
+      if (k.changes.length) (next = k.spec), changes.push(...k.changes), (step = "clean");
       const c = await cleanStatic(run, next);
       if (c.removed.length) (next = c.spec), changes.push(...c.removed), (step = "clean");
+      // Nothing above acted (run4 stopped here): optional content the errors name goes, then what they point at
+      // in the missions' stages, then a finale held by its own stages becomes plain. The report's paths index
+      // v.spec, which `next` still is.
+      if (!changes.length) {
+        const o = cutOptional(next, v.report);
+        if (o.kind !== "none") (next = o.spec), changes.push(...o.changes), (step = "optional");
+      }
+      if (!changes.length) {
+        const sp = stripStep(next, v.report);
+        if (sp.kind !== "none") (next = sp.spec), changes.push(...sp.changes), (step = "strip");
+      }
+      if (!changes.length && finaleBlocked(next, v.report) && !tried.has(PLAIN)) {
+        tried.set(PLAIN, 1);
+        const pf = plainFinale(next);
+        if (pf.changes.length) (next = pf.spec), changes.push(...pf.changes), (step = "plain");
+      }
     }
     if (!changes.length && stuckOnWorld(v.report) && seeds < 1) {
       next = seedFix(++seeds).apply(next).spec;
@@ -464,6 +495,26 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
       }
     }
   }
+  // The plain finale: still unproven, and not for want of a way there: the world made quiet and the finale made
+  // "go to the boss's place, defeat the boss". Kept only when it is no worse.
+  const fin = v.spec.quests.find((q) => q.mission?.kind === "finale");
+  if (!openVerdict(v.spec, v.report).pass && fin && !provenMissions(v.report.playtests).has(fin.id) && !finaleStuckOnWay(v.spec, v.report) && !tried.has(PLAIN) && run.deadline.elapsed() <= run.deadline.totalMs + grace) {
+    tried.set(PLAIN, 1);
+    const qw = quietWorld(v.spec);
+    const pf = plainFinale(qw.spec);
+    const changes = [...qw.changes, ...pf.changes];
+    if (pf.changes.length) {
+      await run.progress("repair", "running", 90, { note: "Making the final mission plain" });
+      const w = await verifyFull(run, pf.spec, ladder, "plain finale");
+      ladder.steps.push("plain");
+      ladder.fixes.push(`plain: ${changes.join("; ")}`);
+      if (openVerdict(w.spec, w.report).pass || openVerdict(w.spec, w.report).unproven.length <= openVerdict(v.spec, v.report).unproven.length) {
+        v = w;
+        ladder.cut.push(...changes);
+        ladder.path = "simplified";
+      }
+    }
+  }
   // The last rung: the finale comes home. Still unproven because the bot could not get somewhere: it is offered
   // where the chain began, its fight is entered from the start district, and a finale stuck on the way from where
   // the mission before ended is played from its planned start at home. Two seeds; only if it fails does the job.
@@ -494,7 +545,38 @@ async function openLadder(run: Run, first: { spec: GameSpec; report: VerifyRepor
     e.detail = { spec: v.spec, ladder: { ...ladder, codes: [...ladder.codes] }, issues: [...ov.unproven.map((q) => `unproven mission ${q}`), ...blocking(v.report).map((i) => `${i.code} ${i.path}: ${i.message}`)] };
     throw e;
   }
+  // The story is proved. Side missions and activities the playtests played and could not finish are cut (when
+  // nothing leans on them), checked statically; the story's playtests carry over, since no story mission needs them.
+  const sideFaults = missionFaults(v.spec, v.report).filter((f) => {
+    const k = v.spec.quests.find((q) => q.id === f.quest)?.mission?.kind;
+    return k === "side" || k === "activity";
+  });
+  if (sideFaults.length) {
+    const cs = cutFailedSide(v.spec, sideFaults.map((f) => f.quest), provenMissions(v.report.playtests));
+    if (cs.changes.length) {
+      const st = await verifyStatic(run, cs.spec);
+      const report: VerifyReport = { ...st.report, playtests: v.report.playtests, issues: [...st.report.issues, ...carryPlaytestIssues(v.spec, st.spec, v.report.issues)] };
+      if (openVerdict(st.spec, report).pass) {
+        v = { spec: st.spec, report };
+        ladder.steps.push("cut_side");
+        ladder.cut.push(...cs.changes);
+        ladder.fixes.push(`cut_side: ${cs.changes.join("; ")}`);
+      } else run.log(`[repair] failed side content kept: cutting it broke a static check`);
+    }
+  }
   if (ladder.cut.length) run.notes.push(`changed to make every mission playable: ${ladder.cut.join("; ")}`);
+  // The consistency pass again on the game that ships: a cut or simplified mission leaves giver lines promising it.
+  const settled = await settleConsistency(v, {
+    verifyStatic: (sp) => verifyStatic(run, sp),
+    rewrite: (sp, lines) => textRepair(run, sp, lines.map((l) => ({ path: l.path, text: l.text, problems: [l.problem] }))),
+    canRewrite: () => run.deadline.has(budgetOf(run).reviewFloorMs + 20_000),
+    log: (l) => run.log(l),
+  });
+  if (settled.changes.length) {
+    v = { spec: settled.spec, report: settled.report };
+    ladder.fixes.push(...settled.changes.map((c) => `consistency: ${c}`));
+    run.notes.push(`consistency after the playtests: ${settled.changes.length} changes (${settled.changes.slice(0, 3).join("; ").slice(0, 300)})`);
+  }
   const skipped = v.report.issues.find((i) => i.code === "playtest.open_static_only");
   if (skipped) run.notes.push(`checked statically only (not played for lack of time): ${skipped.message.replace(/^Not played for lack of time \(checked statically only\): /, "")}`);
   run.notes.push(`playtested: ${requiredCount(v.spec)} story missions and the finale won by the bot`);
@@ -721,6 +803,9 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
   const dropQuests = new Set<string>();
   const dropRules = new Set<string>();
   const dropObjects = new Set<string>();
+  // Open worlds: optional content (side jobs, property, animals, companions, street events, needs, exploration,
+  // acts and endings) that a check failed on is cut, never the story. Resolved now, applied by reference below.
+  const optional = optionalCuts(s, report);
   // Dead ends where "an earlier step uses up what it needs" are usually a consumed key: keys stop being consumed.
   if (blockingErrors(report).some((i) => /^(win\.unreachable|quest\.stage_unreachable|progress\.softlock)/.test(i.code))) {
     let n = 0;
@@ -757,6 +842,7 @@ export function degrade(spec: GameSpec, report: VerifyReport): { spec: GameSpec;
   if (dropQuests.size) (s.quests = s.quests.filter((q) => !dropQuests.has(q.id)), removed.push(`side quests removed: ${[...dropQuests].join(", ")}`));
   if (dropRules.size) (s.rules = s.rules.filter((r) => !dropRules.has(r.id)), removed.push(`rules removed: ${[...dropRules].join(", ")}`));
   if (dropObjects.size) (s.objects = s.objects.filter((o) => !dropObjects.has(o.id)), removed.push(`objects removed: ${[...dropObjects].join(", ")}`));
+  removed.push(...optional.apply());
   pruneDangling(s, () => {});
   return { spec: parseSpec(s), removed };
 }

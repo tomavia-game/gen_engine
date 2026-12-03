@@ -23,8 +23,13 @@ import { parseSpec } from "@gen/spec";
 import { pruneDangling } from "../compile/prune";
 import { breakToolCycles } from "../compile/open/closure";
 import { blocking } from "./fixes";
+import { plainFinale, quietWorld } from "./open-optional";
 
 const clone = (s: GameSpec): GameSpec => JSON.parse(JSON.stringify(s));
+
+/** Keys in openStep's `tried` map for the once-only steps (no quest id has these characters). */
+export const QUIET = "~quiet";
+export const PLAIN = "~plain";
 
 /** The missions a shipped open world must have been seen to finish: story missions and the finale. */
 export function requiredMissions(spec: GameSpec): Quest[] {
@@ -98,7 +103,7 @@ export interface OpenStep {
   spec: GameSpec;
   changes: string[];
   /** The step's kind, for the ladder's record. */
-  kind: "soften" | "simplify" | "boss" | "cut_side" | "cut_story" | "open" | "sure" | "home" | "none";
+  kind: "soften" | "simplify" | "boss" | "cut_side" | "quiet" | "plain" | "cut_story" | "strip" | "open" | "sure" | "home" | "none";
 }
 
 const finish = (s: GameSpec): GameSpec => {
@@ -241,7 +246,7 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
   const changes: string[] = [];
   let kind: OpenStep["kind"] = "none";
   const set = (k: OpenStep["kind"]) => {
-    const order = ["none", "soften", "simplify", "boss", "cut_side", "cut_story"];
+    const order = ["none", "soften", "simplify", "boss", "cut_side", "quiet", "plain", "cut_story"];
     if (order.indexOf(k) > order.indexOf(kind)) kind = k;
   };
   const faults = missionFaults(s, report);
@@ -273,6 +278,26 @@ export function openStep(spec: GameSpec, report: VerifyReport, tried: Map<string
       s.quests = s.quests.filter((x) => x.id !== q.id);
       done = `side ${kindM === "activity" ? "activity" : "mission"} ${q.id} cut`;
       set("cut_side");
+    }
+    // Before a story mission is cut or the finale rewritten: the optional systems that make the world busy go, once.
+    if (!done && (kindM === "story" || kindM === "finale") && !f.route && !tried.has(QUIET)) {
+      tried.set(QUIET, 1);
+      const qw = quietWorld(s);
+      if (qw.changes.length) {
+        Object.assign(s, qw.spec);
+        done = `for mission ${q.id}: ${qw.changes.join("; ")}`;
+        set("quiet");
+      }
+    }
+    // The finale is never cut: it becomes "go to the boss's place, defeat the boss", once.
+    if (!done && kindM === "finale" && !f.route && !tried.has(PLAIN)) {
+      tried.set(PLAIN, 1);
+      const pf = plainFinale(s);
+      if (pf.changes.length) {
+        Object.assign(s, pf.spec);
+        done = pf.changes.join("; ");
+        set("plain");
+      }
     }
     // A mission stuck on the way somewhere is a navigation problem: cutting it from the chain does not fix that.
     if (!done && kindM === "story" && !f.route) {
@@ -443,6 +468,21 @@ export function stripStatic(s: GameSpec, report: VerifyReport): string[] {
     changes.push(`recipe ${r.id}: input ${it.item} dropped`);
   }
   return changes;
+}
+
+/** The strip rung: what blocking static errors point at in mission stages, fail conditions and recipe inputs, removed on a copy. */
+export function stripStep(spec: GameSpec, report: VerifyReport): OpenStep {
+  const s = clone(spec);
+  const changes = stripStatic(s, report);
+  if (!changes.length) return { spec, changes, kind: "none" };
+  return { spec: finish(s), changes, kind: "strip" };
+}
+
+/** Does a blocking static error (not a playtest's) point into the finale's stages? Stripping never drops its last fight. */
+export function finaleBlocked(spec: GameSpec, report: VerifyReport): boolean {
+  const fi = spec.quests.findIndex((q) => q.mission?.kind === "finale");
+  if (fi < 0) return false;
+  return blocking(report).some((i) => !i.code.startsWith("playtest.") && i.path.startsWith(`quests[${fi}].stages`));
 }
 
 export function surePath(spec: GameSpec, report: VerifyReport): OpenStep {

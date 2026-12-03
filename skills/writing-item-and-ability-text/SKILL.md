@@ -19,6 +19,7 @@ When a player picks something up or reads a shop list, they need to know what it
 6. **Optional flavour second, short.** "Opens the Crypt door in the Graveyard. It is ice-cold to the touch."
 7. **No mystery-only lines.** Never "It hums with a forgotten song." alone.
 8. **Under about 110 characters in total.**
+9. **Open-world goods say what they do for you:** food says it fills you and whether to cook it first ("Fills you a little. Cook it at a campfire to fill you more."); seeds say where to plant them; armour says it soaks hits; a tool says what it mines or opens. A note is different: its description is the note itself, read in a character's voice.
 
 ## Checklist
 
@@ -38,3 +39,5 @@ When a player picks something up or reads a shop list, they need to know what it
   After: "Acorns. Spend them at Pip's Stall in Oak Town."
 - Before (shop good): "For the bold."
   After: "Iron Boots: walk safely over spikes."
+- Before (food): "Meat."
+  After: "Raw Venison. Fills you a little; roast it at a campfire to fill you more."

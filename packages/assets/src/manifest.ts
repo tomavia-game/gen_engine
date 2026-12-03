@@ -6,7 +6,7 @@ import { STYLE_BIBLE } from "./style";
 
 export const MANIFEST_VERSION = 1;
 
-const KINDS: AssetKind[] = ["character", "enemy", "boss", "prop", "item", "weapon", "projectile", "effect", "texture", "cap", "backdrop", "portrait", "titlecard", "ui", "vehicle"];
+const KINDS: AssetKind[] = ["character", "enemy", "boss", "prop", "item", "weapon", "projectile", "effect", "texture", "cap", "backdrop", "portrait", "titlecard", "ui", "vehicle", "creature"];
 const ANIMS: AnimName[] = ["idle", "walk", "jump", "attack", "hurt", "tell", "dead", "cast", "open", "closed", "on", "off", "dir", "top", "wreck"];
 
 export function buildManifest(assets: Asset[], generatedAt = new Date().toISOString()): AssetManifest {
