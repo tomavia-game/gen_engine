@@ -39,7 +39,7 @@ With `review: true` the worker runs `runPlan` (phase `plan`), stores `job.plan` 
 | `STORAGE` | `local` | `local` or `aws` |
 | `PIPELINE` | `auto` | `real`, `fake` (fixture games, simulated progress) or `auto` (real when `@gen/pipeline` exports it, which it does) |
 | `MAX_JOBS_PER_IP_PER_DAY` | 8 | |
-| `DAILY_SPEND_CAP_USD` | 20 | |
+| `DAILY_SPEND_CAP_USD` | 50 | |
 | `CREATE_ACCESS_CODE` | unset | When set, creating a job needs it (`accessCode` in the body or `x-access-code` header) |
 | `MAX_PROMPT_CHARS` | 600 | |
 | `ALLOWED_ORIGIN` | empty | Comma-separated origins for the handler's CORS; empty disables it |
