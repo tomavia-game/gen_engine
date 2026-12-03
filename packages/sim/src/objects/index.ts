@@ -187,6 +187,7 @@ export const OBJECT_IMPLS: Record<string, ObjectImpl> = {
       if (!o.open && o.gate?.kind === "key" && !o.unlocked && !o.sealed && gateOpen(g, o.gate, e) && playerNear(g, e, 0.6)) {
         gateConsume(g, o.gate);
         persist(g, e, "unlocked", true);
+        countUse(g, e);
         g.signal("interact", e.ref, 0);
       }
       setDoor(g, e, doorShouldOpen(g, e));
@@ -674,6 +675,13 @@ function altarReady(g: Game, e: Entity): boolean {
   return gateOpen(g, o.gate, e) && (!o.item || (g.d.state.player.inventory[o.item] ?? 0) > 0);
 }
 
+/**
+ * Object types whose use handler does not count itself (a switch, a plate, an altar and a torch count when
+ * they turn on; a breakable and a pylon when they break). Every object a stage may name counts toward an
+ * `activate` objective: "Use the Den Door Portal" or "Open the Shore Chest" would otherwise never end.
+ */
+const COUNTS_ON_USE = new Set(["chest", "door", "sign", "portal", "checkpoint", "campfire"]);
+
 /** Count a use toward `activate` objectives, by object id and by type. */
 function countUse(g: Game, e: Entity): void {
   g.d.used[e.ref] = (g.d.used[e.ref] ?? 0) + 1;
@@ -806,6 +814,7 @@ export function objectBroken(g: Game, e: Entity, _killer: number): void {
     return;
   }
   OBJECT_IMPLS[e.variant]?.onBreak?.(g, e);
+  countUse(g, e);
   persist(g, e, "broken", true);
   if (e.uid) memory(g, g.area.id).gone.push(e.uid);
   evt(g, e, "break");
@@ -984,7 +993,11 @@ export function interactPass(g: Game): void {
   if (P.interactBuf > 0 && P.dashT <= 0) {
     P.interactBuf = 0;
     if (best.kind === "npc") interactNpc(g, best);
-    else OBJECT_IMPLS[best.variant]!.use!(g, best);
+    else {
+      // Counted first, so the handler's own "interact" signal already sees it.
+      if (COUNTS_ON_USE.has(best.variant)) countUse(g, best);
+      OBJECT_IMPLS[best.variant]!.use!(g, best);
+    }
   }
 }
 

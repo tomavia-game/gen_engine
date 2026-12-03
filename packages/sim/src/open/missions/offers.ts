@@ -190,17 +190,20 @@ export function tickOffers(g: Game): void {
     const pt = landmarkPoint(g, ms.at);
     if (!pt || pt.area !== g.area.id) continue;
     const d = Math.hypot(pt.x - p.x, pt.y - p.y);
-    const at = m.near.indexOf(ms.at);
+    // The latch (no second card until the player has walked off and come back) belongs to the mission that
+    // was offered, not to the place: a mission that opens while the player stands at its place, because the
+    // one before it ended there, is offered at once. (The latch used to be the place's and was set on any
+    // visit, so a finale at the door the last mission ended at was never offered to a player standing there.)
+    const key = `${ms.at}:${qd.id}`;
+    const at = m.near.indexOf(key);
     if (d > MISSION.arriveRadius * 2) {
       if (at >= 0) m.near.splice(at, 1);
       continue;
     }
-    if (d > MISSION.arriveRadius || at >= 0 || m.declined.includes(ms.at)) continue;
-    m.near.push(ms.at);
-    if (available(g, qd)) {
-      openOffer(g, qd.id);
-      return;
-    }
+    if (d > MISSION.arriveRadius || at >= 0 || m.declined.includes(ms.at) || !available(g, qd)) continue;
+    m.near.push(key);
+    openOffer(g, qd.id);
+    return;
   }
 }
 

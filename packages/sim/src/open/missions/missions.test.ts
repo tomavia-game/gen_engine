@@ -140,6 +140,41 @@ describe("offers", () => {
     expect(g.state.mode).toBe("playing");
   });
 
+  it("a mission at a place opens for a player already standing there once the mission before it ends there", () => {
+    const g = game(CITY, [
+      mission("a", [{ text: "x", objective: { type: "reach", ref: "race_line" } }]),
+      mission("b", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }], { giver: "", at: "race_line", requires: [{ kind: "quest", ref: "a" }] }),
+    ]);
+    const at = lm(g, "race_line");
+    // Standing at B's place while B is held back must not use up B's card for this visit.
+    place(g, at.x, at.y);
+    run(g, 5);
+    expect(g.state.mode).toBe("playing");
+    start(g, "a");
+    run(g, 10);
+    expect(qstate(g, "a").state).toBe("done");
+    expect(g.player.x).toBeCloseTo(at.x, 0);
+    expect(g.state.mode).toBe("offer");
+    expect(g.state.open!.offer).toMatchObject({ quest: "b" });
+  });
+
+  it("a declined mission at a place is not offered again until the player walks off and comes back", () => {
+    const g = game(CITY, [mission("spot", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }], { giver: "", at: "race_line", kind: "activity" })]);
+    const at = lm(g, "race_line");
+    place(g, at.x, at.y);
+    run(g, 1);
+    expect(g.state.mode).toBe("offer");
+    run(g, 1, { ui: { type: "decline" } });
+    run(g, 60);
+    expect(g.state.mode).toBe("playing");
+    // Far enough to clear both the decline (12 tiles from the place) and the latch (twice the arrive radius).
+    place(g, at.x + 20, at.y);
+    run(g, 2);
+    place(g, at.x, at.y);
+    run(g, 2);
+    expect(g.state.mode).toBe("offer");
+  });
+
   it("one giver with several missions shows one marker that says so", () => {
     const g = game(CITY, [mission("a", [{ text: "x", objective: { type: "drive", to: "palm_gazebo" } }]), mission("b", [{ text: "x", objective: { type: "drive", to: "glass_plaza" } }], { kind: "side" })]);
     expect(g.state.open!.markers.filter((m) => m.id.startsWith("mission:")).map((m) => m.label)).toEqual(["Rook: Test Job, and 1 more job"]);

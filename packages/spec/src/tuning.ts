@@ -436,6 +436,8 @@ export const BLOCKS = {
   maxEdits: 6000,
   /** Radius around the home point of interest that counts for build objectives. */
   homeRadius: 16,
+  /** A crafting station is put down at home when home is within this many tiles; farther out it goes down where the player stands. */
+  stationWalk: 40,
   /** S4: a light block keeps night spawns this many tiles away. */
   lightRadius: 6,
   /** S4: seconds between hits while Secondary is held in build mode. */

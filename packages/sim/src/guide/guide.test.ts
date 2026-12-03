@@ -333,6 +333,28 @@ describe("guide", () => {
     expect(guide(has).instruction).toBe("Reach the Deepdelve.");
   });
 
+  it("far from home, a station in the bag is put down where the player stands; near home, at home", () => {
+    const spec = openSpec("open_sundered_vale", true, (s) => {
+      s.quests = [Quest.parse({ id: "main", title: "Down", main: true, auto: true, stages: [{ text: "Model text", objective: { type: "reach", ref: "deepdelve" } }] })];
+    });
+    const g = new Game({ spec, world: openTestWorld(spec, 1), seed: 1, autostart: true });
+    g.inject({ items: { stone: 3, plank: 2, workbench_item: 1 } });
+    const home = g.world.areas.open!.anchors[spec.open!.home]!;
+    expect(g.state.areaId).toBe("open");
+    // Near home: unchanged, with home as the target.
+    g.player.x = home.x + 2;
+    g.player.y = home.y;
+    g.inject({});
+    expect(guide(g)).toMatchObject({ instruction: "Place the Workbench at Fennick's Clearing." });
+    expect(guide(g).target).toMatchObject({ area: "open", label: "Fennick's Clearing" });
+    // Farther than BLOCKS.stationWalk (40): no walk back, and no spot to walk to.
+    g.player.x = home.x + 45;
+    g.player.y = home.y;
+    g.inject({});
+    expect(guide(g)).toMatchObject({ instruction: "Place the Workbench here.", reason: "Making a Stone Pick needs a Workbench." });
+    expect(guide(g).target ?? null).toBeNull();
+  });
+
   it("a seal three blocks thick stays the way until a channel through it is mined", () => {
     const spec = openSpec("open_sundered_vale", true, (s) => {
       s.quests = [Quest.parse({ id: "main", title: "Down", main: true, auto: true, stages: [{ text: "Model text", objective: { type: "reach", ref: "deepdelve" } }] })];

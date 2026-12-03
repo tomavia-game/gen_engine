@@ -349,7 +349,11 @@ dialogue must end first, declined givers and the places the player stands at.
   dialogue) or walking onto an `at` landmark opens mode `offer` with
   `state.open.offer` (the first instruction is composed by the guide). UI
   `accept`, `decline` (or `close`). A declined giver behaves as usual (shop,
-  dialogue) until the player walks 12 tiles away.
+  dialogue) until the player walks 12 tiles away. A mission offered at a place
+  opens once per visit, and the visit is counted per mission (`near` holds
+  `place:quest`, set only when the offer opens): a mission that becomes
+  available while the player already stands on its place, because the one before
+  it ended there, is offered on the spot.
 - **Stages** (`stages.ts`): begin actions run when the player is in the area
   their landmarks belong to (else they wait, `pending`); every entity they create
   (except NPCs) is tagged `e.ai.owMission` / `owStage` and pinned. If the player
@@ -420,8 +424,10 @@ additions: gated district crossings from the spec's district graph (a sealed
 district counts as open once visited or once its seal block is mined), `tool`
 gates ("Break the Ironroot Seal at Delve Mouth with a Stone Pick. You need a
 Stone Pick."), `rep` and `vehicle` gates, and mining, crafting (inputs, then the
-station) and mission pay as item sources. Every function returns nothing for
-games without `spec.open`.
+station) and mission pay as item sources. A station the player holds is put down
+at home when home is within `BLOCKS.stationWalk` tiles, and "here" when it is
+farther (a furnace needed two districts out is not carried home first). Every
+function returns nothing for games without `spec.open`.
 
 Open-world differences in the core guide (only when the area or spec is open):
 places are the district under a point (`Ctx.where(area, at)`), a building's name
@@ -460,6 +466,11 @@ game has `blocks` or `recipes`. Saved data is `g.d.ow.survival` (`SurvivalData` 
   `BLOCKS.forget` seconds. A mined block clears its tile, gives its drops (the
   `pickup` event starts at the block), emits `block` (hit with progress, mined) and
   fires `block_mined`. Outside build mode swings never take down what the player built.
+  A primary weapon that does not swing (a bow, a gun) would leave its owner unable
+  to mine at all, so Attack with a block in front of the player and the pointer on
+  or near it is a bare-hands swing instead of a shot (`setHandHook` in
+  `combat/weapons.ts`, answered by `handAtBlock`): no damage, no ammo, the weapon's
+  shortest swing time. With the pointer aimed past the block it is a shot as before.
 - **Crafting.** UI `craft` crafts up to n times; every input held, the recipe known
   (`known` or learned via `unlock_recipe`, a blueprint or `Injection.recipes`), and for
   a station recipe a block of that station id within `BLOCKS.stationReach`. Interact
@@ -679,7 +690,12 @@ phase 1 when the fight starts.
   counts what is held when evaluated, plus what was gained and used up on the
   spot (armour that is worn, a heart, a blueprint: `GameData.gained`, written by
   `giveItem` for items that never enter the inventory); once a stage completes
-  it never reverts.
+  it never reverts. `activate` counts uses by object id and by type
+  (`g.d.used`). Every object the player can use counts: a switch, plate or
+  torch as before, and also a chest opened, a sign read, a door unlocked with
+  its key, a portal taken, a checkpoint or campfire rested at, and a breakable
+  broken (`countUse` in `objects/index.ts`, called before the handler so its
+  own `interact` signal already sees the count).
 - Dialogue: first `starts` entry whose conditions hold; node `do` runs on
   entering a node; choices carry `enabled`. Jump, Attack or Interact also
   advance a node without choices. An NPC with a shop opens it after its dialogue.

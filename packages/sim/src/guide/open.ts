@@ -15,7 +15,7 @@
  * Blocks are read from the world's block layer and the edits in state.open (contract
  * data), never from another system's internals.
  */
-import { districtAt, placeInSentence, type Block, type GameSpec, type Recipe } from "@gen/spec";
+import { BLOCKS, districtAt, placeInSentence, type Block, type GameSpec, type Recipe } from "@gen/spec";
 import type { Game } from "../game";
 import { GATE_IMPLS, gateOpen, type GateSpec } from "../logic/gates";
 import { registerHows } from "./how";
@@ -326,8 +326,12 @@ export function craftPlan(p: Planner, r: Recipe, crafts: number, text?: string):
     const placer = def?.item ?? "";
     const name = def?.name ?? r.station;
     if (placer && p.c.inv(placer) > 0) {
+      // Stations belong at home, but not at the price of a long walk back from the far end of the map with
+      // the station in the bag: out there it goes down where the player stands.
       const home = homeSpot(p);
-      return p.withHow({ text: sentence(`Place ${definite(name)}${home ? ` ${home.at}` : ""}`), reason: `Making ${out} needs ${indefinite(name)}.`, spot: home?.spot ?? null }, "step:station", definite(name));
+      const far = !!home && home.spot.area === g.area.id && Math.hypot(home.spot.x - p.c.px, home.spot.y - p.c.py) > BLOCKS.stationWalk;
+      const where = !home ? "" : far ? " here" : ` ${home.at}`;
+      return p.withHow({ text: sentence(`Place ${definite(name)}${where}`), reason: `Making ${out} needs ${indefinite(name)}.`, spot: far ? null : (home?.spot ?? null) }, "step:station", definite(name));
     }
     if (placer) {
       const plan = p.sub(`item:${placer}`, () => `Making ${out} needs ${indefinite(name)}.`, () => p.acquire(placer, 1));

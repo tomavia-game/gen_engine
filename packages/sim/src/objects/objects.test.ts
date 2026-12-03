@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Button, Flag, Tile, type Spawn } from "@gen/spec";
+import { Button, Flag, Tile, type GameSpec, type Spawn } from "@gen/spec";
 import type { Entity } from "../entity";
 import type { Game } from "../game";
 import { hurtPlayer } from "../combat/damage";
@@ -150,6 +150,43 @@ describe("object types", () => {
     expect(ev.some((e) => e.t === "object" && e.state === "use")).toBe(true);
     expect(g.state.player.inventory.last_letter).toBeUndefined();
     expect(g.d.used.altar).toBe(1);
+  });
+
+  // A stage may name any usable object ("Open the Shore Chest"), so every use counts toward `activate`,
+  // not only the types whose handler counts itself.
+  const activateQuest = (ref: string) => (s: GameSpec) => {
+    s.quests = [{
+      id: "use_it", title: "Use it", desc: "", main: true, auto: true, rewards: [], next: "",
+      stages: [{ text: "Use it", objective: { type: "activate", ref, to: "", n: 1 }, then: [] }],
+    }];
+  };
+
+  it("opening a chest completes an activate stage that names it", () => {
+    const g = topWith([{ ...obj("c", "chest", 9.5, 3.5, { item: "glim" }), ref: "shore_chest" }], activateQuest("shore_chest"));
+    run(g, 2);
+    useAt(g, 9.5);
+    run(g, 4);
+    expect(g.d.used.shore_chest).toBe(1);
+    expect(g.state.quests.find((q) => q.id === "use_it")!.state).toBe("done");
+  });
+
+  it("reading a sign completes an activate stage that names it", () => {
+    const g = topWith([{ ...obj("n", "sign", 9.5, 3.5, { text: "Keep to the path." }), ref: "road_sign" }], activateQuest("road_sign"));
+    run(g, 2);
+    useAt(g, 9.5);
+    run(g, 1, { ui: { type: "dialogue_advance" } });
+    run(g, 4);
+    expect(g.d.used.road_sign).toBe(1);
+    expect(g.state.quests.find((q) => q.id === "use_it")!.state).toBe("done");
+  });
+
+  it("breaking a breakable counts as a use", () => {
+    const g = topWith([{ ...obj("x", "breakable", 6.5, 3.5), ref: "old_crate" }]);
+    run(g, 3, { moveX: 1 });
+    run(g, 1, { moveX: 1, buttons: Button.Attack });
+    run(g, 20);
+    expect(g.grid.at(6, 3)).toBe(Tile.Empty);
+    expect(g.d.used.old_crate).toBe(1);
   });
 
   it("altar receives a quest delivery of another item, several times, then sets its flag", () => {
