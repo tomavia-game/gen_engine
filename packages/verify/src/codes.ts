@@ -170,6 +170,11 @@ export const CODES = {
   "open.unaffordable": { severity: "error", desc: "A purchase the main chain needs costs more than the story rewards before it pay." },
   "open.plan_unsourced": { severity: "error", desc: "A mission start the plan injects holds a flag or gate key that nothing a player does before it provides." },
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
+  /* K1 clarity (open/consistency.ts): what the player is told or given disagrees with what the game can do. */
+  "open.dialogue_promise": { severity: "warn", desc: "A mission giver's dialogue names a step, place or item that none of their missions has." },
+  "open.drop_tool": { severity: "error", desc: "A natural block drops a tool or weapon, which skips the crafting ladder and its tool gates." },
+  "open.count_unmet": { severity: "error", desc: "A collect, deliver or gather count is more than the world can ever supply." },
+  "open.choice_unset": { severity: "error", desc: "A choice objective's flag is set by no dialogue choice, so the player is never asked." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
 
   /*
