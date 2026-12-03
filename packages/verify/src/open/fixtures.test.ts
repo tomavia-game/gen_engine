@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARSENAL } from "@gen/spec";
+import { ARSENAL, ECONOMY } from "@gen/spec";
 import { OPEN_FIXTURES } from "@gen/spec/fixtures";
 import { runStatic, staticCheck } from "../static";
 import { buildModel } from "../solver/model";
@@ -26,6 +26,19 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
       expect(spec).toEqual(OPEN_FIXTURES[name]);
     });
 
+    it(`${name}: items the world's own systems hand out are not reported as unobtainable`, () => {
+      const raw = structuredClone(OPEN_FIXTURES[name]!) as unknown as Record<string, unknown> & { items: Record<string, unknown>[]; open: { explore?: Record<string, unknown> } };
+      const look = raw.items[0]!.look;
+      const item = (id: string, kind: string) => ({ id, name: id.replace(/_/g, " "), kind, look, desc: "Used in the test.", ref: "", n: 0 });
+      raw.items.push(item("t_letter", "note"), item("t_trinket", "material"), item("t_parcel", "material"), item("t_hide", "material"), item("t_milk", "food"));
+      raw.open.explore = { interiors: 1, roofs: 0, secrets: 2, collectible: "", loot: ["t_trinket"] };
+      raw.jobs = [...((raw.jobs as unknown[]) ?? []), { id: "t_run", name: "Test Run", kind: "courier", vehicle: "", at: "", faction: "", target: "", item: "t_parcel", pay: 2, regions: [] }];
+      raw.creatures = [...((raw.creatures as unknown[]) ?? []), { id: "t_goat", name: "Test Goat", kind: "herd", look, regions: [], abundance: 2, hp: 1, drops: [{ item: "t_hide", n: 1 }], food: "t_trinket", gives: "t_milk", vehicle: "", bite: 0, night: false }];
+      const { issues } = staticCheck(raw as never);
+      const ids = ["t_letter", "t_trinket", "t_parcel", "t_hide", "t_milk"];
+      expect(issues.filter((i) => i.code === "item.unobtainable" && ids.some((id) => i.message.includes(id))), describeIssues(issues)).toEqual([]);
+    });
+
     it(`${name}: the search is complete, winnable and fast`, () => {
       search(buildModel(OPEN_FIXTURES[name]!)); // warm the JIT
       const runs = [0, 1, 2].map(() => search(buildModel(OPEN_FIXTURES[name]!)));
@@ -37,22 +50,22 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     });
   }
 
-  it("the city plan takes the six story missions in order, with the state each starts from", () => {
+  it("the city plan takes the ten story missions in order, with the state each starts from", () => {
     const plan = missionPlan(openFixture("open_saltmarrow"));
     expect(plan.won && plan.paced && plan.complete).toBe(true);
     const story = plan.missions.filter((m) => m.kind === "story" || m.kind === "finale");
-    expect(story.map((m) => m.quest)).toEqual(["m1_wheels", "m2_hot_cargo", "m3_runner", "m4_witness", "m5_relays", "m6_finale"]);
-    const [m1, m2, , , m5, m6] = story;
+    expect(story.map((m) => m.quest)).toEqual(["m1_wheels", "m2_hot_cargo", "m2b_loft", "m3_runner", "m3b_bagman", "m3c_file", "m4_witness", "m5_relays", "m5b_ledger", "m6_finale"]);
+    const [m1, m2, , , , , , m5, , m6] = story;
     expect(m1!.questsDone).toEqual([]);
     expect(m1!.vehicles).toEqual(["scooter"]);
     expect(m1!.abilities).toContain("hotwire");
     expect(m1!.district).toBe("old_quarter");
-    // m1 rewards a pistol and pays tier 1 on top of the 40 chits held at the start.
+    // m1 rewards a pistol and pays tier 2 on top of the 40 chits held at the start.
     expect(m2!.items.pistol_item).toBe(1);
-    expect(m2!.money).toBe(40 + 50);
+    expect(m2!.money).toBe(40 + ECONOMY.reward[2]!);
     expect(m5!.district).toBe("harbor_row");
     expect(m5!.flags).toContain("bridge_down");
-    expect(m6!.questsDone).toHaveLength(5);
+    expect(m6!.questsDone).toHaveLength(9);
     expect(m6!.injection.quests).toMatchObject({ m5_relays: -1, m1_wheels: -1 });
     expect(m6!.injection.items).toMatchObject({ chits: m6!.money, pistol_item: 1 });
     expect(m6!.injection.hour).toBe(10);
@@ -67,10 +80,11 @@ describe("open fixtures as they ship (every open-world id they use is enabled)",
     expect(plan.won && plan.paced).toBe(true);
     const at = Object.fromEntries(plan.missions.map((m) => [m.quest, m]));
     expect(plan.missions.filter((m) => m.kind !== "side").map((m) => m.quest))
-      .toEqual(["q1_first_light", "q2_shelter", "q3_stone", "q4_iron", "q5_sunkey", "q6_hollow_king"]);
+      .toEqual(["q1_first_light", "q2_shelter", "q2b_hearth", "q3_stone", "q4_iron", "q5_sunkey", "q6_hollow_king"]);
     expect(at.q1_first_light!.tools).toEqual({});
     expect(at.q2_shelter!.tools).toEqual({ pick: 1 });
-    expect(at.q3_stone!.items.torch_item).toBe(4); // q2's reward
+    // q2's reward, carried. (Torches are also renewable now, found as loot in the ruins: injected as handed over.)
+    expect(at.q3_stone!.items.torch_item ?? at.q3_stone!.injection.items!.torch_item).toBe(4);
     expect(at.q4_iron!.tools).toEqual({ pick: 2 });
     expect(at.q4_iron!.regions).not.toContain("ashfields");
     expect(at.q5_sunkey!.tools).toEqual({ pick: 3 });
