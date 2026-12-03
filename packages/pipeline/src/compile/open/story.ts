@@ -97,7 +97,7 @@ function buildEndings(oc: OpenCtx, ctx: Ctx, s: Pick<GameSpec, "quests" | "dialo
     const id = ids[i];
     const text = clip(e.text, 240);
     if (!id || !text) return;
-    const flag = slug(e.flag, "");
+    const flag = str(e.flag).trim() ? slug(e.flag) : "";
     let cond: Cond[] = [];
     if (flag) {
       if (ctx.flagsSet.has(flag)) cond = [{ test: "flag", ref: flag, op: e.set === false ? "not" : "is", n: 0 }];
@@ -137,7 +137,7 @@ export function buildBarks(raw: unknown, ctx: Ctx, npcs: Npc[], quests: Quest[],
     const when = slug(b.when, "always");
     let cond: Cond[] = [];
     if (when === "flag" || when === "not_flag") {
-      const flag = slug(b.ref, "");
+      const flag = str(b.ref).trim() ? slug(b.ref) : "";
       if (!flag || !ctx.flagsSet.has(flag)) continue;
       cond = [{ test: "flag", ref: flag, op: when === "flag" ? "is" : "not", n: 0 }];
     } else if (when === "quest_done" || when === "quest_active") {
