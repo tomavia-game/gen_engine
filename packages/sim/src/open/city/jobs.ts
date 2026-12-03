@@ -61,7 +61,8 @@ export function inJobVehicle(g: Game, job: SideJob): Entity | null {
 
 /**
  * Does a mission stand in the way of this job? A running mission blocks every job unless
- * its current stage asks for this job (objective `job` with this ref, or any).
+ * its current stage asks for this job (objective `job` with this ref, or any) or asks the
+ * player to buy a property (the money for it may have to be earned first).
  */
 export function missionBlocks(g: Game, jobId: string): boolean {
   const m = missions(g);
@@ -69,7 +70,7 @@ export function missionBlocks(g: Game, jobId: string): boolean {
   const q = g.d.quests.find((x) => x.id === m.active);
   if (!q || q.state !== "active") return false;
   const o = stageDef(g, q.id, q.stage)?.objective;
-  return !(o?.type === "job" && (!o.ref || o.ref === jobId));
+  return !((o?.type === "job" && (!o.ref || o.ref === jobId)) || o?.type === "buy");
 }
 
 /** The job the player could start right here, or null. */

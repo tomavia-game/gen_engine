@@ -90,7 +90,13 @@ function describeBuy(p: Planner, o: Objective): Plan | null {
   if (have >= price) return p.go({ text: sentence(`Buy ${prop.name} ${at} for ${price} ${cur}`), reason: "", spot });
   const short = price - have;
   const reason = sentence(`${prop.name} costs ${price} ${cur}; you have ${have}`);
-  const job = jobsOf(g).find((j) => kindOf(j) && jobPlace(g, j)) ?? jobsOf(g).find((j) => kindOf(j));
+  // A job already running earns it: its own step is the way.
+  if (city(g).run) {
+    const t = jobTarget(g);
+    const jspot = t ? { area: t.area, x: t.x, y: t.y, entity: t.entity, label: t.label } : null;
+    return { text: sentence(`Earn ${short} more ${cur}. ${jobInstruction(g)}`), reason, spot: jspot };
+  }
+  const job =jobsOf(g).find((j) => kindOf(j) && jobPlace(g, j)) ?? jobsOf(g).find((j) => kindOf(j));
   if (job) {
     const jp = jobPlace(g, job);
     if (jp) {

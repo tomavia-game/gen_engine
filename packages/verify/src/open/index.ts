@@ -20,6 +20,7 @@ import { checkSurvival } from "./survival";
 import { supplyEstimate } from "./supply";
 import { checkPlanSources } from "./sources";
 import { checkEconomy } from "./economy";
+import { checkCity, checkCityPlan } from "./city";
 import { planFor, type MissionPlan } from "./plan";
 import { isDistrict } from "./model";
 
@@ -34,6 +35,7 @@ export interface OpenNotes {
 
 export function checkOpen(ctx: Ctx): void {
   const spec = ctx.spec;
+  checkCity(ctx);
   if (!spec.open) { checkOutside(ctx); return; }
   checkDistricts(ctx);
   checkMissions(ctx);
@@ -146,5 +148,6 @@ export function checkOpenProgress(ctx: Ctx): void {
   const plan = planFor(model, result, ctx.options.maxStates);
   ctx.notes.set("open", { plan } satisfies OpenNotes);
   checkEconomy(ctx, model, plan);
+  checkCityPlan(ctx, plan);
   checkPlanSources(ctx, spec, plan);
 }

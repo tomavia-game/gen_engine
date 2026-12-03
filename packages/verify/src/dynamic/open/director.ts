@@ -63,7 +63,7 @@ export function guideGoal(bot: OpenBot): Goal | null {
 }
 
 /** Objective types whose progress needs the vehicle to arrive, not the player on foot. */
-const VEHICLE_OBJECTIVES = new Set(["steal", "drive", "race", "escort"]);
+const VEHICLE_OBJECTIVES = new Set(["steal", "drive", "race", "escort", "job", "buy"]);
 
 /** Follow the guide, and stand still (defending) when it has nothing to say. */
 export const guideDirector: Director = (bot) => {

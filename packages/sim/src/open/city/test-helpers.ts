@@ -8,8 +8,9 @@ import { enterVehicle, playerVehicle } from "../vehicles";
 
 /**
  * Salt Marrow with C1 content: a cab rank and a loft for sale in the Old Quarter, five
- * jobs (taxi from the rank, courier from the depot, vigilante, bounty, rampage), the loft
- * as property, and a vest of armour sold at Rook's.
+ * jobs (taxi from the rank, courier from the depot, vigilante from a watch post in the
+ * Glass Mile, bounty and rampage from Harbor Row), the loft as property, and a vest of
+ * armour sold at Rook's.
  */
 export function cityAdditions(s: GameSpec): void {
   const oq = s.regions.find((r) => r.id === "old_quarter")!;
@@ -17,12 +18,16 @@ export function cityAdditions(s: GameSpec): void {
   oq.landmarks.push({ id: "quay_loft", name: "Quay Loft", tags: "narrow loft over a boat shed", poi: "property" });
   const depot = oq.landmarks.find((l) => l.id === "courier_depot")!;
   depot.poi = "job";
+  s.regions.find((r) => r.id === "glass_mile")!.landmarks.push({ id: "watch_post", name: "Watch Post", tags: "police notice board under a blue lamp", poi: "job" });
+  const hr = s.regions.find((r) => r.id === "harbor_row")!;
+  hr.landmarks.push({ id: "bounty_board", name: "Bounty Board", tags: "board of wanted posters by the fish market", poi: "job" });
+  hr.landmarks.push({ id: "gull_yard", name: "Gull Yard", tags: "fenced yard of crates under a brass gull sign", poi: "job" });
   s.jobs = [
     { id: "cab_fares", name: "Cab Fares", kind: "taxi", vehicle: "hatchback", at: "cab_rank", faction: "", target: "", item: "", pay: 2, regions: [] },
     { id: "parcels", name: "Parcel Run", kind: "courier", vehicle: "courier_van", at: "courier_depot", faction: "", target: "", item: "", pay: 2, regions: [] },
-    { id: "watch_duty", name: "Watch Duty", kind: "vigilante", vehicle: "", at: "", faction: "harbor_watch", target: "nightjar_thug", item: "", pay: 2, regions: [] },
-    { id: "bounties", name: "Bounty Board", kind: "bounty", vehicle: "", at: "", faction: "harbor_watch", target: "nightjar_thug", item: "", pay: 3, regions: [] },
-    { id: "gull_rampage", name: "Gull Rampage", kind: "rampage", vehicle: "", at: "", faction: "brass_gulls", target: "", item: "", pay: 1, regions: [] },
+    { id: "watch_duty", name: "Watch Duty", kind: "vigilante", vehicle: "", at: "watch_post", faction: "harbor_watch", target: "nightjar_thug", item: "", pay: 2, regions: [] },
+    { id: "bounties", name: "Bounty Board", kind: "bounty", vehicle: "", at: "bounty_board", faction: "harbor_watch", target: "nightjar_thug", item: "", pay: 3, regions: [] },
+    { id: "gull_rampage", name: "Gull Rampage", kind: "rampage", vehicle: "", at: "gull_yard", faction: "brass_gulls", target: "", item: "", pay: 1, regions: [] },
   ];
   s.properties = [{ id: "quay_loft", name: "Quay Loft", at: "quay_loft", price: 1, income: 1, safehouse: true, vehicle: "sedan" }];
   s.items.push({ id: "vest", name: "Kevlar Vest", kind: "armor", look: s.items[1]!.look, desc: "Takes hits before you do.", ref: "", n: 2 });

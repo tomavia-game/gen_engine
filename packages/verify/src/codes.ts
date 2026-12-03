@@ -172,6 +172,11 @@ export const CODES = {
   "open.wanted_ranks": { severity: "error", desc: "The wanted system's law faction is missing, not a law faction, or its ranks do not cover 1 to max stars." },
   "text.limit": { severity: "error", desc: "Text breaks one of the four content limits (CONTENT_LIMITS)." },
 
+  /* C1 city depth (src/open/city.ts): side jobs and property. */
+  "open.job_invalid": { severity: "error", desc: "A side job that cannot run: an unknown kind, vehicle, place, target or faction, a taxi without a vehicle, a vigilante not working for the law, a vehicle nobody can get." },
+  "open.property_invalid": { severity: "error", desc: "A property whose place is not a district landmark of poi kind property, or whose vehicle does not exist." },
+  "open.buy_unaffordable": { severity: "error", desc: "A mission asks the player to buy a property the story money before it cannot pay for (a warning or note when side jobs can earn the rest)." },
+
   /*
    * Open-world playtests (V2, src/dynamic/open/). Per-mission runs from the solver's
    * injected starts and the survival ladder; messages name the mission, the stage, what

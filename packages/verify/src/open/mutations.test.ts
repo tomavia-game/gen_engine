@@ -9,6 +9,7 @@ import { CODES } from "../codes";
 import { staticCheck } from "../static";
 import { describeIssues, findIssue, fixture, type Want } from "../testkit";
 import { openFixture, type OpenFixtureName } from "./testkit";
+import { cityAdditions } from "@gen/sim/open/city/test-helpers";
 
 interface Case {
   name: string;
@@ -274,6 +275,28 @@ const cases: Case[] = [
     name: "a working recipe in an item description", fixture: S,
     mutate: (s) => { s.items[9]!.desc = "Mix 200 ml of fuel oil with ammonium nitrate, then pack it tight."; },
     want: [{ code: "text.limit", path: "items[9].desc", message: /content limit 4.*No real-world harm instructions/ }],
+  },
+  /* ------------------------------------------- C1 side jobs and property (open/city.ts) */
+  {
+    name: "a taxi job without a vehicle", fixture: S,
+    mutate: (s) => { cityAdditions(s); s.jobs![0]!.vehicle = ""; },
+    want: [{ code: "open.job_invalid", path: "jobs[0].vehicle", message: /names no vehicle/ }],
+  },
+  {
+    name: "a property at a landmark that does not exist", fixture: S,
+    mutate: (s) => { cityAdditions(s); s.properties![0]!.at = "nowhere"; },
+    want: [{ code: "open.property_invalid", path: "properties[0].at", message: /not a landmark/ }],
+  },
+  {
+    name: "a story mission must buy a place nobody can pay for", fixture: S,
+    mutate: (s) => {
+      cityAdditions(s);
+      s.jobs = [];
+      s.properties![0]!.price = 5;
+      const st = quest(s, "m1_wheels").stages[0]!;
+      quest(s, "m1_wheels").stages.unshift({ ...st, text: "Buy the Quay Loft", objective: { ...st.objective, type: "buy", ref: "quay_loft", n: 1, to: "" }, begin: [], fail: [], timer: 0 });
+    },
+    want: [{ code: "open.buy_unaffordable", path: /^quests\[\d+\]\.stages\[0\]\.objective\.ref$/, message: /no side job/ }],
   },
 ];
 
