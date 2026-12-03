@@ -559,6 +559,21 @@ export const EXPLORE = {
   lootRolls: [1, 2, 2, 3, 3],
   /** Money in a stash or a searched drawer, as a share of ECONOMY.reward tier 1. */
   stashMoney: 0.35,
+  /** Height of one storey in tiles (the 3D renderer's FLOOR_H) and of the roof deck above the top storey: EntityView.z on a roof. */
+  floorH: 1.9,
+  roofLift: 0.12,
+  /** How close (tiles) the player stands to a ladder foot or top, a zip line start, a stash or a note to use it; a collectible is taken within `grab`. */
+  useRange: 1.1,
+  grab: 0.75,
+  /** On a roof: how near the edge (tiles) a jump or a drop starts, and the margin kept from the edge while walking. */
+  edgeReach: 1.25,
+  edgeMargin: 0.3,
+  /** Seconds in the air for a jump between roofs and for a drop, plus this much per storey dropped. */
+  jumpAir: 0.5,
+  dropAir: 0.3,
+  dropPerFloor: 0.08,
+  /** Peak of a vault's arc in tiles. */
+  vaultArc: 0.7,
 } as const;
 
 /** L1 life (sim). */
