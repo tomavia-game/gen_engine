@@ -1,6 +1,8 @@
 // Screenshot the open-world 3D harness in headless Chromium (WebGL through SwiftShader), with the
 // renderer's own counters when a shot asks for perf. Builds the bundles first if missing.
 // Usage: node scripts/shots-open3d.mjs [--out DIR] [--only a,b] [--size 1280x720] [--q name:query ...]
+//        [--flesh] (every query on the dev variant with every fleshing-out system on)
+//        [--camera overhead|chase|first] (every query in that camera; names get the mode)
 // Run it through scripts/heavy.sh --browser: only one headless browser may run on the machine.
 import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
@@ -22,6 +24,8 @@ const arg = (name, def) => {
 const out = arg("out", "/tmp/gen-shots-open3d");
 const only = arg("only", "");
 const [W, H] = arg("size", "1280x720").split("x").map(Number);
+const flesh = process.argv.includes("--flesh");
+const camera = arg("camera", "");
 
 const C = "game=open_saltmarrow";
 const V = "game=open_sundered_vale";
@@ -48,7 +52,8 @@ export const SHOTS_OPEN = [
 
 async function shoot(list) {
   await mkdir(out, { recursive: true });
-  if (!existsSync(join(root, "dev/dist/open3d/open_saltmarrow.json"))) execFileSync("npx", ["tsx", "scripts/build-open3d.ts"], { cwd: root, stdio: "inherit" });
+  const need = flesh ? "open_saltmarrow_flesh" : "open_saltmarrow";
+  if (!existsSync(join(root, `dev/dist/open3d/${need}.json`))) execFileSync("npx", ["tsx", "scripts/build-open3d.ts", ...(flesh ? ["--flesh"] : [])], { cwd: root, stdio: "inherit" });
   await build({
     entryPoints: { harnessOpen: join(root, "dev/harnessOpen.ts") },
     outdir: join(root, "dev/dist"),
@@ -73,7 +78,9 @@ async function shoot(list) {
       if (m.type() === "error" || m.type() === "warning") logs.push(`[${m.type()}] ${m.text()}`);
     });
     page.on("pageerror", (e) => logs.push(`[pageerror] ${e.message}`));
-    for (const [name, query] of list) {
+    for (const [name0, query0] of list) {
+      const name = `${name0}${flesh ? "_flesh" : ""}${camera ? `_${camera}` : ""}`;
+      const query = `${query0}${flesh ? "&flesh=1" : ""}${camera ? `&camera=${camera}` : ""}`;
       if (only && !only.split(",").some((o) => name.includes(o))) continue;
       logs.length = 0;
       const t0 = Date.now();

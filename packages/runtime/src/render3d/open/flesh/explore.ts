@@ -51,7 +51,8 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
   group.add(mesh);
 
   // Glints over secrets: gold for collectibles, pale blue for notes, white for stashes.
-  const glints: { id: string; sprite: THREE.Sprite; x: number; y: number; z: number; phase: number }[] = [];
+  const glints: { id: string; kind: string; found: boolean; sprite: THREE.Sprite; x: number; y: number; z: number; phase: number }[] = [];
+
   const mats = new Map<string, THREE.SpriteMaterial>();
   const matFor = (kind: string) => {
     let m = mats.get(kind);
@@ -65,12 +66,13 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
   for (const s of secrets) {
     const b = s.level > 0 ? o.buildings.find((v) => v.walkRoof && s.x >= v.rect.x && s.x < v.rect.x + v.rect.w && s.y >= v.rect.y && s.y < v.rect.y + v.rect.h) : undefined;
     const z = (b ? top(b) + 0.12 : ctx.stand(s.x, s.y)) + 0.55;
-    const sp = new THREE.Sprite(matFor(s.kind));
+    // Its own material: each pulses and fades on its own.
+    const sp = new THREE.Sprite(matFor(s.kind).clone());
     sp.position.set(s.x, z, s.y);
     sp.scale.setScalar(s.kind === "collectible" ? 0.9 : 0.6);
     sp.renderOrder = 5;
     group.add(sp);
-    glints.push({ id: s.id, sprite: sp, x: s.x, y: s.y, z, phase: (hash(s.id) % 628) / 100 });
+    glints.push({ id: s.id, kind: s.kind, found: false, sprite: sp, x: s.x, y: s.y, z, phase: (hash(s.id) % 628) / 100 });
   }
 
   let time = 0;
@@ -84,13 +86,20 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
       if (key !== foundKey) {
         foundKey = key;
         const found = new Set(ids);
-        for (const g of glints) g.sprite.visible = !found.has(g.id);
+        for (const g of glints) g.found = found.has(g.id);
       }
+      // D2: a glint is a find nearby, not a map: unfogged, it would show across the whole draw
+      // radius from a street-level camera. Each shows within GLINT_NEAR tiles of the player and
+      // fades out by GLINT_FAR (the overhead camera never sees that far from its focus anyway).
+      const v = ctx.view();
       for (const g of glints) {
-        if (!g.sprite.visible) continue;
+        g.sprite.visible = false;
+        if (g.found) continue;
         const k = 0.5 + 0.5 * Math.sin(time * 2.4 + g.phase);
         g.sprite.position.y = g.z + 0.12 * k;
-        (g.sprite.material as THREE.SpriteMaterial).opacity = 0.55 + 0.45 * k;
+        const near = glintNear(Math.hypot(g.x - v.x, g.y - v.y));
+        g.sprite.visible = near > 0;
+        (g.sprite.material as THREE.SpriteMaterial).opacity = (0.55 + 0.45 * k) * near;
       }
     },
     dispose() {
@@ -99,8 +108,18 @@ export function exploreExtra(ctx: OpenExtraCtx): OpenExtra | null {
       mat.dispose();
       mesh.dispose();
       for (const m of mats.values()) m.dispose();
+      for (const g of glints) (g.sprite.material as THREE.Material).dispose();
     },
   };
+}
+
+/** Glints show in full within this many tiles of the camera's focus and are gone beyond the far one. */
+export const GLINT_NEAR = 22;
+export const GLINT_FAR = 34;
+
+/** How much of a secret's glint shows at a distance from the player (1 near, 0 far). */
+export function glintNear(d: number): number {
+  return d <= GLINT_NEAR ? 1 : d >= GLINT_FAR ? 0 : 1 - (d - GLINT_NEAR) / (GLINT_FAR - GLINT_NEAR);
 }
 
 /** Height of a building's flat roof, as chunk.ts draws it: the highest ground corner under it plus its storeys. */

@@ -72,11 +72,12 @@ export class BlobLayer {
     this.n = 0;
   }
 
-  add(x: number, y: number, rx: number, ry: number, a: number): void {
+  /** `h` overrides the ground height (D2: a shadow on a roof). */
+  add(x: number, y: number, rx: number, ry: number, a: number, h?: number): void {
     if (this.n >= this.cap || a <= 0.003) return;
     this.blob.set([x, y, rx, ry], this.n * 4);
     this.alpha[this.n] = a;
-    this.lift[this.n] = this.ground ? this.ground(x, y) : 0;
+    this.lift[this.n] = h ?? (this.ground ? this.ground(x, y) : 0);
     this.n++;
   }
 

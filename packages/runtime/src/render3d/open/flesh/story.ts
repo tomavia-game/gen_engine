@@ -15,6 +15,7 @@
 import * as THREE from "three";
 import type { SimState, StealthView, WatcherView } from "@gen/spec";
 import type { OpenExtra, OpenExtraCtx } from "../extras";
+import { fadeAt, screenSize } from "./view3";
 
 /** At most this many cones (the sim sends at most 12 watchers). */
 const MAX_CONES = 12;
@@ -79,15 +80,23 @@ export function storyExtra(ctx: OpenExtraCtx): OpenExtra | null {
     c.mesh.position.set(w.x, ctx.ground(w.x, w.y) + LIFT, w.y);
     c.mesh.rotation.y = -w.dir;
     c.mat.color.copy(CALM).lerp(ALARM, Math.max(0, Math.min(1, w.notice)));
-    c.mat.opacity = 0.16 + 0.3 * Math.max(0, Math.min(1, w.notice));
-    c.mesh.visible = true;
+    // D2: a watcher beyond the chase or first-person fade band is not drawn, and neither is its cone.
+    const fade = fadeAt(ctx.view(), w.x, w.y);
+    c.mat.opacity = (0.16 + 0.3 * Math.max(0, Math.min(1, w.notice))) * fade;
+    c.mesh.visible = fade > 0;
   }
 
   function placeMarker(state: SimState, s: StealthView): void {
     const e = s.target !== undefined ? state.entities.find((x) => x.id === s.target) : undefined;
     if (!e) { marker.visible = false; return; }
     const bob = Math.sin(clock * 3) * 0.12;
-    marker.position.set(e.x, ctx.stand(e.x, e.y) + (e.kind === "vehicle" ? 2.6 : 2.2) + bob, e.y);
+    const view = ctx.view();
+    const h = ctx.stand(e.x, e.y) + Math.max(0, e.z ?? 0) + (e.kind === "vehicle" ? 2.6 : 2.2) + bob;
+    marker.position.set(e.x, h, e.y);
+    // D2: from the street the marker keeps a readable size however far the target walks ahead.
+    const cam = view.camera as THREE.PerspectiveCamera;
+    const d = Math.hypot(e.x - cam.position.x, h - cam.position.y, e.y - cam.position.z);
+    marker.scale.setScalar(view.mode === "chase" || view.mode === "first" ? screenSize(d, cam.fov, 30, 0.6, 3) / 0.6 : 1);
     marker.rotation.y = clock * 1.5;
     markerMat.color.copy(s.tail ? WARN : GOOD);
     marker.visible = true;

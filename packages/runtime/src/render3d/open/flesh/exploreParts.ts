@@ -34,13 +34,17 @@ export function buildExploreParts(buildings: readonly Building[], climbs: readon
       if (!from) continue;
       const z0 = top(from) + 0.12, z1 = top(b) + 0.12;
       const h0 = 1.7, h1 = 1.1;
-      add({ x: c.x, y: c.y, z: z0 + h0 / 2, sx: 0.12, sy: 0.12, sz: h0, yaw: 0, color: POST });
+      // The start post stands a little behind the start, so a player waiting there (and the
+      // first-person eye) is beside the cable, not inside the post.
+      const d0 = Math.hypot(c.to.x - c.x, c.to.y - c.y) || 1;
+      const sx = c.x - ((c.to.x - c.x) / d0) * 0.45, sy = c.y - ((c.to.y - c.y) / d0) * 0.45;
+      add({ x: sx, y: sy, z: z0 + h0 / 2, sx: 0.12, sy: 0.12, sz: h0, yaw: 0, color: POST });
       add({ x: c.to.x, y: c.to.y, z: z1 + h1 / 2, sx: 0.12, sy: 0.12, sz: h1, yaw: 0, color: POST });
-      const dx = c.to.x - c.x, dy = c.to.y - c.y, dz = z1 + h1 - (z0 + h0);
+      const dx = c.to.x - sx, dy = c.to.y - sy, dz = z1 + h1 - (z0 + h0);
       const flat = Math.hypot(dx, dy);
       const len = Math.hypot(flat, dz);
       // three.js yaw turns +x toward -z (our -y); the cable runs along its x axis.
-      add({ x: (c.x + c.to.x) / 2, y: (c.y + c.to.y) / 2, z: (z0 + h0 + z1 + h1) / 2, sx: len, sy: 0.05, sz: 0.05, yaw: Math.atan2(-dy, dx), pitch: Math.atan2(dz, flat), color: CABLE });
+      add({ x: (sx + c.to.x) / 2, y: (sy + c.to.y) / 2, z: (z0 + h0 + z1 + h1) / 2, sx: len, sy: 0.05, sz: 0.05, yaw: Math.atan2(-dy, dx), pitch: Math.atan2(dz, flat), color: CABLE });
       continue;
     }
     // The wall between the foot (outside) and the top (inside): the ladder stands on it, facing out.

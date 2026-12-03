@@ -5,6 +5,10 @@
  * core can play the world.
  *
  *   game=open_saltmarrow|open_sundered_vale
+ *   flesh=1       the dev variant with every fleshing-out system on (bundle <game>_flesh.json, built by
+ *                 scripts/build-open3d.ts --flesh)
+ *   camera=overhead|chase|first   the camera mode (F1)
+ *   at=<x,y>      sim=1 only: put the player at a tile (also works with flesh=1)
  *   hour=<0..24>  sweep=<hours per second>  drive=1  chase=1  build=1
  *   yaw=<degrees> turn the camera   t=<seconds of play first>   quality=low|high
  *   perf=<frames> measure frame cost and the renderer's counters   freeze=1 stop after pre-roll
@@ -32,7 +36,8 @@ const num = (k: string, d: number) => (q.has(k) ? Number(q.get(k)) : d);
 
 async function main(): Promise<void> {
   const name = q.get("game") ?? "open_saltmarrow";
-  const bundle = (await (await fetch(`./dist/open3d/${name}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
+  const file = q.get("flesh") === "1" ? `${name}_flesh` : name;
+  const bundle = (await (await fetch(`./dist/open3d/${file}.json`)).json()) as { spec: GameSpec; world: BuiltWorld; assets: ResolvedAssets };
   const { spec, world, assets } = bundle;
   const canvas = document.getElementById("c") as HTMLCanvasElement;
   const r = new Renderer3D();
@@ -99,6 +104,8 @@ async function main(): Promise<void> {
       return { ...s, entities: [...s.entities, ...extra] };
     };
   }
+  const camera = q.get("camera");
+  if (camera === "overhead" || camera === "chase" || camera === "first") r.setCamera(camera);
   if (q.has("yaw")) r.turnCameraBy((num("yaw", 0) * Math.PI) / 180);
   // The pre-roll below never yields, so let the open world's art load first (as it would during play).
   if (r.open) await Promise.race([r.open.artReady, new Promise((res) => setTimeout(res, 20000))]);

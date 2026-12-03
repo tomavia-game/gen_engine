@@ -408,10 +408,28 @@ export function buildTerrain(ctx: Ctx3, cards: CardCollector, opts: TerrainOptio
     const cg = new THREE.PlaneGeometry(W + 2, H + 2).rotateX(Math.PI / 2).translate(W / 2, wallH, H / 2);
     // Lit from below only by the hemisphere ground colour, so it glows a little on its own: a ceiling, not a void.
     const cc = col(mix(look.wall, shadowCol, 0.3));
-    const cm = new THREE.MeshLambertMaterial({ color: cc, emissive: cc.clone().multiplyScalar(0.3), side: THREE.FrontSide });
+    const cm = new THREE.MeshLambertMaterial({ color: cc, emissive: cc.clone().multiplyScalar(0.55), side: THREE.FrontSide });
     const ceil = new THREE.Mesh(cg, cm);
     ceil.receiveShadow = true;
     add(ceil, cg, cm);
+    // D2: beams across the short side and a lit fitting in the middle, so looking up reads as a
+    // ceiling with a light in it, not a flat dark lid.
+    const beams: THREE.BufferGeometry[] = [];
+    const across = W <= H;
+    const span = across ? W : H, run = across ? H : W;
+    for (let t = 1.5; t < run - 0.5; t += 2.5) {
+      const b = new THREE.BoxGeometry(across ? span : 0.22, 0.2, across ? 0.22 : span).translate(across ? span / 2 : t, wallH - 0.1, across ? t : span / 2);
+      beams.push(b);
+    }
+    if (beams.length) {
+      const bc = col(mix(look.wall, shadowCol, 0.55));
+      const bm = new THREE.MeshLambertMaterial({ color: bc, emissive: bc.clone().multiplyScalar(0.2) });
+      for (const b of beams) add(new THREE.Mesh(b, bm), b);
+      disposables.push(bm);
+    }
+    const fg = new THREE.CylinderGeometry(0.32, 0.4, 0.1, 16).translate(W / 2, wallH - 0.05, H / 2);
+    const fm = new THREE.MeshBasicMaterial({ color: 0xffe6b0 });
+    add(new THREE.Mesh(fg, fm), fg, fm);
   }
   // Low barriers: hedges outdoors in green biomes, short walls elsewhere.
   {
