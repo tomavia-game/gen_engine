@@ -58,6 +58,8 @@ export interface FakeOptions {
 
 export class FakeModels implements Models {
   readonly calls: string[] = [];
+  /** Every JSON request, in call order (tests read prompts from it). */
+  readonly requests: JsonRequest[] = [];
   readonly images: string[] = [];
   constructor(private spec: GameSpec, private clock: VirtualClock, private meter: CostMeter, private opts: FakeOptions = {}) {}
 
@@ -68,6 +70,7 @@ export class FakeModels implements Models {
 
   async json<T>(req: JsonRequest): Promise<T> {
     this.calls.push(req.label);
+    this.requests.push(req);
     await this.delay(req.label);
     this.meter.record({ label: req.label, model: "openai:gpt-6-luna", kind: "text", usage: { tokensIn: 1000, tokensOut: 500, cachedIn: 0, cacheWrite: 0, images: 0 }, ms: 1000, ok: true }, req.role);
     if (this.opts.fail?.includes(req.label)) throw new Error(`fake failure: ${req.label}`);
