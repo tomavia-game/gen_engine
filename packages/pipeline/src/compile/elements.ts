@@ -42,3 +42,14 @@ export function elementUse(rawId: unknown, host: Enemy | undefined, enemies: rea
   }));
   return { states, element: el.id };
 }
+
+/**
+ * Whether a compiled behaviour is a library element as compile wrote it: the element's id
+ * (or `<id>_<n>` when two enemies use the same one) with the element's states in order.
+ * The repair ladder keeps these through its first cut (stages/fixes.ts).
+ */
+export function isLibraryBehavior(b: Pick<Behavior, "id" | "states">): boolean {
+  const el = behaviorElementById(b.id) ?? behaviorElementById(b.id.replace(/_\d+$/, ""));
+  if (!el || el.behavior.states.length !== b.states.length) return false;
+  return el.behavior.states.every((st, i) => st.id === b.states[i]!.id);
+}

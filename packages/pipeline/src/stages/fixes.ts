@@ -232,8 +232,16 @@ export const weaponFix: Fix = {
   },
 };
 
-/** Step 1 of the ladder: side quests, optional beats, custom behaviours and hidden objects go; the main path stays. */
-export const trimFix: Fix = {
+/**
+ * Step 1 of the ladder: side quests, optional beats, custom behaviours and hidden objects go; the main path stays.
+ *
+ * With `keep` (gameplay elements on, docs/ELEMENTS.md) a behaviour it accepts stays: a library
+ * element was proven fair and beatable, so it is rarely what makes a game unplayable, and cutting
+ * it here would strip the elements from every game that needs any simplifying. `plainFix` cuts
+ * what is kept if the game still fails.
+ */
+export function trimFixKeeping(keep?: (b: GameSpec["behaviors"][number]) => boolean): Fix {
+ return {
   name: "trim",
   apply(spec) {
     const s = clone(spec);
@@ -247,10 +255,30 @@ export const trimFix: Fix = {
       beats += n - r.beats.length;
     }
     if (beats) changes.push(`${beats} optional beats cut`);
-    if (s.behaviors.length) (s.behaviors = [], s.enemies.forEach((e) => (e.behavior = "")), changes.push("custom behaviours cut"));
+    const kept = keep ? s.behaviors.filter(keep) : [];
+    if (s.behaviors.length > kept.length) {
+      const ids = new Set(kept.map((b) => b.id));
+      s.behaviors = kept;
+      s.enemies.forEach((e) => (e.behavior = e.behavior && ids.has(e.behavior) ? e.behavior : ""));
+      changes.push("custom behaviours cut");
+    }
     const hidden = s.objects.filter((o) => o.hidden);
     if (hidden.length) (hidden.forEach((o) => (o.hidden = false)), changes.push(`${hidden.length} hidden objects shown`));
     return { spec: changes.length ? finish(s) : spec, changes };
+  },
+ };
+}
+export const trimFix: Fix = trimFixKeeping();
+
+/** After trim kept library behaviours and the game still fails: every enemy goes back to its plain archetype. */
+export const plainFix: Fix = {
+  name: "plain",
+  apply(spec) {
+    if (!spec.behaviors.length) return { spec, changes: [] };
+    const s = clone(spec);
+    s.behaviors = [];
+    s.enemies.forEach((e) => (e.behavior = ""));
+    return { spec: finish(s), changes: ["library behaviours cut"] };
   },
 };
 

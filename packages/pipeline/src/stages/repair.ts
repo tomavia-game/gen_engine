@@ -12,12 +12,13 @@
 import type { GameSpec, Issue, VerifyOptions, VerifyReport } from "@gen/spec";
 import { runVerify } from "../adapters/verify";
 import { PipelineError } from "../errors";
-import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, regionFix, regionOf, seedFix, spineFix, trimFix, verdict, weaponFix, type Fix } from "./fixes";
+import { bareRegionsFix, blocking, bossFix, classify, countFix, layoutFix, openFix, plainFix, regionFix, regionOf, seedFix, spineFix, trimFix, trimFixKeeping, verdict, weaponFix, type Fix } from "./fixes";
 import { refreshText } from "../text/stale";
 import { CODES, type IssueCode } from "@gen/verify";
 import { SKELETON_PARTS, encountersSchema, narrativeSchema, skeletonSchema, tablesSchema } from "../authoring/schemas";
 import { compile } from "../compile/compile";
 import { elementsOn } from "../elements/switch";
+import { isLibraryBehavior } from "../compile/elements";
 import { pruneDangling } from "../compile/prune";
 import { pick, type JsonSchema } from "../schema/builder";
 import { renameProtected } from "../protected";
@@ -156,7 +157,7 @@ export interface Ladder {
   codes: Set<string>;
   /** One line per full run: what it followed and what it found. */
   runs: string[];
-  /** Simplification steps taken, in order (trim, open, layouts, softer, bare, spine, single). */
+  /** Simplification steps taken, in order (trim, open, plain, layouts, softer, bare, spine, single). */
   steps: string[];
   /** What the simplification ladder cut, for the job notes. */
   cut: string[];
@@ -346,9 +347,13 @@ export async function verifyAndRepair(run: Run, initial: Sections): Promise<Repa
   // Rung 3: the simplification ladder, played even when late (the guarantee outranks the deadline, within a grace period).
   if (!verdict(v.report).pass) {
     const stuck = [...new Set(blocking(v.report).map((i) => regionOf(spec, i)).filter((x): x is string => !!x))];
+    // With gameplay elements on, proven library behaviours survive the first cut and go one step later (docs/ELEMENTS.md).
+    // Off, the steps are exactly what they were.
+    const elements = elementsOn(run.host.env);
     const steps: { fix: Fix; seeds: number; note: string }[] = [
-      { fix: trimFix, seeds: 2, note: "Leaving out optional extras" },
+      { fix: elements ? trimFixKeeping(isLibraryBehavior) : trimFix, seeds: 2, note: "Leaving out optional extras" },
       { fix: openFix, seeds: 2, note: "Opening locked ways" },
+      ...(elements ? [{ fix: plainFix, seeds: 1, note: "Giving enemies their plain behaviour" }] : []),
       { fix: layoutFix, seeds: 2, note: "Simplifying the levels" },
       { fix: softerFix, seeds: 2, note: "Softening the fights" },
       { fix: bareRegionsFix(stuck.length ? stuck : spec.regions.map((r) => r.id)), seeds: 2, note: "Clearing the stuck spots" },

@@ -7,7 +7,9 @@
  */
 import { presetOf } from "../providers/subq";
 
-export function elementsOn(env: Record<string, string | undefined>): boolean {
+export function elementsOn(env: Record<string, string | undefined> | undefined): boolean {
+  // A host without an env (the replay and debug scripts build a bare one) has elements off.
+  if (!env) return false;
   const v = env.PIPELINE_ELEMENTS?.trim();
   if (v === "0") return false;
   if (v === "1") return true;
